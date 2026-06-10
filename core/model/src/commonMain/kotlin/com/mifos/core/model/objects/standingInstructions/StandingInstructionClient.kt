@@ -9,6 +9,9 @@
  */
 package com.mifos.core.model.objects.standingInstructions
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class StandingInstructionClient(
     val id: Int? = null,
     val displayName: String? = null,
