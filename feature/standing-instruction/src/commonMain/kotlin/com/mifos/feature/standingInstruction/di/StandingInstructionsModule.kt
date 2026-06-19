@@ -7,7 +7,7 @@
  *
  * See https://github.com/openMF/mifos-x-field-officer-app/blob/master/LICENSE.md
  */
-package com.mifos.feature.standingInstructions.di
+package com.mifos.feature.standingInstruction.di
 
 import com.mifos.feature.standingInstructions.viewStandingInstructions.ViewStandingInstructionsViewModel
 import org.koin.core.module.dsl.viewModelOf
