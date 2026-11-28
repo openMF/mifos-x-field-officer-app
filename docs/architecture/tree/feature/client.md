@@ -1,13 +1,13 @@
 # `feature/client/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 157 tracked files — 117× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
+> **Measured:** 150 tracked files — 110× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
 
-**117 Kotlin files** — 27 screen(s), 27 ViewModel(s).
+**110 Kotlin files** — 25 screen(s), 25 ViewModel(s).
 
-Screens: `ClientAddAddressScreen`, `ClientAddDocumentScreen`, `ClientAddIdentifierScreen`, `ClientAddressScreen`, `ClientApplyNewScreen`, `ClientClosureScreen`, `ClientCollateralDetailsScreen`, `ClientCollateralScreen`, `ClientDefaultAccountScreen`, `ClientDepositAccountsScreen`, `ClientDetailsScreen`, `ClientDocumentPreviewScreen`, `ClientDocumentsScreen`, `ClientEditDetailsScreen`, `ClientEditProfileScreen`, `ClientGeneralScreen`, `ClientIdentifiersScreen`, `ClientListScreen`, `ClientLoanAccountsScreen`, `ClientProfileScreen`, `ClientShareAccountsScreen`, `ClientSignatureScreen`, `ClientStaffScreen`, `ClientTransferScreen`, `CreateNewClientScreen`, `FixedDepositApplicationScreen`, `ShareApplicationScreen`
+Screens: `ClientAddAddressScreen`, `ClientAddIdentifierScreen`, `ClientAddressScreen`, `ClientApplyNewScreen`, `ClientClosureScreen`, `ClientCollateralDetailsScreen`, `ClientCollateralScreen`, `ClientDefaultAccountScreen`, `ClientDepositAccountsScreen`, `ClientDetailsScreen`, `ClientDocumentPreviewScreen`, `ClientEditDetailsScreen`, `ClientEditProfileScreen`, `ClientGeneralScreen`, `ClientIdentifiersScreen`, `ClientListScreen`, `ClientLoanAccountsScreen`, `ClientProfileScreen`, `ClientShareAccountsScreen`, `ClientSignatureScreen`, `ClientStaffScreen`, `ClientTransferScreen`, `CreateNewClientScreen`, `FixedDepositApplicationScreen`, `ShareApplicationScreen`
 
-ViewModels: `ClientAddAddressViewModel`, `ClientAddDocumentViewModel`, `ClientAddIdentifierViewModel`, `ClientAddressViewModel`, `ClientApplyNewViewModel`, `ClientClosureViewModel`, `ClientCollateralDetailsViewModel`, `ClientCollateralViewModel`, `ClientDefaultAccountViewModel`, `ClientDepositAccountsViewModel`, `ClientDetailsViewModel`, `ClientDocumentPreviewViewModel`, `ClientDocumentsViewModel`, `ClientEditDetailsViewModel`, `ClientEditProfileViewModel`, `ClientGeneralViewModel`, `ClientIdentifiersViewModel`, `ClientListViewModel`, `ClientLoanAccountsViewModel`, `ClientProfileViewModel`, `ClientShareAccountsViewModel`, `ClientSignatureViewModel`, `ClientStaffViewModel`, `ClientTransferViewModel`, `CreateNewClientViewModel`, `FixedDepositApplicationViewModel`, `ShareApplicationViewModel`
+ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `ClientAddressViewModel`, `ClientApplyNewViewModel`, `ClientClosureViewModel`, `ClientCollateralDetailsViewModel`, `ClientCollateralViewModel`, `ClientDefaultAccountViewModel`, `ClientDepositAccountsViewModel`, `ClientDetailsViewModel`, `ClientDocumentPreviewViewModel`, `ClientEditDetailsViewModel`, `ClientEditProfileViewModel`, `ClientGeneralViewModel`, `ClientIdentifiersViewModel`, `ClientListViewModel`, `ClientLoanAccountsViewModel`, `ClientProfileViewModel`, `ClientShareAccountsViewModel`, `ClientSignatureViewModel`, `ClientStaffViewModel`, `ClientTransferViewModel`, `CreateNewClientViewModel`, `FixedDepositApplicationViewModel`, `ShareApplicationViewModel`
 
 **Consumes:** `core/store/client`, `core/store/document`, `core/store/office`, `core/store/recent`, `core/store/savings`, `core/store/staff`, `core/store/testing`
 
@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddDocumentViewModel`, `ClientAd
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=87eed40052647acdf98244ba360fb1316437b464 -->
+<!-- api-docs:begin module=feature/client sha=da495e8fcb7dfcf48b6eb03065c49b011a4a7b9b -->
 ## API reference
 
-_Generated from `feature/client` at tree `87eed4005264` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `da495e8fcb7d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -152,11 +152,6 @@ fun NavController.navigateToClientDefaultAccount(clientId: Int, navOptions: NavO
 Opens the default-savings-account picker for client `clientId`.
 
 ```kotlin
-fun NavController.navigateToClientAddDocument(clientId: Int, navOptions: NavOptions? = null) =
-```
-Opens the attach-document form for client `clientId`.
-
-```kotlin
 fun NavController.navigateToClientAddAddress(clientId: Int, navOptions: NavOptions? = null) =
 ```
 Opens the add-address form for client `clientId`.
@@ -190,11 +185,6 @@ Opens a client's deposit accounts of one kind.
 fun NavController.navigateToClientSignature(
 ```
 Opens the signature screen for a client.
-
-```kotlin
-fun NavController.navigateToClientDocuments(clientId: Int, navOptions: NavOptions? = null) =
-```
-Opens client `clientId`'s attached documents.
 
 ```kotlin
 fun NavController.navigateToClientDocumentPreview(route: ClientDocumentPreviewRoute) = navigate(route)
@@ -474,7 +464,7 @@ data class ClientDepositAccountsRoute(val clientId: Int, val kind: String)
 ```
 A client's deposit accounts of ONE kind — savings, fixed deposit or recurring deposit. `kind` is a `DepositAccountKind` name.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:61</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:57</code></summary>
 
 ```kotlin
     kind: DepositAccountKind,
@@ -553,25 +543,6 @@ Nominate a client's default savings account. Same no-default reasoning as `Clien
 fun NavController.navigateToClientDefaultAccount(clientId: Int, navOptions: NavOptions? = null) =
     navigate(ClientDefaultAccountRoute(clientId), navOptions)
 
-/** Opens the attach-document form for client [clientId]. */
-fun NavController.navigateToClientAddDocument(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(ClientAddDocumentRoute(clientId), navOptions)
-```
-
-</details>
-
-```kotlin
-data class ClientAddDocumentRoute(val clientId: Int)
-```
-Attach a document to a client. Reached from the client documents screen's "+".
-
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:34</code></summary>
-
-```kotlin
-/** Opens the attach-document form for client [clientId]. */
-fun NavController.navigateToClientAddDocument(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(ClientAddDocumentRoute(clientId), navOptions)
-
 /** Opens the add-address form for client [clientId]. */
 fun NavController.navigateToClientAddAddress(clientId: Int, navOptions: NavOptions? = null) =
     navigate(ClientAddAddressRoute(clientId), navOptions)
@@ -584,7 +555,7 @@ data class ClientAddAddressRoute(val clientId: Int)
 ```
 Add a postal address to a client. Reached from the client address screen's "+".
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:38</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:34</code></summary>
 
 ```kotlin
 /** Opens the add-address form for client [clientId]. */
@@ -603,7 +574,7 @@ data class ClientAddIdentifierRoute(val clientId: Long)
 ```
 Add an identity document to a client. Reached from the client identifiers screen's "+". `clientId` is a Long here because the identifier commands and the template store are keyed by Long, unlike every other client route.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:42</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:38</code></summary>
 
 ```kotlin
 /** Opens the add-identifier form for client [clientId]. */
@@ -622,7 +593,7 @@ data class ClientShareAccountsRoute(val clientId: Int)
 ```
 A client's SHARE accounts. Reached from client-general's "Share Accounts" row.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:46</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:42</code></summary>
 
 ```kotlin
 /** Opens client [clientId]'s share accounts. */
@@ -641,7 +612,7 @@ data class ShareApplicationRoute(val clientId: Int)
 ```
 Open a SHARE account. Reached from the apply-new chooser and from the share-accounts list.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:46</code></summary>
 
 ```kotlin
 /** Opens the share-account application for client [clientId]. */
@@ -660,7 +631,7 @@ data class FixedDepositApplicationRoute(val clientId: Int)
 ```
 Open a FIXED DEPOSIT account. Reached from the apply-new chooser and from the deposit-accounts list when it is showing the FIXED kind.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:54</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:50</code></summary>
 
 ```kotlin
 /** Opens the fixed-deposit application for client [clientId]. */
@@ -679,31 +650,12 @@ data class ClientSignatureRoute(
 ```
 The client's signature. Reached from client details' "Update Signature". Carries `clientName` + `accountNo` because the screen shows them in its header and has no client read of its own — it reads the DOCUMENT list.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:69</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:65</code></summary>
 
 ```kotlin
     accountNo: String,
     navOptions: NavOptions? = null,
 ) = navigate(ClientSignatureRoute(clientId, clientName, accountNo), navOptions)
-
-/** Opens client [clientId]'s attached documents. */
-fun NavController.navigateToClientDocuments(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(ClientDocumentsRoute(clientId), navOptions)
-```
-
-</details>
-
-```kotlin
-data class ClientDocumentsRoute(val clientId: Int)
-```
-The client's attached documents. Reached from the profile's "Documents" row.
-
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:73</code></summary>
-
-```kotlin
-/** Opens client [clientId]'s attached documents. */
-fun NavController.navigateToClientDocuments(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(ClientDocumentsRoute(clientId), navOptions)
 
 /** Opens one saved document in the in-app viewer. */
 fun NavController.navigateToClientDocumentPreview(route: ClientDocumentPreviewRoute) = navigate(route)
@@ -716,7 +668,7 @@ data class ClientDocumentPreviewRoute(
 ```
 One saved document, shown in the app.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:76</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt:68</code></summary>
 
 ```kotlin
 
@@ -853,5 +805,5 @@ Ported verbatim from `6b66e8a43:feature/client/clientProfile/ClientProfileAction
 
 ---
 
-_35 type(s), 40 function(s)/property(ies); 75 carry KDoc at source; 0 authored example(s); 33 live call site(s)._
+_33 type(s), 38 function(s)/property(ies); 71 carry KDoc at source; 0 authored example(s); 31 live call site(s)._
 <!-- api-docs:end -->

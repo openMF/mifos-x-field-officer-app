@@ -35,7 +35,7 @@ import kpt.core.model.objects.noncoreobjects.Document
  * ID scan stays out of other apps. Recorded as a §6a deviation in `MIGRATION.md`.
  *
  * The upload half of `DocumentPreviewScreen` (pick, Submit / Reject) is NOT here — the ported
- * add-document form already owns its picked file (see `ClientAddDocumentViewModel`).
+ * upload form already owns its picked file.
  *
  * ## Two ways to name the document
  *

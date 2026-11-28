@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 167 Kotlin files, 34 test files
+> **Measured:** 169 Kotlin files, 34 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccountStores`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`, `ChargeCommandRepository`, `ChargeCommandRepositoryImpl`, `ChargeRepository`, `ChargeRepositoryImpl`, `CheckerInboxCommandRepository`, `CheckerInboxCommandRepositoryImpl`, `CheckerInboxRepository`  …and 86 more
+`AccountStores`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`, `ChargeCommandRepository`, `ChargeCommandRepositoryImpl`, `ChargeRepository`, `ChargeRepositoryImpl`, `CheckerInboxCommandRepository`, `CheckerInboxCommandRepositoryImpl`, `CheckerInboxRepository`  …and 88 more
 
 <!-- scaffold:end -->
 
@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=79bb85849163a182153418e6252ac886a3cf1421 -->
+<!-- api-docs:begin module=core/data sha=d859d0cc43e2914fbbc39e62172fa2efdcbb3818 -->
 ## API reference
 
-_Generated from `core/data` at tree `79bb85849163` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `d859d0cc43e2` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/auth/AuthCommandRepository.kt`
@@ -362,16 +362,16 @@ interface DashboardRepository
 ```
 Home dashboard reads — each its own stream, so one failing card never blanks the rest.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:400</code></summary>
 
 ```kotlin
+                    c.tertiary,
                     TestTags.Home.QUEUE_APPROVAL,
-                ) {
-                    onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED))
-                }
+                ) { onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED)) }
             }
         }
         data.awaitingDisbursal?.let { n ->
+            add {
 ```
 
 </details>
@@ -485,15 +485,15 @@ interface DocumentCommandRepository
 ```
 Every document write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentViewModel.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierViewModel.kt:84</code></summary>
 
 ```kotlin
- */
-internal class ClientAddDocumentViewModel(
-    private val commands: DocumentCommandRepository,
+    repository: ClientRepository,
+    private val commands: ClientCommandRepository,
+    private val documents: DocumentCommandRepository,
     savedStateHandle: SavedStateHandle,
-) : BaseViewModel<ClientAddDocumentState, ClientAddDocumentEvent, ClientAddDocumentAction>(
-    ClientAddDocumentState(clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1),
+) : BaseViewModel<ClientAddIdentifierState, ClientAddIdentifierEvent, ClientAddIdentifierAction>(
+    ClientAddIdentifierState(clientId = savedStateHandle.get<Long>(CLIENT_ID_KEY) ?: -1L),
 ) {
 ```
 
@@ -502,6 +502,30 @@ internal class ClientAddDocumentViewModel(
 - `suspend fun createDocument(entityType: String, entityId: Int, upload: DocumentUpload): MutationResult<SaveResponse>` — `SaveResponse.resourceId` is the new document's id.
 - `suspend fun removeDocument(entityType: String, entityId: Int, documentId: Int): MutationResult<GenericResponse>` — Deletes a document of an entity.
 - `suspend fun updateDocument(` — Replaces a document of an entity.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/document/DocumentPreferencesRepository.kt`
+
+```kotlin
+interface DocumentPreferencesRepository
+```
+The documents list's remembered sort order and grid/list choice (per device).
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:57</code></summary>
+
+```kotlin
+    private val documents: DocumentRepository,
+    private val commands: DocumentCommandRepository,
+    private val preferences: DocumentPreferencesRepository,
+    networkMonitor: NetworkMonitor,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<DocumentListState, DocumentListEvent, DocumentListAction>(
+    DocumentListState(
+```
+
+</details>
+
+- `val listPreferences: StateFlow<DocumentListPreferences>` — The current preferences; updates on every `update`.
+- `fun update(preferences: DocumentListPreferences)` — Remembers `preferences` for every documents list on this device.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/document/DocumentRepository.kt`
 
@@ -1603,16 +1627,16 @@ class FakeNetworkMonitor(online: Boolean = true) : NetworkMonitor
 ```
 A `NetworkMonitor` the test switches: set `online` to drive a screen into / out of its offline state.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonTest/kotlin/kpt/feature/offlinesync/ui/OfflineSyncViewModelTest.kt:102</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonTest/kotlin/kpt/feature/documents/list/DocumentListViewModelTest.kt:113</code></summary>
 
 ```kotlin
-    private fun vm(
-        repo: FakeOfflineSyncRepository = FakeOfflineSyncRepository(listOf(centre, group, asha, irving, waiting)),
-        network: FakeNetworkMonitor = FakeNetworkMonitor(),
-        centers: FakeCenterRepository = FakeCenterRepository(
-            listOf(Center(id = 10, name = "Centro Arin"), Center(id = 27, name = "Centro Las Flores")),
-        ),
-    ) = OfflineSyncViewModel(repo, centers, FakeGroupRepository(), FakeClientRepository(), network, nowMs = { NOW })
+
+    private val preferences = FakePreferences()
+    private val network = FakeNetworkMonitor(online = true)
+
+    private fun viewModel(
+        commands: FakeCommands = FakeCommands(),
+        entityType: String = "loans",
 ```
 
 </details>
@@ -2105,5 +2129,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_87 type(s), 208 function(s)/property(ies); 295 carry KDoc at source; 2 authored example(s); 82 live call site(s)._
+_88 type(s), 210 function(s)/property(ies); 298 carry KDoc at source; 2 authored example(s); 83 live call site(s)._
 <!-- api-docs:end -->

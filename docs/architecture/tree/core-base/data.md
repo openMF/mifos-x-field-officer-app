@@ -135,16 +135,16 @@ typealias NetworkMonitor = io.github.mobilebytelabs.kmptoolkit.networkmonitor.Ne
 ```
 Backward-compatible typealias — existing consumers keep their import. Delegates to cmp-network-monitor's full-featured NetworkMonitor interface.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncViewModel.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:58</code></summary>
 
 ```kotlin
-    private val groups: GroupRepository,
-    private val clients: ClientRepository,
+    private val commands: DocumentCommandRepository,
+    private val preferences: DocumentPreferencesRepository,
     networkMonitor: NetworkMonitor,
-    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-) : BaseViewModel<OfflineSyncState, OfflineSyncEvent, OfflineSyncAction>(OfflineSyncState()) {
-
-    init {
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<DocumentListState, DocumentListEvent, DocumentListAction>(
+    DocumentListState(
+        entityType = savedStateHandle.get<String>(ENTITY_TYPE_KEY).orEmpty(),
 ```
 
 </details>

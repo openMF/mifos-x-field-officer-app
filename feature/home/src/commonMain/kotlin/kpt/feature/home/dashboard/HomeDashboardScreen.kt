@@ -10,17 +10,23 @@
 package kpt.feature.home.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.dashboard.IndependentCardLayout
@@ -82,10 +88,12 @@ fun HomeDashboardScreenContent(
         modifier = modifier.fillMaxSize().exposeTestTagsAsResourceIds().testTag(TestTags.Home.DASHBOARD),
     ) {
         // main: px-4 · 01 pt-3.5 space-y-4 · 02 pt-3 space-y-6 · 04 pt-4 gap-6 · 05 p-4 space-y-4
-        val gap = if (allLoading || (allFailed && offline)) 4.tw else 6.tw
+        val gap = 4.tw
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = CONTENT_MAX_WIDTH)
                 .verticalScroll(rememberScrollState())
                 .padding(start = 4.tw, end = 4.tw, top = 3.tw, bottom = 8.tw)
                 .testTag(TestTags.Home.DASHBOARD_SCROLL),
@@ -93,32 +101,24 @@ fun HomeDashboardScreenContent(
         ) {
             when {
                 allLoading -> {
-                    Header(state.header, HeaderStyle.Loading, onSettings = {
-                        onNavigate(HomeNavigation.Settings)
-                    }, onProfile = { onNavigate(HomeNavigation.Profile) })
+                    Header(state.header, HeaderStyle.Loading)
                     DashboardSkeleton()
                 }
                 allFailed && offline -> {
-                    Header(state.header, HeaderStyle.Offline, onSettings = {
-                        onNavigate(HomeNavigation.Settings)
-                    }, onProfile = { onNavigate(HomeNavigation.Profile) })
+                    Header(state.header, HeaderStyle.Offline)
                     OfflineError(onRetryAll = onRefresh)
                     OfflineBanner()
                     QuickActions(state.quickActions, onNavigate, QuickStyle.Offline)
                     RecentCard(state.recent, onNavigate, RecentStyle.Offline)
                 }
                 allFailed -> {
-                    Header(state.header, HeaderStyle.Error, onSettings = {
-                        onNavigate(HomeNavigation.Settings)
-                    }, onProfile = { onNavigate(HomeNavigation.Profile) })
+                    Header(state.header, HeaderStyle.Error)
                     QuickActions(state.quickActions, onNavigate, QuickStyle.Error)
                     RecentCard(state.recent, onNavigate, RecentStyle.Error)
                     ScreenError(onRetryAll = onRefresh)
                 }
                 else -> {
-                    Header(state.header, HeaderStyle.Content, onSettings = {
-                        onNavigate(HomeNavigation.Settings)
-                    }, onProfile = { onNavigate(HomeNavigation.Profile) })
+                    Header(state.header, HeaderStyle.Content)
                     ContentState(state, states, onRetry, onNavigate)
                 }
             }
@@ -134,31 +134,65 @@ internal fun ContentState(
     onRetry: (HomeCardId) -> Unit,
     onNavigate: (HomeNavigation) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.tw)) {
-        if (states.isNotEmpty()) {
-            IndependentCardLayout(
-                states = states,
-                onRetry = { index -> onRetry(state.cards[index].id) },
-                cardChrome = { index, card ->
-                    Section(state.cards[index], state.draftCount, state.header.businessDate, onNavigate, {
-                        onRetry(state.cards[index].id)
-                    }, card)
-                },
-                loading = { index -> CardSkeleton(state.cards[index].id) },
-                error = { index, error -> CardError(onRetry = { onRetry(state.cards[index].id) }, error = error) },
-                noNetwork = { index, _ -> CardError(onRetry = { onRetry(state.cards[index].id) }, offline = true) },
-            ) { _, data, _ ->
-                when (data) {
-                    is HomeCard.Collections -> CollectionsBody(data)
-                    is HomeCard.WorkQueue -> WorkQueueBody(data, state.draftCount, onNavigate)
-                    is HomeCard.Meetings -> MeetingsBody(data, onNavigate)
-                    is HomeCard.Portfolio -> PortfolioBody(data)
+    // RULE-MOCKUP-RESPONSIVE-001 (2026-11-28 redesign): compact = one column; medium/expanded = two —
+    // (collections, work queue, meetings) | (portfolio, quick actions, recent).
+    BoxWithConstraints {
+        if (maxWidth >= TWO_PANE_MIN_WIDTH) {
+            val left = state.cards.indices.filter { state.cards[it].id != HomeCardId.PORTFOLIO }
+            val right = state.cards.indices - left.toSet()
+            Row(horizontalArrangement = Arrangement.spacedBy(6.tw)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.tw)) {
+                    Cards(state, states, left, onRetry, onNavigate)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.tw)) {
+                    Cards(state, states, right, onRetry, onNavigate)
+                    QuickActions(state.quickActions, onNavigate, QuickStyle.Content)
+                    RecentCard(state.recent, onNavigate, RecentStyle.Content)
                 }
             }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(4.tw)) {
+                Cards(state, states, state.cards.indices.toList(), onRetry, onNavigate)
+                QuickActions(state.quickActions, onNavigate, QuickStyle.Content)
+                RecentCard(state.recent, onNavigate, RecentStyle.Content)
+            }
         }
-        QuickActions(state.quickActions, onNavigate, QuickStyle.Content)
-        RecentCard(state.recent, onNavigate, RecentStyle.Content)
     }
 }
+
+/** The remote cards at [indices] — each in its own load state via [IndependentCardLayout]. */
+@Composable
+private fun Cards(
+    state: HomeUiState,
+    states: List<ScreenState<HomeCard>>,
+    indices: List<Int>,
+    onRetry: (HomeCardId) -> Unit,
+    onNavigate: (HomeNavigation) -> Unit,
+) {
+    if (indices.isEmpty()) return
+    val slots = indices.map { state.cards[it] }
+    IndependentCardLayout(
+        states = indices.map { states[it] },
+        onRetry = { i -> onRetry(slots[i].id) },
+        cardChrome = { i, card ->
+            Section(slots[i], state.draftCount, state.header.businessDate, onNavigate, {
+                onRetry(slots[i].id)
+            }, card)
+        },
+        loading = { i -> CardSkeleton(slots[i].id) },
+        error = { i, error -> CardError(onRetry = { onRetry(slots[i].id) }, error = error) },
+        noNetwork = { i, _ -> CardError(onRetry = { onRetry(slots[i].id) }, offline = true) },
+    ) { _, data, _ ->
+        when (data) {
+            is HomeCard.Collections -> CollectionsBody(data)
+            is HomeCard.WorkQueue -> WorkQueueBody(data, state.draftCount, onNavigate)
+            is HomeCard.Meetings -> MeetingsBody(data, onNavigate)
+            is HomeCard.Portfolio -> PortfolioBody(data)
+        }
+    }
+}
+
+private val TWO_PANE_MIN_WIDTH = 600.dp
+private val CONTENT_MAX_WIDTH = 1200.dp
 
 // ── Header (#header) ───────────────────────────────────────────────────────────────────────────

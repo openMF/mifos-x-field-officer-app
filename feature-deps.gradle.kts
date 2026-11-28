@@ -62,13 +62,13 @@ dependencies {
     // Same two halves as every other fork feature â this edge plus the settings.local include.
     "commonMainImplementation"(project(":feature:activate"))
 
-    // feature/document â the GENERIC document list + upload form, for any Fineract entity type.
+    // feature/documents â the GENERIC document list + upload form, for any Fineract entity type.
     // `@FeatureDestination`-annotated for the same reason activate is: group detail opens it today
     // and loan / savings will, so it has no single parent graph to nest under.
     //
     // Distinct from `feature/client/documents`, which is the CLIENT-specific list the client
     // profile opens â the original ships both and the two have different callers.
-    "commonMainImplementation"(project(":feature:document"))
+    "commonMainImplementation"(project(":feature:documents"))
 
     // feature/charge â the ONE charge module (list / detail / add / edit / delete) for clients,
     // loans and savings, keyed by `resourceType` + `resourceId`. `@FeatureDestination` for the same

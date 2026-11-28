@@ -1,13 +1,13 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 932 tracked files — 484× `.kt`, 193× `.xml`, 179× `.png`, 44× `.md`, 23× `.kts`
+> **Measured:** 940 tracked files — 489× `.kt`, 193× `.xml`, 182× `.png`, 44× `.md`, 23× `.kts`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `feature/client/` | 157 |
+| `feature/client/` | 150 |
 | `feature/loan/` | 93 |
 | `feature/settings/` | 85 |
 | `feature/home/` | 59 |
@@ -16,6 +16,7 @@
 | `feature/savings/` | 43 |
 | `feature/offlinesync/` | 40 |
 | `feature/center/` | 34 |
+| `feature/documents/` | 34 |
 | `feature/notification/` | 34 |
 | `feature/pathtracking/` | 33 |
 | `feature/groups/` | 32 |
@@ -23,7 +24,6 @@
 | `feature/note/` | 28 |
 | `feature/report/` | 27 |
 | `feature/collectionsheet/` | 19 |
-| `feature/document/` | 19 |
 | `feature/signin/` | 19 |
 | `feature/checkerinbox/` | 18 |
 | `feature/datatable/` | 18 |
@@ -41,10 +41,10 @@
 | `feature:center` | 20 Kotlin files — [guide](feature/center.md) |
 | `feature:charge` | 15 Kotlin files — [guide](feature/charge.md) |
 | `feature:checkerinbox` | 7 Kotlin files — [guide](feature/checkerinbox.md) |
-| `feature:client` | 117 Kotlin files — [guide](feature/client.md) |
+| `feature:client` | 110 Kotlin files — [guide](feature/client.md) |
 | `feature:collectionsheet` | 10 Kotlin files — [guide](feature/collectionsheet.md) |
 | `feature:datatable` | 10 Kotlin files — [guide](feature/datatable.md) |
-| `feature:document` | 11 Kotlin files — [guide](feature/document.md) |
+| `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
 | `feature:groups` | 22 Kotlin files — [guide](feature/groups.md) |
 | `feature:home` | 26 Kotlin files — [guide](feature/home.md) |
 | `feature:loan` | 66 Kotlin files — [guide](feature/loan.md) |
@@ -69,10 +69,10 @@
 | `feature/center/` | 34 | [center](feature/center.md) |
 | `feature/charge/` | 29 | [charge](feature/charge.md) |
 | `feature/checkerinbox/` | 18 | [checkerinbox](feature/checkerinbox.md) |
-| `feature/client/` | 157 | [client](feature/client.md) |
+| `feature/client/` | 150 | [client](feature/client.md) |
 | `feature/collectionsheet/` | 19 | [collectionsheet](feature/collectionsheet.md) |
 | `feature/datatable/` | 18 | [datatable](feature/datatable.md) |
-| `feature/document/` | 19 | [document](feature/document.md) |
+| `feature/documents/` | 34 | [documents](feature/documents.md) |
 | `feature/groups/` | 32 | [groups](feature/groups.md) |
 | `feature/home/` | 59 | [home](feature/home.md) |
 | `feature/loan/` | 93 | [loan](feature/loan.md) |
@@ -110,8 +110,8 @@ _Authored beside the code, where the module's own consumers read them._
 | `feature/collectionsheet/README.md` | :feature:collectionsheet |
 | `feature/datatable/MIGRATION.md` | feature/datatable — migration ledger |
 | `feature/datatable/README.md` | :feature:datatable |
-| `feature/document/MIGRATION.md` | feature/document — migration ledger |
-| `feature/document/README.md` | :feature:document |
+| `feature/documents/MIGRATION.md` | feature/documents — migration ledger |
+| `feature/documents/README.md` | :feature:documents |
 | `feature/groups/MIGRATION.md` | feature/groups — migration ledger |
 | `feature/groups/README.md` | :feature:groups |
 | `feature/home/MIGRATION.md` | feature/home — migration ledger |
@@ -151,6 +151,7 @@ _Authored in depth, living in this area's own directory._
 - [feature/cloudtodo/](feature/cloudtodo.md)
 - [feature/crypto/](feature/crypto.md)
 - [feature/currency-rates/](feature/currency-rates.md)
+- [feature/document/](feature/document.md)
 - [feature/emi-calculator/](feature/emi-calculator.md)
 - [feature/loans/](feature/loans.md)
 - [feature/macro/](feature/macro.md)

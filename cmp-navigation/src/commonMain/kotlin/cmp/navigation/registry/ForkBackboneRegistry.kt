@@ -140,6 +140,9 @@ object ForkBackboneRegistry {
     // placeholder in feature/settings — that destination stays registered but nothing routes to it.
     val navigateToNotification: (NavController) -> Unit = { it.navigateToNotifications() }
 
+    /** The top bar's avatar menu → Profile (2026-11-28 redesign: the avatar left Home's greeting). */
+    val navigateToProfile: (NavController) -> Unit = { it.navigateToProfile() }
+
     /**
      * Backbone (framework) nav destinations — settings, notification, sync-and-drafts.
      * The showcase dev entries hang off the generic `devMenuEntries` slot from

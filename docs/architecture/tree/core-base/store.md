@@ -18,10 +18,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/store sha=0b378a562e186abd452d4d3d5f8305b67d08f0c9 -->
+<!-- api-docs:begin module=core-base/store sha=39189f79d1d4269669624173ec804a54d3fb1a5f -->
 ## API reference
 
-_Generated from `core-base/store` at tree `0b378a562e18` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/store` at tree `39189f79d1d4` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -171,16 +171,15 @@ sealed interface ErrorCategory
 ```
 High-level classification of a `Throwable` for state-aware UI rendering. Pure logic — no platform calls, no side effects. Lives in `core-base/store` (state layer) so both UI and non-UI consumers can branch on the same categorization.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardErrors.kt:105</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:327</code></summary>
 
 ```kotlin
-/** The bold kind for a categorised failure, with the HTTP status when the category carries one. */
-@Composable
-private fun ErrorCategory.kind(): String {
-    val cat = this
-    return when (cat) {
-        ErrorCategory.Network -> stringResource(Res.string.feature_home_dashboard_error_kind_offline)
-        ErrorCategory.Timeout.Connect, ErrorCategory.Timeout.Read -> stringResource(
+
+private fun Throwable.httpStatus(): Int? = when (val category = categorize(this)) {
+    is ErrorCategory.ClientError -> category.httpCode
+    is ErrorCategory.Server -> category.httpCode
+    else -> null
+}
 ```
 
 </details>

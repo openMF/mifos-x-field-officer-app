@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 425 Kotlin files, 2 test files
+> **Measured:** 426 Kotlin files, 2 test files
 
 ## Principal types
 
-`Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`, `AddressDraftPayload`  …and 354 more
+`Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`, `AddressDraftPayload`  …and 356 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=a8b3a63e3bd7ee492011bf68da557d437b5b416e -->
+<!-- api-docs:begin module=core/model sha=3032a53357111255c90bd217fc97901961cc06d9 -->
 ## API reference
 
-_Generated from `core/model` at tree `a8b3a63e3bd7` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `3032a5335711` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/auth/ChangePasswordRequest.kt`
@@ -1277,7 +1277,7 @@ data class CurrencyTotals(
 ```
 Money sums for one currency — never mixed across currencies.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:722</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:711</code></summary>
 
 ```kotlin
 /** col-span-2 bg-primary-container/40 — total outstanding per currency under a bank glyph (03 #portfolio_card). */
@@ -2637,16 +2637,15 @@ data class SavingsApproval(
 ```
 The wire body for `POST savingsaccounts/{id}?command=approve`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:373</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:355</code></summary>
 
 ```kotlin
     val openLoanRepayment: (loanId: Int) -> Unit,
     val openSavingsSummary: (accountId: Int, accountType: String) -> Unit,
     val openSavingsApproval: (accountId: Int) -> Unit,
+    /** The shared documents screen (feature/documents) — the same one loans, savings and groups open. */
+    val openDocumentList: (entityType: String, entityId: Int) -> Unit,
 )
-
-/**
- * The client list — a TOP-LEVEL destination on the authenticated graph. Not `@FeatureDestination`:
 ```
 
 </details>
@@ -3906,16 +3905,16 @@ data class Role(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardErrors.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:479</code></summary>
 
 ```kotlin
-                        .clip(KptTheme.shapes.small)
-                        .background(f.moneyNegative)
-                        .clickable(role = Role.Button, onClick = onRetry)
-                        .padding(horizontal = 3.tw, vertical = 1.5f.tw),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(1.5f.tw),
-                ) {
+            .heightIn(min = 14.tw)
+            .clip(KptTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.tw),
+    ) {
 ```
 
 </details>
@@ -4027,16 +4026,16 @@ data class EntityType(
 ```
 Created by ishankhanna on 16/07/14.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -4250,16 +4249,16 @@ data class EntityType(
 ```
 Kind of an entity.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -4451,16 +4450,16 @@ fun Throwable?.serverErrorMessage(): String? = ServerErrorParser.parse(this)?.us
 ```
 The server's user-facing message for this failure, or null when it sent none — in which case show the screen's own generic copy, never this throwable's `message` (a diagnostic, not copy).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardErrors.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:326</code></summary>
 
 ```kotlin
- */
-@Composable
-internal fun errorKind(error: Throwable?, offline: Boolean): String {
-    if (offline || error == null) {
-        return stringResource(
-            if (offline) {
-                Res.string.feature_home_dashboard_error_kind_offline
+)
+
+private fun Throwable.httpStatus(): Int? = when (val category = categorize(this)) {
+    is ErrorCategory.ClientError -> category.httpCode
+    is ErrorCategory.Server -> category.httpCode
+    else -> null
+}
 ```
 
 </details>
@@ -4493,16 +4492,56 @@ data class Document(
 ```
 Created by ishankhanna on 02/07/14.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentViewModel.kt:138</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierViewModel.kt:129</code></summary>
 
 ```kotlin
-                description = state.description.trim(),
-            )
-            when (val result = commands.createDocument(ENTITY_TYPE, state.clientId, body)) {
-                is MutationResult.Applied -> {
-                    mutableStateFlow.value = state.copy(isSubmitting = false)
-                    sendEvent(ClientAddDocumentEvent.Uploaded)
-                }
+            ClientAddIdentifierAction.PickFromFiles -> pick(fromGallery = false)
+
+            ClientAddIdentifierAction.UploadDocument -> uploadDocument()
+
+            // Finishing WITHOUT a document is a legitimate end to the flow: the identifier is
+            // already created, and an identity document is optional in Fineract.
+            ClientAddIdentifierAction.Finish -> sendEvent(ClientAddIdentifierEvent.Finished)
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/objects/noncoreobjects/DocumentListPreferences.kt`
+
+```kotlin
+data class DocumentListPreferences(
+```
+How the officer last left the documents list — remembered on this device for every record (MIFOSAC-785: "view and sort are remembered").
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:155</code></summary>
+
+```kotlin
+    state: DocumentListState,
+    documents: ScreenState<List<DocumentItem>>,
+    preferences: DocumentListPreferences,
+    isOnline: Boolean,
+    categories: List<String>,
+    onAction: (DocumentListAction) -> Unit,
+    onUpload: () -> Unit,
+```
+
+</details>
+
+```kotlin
+enum class DocumentSort
+```
+Sort orders for the documents list.
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:361</code></summary>
+
+```kotlin
+            }
+            DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
+                DocumentSort.entries.forEach { sort ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(sort.labelRes())) },
+                        trailingIcon = {
+                            if (sort == preferences.sort) Icon(AppIcons.Check, contentDescription = null)
 ```
 
 </details>
@@ -5231,7 +5270,7 @@ data class GenericSearchRecord(
 ```
 One search hit: a client, group, centre or account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:787</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:743</code></summary>
 
 ```kotlin
  * routes its results here, since both ends of the search are client screens.
@@ -5252,7 +5291,7 @@ enum class RecordType
 ```
 Kind of a record.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:365</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:347</code></summary>
 
 ```kotlin
     val openCharges: (resource: ChargeResource, resourceId: Int) -> Unit,
@@ -5825,16 +5864,16 @@ data class EntityType(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -6693,16 +6732,16 @@ data class EntityType(
 ```
 Kind of an entity.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -7395,15 +7434,16 @@ data class User(
 ```
 A signed-in user.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:131</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonTest/kotlin/kpt/feature/documents/list/DocumentListViewModelTest.kt:162</code></summary>
 
 ```kotlin
-        """"httpStatusCode":"403","defaultUserMessage":"Insufficient privileges to perform this action.",""" +
-        """"userMessageGlobalisationCode":"error.msg.not.authorized",""" +
-        """"errors":[{"developerMessage":"User has no authority to READ collectionsheets",""" +
-        """"defaultUserMessage":"User has no authority to READ collectionsheets",""" +
-        """"userMessageGlobalisationCode":"error.msg.not.authorized","parameterName":"id","args":[]}]}""" + "\"",
-)
+    @Test
+    fun aRefusedDeleteShowsTheServerReason() = runTest(dispatcher) {
+        val reason = "User has no authority to: DELETE_DOCUMENT"
+        val vm = viewModel(FakeCommands { MutationResult.Failed(fineractRejection(reason), rolledBack = true) })
+        val doc = item(5, "04-CONSULTA_BURO.pdf", "CONSULTA")
+        vm.trySendAction(DocumentListAction.RequestDelete(doc))
+        vm.trySendAction(DocumentListAction.ConfirmDelete)
 ```
 
 </details>
@@ -7867,16 +7907,16 @@ data class EntityType(
 ```
 Kind of an entity.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -9488,5 +9528,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_461 type(s), 46 function(s)/property(ies); 489 carry KDoc at source; 2 authored example(s); 451 live call site(s)._
+_463 type(s), 46 function(s)/property(ies); 491 carry KDoc at source; 2 authored example(s); 453 live call site(s)._
 <!-- api-docs:end -->

@@ -317,4 +317,14 @@ class ErrorCategoryTest {
         assertNotNull(server.httpCode)
         assertEquals(500, server.httpCode)
     }
+
+    @Test
+    fun ktorStatusWinsOverAThreeDigitIdInTheUrl() {
+        // Verbatim device message, 2026-11-28: the id 402 precedes the real 403 in Ktor's text.
+        val ktor = RuntimeException(
+            "Client request(DELETE https://gw/1.0/field/v1/loans/1473/documents/402) invalid: 403 . Text: \"{}\"",
+        )
+        assertEquals(ErrorCategory.ClientError(403), categorize(ktor))
+        assertEquals(ErrorCategory.ClientError(404), categorize(RuntimeException("GET https://h/x/500 -> HTTP 404")))
+    }
 }

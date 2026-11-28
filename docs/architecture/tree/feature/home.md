@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=b5a46e0a2ef9dc3430ca4c1bf1f02111d915e22b -->
+<!-- api-docs:begin module=feature/home sha=0e87f36a9ae54af549558a0104ca65bdd0f5d53f -->
 ## API reference
 
-_Generated from `feature/home` at tree `b5a46e0a2ef9` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `0e87f36a9ae5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -69,12 +69,12 @@ data class HomeHeader(
 ```
 The greeting block — rendered from the session at once; date and name fill in as they load.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardHeader.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardHeader.kt:79</code></summary>
 
 ```kotlin
 
 @Composable
-internal fun Header(header: HomeHeader, style: HeaderStyle, onSettings: () -> Unit, onProfile: () -> Unit) {
+internal fun Header(header: HomeHeader, style: HeaderStyle) {
     // A preview renders a fixed hour, so its golden does not change with the time of day it was recorded.
     val hour = if (LocalInspectionMode.current) {
         PREVIEW_HOUR
@@ -88,7 +88,7 @@ enum class HomeCardId
 ```
 Which remote card a slot is — also its retry key and its test tag.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:73</code></summary>
 
 ```kotlin
 fun HomeDashboardScreenContent(
@@ -107,7 +107,7 @@ sealed interface HomeCard
 ```
 One remote card's payload. Each card owns its own `ScreenState`, so one failure never blanks the rest.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:112</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:113</code></summary>
 
 ```kotlin
 
@@ -200,7 +200,7 @@ data class HomeUiState(
 ```
 Everything the home dashboard renders, as one immutable snapshot.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:66</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:72</code></summary>
 
 ```kotlin
 @Composable
@@ -237,16 +237,16 @@ sealed interface HomeNavigation
 ```
 Where a tap goes; the nav graph owns the destinations.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:373</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:374</code></summary>
 
 ```kotlin
 
 @Composable
 internal fun WorkQueueBody(data: HomeCard.WorkQueue, draftCount: Int, onNavigate: (HomeNavigation) -> Unit) {
     val c = KptTheme.colorScheme
-    // grid grid-cols-2 gap-2.5 — each tile carries its own Stitch tint
-    Grid(columns = 2, gap = 2.5f.tw) {
-        data.checkerTasks?.let { n ->
+    // 2026-11-28 redesign: compact 56dp rows, not 2-column tiles (the tiles were mostly empty space and
+    // pushed the queue off-screen). Each row: tinted icon square · label · tone-coded count · chevron.
+    val rows = buildList<@Composable () -> Unit> {
 ```
 
 </details>
@@ -284,7 +284,7 @@ class HomeViewModel(
 ```
 The field officer's day — the dashboard fan-out shape (FEATURE_LAYER.md): one `ScreenState` slot per card, each from its own repository stream, so one slow or failing source never blanks the others.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:47</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:53</code></summary>
 
 ```kotlin
     onNavigate: (HomeNavigation) -> Unit,

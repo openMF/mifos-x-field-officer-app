@@ -10,7 +10,6 @@
 package kpt.feature.client.di
 
 import kpt.feature.client.addaddress.ClientAddAddressViewModel
-import kpt.feature.client.adddocument.ClientAddDocumentViewModel
 import kpt.feature.client.addidentifier.ClientAddIdentifierViewModel
 import kpt.feature.client.address.ClientAddressViewModel
 import kpt.feature.client.applynew.ClientApplyNewViewModel
@@ -22,7 +21,6 @@ import kpt.feature.client.defaultaccount.ClientDefaultAccountViewModel
 import kpt.feature.client.depositaccounts.ClientDepositAccountsViewModel
 import kpt.feature.client.details.ClientDetailsViewModel
 import kpt.feature.client.documentpreview.ClientDocumentPreviewViewModel
-import kpt.feature.client.documents.ClientDocumentsViewModel
 import kpt.feature.client.editdetails.ClientEditDetailsViewModel
 import kpt.feature.client.editprofile.ClientEditProfileViewModel
 import kpt.feature.client.fixeddepositapplication.FixedDepositApplicationViewModel
@@ -55,7 +53,6 @@ val ClientModule = module {
     viewModelOf(::ClientGeneralViewModel)
     viewModelOf(::ClientDetailsViewModel)
     viewModelOf(::ClientAddressViewModel)
-    viewModelOf(::ClientDocumentsViewModel)
     viewModelOf(::ClientDocumentPreviewViewModel)
     viewModelOf(::ClientCollateralDetailsViewModel)
     viewModelOf(::ClientSignatureViewModel)
@@ -65,7 +62,6 @@ val ClientModule = module {
     viewModelOf(::ClientEditDetailsViewModel)
     viewModelOf(::ClientEditProfileViewModel)
     viewModelOf(::ClientDefaultAccountViewModel)
-    viewModelOf(::ClientAddDocumentViewModel)
     viewModelOf(::ClientAddAddressViewModel)
     viewModelOf(::ClientAddIdentifierViewModel)
     viewModelOf(::ClientShareAccountsViewModel)

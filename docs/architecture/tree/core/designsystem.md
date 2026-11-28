@@ -1150,15 +1150,16 @@ val Folder: ImageVector
 ```
 Hand-drawn `Folder` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:466</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:448</code></summary>
 
 ```kotlin
-
-    /** `Folder` icon (Folder). */
-    val Folder = kpt.core.designsystem.icon.Folder
-
-    /** `GrowthChart` icon (GrownChart). */
-    val GrowthChart = GrownChart
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md, Alignment.CenterVertically),
+    ) {
+        IconDisc(AppIcons.Folder, KptTheme.colorScheme.primaryContainer, KptTheme.colorScheme.primary)
+        Text(
+            stringResource(Res.string.feature_document_empty_title),
+            style = KptTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
 ```
 
 </details>
@@ -1317,7 +1318,7 @@ object AccentColors
 ```
 Icon-tile accents the Stitch home markup uses beyond the MD3 scheme (`mockups/home/stitch/0*`): Tailwind `blue-50/700` and `purple-50/700` — the "Clients pending activation" / "New centre" and "Pending reschedule" / "Run reports" tiles.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:251</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:252</code></summary>
 
 ```kotlin
     val pct = percent(fraction.toDouble())
@@ -2138,7 +2139,7 @@ data class Spacing(
 ```
 Shared spacing scale — replaces raw `.dp` literals scattered across features with a disciplined 4 / 8 / 12 / 16 / 24 / 32 / 48 progression. Access from any Composable via `MaterialTheme.spacing`.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:283</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:284</code></summary>
 
 ```kotlin
                         style = KptTheme.typography.labelMedium,

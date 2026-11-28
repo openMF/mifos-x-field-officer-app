@@ -32,6 +32,20 @@ internal fun DashboardTopBarPreview() {
         DashboardTopBar(
             onSearchIconClick = {},
             onNotificationIconClick = {},
+            avatarInitials = "IZ",
+        )
+    }
+}
+
+@Preview
+@Composable
+internal fun DashboardTopBarOfflinePreview() {
+    KptTheme {
+        DashboardTopBar(
+            onSearchIconClick = {},
+            onNotificationIconClick = {},
+            online = false,
+            avatarInitials = "IZ",
         )
     }
 }

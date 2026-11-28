@@ -3562,7 +3562,7 @@
 |    |    |    +--- org.jetbrains.compose.foundation:foundation:1.12.0 (*)
 |    |    |    +--- org.jetbrains.compose.material3:material3:1.9.0 (*)
 |    |    |    \--- org.jetbrains.compose.components:components-resources:1.12.0 (*)
-|    |    +--- project ':feature:document'
+|    |    +--- project ':feature:documents'
 |    |    |    +--- io.insert-koin:koin-bom:4.2.2 (*)
 |    |    |    +--- io.insert-koin:koin-android:4.2.2 (*)
 |    |    |    +--- io.insert-koin:koin-androidx-compose:4.2.2 (*)

@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATASTORE.md`
-> **Measured:** 11 Kotlin files, 3 test files
+> **Measured:** 12 Kotlin files, 3 test files
 
 ## Principal types
 
-`AppReviewPromptState`, `AppReviewPromptStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `OfflineSyncSettingsStore`, `SettingsAppReviewPromptStore`, `SettingsOfflineSyncSettingsStore`, `UserPreferencesRepository`, `UserPreferencesRepositoryImpl`
+`AppReviewPromptState`, `AppReviewPromptStore`, `DocumentListPreferencesStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `OfflineSyncSettingsStore`, `SettingsAppReviewPromptStore`, `SettingsDocumentListPreferencesStore`, `SettingsOfflineSyncSettingsStore`, `UserPreferencesRepository`, `UserPreferencesRepositoryImpl`
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/datastore sha=10286267122fabcc0facd53f904c960d3111186e -->
+<!-- api-docs:begin module=core/datastore sha=cb5e6f62fcf50c627876a61804167ad69f583642 -->
 ## API reference
 
-_Generated from `core/datastore` at tree `10286267122f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/datastore` at tree `cb5e6f62fcf5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt`
@@ -47,6 +47,47 @@ val DataModule = module {
 val ForkDatastoreModule = module
 ```
 THE FORK'S datastore DI seam. Empty on the neutral template — this is yours to fill. `DatastoreModule` beside it is `owner: template` and FULL-COPIES on a sync, so a binding added there is replaced on the next adopt.
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/documents/DocumentListPreferencesStore.kt`
+
+```kotlin
+interface DocumentListPreferencesStore
+```
+_No KDoc at source._
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentPreferencesRepositoryImpl.kt:21</code></summary>
+
+```kotlin
+@RepositoryBinding(binds = DocumentPreferencesRepository::class)
+internal class DocumentPreferencesRepositoryImpl(
+    private val store: DocumentListPreferencesStore,
+) : DocumentPreferencesRepository {
+    override val listPreferences: StateFlow<DocumentListPreferences> = store.preferences
+
+    override fun update(preferences: DocumentListPreferences) = store.update(preferences)
+```
+
+</details>
+
+- `val preferences: StateFlow<DocumentListPreferences>` — The stored preferences.
+- `fun update(preferences: DocumentListPreferences)` — Stores `preferences`.
+
+```kotlin
+class SettingsDocumentListPreferencesStore(private val plainSettings: Settings) : DocumentListPreferencesStore
+```
+`Settings`-backed, on the same plain store as the other device preferences.
+
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:47</code></summary>
+
+```kotlin
+    single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
+    single<DocumentListPreferencesStore> {
+        SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
+    }
+}
+```
+
+</details>
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/offline/OfflineSyncSettingsStore.kt`
 
@@ -244,5 +285,5 @@ Splits user data storage between plain (UI preferences) and secure (credentials/
 
 ---
 
-_9 type(s), 24 function(s)/property(ies); 32 carry KDoc at source; 0 authored example(s); 9 live call site(s)._
+_11 type(s), 26 function(s)/property(ies); 35 carry KDoc at source; 0 authored example(s); 11 live call site(s)._
 <!-- api-docs:end -->

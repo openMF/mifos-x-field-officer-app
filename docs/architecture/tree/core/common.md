@@ -183,15 +183,15 @@ object FileKitUtil
 ```
 Do not pass the path or absolute path you get by using any picker, to PlatformFile class to create an instance of PlatformFile. It won't work. Use PlatformFile object returned by pickers directly.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentViewModel.kt:102</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierViewModel.kt:199</code></summary>
 
 ```kotlin
         viewModelScope.launch {
             mutableStateFlow.value = state.copy(isSourceSheetOpen = false)
             val picker = if (fromGallery) FileKitUtil.pickImage() else FileKitUtil.pickFile()
             val file = picker.first().getOrElse {
-                Logger.e(tag = TAG, throwable = it) { "document picker failed" }
-                mutableStateFlow.value = state.copy(error = AddDocumentError.PickFailed)
+                Logger.e(tag = TAG, throwable = it) { "identifier document picker failed" }
+                mutableStateFlow.value = state.copy(error = IdentifierError.PickFailed)
                 return@launch
 ```
 

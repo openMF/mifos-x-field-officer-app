@@ -223,7 +223,7 @@ data class DashboardProgressState(
 ```
 Aggregate progress snapshot for a multi-card dashboard.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:73</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:79</code></summary>
 
 ```kotlin
 ) {
@@ -243,16 +243,16 @@ fun <T> IndependentCardLayout(
 ```
 Renders a vertical stack of cards where each card carries its OWN `ScreenState` — so a slow card can still spin while a fast one shows content, and a single failed fetch only ruins one card instead of blanking the whole dashboard.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:139</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:174</code></summary>
 
 ```kotlin
-    Column(verticalArrangement = Arrangement.spacedBy(6.tw)) {
-        if (states.isNotEmpty()) {
-            IndependentCardLayout(
-                states = states,
-                onRetry = { index -> onRetry(state.cards[index].id) },
-                cardChrome = { index, card ->
-                    Section(state.cards[index], state.draftCount, state.header.businessDate, onNavigate, {
+    if (indices.isEmpty()) return
+    val slots = indices.map { state.cards[it] }
+    IndependentCardLayout(
+        states = indices.map { states[it] },
+        onRetry = { i -> onRetry(slots[i].id) },
+        cardChrome = { i, card ->
+            Section(slots[i], state.draftCount, state.header.businessDate, onNavigate, {
 ```
 
 </details>
@@ -272,16 +272,16 @@ IndependentCardLayout(
 
 </details>
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:139</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:174</code></summary>
 
 ```kotlin
-    Column(verticalArrangement = Arrangement.spacedBy(6.tw)) {
-        if (states.isNotEmpty()) {
-            IndependentCardLayout(
-                states = states,
-                onRetry = { index -> onRetry(state.cards[index].id) },
-                cardChrome = { index, card ->
-                    Section(state.cards[index], state.draftCount, state.header.businessDate, onNavigate, {
+    if (indices.isEmpty()) return
+    val slots = indices.map { state.cards[it] }
+    IndependentCardLayout(
+        states = indices.map { states[it] },
+        onRetry = { i -> onRetry(slots[i].id) },
+        cardChrome = { i, card ->
+            Section(slots[i], state.draftCount, state.header.businessDate, onNavigate, {
 ```
 
 </details>
