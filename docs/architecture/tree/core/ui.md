@@ -316,20 +316,6 @@ fun AppActionsClientDocumentListingComponent(
 ```
 Client document card with its actions menu.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/documents/ClientDocumentsScreen.kt:195</code></summary>
-
-```kotlin
-                LazyColumn {
-                    items(list, key = { it.id }) { document ->
-                        AppActionsClientDocumentListingComponent(
-                            documentName = document.name ?: "",
-                            documentDescription = document.description ?: "",
-                            fileName = document.fileName ?: "",
-                            isExpanded = expandedId == document.id,
-```
-
-</details>
-
 ```kotlin
 fun AppActionsLoanListingComponent(
 ```
@@ -710,16 +696,16 @@ fun AppFilePickerBottomSheet(
 ```
 Bottom sheet for choosing a file from the gallery, the files app or more sources.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentScreen.kt:205</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierScreen.kt:270</code></summary>
 
 ```kotlin
 
-        if (state.isSourceSheetOpen) {
-            AppFilePickerBottomSheet(
-                onDismiss = { onAction(ClientAddDocumentAction.DismissFileSource) },
-                onGalleryClick = { onAction(ClientAddDocumentAction.PickFromGallery) },
-                onFilesClick = { onAction(ClientAddDocumentAction.PickFromFiles) },
-                // Dead in the original (`UseMoreOptions -> {}`). Kept — see the KDoc.
+    if (state.isSourceSheetOpen) {
+        AppFilePickerBottomSheet(
+            onDismiss = { onAction(ClientAddIdentifierAction.DismissFileSource) },
+            onGalleryClick = { onAction(ClientAddIdentifierAction.PickFromGallery) },
+            onFilesClick = { onAction(ClientAddIdentifierAction.PickFromFiles) },
+            // Dead in the original, kept — see `client-signature-more-option-inert`.
 ```
 
 </details>
@@ -1358,16 +1344,16 @@ fun AppRowWithTextAndButton(
 ```
 Row with text and a button.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentScreen.kt:159</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierScreen.kt:262</code></summary>
 
 ```kotlin
-        )
-
-        AppRowWithTextAndButton(
-            // The picked file's name, or the original's "No file selected".
-            text = state.fileName ?: stringResource(Res.string.feature_client_adddocument_no_file),
-            btnText = stringResource(Res.string.feature_client_adddocument_pick),
-            onBtnClick = { onAction(ClientAddDocumentAction.OpenFileSource) },
+    onAction: (ClientAddIdentifierAction) -> Unit,
+) {
+    AppRowWithTextAndButton(
+        text = state.fileName ?: stringResource(Res.string.feature_client_addidentifier_no_file),
+        btnText = stringResource(Res.string.feature_client_addidentifier_pick),
+        onBtnClick = { onAction(ClientAddIdentifierAction.OpenFileSource) },
+        modifier = Modifier.testTag(ClientAddIdentifierTestTags.FILE_ROW),
 ```
 
 </details>
@@ -2536,5 +2522,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_37 type(s), 199 function(s)/property(ies); 211 carry KDoc at source; 2 authored example(s); 107 live call site(s)._
+_37 type(s), 199 function(s)/property(ies); 211 carry KDoc at source; 2 authored example(s); 106 live call site(s)._
 <!-- api-docs:end -->

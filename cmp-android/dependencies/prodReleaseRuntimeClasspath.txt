@@ -33,7 +33,7 @@
 :feature:client
 :feature:collectionsheet
 :feature:datatable
-:feature:document
+:feature:documents
 :feature:groups
 :feature:home
 :feature:loan

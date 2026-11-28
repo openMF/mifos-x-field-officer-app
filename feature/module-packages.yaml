@@ -97,7 +97,7 @@ fork:
   - { id: center, status: exists }
   - { id: client, status: exists }
   - { id: datatable, status: exists }
-  - { id: document, status: exists }
+  - { id: documents, status: exists }
   - { id: groups, status: exists }
   - { id: loan, status: exists }
   - { id: savings, status: exists }

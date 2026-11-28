@@ -600,16 +600,16 @@ fun KptShimmerLoadingBox(
 ```
 Animated shimmer placeholder box. **Future migration:** new call sites should prefer `KptProgress(KptProgress.Shimmer(...))` from `kpt.core.base.designsystem.component.progress` — the unified progress family.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardHeader.kt:219</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardSkeleton.kt:140</code></summary>
 
 ```kotlin
-    when (style) {
-        // 01: the avatar shimmers like everything else that hasn't loaded
-        HeaderStyle.Loading -> KptShimmerLoadingBox(
-            Modifier.size(11.tw).border(HAIRLINE, c.surfaceContainerHigh, CircleShape),
-            shape = CircleShape,
-        )
-        // 02: w-11 h-11 primary-container, ring-2 white, shadow-card
+            Bar(24.tw, 3.5f.tw, KptTheme.shapes.extraSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(2.tw)) {
+                repeat(4) { KptShimmerLoadingBox(Modifier.weight(1f).height(9.tw), shape = KptTheme.shapes.small) }
+            }
+        }
+        // recently opened: header bars, two bordered rows with a round avatar
+        Column(Modifier.padding(bottom = 2.tw), verticalArrangement = Arrangement.spacedBy(2.5f.tw)) {
 ```
 
 </details>
