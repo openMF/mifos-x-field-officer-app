@@ -42,11 +42,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kpt.core.base.designsystem.theme.KptTheme
@@ -133,8 +131,9 @@ private fun ErrorCategory.kind(): String {
 }
 
 /**
- * 03 `#card_error_retry`: rounded-xl red-200 border, red-50/80 fill, p-3.5; error glyph, cached time,
- * the server's reason, red Retry.
+ * `#card_error_retry` (2026-11-28 redesign): ONE compact inline row inside the failed card — error
+ * glyph · "Couldn't load this card" (+ cached time, + the server's reason beneath) · Retry text button —
+ * on a soft errorContainer tint. Never paired with a second banner or retry line.
  */
 @Composable
 internal fun CardError(
@@ -143,92 +142,72 @@ internal fun CardError(
     offline: Boolean = false,
     cachedAt: Instant? = null,
 ) {
-    val f = MaterialTheme.finance
     val c = KptTheme.colorScheme
-    Box(
+    Row(
         Modifier
             .fillMaxWidth()
-            .clip(KptTheme.shapes.medium)
-            .background(f.moneyNegativeContainer.copy(alpha = ERROR_FILL))
-            .border(HAIRLINE, f.moneyNegative.copy(alpha = EDGE_ALPHA), KptTheme.shapes.medium)
-            .padding(3.5f.tw)
+            .clip(KptTheme.shapes.small)
+            .background(c.errorContainer)
+            .padding(horizontal = 3.tw, vertical = 2.tw)
             .testTag(TestTags.Home.CARD_ERROR),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.5f.tw),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.5f.tw)) {
-            Icon(
-                Icons.Outlined.ErrorOutline,
-                contentDescription = null,
-                tint = f.moneyNegative,
-                modifier = Modifier.padding(top = 0.5f.tw).size(5.tw),
-            )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.tw)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(Res.string.feature_home_dashboard_card_error),
-                        modifier = Modifier.weight(1f),
-                        style = KptTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = f.moneyNegative,
-                    )
+        Icon(
+            Icons.Outlined.ErrorOutline,
+            contentDescription = null,
+            tint = c.onErrorContainer,
+            modifier = Modifier.size(5.tw),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.5f.tw)) {
+            Text(
+                buildString {
+                    append(stringResource(Res.string.feature_home_dashboard_card_error))
                     cachedAt?.let {
                         val t = it.toLocalDateTime(TimeZone.currentSystemDefault()).time
                         val hm = "${t.hour.toString().padStart(2, '0')}:${t.minute.toString().padStart(2, '0')}"
-                        Text(
-                            stringResource(Res.string.feature_home_dashboard_card_cached, hm.clock12()),
-                            style = KptTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = c.onSurfaceVariant,
-                        )
+                        append(META_SEPARATOR)
+                        append(stringResource(Res.string.feature_home_dashboard_card_cached, hm.clock12()))
                     }
-                }
-                // text-[12px] slate-700 leading-relaxed ·
-                // <strong class="font-medium text-slate-900">Kind:</strong> reason
-                val kind = errorKind(error, offline)
-                val reason = error?.let {
-                    rememberAppErrorMessageFor()(it)
-                } ?: stringResource(Res.string.feature_home_dashboard_card_error_body)
-                val strong = c.onSurface
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = strong)) { append("$kind: ") }
-                        append(reason)
-                    },
-                    modifier = Modifier.testTag(TestTags.Home.CARD_ERROR_REASON),
-                    style = KptTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Normal,
-                    color = c.onSurfaceVariant,
-                    lineHeight = KptTheme.typography.bodyMedium.lineHeight,
-                )
-                // pt-1.5 · px-3 py-1.5 rounded-lg bg-moneyNegative text-xs semibold min-h-[36px]
-                Row(
-                    Modifier
-                        .padding(top = 1.5f.tw)
-                        .heightIn(min = 9.tw)
-                        .shadow(CARD_SHADOW, KptTheme.shapes.small)
-                        .clip(KptTheme.shapes.small)
-                        .background(f.moneyNegative)
-                        .clickable(role = Role.Button, onClick = onRetry)
-                        .padding(horizontal = 3.tw, vertical = 1.5f.tw),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(1.5f.tw),
-                ) {
-                    Icon(
-                        Icons.Outlined.SyncProblem,
-                        contentDescription = null,
-                        tint = c.surfaceContainerLowest,
-                        modifier = Modifier.size(3.75f.tw),
-                    )
-                    Text(
-                        stringResource(Res.string.feature_home_dashboard_retry),
-                        style = KptTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.surfaceContainerLowest,
-                    )
-                }
-            }
+                },
+                style = KptTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = c.onErrorContainer,
+            )
+            val kind = errorKind(error, offline)
+            val reason = error?.let {
+                rememberAppErrorMessageFor()(it)
+            } ?: stringResource(Res.string.feature_home_dashboard_card_error_body)
+            Text(
+                "$kind: $reason",
+                modifier = Modifier.testTag(TestTags.Home.CARD_ERROR_REASON),
+                style = KptTheme.typography.labelSmall,
+                color = c.onErrorContainer.copy(alpha = REASON_ALPHA),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(
+            Modifier
+                .heightIn(min = 12.tw)
+                .clip(KptTheme.shapes.extraSmall)
+                .clickable(role = Role.Button, onClick = onRetry)
+                .padding(horizontal = 2.tw),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(1.tw),
+        ) {
+            Icon(AppIcons.Refresh, contentDescription = null, tint = c.primary, modifier = Modifier.size(4.tw))
+            Text(
+                stringResource(Res.string.feature_home_dashboard_retry),
+                style = KptTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = c.primary,
+            )
         }
     }
 }
+
+private const val REASON_ALPHA = 0.8f
 
 /** 04 `#screen_error_retry`: white rounded-xl card, h-1 red top bar, w-12 sync-problem badge, full-width Retry. */
 @Composable

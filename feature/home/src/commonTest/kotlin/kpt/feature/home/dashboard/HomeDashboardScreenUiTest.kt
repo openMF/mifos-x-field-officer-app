@@ -13,10 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -109,8 +111,6 @@ class HomeDashboardScreenUiTest {
         onNodeWithTag(TestTags.Home.OPEN_COLLECTION_SHEET).performScrollTo().performClick()
         onNodeWithTag(TestTags.Home.QA_SEARCH).performScrollTo().performClick()
         onNodeWithTag(TestTags.Home.QA_PATH_TRACKER).performScrollTo().performClick()
-        onNodeWithTag(TestTags.Home.SETTINGS).performScrollTo().performClick()
-        onNodeWithTag(TestTags.Home.PROFILE).performScrollTo().performClick()
         assertEquals(
             listOf(
                 HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED),
@@ -118,15 +118,45 @@ class HomeDashboardScreenUiTest {
                 HomeNavigation.CollectionSheet,
                 HomeNavigation.Quick(QuickAction.SEARCH),
                 HomeNavigation.Quick(QuickAction.PATH_TRACKER),
-                HomeNavigation.Settings,
-                HomeNavigation.Profile,
             ),
             taps,
         )
     }
 
+    /** tests.yaml content_top_bar_single_row: the greeting is text only — profile + settings live in the shell bar. */
     @Test
-    fun draftsTileAlwaysShowsItsCount() = runComposeUiTest {
+    fun greetingCarriesNoAvatarOrSettings() = runComposeUiTest {
+        setContent {
+            KptTheme { HomeDashboardScreenContent(state(), onRetry = {}, onRefresh = {}, onNavigate = {}) }
+        }
+        onNodeWithTag(TestTags.Home.HEADER).assertIsDisplayed()
+        onNodeWithTag(TestTags.Home.SETTINGS).assertDoesNotExist()
+        onNodeWithTag(TestTags.Home.PROFILE).assertDoesNotExist()
+    }
+
+    /** tests.yaml partial_failure_single_inline_error: a failed card states its error exactly once. */
+    @Test
+    fun aFailedCardShowsItsErrorOnce() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                HomeDashboardScreenContent(
+                    state(collections = ScreenState.Error(IllegalStateException("500"))),
+                    onRetry = {},
+                    onRefresh = {},
+                    onNavigate = {},
+                )
+            }
+        }
+        onAllNodesWithTag(TestTags.Home.CARD_ERROR).assertCountEquals(1)
+        onAllNodes(
+            hasText("Couldn't load this card", substring = true) and
+                hasAnyAncestor(hasTestTag(TestTags.Home.COLLECTIONS)),
+            useUnmergedTree = true,
+        ).assertCountEquals(1)
+    }
+
+    @Test
+    fun draftsRowHiddenAtZeroAndCountsWhenPresent() = runComposeUiTest {
         var drafts by mutableIntStateOf(0)
         setContent {
             KptTheme {
@@ -138,11 +168,8 @@ class HomeDashboardScreenUiTest {
                 )
             }
         }
-        // Stitch 02: the sixth queue tile is always there; "0" means nothing is waiting to sync.
-        onNode(
-            hasText("0") and hasAnyAncestor(hasTestTag(TestTags.Home.QUEUE_DRAFTS)),
-            useUnmergedTree = true,
-        ).performScrollTo().assertIsDisplayed()
+        // ui.yaml queue_drafts: local, hidden_when count == 0 (tests.yaml content_drafts_row_hidden_when_zero).
+        onNodeWithTag(TestTags.Home.QUEUE_DRAFTS).assertDoesNotExist()
         drafts = 2
         onNode(
             hasText("2") and hasAnyAncestor(hasTestTag(TestTags.Home.QUEUE_DRAFTS)),

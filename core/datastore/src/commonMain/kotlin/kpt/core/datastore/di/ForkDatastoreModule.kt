@@ -11,6 +11,8 @@ package kpt.core.datastore.di
 
 import com.russhwolf.settings.Settings
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.datastore.documents.DocumentListPreferencesStore
+import kpt.core.datastore.documents.SettingsDocumentListPreferencesStore
 import kpt.core.datastore.offline.OfflineSyncSettingsStore
 import kpt.core.datastore.offline.SettingsOfflineSyncSettingsStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
@@ -41,4 +43,7 @@ val ForkDatastoreModule = module {
         )
     }
     single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
+    single<DocumentListPreferencesStore> {
+        SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
+    }
 }

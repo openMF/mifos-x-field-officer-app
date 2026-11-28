@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FactCheck
@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AccentColors
@@ -59,7 +60,6 @@ import kpt.feature.home.generated.resources.feature_home_dashboard_qa_new_group
 import kpt.feature.home.generated.resources.feature_home_dashboard_qa_path_tracker
 import kpt.feature.home.generated.resources.feature_home_dashboard_qa_run_reports
 import kpt.feature.home.generated.resources.feature_home_dashboard_qa_search
-import kpt.feature.home.generated.resources.feature_home_dashboard_quick_actions_available
 import kpt.feature.home.generated.resources.feature_home_dashboard_quick_actions_title
 import kpt.feature.home.ui.TestTags
 import org.jetbrains.compose.resources.StringResource
@@ -147,48 +147,43 @@ internal fun QuickActions(actions: List<QuickAction>, onNavigate: (HomeNavigatio
     val c = KptTheme.colorScheme
     if (style == QuickStyle.Content) {
         SectionCard(true, Modifier.fillMaxWidth().testTag(TestTags.Home.QUICK_ACTIONS)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.feature_home_dashboard_quick_actions_title),
-                    Modifier.weight(1f),
-                    style = KptTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = c.onSurface,
-                )
-                Chip(
-                    stringResource(Res.string.feature_home_dashboard_quick_actions_available, actions.size),
-                    c.secondaryContainer,
-                    c.secondary,
-                    KptTheme.typography.labelSmall,
-                    weight = FontWeight.Bold,
-                )
-            }
-            // grid-cols-3 gap-2 · p-3 rounded-xl bg-surface-container border · w-9 rounded-full · text-xs semibold
-            Grid(columns = 3, gap = 2.tw) {
-                actions.forEach { action ->
-                    add {
-                        val (tint, glyph) = action.cardTint()
-                        Box(
-                            Modifier.fillMaxSize().heightIn(
-                                min = 12.tw,
-                            ).clip(KptTheme.shapes.medium).background(c.surfaceContainerLow)
-                                .border(HAIRLINE, c.surfaceContainerHigh, KptTheme.shapes.medium)
-                                .clickable(role = Role.Button) { onNavigate(HomeNavigation.Quick(action)) }
-                                .padding(3.tw).testTag(action.tag),
-                        ) {
-                            QuickTileBody(
-                                action.cardIcon,
-                                stringResource(
-                                    action.label,
-                                ),
-                                tint,
-                                glyph,
-                                box = 9.tw,
-                                glyph = 5.tw,
-                                shape = CircleShape,
-                                gap = 1.5f.tw,
-                                weight = FontWeight.SemiBold,
-                            )
+            Text(
+                stringResource(Res.string.feature_home_dashboard_quick_actions_title),
+                style = KptTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = c.onSurface,
+            )
+            // 2026-11-28 redesign: 4 per row (7 tiles → 4 + 3), no "N available" counter — but only when
+            // a tile is wide enough for "Collection" whole. On a 360dp phone it split "Collectio / n"
+            // (device, 2026-11-28), so narrower cards fall back to 3 per row.
+            BoxWithConstraints {
+                Grid(columns = if (maxWidth < FOUR_COLUMN_MIN_WIDTH) 3 else 4, gap = 2.tw) {
+                    actions.forEach { action ->
+                        add {
+                            val (tint, glyph) = action.cardTint()
+                            Box(
+                                Modifier.fillMaxSize().heightIn(
+                                    min = 12.tw,
+                                ).clip(KptTheme.shapes.medium).background(c.surfaceContainerLow)
+                                    .border(HAIRLINE, c.surfaceContainerHigh, KptTheme.shapes.medium)
+                                    .clickable(role = Role.Button) { onNavigate(HomeNavigation.Quick(action)) }
+                                    // 4 per row: narrow side padding so "Collection" fits whole on a phone.
+                                    .padding(horizontal = 1.5f.tw, vertical = 3.tw).testTag(action.tag),
+                            ) {
+                                QuickTileBody(
+                                    action.cardIcon,
+                                    stringResource(
+                                        action.label,
+                                    ),
+                                    tint,
+                                    glyph,
+                                    box = 9.tw,
+                                    glyph = 5.tw,
+                                    shape = CircleShape,
+                                    gap = 1.5f.tw,
+                                    weight = FontWeight.SemiBold,
+                                )
+                            }
                         }
                     }
                 }
@@ -196,6 +191,15 @@ internal fun QuickActions(actions: List<QuickAction>, onNavigate: (HomeNavigatio
         }
         return
     }
+    QuickActionsUncarded(actions, onNavigate, style)
+}
+
+/** Below this card-content width a 4-column tile cannot hold "Collection" whole. */
+private val FOUR_COLUMN_MIN_WIDTH = 320.dp
+
+@Composable
+private fun QuickActionsUncarded(actions: List<QuickAction>, onNavigate: (HomeNavigation) -> Unit, style: QuickStyle) {
+    val c = KptTheme.colorScheme
     Column(
         Modifier.testTag(TestTags.Home.QUICK_ACTIONS).padding(top = if (style == QuickStyle.Offline) 2.tw else 0.tw),
         verticalArrangement = Arrangement.spacedBy(3.tw),

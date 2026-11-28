@@ -34,6 +34,7 @@ import cmp.navigation.registry.ForkTabRegistry
 import cmp.navigation.registry.navigateToCreate
 import cmp.navigation.registry.navigateToSearch
 import cmp.navigation.registry.navigateToSearchResult
+import cmp.navigation.registry.rememberSignedInInitials
 import cmp.navigation.registry.searchDestination
 import cmp.navigation.ui.KptRootScaffold
 import cmp.navigation.ui.ScaffoldNavigationData
@@ -160,6 +161,11 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
                 // notificationDestination), but it hangs off the OUTER graph, so it is reached the
                 // same way Settings is.
                 onNotificationIconClick = { ForkBackboneRegistry.navigateToNotification(outerNavController) },
+                // The avatar (with its Profile / Settings menu) moved here from Home's greeting
+                // (2026-11-28 redesign), so every tab root reaches both the same way.
+                avatarInitials = rememberSignedInInitials(),
+                onProfileClick = { ForkBackboneRegistry.navigateToProfile(outerNavController) },
+                onSettingsClick = navigateToSettingsScreen,
             )
         },
         snackbarHost = {

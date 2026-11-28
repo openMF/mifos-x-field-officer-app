@@ -10,8 +10,6 @@
 package kpt.feature.home.dashboard
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,20 +21,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CellTower
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -48,17 +41,13 @@ import kotlinx.datetime.format.DayOfWeekNames
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
-import kpt.core.base.designsystem.component.KptShimmerLoadingBox
 import kpt.core.base.designsystem.theme.KptTheme
-import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.finance
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_afternoon
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_evening
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_morning
 import kpt.feature.home.generated.resources.feature_home_dashboard_offline_label
-import kpt.feature.home.generated.resources.feature_home_dashboard_profile
-import kpt.feature.home.generated.resources.feature_home_dashboard_settings
 import kpt.feature.home.ui.TestTags
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -87,7 +76,7 @@ internal fun String.shortDate(): String = runCatching { shortDate.format(LocalDa
 internal enum class HeaderStyle { Loading, Content, Error, Offline }
 
 @Composable
-internal fun Header(header: HomeHeader, style: HeaderStyle, onSettings: () -> Unit, onProfile: () -> Unit) {
+internal fun Header(header: HomeHeader, style: HeaderStyle) {
     // A preview renders a fixed hour, so its golden does not change with the time of day it was recorded.
     val hour = if (LocalInspectionMode.current) {
         PREVIEW_HOUR
@@ -105,39 +94,24 @@ internal fun Header(header: HomeHeader, style: HeaderStyle, onSettings: () -> Un
         header.businessDate?.headerDate(),
         header.instanceName?.takeUnless { style == HeaderStyle.Offline || it.isBlank() },
     )
-    Row(
+    // 2026-11-28 redesign: TEXT ONLY. The avatar and the settings gear moved to the shell top bar
+    // (cmp-navigation DashboardTopBar — avatar menu → Profile / Settings), so nothing crowds the greeting.
+    Column(
         modifier = Modifier.fillMaxWidth().padding(top = 1.tw).testTag(TestTags.Home.HEADER),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(if (style == HeaderStyle.Loading) 1.5f.tw else 1.tw),
     ) {
-        Column(
-            Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(if (style == HeaderStyle.Loading) 1.5f.tw else 1.tw),
-        ) {
-            Text(
-                text = stringResource(greeting, header.name.toNameCase()),
-                // 01 text-xl bold · 02/04 text-2xl bold · 05 text-2xl extrabold
-                style = if (style == HeaderStyle.Loading) {
-                    KptTheme.typography.titleLarge
-                } else {
-                    KptTheme.typography.headlineSmall
-                },
-                fontWeight = if (style == HeaderStyle.Offline) FontWeight.ExtraBold else FontWeight.Bold,
-                color = c.onSurface,
-                letterSpacing = TIGHT,
-            )
-            HeaderMeta(parts, style)
-        }
-        HeaderAvatar(header, style, onProfile)
-        // Settings sits inline with the greeting — the app has no drawer. Hidden while loading.
-        if (style != HeaderStyle.Loading) {
-            IconButton(onClick = onSettings, modifier = Modifier.testTag(TestTags.Home.SETTINGS)) {
-                Icon(
-                    AppIcons.Settings,
-                    contentDescription = stringResource(Res.string.feature_home_dashboard_settings),
-                    tint = c.onSurfaceVariant,
-                )
-            }
-        }
+        Text(
+            text = stringResource(greeting, header.name.toNameCase()),
+            style = if (style == HeaderStyle.Loading) {
+                KptTheme.typography.titleLarge
+            } else {
+                KptTheme.typography.headlineSmall
+            },
+            fontWeight = FontWeight.Bold,
+            color = c.onSurface,
+            letterSpacing = TIGHT,
+        )
+        HeaderMeta(parts, style)
     }
 }
 
@@ -206,44 +180,6 @@ private fun HeaderMeta(parts: List<String>, style: HeaderStyle) {
                 color = c.onSurfaceVariant,
             )
         }
-    }
-}
-
-/** The trailing avatar: shimmering while loading, initials once loaded, absent on the error states. */
-@Composable
-private fun HeaderAvatar(header: HomeHeader, style: HeaderStyle, onProfile: () -> Unit) {
-    val c = KptTheme.colorScheme
-    val profileLabel = stringResource(Res.string.feature_home_dashboard_profile)
-    when (style) {
-        // 01: the avatar shimmers like everything else that hasn't loaded
-        HeaderStyle.Loading -> KptShimmerLoadingBox(
-            Modifier.size(11.tw).border(HAIRLINE, c.surfaceContainerHigh, CircleShape),
-            shape = CircleShape,
-        )
-        // 02: w-11 h-11 primary-container, ring-2 white, shadow-card
-        HeaderStyle.Content -> Box(
-            modifier = Modifier
-                .size(11.tw)
-                .shadow(CARD_SHADOW, CircleShape)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onProfile)
-                .semantics { contentDescription = profileLabel }
-                .testTag(TestTags.Home.PROFILE)
-                .background(c.primaryContainer, CircleShape)
-                .border(0.5f.tw, c.surfaceContainerLowest, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                header.initials.ifEmpty {
-                    header.name.take(1).uppercase()
-                },
-                style = KptTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = c.primary,
-            )
-        }
-        // 04 / 05 carry no avatar
-        else -> Unit
     }
 }
 

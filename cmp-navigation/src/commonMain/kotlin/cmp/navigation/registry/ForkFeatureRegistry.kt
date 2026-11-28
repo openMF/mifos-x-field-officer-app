@@ -32,7 +32,7 @@ import kpt.feature.client.navigation.clientListDestination
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.client.navigation.openClientRecord
 import kpt.feature.datatable.navigation.navigateToDataTableList
-import kpt.feature.document.navigation.navigateToDocumentList
+import kpt.feature.documents.navigation.navigateToDocumentList
 import kpt.feature.groups.navigation.GroupLinks
 import kpt.feature.groups.navigation.groupsListDestination
 import kpt.feature.groups.navigation.navigateToGroupsDetail
@@ -194,6 +194,7 @@ object ForkFeatureRegistry {
                 openLoanRepayment = { navController.navigateToLoanRepayment(it) },
                 openSavingsSummary = { id, type -> navController.navigateToSavingsSummary(id, type) },
                 openSavingsApproval = { navController.navigateToSavingsApproval(it) },
+                openDocumentList = { type, id -> navController.navigateToDocumentList(type, id) },
             ),
         )
         // Record search belongs to feature/searchrecord; both ends of a search are client screens.

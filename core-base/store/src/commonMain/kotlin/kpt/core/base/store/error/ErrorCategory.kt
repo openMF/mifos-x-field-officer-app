@@ -184,8 +184,19 @@ private fun String.matchesNetworkClassName(): Boolean =
  */
 private val HTTP_CODE_REGEX = Regex("""\b(?:HTTP\s+)?(\d{3})\b""")
 
+/** Ktor's `…) invalid: 403 . Text:` and `HTTP 403` — the status said outright, wherever it sits. */
+private val EXPLICIT_HTTP_CODE_REGEX = Regex("""(?:invalid:\s*|HTTP\s+|"status"\s*:\s*)(\d{3})\b""")
+
+private val URL_REGEX = Regex("""https?://\S+""")
+
+/**
+ * The explicit status first; only then any bare 3-digit number — and never one inside a URL. Ktor's
+ * message leads with the request URL, so `DELETE …/documents/402) invalid: 403` used to read as 402
+ * (QuotaExceeded) because the id came first.
+ */
 private fun String.extractHttpCode(): Int? =
-    HTTP_CODE_REGEX.find(this)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 100..599 }
+    (EXPLICIT_HTTP_CODE_REGEX.find(this) ?: HTTP_CODE_REGEX.find(replace(URL_REGEX, " ")))
+        ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 100..599 }
 
 private fun categorizeHttpCode(code: Int): ErrorCategory = when (code) {
     // 401 only. A 403 is "signed in, but not permitted" — signing in again cannot fix it, and as

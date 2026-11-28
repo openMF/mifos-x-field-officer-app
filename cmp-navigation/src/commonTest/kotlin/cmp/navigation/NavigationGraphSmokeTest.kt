@@ -26,7 +26,6 @@ import kpt.feature.client.navigation.ClientClosureRoute
 import kpt.feature.client.navigation.ClientCollateralDetailsRoute
 import kpt.feature.client.navigation.ClientCollateralRoute
 import kpt.feature.client.navigation.ClientDetailsRoute
-import kpt.feature.client.navigation.ClientDocumentsRoute
 import kpt.feature.client.navigation.ClientGeneralRoute
 import kpt.feature.client.navigation.ClientIdentifiersRoute
 import kpt.feature.client.navigation.ClientProfileRoute
@@ -108,7 +107,6 @@ class NavigationGraphSmokeTest {
         ClientGeneralRoute(clientId = 1),
         ClientIdentifiersRoute(clientId = 1),
         ClientAddressRoute(clientId = 1),
-        ClientDocumentsRoute(clientId = 1),
         ChargeListRoute(resourceType = "clients", resourceId = 1),
         ChargeDetailRoute(resourceType = "loans", resourceId = 1, chargeId = 1),
         ClientStaffRoute(clientId = 1),

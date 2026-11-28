@@ -23,7 +23,6 @@ import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.model.objects.searchrecord.GenericSearchRecord
 import kpt.core.model.objects.searchrecord.RecordType
 import kpt.feature.client.addaddress.ClientAddAddressScreen
-import kpt.feature.client.adddocument.ClientAddDocumentScreen
 import kpt.feature.client.addidentifier.ClientAddIdentifierScreen
 import kpt.feature.client.address.ClientAddressScreen
 import kpt.feature.client.applynew.ClientApplyNewScreen
@@ -37,7 +36,6 @@ import kpt.feature.client.depositaccounts.DepositAccountKind
 import kpt.feature.client.details.ClientDetailsScreen
 import kpt.feature.client.documentpreview.ClientDocumentPreviewScreen
 import kpt.feature.client.documentpreview.NO_DOCUMENT_ID
-import kpt.feature.client.documents.ClientDocumentsScreen
 import kpt.feature.client.editdetails.ClientEditDetailsScreen
 import kpt.feature.client.editprofile.ClientEditProfileScreen
 import kpt.feature.client.fixeddepositapplication.FixedDepositApplicationScreen
@@ -242,14 +240,6 @@ data class ClientEditProfileRoute(
 data class ClientDefaultAccountRoute(val clientId: Int)
 
 /**
- * Attach a document to a client. Reached from the client documents screen's "+".
- *
- * @property clientId the Fineract client id
- */
-@Serializable
-data class ClientAddDocumentRoute(val clientId: Int)
-
-/**
  * Add a postal address to a client. Reached from the client address screen's "+".
  *
  * @property clientId the Fineract client id
@@ -311,14 +301,6 @@ data class ClientSignatureRoute(
 )
 
 /**
- * The client's attached documents. Reached from the profile's "Documents" row.
- *
- * @property clientId the Fineract client id
- */
-@Serializable
-data class ClientDocumentsRoute(val clientId: Int)
-
-/**
  * One saved document, shown in the app. Reached from the documents list's "View" (by
  * [documentId]) and the identifiers list's "View document" (by [matchKey] / [matchPrefix], because
  * an identifier does not know its document's id — see `findIdentifierDocument`).
@@ -371,6 +353,8 @@ data class ClientLinks(
     val openLoanRepayment: (loanId: Int) -> Unit,
     val openSavingsSummary: (accountId: Int, accountType: String) -> Unit,
     val openSavingsApproval: (accountId: Int) -> Unit,
+    /** The shared documents screen (feature/documents) — the same one loans, savings and groups open. */
+    val openDocumentList: (entityType: String, entityId: Int) -> Unit,
 )
 
 /**
@@ -406,7 +390,7 @@ fun NavGraphBuilder.clientListDestination(navController: NavController, links: C
             // drawn inert (RULE-IMPL-DEAD-CLICKABLE-001).
             onNotes = links.openClientNotes,
             onIdentifiers = navController::navigateToClientIdentifiers,
-            onDocuments = navController::navigateToClientDocuments,
+            onDocuments = { links.openDocumentList(Constants.ENTITY_TYPE_CLIENTS, it) },
             onViewAddress = navController::navigateToClientAddress,
             onViewAssociatedAccounts = navController::navigateToClientGeneral,
             // Blocked on Google Maps — see `client-pinpoint-blocked-on-maps-key`.
@@ -583,25 +567,6 @@ private fun NavGraphBuilder.clientAccountDestinations(navController: NavControll
         )
     }
 
-    composableWithPushTransitions<ClientDocumentsRoute> {
-        ClientDocumentsScreen(
-            onNavigateBack = navController::popBackStackSafely,
-            // Live as of cluster C — null (so the "+" was ABSENT, not inert) until the add form
-            // landed. The in-place search filter needs no destination and was always wired.
-            onAddDocument = navController::navigateToClientAddDocument,
-            onViewDocument = { event ->
-                navController.navigateToClientDocumentPreview(
-                    ClientDocumentPreviewRoute(
-                        entityType = Constants.ENTITY_TYPE_CLIENTS,
-                        entityId = event.clientId,
-                        title = event.title,
-                        documentId = event.documentId,
-                    ),
-                )
-            },
-        )
-    }
-
     // One saved document, shown in the app. Nested drill-down, NOT annotated.
     composableWithPushTransitions<ClientDocumentPreviewRoute> {
         ClientDocumentPreviewScreen(onNavigateBack = navController::popBackStackSafely)
@@ -741,15 +706,6 @@ private fun NavGraphBuilder.clientFormDestinations(navController: NavController)
             onNavigateBack = navController::popBackStackSafely,
             // Pop on success: the address list behind re-reads and shows the new row.
             onSaved = navController::popBackStackSafely,
-        )
-    }
-
-    // Attach a document to a client. Nested drill-down, NOT annotated.
-    composableWithPushTransitions<ClientAddDocumentRoute> {
-        ClientAddDocumentScreen(
-            onNavigateBack = navController::popBackStackSafely,
-            // Pop on success: the documents list behind re-reads and shows the new row.
-            onUploaded = navController::popBackStackSafely,
         )
     }
 

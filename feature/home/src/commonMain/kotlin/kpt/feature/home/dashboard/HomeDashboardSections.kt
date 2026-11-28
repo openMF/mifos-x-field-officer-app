@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,9 +32,7 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.common.utils.CurrencyFormatter
 import kpt.core.designsystem.icon.AppIcons
-import kpt.core.designsystem.theme.finance
 import kpt.feature.home.generated.resources.Res
-import kpt.feature.home.generated.resources.feature_home_dashboard_card_error
 import kpt.feature.home.generated.resources.feature_home_dashboard_collections_open
 import kpt.feature.home.generated.resources.feature_home_dashboard_collections_summary
 import kpt.feature.home.generated.resources.feature_home_dashboard_collections_title
@@ -45,7 +42,6 @@ import kpt.feature.home.generated.resources.feature_home_dashboard_portfolio_tit
 import kpt.feature.home.generated.resources.feature_home_dashboard_queue_pending_badge
 import kpt.feature.home.generated.resources.feature_home_dashboard_queue_title
 import kpt.feature.home.generated.resources.feature_home_dashboard_queue_view_all
-import kpt.feature.home.generated.resources.feature_home_dashboard_retry
 import kpt.feature.home.generated.resources.feature_home_dashboard_summary_active_clients
 import kpt.feature.home.generated.resources.feature_home_dashboard_summary_active_loans
 import kpt.feature.home.generated.resources.feature_home_dashboard_summary_collected
@@ -89,52 +85,48 @@ internal fun Section(
     // cache (03: header retry line, the error banner, then the cached figures underneath).
     val failedOverCache = content?.freshnessSignal?.lastError != null
     val failed = slot.state is ScreenState.Error || slot.state is ScreenState.NoNetwork || failedOverCache
-    val carded = slot.id == HomeCardId.PORTFOLIO
-    SectionCard(carded, Modifier.fillMaxWidth().testTag(slot.id.tag)) {
-        Row(verticalAlignment = if (slot.id == HomeCardId.COLLECTIONS) Alignment.Top else Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.tw),
-                ) {
-                    Text(
-                        stringResource(slot.id.title),
-                        style = KptTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = c.onSurface,
+    // 2026-11-28 redesign: every section is a flat hairline card, and its header is ONE row — title
+    // (+ pending pill) at the start, the trailing action at the end, centred on one line. The action
+    // used to align Top beside a title+summary column, which dropped it below the title on device.
+    SectionCard(carded = true, Modifier.fillMaxWidth().testTag(slot.id.tag)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.tw),
+            ) {
+                Text(
+                    stringResource(slot.id.title),
+                    style = KptTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onSurface,
+                )
+                if (data is HomeCard.WorkQueue && data.total + draftCount > 0) {
+                    Chip(
+                        stringResource(
+                            Res.string.feature_home_dashboard_queue_pending_badge,
+                            data.total + draftCount,
+                        ),
+                        container = c.tertiaryContainer,
+                        content = c.onTertiaryContainer,
+                        style = KptTheme.typography.labelMedium,
                     )
-                    if (data is HomeCard.WorkQueue && data.total + draftCount > 0) {
-                        Chip(
-                            stringResource(
-                                Res.string.feature_home_dashboard_queue_pending_badge,
-                                data.total + draftCount,
-                            ),
-                            container = c.tertiaryContainer,
-                            content = c.onTertiaryContainer,
-                            style = KptTheme.typography.labelMedium,
-                        )
-                    }
-                }
-                when {
-                    failed -> Unit
-                    slot.id != HomeCardId.MEETINGS && slot.id != HomeCardId.WORK_QUEUE -> sectionSummary(data)?.let {
-                        Text(
-                            it,
-                            style = KptTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Normal,
-                            color = c.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 1.tw),
-                        )
-                    }
                 }
             }
             SectionTrailing(slot.id, data, businessDate, onNavigate)
         }
-        // 03: "Couldn't load this card · ⟳ Retry" under the title — its own full-width row, so a long
-        // trailing link can never squeeze it (it wrapped one letter per line on a large-font phone).
-        if (failed) {
-            SectionRetryLine(onRetry)
+        if (!failed && slot.id != HomeCardId.MEETINGS && slot.id != HomeCardId.WORK_QUEUE) {
+            sectionSummary(data)?.let {
+                Text(
+                    it,
+                    style = KptTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Normal,
+                    color = c.onSurfaceVariant,
+                )
+            }
         }
+        // A failed card shows its error ONCE — the inline row the card body renders (CardError). The
+        // separate "Couldn't load this card · Retry" line above it doubled the message on device.
         if (failedOverCache) {
             CardError(
                 onRetry,
@@ -181,52 +173,11 @@ private fun SectionTrailing(
     }
 }
 
-/** 03: "Couldn't load this card · ⟳ Retry" — the failed card's own retry line. */
-@Composable
-private fun SectionRetryLine(onRetry: () -> Unit) {
-    val c = KptTheme.colorScheme
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(1.5f.tw),
-        modifier = Modifier.padding(top = 0.5f.tw),
-    ) {
-        Text(
-            stringResource(Res.string.feature_home_dashboard_card_error),
-            style = KptTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.finance.moneyNegative,
-        )
-        Text(META_DOT, style = KptTheme.typography.labelMedium, color = c.onSurfaceVariant)
-        Row(
-            modifier = Modifier.heightIn(
-                min = 8.tw,
-            ).clip(
-                KptTheme.shapes.extraSmall,
-            ).clickable(role = Role.Button, onClick = onRetry).padding(horizontal = 1.tw),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(0.5f.tw),
-        ) {
-            Icon(
-                AppIcons.Refresh,
-                contentDescription = null,
-                tint = c.primary,
-                modifier = Modifier.size(3.5f.tw),
-            )
-            Text(
-                stringResource(Res.string.feature_home_dashboard_retry),
-                style = KptTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = c.primary,
-            )
-        }
-    }
-}
-
-/** 03: `bg-white rounded-2xl p-4 border shadow-sm space-y-3` around a section — or just the column. */
+/** A flat hairline card (12dp radius, 16dp padding) around a section — or just the column. */
 @Composable
 internal fun SectionCard(carded: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     if (carded) {
-        Surface(modifier, padding = 4.tw, shape = KptTheme.shapes.large, bordered = true) {
+        Surface(modifier, padding = 4.tw, shape = KptTheme.shapes.medium, bordered = true) {
             Column(verticalArrangement = Arrangement.spacedBy(3.tw)) { content() }
         }
     } else {

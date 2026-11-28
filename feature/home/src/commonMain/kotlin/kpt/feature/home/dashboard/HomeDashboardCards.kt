@@ -9,19 +9,19 @@
  */
 package kpt.feature.home.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,9 +51,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -372,86 +373,94 @@ internal fun StatTile(label: String, icon: ImageVector, tint: Color, glyph: Colo
 @Composable
 internal fun WorkQueueBody(data: HomeCard.WorkQueue, draftCount: Int, onNavigate: (HomeNavigation) -> Unit) {
     val c = KptTheme.colorScheme
-    // grid grid-cols-2 gap-2.5 — each tile carries its own Stitch tint
-    Grid(columns = 2, gap = 2.5f.tw) {
+    // 2026-11-28 redesign: compact 56dp rows, not 2-column tiles (the tiles were mostly empty space and
+    // pushed the queue off-screen). Each row: tinted icon square · label · tone-coded count · chevron.
+    val rows = buildList<@Composable () -> Unit> {
         data.checkerTasks?.let { n ->
             add {
-                QueueTile(
+                QueueRow(
                     Res.string.feature_home_dashboard_queue_checker,
                     n,
                     Icons.AutoMirrored.Outlined.FactCheck,
                     c.primaryContainer,
                     c.primary,
                     TestTags.Home.QUEUE_CHECKER,
-                ) {
-                    onNavigate(HomeNavigation.CheckerInbox)
-                }
+                ) { onNavigate(HomeNavigation.CheckerInbox) }
             }
         }
         data.awaitingApproval?.let { n ->
             add {
-                QueueTile(
+                QueueRow(
                     Res.string.feature_home_dashboard_queue_approval,
                     n,
                     Icons.Outlined.PendingActions,
                     c.tertiaryContainer,
                     c.tertiary,
                     TestTags.Home.QUEUE_APPROVAL,
-                ) {
-                    onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED))
-                }
+                ) { onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED)) }
             }
         }
         data.awaitingDisbursal?.let { n ->
             add {
-                QueueTile(
+                QueueRow(
                     Res.string.feature_home_dashboard_queue_disbursal,
                     n,
                     Icons.Outlined.Verified,
-                    c.secondaryContainer,
-                    c.secondary,
+                    c.primaryContainer,
+                    c.primary,
                     TestTags.Home.QUEUE_DISBURSAL,
-                ) {
-                    onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_APPROVED))
-                }
+                ) { onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_APPROVED)) }
             }
         }
         data.pendingClients?.let { n ->
             add {
-                QueueTile(
+                QueueRow(
                     Res.string.feature_home_dashboard_queue_pending_clients,
                     n,
                     Icons.Outlined.HowToReg,
-                    AccentColors.blueContainer,
-                    AccentColors.blue,
+                    c.secondaryContainer,
+                    c.secondary,
                     TestTags.Home.QUEUE_PENDING_CLIENTS,
-                ) {
-                    onNavigate(HomeNavigation.PendingClients)
-                }
+                ) { onNavigate(HomeNavigation.PendingClients) }
             }
         }
         data.pendingReschedules?.let { n ->
             add {
-                QueueTile(
+                QueueRow(
                     Res.string.feature_home_dashboard_queue_reschedules,
                     n,
                     Icons.Outlined.EventRepeat,
-                    AccentColors.purpleContainer,
-                    AccentColors.purple,
+                    c.surfaceContainerHigh,
+                    c.onSurfaceVariant,
                     TestTags.Home.QUEUE_RESCHEDULES,
-                ) {
-                    onNavigate(HomeNavigation.Reschedules)
-                }
+                ) { onNavigate(HomeNavigation.Reschedules) }
             }
         }
-        // Stitch 02: the sixth tile is always there — "0" says there is nothing waiting to sync.
-        add { DraftsTile(draftCount) { onNavigate(HomeNavigation.Drafts) } }
+        // ui.yaml queue_drafts: local, hidden at 0.
+        if (draftCount > 0) {
+            add {
+                QueueRow(
+                    Res.string.feature_home_dashboard_queue_drafts,
+                    draftCount,
+                    Icons.Outlined.SyncProblem,
+                    c.tertiaryContainer,
+                    c.tertiary,
+                    TestTags.Home.QUEUE_DRAFTS,
+                ) { onNavigate(HomeNavigation.Drafts) }
+            }
+        }
+    }
+    Column {
+        rows.forEachIndexed { i, row ->
+            if (i > 0) HorizontalDivider(color = c.outlineVariant)
+            row()
+        }
     }
 }
 
-/** `bg-surface-card rounded-xl p-3 shadow-card` — w-7 icon box + text-xs label, text-sm bold count top-right. */
+/** A 56dp work-queue row: tinted icon square · label · count chip in the row's tone (muted at 0) · chevron. */
 @Composable
-internal fun QueueTile(
+internal fun QueueRow(
     label: StringResource,
     count: Int,
     icon: ImageVector,
@@ -460,68 +469,48 @@ internal fun QueueTile(
     tag: String,
     onClick: () -> Unit,
 ) {
-    Surface(Modifier.fillMaxSize().testTag(tag), padding = 3.tw, onClick = onClick) {
-        Row {
-            Column(Modifier.weight(1f)) {
-                IconBox(icon, tint, glyph, box = 7.tw, glyphSize = 4.tw, shape = KptTheme.shapes.small)
-                Spacer(Modifier.height(3.tw))
-                Text(
-                    stringResource(label),
-                    style = KptTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = KptTheme.colorScheme.onSurface,
-                )
-            }
-            Text(
-                "$count",
-                style = KptTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = KptTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
-/** The amber tile: `bg-amber-50/70 border-amber-200/60`, an amber-200 icon box, count on a tertiary badge. */
-@Composable
-internal fun DraftsTile(count: Int, onClick: () -> Unit) {
     val c = KptTheme.colorScheme
-    Surface(
-        Modifier.fillMaxSize().testTag(TestTags.Home.QUEUE_DRAFTS),
-        padding = 3.tw,
-        // opaque blend, not alpha: a translucent Card shows its own shadow through as a dark frame
-        color = lerp(c.surfaceContainerLowest, c.tertiaryContainer, DRAFTS_FILL),
-        border = BorderStroke(HAIRLINE, lerp(c.tertiaryContainer, c.tertiary, DRAFTS_EDGE)),
-        onClick = onClick,
+    val zero = count == 0
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 14.tw)
+            .clip(KptTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.tw),
     ) {
-        Row {
-            Column(Modifier.weight(1f)) {
-                IconBox(
-                    Icons.Outlined.SyncProblem,
-                    lerp(c.tertiaryContainer, c.tertiary, DRAFTS_BOX),
-                    c.onTertiaryContainer,
-                    box = 7.tw,
-                    glyphSize = 4.tw,
-                    shape = KptTheme.shapes.small,
-                )
-                Spacer(Modifier.height(3.tw))
-                Text(
-                    stringResource(Res.string.feature_home_dashboard_queue_drafts),
-                    style = KptTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = c.onTertiaryContainer,
-                )
-            }
-            Chip(
-                "$count",
-                container = c.tertiary,
-                content = c.onTertiary,
-                style = KptTheme.typography.labelMedium,
-                weight = FontWeight.Bold,
-                shape = KptTheme.shapes.extraSmall,
-                horizontal = 1.5f.tw,
-            )
-        }
+        IconBox(
+            icon,
+            if (zero) c.surfaceContainerHigh else tint,
+            if (zero) c.outline else glyph,
+            box = 8.tw,
+            glyphSize = 4.5f.tw,
+            shape = KptTheme.shapes.small,
+        )
+        Text(
+            stringResource(label),
+            modifier = Modifier.weight(1f),
+            style = KptTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = if (zero) c.onSurfaceVariant else c.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Chip(
+            "$count",
+            container = if (zero) c.surfaceContainerHigh else tint,
+            content = if (zero) c.outline else glyph,
+            style = KptTheme.typography.labelMedium,
+            weight = FontWeight.Bold,
+        )
+        Icon(
+            AppIcons.ChevronRight,
+            contentDescription = null,
+            tint = c.onSurfaceVariant,
+            modifier = Modifier.size(4.tw),
+        )
     }
 }
 
