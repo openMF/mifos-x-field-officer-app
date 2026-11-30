@@ -2,13 +2,13 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 92 Kotlin files, 1 test files
+> **Measured:** 99 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
 ## Principal types
 
-`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`, `KptPullToRefreshState`, `LottieConstants`  …and 17 more
+`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`, `KptPullToRefreshState`, `LottieConstants`  …and 20 more
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=9194bb0dfbd10386b927311c380618acd8fb05ad -->
+<!-- api-docs:begin module=core/ui sha=b5519ef93c94adfade2aef98c88248c03f39bbad -->
 ## API reference
 
-_Generated from `core/ui` at tree `9194bb0dfbd1` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `b5519ef93c94` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -1063,16 +1063,16 @@ enum class Status(val color: Color)
 ```
 Status of a listed item.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    PortfolioCard(
+        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
+        status = center.recordStatus,
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+        leading = { IconTile(AppIcons.LocationOn) },
+        onClick = onClick,
 ```
 
 </details>
@@ -1765,60 +1765,6 @@ No-internet message with an optional retry.
 
 </details>
 
-### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/OfflineDownload.kt`
-
-```kotlin
-fun OfflineSelectionBar(
-```
-Shown while list rows are selected: how many, a download action, and a way out of selection.
-
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:129</code></summary>
-
-```kotlin
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-            if (ui.selected.isNotEmpty()) {
-                OfflineSelectionBar(
-                    count = ui.selected.size,
-                    onDownload = { onAction(CenterListAction.DownloadSelected) },
-                    onClear = { onAction(CenterListAction.SelectionCleared) },
-                    modifier = Modifier.padding(vertical = KptTheme.spacing.sm),
-```
-
-</details>
-
-```kotlin
-fun OfflineDownloadDialog(
-```
-Progress of a download. While running it can be cancelled (what is already downloaded stays); once finished it says what could not be downloaded, by name and with the server's reason when it gave one.
-
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:235</code></summary>
-
-```kotlin
-
-    ui.download?.let { progress ->
-        OfflineDownloadDialog(
-            progress = progress,
-            onCancel = { onAction(CenterListAction.DownloadCancelled) },
-            onDone = { onAction(CenterListAction.DownloadDismissed) },
-        )
-```
-
-</details>
-
-```kotlin
-object OfflineDownloadTestTags
-```
-Test tags of the offline download screen.
-
-- `const val SELECTION_BAR = "offline:selectionBar"` — The selection bar.
-- `const val CLEAR = "offline:clear"` — The clear-selection button.
-- `const val DOWNLOAD = "offline:download"` — The download button.
-- `const val DIALOG = "offline:dialog"` — The download dialog.
-- `const val PROGRESS = "offline:progress"` — The progress indicator.
-- `const val FAILURES = "offline:failures"` — The failure list.
-- `const val CANCEL = "offline:cancel"` — The cancel button.
-- `const val DONE = "offline:done"` — The done button.
-
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/PrintTextUtil.kt`
 
 ```kotlin
@@ -1984,6 +1930,495 @@ The navigation route string for a `@Serializable` route object.
 fun <T : Any> KClass<T>.toObjectKClassNavigationRoute(): String = this.serializer().descriptor.serialName
 ```
 The route string for a route object's `KClass` — its serial name.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt`
+
+```kotlin
+fun portfolioColumns(maxWidth: Dp): Int = when
+```
+One column on a phone, two from 600dp, three from 840dp — the window size classes.
+
+```kotlin
+fun PortfolioCard(
+```
+The card all three lists share: a leading tile, the name with its status pill, the account line, then whatever detail rows the list adds. The whole card is the tap target.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:299</code></summary>
+
+```kotlin
+    highlight: String = "",
+) {
+    PortfolioCard(
+        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
+        status = center.recordStatus,
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+```
+
+</details>
+
+```kotlin
+fun StatusPill(status: RecordStatus, serverLabel: String?, modifier: Modifier = Modifier)
+```
+Status as a word in a tinted pill — never colour alone. `serverLabel` names an `RecordStatus.Other` state.
+
+```kotlin
+fun statusLabel(status: RecordStatus, serverLabel: String?): String = when (status)
+```
+The localized word for `status`; an unknown state keeps the server's label.
+
+```kotlin
+fun StatusFilterRow(
+```
+All · Active · Pending · Closed with counts. Single-select; `counts` null while loading hides the numbers.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:255</code></summary>
+
+```kotlin
+private fun ListHeader(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+        StatusFilterRow(
+            selected = ui.status,
+            counts = view.counts,
+            onSelect = { onAction(CenterListAction.StatusSelected(it)) },
+        )
+```
+
+</details>
+
+```kotlin
+fun MetaRow(modifier: Modifier = Modifier, content: @Composable () -> Unit)
+```
+One wrapping row of small icon + text items: officer, date, phone, center, office.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:310</code></summary>
+
+```kotlin
+        highlight = highlight,
+    ) {
+        MetaRow {
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+```
+
+</details>
+
+```kotlin
+fun MetaItem(
+```
+A small icon and its label, muted. `description` replaces the label for screen readers when given.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:313</code></summary>
+
+```kotlin
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun OfficerItem(staffName: String?)
+```
+The loan officer, first name first.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:311</code></summary>
+
+```kotlin
+    ) {
+        MetaRow {
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+    }
+```
+
+</details>
+
+```kotlin
+fun RecordDateItem(date: RecordDate?)
+```
+"Active since …" or, for a record never activated, "Submitted …" in the pending tone.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:312</code></summary>
+
+```kotlin
+        MetaRow {
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun InitialsAvatar(initials: String, modifier: Modifier = Modifier, status: RecordStatus = RecordStatus.Active)
+```
+A circular avatar with a person's initials, tinted amber while the record is pending.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/list/ClientListScreen.kt:316</code></summary>
+
+```kotlin
+                )
+            } else {
+                InitialsAvatar(
+                    initialsOf(client.firstname, client.lastname, client.displayName),
+                    status = client.recordStatus,
+                )
+            }
+```
+
+</details>
+
+```kotlin
+fun IconTile(
+```
+A rounded square holding an icon — groups, centers and business clients.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:304</code></summary>
+
+```kotlin
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+        leading = { IconTile(AppIcons.LocationOn) },
+        onClick = onClick,
+        modifier = modifier.testTag(CenterListTestTags.ROW),
+        synced = center.sync,
+        highlight = highlight,
+```
+
+</details>
+
+```kotlin
+fun OfflineListBanner(modifier: Modifier = Modifier)
+```
+The tertiary strip shown above a list rendered from the saved copy.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:142</code></summary>
+
+```kotlin
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (!isOnline) Box(Modifier.testTag(CenterListTestTags.OFFLINE)) { OfflineListBanner() }
+            // No TopAppBar: Centers is a TAB ROOT and the dashboard shell draws one bar above every
+            // tab root. Only the pill search stays pinned; the chips and the summary line are the
+            // first item of the list's own scroll, and sort + office live in a bottom sheet.
+            if (rows !is ScreenState.Empty) {
+```
+
+</details>
+
+```kotlin
+val PortfolioCardShape = RoundedCornerShape(16.dp)
+```
+The list card's shape — 16dp corners, shared with the skeleton so loading matches content.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioStates.kt:77</code></summary>
+
+```kotlin
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = PortfolioCardShape,
+        colors = CardDefaults.cardColors(containerColor = KptTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(
+            modifier = Modifier.padding(KptTheme.spacing.md),
+```
+
+</details>
+
+```kotlin
+fun highlightMatch(text: String, query: String, color: Color): AnnotatedString = buildAnnotatedString
+```
+`text` with every case-insensitive occurrence of `query` in bold `color` — the search match on a card name ("Dulce **Maria** Garcia"). A blank query returns the text unstyled.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioFilters.kt`
+
+```kotlin
+fun PortfolioSearchBar(
+```
+The pinned pill search: search icon, the query, a clear button once typed, and the sort-and-filter button with a badge counting the filters in force (sort + offices).
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:152</code></summary>
+
+```kotlin
+                        .testTag(CenterListTestTags.SEARCH),
+                ) {
+                    PortfolioSearchBar(
+                        query = ui.query,
+                        onQueryChange = { onAction(CenterListAction.QueryChanged(it)) },
+                        activeFilters = ui.activeFilters,
+                        onOpenFilters = { onAction(CenterListAction.FilterVisibilityToggled) },
+```
+
+</details>
+
+```kotlin
+fun ActiveOfficeChips(offices: Set<String>, onRemove: (String) -> Unit, modifier: Modifier = Modifier)
+```
+One removable chip per office in force — "Office: CENTRAL ✕". Draws nothing when none are.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:260</code></summary>
+
+```kotlin
+            onSelect = { onAction(CenterListAction.StatusSelected(it)) },
+        )
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(CenterListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(CenterListAction.FilterVisibilityToggled) },
+```
+
+</details>
+
+```kotlin
+fun SummaryLine(
+```
+"42 of 100 clients" on the left, "Sort: Activation date ▾" on the right; the sort opens the sheet. A null `sortLabel` reads "Sort: Default order".
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:261</code></summary>
+
+```kotlin
+        )
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(CenterListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(CenterListAction.FilterVisibilityToggled) },
+        )
+```
+
+</details>
+
+```kotlin
+fun SortFilterSheet(
+```
+Sort and office in one bottom sheet. Choices apply as they are tapped, so `showCount` ("42 clients") is always the live result; Show closes the sheet, Reset clears sort and offices.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:219</code></summary>
+
+```kotlin
+@Composable
+private fun FilterSheet(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
+    SortFilterSheet(
+        sortOptions = CenterSort.entries.map { stringResource(it.labelRes()) },
+        selectedSort = ui.sort?.ordinal ?: -1,
+        onSortSelected = { onAction(CenterListAction.SortChanged(CenterSort.entries.getOrNull(it))) },
+        // Derived from the loaded rows, never a second fetch.
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioGrid.kt`
+
+```kotlin
+fun <T> PortfolioGrid(
+```
+The cards of a client / group / center list, 1 / 2 / 3 columns by width, with `header` (status chips, the open filter panel, the result count) as the first, full-width item of the SAME scroll. The header scrolls away with the cards.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:177</code></summary>
+
+```kotlin
+                modifier = Modifier.fillMaxSize().testTag(CenterListTestTags.REFRESH),
+            ) { loaded, _ ->
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id ?: it.hashCode() },
+                    modifier = Modifier.testTag(CenterListTestTags.GRID),
+                    header = {
+```
+
+</details>
+
+```kotlin
+val FAB_CLEARANCE: Dp = 96.dp
+```
+Room under the last card so the extended Create FAB never covers it.
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:273</code></summary>
+
+```kotlin
+                top = KptTheme.spacing.md,
+                end = KptTheme.spacing.md,
+                bottom = FAB_CLEARANCE,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(if (preferences.grid) KptTheme.spacing.md else 0.dp),
+            modifier = Modifier
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioRecord.kt`
+
+```kotlin
+enum class RecordStatus
+```
+A record's lifecycle state, read from its Fineract status code.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/offline/OfflineSyncStores.kt:75</code></summary>
+
+```kotlin
+ */
+// logout-exempt: local-only MutableStore keyed by user; outside the StoreCacheManager purge by design
+@StoreProvider(id = "offlineRecordStatus", logout = false)
+fun provideOfflineRecordStatusStore(
+    dao: OfflineSyncDao,
+): MutableStore<OfflineRecordKey, RecordSyncStatus> = StoreFactory.createOfflineMutableStore(
+    sourceOfTruth = SourceOfTruth.of(
+```
+
+</details>
+
+```kotlin
+fun recordStatusOf(code: String?): RecordStatus = when (code?.substringAfterLast('.')?.lowercase())
+```
+Reads the state from a Fineract status code; groups use `clientStatusType.*`, centers `groupingStatusType.*`.
+
+```kotlin
+enum class StatusFilter
+```
+The status chip row. Closed covers every end state; `RecordStatus.Other` shows only under All.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:104</code></summary>
+
+```kotlin
+            CenterListAction.FiltersCleared ->
+                mutableStateFlow.value = state.copy(
+                    status = StatusFilter.All,
+                    selectedOffices = emptySet(),
+                    query = "",
+                )
+```
+
+</details>
+
+```kotlin
+fun <T> statusCounts(rows: List<T>, status: (T) -> RecordStatus): Map<StatusFilter, Int> =
+```
+How many `rows` each chip would show. Pass rows already narrowed by search and office, never by status.
+
+```kotlin
+fun flipStaffName(staffName: String?): String?
+```
+"Zepeda, Irving" → "Irving Zepeda"; a name without a comma is shown as sent; blank → null.
+
+```kotlin
+sealed interface RecordDate
+```
+The card's date line: when the record became active, or when it was submitted if it never did.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt:300</code></summary>
+
+```kotlin
+/** "Active since …" or, for a record never activated, "Submitted …" in the pending tone. */
+@Composable
+fun RecordDateItem(date: RecordDate?) {
+    when (date) {
+        is RecordDate.ActiveSince -> MetaItem(
+            AppIcons.Calendar,
+            stringResource(Res.string.core_ui_record_active_since, date.date),
+```
+
+</details>
+
+```kotlin
+fun recordDateOf(
+```
+The activation date when there is one, else the submitted date, else null (no date line).
+
+```kotlin
+fun activationSortKey(activationDate: List<Int?>?): Int =
+```
+Sort key for "Activation date, newest first": pending records (no date) sort last.
+
+```kotlin
+fun initialsOf(firstname: String?, lastname: String?, displayName: String?): String
+```
+Two letters for the avatar: first letter of the first name and of the last name, else of the first two words.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioStates.kt`
+
+```kotlin
+fun ListMessage(
+```
+A centred icon, title, one muted line and an optional button — the empty and filtered-empty states.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:167</code></summary>
+
+```kotlin
+                loading = { SkeletonGrid(ui, onAction) },
+                empty = {
+                    ListMessage(
+                        icon = AppIcons.LocationOn,
+                        title = stringResource(Res.string.feature_center_empty_title),
+                        body = stringResource(Res.string.feature_center_empty_body),
+                        modifier = Modifier.testTag(CenterListTestTags.EMPTY),
+```
+
+</details>
+
+```kotlin
+fun SkeletonCard(modifier: Modifier = Modifier)
+```
+A card-shaped placeholder while the list loads: a circle, two bars and a pill.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:283</code></summary>
+
+```kotlin
+            )
+        },
+    ) { SkeletonCard() }
+}
+
+/**
+ * One center — everything on it comes from the list response, no per-row request. The tick marks a
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioTestTags.kt`
+
+```kotlin
+object PortfolioTestTags
+```
+Test tags shared by the client, group and center list cards.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt:174</code></summary>
+
+```kotlin
+            .background(container)
+            .padding(horizontal = KptTheme.spacing.sm, vertical = 2.dp)
+            .testTag(PortfolioTestTags.STATUS_PILL),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(12.dp))
+```
+
+</details>
+
+- `const val STATUS_ROW = "portfolio:status-row"` — The status chip row.
+- `const val STATUS_CHIP = "portfolio:status-chip:"` — One status chip, suffixed with the filter name in lower case.
+- `const val STATUS_PILL = "portfolio:status-pill"` — The status pill on a card.
+- `const val OFFLINE_BANNER = "portfolio:offline-banner"` — The offline banner above a list.
+- `const val SEARCH = "portfolio:search"` — The pill search field.
+- `const val FILTER_BUTTON = "portfolio:filter-button"` — The sort-and-filter button inside the search pill.
+- `const val SORT_BUTTON = "portfolio:sort-button"` — The "Sort: …" button on the summary line.
+- `const val SHEET = "portfolio:sheet"` — The sort-and-filter bottom sheet.
+- `const val SHEET_SHOW = "portfolio:sheet-show"` — The sheet's Show button.
+- `const val SHEET_RESET = "portfolio:sheet-reset"` — The sheet's Reset button.
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/scaffold/KptForkScaffold.kt`
 
@@ -2522,5 +2957,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_37 type(s), 199 function(s)/property(ies); 211 carry KDoc at source; 2 authored example(s); 106 live call site(s)._
+_40 type(s), 227 function(s)/property(ies); 242 carry KDoc at source; 2 authored example(s); 126 live call site(s)._
 <!-- api-docs:end -->

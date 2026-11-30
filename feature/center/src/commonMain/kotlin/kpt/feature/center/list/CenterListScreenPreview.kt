@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.center.Center
+import kpt.core.model.client.ClientStatus
+import kpt.core.model.loan.LoanTimeline
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
@@ -20,35 +22,72 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
  * discovers these from commonMain and renders them off `desktopTest`. The Koin-bound
  * `CenterListScreen` is not previewed; its stateless `CenterListContent` is.
  *
- * Names and account numbers are PREVIEW FIXTURE DATA (server content, not app copy), hence
+ * Names, officers and account numbers are PREVIEW FIXTURE DATA (server content, not app copy), hence
  * `// i18n:skip`.
  */
 
 // i18n:skip — preview fixtures
+private fun status(state: String) = ClientStatus(code = "groupingStatusType.$state", value = state)
+
+// i18n:skip — preview fixtures
 internal val previewCenters = listOf(
-    Center(id = 1, accountNo = "000000001", name = "Ward 4 Centre", officeName = "Head Office", active = true),
-    Center(id = 2, accountNo = "000000002", name = "Riverside Centre", officeName = "Branch A", active = true),
-    Center(id = 3, accountNo = "000000003", name = "Market Road Centre", officeName = "Branch A", active = false),
+    Center(
+        id = 1,
+        accountNo = "000000001",
+        name = "Ward 4 Centre",
+        officeName = "Head Office",
+        staffName = "Zepeda, Irving",
+        status = status("active"),
+        activationDate = listOf(2024, 2, 5),
+        externalId = "CEN-001",
+        sync = true,
+    ),
+    Center(
+        id = 2,
+        accountNo = "000000002",
+        name = "Riverside Centre",
+        officeName = "Branch A",
+        staffName = "Ruiz, Ana",
+        status = status("active"),
+        activationDate = listOf(2024, 9, 10),
+    ),
+    Center(
+        id = 3,
+        accountNo = "000000003",
+        name = "Market Road Centre",
+        officeName = "Branch A",
+        status = status("pending"),
+        timeline = LoanTimeline(submittedOnDate = listOf(2025, 3, 10)),
+    ),
 )
+
+private fun content(ui: CenterListState = CenterListState()) = ScreenState.Content(previewCenters.viewFor(ui))
 
 @Preview
 @Composable
 internal fun CenterListContentPreview() {
     KptTheme {
-        CenterListContent(ui = CenterListState(), rows = ScreenState.Content(previewCenters), onAction = {})
+        CenterListContent(ui = CenterListState(), rows = content(), onAction = {}, canCreate = true)
     }
 }
 
 @Preview
 @Composable
 internal fun CenterListContentFilteredPreview() {
-    // Filter chips visible with one office selected — the state the chips themselves render.
+    // Filter panel open with one office selected — the state the chips themselves render.
+    val ui = CenterListState(selectedOffices = setOf("Branch A"), filtersVisible = true)
     KptTheme {
-        CenterListContent(
-            ui = CenterListState(selectedOffices = setOf("Branch A"), filtersVisible = true),
-            rows = ScreenState.Content(previewCenters.filter { it.officeName == "Branch A" }),
-            onAction = {},
-        )
+        CenterListContent(ui = ui, rows = content(ui), onAction = {})
+    }
+}
+
+/** Rows loaded but the search matches none — the Clear filters state, not the empty roster. */
+@Preview
+@Composable
+internal fun CenterListFilteredEmptyPreview() {
+    val ui = CenterListState(query = "Tlalpan")
+    KptTheme {
+        CenterListContent(ui = ui, rows = content(ui), onAction = {})
     }
 }
 
@@ -56,46 +95,15 @@ internal fun CenterListContentFilteredPreview() {
 @Composable
 internal fun CenterListContentEmptyPreview() {
     KptTheme {
-        CenterListContent(ui = CenterListState(), rows = ScreenState.Empty, onAction = {})
+        CenterListContent(ui = CenterListState(), rows = ScreenState.Empty, onAction = {}, canCreate = true)
     }
 }
 
-/** Selection mode (two centers long-pressed) — the selection bar and highlighted rows. */
+/** The saved copy under the offline banner: no Create, no long-press. */
 @Preview
 @Composable
-internal fun CenterListSelectionPreview() {
+internal fun CenterListOfflinePreview() {
     KptTheme {
-        CenterListContent(
-            ui = CenterListState(selected = setOf(1, 2)),
-            rows = ScreenState.Content(previewCenters),
-            onAction = {},
-        )
-    }
-}
-
-/** A finished download that could not fetch one record — the failure is named, with the server's reason. */
-@Preview
-@Composable
-internal fun CenterListDownloadPreview() {
-    KptTheme {
-        CenterListContent(
-            ui = CenterListState(
-                // i18n:skip — preview fixture
-                download = kpt.core.model.offline.DownloadProgress(
-                    completed = 2,
-                    total = 2,
-                    records = 37,
-                    finished = true,
-                    failures = listOf(
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
-            rows = ScreenState.Content(previewCenters.map { it.copy(sync = true) }),
-            onAction = {},
-        )
+        CenterListContent(ui = CenterListState(), rows = content(), onAction = {}, isOnline = false)
     }
 }

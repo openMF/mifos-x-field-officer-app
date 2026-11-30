@@ -797,16 +797,16 @@ RefreshableScreenContent(stream = viewModel.rates) { rates, _ -> RatesList(rates
 
 </details>
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:117</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:162</code></summary>
 
 ```kotlin
-        },
-    ) { padding ->
-        RefreshableScreenContent(
-            state = charge,
-            onRefresh = { onAction(ChargeDetailAction.OnRefresh) },
-            modifier = Modifier.fillMaxSize().padding(padding),
-            // Deleted elsewhere, or a link to a charge the account no longer carries.
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
+
+            RefreshableScreenContent(
+                state = rows,
+                onRefresh = { onAction(CenterListAction.Refresh) },
+                loading = { SkeletonGrid(ui, onAction) },
+                empty = {
 ```
 
 </details>
@@ -824,16 +824,16 @@ RefreshableScreenContent(state = uiState, onRefresh = viewModel::onRefresh) { da
 
 </details>
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:117</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:162</code></summary>
 
 ```kotlin
-        },
-    ) { padding ->
-        RefreshableScreenContent(
-            state = charge,
-            onRefresh = { onAction(ChargeDetailAction.OnRefresh) },
-            modifier = Modifier.fillMaxSize().padding(padding),
-            // Deleted elsewhere, or a link to a charge the account no longer carries.
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
+
+            RefreshableScreenContent(
+                state = rows,
+                onRefresh = { onAction(CenterListAction.Refresh) },
+                loading = { SkeletonGrid(ui, onAction) },
+                empty = {
 ```
 
 </details>
@@ -963,16 +963,16 @@ fun DefaultErrorContent(
 ```
 The framework's error rendering, with the retry affordance wired to the screen's stream.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/list/ClientListScreen.kt:199</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:174</code></summary>
 
 ```kotlin
-                state = rows,
-                onRefresh = { onAction(ClientListAction.Refresh) },
-                error = { DefaultErrorContent(it, retry) },
-                modifier = Modifier.fillMaxSize().testTag(ClientListTestTags.REFRESH),
-            ) { clients, _ ->
-                LazyColumn(modifier = Modifier.testTag(ClientListTestTags.LIST)) {
-                    items(clients) { client ->
+                    )
+                },
+                error = { DefaultErrorContent(it, { onAction(CenterListAction.Retry) }) },
+                modifier = Modifier.fillMaxSize().testTag(CenterListTestTags.REFRESH),
+            ) { loaded, _ ->
+                PortfolioGrid(
+                    items = loaded.rows,
 ```
 
 </details>

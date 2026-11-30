@@ -524,16 +524,16 @@ data class ClientStatus(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientStatusEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/applynew/ClientApplyNewViewModel.kt:103</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:30</code></summary>
 
 ```kotlin
- */
-internal fun Client.canApplyForNewAccount(): Boolean =
-    status?.value == ClientStatus.STATUS_ACTIVE
 
-internal sealed interface ClientApplyNewEvent {
-    data object NavigateBack : ClientApplyNewEvent
-    data class OpenApplication(val item: ApplyNewItem, val clientId: Int) : ClientApplyNewEvent
+// i18n:skip — preview fixtures
+private fun status(state: String) = ClientStatus(code = "groupingStatusType.$state", value = state)
+
+// i18n:skip — preview fixtures
+internal val previewCenters = listOf(
+    Center(
 ```
 
 </details>
@@ -1525,7 +1525,7 @@ data class GroupAccounts(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupAccounts`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:83</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:86</code></summary>
 
 ```kotlin
     /** Members / accounts — Loading until a test sets them. */
@@ -1585,7 +1585,7 @@ data class GroupWithAssociations(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupWithAssociations`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:82</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:85</code></summary>
 
 ```kotlin
 
@@ -1732,16 +1732,16 @@ data class Loan(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `Loan`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/loanaccounts/ClientLoanAccountsScreen.kt:298</code></summary>
 
 ```kotlin
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
+        accountNo = loan.accountNo ?: notAvailable,
+        loanProduct = loan.productName ?: notAvailable,
+        originalLoan = loan.originalLoan?.let(money) ?: notAvailable,
+        // A pending loan has no amounts yet, so the original showed "N/A" rather than a formatted
+        // zero on both of these — kept, for the same reason the summary blanks its figures.
+        amountPaid = loan.amountPaid.forPendingAware(loan, money, notAvailable),
+        loanBalance = loan.loanBalance.forPendingAware(loan, money, notAvailable),
 ```
 
 </details>
@@ -1974,16 +1974,16 @@ data class LoanTimeline(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTimelineEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/approval/LoanApprovalViewModelTest.kt:233</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:60</code></summary>
 
 ```kotlin
-            LoanWithAssociations(
-                id = 7,
-                timeline = LoanTimeline(expectedDisbursementDate = listOf(2026)),
-            ),
-        )
+        officeName = "Branch A",
+        status = status("pending"),
+        timeline = LoanTimeline(submittedOnDate = listOf(2025, 3, 10)),
+    ),
+)
 
-        vm.prefill.test {
+private fun content(ui: CenterListState = CenterListState()) = ScreenState.Content(previewCenters.viewFor(ui))
 ```
 
 </details>
@@ -2845,16 +2845,16 @@ data class LoanTimeline(
 ```
 A loan timeline.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/approval/LoanApprovalViewModelTest.kt:233</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:60</code></summary>
 
 ```kotlin
-            LoanWithAssociations(
-                id = 7,
-                timeline = LoanTimeline(expectedDisbursementDate = listOf(2026)),
-            ),
-        )
+        officeName = "Branch A",
+        status = status("pending"),
+        timeline = LoanTimeline(submittedOnDate = listOf(2025, 3, 10)),
+    ),
+)
 
-        vm.prefill.test {
+private fun content(ui: CenterListState = CenterListState()) = ScreenState.Content(previewCenters.viewFor(ui))
 ```
 
 </details>
@@ -4270,16 +4270,16 @@ data class Loan(
 ```
 A loan.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/loanaccounts/ClientLoanAccountsScreen.kt:298</code></summary>
 
 ```kotlin
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
+        accountNo = loan.accountNo ?: notAvailable,
+        loanProduct = loan.productName ?: notAvailable,
+        originalLoan = loan.originalLoan?.let(money) ?: notAvailable,
+        // A pending loan has no amounts yet, so the original showed "N/A" rather than a formatted
+        // zero on both of these — kept, for the same reason the summary blanks its figures.
+        amountPaid = loan.amountPaid.forPendingAware(loan, money, notAvailable),
+        loanBalance = loan.loanBalance.forPendingAware(loan, money, notAvailable),
 ```
 
 </details>
@@ -4350,16 +4350,16 @@ data class Status(
 ```
 Lifecycle status flags of an account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    PortfolioCard(
+        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
+        status = center.recordStatus,
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+        leading = { IconTile(AppIcons.LocationOn) },
+        onClick = onClick,
 ```
 
 </details>
@@ -5369,16 +5369,16 @@ class Code
 ```
 Created by ishankhanna on 16/06/14.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addaddress/ClientAddAddressScreen.kt:243</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:179</code></summary>
 
 ```kotlin
-
-        AppOutlinedTextField(
-            value = state.postalCode,
-            onValueChange = { onAction(ClientAddAddressAction.UpdatePostalCode(it)) },
-            label = stringResource(Res.string.feature_client_postal_code),
-            isError = state.errors.postalCode,
-            errorText = state.errors.postalCode
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id ?: it.hashCode() },
+                    modifier = Modifier.testTag(CenterListTestTags.GRID),
+                    header = {
+                        Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+                            ListHeader(ui, loaded, onAction)
 ```
 
 </details>
@@ -6421,16 +6421,16 @@ data class Status(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    PortfolioCard(
+        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
+        status = center.recordStatus,
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+        leading = { IconTile(AppIcons.LocationOn) },
+        onClick = onClick,
 ```
 
 </details>
@@ -7539,16 +7539,16 @@ data class DownloadProgress(
 ```
 Progress of an offline download — centers or groups the officer selected, walked down to every client and active account they hold, so those screens open with no connection.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:84</code></summary>
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/offline/OfflineSync.kt:158</code></summary>
 
 ```kotlin
-            ui = CenterListState(
-                // i18n:skip — preview fixture
-                download = kpt.core.model.offline.DownloadProgress(
-                    completed = 2,
-                    total = 2,
-                    records = 37,
-                    finished = true,
+
+/** The job as the centre / group lists' progress dialog draws it (`core/ui` OfflineDownload). */
+fun SyncJob.toDownloadProgress(): DownloadProgress = DownloadProgress(
+    completed = done,
+    total = total,
+    current = currentLabel,
+    records = reads,
 ```
 
 </details>
@@ -7558,16 +7558,16 @@ data class DownloadFailure(val item: String, val reason: String?)
 ```
 One thing that could not be downloaded: what it was, and the server's reason when it gave one.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:181</code></summary>
 
 ```kotlin
-                    finished = true,
-                    failures = listOf(
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
+            reads = 1037,
+            failures = listOf(
+                DownloadFailure(
+                    "Loan 000001475 · documents",
+                    "Access denied (403): User has no authority to: READ_DOCUMENT",
+                ),
+                DownloadFailure(
 ```
 
 </details>
@@ -7584,16 +7584,16 @@ enum class RecordKind
 ```
 The three levels an officer can keep on the device (Settings → Offline sync).
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/navigation/OfflineSyncRoute.kt:49</code></summary>
 
 ```kotlin
-        val rows = (screenState.value as? ScreenState.Content)?.data.orEmpty()
-        val targets = rows.mapNotNull { c ->
-            c.id?.takeIf { it in state.selected }?.let { SyncTarget(RecordKind.CENTRE, it, c.name ?: "#$it") }
-        }
-        if (targets.isEmpty() || watch?.isActive == true) return
-        mutableStateFlow.value = state.copy(selected = emptySet(), download = DownloadProgress(total = targets.size))
-        val requestedAt = nowMs()
+            onOpenRecord = { kind, id ->
+                when (kind) {
+                    RecordKind.CENTRE -> links.openCenter(id)
+                    RecordKind.GROUP -> links.openGroup(id)
+                    RecordKind.CLIENT -> links.openClient(id)
+                }
+            },
 ```
 
 </details>
@@ -7603,16 +7603,16 @@ data class SyncTarget(val kind: RecordKind, val id: Int, val name: String)
 ```
 One record the officer chose to keep on the device.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:157</code></summary>
 
 ```kotlin
-        val rows = (screenState.value as? ScreenState.Content)?.data.orEmpty()
-        val targets = rows.mapNotNull { c ->
-            c.id?.takeIf { it in state.selected }?.let { SyncTarget(RecordKind.CENTRE, it, c.name ?: "#$it") }
-        }
-        if (targets.isEmpty() || watch?.isActive == true) return
-        mutableStateFlow.value = state.copy(selected = emptySet(), download = DownloadProgress(total = targets.size))
-        val requestedAt = nowMs()
+            status = SyncJobStatus.RUNNING,
+            targets = listOf(
+                SyncTarget(RecordKind.CENTRE, 18, "Arin Savings"),
+                SyncTarget(RecordKind.CLIENT, 205, "Irving Zamora"),
+            ),
+            // done = 1: a determinate bar (done = 0 animates indeterminately, which no golden can pin).
+            done = 1,
 ```
 
 </details>
@@ -7660,16 +7660,16 @@ enum class SyncJobStatus
 ```
 Lifecycle status of a sync job.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:168</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:155</code></summary>
 
 ```kotlin
-            downloads.latestJob.value = SyncJob(
-                1,
-                SyncJobStatus.FINISHED,
-                listOf(SyncTarget(RecordKind.CENTRE, 2, "x")),
-                done = 1,
-                startedAtMs = 1,
-            )
+        job = SyncJob(
+            id = 7,
+            status = SyncJobStatus.RUNNING,
+            targets = listOf(
+                SyncTarget(RecordKind.CENTRE, 18, "Arin Savings"),
+                SyncTarget(RecordKind.CLIENT, 205, "Irving Zamora"),
+            ),
 ```
 
 </details>
@@ -7679,16 +7679,16 @@ data class SyncJob(
 ```
 One background download. `done`/`total` count the chosen records; `reads` every server read so far (the job discovers a record's tree as it walks it, so a read total is not known up front).
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:153</code></summary>
 
 ```kotlin
-            testScheduler.advanceUntilIdle()
-            // The background job finishes; the dialog follows its durable row.
-            downloads.latestJob.value = SyncJob(
-                1,
-                SyncJobStatus.FINISHED,
-                listOf(SyncTarget(RecordKind.CENTRE, 2, "x")),
-                done = 1,
+    base.copy(
+        records = inventory.map { if (it.id == 18) it.copy(status = RecordSyncStatus.SYNCING) else it },
+        job = SyncJob(
+            id = 7,
+            status = SyncJobStatus.RUNNING,
+            targets = listOf(
+                SyncTarget(RecordKind.CENTRE, 18, "Arin Savings"),
 ```
 
 </details>
@@ -8110,16 +8110,16 @@ data class Status(
 ```
 Lifecycle status flags of an account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    PortfolioCard(
+        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
+        status = center.recordStatus,
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+        leading = { IconTile(AppIcons.LocationOn) },
+        onClick = onClick,
 ```
 
 </details>

@@ -1628,7 +1628,7 @@ data class GroupAccounts(
 ```
 The loan and savings accounts of a group.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:83</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:86</code></summary>
 
 ```kotlin
     /** Members / accounts — Loading until a test sets them. */
@@ -1711,7 +1711,7 @@ data class GroupWithAssociations(
 ```
 Created by ishankhanna on 29/06/14.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:82</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:85</code></summary>
 
 ```kotlin
 
@@ -1868,16 +1868,16 @@ data class Loan(
 ```
 A loan.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/loanaccounts/ClientLoanAccountsScreen.kt:298</code></summary>
 
 ```kotlin
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
+        accountNo = loan.accountNo ?: notAvailable,
+        loanProduct = loan.productName ?: notAvailable,
+        originalLoan = loan.originalLoan?.let(money) ?: notAvailable,
+        // A pending loan has no amounts yet, so the original showed "N/A" rather than a formatted
+        // zero on both of these — kept, for the same reason the summary blanks its figures.
+        amountPaid = loan.amountPaid.forPendingAware(loan, money, notAvailable),
+        loanBalance = loan.loanBalance.forPendingAware(loan, money, notAvailable),
 ```
 
 </details>

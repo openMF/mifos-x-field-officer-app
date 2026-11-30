@@ -127,19 +127,36 @@
     <string name="core_ui_document_viewer_open_failed">This PDF could not be opened.</string>
     <string name="core_ui_document_viewer_unsupported">This file type cannot be previewed. Use Share to open it in another app.</string>
     <string name="core_ui_document_viewer_image_description">Document image</string>
-    <!-- Offline download — shared by the center and group lists (OfflineDownload.kt). -->
-    <string name="core_ui_offline_selected">%1$d selected</string>
-    <string name="core_ui_offline_download">Download for offline use</string>
-    <string name="core_ui_offline_clear_selection">Clear selection</string>
-    <string name="core_ui_offline_downloading">Downloading for offline use</string>
-    <string name="core_ui_offline_downloaded">Download complete</string>
-    <string name="core_ui_offline_progress">%1$d of %2$d · %3$d records</string>
-    <string name="core_ui_offline_current">Now: %1$s</string>
-    <string name="core_ui_offline_failures">%1$d could not be downloaded:</string>
-    <string name="core_ui_offline_cancel">Cancel</string>
-    <string name="core_ui_offline_done">Done</string>
     <string name="core_ui_fab_create">Create new</string>
     <string name="core_ui_fab_create_client">Create client</string>
     <string name="core_ui_fab_create_center">Create centre</string>
     <string name="core_ui_fab_create_group">Create group</string>
+
+    <!-- Client / group / center list cards (list UI audit 2026-11-30) -->
+    <string name="core_ui_status_active">Active</string>
+    <string name="core_ui_status_pending">Pending</string>
+    <string name="core_ui_status_closed">Closed</string>
+    <string name="core_ui_status_rejected">Rejected</string>
+    <string name="core_ui_status_withdrawn">Withdrawn</string>
+    <string name="core_ui_status_all">All</string>
+    <string name="core_ui_status_filter_count">%1$s %2$d</string>
+    <string name="core_ui_status_filter">Filter by status</string>
+    <string name="core_ui_record_active_since">Active since %1$s</string>
+    <string name="core_ui_record_submitted">Submitted %1$s</string>
+    <string name="core_ui_record_officer">Loan officer %1$s</string>
+    <string name="core_ui_record_synced">Saved for offline</string>
+    <string name="core_ui_list_offline">You're offline. Showing the copy saved on this device.</string>
+    <string name="core_ui_list_clear_filters">Clear filters</string>
+    <string name="core_ui_list_search_hint">Search name, account or ID</string>
+    <string name="core_ui_list_clear_search">Clear search</string>
+    <string name="core_ui_list_sort_filter">Sort and filter</string>
+    <string name="core_ui_list_sort_filter_active">Sort and filter, %1$d active</string>
+    <string name="core_ui_list_sort_by">Sort by</string>
+    <string name="core_ui_list_sort_label">Sort: %1$s</string>
+    <string name="core_ui_list_sort_default">Default order</string>
+    <string name="core_ui_list_office">Office</string>
+    <string name="core_ui_list_office_chip">Office: %1$s</string>
+    <string name="core_ui_list_remove_filter">Remove %1$s</string>
+    <string name="core_ui_list_reset">Reset</string>
+    <string name="core_ui_list_show">Show %1$s</string>
 </resources>

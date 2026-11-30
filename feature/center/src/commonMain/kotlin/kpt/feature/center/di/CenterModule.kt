@@ -21,7 +21,7 @@ import org.koin.dsl.module
  * which scans each feature module's `di` package — no registry edit.
  */
 val CenterModule = module {
-    viewModel { CenterListViewModel(repository = get(), downloads = get()) }
+    viewModel { CenterListViewModel(repository = get(), networkMonitor = get()) }
     viewModelOf(::CenterDetailViewModel)
     viewModelOf(::CreateCenterViewModel)
 }

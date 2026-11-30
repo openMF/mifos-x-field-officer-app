@@ -61,4 +61,7 @@ template:
   - { id: utils,      status: exists }      # UI helpers
 
 # THIS FORK's own packages. `/implement` registers here. Empty is normal on the template.
-fork: []
+fork:
+  # Client / group / center list cards (list UI audit 2026-11-30): status pill + chip row, officer and
+  # date lines, card shell — shared by feature/client, feature/groups and feature/center.
+  - { id: portfolio, status: exists }
