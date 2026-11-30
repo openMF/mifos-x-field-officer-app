@@ -145,7 +145,7 @@
     <string name="core_ui_record_submitted">Submitted %1$s</string>
     <string name="core_ui_record_officer">Loan officer %1$s</string>
     <string name="core_ui_record_synced">Saved for offline</string>
-    <string name="core_ui_list_offline">You\'re offline. Showing the copy saved on this device.</string>
+    <string name="core_ui_list_offline">You're offline. Showing the copy saved on this device.</string>
     <string name="core_ui_list_clear_filters">Clear filters</string>
     <string name="core_ui_list_search_hint">Search name, account or ID</string>
     <string name="core_ui_list_clear_search">Clear search</string>
