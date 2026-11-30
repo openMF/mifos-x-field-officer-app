@@ -131,6 +131,8 @@ internal fun CenterListContent(
                     onClick = { onAction(CenterListAction.CreateCenterClicked) },
                     icon = { Icon(AppIcons.Add, contentDescription = null) },
                     text = { Text(stringResource(Res.string.feature_center_create_new_center)) },
+                    containerColor = KptTheme.colorScheme.primary,
+                    contentColor = KptTheme.colorScheme.onPrimary,
                     modifier = Modifier.testTag(CenterListTestTags.CREATE),
                 )
             }

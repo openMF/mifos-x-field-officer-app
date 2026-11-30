@@ -24,10 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -89,12 +91,16 @@ fun PortfolioCard(
     highlight: String = "",
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
-    OutlinedCard(
+    // A soft tinted surface with a faint lift, no outline — the approved Stitch card.
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CardDefaults.outlinedShape)
+            .clip(PortfolioCardShape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        colors = CardDefaults.outlinedCardColors(containerColor = KptTheme.colorScheme.surface),
+        shape = PortfolioCardShape,
+        // surfaceContainer, not …Low: in this theme Low (#F8FAFC) is indistinguishable from the page.
+        colors = CardDefaults.cardColors(containerColor = KptTheme.colorScheme.surfaceContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = CARD_ELEVATION),
     ) {
         Row(
             modifier = Modifier.padding(KptTheme.spacing.md),
@@ -210,15 +216,31 @@ fun StatusFilterRow(
             }
             val count = counts?.get(filter)
             val label = if (count == null) name else stringResource(Res.string.core_ui_status_filter_count, name, count)
+            val isSelected = filter == selected
             FilterChip(
-                selected = filter == selected,
+                selected = isSelected,
                 onClick = { onSelect(filter) },
                 label = { Text(label) },
-                leadingIcon = if (filter == selected) {
+                leadingIcon = if (isSelected) {
                     { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 } else {
                     null
                 },
+                // Borderless tinted pills; the selected one takes the indigo container.
+                shape = CircleShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = KptTheme.colorScheme.surfaceContainer,
+                    labelColor = KptTheme.colorScheme.onSurfaceVariant,
+                    selectedContainerColor = KptTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = KptTheme.colorScheme.onPrimaryContainer,
+                    selectedLeadingIconColor = KptTheme.colorScheme.onPrimaryContainer,
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = isSelected,
+                    borderColor = Color.Transparent,
+                    selectedBorderColor = Color.Transparent,
+                ),
                 modifier = Modifier.testTag(PortfolioTestTags.STATUS_CHIP + filter.name.lowercase()),
             )
         }
@@ -255,9 +277,14 @@ fun MetaItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
     ) {
-        val tint = color ?: KptTheme.colorScheme.onSurfaceVariant
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-        Text(text, style = KptTheme.typography.bodySmall, color = tint)
+        // Icons carry the accent, text stays muted — unless a tone (pending) colours both.
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = color ?: KptTheme.colorScheme.primary,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(text, style = KptTheme.typography.bodySmall, color = color ?: KptTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -285,14 +312,20 @@ fun RecordDateItem(date: RecordDate?) {
     }
 }
 
-/** A circular avatar with a person's initials. */
+/** A circular avatar with a person's initials, tinted amber while the record is pending. */
 @Composable
-fun InitialsAvatar(initials: String, modifier: Modifier = Modifier) {
+fun InitialsAvatar(initials: String, modifier: Modifier = Modifier, status: RecordStatus = RecordStatus.Active) {
+    val scheme = KptTheme.colorScheme
+    val (container, content) = if (status == RecordStatus.Pending) {
+        scheme.tertiaryContainer to scheme.onTertiaryContainer
+    } else {
+        scheme.primaryContainer to scheme.onPrimaryContainer
+    }
     Box(
-        modifier = modifier.size(AVATAR).clip(CircleShape).background(KptTheme.colorScheme.primaryContainer),
+        modifier = modifier.size(AVATAR).clip(CircleShape).background(container),
         contentAlignment = Alignment.Center,
     ) {
-        Text(initials, style = KptTheme.typography.titleSmall, color = KptTheme.colorScheme.onPrimaryContainer)
+        Text(initials, style = KptTheme.typography.titleSmall, color = content)
     }
 }
 
@@ -334,6 +367,10 @@ fun OfflineListBanner(modifier: Modifier = Modifier) {
 }
 
 private val AVATAR = 40.dp
+private val CARD_ELEVATION = 1.dp
+
+/** The list card's shape — 16dp corners, shared with the skeleton so loading matches content. */
+val PortfolioCardShape = RoundedCornerShape(16.dp)
 
 /**
  * [text] with every case-insensitive occurrence of [query] in bold [color] — the search match on a card

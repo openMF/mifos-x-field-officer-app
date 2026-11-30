@@ -137,6 +137,8 @@ internal fun GroupsListContent(
                         onClick = create,
                         icon = { Icon(AppIcons.Add, contentDescription = null) },
                         text = { Text(stringResource(Res.string.feature_groups_create_title)) },
+                        containerColor = KptTheme.colorScheme.primary,
+                        contentColor = KptTheme.colorScheme.onPrimary,
                         modifier = Modifier.testTag(GroupsListTestTags.CREATE),
                     )
                 }

@@ -139,6 +139,8 @@ internal fun ClientListContent(
                     onClick = { onAction(ClientListAction.CreateClientClicked) },
                     icon = { Icon(AppIcons.Add, contentDescription = null) },
                     text = { Text(stringResource(Res.string.feature_client_create)) },
+                    containerColor = KptTheme.colorScheme.primary,
+                    contentColor = KptTheme.colorScheme.onPrimary,
                     modifier = Modifier.testTag(ClientListTestTags.CREATE),
                 )
             }
@@ -311,7 +313,10 @@ internal fun ClientCard(client: Client, showOffice: Boolean, onClick: (() -> Uni
                     content = KptTheme.colorScheme.onSecondaryContainer,
                 )
             } else {
-                InitialsAvatar(initialsOf(client.firstname, client.lastname, client.displayName))
+                InitialsAvatar(
+                    initialsOf(client.firstname, client.lastname, client.displayName),
+                    status = client.recordStatus,
+                )
             }
         },
         onClick = onClick,

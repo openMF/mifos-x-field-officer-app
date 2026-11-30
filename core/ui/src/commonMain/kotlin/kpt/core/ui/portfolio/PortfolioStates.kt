@@ -20,9 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -71,7 +72,11 @@ fun ListMessage(
 @Composable
 fun SkeletonCard(modifier: Modifier = Modifier) {
     val fill = KptTheme.colorScheme.surfaceVariant
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = PortfolioCardShape,
+        colors = CardDefaults.cardColors(containerColor = KptTheme.colorScheme.surfaceContainer),
+    ) {
         Row(
             modifier = Modifier.padding(KptTheme.spacing.md),
             horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
