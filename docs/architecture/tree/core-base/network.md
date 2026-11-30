@@ -699,7 +699,7 @@ How a WEB build reaches servers that do not answer CORS for the site's origin â€
         webCorsAllowlist = listOf(
             "apis.mifos.community",
             "lwmswhoxvvoagzkqxiyd.supabase.co",
-        ),
+            "*.mifos.community",
 ```
 
 </details>
