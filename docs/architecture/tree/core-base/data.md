@@ -135,16 +135,15 @@ typealias NetworkMonitor = io.github.mobilebytelabs.kmptoolkit.networkmonitor.Ne
 ```
 Backward-compatible typealias — existing consumers keep their import. Delegates to cmp-network-monitor's full-featured NetworkMonitor interface.
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:58</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:54</code></summary>
 
 ```kotlin
-    private val commands: DocumentCommandRepository,
-    private val preferences: DocumentPreferencesRepository,
+internal class CenterListViewModel(
+    repository: CenterRepository,
     networkMonitor: NetworkMonitor,
-    savedStateHandle: SavedStateHandle,
-) : BaseViewModel<DocumentListState, DocumentListEvent, DocumentListAction>(
-    DocumentListState(
-        entityType = savedStateHandle.get<String>(ENTITY_TYPE_KEY).orEmpty(),
+) : BaseViewModel<CenterListState, CenterListEvent, CenterListAction>(CenterListState()) {
+
+    private val stream = repository.centersStream(viewModelScope)
 ```
 
 </details>

@@ -9,7 +9,7 @@ Screens: `CenterDetailScreen`, `CenterListScreen`, `CreateCenterScreen`
 
 ViewModels: `CenterDetailViewModel`, `CenterListViewModel`, `CreateCenterViewModel`
 
-**Consumes:** `core/store/center`, `core/store/group`, `core/store/office`, `core/store/offline`, `core/store/recent`, `core/store/testing`
+**Consumes:** `core/store/center`, `core/store/group`, `core/store/office`, `core/store/recent`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `CenterDetailViewModel`, `CenterListViewModel`, `CreateCenterViewMod
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/center sha=cb169447d5317b695f44e02c9c2d0969354427eb -->
+<!-- api-docs:begin module=feature/center sha=4a05fa63bca19da0653474b82185cd4d3e5889de -->
 ## API reference
 
-_Generated from `feature/center` at tree `cb169447d531` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/center` at tree `4a05fa63bca1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

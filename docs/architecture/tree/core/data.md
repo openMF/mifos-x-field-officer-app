@@ -626,7 +626,7 @@ interface GroupRepository
 ```
 Reads groups, their members and accounts, from the cache and the server.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:69</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:72</code></summary>
 
 ```kotlin
 internal class FakeGroupRepository(
@@ -847,16 +847,16 @@ interface OfflineSyncRepository
 ```
 Settings → Offline sync: the officer chooses centres, groups or clients and a durable background job downloads each one's whole tree, so every screen of those records opens with no network.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncViewModel.kt:53</code></summary>
 
 ```kotlin
-internal class CenterListViewModel(
-    repository: CenterRepository,
-    private val downloads: OfflineSyncRepository,
-    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-) : BaseViewModel<CenterListState, CenterListEvent, CenterListAction>(CenterListState()) {
-
-    private val stream = repository.centersStream(viewModelScope)
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class OfflineSyncViewModel(
+    private val repository: OfflineSyncRepository,
+    private val centers: CenterRepository,
+    private val groups: GroupRepository,
+    private val clients: ClientRepository,
+    networkMonitor: NetworkMonitor,
 ```
 
 </details>
@@ -1560,7 +1560,7 @@ class FakeGroupRepository(groups: List<Group> = emptyList()) : GroupRepository
 ```
 Scripted group list; the per-group reads return an empty record for the id asked.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:70</code></summary>
 
 ```kotlin
 }
@@ -1627,16 +1627,16 @@ class FakeNetworkMonitor(online: Boolean = true) : NetworkMonitor
 ```
 A `NetworkMonitor` the test switches: set `online` to drive a screen into / out of its offline state.
 
-<details><summary>Used in the template — <code>feature/documents/src/commonTest/kotlin/kpt/feature/documents/list/DocumentListViewModelTest.kt:113</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:41</code></summary>
 
 ```kotlin
+class CenterListViewModelTest {
 
-    private val preferences = FakePreferences()
-    private val network = FakeNetworkMonitor(online = true)
+    private val network = FakeNetworkMonitor()
 
-    private fun viewModel(
-        commands: FakeCommands = FakeCommands(),
-        entityType: String = "loans",
+    private fun repoWith() = FakeCenterRepository().also { it.emit(center(1), center(2)) }
+
+    private val dispatcher = StandardTestDispatcher()
 ```
 
 </details>
@@ -1729,16 +1729,16 @@ class FakeOfflineSyncRepository(
 ```
 In-memory Offline sync. Every call is recorded in `calls` (`"download:CENTRE:10"`, `"syncNow"`, …) so a test asserts what the screen asked for; `records` / `latestJob` are set directly to drive the screen through its states.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonTest/kotlin/kpt/feature/offlinesync/ui/OfflineSyncViewModelTest.kt:101</code></summary>
 
 ```kotlin
-class CenterListViewModelTest {
 
-    private val downloads = FakeOfflineSyncRepository()
-
-    private fun repoWith() = FakeCenterRepository().also { it.emit(center(1), center(2)) }
-
-    private val dispatcher = StandardTestDispatcher()
+    private fun vm(
+        repo: FakeOfflineSyncRepository = FakeOfflineSyncRepository(listOf(centre, group, asha, irving, waiting)),
+        network: FakeNetworkMonitor = FakeNetworkMonitor(),
+        centers: FakeCenterRepository = FakeCenterRepository(
+            listOf(Center(id = 10, name = "Centro Arin"), Center(id = 27, name = "Centro Las Flores")),
+        ),
 ```
 
 </details>

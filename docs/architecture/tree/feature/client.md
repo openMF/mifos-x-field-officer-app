@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `Client
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=da495e8fcb7dfcf48b6eb03065c49b011a4a7b9b -->
+<!-- api-docs:begin module=feature/client sha=6151d9d5a4c82f7cfd391326afb21be7bc43016c -->
 ## API reference
 
-_Generated from `feature/client` at tree `da495e8fcb7d` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `6151d9d5a4c8` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -111,15 +111,15 @@ object ClientListTestTags
 ```
 Stable handles for the client list — asserted by UI tests, never shown to a user.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/list/ClientListScreen.kt:106</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/list/ClientListScreen.kt:135</code></summary>
 
 ```kotlin
-) {
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Scaffold(
         modifier = modifier.fillMaxSize().testTag(ClientListTestTags.SCREEN),
         floatingActionButton = {
-            if (canCreate) {
-                FloatingActionButton(
+            if (canCreate && !typing) {
+                ExtendedFloatingActionButton(
                     onClick = { onAction(ClientListAction.CreateClientClicked) },
 ```
 
@@ -133,6 +133,11 @@ Stable handles for the client list — asserted by UI tests, never shown to a us
 - `const val FILTER_TOGGLE = "client-list:filter-toggle"` — The button that shows or hides the filters.
 - `const val FILTERS = "client-list:filters"` — The filter panel.
 - `const val CLEAR_FILTERS = "client-list:clear-filters"` — The "clear filters" button.
+- `const val CARD = "client-list:card"` — One client card.
+- `const val COUNT = "client-list:count"` — The "8 clients" / "3 of 8 clients" line.
+- `const val EMPTY = "client-list:empty"` — The no-clients-at-all state.
+- `const val FILTERED_EMPTY = "client-list:filtered-empty"` — The filters-match-nothing state.
+- `const val SKELETON = "client-list:skeleton"` — The loading skeletons.
 
 ### `feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientFormNavigators.kt`
 
@@ -805,5 +810,5 @@ Ported verbatim from `6b66e8a43:feature/client/clientProfile/ClientProfileAction
 
 ---
 
-_33 type(s), 38 function(s)/property(ies); 71 carry KDoc at source; 0 authored example(s); 31 live call site(s)._
+_33 type(s), 43 function(s)/property(ies); 76 carry KDoc at source; 0 authored example(s); 31 live call site(s)._
 <!-- api-docs:end -->

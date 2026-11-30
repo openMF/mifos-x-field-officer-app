@@ -9,7 +9,7 @@ Screens: `CreateGroupScreen`, `GroupsDetailScreen`, `GroupsListScreen`
 
 ViewModels: `CreateGroupViewModel`, `GroupsDetailViewModel`, `GroupsListViewModel`
 
-**Consumes:** `core/store/group`, `core/store/office`, `core/store/offline`, `core/store/recent`, `core/store/testing`
+**Consumes:** `core/store/group`, `core/store/office`, `core/store/recent`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `CreateGroupViewModel`, `GroupsDetailViewModel`, `GroupsListViewMode
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/groups sha=8440dcdbbc1f3509d27c11a12aa7d960f6d299a2 -->
+<!-- api-docs:begin module=feature/groups sha=aa22886afa24d950112a4c88b7e774f8f58e4ce5 -->
 ## API reference
 
-_Generated from `feature/groups` at tree `8440dcdbbc1f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/groups` at tree `aa22886afa24` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
