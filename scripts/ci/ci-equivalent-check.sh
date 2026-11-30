@@ -73,6 +73,7 @@ run_gate "spotlessCheck"              spotlessCheck
 run_gate "detekt"                     detekt
 run_gate "build-logic check"          check -p build-logic
 run_gate "dependencyGuard (verify)"   :cmp-android:dependencyGuard
+run_gate "third-party licences"       checkThirdPartyLicenses
 
 # Gate 2 — Build Android
 run_gate ":cmp-android:assembleDemoDebug" :cmp-android:assembleDemoDebug

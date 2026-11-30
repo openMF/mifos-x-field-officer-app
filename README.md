@@ -11,6 +11,8 @@ One of the standout features of this application is its offline capability, allo
 ![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin%20Multiplatform-4c8d3f?style=flat-square&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
 
+[![Web App](https://img.shields.io/badge/Web%20App-Open-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://mifos-x-field-officer.pages.dev/)
+
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
 [![License](https://img.shields.io/github/license/openMF/mifos-x-field-officer-app)](https://github.com/openMF/mifos-x-field-officer-app/blob/dev/LICENSE)
 [![Release](https://img.shields.io/github/v/release/openMF/mifos-x-field-officer-app)](https://github.com/openMF/mifos-x-field-officer-app/releases)
@@ -24,6 +26,9 @@ One of the standout features of this application is its offline capability, allo
 > \[!Note]
 > **We're moving towards to Jira for issue tracking. Please use [Jira](https://mifosforge.jira.com/jira/software/c/projects/MIFOSAC/issues/) for issue tracking.**
 > **And Join our [slack](https://join.slack.com/t/mifos/shared_invite/zt-2wvi9t82t-DuSBdqdQVOY9fsqsLjkKPA) community channel `mifos-x-field-officer-app` to discuss all things about Android Client development. Please keep discussions focused and avoid cross-posting across channels.**
+
+## Try it on the web
+The web build runs at **https://mifos-x-field-officer.pages.dev/** — sign in with the demo credentials below.
 
 ## Demo Credentials
 Access the Field Officer (Android Client) demo credentials on our [Jira Wiki page](https://mifosforge.jira.com/wiki/spaces/MP/pages/4537024513/Welcome+to+the+Mifos+Mobile+Apps+Community#%F0%9F%93%B1-Mifos-X-Field-Officer-App.1).

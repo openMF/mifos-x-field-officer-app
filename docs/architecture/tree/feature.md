@@ -151,7 +151,6 @@ _Authored in depth, living in this area's own directory._
 - [feature/cloudtodo/](feature/cloudtodo.md)
 - [feature/crypto/](feature/crypto.md)
 - [feature/currency-rates/](feature/currency-rates.md)
-- [feature/document/](feature/document.md)
 - [feature/emi-calculator/](feature/emi-calculator.md)
 - [feature/loans/](feature/loans.md)
 - [feature/macro/](feature/macro.md)

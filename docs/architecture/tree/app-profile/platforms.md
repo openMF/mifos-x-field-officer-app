@@ -1,9 +1,9 @@
 # `app-profile/platforms/`
 
 > Part of [`app-profile/`](../app-profile.md)  
-> **Measured:** 230 tracked files — 192× `.png`, 19× `.yaml`, 12× `.gitkeep`, 3× `.json`, 3× `.md`
+> **Measured:** 187 tracked files — 149× `.png`, 19× `.yaml`, 12× `.gitkeep`, 3× `.json`, 3× `.md`
 
-230 tracked files.
+187 tracked files.
 
 <!-- tree-scaffold:end -->
 ## Significance

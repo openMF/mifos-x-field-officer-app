@@ -23,17 +23,17 @@ module BuildSecrets
   # <repo>/deployment/_shared/lib/build_secrets.rb → three dirs up to the repo root.
   REPO_ROOT = File.expand_path("../../..", __dir__)
   LAYOUT    = File.join(REPO_ROOT, "secrets", "LAYOUT.yaml")
-  # The fork's own secret rows (its client keys, its extra service files) — FORK-owned, so a sync never
-  # touches it. LAYOUT.yaml is template-owned and replaced on every sync, which deleted any row a fork
-  # added there. Rows here are ADDED to the template's; a key the template already declares is ignored
-  # (with a warning) so a fork cannot silently redirect a template secret.
-  FORK_LAYOUT = File.join(REPO_ROOT, "secrets", "fork-layout.yaml")
-
-  # LAYOUT.yaml with the fork's rows from fork-layout.yaml added.
-  def self.load_layout
-    doc = YAML.load_file(LAYOUT)
-    return doc unless File.exist?(FORK_LAYOUT)
-    fork_rows = (YAML.load_file(FORK_LAYOUT) || {})["secrets"] || {}
+  # LAYOUT.yaml with the fork's rows from secrets/fork-layout.yaml added. That file holds the fork's own
+  # secret rows (its client keys, its extra service files, syncForkConfig's generated build-config rows) —
+  # FORK-owned, so a sync never touches it. LAYOUT.yaml is template-owned and replaced on every sync, which
+  # deleted any row a fork added there. Rows here are ADDED to the template's; a key the template already
+  # declares is ignored (with a warning) so a fork cannot silently redirect a template secret.
+  def self.load_layout(root = REPO_ROOT)
+    doc = YAML.load_file(File.join(root, "secrets", "LAYOUT.yaml"))
+    fork = File.join(root, "secrets", "fork-layout.yaml")
+    return doc unless File.exist?(fork)
+    doc["secrets"] ||= {}
+    fork_rows = (YAML.load_file(fork) || {})["secrets"] || {}
     fork_rows.each do |key, row|
       if doc["secrets"].key?(key)
         warn "build_secrets: secrets/fork-layout.yaml '#{key}' ignored — LAYOUT.yaml already declares it"
@@ -42,6 +42,30 @@ module BuildSecrets
       end
     end
     doc
+  end
+
+  # Every app-profile `network.build_config_fields[].secret_alias` must have its layout row (LAYOUT.yaml, or
+  # the fork's fork-layout.yaml where syncForkConfig generates it). A fork whose build-logic predates that
+  # projection — a sync of `deployment` without `build-logic` — gets no row: the pull delivers nothing and
+  # the build compiles the field as "". Raised here, beside the code that consumes the row, so the check
+  # arrives in the same sync unit as the expectation.
+  def self.assert_build_config_secrets!(doc, root = REPO_ROOT)
+    profile = File.join(root, "app-profile", "app.yaml")
+    return unless File.exist?(profile)
+    fields = ((YAML.load_file(profile) || {})["network"] || {})["build_config_fields"]
+    Array(fields).each do |f|
+      next unless f.is_a?(Hash)
+      al = f["secret_alias"].to_s.strip
+      next if al.empty?
+      name = f["name"].to_s.strip
+      env = f["from_env"].to_s.strip
+      env = name if env.empty?
+      row = (doc["secrets"] || {}).values.find { |s| s.is_a?(Hash) && s["source_env"].to_s == env }
+      next if row && !row["vault_alias"].to_s.empty? && (row["fork_build_config"] != true || row["vault_alias"].to_s == al)
+      raise "app-profile network.build_config_fields #{name} names secret_alias #{al}, but no secrets/LAYOUT.yaml or " \
+            "secrets/fork-layout.yaml row delivers it for #{env} — run ./gradlew syncForkConfig; if that writes no " \
+            "row, build-logic is older than deployment: sync build-logic from the template"
+    end
   end
 
   # Product-flavor → applicationId suffix. Mirrors org.convention.AppFlavor.
@@ -488,6 +512,17 @@ module BuildSecrets
           rows << "  - alias: #{al}"
         end
       end
+      # Fork build-config secrets: syncForkConfig projects app-profile `network.build_config_fields[].secret_alias`
+      # into secrets/fork-layout.yaml (merged into +doc+ by load_layout) as `fork_build_config: true` rows. No target's secrets-needs.yaml can name them (those files
+      # are template-owned), so they are needed by declaration — without this the alias never reached the
+      # manifest, `/secrets pull` never materialized it, and a release build compiled the field as "".
+      (doc["secrets"] || {}).each_value do |s|
+        next unless s.is_a?(Hash) && s["fork_build_config"] == true
+        al = s["vault_alias"].to_s
+        next if al.empty? || seen[al]
+        seen[al] = true
+        rows << "  - alias: #{al}"
+      end
       return nil if rows.empty?
       pid = project_id(doc, root)
       # default_vault is the ORG namespace (one vault per org). /secrets-sync refuses a manifest without it
@@ -499,7 +534,8 @@ module BuildSecrets
     # Validate every target and write — or with check: true, only compare — the root manifest. Returns
     # the repo-relative paths that are out of date; legacy (v1) targets are collected into +legacy+.
     def run(check: false, root: REPO_ROOT, legacy: [])
-      doc = YAML.load_file(File.join(root, "secrets", "LAYOUT.yaml"))
+      doc = BuildSecrets.load_layout(root)
+      BuildSecrets.assert_build_config_secrets!(doc, root)
       want = manifest(doc, root, legacy)
       path = File.join(root, MANIFEST)
       return [] if want.nil? || (File.exist?(path) && File.read(path) == want)
@@ -510,7 +546,7 @@ module BuildSecrets
     # TSV for scripts/secrets/_lib.sh — one target's manual inputs (canonical, hint, gha, placeholder) or
     # vault rows (alias, canonical): the columns its awk parsers emitted from stored blocks. nil = v1 file.
     def expand_tsv(path, kind, root = REPO_ROOT)
-      doc = YAML.load_file(File.join(root, "secrets", "LAYOUT.yaml"))
+      doc = BuildSecrets.load_layout(root)
       a = authored(path, root) or return nil
       rows, manual = expand(doc, a["needs"], path.sub("#{root}/", ""))
       un = lambda { |v| v.to_s.sub(/\A"(.*)"\z/m, '\1') }
@@ -545,6 +581,11 @@ if __FILE__ == $PROGRAM_NAME
     acc.materialize_all!.each { |d| warn "✓ #{d}" }
     warn "✓ #{acc.write_paths_map!} (gradle path map)"
   when "vault-plan"
+    begin
+      BuildSecrets.assert_build_config_secrets!(BuildSecrets.load_layout)
+    rescue RuntimeError => e
+      abort "✗ build-secrets: #{e.message}"
+    end
     acc.vault_plan.each { |a, e, b| puts "#{a}\t#{e}\t#{b}" }
   when "export-env"
     puts acc.export_env

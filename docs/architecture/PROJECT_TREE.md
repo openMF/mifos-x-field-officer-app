@@ -10,9 +10,9 @@
 | `cmp-android/` | 60 | [`cmp-android/`](tree/cmp-android.md) |
 | `cmp-ios/` | 46 | [`cmp-ios/`](tree/cmp-ios.md) |
 | `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
-| `cmp-web/` | 22 | [`cmp-web/`](tree/cmp-web.md) |
+| `cmp-web/` | 25 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
-| `cmp-navigation/` | 64 | [`cmp-navigation/`](tree/cmp-navigation.md) |
+| `cmp-navigation/` | 65 | [`cmp-navigation/`](tree/cmp-navigation.md) |
 
 ## Features
 
@@ -25,29 +25,29 @@
 | Area | Files | Page |
 |---|---:|---|
 | `core/` | 1368 | [`core/`](tree/core.md) |
-| `core-base/` | 507 | [`core-base/`](tree/core-base.md) |
+| `core-base/` | 510 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
 
 | Area | Files | Page |
 |---|---:|---|
-| `tools/` | 13 | [`tools/`](tree/tools.md) |
-| `build-logic/` | 44 | [`build-logic/`](tree/build-logic.md) |
+| `tools/` | 14 | [`tools/`](tree/tools.md) |
+| `build-logic/` | 49 | [`build-logic/`](tree/build-logic.md) |
 
 ## Configuration
 
 | Area | Files | Page |
 |---|---:|---|
-| `app-profile/` | 255 | [`app-profile/`](tree/app-profile.md) |
+| `app-profile/` | 212 | [`app-profile/`](tree/app-profile.md) |
 | `gradle/` | 5 | [`gradle/`](tree/gradle.md) |
-| `secrets/` | 55 | [`secrets/`](tree/secrets.md) |
+| `secrets/` | 56 | [`secrets/`](tree/secrets.md) |
 
 ## Build, release, CI
 
 | Area | Files | Page |
 |---|---:|---|
 | `deployment/` | 174 | [`deployment/`](tree/deployment.md) |
-| `.github/` | 17 | [`.github/`](tree/github.md) |
+| `.github/` | 16 | [`.github/`](tree/github.md) |
 | `fastlane/` | 4 | [`fastlane/`](tree/fastlane.md) |
 | `fastlane-config/` | 1 | [`fastlane-config/`](tree/fastlane-config.md) |
 | `legal/` | 6 | [`legal/`](tree/legal.md) |
@@ -56,9 +56,9 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `scripts/` | 480 | [`scripts/`](tree/scripts.md) |
+| `scripts/` | 570 | [`scripts/`](tree/scripts.md) |
 | `sync/` | 16 | [`sync/`](tree/sync.md) |
-| `tests/` | 28 | [`tests/`](tree/tests.md) |
+| `tests/` | 30 | [`tests/`](tree/tests.md) |
 
 ## Other
 
