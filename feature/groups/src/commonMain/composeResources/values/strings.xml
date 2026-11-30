@@ -14,6 +14,15 @@
     <string name="feature_groups_search_hint">Search groups</string>
     <string name="feature_groups_filter">Filter groups</string>
     <string name="feature_groups_filter_clear">Clear filters</string>
+    <string name="feature_groups_sort_activation">Activation date</string>
+    <string name="feature_groups_sort_by">Sort by</string>
+    <string name="feature_groups_count">%1$d groups</string>
+    <string name="feature_groups_count_filtered">%1$d of %2$d groups</string>
+    <string name="feature_groups_empty_title">No groups yet</string>
+    <string name="feature_groups_empty_body">Groups you create or are assigned will appear here.</string>
+    <string name="feature_groups_filtered_empty_title">No groups match</string>
+    <string name="feature_groups_filtered_empty_body">Try a different name, account number or ID, or clear the filters.</string>
+    <string name="feature_groups_list_center">Center %1$s</string>
     <string name="feature_groups_detail_title">Group</string>
     <string name="feature_groups_back">Navigate back</string>
     <string name="feature_groups_office">Office</string>

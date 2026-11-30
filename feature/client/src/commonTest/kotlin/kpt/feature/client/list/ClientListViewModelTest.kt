@@ -21,7 +21,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.data.testing.FakeClientRepository
+import kpt.core.data.testing.FakeNetworkMonitor
 import kpt.core.model.client.Client
+import kpt.core.ui.portfolio.StatusFilter
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -54,7 +56,7 @@ class ClientListViewModelTest {
 
     @Test
     fun pullingToRefreshAsksTheStreamToRefetch() = runTest(dispatcher) {
-        val vm = ClientListViewModel(repository)
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         vm.screenState.test {
             clients.value = ScreenState.Content(listOf(client(1, "Asha")))
             repository.refreshes.test {
@@ -70,7 +72,7 @@ class ClientListViewModelTest {
 
     @Test
     fun theStreamIsSubscribedOnlyWhileSomethingCollects() = runTest(dispatcher) {
-        val vm = ClientListViewModel(repository)
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         clients.value = ScreenState.Content(listOf(client(1, "Asha"), client(2, "Bimal")))
         testScheduler.advanceUntilIdle()
 
@@ -80,32 +82,33 @@ class ClientListViewModelTest {
 
         vm.screenState.test {
             assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<Client>>>(awaitItem())
-            assertEquals(2, content.data.size)
+            val content = assertIs<ScreenState.Content<ClientListView>>(awaitItem())
+            assertEquals(2, content.data.rows.size)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
     fun theFilterStateIsCombinedIntoTheRenderedRows() = runTest(dispatcher) {
-        val vm = ClientListViewModel(repository)
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         clients.value = ScreenState.Content(listOf(client(1, "Asha"), client(2, "Bimal")))
 
         vm.screenState.test {
             assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<List<Client>>>(awaitItem())
+            assertIs<ScreenState.Content<ClientListView>>(awaitItem())
 
             vm.trySendAction(ClientListAction.QueryChanged("bim"))
             // The combine re-emits on a filter change WITHOUT re-reading the stream.
-            val filtered = assertIs<ScreenState.Content<List<Client>>>(awaitItem())
-            assertEquals("Bimal", filtered.data.single().displayName)
+            val filtered = assertIs<ScreenState.Content<ClientListView>>(awaitItem())
+            assertEquals("Bimal", filtered.data.rows.single().displayName)
+            assertEquals(2, filtered.data.total)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
     fun aTappedClientRaisesOpenClientWithItsId() = runTest(dispatcher) {
-        val vm = ClientListViewModel(repository)
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         vm.eventFlow.test {
             vm.trySendAction(ClientListAction.ClientClicked(42))
             assertEquals(ClientListEvent.OpenClient(42), awaitItem())
@@ -114,10 +117,10 @@ class ClientListViewModelTest {
 
     @Test
     fun clearingFiltersResetsTheSearchButKeepsTheSort() = runTest(dispatcher) {
-        val vm = ClientListViewModel(repository)
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         vm.trySendAction(ClientListAction.QueryChanged("abc"))
         vm.trySendAction(ClientListAction.OfficeFilterToggled("Branch A"))
-        vm.trySendAction(ClientListAction.StatusFilterToggled("Active"))
+        vm.trySendAction(ClientListAction.StatusSelected(StatusFilter.Pending))
         vm.trySendAction(ClientListAction.SortChanged(ClientSort.Name))
         testScheduler.advanceUntilIdle()
 
@@ -126,7 +129,7 @@ class ClientListViewModelTest {
 
         assertEquals("", vm.stateFlow.value.query)
         assertEquals(emptySet(), vm.stateFlow.value.selectedOffices)
-        assertEquals(emptySet(), vm.stateFlow.value.selectedStatuses)
+        assertEquals(StatusFilter.All, vm.stateFlow.value.status)
         // The sort SURVIVES: it is an ordering preference, not a filter. Wiping it would reorder
         // the list under a user who only wanted to widen the search.
         assertEquals(ClientSort.Name, vm.stateFlow.value.sort)
@@ -134,7 +137,7 @@ class ClientListViewModelTest {
 
     @Test
     fun filtersToggleOffWhenTappedTwice() = runTest(dispatcher) {
-        val vm = ClientListViewModel(repository)
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         vm.trySendAction(ClientListAction.OfficeFilterToggled("A"))
         testScheduler.advanceUntilIdle()
         assertEquals(setOf("A"), vm.stateFlow.value.selectedOffices)

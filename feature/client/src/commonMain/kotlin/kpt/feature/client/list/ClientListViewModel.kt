@@ -14,12 +14,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
-import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.model.client.Client
+import kpt.core.ui.portfolio.StatusFilter
+import kpt.core.ui.portfolio.activationSortKey
+import kpt.core.ui.portfolio.recordStatusOf
+import kpt.core.ui.portfolio.statusCounts
 
 /**
  * The client list — ported from `6b66e8a43:feature/client/clientsList/ClientListViewModel.kt`.
@@ -42,6 +46,7 @@ import kpt.core.model.client.Client
  */
 internal class ClientListViewModel(
     repository: ClientRepository,
+    networkMonitor: NetworkMonitor,
 ) : BaseViewModel<ClientListState, ClientListEvent, ClientListAction>(ClientListState()) {
 
     private val stream = repository.clientsStream(viewModelScope)
@@ -53,9 +58,13 @@ internal class ClientListViewModel(
      * collected for the ViewModel's whole lifetime, so the Clients tab kept its Store subscription
      * and background refreshes alive while the user was on another tab.
      */
-    val screenState: StateFlow<ScreenState<List<Client>>> =
+    val screenState: StateFlow<ScreenState<ClientListView>> =
         stream.state.applyFilters(stateFlow)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+
+    /** False while the device is offline: the list is the saved copy and the Create FAB is hidden. */
+    val isOnline: StateFlow<Boolean> = networkMonitor.isOnline
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), true)
 
     /** Re-run the read. Wired to `ScreenContent`'s retry. */
     fun onRetry() = stream.retry()
@@ -68,10 +77,8 @@ internal class ClientListViewModel(
             is ClientListAction.SortChanged ->
                 mutableStateFlow.value = state.copy(sort = action.value)
 
-            is ClientListAction.StatusFilterToggled ->
-                mutableStateFlow.value = state.copy(
-                    selectedStatuses = state.selectedStatuses.toggle(action.value),
-                )
+            is ClientListAction.StatusSelected ->
+                mutableStateFlow.value = state.copy(status = action.value)
 
             is ClientListAction.OfficeFilterToggled ->
                 mutableStateFlow.value = state.copy(
@@ -80,7 +87,7 @@ internal class ClientListViewModel(
 
             ClientListAction.FiltersCleared ->
                 mutableStateFlow.value = state.copy(
-                    selectedStatuses = emptySet(),
+                    status = StatusFilter.All,
                     selectedOffices = emptySet(),
                     query = "",
                 )
@@ -117,52 +124,83 @@ internal class ClientListViewModel(
 internal data class ClientListState(
     val query: String = "",
     val sort: ClientSort? = null,
-    val selectedStatuses: Set<String> = emptySet(),
+    val status: StatusFilter = StatusFilter.All,
     val selectedOffices: Set<String> = emptySet(),
     val filtersVisible: Boolean = false,
-)
+) {
+    /** Any search, status or office filter on — the count line reads "n of total". */
+    val isFiltering: Boolean get() = query.isNotBlank() || status != StatusFilter.All || selectedOffices.isNotEmpty()
+}
+
+/**
+ * What the screen renders for loaded data: the visible [rows], the status chip [counts], the
+ * [total] loaded and the [offices] the office filter offers. An empty [rows] with a non-zero
+ * [total] is the filtered-empty state — distinct from [ScreenState.Empty], "this officer has no
+ * clients", so "your filter excluded everyone" no longer looks the same.
+ */
+internal data class ClientListView(
+    val rows: List<Client>,
+    val counts: Map<StatusFilter, Int>,
+    val total: Int,
+    val offices: List<String>,
+) {
+    /** True when the loaded rows span more than one office — only then is the office worth a line. */
+    val showOffice: Boolean get() = offices.size > 1
+}
 
 /**
  * Filter, search and sort, as a PURE function of the loaded rows and the filter state.
  *
  * The original kept `clients` and `unfilteredClients` side by side, sorted one and filtered the
  * other — so sorting then filtering silently discarded the sort. One source and a derived view
- * cannot drift. A filter matching nothing is [ScreenState.Empty], not a Content of zero rows:
- * otherwise "no match" renders identically to "this officer has no clients".
+ * cannot drift.
  */
 internal fun Flow<ScreenState<List<Client>>>.applyFilters(
     ui: Flow<ClientListState>,
-): Flow<ScreenState<List<Client>>> =
-    combineContent(ui) { rows, filters, _ -> rows.filteredFor(filters) }
-        .emptyIfContent { it.isEmpty() }
+): Flow<ScreenState<ClientListView>> =
+    combineContent(ui) { rows, filters, _ -> rows.viewFor(filters) }
 
-/** The rows [ui] keeps, in [ui]'s order. Loading/Error never reach here — [combineContent] passes them through. */
-internal fun List<Client>.filteredFor(ui: ClientListState): List<Client> =
-    filter { client ->
-        val statusOk = ui.selectedStatuses.isEmpty() || client.status?.value in ui.selectedStatuses
+/** The view of [this] loaded rows under [ui]. Counts follow search and office, never the status chip itself. */
+internal fun List<Client>.viewFor(ui: ClientListState): ClientListView {
+    val narrowed = filter { client ->
         val officeOk = ui.selectedOffices.isEmpty() || client.officeName in ui.selectedOffices
         val queryOk = ui.query.isBlank() ||
             client.displayName?.contains(ui.query, ignoreCase = true) == true ||
-            client.accountNo?.contains(ui.query, ignoreCase = true) == true
-        statusOk && officeOk && queryOk
+            client.accountNo?.contains(ui.query, ignoreCase = true) == true ||
+            client.externalId?.contains(ui.query, ignoreCase = true) == true
+        officeOk && queryOk
     }
-        .let { filtered ->
-            when (ui.sort) {
-                ClientSort.Name -> filtered.sortedBy { it.displayName?.lowercase() }
-                ClientSort.AccountNumber -> filtered.sortedBy { it.accountNo }
-                ClientSort.ExternalId -> filtered.sortedBy { it.externalId }
-                null -> filtered
-            }
-        }
+    return ClientListView(
+        rows = narrowed.filter { ui.status.matches(it.recordStatus) }.sortedFor(ui.sort),
+        counts = statusCounts(narrowed) { it.recordStatus },
+        total = size,
+        offices = mapNotNull { it.officeName }.distinct().sorted(),
+    )
+}
 
-internal enum class ClientSort { Name, AccountNumber, ExternalId }
+/** The rows [ui] keeps, in [ui]'s order. */
+internal fun List<Client>.filteredFor(ui: ClientListState): List<Client> = viewFor(ui).rows
+
+private fun List<Client>.sortedFor(sort: ClientSort?): List<Client> = when (sort) {
+    ClientSort.Name -> sortedBy { it.displayName?.lowercase() }
+    ClientSort.AccountNumber -> sortedBy { it.accountNo }
+    ClientSort.ActivationDate -> sortedBy { activationSortKey(it.activationDate) }
+    ClientSort.ExternalId -> sortedBy { it.externalId }
+    null -> this
+}
+
+internal val Client.recordStatus get() = recordStatusOf(status?.code)
+
+internal enum class ClientSort { Name, AccountNumber, ActivationDate, ExternalId }
 
 internal sealed interface ClientListAction {
     /** The pull gesture — the original's `refreshClientList`. */
     data object Refresh : ClientListAction
     data class QueryChanged(val value: String) : ClientListAction
     data class SortChanged(val value: ClientSort?) : ClientListAction
-    data class StatusFilterToggled(val value: String) : ClientListAction
+
+    /** The status chip row — single-select; [StatusFilter.All] clears it. */
+    data class StatusSelected(val value: StatusFilter) : ClientListAction
     data class OfficeFilterToggled(val value: String) : ClientListAction
     data object FiltersCleared : ClientListAction
     data object FilterVisibilityToggled : ClientListAction

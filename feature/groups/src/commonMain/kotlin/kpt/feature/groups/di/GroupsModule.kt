@@ -21,7 +21,7 @@ import org.koin.dsl.module
  * which scans each feature module's `di` package — no registry edit.
  */
 val GroupsModule = module {
-    viewModel { GroupsListViewModel(repository = get(), downloads = get()) }
+    viewModel { GroupsListViewModel(repository = get(), networkMonitor = get()) }
     viewModelOf(::CreateGroupViewModel)
     viewModelOf(::GroupsDetailViewModel)
 }

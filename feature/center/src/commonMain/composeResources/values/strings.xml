@@ -58,4 +58,12 @@
     <string name="feature_center_active_client_borrowers">Active client borrowers</string>
     <string name="feature_center_overdue_group_loans">Overdue group loans</string>
     <string name="feature_center_overdue_client_loans">Overdue client loans</string>
+    <string name="feature_center_sort_activation">Activation date</string>
+    <string name="feature_center_sort_by">Sort by</string>
+    <string name="feature_center_result_count">%1$d centers</string>
+    <string name="feature_center_result_count_filtered">%1$d of %2$d centers</string>
+    <string name="feature_center_empty_title">No centers yet</string>
+    <string name="feature_center_empty_body">Centers assigned to you appear here. Create one with the + button.</string>
+    <string name="feature_center_filtered_empty_title">No centers match</string>
+    <string name="feature_center_filtered_empty_body">Try another name or clear the filters.</string>
 </resources>

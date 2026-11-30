@@ -18,6 +18,16 @@
     <string name="feature_client_sort_account">Account no.</string>
     <string name="feature_client_sort_external_id">External ID</string>
     <string name="feature_client_filter_clear">Clear filters</string>
+    <string name="feature_client_sort_activation">Activation date</string>
+    <string name="feature_client_sort_by">Sort by</string>
+    <string name="feature_client_office">Office</string>
+    <string name="feature_client_count">%1$d clients</string>
+    <string name="feature_client_count_filtered">%1$d of %2$d clients</string>
+    <string name="feature_client_empty_title">No clients yet</string>
+    <string name="feature_client_empty_body">Clients you create or are assigned will appear here.</string>
+    <string name="feature_client_filtered_empty_title">No clients match</string>
+    <string name="feature_client_filtered_empty_body">Try a different name, account number or ID, or clear the filters.</string>
+    <string name="feature_client_business">Business client</string>
     <string name="feature_client_detail_title">Client</string>
     <string name="feature_client_loans">Loan accounts</string>
     <string name="feature_client_savings">Savings accounts</string>

@@ -12,6 +12,7 @@ package kpt.feature.groups.list
 import androidx.compose.runtime.Composable
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.client.ClientStatus
 import kpt.core.model.group.Group
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -24,16 +25,56 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // i18n:skip — preview fixtures
 internal val previewGroups = listOf(
-    Group(id = 11, accountNo = "000000011", name = "Sunrise Group", officeName = "Head Office", active = true),
-    Group(id = 12, accountNo = "000000012", name = "Lotus Group", officeName = "Branch A", active = true),
-    Group(id = 13, accountNo = "000000013", name = "Harvest Group", officeName = "Branch A", active = false),
+    previewGroup(11, "Grupo Mujeres Emprendedoras", "active", "Centro Las Flores", sync = true),
+    previewGroup(12, "Grupo Esperanza", "active", "Centro Arin"),
+    previewGroup(13, "Grupo Las Margaritas", "pending", "Centro Las Flores", office = "Branch A"),
+    previewGroup(14, "Grupo Progreso Xochimilco", "closed", null),
+)
+
+private fun previewGroup(
+    id: Int,
+    name: String,
+    status: String,
+    center: String?,
+    office: String = "Head Office",
+    sync: Boolean = false,
+) = Group(
+    id = id,
+    accountNo = "0000000$id",
+    externalId = "GRP-0$id",
+    name = name,
+    status = ClientStatus(code = "clientStatusType.$status", value = status),
+    centerName = center,
+    staffName = "Zepeda, Irving",
+    officeName = office,
+    activationDate = if (status == "pending") emptyList() else listOf(2024, 2, id),
+    sync = sync,
 )
 
 @Preview
 @Composable
 internal fun GroupsListContentPreview() {
     KptTheme {
-        GroupsListContent(ui = GroupsListState(), rows = ScreenState.Content(previewGroups), onAction = {})
+        GroupsListContent(
+            ui = GroupsListState(),
+            rows = ScreenState.Content(previewGroups.viewFor(GroupsListState())),
+            onAction = {},
+            onCreateGroup = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+internal fun GroupsListContentOfflinePreview() {
+    KptTheme {
+        val ui = GroupsListState()
+        GroupsListContent(
+            ui = ui,
+            rows = ScreenState.Content(previewGroups.viewFor(ui)),
+            onAction = {},
+            isOnline = false,
+        )
     }
 }
 

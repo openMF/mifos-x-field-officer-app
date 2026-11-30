@@ -21,6 +21,7 @@ import kpt.core.data.center.CenterRepository
 import kpt.core.data.group.GroupRepository
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.client.ClientStatus
 import kpt.core.model.group.Group
 import kpt.core.model.group.GroupAccounts
 import kpt.core.model.group.GroupWithAssociations
@@ -39,7 +40,9 @@ internal class FakeCenterRepository(
     initial: ScreenState<List<Center>> = ScreenState.Loading,
 ) : CenterRepository {
     val state = MutableStateFlow(initial)
-    private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    /** Fires once per stream refresh — pull-to-refresh and retry. */
+    val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
 
     fun emit(vararg centers: Center) {
         // An empty list is Content, as the real stream emits it (see ChargeRepositoryImpl).
@@ -95,12 +98,18 @@ internal fun center(
     accountNo: String? = "C$id",
     officeName: String? = "Head Office",
     active: Boolean? = true,
+    status: String = "active",
+    externalId: String? = null,
+    activationDate: List<Int?> = emptyList(),
 ) = Center(
     id = id,
     name = name,
     accountNo = accountNo,
     officeName = officeName,
     active = active,
+    status = ClientStatus(code = "groupingStatusType.$status", value = status),
+    externalId = externalId,
+    activationDate = activationDate,
 )
 
 internal fun group(
