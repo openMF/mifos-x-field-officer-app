@@ -538,6 +538,8 @@ rules:
     owner: fork
   - glob: "CLAUDE.md"                          # fork project instructions
     owner: fork
+  - glob: "THIRD_PARTY_LICENSES.md"            # generated from the fork's own dependency graph (./gradlew thirdPartyLicenses)
+    owner: fork
 
   # ── fork brand / build-deps / legal-content surface ───────────────────────────
   # Declared BEFORE the broad template module globs (first-match-wins) so a fork's brand + build +

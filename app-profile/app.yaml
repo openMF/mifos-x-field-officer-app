@@ -55,10 +55,14 @@ network:
     # Query parameters masked in logged URLs, on top of the built-in credential names
     # (api_key, token, access_token, password, secret, signature, code, …).
     redact_query_params: []
-  # CORS relay that WEB builds route `proxied_host` calls through. A relay sees every request it
-  # forwards, so it is a third-party processor: declare it here (and in the privacy policy) or omit it
-  # for none. The template's FRED demo needs one on web; a fork should self-host or drop it.
-  web_cors_proxy: none        # no access point declares `proxied_host`, so web builds need no relay
+  # Web CORS (migration web-cors-block). The field gateway apis.mifos.community refuses browser
+  # origins on its sign-in preflight (403), so the web app relays every access point's host through
+  # the site's OWN relay — cmp-web's _worker.js on Cloudflare Pages (mifos-x-field-officer.pages.dev):
+  # no third party sees the traffic. Was `web_cors_proxy: none` (the old GET-only relay could not carry
+  # a sign-in POST).
+  web_cors:
+    mode: relay
+    relay: /cors
   # Declarative access-point topology — every REST + Supabase endpoint the app talks to, in ONE place.
   # This is the SoT for core/network's AccessPointRegistry AND for the generated DI wiring: declare an
   # endpoint here, run `./gradlew syncForkConfig`, and the only thing left to write is the API type.
