@@ -97,6 +97,9 @@ internal class GroupsListViewModel(
                     query = "",
                 )
 
+            GroupsListAction.SheetReset ->
+                mutableStateFlow.value = state.copy(sort = null, selectedOffices = emptySet())
+
             GroupsListAction.FilterVisibilityToggled ->
                 mutableStateFlow.value = state.copy(filtersVisible = !state.filtersVisible)
 
@@ -187,6 +190,9 @@ internal data class GroupsListState(
 ) {
     /** Any search, status or office filter on — the count line reads "n of total". */
     val isFiltering: Boolean get() = query.isNotBlank() || status != StatusFilter.All || selectedOffices.isNotEmpty()
+
+    /** The badge on the sort-and-filter button: a chosen sort counts one, each office one. */
+    val activeFilters: Int get() = (if (sort != null) 1 else 0) + selectedOffices.size
 }
 
 internal enum class GroupsSort { Name, AccountNumber, ActivationDate }
@@ -201,6 +207,9 @@ internal sealed interface GroupsListAction {
     data class StatusSelected(val value: StatusFilter) : GroupsListAction
     data class OfficeFilterToggled(val value: String) : GroupsListAction
     data object FiltersCleared : GroupsListAction
+
+    /** The sheet's Reset — sort back to the server's order and no office; search and status stay. */
+    data object SheetReset : GroupsListAction
     data object FilterVisibilityToggled : GroupsListAction
     data class GroupClicked(val groupId: Int) : GroupsListAction
     data object Retry : GroupsListAction

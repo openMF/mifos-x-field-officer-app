@@ -120,7 +120,7 @@
     <string name="core_ui_status_rejected">Rechazado</string>
     <string name="core_ui_status_withdrawn">Retirado</string>
     <string name="core_ui_status_all">Todos</string>
-    <string name="core_ui_status_filter_count">%1$s (%2$d)</string>
+    <string name="core_ui_status_filter_count">%1$s %2$d</string>
     <string name="core_ui_status_filter">Filtrar por estado</string>
     <string name="core_ui_record_active_since">Activo desde %1$s</string>
     <string name="core_ui_record_submitted">Enviado %1$s</string>
@@ -128,4 +128,16 @@
     <string name="core_ui_record_synced">Guardado sin conexión</string>
     <string name="core_ui_list_offline">Sin conexión. Se muestra la copia guardada en este dispositivo.</string>
     <string name="core_ui_list_clear_filters">Borrar filtros</string>
+    <string name="core_ui_list_search_hint">Buscar nombre, cuenta o ID</string>
+    <string name="core_ui_list_clear_search">Borrar búsqueda</string>
+    <string name="core_ui_list_sort_filter">Ordenar y filtrar</string>
+    <string name="core_ui_list_sort_filter_active">Ordenar y filtrar, %1$d activos</string>
+    <string name="core_ui_list_sort_by">Ordenar por</string>
+    <string name="core_ui_list_sort_label">Orden: %1$s</string>
+    <string name="core_ui_list_sort_default">Orden predeterminado</string>
+    <string name="core_ui_list_office">Oficina</string>
+    <string name="core_ui_list_office_chip">Oficina: %1$s</string>
+    <string name="core_ui_list_remove_filter">Quitar %1$s</string>
+    <string name="core_ui_list_reset">Restablecer</string>
+    <string name="core_ui_list_show">Mostrar %1$s</string>
 </resources>

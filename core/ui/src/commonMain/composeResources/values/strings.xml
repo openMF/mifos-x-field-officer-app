@@ -139,7 +139,7 @@
     <string name="core_ui_status_rejected">Rejected</string>
     <string name="core_ui_status_withdrawn">Withdrawn</string>
     <string name="core_ui_status_all">All</string>
-    <string name="core_ui_status_filter_count">%1$s (%2$d)</string>
+    <string name="core_ui_status_filter_count">%1$s %2$d</string>
     <string name="core_ui_status_filter">Filter by status</string>
     <string name="core_ui_record_active_since">Active since %1$s</string>
     <string name="core_ui_record_submitted">Submitted %1$s</string>
@@ -147,4 +147,16 @@
     <string name="core_ui_record_synced">Saved for offline</string>
     <string name="core_ui_list_offline">You\'re offline. Showing the copy saved on this device.</string>
     <string name="core_ui_list_clear_filters">Clear filters</string>
+    <string name="core_ui_list_search_hint">Search name, account or ID</string>
+    <string name="core_ui_list_clear_search">Clear search</string>
+    <string name="core_ui_list_sort_filter">Sort and filter</string>
+    <string name="core_ui_list_sort_filter_active">Sort and filter, %1$d active</string>
+    <string name="core_ui_list_sort_by">Sort by</string>
+    <string name="core_ui_list_sort_label">Sort: %1$s</string>
+    <string name="core_ui_list_sort_default">Default order</string>
+    <string name="core_ui_list_office">Office</string>
+    <string name="core_ui_list_office_chip">Office: %1$s</string>
+    <string name="core_ui_list_remove_filter">Remove %1$s</string>
+    <string name="core_ui_list_reset">Reset</string>
+    <string name="core_ui_list_show">Show %1$s</string>
 </resources>

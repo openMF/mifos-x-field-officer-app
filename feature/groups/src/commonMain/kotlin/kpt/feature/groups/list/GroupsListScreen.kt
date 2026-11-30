@@ -12,27 +12,21 @@ package kpt.feature.groups.list
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -42,9 +36,9 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.screen.DefaultErrorContent
 import kpt.core.base.ui.screen.RefreshableScreenContent
-import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.model.group.Group
+import kpt.core.ui.portfolio.ActiveOfficeChips
 import kpt.core.ui.portfolio.IconTile
 import kpt.core.ui.portfolio.ListMessage
 import kpt.core.ui.portfolio.MetaItem
@@ -53,9 +47,12 @@ import kpt.core.ui.portfolio.OfficerItem
 import kpt.core.ui.portfolio.OfflineListBanner
 import kpt.core.ui.portfolio.PortfolioCard
 import kpt.core.ui.portfolio.PortfolioGrid
+import kpt.core.ui.portfolio.PortfolioSearchBar
 import kpt.core.ui.portfolio.RecordDateItem
 import kpt.core.ui.portfolio.SkeletonCard
+import kpt.core.ui.portfolio.SortFilterSheet
 import kpt.core.ui.portfolio.StatusFilterRow
+import kpt.core.ui.portfolio.SummaryLine
 import kpt.core.ui.portfolio.recordDateOf
 import kpt.feature.groups.generated.resources.Res
 import kpt.feature.groups.generated.resources.feature_groups_count
@@ -63,16 +60,12 @@ import kpt.feature.groups.generated.resources.feature_groups_count_filtered
 import kpt.feature.groups.generated.resources.feature_groups_create_title
 import kpt.feature.groups.generated.resources.feature_groups_empty_body
 import kpt.feature.groups.generated.resources.feature_groups_empty_title
-import kpt.feature.groups.generated.resources.feature_groups_filter
 import kpt.feature.groups.generated.resources.feature_groups_filter_clear
 import kpt.feature.groups.generated.resources.feature_groups_filtered_empty_body
 import kpt.feature.groups.generated.resources.feature_groups_filtered_empty_title
 import kpt.feature.groups.generated.resources.feature_groups_list_center
-import kpt.feature.groups.generated.resources.feature_groups_office
-import kpt.feature.groups.generated.resources.feature_groups_search_hint
 import kpt.feature.groups.generated.resources.feature_groups_sort_account
 import kpt.feature.groups.generated.resources.feature_groups_sort_activation
-import kpt.feature.groups.generated.resources.feature_groups_sort_by
 import kpt.feature.groups.generated.resources.feature_groups_sort_name
 import kpt.feature.groups.generated.resources.feature_groups_unnamed
 import org.jetbrains.compose.resources.stringResource
@@ -133,27 +126,43 @@ internal fun GroupsListContent(
     isOnline: Boolean = true,
 ) {
     val view = (rows as? ScreenState.Content)?.data
+    // The keyboard covers the bottom of the screen while searching; the FAB would ride on top of it.
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Scaffold(
         modifier = modifier.fillMaxSize().testTag(GroupsListTestTags.SCREEN),
         floatingActionButton = {
-            onCreateGroup?.let { create ->
-                ExtendedFloatingActionButton(
-                    onClick = create,
-                    icon = { Icon(AppIcons.Add, contentDescription = null) },
-                    text = { Text(stringResource(Res.string.feature_groups_create_title)) },
-                    modifier = Modifier.testTag(GroupsListTestTags.CREATE),
-                )
+            if (!typing) {
+                onCreateGroup?.let { create ->
+                    ExtendedFloatingActionButton(
+                        onClick = create,
+                        icon = { Icon(AppIcons.Add, contentDescription = null) },
+                        text = { Text(stringResource(Res.string.feature_groups_create_title)) },
+                        modifier = Modifier.testTag(GroupsListTestTags.CREATE),
+                    )
+                }
             }
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!isOnline) OfflineListBanner()
             // No TopAppBar: Groups is a TAB ROOT and the dashboard shell draws one bar above every tab
-            // root. Only the search row stays fixed; the chips, the filter panel and the count are the
-            // first item of the list's own scroll, so an open panel never squeezes the cards.
+            // root. Only the pill search stays pinned; the chips and the summary line are the first
+            // item of the list's own scroll, and sort + office live in a bottom sheet.
             if (rows !is ScreenState.Empty) {
-                Box(modifier = Modifier.padding(horizontal = KptTheme.spacing.md)) { Toolbar(ui, onAction) }
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.xs)
+                        .testTag(GroupsListTestTags.TOOLBAR),
+                ) {
+                    PortfolioSearchBar(
+                        query = ui.query,
+                        onQueryChange = { onAction(GroupsListAction.QueryChanged(it)) },
+                        activeFilters = ui.activeFilters,
+                        onOpenFilters = { onAction(GroupsListAction.FilterVisibilityToggled) },
+                    )
+                }
             }
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
 
             val retry = {
                 if (ui.isFiltering) onAction(GroupsListAction.FiltersCleared) else onAction(GroupsListAction.Retry)
@@ -198,6 +207,7 @@ internal fun GroupsListContent(
                     GroupsCard(
                         group = group,
                         showOffice = loaded.showOffice,
+                        highlight = ui.query,
                         onClick = if (groupId != null && rowsClickable) {
                             { onAction(GroupsListAction.GroupClicked(groupId)) }
                         } else {
@@ -210,77 +220,22 @@ internal fun GroupsListContent(
     }
 }
 
+/** Sort and office in the shared bottom sheet; the footer's count is the live result. */
 @Composable
-private fun Toolbar(ui: GroupsListState, onAction: (GroupsListAction) -> Unit) {
-    Row(
-        modifier = Modifier.testTag(GroupsListTestTags.TOOLBAR),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
-    ) {
-        AppOutlinedTextField(
-            value = ui.query,
-            onValueChange = { onAction(GroupsListAction.QueryChanged(it)) },
-            label = stringResource(Res.string.feature_groups_search_hint),
-            leadingIcon = AppIcons.Search,
-            showClearIcon = ui.query.isNotEmpty(),
-            onClickClearIcon = { onAction(GroupsListAction.QueryChanged("")) },
-            modifier = Modifier.weight(1f).testTag(GroupsListTestTags.SEARCH),
-        )
-        IconButton(
-            onClick = { onAction(GroupsListAction.FilterVisibilityToggled) },
-            modifier = Modifier.testTag(GroupsListTestTags.FILTER_TOGGLE),
-        ) {
-            // A dot when a sort or office filter is set, so a hidden panel never hides an active filter.
-            BadgedBox(badge = { if (ui.sort != null || ui.selectedOffices.isNotEmpty()) Badge() }) {
-                Icon(AppIcons.FilterList, contentDescription = stringResource(Res.string.feature_groups_filter))
-            }
-        }
-    }
-}
-
-@Composable
-private fun FilterPanel(ui: GroupsListState, offices: List<String>, onAction: (GroupsListAction) -> Unit) {
-    Column(
+private fun FilterSheet(ui: GroupsListState, view: GroupsListView, onAction: (GroupsListAction) -> Unit) {
+    SortFilterSheet(
+        sortOptions = GroupsSort.entries.map { stringResource(it.labelRes()) },
+        selectedSort = ui.sort?.ordinal ?: -1,
+        onSortSelected = { onAction(GroupsListAction.SortChanged(GroupsSort.entries.getOrNull(it))) },
+        // Derived from the loaded rows, never a second fetch.
+        offices = view.offices,
+        selectedOffices = ui.selectedOffices,
+        onToggleOffice = { onAction(GroupsListAction.OfficeFilterToggled(it)) },
+        showCount = stringResource(Res.string.feature_groups_count, view.rows.size),
+        onReset = { onAction(GroupsListAction.SheetReset) },
+        onDismiss = { onAction(GroupsListAction.FilterVisibilityToggled) },
         modifier = Modifier.testTag(GroupsListTestTags.FILTERS),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
-    ) {
-        Text(stringResource(Res.string.feature_groups_sort_by), style = KptTheme.typography.labelLarge)
-        ChipRow {
-            GroupsSort.entries.forEach { sort ->
-                FilterChip(
-                    selected = ui.sort == sort,
-                    // Tapping the active sort clears it — back to the server's order.
-                    onClick = { onAction(GroupsListAction.SortChanged(sort.takeIf { ui.sort != it })) },
-                    label = { Text(stringResource(sort.labelRes())) },
-                )
-            }
-        }
-        if (offices.size > 1) {
-            Text(stringResource(Res.string.feature_groups_office), style = KptTheme.typography.labelLarge)
-            ChipRow {
-                // Derived from the loaded rows, never a second fetch.
-                offices.forEach { office ->
-                    FilterChip(
-                        selected = office in ui.selectedOffices,
-                        onClick = { onAction(GroupsListAction.OfficeFilterToggled(office)) },
-                        label = { Text(office) },
-                    )
-                }
-            }
-        }
-        TextButton(
-            onClick = { onAction(GroupsListAction.FiltersCleared) },
-            modifier = Modifier.testTag(GroupsListTestTags.CLEAR_FILTERS),
-        ) {
-            Text(stringResource(Res.string.feature_groups_filter_clear))
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) { content() }
+    )
 }
 
 @Composable
@@ -300,7 +255,7 @@ private fun ResultCount(ui: GroupsListState, view: GroupsListView) {
     )
 }
 
-/** Status chips, the filter panel when open, and the result count — the list's first, scrolling item. */
+/** Status chips, the offices in force and the summary line — the list's first, scrolling item. */
 @Composable
 private fun ListHeader(ui: GroupsListState, view: GroupsListView, onAction: (GroupsListAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
@@ -309,8 +264,12 @@ private fun ListHeader(ui: GroupsListState, view: GroupsListView, onAction: (Gro
             counts = view.counts,
             onSelect = { onAction(GroupsListAction.StatusSelected(it)) },
         )
-        if (ui.filtersVisible) FilterPanel(ui, view.offices, onAction)
-        ResultCount(ui, view)
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(GroupsListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(GroupsListAction.FilterVisibilityToggled) },
+        )
     }
 }
 
@@ -333,7 +292,8 @@ private fun SkeletonGrid(ui: GroupsListState, onAction: (GroupsListAction) -> Un
 
 /**
  * One group — everything on it comes from the list response, no per-row request. The tick marks a
- * group saved on the device through Settings → Offline sync.
+ * group saved on the device through Settings → Offline sync. [highlight] is the search text, shown in
+ * bold in the name.
  */
 @Composable
 internal fun GroupsCard(
@@ -341,6 +301,7 @@ internal fun GroupsCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     showOffice: Boolean = false,
+    highlight: String = "",
 ) {
     PortfolioCard(
         title = group.name ?: stringResource(Res.string.feature_groups_unnamed),
@@ -350,6 +311,7 @@ internal fun GroupsCard(
         leading = { IconTile(AppIcons.Groups) },
         onClick = onClick,
         synced = group.sync,
+        highlight = highlight,
         modifier = modifier.testTag(GroupsListTestTags.ROW),
     ) {
         group.centerName?.takeIf { it.isNotBlank() }?.let { center ->

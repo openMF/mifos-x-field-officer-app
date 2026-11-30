@@ -13,7 +13,7 @@
     <string name="feature_center_title">Centers</string>
     <string name="feature_center_search_hint">Search centers</string>
     <string name="feature_center_filter">Filter centers</string>
-    <string name="feature_center_filter_clear">Clear filters</string>
+    <string name="feature_center_filter_clear">Clear search and filters</string>
     <string name="feature_center_empty">No centers found</string>
     <string name="feature_center_detail_title">Center</string>
     <string name="feature_center_back">Navigate back</string>

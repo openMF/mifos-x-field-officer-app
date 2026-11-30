@@ -149,6 +149,26 @@ class GroupsListViewModelTest {
     }
 
     @Test
+    fun theSheetResetClearsSortAndOfficesButLeavesSearchAndStatus() = runTest(dispatcher) {
+        val vm = GroupsListViewModel(FakeGroupRepository(), network)
+        vm.trySendAction(GroupsListAction.QueryChanged("arin"))
+        vm.trySendAction(GroupsListAction.StatusSelected(StatusFilter.Active))
+        vm.trySendAction(GroupsListAction.SortChanged(GroupsSort.ActivationDate))
+        vm.trySendAction(GroupsListAction.OfficeFilterToggled("CENTRAL"))
+        testScheduler.advanceUntilIdle()
+        assertEquals(2, vm.stateFlow.value.activeFilters)
+
+        vm.trySendAction(GroupsListAction.SheetReset)
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(null, vm.stateFlow.value.sort)
+        assertEquals(emptySet(), vm.stateFlow.value.selectedOffices)
+        assertEquals(0, vm.stateFlow.value.activeFilters)
+        assertEquals("arin", vm.stateFlow.value.query)
+        assertEquals(StatusFilter.Active, vm.stateFlow.value.status)
+    }
+
+    @Test
     fun isOnlineFollowsTheNetworkMonitor() = runTest(dispatcher) {
         val vm = GroupsListViewModel(FakeGroupRepository(), network)
         vm.isOnline.test {

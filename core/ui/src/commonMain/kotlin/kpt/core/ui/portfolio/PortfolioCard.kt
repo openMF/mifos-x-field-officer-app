@@ -38,6 +38,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,6 +86,7 @@ fun PortfolioCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     synced: Boolean = false,
+    highlight: String = "",
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
     OutlinedCard(
@@ -103,7 +107,7 @@ fun PortfolioCard(
                     horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
                 ) {
                     Text(
-                        text = title,
+                        text = highlightMatch(title, highlight, KptTheme.colorScheme.primary),
                         style = KptTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
@@ -210,6 +214,11 @@ fun StatusFilterRow(
                 selected = filter == selected,
                 onClick = { onSelect(filter) },
                 label = { Text(label) },
+                leadingIcon = if (filter == selected) {
+                    { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                } else {
+                    null
+                },
                 modifier = Modifier.testTag(PortfolioTestTags.STATUS_CHIP + filter.name.lowercase()),
             )
         }
@@ -325,3 +334,18 @@ fun OfflineListBanner(modifier: Modifier = Modifier) {
 }
 
 private val AVATAR = 40.dp
+
+/**
+ * [text] with every case-insensitive occurrence of [query] in bold [color] — the search match on a card
+ * name ("Dulce **Maria** Garcia"). A blank query returns the text unstyled.
+ */
+fun highlightMatch(text: String, query: String, color: Color): AnnotatedString = buildAnnotatedString {
+    append(text)
+    val needle = query.trim()
+    if (needle.isEmpty()) return@buildAnnotatedString
+    var from = text.indexOf(needle, ignoreCase = true)
+    while (from >= 0) {
+        addStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold), from, from + needle.length)
+        from = text.indexOf(needle, from + needle.length, ignoreCase = true)
+    }
+}

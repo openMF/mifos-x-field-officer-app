@@ -22,4 +22,22 @@ object PortfolioTestTags {
 
     /** The offline banner above a list. */
     const val OFFLINE_BANNER = "portfolio:offline-banner"
+
+    /** The pill search field. */
+    const val SEARCH = "portfolio:search"
+
+    /** The sort-and-filter button inside the search pill. */
+    const val FILTER_BUTTON = "portfolio:filter-button"
+
+    /** The "Sort: …" button on the summary line. */
+    const val SORT_BUTTON = "portfolio:sort-button"
+
+    /** The sort-and-filter bottom sheet. */
+    const val SHEET = "portfolio:sheet"
+
+    /** The sheet's Show button. */
+    const val SHEET_SHOW = "portfolio:sheet-show"
+
+    /** The sheet's Reset button. */
+    const val SHEET_RESET = "portfolio:sheet-reset"
 }

@@ -12,24 +12,20 @@ package kpt.feature.center.list
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -39,9 +35,9 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.screen.DefaultErrorContent
 import kpt.core.base.ui.screen.RefreshableScreenContent
-import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.model.center.Center
+import kpt.core.ui.portfolio.ActiveOfficeChips
 import kpt.core.ui.portfolio.IconTile
 import kpt.core.ui.portfolio.ListMessage
 import kpt.core.ui.portfolio.MetaItem
@@ -50,25 +46,24 @@ import kpt.core.ui.portfolio.OfficerItem
 import kpt.core.ui.portfolio.OfflineListBanner
 import kpt.core.ui.portfolio.PortfolioCard
 import kpt.core.ui.portfolio.PortfolioGrid
+import kpt.core.ui.portfolio.PortfolioSearchBar
 import kpt.core.ui.portfolio.RecordDateItem
 import kpt.core.ui.portfolio.SkeletonCard
+import kpt.core.ui.portfolio.SortFilterSheet
 import kpt.core.ui.portfolio.StatusFilterRow
+import kpt.core.ui.portfolio.SummaryLine
 import kpt.core.ui.portfolio.recordDateOf
 import kpt.feature.center.generated.resources.Res
 import kpt.feature.center.generated.resources.feature_center_create_new_center
 import kpt.feature.center.generated.resources.feature_center_empty_body
 import kpt.feature.center.generated.resources.feature_center_empty_title
-import kpt.feature.center.generated.resources.feature_center_filter
 import kpt.feature.center.generated.resources.feature_center_filter_clear
 import kpt.feature.center.generated.resources.feature_center_filtered_empty_body
 import kpt.feature.center.generated.resources.feature_center_filtered_empty_title
-import kpt.feature.center.generated.resources.feature_center_office
 import kpt.feature.center.generated.resources.feature_center_result_count
 import kpt.feature.center.generated.resources.feature_center_result_count_filtered
-import kpt.feature.center.generated.resources.feature_center_search_hint
 import kpt.feature.center.generated.resources.feature_center_sort_account
 import kpt.feature.center.generated.resources.feature_center_sort_activation
-import kpt.feature.center.generated.resources.feature_center_sort_by
 import kpt.feature.center.generated.resources.feature_center_sort_name
 import kpt.feature.center.generated.resources.feature_center_unnamed
 import org.jetbrains.compose.resources.stringResource
@@ -126,10 +121,12 @@ internal fun CenterListContent(
     isOnline: Boolean = true,
 ) {
     val view = (rows as? ScreenState.Content)?.data
+    // The keyboard covers the bottom of the screen while searching; the FAB would ride on top of it.
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Scaffold(
         modifier = modifier.fillMaxSize().testTag(CenterListTestTags.SCREEN),
         floatingActionButton = {
-            if (canCreate) {
+            if (canCreate && !typing) {
                 ExtendedFloatingActionButton(
                     onClick = { onAction(CenterListAction.CreateCenterClicked) },
                     icon = { Icon(AppIcons.Add, contentDescription = null) },
@@ -142,11 +139,23 @@ internal fun CenterListContent(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!isOnline) Box(Modifier.testTag(CenterListTestTags.OFFLINE)) { OfflineListBanner() }
             // No TopAppBar: Centers is a TAB ROOT and the dashboard shell draws one bar above every
-            // tab root. Only the search row stays fixed; the chips, the filter panel and the count are
-            // the first item of the list's own scroll, so an open panel never squeezes the cards.
+            // tab root. Only the pill search stays pinned; the chips and the summary line are the
+            // first item of the list's own scroll, and sort + office live in a bottom sheet.
             if (rows !is ScreenState.Empty) {
-                Box(modifier = Modifier.padding(horizontal = KptTheme.spacing.md)) { Toolbar(ui, onAction) }
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.xs)
+                        .testTag(CenterListTestTags.SEARCH),
+                ) {
+                    PortfolioSearchBar(
+                        query = ui.query,
+                        onQueryChange = { onAction(CenterListAction.QueryChanged(it)) },
+                        activeFilters = ui.activeFilters,
+                        onOpenFilters = { onAction(CenterListAction.FilterVisibilityToggled) },
+                    )
+                }
             }
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
 
             RefreshableScreenContent(
                 state = rows,
@@ -189,6 +198,7 @@ internal fun CenterListContent(
                     CenterCard(
                         center = center,
                         showOffice = loaded.showOffice,
+                        highlight = ui.query,
                         onClick = if (rowsClickable && centerId != null) {
                             { onAction(CenterListAction.CenterClicked(centerId)) }
                         } else {
@@ -201,73 +211,22 @@ internal fun CenterListContent(
     }
 }
 
+/** Sort and office in the shared bottom sheet; the footer's count is the live result. */
 @Composable
-private fun Toolbar(ui: CenterListState, onAction: (CenterListAction) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
-    ) {
-        AppOutlinedTextField(
-            value = ui.query,
-            onValueChange = { onAction(CenterListAction.QueryChanged(it)) },
-            label = stringResource(Res.string.feature_center_search_hint),
-            leadingIcon = AppIcons.Search,
-            showClearIcon = ui.query.isNotEmpty(),
-            onClickClearIcon = { onAction(CenterListAction.QueryChanged("")) },
-            modifier = Modifier.weight(1f).testTag(CenterListTestTags.SEARCH),
-        )
-        IconButton(
-            onClick = { onAction(CenterListAction.FilterVisibilityToggled) },
-            modifier = Modifier.testTag(CenterListTestTags.FILTER_TOGGLE),
-        ) {
-            Icon(AppIcons.FilterList, contentDescription = stringResource(Res.string.feature_center_filter))
-        }
-    }
-}
-
-@Composable
-private fun FilterPanel(ui: CenterListState, offices: List<String>, onAction: (CenterListAction) -> Unit) {
-    Column(
+private fun FilterSheet(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
+    SortFilterSheet(
+        sortOptions = CenterSort.entries.map { stringResource(it.labelRes()) },
+        selectedSort = ui.sort?.ordinal ?: -1,
+        onSortSelected = { onAction(CenterListAction.SortChanged(CenterSort.entries.getOrNull(it))) },
+        // Derived from the loaded rows, never a second fetch.
+        offices = view.offices,
+        selectedOffices = ui.selectedOffices,
+        onToggleOffice = { onAction(CenterListAction.OfficeFilterToggled(it)) },
+        showCount = stringResource(Res.string.feature_center_result_count, view.rows.size),
+        onReset = { onAction(CenterListAction.SheetReset) },
+        onDismiss = { onAction(CenterListAction.FilterVisibilityToggled) },
         modifier = Modifier.testTag(CenterListTestTags.FILTERS),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
-    ) {
-        Text(stringResource(Res.string.feature_center_sort_by), style = KptTheme.typography.labelLarge)
-        ChipRow {
-            CenterSort.entries.forEach { sort ->
-                FilterChip(
-                    selected = ui.sort == sort,
-                    // Tapping the active sort clears it — back to the server's order.
-                    onClick = { onAction(CenterListAction.SortChanged(sort.takeIf { ui.sort != it })) },
-                    label = { Text(stringResource(sort.labelRes())) },
-                )
-            }
-        }
-        if (offices.size > 1) {
-            Text(stringResource(Res.string.feature_center_office), style = KptTheme.typography.labelLarge)
-            ChipRow {
-                // Derived from the loaded rows, never a second fetch.
-                offices.forEach { office ->
-                    FilterChip(
-                        selected = office in ui.selectedOffices,
-                        onClick = { onAction(CenterListAction.OfficeFilterToggled(office)) },
-                        label = { Text(office) },
-                    )
-                }
-            }
-        }
-        TextButton(
-            onClick = { onAction(CenterListAction.FiltersCleared) },
-            modifier = Modifier.testTag(CenterListTestTags.FILTERS_CLEAR),
-        ) {
-            Text(stringResource(Res.string.feature_center_filter_clear))
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) { content() }
+    )
 }
 
 @Composable
@@ -287,7 +246,7 @@ private fun ResultCount(ui: CenterListState, view: CenterListView) {
     )
 }
 
-/** Status chips, the filter panel when open, and the result count — the list's first, scrolling item. */
+/** Status chips, the offices in force and the summary line — the list's first, scrolling item. */
 @Composable
 private fun ListHeader(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
@@ -296,8 +255,12 @@ private fun ListHeader(ui: CenterListState, view: CenterListView, onAction: (Cen
             counts = view.counts,
             onSelect = { onAction(CenterListAction.StatusSelected(it)) },
         )
-        if (ui.filtersVisible) FilterPanel(ui, view.offices, onAction)
-        ResultCount(ui, view)
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(CenterListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(CenterListAction.FilterVisibilityToggled) },
+        )
     }
 }
 
@@ -320,7 +283,8 @@ private fun SkeletonGrid(ui: CenterListState, onAction: (CenterListAction) -> Un
 
 /**
  * One center — everything on it comes from the list response, no per-row request. The tick marks a
- * center saved on the device through Settings → Offline sync.
+ * center saved on the device through Settings → Offline sync. [highlight] is the search text, shown
+ * in bold in the name.
  */
 @Composable
 internal fun CenterCard(
@@ -328,6 +292,7 @@ internal fun CenterCard(
     showOffice: Boolean,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    highlight: String = "",
 ) {
     PortfolioCard(
         title = center.name ?: stringResource(Res.string.feature_center_unnamed),
@@ -338,6 +303,7 @@ internal fun CenterCard(
         onClick = onClick,
         modifier = modifier.testTag(CenterListTestTags.ROW),
         synced = center.sync,
+        highlight = highlight,
     ) {
         MetaRow {
             OfficerItem(center.staffName)

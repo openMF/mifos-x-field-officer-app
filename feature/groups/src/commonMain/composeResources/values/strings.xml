@@ -13,7 +13,7 @@
     <string name="feature_groups_title">Groups</string>
     <string name="feature_groups_search_hint">Search groups</string>
     <string name="feature_groups_filter">Filter groups</string>
-    <string name="feature_groups_filter_clear">Clear filters</string>
+    <string name="feature_groups_filter_clear">Clear search and filters</string>
     <string name="feature_groups_sort_activation">Activation date</string>
     <string name="feature_groups_sort_by">Sort by</string>
     <string name="feature_groups_count">%1$d groups</string>

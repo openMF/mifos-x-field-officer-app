@@ -92,6 +92,9 @@ internal class ClientListViewModel(
                     query = "",
                 )
 
+            ClientListAction.SheetReset ->
+                mutableStateFlow.value = state.copy(sort = null, selectedOffices = emptySet())
+
             ClientListAction.FilterVisibilityToggled ->
                 mutableStateFlow.value = state.copy(filtersVisible = !state.filtersVisible)
 
@@ -130,6 +133,9 @@ internal data class ClientListState(
 ) {
     /** Any search, status or office filter on — the count line reads "n of total". */
     val isFiltering: Boolean get() = query.isNotBlank() || status != StatusFilter.All || selectedOffices.isNotEmpty()
+
+    /** The badge on the sort-and-filter button: a chosen sort counts one, each office one. */
+    val activeFilters: Int get() = (if (sort != null) 1 else 0) + selectedOffices.size
 }
 
 /**
@@ -203,6 +209,9 @@ internal sealed interface ClientListAction {
     data class StatusSelected(val value: StatusFilter) : ClientListAction
     data class OfficeFilterToggled(val value: String) : ClientListAction
     data object FiltersCleared : ClientListAction
+
+    /** The sheet's Reset — sort back to the server's order and no office; search and status stay. */
+    data object SheetReset : ClientListAction
     data object FilterVisibilityToggled : ClientListAction
     data class ClientClicked(val clientId: Int) : ClientListAction
     data object CreateClientClicked : ClientListAction

@@ -106,6 +106,9 @@ internal class CenterListViewModel(
                     query = "",
                 )
 
+            CenterListAction.SheetReset ->
+                mutableStateFlow.value = state.copy(sort = null, selectedOffices = emptySet())
+
             CenterListAction.FilterVisibilityToggled ->
                 mutableStateFlow.value = state.copy(filtersVisible = !state.filtersVisible)
 
@@ -201,6 +204,9 @@ internal data class CenterListState(
 ) {
     /** Any search, status or office filter on — the count line reads "n of total". */
     val isFiltering: Boolean get() = query.isNotBlank() || status != StatusFilter.All || selectedOffices.isNotEmpty()
+
+    /** The badge on the sort-and-filter button: a chosen sort counts one, each office one. */
+    val activeFilters: Int get() = (if (sort != null) 1 else 0) + selectedOffices.size
 }
 
 internal enum class CenterSort { Name, AccountNumber, ActivationDate }
@@ -215,6 +221,9 @@ internal sealed interface CenterListAction {
     data class StatusSelected(val value: StatusFilter) : CenterListAction
     data class OfficeFilterToggled(val value: String) : CenterListAction
     data object FiltersCleared : CenterListAction
+
+    /** The sheet's Reset — sort back to the server's order and no office; search and status stay. */
+    data object SheetReset : CenterListAction
     data object FilterVisibilityToggled : CenterListAction
     data class CenterClicked(val centerId: Int) : CenterListAction
     data object CreateCenterClicked : CenterListAction

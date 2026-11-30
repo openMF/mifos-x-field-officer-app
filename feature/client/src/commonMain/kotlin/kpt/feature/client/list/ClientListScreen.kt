@@ -13,25 +13,21 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -43,9 +39,9 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.screen.DefaultErrorContent
 import kpt.core.base.ui.screen.RefreshableScreenContent
-import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.model.client.Client
+import kpt.core.ui.portfolio.ActiveOfficeChips
 import kpt.core.ui.portfolio.IconTile
 import kpt.core.ui.portfolio.InitialsAvatar
 import kpt.core.ui.portfolio.ListMessage
@@ -55,9 +51,12 @@ import kpt.core.ui.portfolio.OfficerItem
 import kpt.core.ui.portfolio.OfflineListBanner
 import kpt.core.ui.portfolio.PortfolioCard
 import kpt.core.ui.portfolio.PortfolioGrid
+import kpt.core.ui.portfolio.PortfolioSearchBar
 import kpt.core.ui.portfolio.RecordDateItem
 import kpt.core.ui.portfolio.SkeletonCard
+import kpt.core.ui.portfolio.SortFilterSheet
 import kpt.core.ui.portfolio.StatusFilterRow
+import kpt.core.ui.portfolio.SummaryLine
 import kpt.core.ui.portfolio.initialsOf
 import kpt.core.ui.portfolio.recordDateOf
 import kpt.feature.client.generated.resources.Res
@@ -70,12 +69,8 @@ import kpt.feature.client.generated.resources.feature_client_empty_title
 import kpt.feature.client.generated.resources.feature_client_filter_clear
 import kpt.feature.client.generated.resources.feature_client_filtered_empty_body
 import kpt.feature.client.generated.resources.feature_client_filtered_empty_title
-import kpt.feature.client.generated.resources.feature_client_filters
-import kpt.feature.client.generated.resources.feature_client_office
-import kpt.feature.client.generated.resources.feature_client_search_hint
 import kpt.feature.client.generated.resources.feature_client_sort_account
 import kpt.feature.client.generated.resources.feature_client_sort_activation
-import kpt.feature.client.generated.resources.feature_client_sort_by
 import kpt.feature.client.generated.resources.feature_client_sort_external_id
 import kpt.feature.client.generated.resources.feature_client_sort_name
 import org.jetbrains.compose.resources.stringResource
@@ -134,10 +129,12 @@ internal fun ClientListContent(
     isOnline: Boolean = true,
 ) {
     val view = (rows as? ScreenState.Content)?.data
+    // The keyboard covers the bottom of the screen while searching; the FAB would ride on top of it.
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Scaffold(
         modifier = modifier.fillMaxSize().testTag(ClientListTestTags.SCREEN),
         floatingActionButton = {
-            if (canCreate) {
+            if (canCreate && !typing) {
                 ExtendedFloatingActionButton(
                     onClick = { onAction(ClientListAction.CreateClientClicked) },
                     icon = { Icon(AppIcons.Add, contentDescription = null) },
@@ -150,12 +147,24 @@ internal fun ClientListContent(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!isOnline) OfflineListBanner()
             // The screen's own TopAppBar is gone: Clients is a TAB ROOT, and the dashboard shell
-            // draws one bar (hamburger + search + notifications) above every tab root. Only the
-            // search row stays fixed; the chips, the filter panel and the count are the first item
-            // of the list's own scroll, so an open panel never squeezes the cards into a strip.
+            // draws one bar (hamburger + search + notifications) above every tab root. Only the pill
+            // search stays pinned; the chips and the summary line are the first item of the list's own
+            // scroll, and sort + office live in a bottom sheet, so the cards keep the screen.
             if (rows !is ScreenState.Empty) {
-                Box(modifier = Modifier.padding(horizontal = KptTheme.spacing.md)) { Toolbar(ui, onAction) }
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.xs)
+                        .testTag(ClientListTestTags.SEARCH),
+                ) {
+                    PortfolioSearchBar(
+                        query = ui.query,
+                        onQueryChange = { onAction(ClientListAction.QueryChanged(it)) },
+                        activeFilters = ui.activeFilters,
+                        onOpenFilters = { onAction(ClientListAction.FilterVisibilityToggled) },
+                    )
+                }
             }
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
 
             val retry = {
                 if (ui.isFiltering) onAction(ClientListAction.FiltersCleared) else onAction(ClientListAction.Retry)
@@ -200,6 +209,7 @@ internal fun ClientListContent(
                     ClientCard(
                         client = client,
                         showOffice = loaded.showOffice,
+                        highlight = ui.query,
                         onClick = if (rowsClickable) {
                             { onAction(ClientListAction.ClientClicked(client.id)) }
                         } else {
@@ -212,75 +222,22 @@ internal fun ClientListContent(
     }
 }
 
+/** Sort and office in the shared bottom sheet; the footer's count is the live result. */
 @Composable
-private fun Toolbar(ui: ClientListState, onAction: (ClientListAction) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
-    ) {
-        AppOutlinedTextField(
-            value = ui.query,
-            onValueChange = { onAction(ClientListAction.QueryChanged(it)) },
-            label = stringResource(Res.string.feature_client_search_hint),
-            leadingIcon = AppIcons.Search,
-            showClearIcon = ui.query.isNotEmpty(),
-            onClickClearIcon = { onAction(ClientListAction.QueryChanged("")) },
-            modifier = Modifier.weight(1f).testTag(ClientListTestTags.SEARCH),
-        )
-        IconButton(
-            onClick = { onAction(ClientListAction.FilterVisibilityToggled) },
-            modifier = Modifier.testTag(ClientListTestTags.FILTER_TOGGLE),
-        ) {
-            Icon(AppIcons.FilterList, contentDescription = stringResource(Res.string.feature_client_filters))
-        }
-    }
-}
-
-@Composable
-private fun FilterPanel(ui: ClientListState, offices: List<String>, onAction: (ClientListAction) -> Unit) {
-    Column(
+private fun FilterSheet(ui: ClientListState, view: ClientListView, onAction: (ClientListAction) -> Unit) {
+    SortFilterSheet(
+        sortOptions = ClientSort.entries.map { stringResource(it.labelRes()) },
+        selectedSort = ui.sort?.ordinal ?: -1,
+        onSortSelected = { onAction(ClientListAction.SortChanged(ClientSort.entries.getOrNull(it))) },
+        // Derived from the loaded rows, never a second fetch.
+        offices = view.offices,
+        selectedOffices = ui.selectedOffices,
+        onToggleOffice = { onAction(ClientListAction.OfficeFilterToggled(it)) },
+        showCount = stringResource(Res.string.feature_client_count, view.rows.size),
+        onReset = { onAction(ClientListAction.SheetReset) },
+        onDismiss = { onAction(ClientListAction.FilterVisibilityToggled) },
         modifier = Modifier.testTag(ClientListTestTags.FILTERS),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
-    ) {
-        Text(stringResource(Res.string.feature_client_sort_by), style = KptTheme.typography.labelLarge)
-        ChipRow {
-            ClientSort.entries.forEach { sort ->
-                FilterChip(
-                    selected = ui.sort == sort,
-                    // Tapping the active sort clears it — back to the server's order.
-                    onClick = { onAction(ClientListAction.SortChanged(sort.takeIf { ui.sort != it })) },
-                    label = { Text(stringResource(sort.labelRes())) },
-                )
-            }
-        }
-        if (offices.size > 1) {
-            Text(stringResource(Res.string.feature_client_office), style = KptTheme.typography.labelLarge)
-            ChipRow {
-                // Derived from the loaded rows, never a second fetch.
-                offices.forEach { office ->
-                    FilterChip(
-                        selected = office in ui.selectedOffices,
-                        onClick = { onAction(ClientListAction.OfficeFilterToggled(office)) },
-                        label = { Text(office) },
-                    )
-                }
-            }
-        }
-        TextButton(
-            onClick = { onAction(ClientListAction.FiltersCleared) },
-            modifier = Modifier.testTag(ClientListTestTags.CLEAR_FILTERS),
-        ) {
-            Text(stringResource(Res.string.feature_client_filter_clear))
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-    ) { content() }
+    )
 }
 
 @Composable
@@ -300,7 +257,7 @@ private fun ResultCount(ui: ClientListState, view: ClientListView) {
     )
 }
 
-/** Status chips, the filter panel when open, and the result count — the list's first, scrolling item. */
+/** Status chips, the offices in force and the summary line — the list's first, scrolling item. */
 @Composable
 private fun ListHeader(ui: ClientListState, view: ClientListView, onAction: (ClientListAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
@@ -309,8 +266,12 @@ private fun ListHeader(ui: ClientListState, view: ClientListView, onAction: (Cli
             counts = view.counts,
             onSelect = { onAction(ClientListAction.StatusSelected(it)) },
         )
-        if (ui.filtersVisible) FilterPanel(ui, view.offices, onAction)
-        ResultCount(ui, view)
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(ClientListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(ClientListAction.FilterVisibilityToggled) },
+        )
     }
 }
 
@@ -333,7 +294,7 @@ private fun SkeletonGrid(ui: ClientListState, onAction: (ClientListAction) -> Un
 
 /** One client — everything on it comes from the list response, no per-row request. */
 @Composable
-internal fun ClientCard(client: Client, showOffice: Boolean, onClick: (() -> Unit)?) {
+internal fun ClientCard(client: Client, showOffice: Boolean, onClick: (() -> Unit)?, highlight: String = "") {
     val isBusiness = client.legalForm?.code?.endsWith("entity") == true
     val businessLabel = stringResource(Res.string.feature_client_business)
     PortfolioCard(
@@ -355,6 +316,7 @@ internal fun ClientCard(client: Client, showOffice: Boolean, onClick: (() -> Uni
         },
         onClick = onClick,
         modifier = Modifier.testTag(ClientListTestTags.CARD),
+        highlight = highlight,
     ) {
         MetaRow {
             OfficerItem(client.staffName)

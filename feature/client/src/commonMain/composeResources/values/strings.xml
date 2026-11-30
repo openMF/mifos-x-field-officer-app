@@ -17,7 +17,7 @@
     <string name="feature_client_sort_name">Name</string>
     <string name="feature_client_sort_account">Account no.</string>
     <string name="feature_client_sort_external_id">External ID</string>
-    <string name="feature_client_filter_clear">Clear filters</string>
+    <string name="feature_client_filter_clear">Clear search and filters</string>
     <string name="feature_client_sort_activation">Activation date</string>
     <string name="feature_client_sort_by">Sort by</string>
     <string name="feature_client_office">Office</string>

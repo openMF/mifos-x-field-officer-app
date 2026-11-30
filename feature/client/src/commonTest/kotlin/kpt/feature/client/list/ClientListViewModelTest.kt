@@ -136,6 +136,29 @@ class ClientListViewModelTest {
     }
 
     @Test
+    fun theSheetResetClearsSortAndOfficesButLeavesSearchAndStatus() = runTest(dispatcher) {
+        val vm = ClientListViewModel(repository, FakeNetworkMonitor())
+        vm.trySendAction(ClientListAction.QueryChanged("maria"))
+        vm.trySendAction(ClientListAction.StatusSelected(StatusFilter.Pending))
+        vm.trySendAction(ClientListAction.SortChanged(ClientSort.ActivationDate))
+        vm.trySendAction(ClientListAction.OfficeFilterToggled("CENTRAL"))
+        vm.trySendAction(ClientListAction.OfficeFilterToggled("NORTE"))
+        testScheduler.advanceUntilIdle()
+        // The badge on the filter button: one for the sort, one per office.
+        assertEquals(3, vm.stateFlow.value.activeFilters)
+
+        vm.trySendAction(ClientListAction.SheetReset)
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(null, vm.stateFlow.value.sort)
+        assertEquals(emptySet(), vm.stateFlow.value.selectedOffices)
+        assertEquals(0, vm.stateFlow.value.activeFilters)
+        // Reset lives in the sheet, which owns only sort and office.
+        assertEquals("maria", vm.stateFlow.value.query)
+        assertEquals(StatusFilter.Pending, vm.stateFlow.value.status)
+    }
+
+    @Test
     fun filtersToggleOffWhenTappedTwice() = runTest(dispatcher) {
         val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         vm.trySendAction(ClientListAction.OfficeFilterToggled("A"))

@@ -150,6 +150,26 @@ class CenterListViewModelTest {
     }
 
     @Test
+    fun theSheetResetClearsSortAndOfficesButLeavesSearchAndStatus() = runTest(dispatcher) {
+        val vm = CenterListViewModel(FakeCenterRepository(), network)
+        vm.trySendAction(CenterListAction.QueryChanged("santa"))
+        vm.trySendAction(CenterListAction.StatusSelected(StatusFilter.Pending))
+        vm.trySendAction(CenterListAction.SortChanged(CenterSort.Name))
+        vm.trySendAction(CenterListAction.OfficeFilterToggled("CENTRAL"))
+        testScheduler.advanceUntilIdle()
+        assertEquals(2, vm.stateFlow.value.activeFilters)
+
+        vm.trySendAction(CenterListAction.SheetReset)
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(null, vm.stateFlow.value.sort)
+        assertEquals(emptySet(), vm.stateFlow.value.selectedOffices)
+        assertEquals(0, vm.stateFlow.value.activeFilters)
+        assertEquals("santa", vm.stateFlow.value.query)
+        assertEquals(StatusFilter.Pending, vm.stateFlow.value.status)
+    }
+
+    @Test
     fun isOnlineFollowsTheNetworkMonitor() = runTest(dispatcher) {
         val vm = CenterListViewModel(FakeCenterRepository(), network)
         vm.isOnline.test {
