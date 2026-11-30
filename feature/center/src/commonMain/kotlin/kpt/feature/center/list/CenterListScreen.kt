@@ -11,16 +11,12 @@ package kpt.feature.center.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -38,7 +34,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
@@ -54,10 +49,10 @@ import kpt.core.ui.portfolio.MetaRow
 import kpt.core.ui.portfolio.OfficerItem
 import kpt.core.ui.portfolio.OfflineListBanner
 import kpt.core.ui.portfolio.PortfolioCard
+import kpt.core.ui.portfolio.PortfolioGrid
 import kpt.core.ui.portfolio.RecordDateItem
 import kpt.core.ui.portfolio.SkeletonCard
 import kpt.core.ui.portfolio.StatusFilterRow
-import kpt.core.ui.portfolio.portfolioColumns
 import kpt.core.ui.portfolio.recordDateOf
 import kpt.feature.center.generated.resources.Res
 import kpt.feature.center.generated.resources.feature_center_create_new_center
@@ -147,27 +142,16 @@ internal fun CenterListContent(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!isOnline) Box(Modifier.testTag(CenterListTestTags.OFFLINE)) { OfflineListBanner() }
             // No TopAppBar: Centers is a TAB ROOT and the dashboard shell draws one bar above every
-            // tab root.
-            Column(
-                modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
-                verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-            ) {
-                if (rows !is ScreenState.Empty) {
-                    Toolbar(ui, onAction)
-                    if (ui.filtersVisible) FilterPanel(ui, view?.offices.orEmpty(), onAction)
-                    StatusFilterRow(
-                        selected = ui.status,
-                        counts = view?.counts,
-                        onSelect = { onAction(CenterListAction.StatusSelected(it)) },
-                    )
-                }
-                if (view != null) ResultCount(ui, view)
+            // tab root. Only the search row stays fixed; the chips, the filter panel and the count are
+            // the first item of the list's own scroll, so an open panel never squeezes the cards.
+            if (rows !is ScreenState.Empty) {
+                Box(modifier = Modifier.padding(horizontal = KptTheme.spacing.md)) { Toolbar(ui, onAction) }
             }
 
             RefreshableScreenContent(
                 state = rows,
                 onRefresh = { onAction(CenterListAction.Refresh) },
-                loading = { SkeletonGrid() },
+                loading = { SkeletonGrid(ui, onAction) },
                 empty = {
                     ListMessage(
                         icon = AppIcons.LocationOn,
@@ -179,17 +163,38 @@ internal fun CenterListContent(
                 error = { DefaultErrorContent(it, { onAction(CenterListAction.Retry) }) },
                 modifier = Modifier.fillMaxSize().testTag(CenterListTestTags.REFRESH),
             ) { loaded, _ ->
-                if (loaded.rows.isEmpty()) {
-                    ListMessage(
-                        icon = AppIcons.Search,
-                        title = stringResource(Res.string.feature_center_filtered_empty_title),
-                        body = stringResource(Res.string.feature_center_filtered_empty_body),
-                        actionLabel = stringResource(Res.string.feature_center_filter_clear),
-                        onAction = { onAction(CenterListAction.FiltersCleared) },
-                        modifier = Modifier.testTag(CenterListTestTags.FILTERED_EMPTY),
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id ?: it.hashCode() },
+                    modifier = Modifier.testTag(CenterListTestTags.GRID),
+                    header = {
+                        Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+                            ListHeader(ui, loaded, onAction)
+                            if (loaded.rows.isEmpty()) {
+                                ListMessage(
+                                    icon = AppIcons.Search,
+                                    title = stringResource(Res.string.feature_center_filtered_empty_title),
+                                    body = stringResource(Res.string.feature_center_filtered_empty_body),
+                                    actionLabel = stringResource(Res.string.feature_center_filter_clear),
+                                    onAction = { onAction(CenterListAction.FiltersCleared) },
+                                    modifier = Modifier.testTag(CenterListTestTags.FILTERED_EMPTY),
+                                )
+                            }
+                        }
+                    },
+                ) { center ->
+                    // Bound to a local: `id` is a nullable property of a class in another module, so
+                    // the compiler cannot smart-cast it inside the lambda.
+                    val centerId = center.id
+                    CenterCard(
+                        center = center,
+                        showOffice = loaded.showOffice,
+                        onClick = if (rowsClickable && centerId != null) {
+                            { onAction(CenterListAction.CenterClicked(centerId)) }
+                        } else {
+                            null
+                        },
                     )
-                } else {
-                    CenterGrid(loaded, rowsClickable, onAction)
                 }
             }
         }
@@ -282,53 +287,35 @@ private fun ResultCount(ui: CenterListState, view: CenterListView) {
     )
 }
 
+/** Status chips, the filter panel when open, and the result count — the list's first, scrolling item. */
 @Composable
-private fun CenterGrid(view: CenterListView, rowsClickable: Boolean, onAction: (CenterListAction) -> Unit) {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(portfolioColumns(maxWidth)),
-            // Bottom padding keeps the FAB off the last card.
-            contentPadding = PaddingValues(
-                start = KptTheme.spacing.md,
-                end = KptTheme.spacing.md,
-                top = KptTheme.spacing.sm,
-                bottom = FAB_CLEARANCE,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            modifier = Modifier.testTag(CenterListTestTags.GRID),
-        ) {
-            items(view.rows, key = { it.id ?: it.hashCode() }) { center ->
-                // Bound to a local: `id` is a nullable property of a class in another module, so the
-                // compiler cannot smart-cast it inside the lambda.
-                val centerId = center.id
-                CenterCard(
-                    center = center,
-                    showOffice = view.showOffice,
-                    onClick = if (rowsClickable && centerId != null) {
-                        { onAction(CenterListAction.CenterClicked(centerId)) }
-                    } else {
-                        null
-                    },
-                )
-            }
-        }
+private fun ListHeader(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+        StatusFilterRow(
+            selected = ui.status,
+            counts = view.counts,
+            onSelect = { onAction(CenterListAction.StatusSelected(it)) },
+        )
+        if (ui.filtersVisible) FilterPanel(ui, view.offices, onAction)
+        ResultCount(ui, view)
     }
 }
 
 @Composable
-private fun SkeletonGrid() {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(portfolioColumns(maxWidth)),
-            contentPadding = PaddingValues(KptTheme.spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            modifier = Modifier.testTag(CenterListTestTags.SKELETON),
-        ) {
-            items(SKELETON_CARDS) { SkeletonCard() }
-        }
-    }
+private fun SkeletonGrid(ui: CenterListState, onAction: (CenterListAction) -> Unit) {
+    PortfolioGrid(
+        items = List(SKELETON_CARDS) { it },
+        key = { it },
+        modifier = Modifier.testTag(CenterListTestTags.SKELETON),
+        header = {
+            // Labels without counts while the first read is in flight.
+            StatusFilterRow(
+                selected = ui.status,
+                counts = null,
+                onSelect = { onAction(CenterListAction.StatusSelected(it)) },
+            )
+        },
+    ) { SkeletonCard() }
 }
 
 /**
@@ -367,4 +354,3 @@ private fun CenterSort.labelRes() = when (this) {
 }
 
 private const val SKELETON_CARDS = 6
-private val FAB_CLEARANCE = 96.dp

@@ -11,16 +11,13 @@ package kpt.feature.client.list
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -57,11 +54,11 @@ import kpt.core.ui.portfolio.MetaRow
 import kpt.core.ui.portfolio.OfficerItem
 import kpt.core.ui.portfolio.OfflineListBanner
 import kpt.core.ui.portfolio.PortfolioCard
+import kpt.core.ui.portfolio.PortfolioGrid
 import kpt.core.ui.portfolio.RecordDateItem
 import kpt.core.ui.portfolio.SkeletonCard
 import kpt.core.ui.portfolio.StatusFilterRow
 import kpt.core.ui.portfolio.initialsOf
-import kpt.core.ui.portfolio.portfolioColumns
 import kpt.core.ui.portfolio.recordDateOf
 import kpt.feature.client.generated.resources.Res
 import kpt.feature.client.generated.resources.feature_client_business
@@ -153,21 +150,11 @@ internal fun ClientListContent(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!isOnline) OfflineListBanner()
             // The screen's own TopAppBar is gone: Clients is a TAB ROOT, and the dashboard shell
-            // draws one bar (hamburger + search + notifications) above every tab root.
-            Column(
-                modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
-                verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-            ) {
-                if (rows !is ScreenState.Empty) {
-                    Toolbar(ui, onAction)
-                    StatusFilterRow(
-                        selected = ui.status,
-                        counts = view?.counts,
-                        onSelect = { onAction(ClientListAction.StatusSelected(it)) },
-                    )
-                    if (ui.filtersVisible) FilterPanel(ui, view?.offices.orEmpty(), onAction)
-                }
-                if (view != null) ResultCount(ui, view)
+            // draws one bar (hamburger + search + notifications) above every tab root. Only the
+            // search row stays fixed; the chips, the filter panel and the count are the first item
+            // of the list's own scroll, so an open panel never squeezes the cards into a strip.
+            if (rows !is ScreenState.Empty) {
+                Box(modifier = Modifier.padding(horizontal = KptTheme.spacing.md)) { Toolbar(ui, onAction) }
             }
 
             val retry = {
@@ -178,7 +165,7 @@ internal fun ClientListContent(
             RefreshableScreenContent(
                 state = rows,
                 onRefresh = { onAction(ClientListAction.Refresh) },
-                loading = { SkeletonGrid() },
+                loading = { SkeletonGrid(ui, onAction) },
                 empty = {
                     ListMessage(
                         icon = AppIcons.People,
@@ -190,17 +177,35 @@ internal fun ClientListContent(
                 error = { DefaultErrorContent(it, retry) },
                 modifier = Modifier.fillMaxSize().testTag(ClientListTestTags.REFRESH),
             ) { loaded, _ ->
-                if (loaded.rows.isEmpty()) {
-                    ListMessage(
-                        icon = AppIcons.Search,
-                        title = stringResource(Res.string.feature_client_filtered_empty_title),
-                        body = stringResource(Res.string.feature_client_filtered_empty_body),
-                        actionLabel = stringResource(Res.string.feature_client_filter_clear),
-                        onAction = { onAction(ClientListAction.FiltersCleared) },
-                        modifier = Modifier.testTag(ClientListTestTags.FILTERED_EMPTY),
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id },
+                    modifier = Modifier.testTag(ClientListTestTags.LIST),
+                    header = {
+                        Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+                            ListHeader(ui, loaded, onAction)
+                            if (loaded.rows.isEmpty()) {
+                                ListMessage(
+                                    icon = AppIcons.Search,
+                                    title = stringResource(Res.string.feature_client_filtered_empty_title),
+                                    body = stringResource(Res.string.feature_client_filtered_empty_body),
+                                    actionLabel = stringResource(Res.string.feature_client_filter_clear),
+                                    onAction = { onAction(ClientListAction.FiltersCleared) },
+                                    modifier = Modifier.testTag(ClientListTestTags.FILTERED_EMPTY),
+                                )
+                            }
+                        }
+                    },
+                ) { client ->
+                    ClientCard(
+                        client = client,
+                        showOffice = loaded.showOffice,
+                        onClick = if (rowsClickable) {
+                            { onAction(ClientListAction.ClientClicked(client.id)) }
+                        } else {
+                            null
+                        },
                     )
-                } else {
-                    ClientGrid(loaded, rowsClickable, onAction)
                 }
             }
         }
@@ -295,50 +300,35 @@ private fun ResultCount(ui: ClientListState, view: ClientListView) {
     )
 }
 
+/** Status chips, the filter panel when open, and the result count — the list's first, scrolling item. */
 @Composable
-private fun ClientGrid(view: ClientListView, rowsClickable: Boolean, onAction: (ClientListAction) -> Unit) {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(portfolioColumns(maxWidth)),
-            // Bottom padding keeps the extended FAB off the last card.
-            contentPadding = PaddingValues(
-                start = KptTheme.spacing.md,
-                end = KptTheme.spacing.md,
-                top = KptTheme.spacing.sm,
-                bottom = FAB_CLEARANCE,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            modifier = Modifier.testTag(ClientListTestTags.LIST),
-        ) {
-            items(view.rows, key = { it.id }) { client ->
-                ClientCard(
-                    client = client,
-                    showOffice = view.showOffice,
-                    onClick = if (rowsClickable) {
-                        { onAction(ClientListAction.ClientClicked(client.id)) }
-                    } else {
-                        null
-                    },
-                )
-            }
-        }
+private fun ListHeader(ui: ClientListState, view: ClientListView, onAction: (ClientListAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+        StatusFilterRow(
+            selected = ui.status,
+            counts = view.counts,
+            onSelect = { onAction(ClientListAction.StatusSelected(it)) },
+        )
+        if (ui.filtersVisible) FilterPanel(ui, view.offices, onAction)
+        ResultCount(ui, view)
     }
 }
 
 @Composable
-private fun SkeletonGrid() {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(portfolioColumns(maxWidth)),
-            contentPadding = PaddingValues(KptTheme.spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            modifier = Modifier.testTag(ClientListTestTags.SKELETON),
-        ) {
-            items(SKELETON_CARDS) { SkeletonCard() }
-        }
-    }
+private fun SkeletonGrid(ui: ClientListState, onAction: (ClientListAction) -> Unit) {
+    PortfolioGrid(
+        items = List(SKELETON_CARDS) { it },
+        key = { it },
+        modifier = Modifier.testTag(ClientListTestTags.SKELETON),
+        header = {
+            // Labels without counts while the first read is in flight.
+            StatusFilterRow(
+                selected = ui.status,
+                counts = null,
+                onSelect = { onAction(ClientListAction.StatusSelected(it)) },
+            )
+        },
+    ) { SkeletonCard() }
 }
 
 /** One client — everything on it comes from the list response, no per-row request. */
@@ -410,4 +400,3 @@ private fun ClientSort.labelRes() = when (this) {
 
 private const val MX_MOBILE_DIGITS = 10
 private const val SKELETON_CARDS = 6
-private val FAB_CLEARANCE = 96.dp

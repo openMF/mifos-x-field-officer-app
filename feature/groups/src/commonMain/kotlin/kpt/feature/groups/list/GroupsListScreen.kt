@@ -10,16 +10,13 @@
 package kpt.feature.groups.list
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -40,7 +37,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
@@ -56,10 +52,10 @@ import kpt.core.ui.portfolio.MetaRow
 import kpt.core.ui.portfolio.OfficerItem
 import kpt.core.ui.portfolio.OfflineListBanner
 import kpt.core.ui.portfolio.PortfolioCard
+import kpt.core.ui.portfolio.PortfolioGrid
 import kpt.core.ui.portfolio.RecordDateItem
 import kpt.core.ui.portfolio.SkeletonCard
 import kpt.core.ui.portfolio.StatusFilterRow
-import kpt.core.ui.portfolio.portfolioColumns
 import kpt.core.ui.portfolio.recordDateOf
 import kpt.feature.groups.generated.resources.Res
 import kpt.feature.groups.generated.resources.feature_groups_count
@@ -152,21 +148,11 @@ internal fun GroupsListContent(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!isOnline) OfflineListBanner()
-            // No TopAppBar: Groups is a TAB ROOT and the dashboard shell draws one bar above every tab root.
-            Column(
-                modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
-                verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-            ) {
-                if (rows !is ScreenState.Empty) {
-                    Toolbar(ui, onAction)
-                    StatusFilterRow(
-                        selected = ui.status,
-                        counts = view?.counts,
-                        onSelect = { onAction(GroupsListAction.StatusSelected(it)) },
-                    )
-                    if (ui.filtersVisible) FilterPanel(ui, view?.offices.orEmpty(), onAction)
-                }
-                if (view != null) ResultCount(ui, view)
+            // No TopAppBar: Groups is a TAB ROOT and the dashboard shell draws one bar above every tab
+            // root. Only the search row stays fixed; the chips, the filter panel and the count are the
+            // first item of the list's own scroll, so an open panel never squeezes the cards.
+            if (rows !is ScreenState.Empty) {
+                Box(modifier = Modifier.padding(horizontal = KptTheme.spacing.md)) { Toolbar(ui, onAction) }
             }
 
             val retry = {
@@ -175,7 +161,7 @@ internal fun GroupsListContent(
             RefreshableScreenContent(
                 state = rows,
                 onRefresh = { onAction(GroupsListAction.Refresh) },
-                loading = { SkeletonGrid() },
+                loading = { SkeletonGrid(ui, onAction) },
                 empty = {
                     ListMessage(
                         icon = AppIcons.Groups,
@@ -187,17 +173,37 @@ internal fun GroupsListContent(
                 error = { DefaultErrorContent(it, retry) },
                 modifier = Modifier.fillMaxSize().testTag(GroupsListTestTags.REFRESH),
             ) { loaded, _ ->
-                if (loaded.rows.isEmpty()) {
-                    ListMessage(
-                        icon = AppIcons.Search,
-                        title = stringResource(Res.string.feature_groups_filtered_empty_title),
-                        body = stringResource(Res.string.feature_groups_filtered_empty_body),
-                        actionLabel = stringResource(Res.string.feature_groups_filter_clear),
-                        onAction = { onAction(GroupsListAction.FiltersCleared) },
-                        modifier = Modifier.testTag(GroupsListTestTags.FILTERED_EMPTY),
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id ?: it.hashCode() },
+                    modifier = Modifier.testTag(GroupsListTestTags.GRID),
+                    header = {
+                        Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+                            ListHeader(ui, loaded, onAction)
+                            if (loaded.rows.isEmpty()) {
+                                ListMessage(
+                                    icon = AppIcons.Search,
+                                    title = stringResource(Res.string.feature_groups_filtered_empty_title),
+                                    body = stringResource(Res.string.feature_groups_filtered_empty_body),
+                                    actionLabel = stringResource(Res.string.feature_groups_filter_clear),
+                                    onAction = { onAction(GroupsListAction.FiltersCleared) },
+                                    modifier = Modifier.testTag(GroupsListTestTags.FILTERED_EMPTY),
+                                )
+                            }
+                        }
+                    },
+                ) { group ->
+                    // Bound to a local: `id` is a nullable property of a class in another module.
+                    val groupId = group.id
+                    GroupsCard(
+                        group = group,
+                        showOffice = loaded.showOffice,
+                        onClick = if (groupId != null && rowsClickable) {
+                            { onAction(GroupsListAction.GroupClicked(groupId)) }
+                        } else {
+                            null
+                        },
                     )
-                } else {
-                    GroupGrid(loaded, rowsClickable, onAction)
                 }
             }
         }
@@ -294,52 +300,35 @@ private fun ResultCount(ui: GroupsListState, view: GroupsListView) {
     )
 }
 
+/** Status chips, the filter panel when open, and the result count — the list's first, scrolling item. */
 @Composable
-private fun GroupGrid(view: GroupsListView, rowsClickable: Boolean, onAction: (GroupsListAction) -> Unit) {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(portfolioColumns(maxWidth)),
-            // Bottom padding keeps the extended FAB off the last card.
-            contentPadding = PaddingValues(
-                start = KptTheme.spacing.md,
-                end = KptTheme.spacing.md,
-                top = KptTheme.spacing.sm,
-                bottom = FAB_CLEARANCE,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            modifier = Modifier.testTag(GroupsListTestTags.GRID),
-        ) {
-            items(view.rows, key = { it.id ?: it.hashCode() }) { group ->
-                // Bound to a local: `id` is a nullable property of a class in another module.
-                val groupId = group.id
-                GroupsCard(
-                    group = group,
-                    showOffice = view.showOffice,
-                    onClick = if (groupId != null && rowsClickable) {
-                        { onAction(GroupsListAction.GroupClicked(groupId)) }
-                    } else {
-                        null
-                    },
-                )
-            }
-        }
+private fun ListHeader(ui: GroupsListState, view: GroupsListView, onAction: (GroupsListAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+        StatusFilterRow(
+            selected = ui.status,
+            counts = view.counts,
+            onSelect = { onAction(GroupsListAction.StatusSelected(it)) },
+        )
+        if (ui.filtersVisible) FilterPanel(ui, view.offices, onAction)
+        ResultCount(ui, view)
     }
 }
 
 @Composable
-private fun SkeletonGrid() {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(portfolioColumns(maxWidth)),
-            contentPadding = PaddingValues(KptTheme.spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            modifier = Modifier.testTag(GroupsListTestTags.SKELETON),
-        ) {
-            items(SKELETON_CARDS) { SkeletonCard() }
-        }
-    }
+private fun SkeletonGrid(ui: GroupsListState, onAction: (GroupsListAction) -> Unit) {
+    PortfolioGrid(
+        items = List(SKELETON_CARDS) { it },
+        key = { it },
+        modifier = Modifier.testTag(GroupsListTestTags.SKELETON),
+        header = {
+            // Labels without counts while the first read is in flight.
+            StatusFilterRow(
+                selected = ui.status,
+                counts = null,
+                onSelect = { onAction(GroupsListAction.StatusSelected(it)) },
+            )
+        },
+    ) { SkeletonCard() }
 }
 
 /**
@@ -385,4 +374,3 @@ private fun GroupsSort.labelRes() = when (this) {
 }
 
 private const val SKELETON_CARDS = 4
-private val FAB_CLEARANCE = 96.dp
