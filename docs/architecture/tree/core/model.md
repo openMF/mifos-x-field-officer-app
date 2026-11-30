@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=ff5a2066ba9cee1a40934a7616231f12386c8496 -->
+<!-- api-docs:begin module=core/model sha=3032a53357111255c90bd217fc97901961cc06d9 -->
 ## API reference
 
-_Generated from `core/model` at tree `ff5a2066ba9c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `3032a5335711` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/auth/ChangePasswordRequest.kt`
