@@ -129,6 +129,7 @@ declare -a SHARED_TASKS=(
 
 declare -a TRAILING_TASKS=(
     "dependencyGuardBaseline|"
+    "thirdPartyLicenses|"
 )
 
 GRADLE_TASKS=( "${CORE_TASKS[@]}" )

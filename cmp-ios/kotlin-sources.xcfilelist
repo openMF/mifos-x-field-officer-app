@@ -1566,7 +1566,6 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/DocumentKind.
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/EmptyDataView.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/MultiFloatingActionButton.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/NoInternet.kt
-$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/OfflineDownload.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/PrintTextUtil.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/Step.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/fieldofficer/utils/IdentifierStatus.kt
@@ -1575,6 +1574,12 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/input/RevealSwipe.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/navigation/FeatureTab.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/navigation/NavigationItem.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/navigation/NavigationRoutes.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioFilters.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioGrid.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioRecord.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioStates.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioTestTags.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/scaffold/KptForkScaffold.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/scaffold/KptPullToRefreshState.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/util/AppPasswordChecker.kt
@@ -1595,6 +1600,8 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/utils/PasswordChecker.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/utils/PasswordStrength.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/utils/PasswordStrengthExtensions.kt
 $(SRCROOT)/../core/ui/src/commonTest/kotlin/kpt/core/ui/components/DocumentKindTest.kt
+$(SRCROOT)/../core/ui/src/commonTest/kotlin/kpt/core/ui/portfolio/HighlightMatchTest.kt
+$(SRCROOT)/../core/ui/src/commonTest/kotlin/kpt/core/ui/portfolio/PortfolioRecordTest.kt
 $(SRCROOT)/../core/ui/src/desktopMain/kotlin/kpt/core/ui/util/ImageUtil.desktop.kt
 $(SRCROOT)/../core/ui/src/desktopMain/kotlin/kpt/core/ui/util/ShareUtils.desktop.kt
 $(SRCROOT)/../core/ui/src/desktopMain/kotlin/kpt/core/ui/util/TestTagsAsResourceIds.desktop.kt

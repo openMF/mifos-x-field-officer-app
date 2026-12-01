@@ -13,6 +13,8 @@ plugins {
     alias(libs.plugins.cmp.feature.convention)
     alias(libs.plugins.kmp.koin.convention)
     id("org.convention.feature.aggregate")
+    alias(libs.plugins.aboutLibraries)
+    id("org.convention.third-party-licenses")
 }
 
 kotlin {
@@ -100,3 +102,20 @@ compose.resources {
 // .gradle.kts as it does not exist"), which blocks even `syncForkConfig`. Guarding the apply keeps
 // cmp-navigation configurable in that window; the fork wires its features by creating the seam file.
 rootProject.file("feature-deps.gradle.kts").takeIf { it.exists() }?.let { apply(from = it) }
+
+// Third-party licence notices. Apache-2.0, MIT and BSD dependencies require their licence and copyright
+// notice to travel with every binary copy, so each build exports the dependency list (name, version,
+// copyright, licence text) into this module's compose resources and Settings → Licenses renders it
+// (ForkBackboneRegistry → feature/settings LicensesScreen). Generated, never committed: a fork's own
+// dependencies (feature-deps.gradle.kts) land in its own list with no step to remember.
+// `org.convention.third-party-licenses` (build-logic) turns the same export into the committed
+// THIRD_PARTY_LICENSES.md inventory and the CI check that keeps it current.
+// ponytail: lists what the shared app graph pulls in; a library used ONLY by a platform shell
+// (cmp-android / cmp-desktop / cmp-web) is not listed — move the export there if a shell gains one.
+aboutLibraries {
+    export {
+        outputFile = file("src/commonMain/composeResources/files/aboutlibraries.json")
+    }
+}
+tasks.matching { it.name.endsWith("ResourcesForCommonMain") || it.name.endsWith("ResourceAccessorsForCommonMain") }
+    .configureEach { dependsOn("exportLibraryDefinitions") }

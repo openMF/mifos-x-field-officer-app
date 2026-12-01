@@ -6,3 +6,5 @@ scripts/product-health/checks/store-mutable-logout.sh	queued upstream: store-ksp
 .github/workflows/cla-check.yml	never-touch: org-managed CLA workflow (the org automation owns it); never synced, never proposed
 cmp-navigation/src/commonMain/kotlin/cmp/navigation/utils/RootUtils.kt	queued upstream: delegates to core/ui NavigationRoutes (travels with the route-helpers item)
 cmp-shared/README.md	queued upstream: module-graph READMEs are per-fork derived (generateModuleGraphs.sh), not template content
+core-base/store/src/commonMain/kotlin/kpt/core/base/store/error/ErrorCategory.kt	queued upstream: error-category-http-code-reads-url-id (openMF/kmp-project-template#317)
+core-base/store/src/commonTest/kotlin/kpt/core/base/store/error/ErrorCategoryTest.kt	queued upstream: error-category-http-code-reads-url-id (travels with #317)

@@ -112,10 +112,9 @@ val webOgImage = "./og-image.png" // materialized by syncForkConfig from app-pro
 // fails to compile and the app never renders (and favicon.ico / og-image.png are corrupted too).
 tasks.matching { it.name == "jsProcessResources" || it.name == "wasmJsProcessResources" }
     .configureEach {
-        // Resolve the tokens HERE, into a local: the filesMatching action runs at execution time, and a
-        // lambda that reads the script's vals captures the script instance, which the configuration
-        // cache restores as null ("Cannot invoke Build_gradle.getAppDisplayName() because this$0 is
-        // null" — wasmJsProcessResources, 2026-11-28). A plain Map is serializable.
+        // Resolved HERE, at configuration time, into a local: the filesMatching action runs at
+        // execution, and reading the script's vals from it fails a configuration-cache run with
+        // "Build_gradle.getAppDisplayName() … this$0 is null" (the cached task has no script).
         val tokens = mapOf(
             "APP_DISPLAY_NAME" to "$appDisplayName$webTitleSuffix",
             "APP_DESCRIPTION" to webDescription,

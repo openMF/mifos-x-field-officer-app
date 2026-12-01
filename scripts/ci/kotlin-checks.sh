@@ -60,7 +60,7 @@ case "$stage" in changed|module|all)
   if [ "$fix" = 1 ]; then bash "$CONFORM" "${files[@]}"; else bash "$CONFORM" --check "${files[@]}"; fi
   rc=$?
   if [ "$stage" = changed ] && printf '%s\n' "$list" | grep -qE '\.kts$|^gradle/libs\.versions\.toml$|/dependencies/'; then
-    echo "ℹ build files changed — CI also runs dependencyGuard: ./gradlew dependencyGuard (refresh: dependencyGuardBaseline)"
+    echo "ℹ build files changed — CI also runs dependencyGuard: ./gradlew dependencyGuard (refresh: dependencyGuardBaseline) and checkThirdPartyLicenses (refresh: thirdPartyLicenses)"
   fi
   [ "$rc" = 0 ] && echo "✓ clean in $((SECONDS - start)) s" || echo "✗ findings above ($((SECONDS - start)) s)$([ "$fix" = 0 ] && echo ' — rerun with --fix to apply the fixable ones')" >&2
   exit "$rc" ;;
@@ -116,6 +116,8 @@ while read -r _lref lsha _rref rsha; do
   if printf '%s\n' "$changed" | grep -qE '\.kts$|^gradle/libs\.versions\.toml$|/dependencies/'; then
     ./gradlew dependencyGuard --daemon -q \
       || echo "⚠ dependencyGuard differs from the committed baselines — CI enforces it; refresh with ./gradlew dependencyGuardBaseline (lib-integrate .local=false) if intended." >&2
+    ./gradlew checkThirdPartyLicenses --daemon -q \
+      || echo "⚠ THIRD_PARTY_LICENSES.md is behind the dependency graph — CI enforces it; refresh with ./gradlew thirdPartyLicenses." >&2
   fi
   remember "$tree"
 done

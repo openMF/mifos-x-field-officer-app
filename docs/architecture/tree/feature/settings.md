@@ -29,6 +29,11 @@ surface for a human to resolve — without it, a server-wins resolution silently
 The **sync-and-drafts** screen makes the offline write queue visible, which is the difference between
 "the app lost my change" and "the app is holding my change until it can send it".
 
+The **Licenses** screen lists every shipped library with its copyright and licence text, read from
+the list `cmp-navigation` exports from the dependency graph on every build. Its settings row is
+optional (`SettingsBody#onLicensesClick`). The whole flow, including the committed inventory, is in
+[third-party licences](../../cross-cutting/third-party-licences.md).
+
 `UserEditableSettings` is deliberately narrower than `UserData`, so a settings screen cannot write a
 session or lock field it has no business touching.
 
