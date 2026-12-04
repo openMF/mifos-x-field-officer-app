@@ -25,9 +25,10 @@ package kpt.core.model.access
  */
 object PermissionRules {
 
-    private const val ALL_FUNCTIONS = "ALL_FUNCTIONS"
-    private const val ALL_FUNCTIONS_READ = "ALL_FUNCTIONS_READ"
-    private const val CHECKER_SUPER_USER = "CHECKER_SUPER_USER"
+    private val ALL_FUNCTIONS = SpecialPermission.ALL_FUNCTIONS.code
+    private val ALL_FUNCTIONS_READ = SpecialPermission.ALL_FUNCTIONS_READ.code
+    private val CHECKER_SUPER_USER = SpecialPermission.CHECKER_SUPER_USER.code
+    private val REPORTING_SUPER_USER = SpecialPermission.REPORTING_SUPER_USER.code
     private const val CHECKER_SUFFIX = "_CHECKER"
 
     /** True when [granted] allows [action] on [feature] (as the checker when [asChecker]). */
@@ -69,6 +70,17 @@ object PermissionRules {
             )
 
     /**
+     * True when [granted] may run the report [reportName]: its own `READ_<report name>` (the report's
+     * catalogue row, or the same code for a report this server added), `REPORTING_SUPER_USER`, or a
+     * grant on every function. The same rule the server applies to `runreports`.
+     */
+    fun canRunReport(granted: Set<String>, reportName: String): Boolean =
+        ALL_FUNCTIONS in granted ||
+            ALL_FUNCTIONS_READ in granted ||
+            REPORTING_SUPER_USER in granted ||
+            READ_PREFIX + reportName in granted
+
+    /**
      * True when [granted] allows [action] on the data table [tableName]. Fineract creates
      * `<ACTION>_<table>` for every registered data table, so these codes differ per server and are
      * not in the catalogue.
@@ -79,6 +91,5 @@ object PermissionRules {
         else -> "${action.actionName}_$tableName" in granted
     }
 
-    private const val REPORTING_SUPER_USER = "REPORTING_SUPER_USER"
     private const val READ_PREFIX = "READ_"
 }

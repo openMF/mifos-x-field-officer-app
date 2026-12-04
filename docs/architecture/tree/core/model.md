@@ -6,7 +6,7 @@
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 365 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 366 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=ad2584303a8f6b88440faa3eed058c71feb71d29 -->
+<!-- api-docs:begin module=core/model sha=7c66ef5c7cd8c0430620024f25691a7fda36059c -->
 ## API reference
 
-_Generated from `core/model` at tree `ad2584303a8f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `7c66ef5c7cd8` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -83,15 +83,15 @@ data class AppPermission(
 ```
 One row of the Fineract permission catalogue (`GET /v1/permissions`), in the server's own shape. `code` is kept as the server sends it rather than derived from `action` and `feature`: most codes are `ACTION_ENTITY`, but not all of them.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionCatalogueGenerated.kt:601</code></summary>
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionCatalogueGenerated.kt:1281</code></summary>
 
 ```kotlin
 
-/** Every catalogue row for the features the app covers, as the server lists them. */
+/** Every server catalogue row with an entity, as the server lists them (mislabels corrected). */
 internal val GENERATED_PERMISSIONS: List<AppPermission> = listOf(
     AppPermission(
-        grouping = PermissionGrouping.TRANSACTION_SAVINGS,
-        feature = AppFeature.ACCOUNTTRANSFER,
+        grouping = PermissionGrouping.ACCOUNTING,
+        feature = AppFeature.ACCOUNTINGRULE,
         action = UserAction.CREATE,
 ```
 
@@ -178,6 +178,25 @@ fun NavGraphBuilder.centerListDestination(navController: NavController, links: C
 
 </details>
 
+```kotlin
+enum class SpecialPermission(
+```
+A grant that spans every feature: a server row with no entity.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt:28</code></summary>
+
+```kotlin
+object PermissionRules {
+
+    private val ALL_FUNCTIONS = SpecialPermission.ALL_FUNCTIONS.code
+    private val ALL_FUNCTIONS_READ = SpecialPermission.ALL_FUNCTIONS_READ.code
+    private val CHECKER_SUPER_USER = SpecialPermission.CHECKER_SUPER_USER.code
+    private val REPORTING_SUPER_USER = SpecialPermission.REPORTING_SUPER_USER.code
+    private const val CHECKER_SUFFIX = "_CHECKER"
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt`
 
 ```kotlin
@@ -203,6 +222,7 @@ How Fineract decides whether a permission list allows an action — the same rul
 - `fun canView(granted: Set<String>, feature: AppFeature): Boolean =` — True when `granted` lets the user see `feature` at all: its READ permission. A feature the server gives no READ permission is not gated on reading.
 - `fun hasAnyCheckerRight(granted: Set<String>): Boolean =` — True when `granted` can approve at least one kind of maker-checker request.
 - `fun canRunReports(granted: Set<String>): Boolean =` — True when `granted` can run reports: `READ_REPORT` plus at least one report to read (report permissions are `READ_<report name>`, the only codes with a space) or `REPORTING_SUPER_USER`.
+- `fun canRunReport(granted: Set<String>, reportName: String): Boolean =` — True when `granted` may run the report `reportName`: its own `READ_<report name>` (the report's catalogue row, or the same code for a report this server added), `REPORTING_SUPER_USER`, or a grant on every function.
 - `fun isAllowedOnDataTable(granted: Set<String>, tableName: String, action: UserAction): Boolean = when` — True when `granted` allows `action` on the data table `tableName`. Fineract creates `<ACTION>_<table>` for every registered data table, so these codes differ per server and are not in the catalogue.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/auth/ChangePasswordRequest.kt`
@@ -9698,5 +9718,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_472 type(s), 51 function(s)/property(ies); 504 carry KDoc at source; 2 authored example(s); 462 live call site(s)._
+_473 type(s), 52 function(s)/property(ies); 506 carry KDoc at source; 2 authored example(s); 463 live call site(s)._
 <!-- api-docs:end -->

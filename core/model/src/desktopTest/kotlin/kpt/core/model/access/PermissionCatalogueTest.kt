@@ -19,9 +19,9 @@ import kotlin.test.assertTrue
 
 /**
  * The app's catalogue against the server's: `permission-catalogue/fineract-permissions.json` is
- * `GET /v1/permissions`. A row the server does not have, or a server row for a covered feature the
- * app lost, fails here — so a Fineract upgrade that renames a permission is caught by refreshing
- * the snapshot, not by a button that silently disappears.
+ * `GET /v1/permissions`. A row the server does not have, or a server row the app lost, fails here —
+ * so a Fineract upgrade that renames a permission is caught by refreshing the snapshot, not by a
+ * button that silently disappears.
  */
 class PermissionCatalogueTest {
 
@@ -37,11 +37,27 @@ class PermissionCatalogueTest {
         File("permission-catalogue/fineract-permissions.json").readText(),
     )
 
+    /**
+     * Rows the server files under the wrong entity or action (two rows would share a pair); the
+     * generator corrects each from its own code. Listed here so a new server mislabel fails loudly.
+     */
+    private val corrected = mapOf(
+        "UPDATE_SHAREACCOUNT" to ("SHAREACCOUNT" to "UPDATE"),
+        "UPDATE_SHAREPRODUCT" to ("SHAREPRODUCT" to "UPDATE"),
+        "READ_RATE" to ("RATE" to "READ"),
+        "DELETE_ACCOUNTNUMBERFORMAT" to ("ACCOUNTNUMBERFORMAT" to "DELETE"),
+        "CREATE_PROVISIONJOURNALENTRIES" to ("PROVISIONINGENTRIES" to "CREATEJOURNALENTRY"),
+        "REGISTER_SURVEY" to ("SURVEY" to "REGISTER"),
+    )
+
     @Test
     fun everyAppRowIsAServerRowFieldForField() {
         val serverRows = server.associateBy { it.code }
         PermissionCatalogue.rows.forEach { row ->
-            val match = serverRows[row.code]
+            val match = serverRows[row.code]?.let { server ->
+                val fix = corrected[server.code]
+                if (fix == null) server else server.copy(entityName = fix.first, actionName = fix.second)
+            }
             assertEquals(
                 ServerRow(row.grouping.key, row.feature.entityName, row.action.actionName, row.code),
                 match,
@@ -51,21 +67,24 @@ class PermissionCatalogueTest {
     }
 
     @Test
-    fun everyServerRowForACoveredFeatureIsInTheApp() {
-        val covered = AppFeature.entries.map { it.entityName }.toSet()
+    fun theWholeServerCatalogueIsInTheApp() {
+        // One source of truth for every permission, implemented or not: each server row is a
+        // catalogue row, or — with no entity — a SpecialPermission.
         val appCodes = PermissionCatalogue.rows.map { it.code }.toSet()
-        val missing = server.filter { it.entityName in covered }
-            // The server mislabels some rows (UPDATE_SHAREACCOUNT says actionName CREATE); where a
-            // pair repeats, the generator keeps the ACTION_ENTITY row and skips the other.
-            .filterNot { it.isMislabelledDuplicate() }
-            .map { it.code }
-            .filterNot { it in appCodes }
+        val specials = SpecialPermission.entries.map { it.code }.toSet()
+        val missing = server.filter { row ->
+            if (row.entityName == null) row.code !in specials else row.code !in appCodes
+        }
         assertTrue(missing.isEmpty(), "server rows missing from the app catalogue — regenerate: $missing")
+        assertEquals(server.size, appCodes.size + specials.size)
     }
 
-    private fun ServerRow.isMislabelledDuplicate(): Boolean =
-        code != "${actionName}_$entityName" &&
-            server.count { it.entityName == entityName && it.actionName == actionName } > 1
+    @Test
+    fun aReportIsAFeatureNamedAfterIt() {
+        // A report's permission is READ_<report name>; the enum keeps the server's name verbatim.
+        assertEquals("Balance Sheet", AppFeature.BALANCE_SHEET.entityName)
+        assertEquals("READ_Balance Sheet", PermissionCatalogue.find(AppFeature.BALANCE_SHEET, UserAction.READ)?.code)
+    }
 
     @Test
     fun eachFeatureAndActionPairNamesOneRow() {

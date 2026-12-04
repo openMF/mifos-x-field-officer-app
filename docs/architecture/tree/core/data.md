@@ -1045,12 +1045,13 @@ interface ReportRepository
 ```
 Reads reports, their parameters and their results.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/list/ReportListViewModel.kt:31</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/list/ReportListViewModel.kt:33</code></summary>
 
 ```kotlin
  */
 internal class ReportListViewModel(
     repository: ReportRepository,
+    accessControl: AccessControl,
 ) : BaseViewModel<ReportListState, ReportListEvent, ReportListAction>(ReportListState()) {
 
     private val stream = repository.reportTypesStream(viewModelScope)
@@ -1890,12 +1891,12 @@ class FakeReportRepository(
 ```
 Scripted reports: `reports` and `parameters` stream; `options` answer by parameter name; `result` answers a run.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/ReportViewModelsTest.kt:80</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/ReportViewModelsTest.kt:83</code></summary>
 
 ```kotlin
-    )
-
-    private fun TestScope.list() = ReportListViewModel(FakeReportRepository(reports = catalogue)).also { vm ->
+    private fun TestScope.list(
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = ReportListViewModel(FakeReportRepository(reports = catalogue), access).also { vm ->
         backgroundScope.launch { vm.reports.collect {} }
         runCurrent()
     }

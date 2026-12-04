@@ -9,7 +9,7 @@ Screens: `ReportListScreen`, `ReportRunScreen`
 
 ViewModels: `ReportListViewModel`, `ReportRunViewModel`
 
-**Consumes:** `core/store/report`, `core/store/testing`
+**Consumes:** `core/store/access`, `core/store/report`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `ReportListViewModel`, `ReportRunViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/report sha=0712569855f9f6990320f3466704822e06327575 -->
+<!-- api-docs:begin module=feature/report sha=ef953a0bb9ae52e87d46f338439121430e7e7d33 -->
 ## API reference
 
-_Generated from `feature/report` at tree `0712569855f9` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/report` at tree `ef953a0bb9ae` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

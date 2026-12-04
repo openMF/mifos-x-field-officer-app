@@ -9,7 +9,9 @@
  */
 package cmp.navigation.registry
 
+import kpt.core.model.access.AppFeature
 import kpt.core.model.access.PermissionCatalogue
+import kpt.core.model.access.PermissionGrouping
 import org.junit.Test
 import java.io.File
 import kotlin.test.assertTrue
@@ -17,9 +19,9 @@ import kotlin.test.assertTrue
 /**
  * Keeps the product scope list honest (`core/model/permission-catalogue/scope.tsv`, report `SCOPE.md`).
  *
- * Every catalogue permission has exactly one status. "Implemented" is never written down: it is what
- * the code asks access for — so a row cannot claim a status the code has already overtaken, and a
- * permission cannot be silently forgotten. `scope.py` applies the same rules and writes the report.
+ * Every Fineract permission — the whole server catalogue — has exactly one status. "Implemented" is
+ * never written down: it is what the code asks access for — so a row cannot claim a status the code
+ * has already overtaken, and a permission cannot be silently forgotten. `scope.py` applies the same rules and writes the report.
  */
 class ProductScopeTest {
 
@@ -34,13 +36,19 @@ class ProductScopeTest {
         val pair = Regex("""AppFeature\.([A-Z_]+)\s*,\s*UserAction\.([A-Z_]+)""")
         val read = Regex("""(?:FlowEntry|canView|\b[A-Z][A-Z_]+)\(AppFeature\.([A-Z_]+)\)""")
         val reports = Regex("""\bcanRunReports\(\)""")
+        // The report list asks for each report by name: that one check implements every report's READ.
+        val eachReport = Regex("""\bcanRunReport\(""")
+        val reportReads = PermissionCatalogue.rows
+            .filter { it.grouping == PermissionGrouping.REPORT && it.feature != AppFeature.REPORT }
+            .map { it.feature.entityName to it.action.actionName }
         listOf("feature", "cmp-navigation/src/commonMain")
             .flatMap { File(root, it).walkTopDown().filter(::isSource).toList() }
             .flatMap { file ->
                 val text = file.readText()
                 pair.findAll(text).map { it.groupValues[1] to it.groupValues[2] }.toList() +
                     read.findAll(text).map { it.groupValues[1] to "READ" }.toList() +
-                    (if (reports.containsMatchIn(text)) listOf("REPORT" to "READ") else emptyList())
+                    (if (reports.containsMatchIn(text)) listOf("REPORT" to "READ") else emptyList()) +
+                    (if (eachReport.containsMatchIn(text)) reportReads else emptyList())
             }
             .filter { it in catalogue }
             .toSet()

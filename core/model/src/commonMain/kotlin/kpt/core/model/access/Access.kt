@@ -34,6 +34,9 @@ class Access(private val granted: Set<String>) {
     /** True when the user can run reports. */
     fun canRunReports(): Boolean = PermissionRules.canRunReports(granted)
 
+    /** True when the user may run the report [reportName]. */
+    fun canRunReport(reportName: String): Boolean = PermissionRules.canRunReport(granted, reportName)
+
     /** True when the user may do [action] on the data table [tableName]. */
     fun isAllowedOnDataTable(tableName: String, action: UserAction): Boolean =
         PermissionRules.isAllowedOnDataTable(granted, tableName, action)

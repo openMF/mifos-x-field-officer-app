@@ -87,6 +87,17 @@ class PermissionRulesTest {
     }
 
     @Test
+    fun aReportNeedsItsOwnReadPermission() {
+        val report = "Active Loans - Summary"
+        assertTrue(PermissionRules.canRunReport(setOf("READ_$report"), report))
+        assertFalse(PermissionRules.canRunReport(setOf("READ_Balance Sheet"), report))
+        assertFalse(PermissionRules.canRunReport(setOf("READ_REPORT"), report))
+        assertTrue(PermissionRules.canRunReport(setOf("REPORTING_SUPER_USER"), report))
+        assertTrue(PermissionRules.canRunReport(setOf("ALL_FUNCTIONS_READ"), report))
+        assertTrue(PermissionRules.canRunReport(setOf("ALL_FUNCTIONS"), report))
+    }
+
+    @Test
     fun aDataTableActionNeedsTheTablesOwnCode() {
         // Fineract creates `<ACTION>_<table>` for every registered data table; they are per server.
         val table = "DATOS_CONTACTO"
