@@ -9,7 +9,7 @@ Screens: `HomeDashboardScreen`, `HomeScreen`
 
 ViewModels: `HomeViewModel`, `SearchViewModel`
 
-**Consumes:** `core/store/center`, `core/store/checkerinbox`, `core/store/collectionsheet`, `core/store/config`, `core/store/dashboard`, `core/store/group`, `core/store/recent`, `core/store/search`, `core/store/serverconfig`, `core/store/session`, `core/store/testing`
+**Consumes:** `core/store/access`, `core/store/center`, `core/store/checkerinbox`, `core/store/collectionsheet`, `core/store/config`, `core/store/dashboard`, `core/store/group`, `core/store/recent`, `core/store/search`, `core/store/serverconfig`, `core/store/session`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=0e87f36a9ae54af549558a0104ca65bdd0f5d53f -->
+<!-- api-docs:begin module=feature/home sha=c5957893e5cf877a3470ed66e6aae4353ac1f978 -->
 ## API reference
 
-_Generated from `feature/home` at tree `0e87f36a9ae5` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `c5957893e5cf` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -219,15 +219,15 @@ sealed interface HomeAction
 ```
 What the user asked the dashboard to do.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:84</code></summary>
 
 ```kotlin
-    private val serverConfigRepository: ServerConfigRepository,
     private val recentRecordsRepository: RecentRecordsRepository,
+    private val accessControl: AccessControl,
 ) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
 
-    /** The live streams behind each card, by source — what that card's retry re-requests. */
-    private val cardStreams = HomeCardId.entries.associateWith { mutableMapOf<String, ScreenDataStream<*>>() }
+    /** What the signed-in user may see — every card and quick action asks this, never the raw list. */
+    private val access: Access get() = accessControl.access.value
 ```
 
 </details>
@@ -263,7 +263,7 @@ fun HomeDashboardScreenContent(
 ```
 The stateless dashboard: header, the four remote cards each in its own load state, quick actions and recent records. Taps go to `onNavigate`; `onRetry` reloads one card and `onRefresh` (pull-to-refresh) reloads them all.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:160</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:161</code></summary>
 
 ```kotlin
     // Light, on the app background — the scheme every Stitch render is drawn in.

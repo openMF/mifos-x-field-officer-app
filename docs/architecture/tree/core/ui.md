@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 99 Kotlin files, 3 test files
+> **Measured:** 100 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=b5519ef93c94adfade2aef98c88248c03f39bbad -->
+<!-- api-docs:begin module=core/ui sha=c2c3b3d4f6b3cf4bb9221ebcaf3b1cd507b86266 -->
 ## API reference
 
-_Generated from `core/ui` at tree `b5519ef93c94` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `c2c3b3d4f6b3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -188,6 +188,37 @@ Contains standard "transition providers" that may be used to specify the `EnterT
 - `val delayMs = totalTransitionDurationMs / 7`
 - `val slideWithoutDelayMs = totalTransitionDurationMs - delayMs`
   _…more members; read the file._
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/access/LocalAccess.kt`
+
+```kotlin
+val LocalAccess = compositionLocalOf { Access.NONE }
+```
+What the signed-in user may do, for composables. The app shell provides it once at the root from `AccessControl.access`, so it changes with sign-in and sign-out and every reader recomposes.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:226</code></summary>
+
+```kotlin
+fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLinks) {
+    composableWithPushTransitions<LoanProfileRoute> {
+        val access = LocalAccess.current
+        LoanProfileScreen(
+            onBackPressed = navController::popBackStackSafely,
+            onDetail = { item, loanId -> navController.navigateToProfileDetail(item, loanId, links) },
+            // Only the rows whose destination exists are drawn. The other eleven arrive with the
+```
+
+</details>
+
+```kotlin
+fun <T> GatedLink<T>.ifAllowed(): T? = open.takeIf { LocalAccess.current.isAllowed(entry) }
+```
+`GatedLink.open` when the user may use the link, otherwise null — so the caller hides its button.
+
+```kotlin
+fun isAllowed(feature: AppFeature, action: UserAction, asChecker: Boolean = false): Boolean =
+```
+True when the user may do `action` on `feature`.
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/bottombar/KptBottomBar.kt`
 
@@ -2957,5 +2988,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_40 type(s), 227 function(s)/property(ies); 242 carry KDoc at source; 2 authored example(s); 126 live call site(s)._
+_40 type(s), 230 function(s)/property(ies); 245 carry KDoc at source; 2 authored example(s); 127 live call site(s)._
 <!-- api-docs:end -->

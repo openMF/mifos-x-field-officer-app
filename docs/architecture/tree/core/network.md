@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=64106747cd4c96ce670d388a204620befb62ebc4 -->
+<!-- api-docs:begin module=core/network sha=e3bfdfcad1d193b14790a3f1232bc54dd218b4b3 -->
 ## API reference
 
-_Generated from `core/network` at tree `64106747cd4c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `e3bfdfcad1d1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -274,7 +274,7 @@ interface AuthApi
 ```
 Fineract authentication.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:37</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = AuthCommandRepository::class)

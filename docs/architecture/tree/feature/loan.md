@@ -23,10 +23,10 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbu
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/loan sha=256254bdaf7a1ff2f7a4056246d700e02c24a4b0 -->
+<!-- api-docs:begin module=feature/loan sha=42977ead5f54214029df14f7a77eeba08263e0a6 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `256254bdaf7a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `42977ead5f54` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -150,7 +150,7 @@ sealed class LoanProfileActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/loan/loanAccountProfile/components/LoanAccountProfileActionItem.kt` — all thirteen items, same titles, subtitles and icons.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:287</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:300</code></summary>
 
 ```kotlin
 }

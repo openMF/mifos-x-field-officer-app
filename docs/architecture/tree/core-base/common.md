@@ -209,15 +209,16 @@ interface DispatcherManager
 ```
 Injectable access to the app's coroutine dispatchers.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/user/impl/UserLogoutManagerImpl.kt:35</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/access/impl/AccessControlImpl.kt:30</code></summary>
 
 ```kotlin
-    private val repository: UserPreferencesRepository,
-    private val storeCacheManager: StoreCacheManager,
-    dispatcherManager: DispatcherManager,
-) : UserLogoutManager {
+internal class AccessControlImpl(
+    preferences: ForkPreferencesRepository,
+    dispatchers: DispatcherManager,
+) : AccessControl {
 
-    private val scope = CoroutineScope(dispatcherManager.unconfined)
+    override val access: StateFlow<Access> = preferences.fineractUser
+        .map { it.toAccess() }
 ```
 
 </details>

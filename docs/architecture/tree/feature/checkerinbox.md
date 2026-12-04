@@ -23,10 +23,10 @@ ViewModels: `CheckerInboxViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/checkerinbox sha=cb722fa8381c546271048ee2b6af918a45e7b0af -->
+<!-- api-docs:begin module=feature/checkerinbox sha=23483f4c56f065fbc4fef0acf1ee49027e8ba022 -->
 ## API reference
 
-_Generated from `feature/checkerinbox` at tree `cb722fa8381c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/checkerinbox` at tree `23483f4c56f0` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -49,7 +49,7 @@ data object CheckerInboxRoute
 The drawer's "Checker Inbox & Tasks" — the original's `CheckerInboxTaskScreenRoute` hub + `CheckerInboxScreenRoute`.
 
 ```kotlin
-data class CheckerInboxLinks(val openLoanReschedules: (loanId: Int) -> Unit)
+data class CheckerInboxLinks(val openLoanReschedules: GatedLink<(loanId: Int) -> Unit>)
 ```
 Where the checker inbox leads outside this feature — callbacks `ForkFeatureRegistry` fills, since a feature never depends on another.
 
