@@ -429,7 +429,7 @@ fun AppBasicDialog(
 ```
 Message dialog with a single dismiss button; nothing is shown while `visibilityState` is hidden.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:425</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:438</code></summary>
 
 ```kotlin
         null -> Unit
@@ -448,7 +448,7 @@ fun AppBasicDialog(
 ```
 Message dialog with confirm and dismiss buttons; nothing is shown while `visibilityState` is hidden.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:425</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:438</code></summary>
 
 ```kotlin
         null -> Unit
@@ -467,7 +467,7 @@ fun AppBasicDialog(
 ```
 Titled dialog around caller-supplied content, with confirm and dismiss buttons.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:425</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:438</code></summary>
 
 ```kotlin
         null -> Unit
@@ -486,7 +486,7 @@ sealed class BasicDialogState
 ```
 Models display of a `AppBasicDialog`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:426</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:439</code></summary>
 
 ```kotlin
 
@@ -1131,12 +1131,12 @@ val Edit: ImageVector
 ```
 Hand-drawn `Edit` vector glyph.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:89</code></summary>
 
 ```kotlin
     ChargeDetailContent(
         charge = charge,
-        canEdit = viewModel.canEdit,
+        canEdit = viewModel.canEdit && viewModel.permissions.update?.let(access::isAllowed) == true,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
     )
@@ -1150,7 +1150,7 @@ val Folder: ImageVector
 ```
 Hand-drawn `Folder` vector glyph.
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:448</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:461</code></summary>
 
 ```kotlin
         verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md, Alignment.CenterVertically),

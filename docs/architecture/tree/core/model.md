@@ -45,16 +45,15 @@ data class FlowEntry(
 ```
 One entry point of the app flow — a tab, a menu entry, a link between features or an action — and the permission it needs, named by its feature and action from `PermissionCatalogue`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:421</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/ui/ChargePermissions.kt:19</code></summary>
 
 ```kotlin
-// (`AppFlow`, through [LoanLinks]); the rest are this feature's own catalogue actions.
-
-private fun LoanProfileActionItem.entry(links: LoanLinks): FlowEntry = when (this) {
-    LoanProfileActionItem.Charges -> links.openCharges.entry
-    LoanProfileActionItem.Documents -> links.openDocumentList.entry
-    LoanProfileActionItem.Notes -> links.openNotes.entry
-    LoanProfileActionItem.Reschedules -> FlowEntry(AppFeature.RESCHEDULELOAN)
+/** The permissions behind a charge list's add, edit and delete. [update] is null where Fineract has no edit. */
+internal data class ChargePermissions(
+    val create: FlowEntry,
+    val update: FlowEntry?,
+    val delete: FlowEntry,
+)
 ```
 
 </details>
@@ -103,16 +102,16 @@ object PermissionCatalogue
 ```
 The permission catalogue for every feature the app covers — the single source of truth for which (feature, action) pairs exist and which permission each needs. Generated from the server's catalogue; see `core/model/permission-catalogue/`.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonTest/kotlin/kpt/feature/charge/ChargePermissionsTest.kt:40</code></summary>
 
 ```kotlin
-        asChecker: Boolean = false,
-    ): Boolean {
-        val permission = PermissionCatalogue.find(feature, action) ?: return false
-        return when {
-            ALL_FUNCTIONS in granted -> true
-            asChecker -> CHECKER_SUPER_USER in granted || permission.code + CHECKER_SUFFIX in granted
-            action == UserAction.READ && ALL_FUNCTIONS_READ in granted -> true
+            val p = owner.permissions()
+            listOfNotNull(p.create, p.update, p.delete).forEach {
+                assertNotNull(PermissionCatalogue.find(it.feature, it.action), "$owner $it")
+            }
+        }
+    }
+}
 ```
 
 </details>
@@ -2890,7 +2889,7 @@ data class Type(
 ```
 A Fineract code value: an id, a code and its display text.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:73</code></summary>
 
 ```kotlin
 internal fun ChargeDetailScreen(
@@ -3739,16 +3738,16 @@ enum class ChargeResource(val path: String)
 ```
 What a charge is levied ON. `path` is the Fineract path segment of `/{resource}/{resourceId}/charges`.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:44</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:46</code></summary>
 
 ```kotlin
 ) : BaseViewModel<Unit, ChargeDetailEvent, ChargeDetailAction>(Unit) {
 
     private val resource: ChargeResource = savedStateHandle.chargeResource()
-    private val resourceId: Int = savedStateHandle.chargeResourceId()
-    private val chargeId: Int = savedStateHandle.get<Int>(CHARGE_ID_KEY) ?: -1
 
-    val canEdit: Boolean = resource.canUpdate
+    /** The permissions behind this owner's charge actions; the screen hides what the user may not do. */
+    val permissions: ChargePermissions = resource.permissions()
+    private val resourceId: Int = savedStateHandle.chargeResourceId()
 ```
 
 </details>
@@ -4684,7 +4683,7 @@ data class DocumentListPreferences(
 ```
 How the officer last left the documents list — remembered on this device for every record (MIFOSAC-785: "view and sort are remembered").
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:155</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:164</code></summary>
 
 ```kotlin
     state: DocumentListState,
@@ -4703,7 +4702,7 @@ enum class DocumentSort
 ```
 Sort orders for the documents list.
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:361</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:374</code></summary>
 
 ```kotlin
             }
@@ -6714,7 +6713,7 @@ data class Type(
 ```
 A Fineract code value: an id, a code and its display text.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:73</code></summary>
 
 ```kotlin
 internal fun ChargeDetailScreen(
@@ -8302,7 +8301,7 @@ data class Summary(
 ```
 A summary.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsScreen.kt:132</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsScreen.kt:138</code></summary>
 
 ```kotlin
         ) { view, _ ->

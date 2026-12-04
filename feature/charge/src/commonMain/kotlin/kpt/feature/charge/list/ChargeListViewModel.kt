@@ -26,9 +26,11 @@ import kpt.core.data.charge.ChargeCommandRepository
 import kpt.core.data.charge.ChargeRepository
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.model.objects.error.serverErrorMessage
+import kpt.feature.charge.ui.ChargePermissions
 import kpt.feature.charge.ui.ChargeUi
 import kpt.feature.charge.ui.chargeResource
 import kpt.feature.charge.ui.chargeResourceId
+import kpt.feature.charge.ui.permissions
 import kpt.feature.charge.ui.toUi
 
 /**
@@ -56,6 +58,9 @@ internal class ChargeListViewModel(
 ) : BaseViewModel<ChargeListState, ChargeListEvent, ChargeListAction>(ChargeListState()) {
 
     private val resource: ChargeResource = savedStateHandle.chargeResource()
+
+    /** The permissions behind this owner's charge actions; the screen hides what the user may not do. */
+    val permissions: ChargePermissions = resource.permissions()
     private val resourceId: Int = savedStateHandle.chargeResourceId()
 
     val canEdit: Boolean = resource.canUpdate

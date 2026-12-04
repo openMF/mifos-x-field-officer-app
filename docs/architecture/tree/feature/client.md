@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `Client
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=92cfbd853e982fe6015c28fea2b0cbf7b9a9e0b5 -->
+<!-- api-docs:begin module=feature/client sha=438c81e17f793c01b707d15154b9d94ec4288d73 -->
 ## API reference
 
-_Generated from `feature/client` at tree `92cfbd853e98` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `438c81e17f79` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -62,7 +62,7 @@ sealed class ClientDetailsActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/client/clientDetailsProfile/ClientProfileDetailsAction.kt`. Eleven items declared, EIGHT rendered.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:126</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:129</code></summary>
 
 ```kotlin
     val client by viewModel.client.collectAsStateWithLifecycle()

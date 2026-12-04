@@ -1,9 +1,9 @@
 # `feature/charge/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 29 tracked files — 15× `.kt`, 10× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 31 tracked files — 17× `.kt`, 10× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**15 Kotlin files** — 3 screen(s), 3 ViewModel(s).
+**17 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
 Screens: `ChargeDetailScreen`, `ChargeFormScreen`, `ChargeListScreen`
 
@@ -23,10 +23,10 @@ ViewModels: `ChargeDetailViewModel`, `ChargeFormViewModel`, `ChargeListViewModel
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/charge sha=4362afd3bc6dfb3ffeac70fa753f9d73fe8dd338 -->
+<!-- api-docs:begin module=feature/charge sha=094242ce0b943764e60321a6483ab2d81b5484af -->
 ## API reference
 
-_Generated from `feature/charge` at tree `4362afd3bc6d` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/charge` at tree `094242ce0b94` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -80,7 +80,7 @@ object TestTags
 ```
 Append-only test-tag registry for the charge feature — Compose UI tests and Maestro flows (`assertVisible: { id: "..." }`) resolve these.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:104</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:106</code></summary>
 
 ```kotlin
         title = stringResource(Res.string.feature_charge_details),

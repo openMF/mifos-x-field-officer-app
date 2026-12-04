@@ -5,42 +5,41 @@ Every Fineract permission of the features this app covers (an administrator's vi
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 52 | offered, behind its permission check |
-| Built, not gated | 32 | offered, but the permission check is not wired yet |
+| Implemented | 77 | offered, behind its permission check |
+| Built, not gated | 0 | offered, but the permission check is not wired yet |
 | Planned | 19 | scheduled (ticket or PR) |
-| Backlog | 158 | belongs in the field app, not scheduled |
-| Not in this app | 104 | belongs in the web back office |
+| Backlog | 164 | belongs in the field app, not scheduled |
+| Not in this app | 105 | belongs in the web back office |
 | **Total** | **365** | |
 
 ## By feature
 
 | Feature | Implemented | Built, not gated | Planned | Backlog | Not in this app | Total |
 |---|---:|---:|---:|---:|---:|---:|
-| CLIENT | 8 | 1 | 0 | 12 | 0 | 21 |
-| LOAN | 5 | 3 | 13 | 18 | 21 | 60 |
+| CLIENT | 9 | 0 | 0 | 12 | 0 | 21 |
 | SAVINGSACCOUNT | 6 | 0 | 0 | 10 | 15 | 31 |
-| CENTER | 3 | 1 | 0 | 5 | 0 | 9 |
-| CLIENTCHARGE | 2 | 2 | 0 | 2 | 0 | 6 |
-| CLIENTIDENTIFIER | 2 | 2 | 0 | 0 | 0 | 4 |
-| CLIENTNOTE | 1 | 3 | 0 | 0 | 0 | 4 |
-| DOCUMENT | 2 | 2 | 0 | 0 | 0 | 4 |
-| GROUPNOTE | 1 | 3 | 0 | 0 | 0 | 4 |
-| LOANNOTE | 1 | 3 | 0 | 0 | 0 | 4 |
-| RESCHEDULELOAN | 1 | 3 | 0 | 0 | 0 | 4 |
-| SAVINGSACCOUNTCHARGE | 1 | 3 | 0 | 2 | 1 | 7 |
+| LOAN | 5 | 0 | 13 | 21 | 21 | 60 |
+| CLIENTNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
+| DOCUMENT | 4 | 0 | 0 | 0 | 0 | 4 |
+| GROUPNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
+| LOANNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
+| RESCHEDULELOAN | 4 | 0 | 0 | 0 | 0 | 4 |
+| SAVINGSACCOUNTCHARGE | 4 | 0 | 0 | 2 | 1 | 7 |
+| CENTER | 3 | 0 | 0 | 6 | 0 | 9 |
+| CLIENTCHARGE | 3 | 0 | 0 | 2 | 1 | 6 |
+| CLIENTIDENTIFIER | 3 | 0 | 0 | 1 | 0 | 4 |
 | GROUP | 3 | 0 | 0 | 12 | 0 | 15 |
-| LOANCHARGE | 0 | 3 | 0 | 2 | 2 | 7 |
+| LOANCHARGE | 3 | 0 | 0 | 2 | 2 | 7 |
 | ADDRESS | 2 | 0 | 0 | 2 | 0 | 4 |
-| CLIENTIMAGE | 1 | 1 | 0 | 2 | 0 | 4 |
+| CLIENTIMAGE | 2 | 0 | 0 | 2 | 0 | 4 |
 | CLIENT_COLLATERAL_PRODUCT | 2 | 0 | 0 | 2 | 0 | 4 |
-| COLLECTIONSHEET | 1 | 1 | 0 | 1 | 0 | 3 |
+| COLLECTIONSHEET | 2 | 0 | 0 | 1 | 0 | 3 |
 | FIXEDDEPOSITACCOUNT | 2 | 0 | 0 | 12 | 3 | 17 |
 | RECURRINGDEPOSITACCOUNT | 2 | 0 | 0 | 13 | 3 | 18 |
 | SHAREACCOUNT | 2 | 0 | 0 | 9 | 0 | 11 |
 | ACCOUNTTRANSFER | 1 | 0 | 0 | 2 | 1 | 4 |
 | CALENDAR | 1 | 0 | 0 | 3 | 0 | 4 |
 | DATATABLE | 1 | 0 | 0 | 0 | 5 | 6 |
-| GUARANTOR | 0 | 1 | 1 | 2 | 0 | 4 |
 | REPORT | 1 | 0 | 0 | 0 | 3 | 4 |
 | BUSINESS_DATE | 0 | 0 | 0 | 0 | 2 | 2 |
 | CHARGE | 0 | 0 | 0 | 0 | 4 | 4 |
@@ -52,6 +51,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | FAMILYMEMBERS | 0 | 0 | 0 | 4 | 0 | 4 |
 | GLIMLOAN | 0 | 0 | 0 | 6 | 0 | 6 |
 | GSIMACCOUNT | 0 | 0 | 0 | 8 | 0 | 8 |
+| GUARANTOR | 0 | 0 | 1 | 3 | 0 | 4 |
 | HOLIDAY | 0 | 0 | 0 | 0 | 5 | 5 |
 | INTEREST_PAUSE | 0 | 0 | 1 | 2 | 0 | 3 |
 | LOANPRODUCT | 0 | 0 | 0 | 0 | 4 | 4 |
@@ -69,7 +69,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | TEMPLATE | 0 | 0 | 0 | 0 | 4 | 4 |
 | WORKINGDAYS | 0 | 0 | 0 | 0 | 2 | 2 |
 
-## Implemented (52)
+## Implemented (77)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -86,82 +86,70 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | CLIENT | CREATE | `CREATE_CLIENT` |  |
 | CLIENT | PROPOSETRANSFER | `PROPOSETRANSFER_CLIENT` |  |
 | CLIENT | READ | `READ_CLIENT` |  |
+| CLIENT | UNASSIGNSTAFF | `UNASSIGNSTAFF_CLIENT` |  |
 | CLIENT | UPDATE | `UPDATE_CLIENT` |  |
 | CLIENT | UPDATESAVINGSACCOUNT | `UPDATESAVINGSACCOUNT_CLIENT` |  |
 | CLIENTCHARGE | CREATE | `CREATE_CLIENTCHARGE` |  |
+| CLIENTCHARGE | DELETE | `DELETE_CLIENTCHARGE` |  |
 | CLIENTCHARGE | READ | `READ_CLIENTCHARGE` |  |
 | CLIENTIDENTIFIER | CREATE | `CREATE_CLIENTIDENTIFIER` |  |
+| CLIENTIDENTIFIER | DELETE | `DELETE_CLIENTIDENTIFIER` |  |
 | CLIENTIDENTIFIER | READ | `READ_CLIENTIDENTIFIER` |  |
 | CLIENTIMAGE | CREATE | `CREATE_CLIENTIMAGE` |  |
+| CLIENTIMAGE | DELETE | `DELETE_CLIENTIMAGE` |  |
+| CLIENTNOTE | CREATE | `CREATE_CLIENTNOTE` |  |
+| CLIENTNOTE | DELETE | `DELETE_CLIENTNOTE` |  |
 | CLIENTNOTE | READ | `READ_CLIENTNOTE` |  |
+| CLIENTNOTE | UPDATE | `UPDATE_CLIENTNOTE` |  |
 | CLIENT_COLLATERAL_PRODUCT | CREATE | `CREATE_CLIENT_COLLATERAL_PRODUCT` |  |
 | CLIENT_COLLATERAL_PRODUCT | READ | `READ_CLIENT_COLLATERAL_PRODUCT` |  |
 | COLLECTIONSHEET | READ | `READ_COLLECTIONSHEET` |  |
+| COLLECTIONSHEET | SAVE | `SAVE_COLLECTIONSHEET` |  |
 | DATATABLE | READ | `READ_DATATABLE` |  |
 | DOCUMENT | CREATE | `CREATE_DOCUMENT` |  |
+| DOCUMENT | DELETE | `DELETE_DOCUMENT` |  |
 | DOCUMENT | READ | `READ_DOCUMENT` |  |
+| DOCUMENT | UPDATE | `UPDATE_DOCUMENT` |  |
 | FIXEDDEPOSITACCOUNT | CREATE | `CREATE_FIXEDDEPOSITACCOUNT` |  |
 | FIXEDDEPOSITACCOUNT | READ | `READ_FIXEDDEPOSITACCOUNT` |  |
 | GROUP | ACTIVATE | `ACTIVATE_GROUP` |  |
 | GROUP | CREATE | `CREATE_GROUP` |  |
 | GROUP | READ | `READ_GROUP` |  |
+| GROUPNOTE | CREATE | `CREATE_GROUPNOTE` |  |
+| GROUPNOTE | DELETE | `DELETE_GROUPNOTE` |  |
 | GROUPNOTE | READ | `READ_GROUPNOTE` |  |
+| GROUPNOTE | UPDATE | `UPDATE_GROUPNOTE` |  |
 | LOAN | APPROVE | `APPROVE_LOAN` |  |
 | LOAN | CREATE | `CREATE_LOAN` |  |
 | LOAN | DISBURSE | `DISBURSE_LOAN` |  |
 | LOAN | READ | `READ_LOAN` |  |
 | LOAN | REPAYMENT | `REPAYMENT_LOAN` |  |
+| LOANCHARGE | CREATE | `CREATE_LOANCHARGE` |  |
+| LOANCHARGE | DELETE | `DELETE_LOANCHARGE` |  |
+| LOANCHARGE | UPDATE | `UPDATE_LOANCHARGE` |  |
+| LOANNOTE | CREATE | `CREATE_LOANNOTE` |  |
+| LOANNOTE | DELETE | `DELETE_LOANNOTE` |  |
 | LOANNOTE | READ | `READ_LOANNOTE` |  |
+| LOANNOTE | UPDATE | `UPDATE_LOANNOTE` |  |
 | RECURRINGDEPOSITACCOUNT | CREATE | `CREATE_RECURRINGDEPOSITACCOUNT` |  |
 | RECURRINGDEPOSITACCOUNT | READ | `READ_RECURRINGDEPOSITACCOUNT` |  |
 | REPORT | READ | `READ_REPORT` |  |
+| RESCHEDULELOAN | APPROVE | `APPROVE_RESCHEDULELOAN` |  |
+| RESCHEDULELOAN | CREATE | `CREATE_RESCHEDULELOAN` |  |
 | RESCHEDULELOAN | READ | `READ_RESCHEDULELOAN` |  |
+| RESCHEDULELOAN | REJECT | `REJECT_RESCHEDULELOAN` |  |
 | SAVINGSACCOUNT | ACTIVATE | `ACTIVATE_SAVINGSACCOUNT` |  |
 | SAVINGSACCOUNT | APPROVE | `APPROVE_SAVINGSACCOUNT` |  |
 | SAVINGSACCOUNT | CREATE | `CREATE_SAVINGSACCOUNT` |  |
 | SAVINGSACCOUNT | DEPOSIT | `DEPOSIT_SAVINGSACCOUNT` |  |
 | SAVINGSACCOUNT | READ | `READ_SAVINGSACCOUNT` |  |
 | SAVINGSACCOUNT | WITHDRAWAL | `WITHDRAWAL_SAVINGSACCOUNT` |  |
+| SAVINGSACCOUNTCHARGE | CREATE | `CREATE_SAVINGSACCOUNTCHARGE` |  |
+| SAVINGSACCOUNTCHARGE | DELETE | `DELETE_SAVINGSACCOUNTCHARGE` |  |
 | SAVINGSACCOUNTCHARGE | READ | `READ_SAVINGSACCOUNTCHARGE` |  |
+| SAVINGSACCOUNTCHARGE | UPDATE | `UPDATE_SAVINGSACCOUNTCHARGE` |  |
 | SHAREACCOUNT | CREATE | `CREATE_SHAREACCOUNT` |  |
 | SHAREACCOUNT | READ | `READ_SHAREACCOUNT` |  |
-
-## Built, not gated (32)
-
-| Feature | Action | Code | Note |
-|---|---|---|---|
-| CENTER | SAVECOLLECTIONSHEET | `SAVECOLLECTIONSHEET_CENTER` | CenterCommandRepository.saveCollectionSheet — the app sends it; wire its permission check |
-| CLIENT | UNASSIGNSTAFF | `UNASSIGNSTAFF_CLIENT` | ClientCommandRepository.unassignStaff — the app sends it; wire its permission check |
-| CLIENTCHARGE | DELETE | `DELETE_CLIENTCHARGE` | ChargeCommandRepository.deleteCharge — the app sends it; wire its permission check |
-| CLIENTCHARGE | UPDATE | `UPDATE_CLIENTCHARGE` | ChargeCommandRepository.updateCharge — the app sends it; wire its permission check |
-| CLIENTIDENTIFIER | DELETE | `DELETE_CLIENTIDENTIFIER` | ClientCommandRepository.deleteClientIdentifier — the app sends it; wire its permission check |
-| CLIENTIDENTIFIER | UPDATE | `UPDATE_CLIENTIDENTIFIER` | ClientCommandRepository.updateClientIdentifier — the app sends it; wire its permission check |
-| CLIENTIMAGE | DELETE | `DELETE_CLIENTIMAGE` | ClientCommandRepository.deleteClientImage — the app sends it; wire its permission check |
-| CLIENTNOTE | CREATE | `CREATE_CLIENTNOTE` | NoteCommandRepository.addNewNote — the app sends it; wire its permission check |
-| CLIENTNOTE | DELETE | `DELETE_CLIENTNOTE` | NoteCommandRepository.deleteNote — the app sends it; wire its permission check |
-| CLIENTNOTE | UPDATE | `UPDATE_CLIENTNOTE` | NoteCommandRepository.updateNote — the app sends it; wire its permission check |
-| COLLECTIONSHEET | SAVE | `SAVE_COLLECTIONSHEET` | CollectionSheetCommandRepository.saveIndividualCollectionSheet / submitCollectionSheet — the app sends it; wire its permission check |
-| DOCUMENT | DELETE | `DELETE_DOCUMENT` | DocumentCommandRepository.removeDocument — the app sends it; wire its permission check |
-| DOCUMENT | UPDATE | `UPDATE_DOCUMENT` | DocumentCommandRepository.updateDocument — the app sends it; wire its permission check |
-| GROUPNOTE | CREATE | `CREATE_GROUPNOTE` | NoteCommandRepository.addNewNote — the app sends it; wire its permission check |
-| GROUPNOTE | DELETE | `DELETE_GROUPNOTE` | NoteCommandRepository.deleteNote — the app sends it; wire its permission check |
-| GROUPNOTE | UPDATE | `UPDATE_GROUPNOTE` | NoteCommandRepository.updateNote — the app sends it; wire its permission check |
-| GUARANTOR | CREATE | `CREATE_GUARANTOR` | LoanCommandRepository.createGuarantor — the app sends it; wire its permission check |
-| LOAN | CHARGEOFF | `CHARGEOFF_LOAN` | LoanCommandRepository.chargeOff — the app sends it; wire its permission check |
-| LOAN | REJECT | `REJECT_LOAN` | LoanCommandRepository.rejectLoan — the app sends it; wire its permission check |
-| LOAN | UPDATELOANOFFICER | `UPDATELOANOFFICER_LOAN` | LoanCommandRepository.assignLoanOfficer — the app sends it; wire its permission check |
-| LOANCHARGE | CREATE | `CREATE_LOANCHARGE` | ChargeCommandRepository.createCharge — the app sends it; wire its permission check |
-| LOANCHARGE | DELETE | `DELETE_LOANCHARGE` | ChargeCommandRepository.deleteCharge — the app sends it; wire its permission check |
-| LOANCHARGE | UPDATE | `UPDATE_LOANCHARGE` | ChargeCommandRepository.updateCharge — the app sends it; wire its permission check |
-| LOANNOTE | CREATE | `CREATE_LOANNOTE` | NoteCommandRepository.addNewNote — the app sends it; wire its permission check |
-| LOANNOTE | DELETE | `DELETE_LOANNOTE` | NoteCommandRepository.deleteNote — the app sends it; wire its permission check |
-| LOANNOTE | UPDATE | `UPDATE_LOANNOTE` | NoteCommandRepository.updateNote — the app sends it; wire its permission check |
-| RESCHEDULELOAN | APPROVE | `APPROVE_RESCHEDULELOAN` | LoanCommandRepository.approveLoanReschedule — the app sends it; wire its permission check |
-| RESCHEDULELOAN | CREATE | `CREATE_RESCHEDULELOAN` | LoanCommandRepository.submitLoanReschedule — the app sends it; wire its permission check |
-| RESCHEDULELOAN | REJECT | `REJECT_RESCHEDULELOAN` | LoanCommandRepository.rejectLoanReschedule — the app sends it; wire its permission check |
-| SAVINGSACCOUNTCHARGE | CREATE | `CREATE_SAVINGSACCOUNTCHARGE` | ChargeCommandRepository.createCharge — the app sends it; wire its permission check |
-| SAVINGSACCOUNTCHARGE | DELETE | `DELETE_SAVINGSACCOUNTCHARGE` | ChargeCommandRepository.deleteCharge — the app sends it; wire its permission check |
-| SAVINGSACCOUNTCHARGE | UPDATE | `UPDATE_SAVINGSACCOUNTCHARGE` | ChargeCommandRepository.updateCharge — the app sends it; wire its permission check |
 
 ## Planned (19)
 
@@ -187,7 +175,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | STANDINGINSTRUCTION | CREATE | `CREATE_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 | STANDINGINSTRUCTION | READ | `READ_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 
-## Backlog (158)
+## Backlog (164)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -202,6 +190,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | CENTER | CLOSE | `CLOSE_CENTER` |  |
 | CENTER | DELETE | `DELETE_CENTER` |  |
 | CENTER | DISASSOCIATEGROUPS | `DISASSOCIATEGROUPS_CENTER` |  |
+| CENTER | SAVECOLLECTIONSHEET | `SAVECOLLECTIONSHEET_CENTER` |  |
 | CENTER | UPDATE | `UPDATE_CENTER` |  |
 | CLIENT | ACCEPTTRANSFER | `ACCEPTTRANSFER_CLIENT` |  |
 | CLIENT | DELETE | `DELETE_CLIENT` |  |
@@ -217,6 +206,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | CLIENT | WITHDRAWTRANSFER | `WITHDRAWTRANSFER_CLIENT` |  |
 | CLIENTCHARGE | PAY | `PAY_CLIENTCHARGE` |  |
 | CLIENTCHARGE | WAIVE | `WAIVE_CLIENTCHARGE` |  |
+| CLIENTIDENTIFIER | UPDATE | `UPDATE_CLIENTIDENTIFIER` |  |
 | CLIENTIMAGE | READ | `READ_CLIENTIMAGE` |  |
 | CLIENTIMAGE | UPDATE | `UPDATE_CLIENTIMAGE` |  |
 | CLIENT_COLLATERAL_PRODUCT | DELETE | `DELETE_CLIENT_COLLATERAL_PRODUCT` |  |
@@ -268,11 +258,13 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | GSIMACCOUNT | DEPOSIT | `DEPOSIT_GSIMACCOUNT` |  |
 | GSIMACCOUNT | REJECT | `REJECT_GSIMACCOUNT` |  |
 | GSIMACCOUNT | UPDATE | `UPDATE_GSIMACCOUNT` |  |
+| GUARANTOR | CREATE | `CREATE_GUARANTOR` |  |
 | GUARANTOR | DELETE | `DELETE_GUARANTOR` |  |
 | GUARANTOR | UPDATE | `UPDATE_GUARANTOR` |  |
 | INTEREST_PAUSE | DELETE | `DELETE_INTEREST_PAUSE` |  |
 | INTEREST_PAUSE | UPDATE | `UPDATE_INTEREST_PAUSE` |  |
 | LOAN | ADJUST | `ADJUST_LOAN` |  |
+| LOAN | CHARGEOFF | `CHARGEOFF_LOAN` |  |
 | LOAN | CONTRACT_TERMINATION_UNDO | `CONTRACT_TERMINATION_UNDO_LOAN` |  |
 | LOAN | DELETE | `DELETE_LOAN` |  |
 | LOAN | DISBURSALLASTUNDO | `DISBURSALLASTUNDO_LOAN` |  |
@@ -282,12 +274,14 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | LOAN | LOAN_WITHDRAWAL_UNDO | `LOAN_WITHDRAWAL_UNDO_LOAN` |  |
 | LOAN | RECOVERYPAYMENT | `RECOVERYPAYMENT_LOAN` |  |
 | LOAN | REFUNDBYCASH | `REFUNDBYCASH_LOAN` |  |
+| LOAN | REJECT | `REJECT_LOAN` |  |
 | LOAN | REMOVELOANOFFICER | `REMOVELOANOFFICER_LOAN` |  |
 | LOAN | UNDOCHARGEOFF | `UNDOCHARGEOFF_LOAN` |  |
 | LOAN | UNDOWRITEOFF | `UNDOWRITEOFF_LOAN` |  |
 | LOAN | UNDO_REAGE | `UNDO_REAGE_LOAN` |  |
 | LOAN | UNDO_REAMORTIZE | `UNDO_REAMORTIZE_LOAN` |  |
 | LOAN | UPDATE | `UPDATE_LOAN` |  |
+| LOAN | UPDATELOANOFFICER | `UPDATELOANOFFICER_LOAN` |  |
 | LOAN | UPDATE_APPROVED_AMOUNT | `UPDATE_APPROVED_AMOUNT_LOAN` |  |
 | LOAN | WITHDRAW | `WITHDRAW_LOAN` |  |
 | LOANCHARGE | PAY | `PAY_LOANCHARGE` |  |
@@ -350,7 +344,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | SURVEY | READ | `READ_SURVEY` |  |
 | SURVEY | UPDATE | `UPDATE_SURVEY` |  |
 
-## Not in this app (104)
+## Not in this app (105)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -361,6 +355,7 @@ Every Fineract permission of the features this app covers (an administrator's vi
 | CHARGE | DELETE | `DELETE_CHARGE` | organisation setup — web back office |
 | CHARGE | READ | `READ_CHARGE` | read only through other screens' templates; no screen of its own |
 | CHARGE | UPDATE | `UPDATE_CHARGE` | organisation setup — web back office |
+| CLIENTCHARGE | UPDATE | `UPDATE_CLIENTCHARGE` | Fineract has no endpoint to edit a levied client charge |
 | CODE | CREATE | `CREATE_CODE` | organisation setup — web back office |
 | CODE | DELETE | `DELETE_CODE` | organisation setup — web back office |
 | CODE | READ | `READ_CODE` | read only through other screens' templates; no screen of its own |

@@ -23,10 +23,10 @@ ViewModels: `CollectionSheetDetailsViewModel`, `NewCollectionSheetViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/collectionsheet sha=d176e01893eba22df85226975fd253164e6ae05e -->
+<!-- api-docs:begin module=feature/collectionsheet sha=b1fb3d5300ebcd97307fb2608ab7e582f7db8519 -->
 ## API reference
 
-_Generated from `feature/collectionsheet` at tree `d176e01893eb` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/collectionsheet` at tree `b1fb3d5300eb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

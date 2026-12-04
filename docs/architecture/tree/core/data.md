@@ -200,7 +200,7 @@ interface ChargeRepository
 ```
 Every charge READ, for any `ChargeResource` — the one surface `feature/charge` reads through.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:42</code></summary>
 
 ```kotlin
  */
