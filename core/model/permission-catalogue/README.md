@@ -64,6 +64,30 @@ Sign in as an administrator, save `GET /v1/permissions` over `fineract-permissio
 `grouping`, `entityName`, `actionName`, `code`), regenerate, and run
 `./gradlew :core:model:desktopTest :cmp-navigation:desktopTest`.
 
+## Product scope: what the app offers at all
+
+The catalogue says *who may do what*; the scope list says *what the app offers*. Every catalogue
+permission of a covered feature has exactly one status — see **[SCOPE.md](SCOPE.md)** (generated).
+
+| Status | Meaning | Where it comes from |
+|---|---|---|
+| Implemented | offered, behind its permission check | **derived from the code** (the access checks it asks) — never written down |
+| Built, not gated | offered, but the permission check is not wired yet | `scope.tsv`, with the command that sends it |
+| Planned | scheduled | `scope.tsv`, with a Jira ticket or PR |
+| Backlog | belongs in the field app, not scheduled | `scope.tsv` |
+| Not in this app | belongs in the web back office | `scope.tsv`, with a reason |
+
+Workflow:
+
+1. Build a feature and gate it as above (`AppFlow` entry, `GatedLink`, or `isAllowed(feature, action)`).
+2. Delete its row from `scope.tsv` — the code now implements it. (Planning something: change its row
+   to `planned` with the ticket.)
+3. Run `python3 core/model/permission-catalogue/scope.py` to regenerate `SCOPE.md`.
+
+`ProductScopeTest` (cmp-navigation) fails the build when a row is not a real permission, a `planned`
+row has no ticket, a row claims something the code already implements, a permission has no status,
+or `SCOPE.md` was not regenerated. `scope.py --check` applies the same rules locally.
+
 ## The guards
 
 - `PermissionCatalogueTest` — every app row matches the server row field for field, and no server row

@@ -1,0 +1,318 @@
+# Product scope — one row per catalogue permission the code does NOT implement yet.
+# Columns (tab-separated): feature, action, status, note
+# Status: built-ungated | planned | backlog | not-in-app   (implemented is derived from the code; never listed)
+# planned needs a Jira ticket or PR in the note; built-ungated and not-in-app need a note.
+# After editing: python3 core/model/permission-catalogue/scope.py
+ACCOUNTTRANSFER	READ	backlog	
+ACCOUNTTRANSFER	REFUNDBYTRANSFER	not-in-app	accounting adjustment — web back office
+ACCOUNTTRANSFER	UNDO	backlog	
+ADDRESS	DELETE	backlog	
+ADDRESS	UPDATE	backlog	
+BUSINESS_DATE	READ	not-in-app	read only through other screens' templates; no screen of its own
+BUSINESS_DATE	UPDATE	not-in-app	organisation setup — web back office
+CALENDAR	CREATE	backlog	
+CALENDAR	DELETE	backlog	
+CALENDAR	UPDATE	backlog	
+CENTER	ASSOCIATEGROUPS	backlog	
+CENTER	CLOSE	backlog	
+CENTER	DELETE	backlog	
+CENTER	DISASSOCIATEGROUPS	backlog	
+CENTER	SAVECOLLECTIONSHEET	built-ungated	CenterCommandRepository.saveCollectionSheet — the app sends it; wire its permission check
+CENTER	UPDATE	backlog	
+CHARGE	CREATE	not-in-app	organisation setup — web back office
+CHARGE	DELETE	not-in-app	organisation setup — web back office
+CHARGE	READ	not-in-app	read only through other screens' templates; no screen of its own
+CHARGE	UPDATE	not-in-app	organisation setup — web back office
+CLIENT	ACCEPTTRANSFER	backlog	
+CLIENT	DELETE	backlog	
+CLIENT	PROPOSEANDACCEPTTRANSFER	backlog	
+CLIENT	REACTIVATE	backlog	
+CLIENT	READTRANSACTION	backlog	
+CLIENT	REJECT	backlog	
+CLIENT	REJECTTRANSFER	backlog	
+CLIENT	UNASSIGNSTAFF	built-ungated	ClientCommandRepository.unassignStaff — the app sends it; wire its permission check
+CLIENT	UNDOREJECT	backlog	
+CLIENT	UNDOTRANSACTION	backlog	
+CLIENT	UNDOWITHDRAWAL	backlog	
+CLIENT	WITHDRAW	backlog	
+CLIENT	WITHDRAWTRANSFER	backlog	
+CLIENTCHARGE	DELETE	built-ungated	ChargeCommandRepository.deleteCharge — the app sends it; wire its permission check
+CLIENTCHARGE	PAY	backlog	
+CLIENTCHARGE	UPDATE	built-ungated	ChargeCommandRepository.updateCharge — the app sends it; wire its permission check
+CLIENTCHARGE	WAIVE	backlog	
+CLIENTIDENTIFIER	DELETE	built-ungated	ClientCommandRepository.deleteClientIdentifier — the app sends it; wire its permission check
+CLIENTIDENTIFIER	UPDATE	built-ungated	ClientCommandRepository.updateClientIdentifier — the app sends it; wire its permission check
+CLIENTIMAGE	DELETE	built-ungated	ClientCommandRepository.deleteClientImage — the app sends it; wire its permission check
+CLIENTIMAGE	READ	backlog	
+CLIENTIMAGE	UPDATE	backlog	
+CLIENTNOTE	CREATE	built-ungated	NoteCommandRepository.addNewNote — the app sends it; wire its permission check
+CLIENTNOTE	DELETE	built-ungated	NoteCommandRepository.deleteNote — the app sends it; wire its permission check
+CLIENTNOTE	UPDATE	built-ungated	NoteCommandRepository.updateNote — the app sends it; wire its permission check
+CLIENT_COLLATERAL_PRODUCT	DELETE	backlog	
+CLIENT_COLLATERAL_PRODUCT	UPDATE	backlog	
+CODE	CREATE	not-in-app	organisation setup — web back office
+CODE	DELETE	not-in-app	organisation setup — web back office
+CODE	READ	not-in-app	read only through other screens' templates; no screen of its own
+CODE	UPDATE	not-in-app	organisation setup — web back office
+CODEVALUE	CREATE	not-in-app	organisation setup — web back office
+CODEVALUE	DELETE	not-in-app	organisation setup — web back office
+CODEVALUE	READ	not-in-app	read only through other screens' templates; no screen of its own
+CODEVALUE	UPDATE	not-in-app	organisation setup — web back office
+COLLATERAL	CREATE	backlog	
+COLLATERAL	DELETE	backlog	
+COLLATERAL	READ	planned	MIFOSAC-669
+COLLATERAL	UPDATE	backlog	
+COLLECTIONSHEET	SAVE	built-ungated	CollectionSheetCommandRepository.saveIndividualCollectionSheet / submitCollectionSheet — the app sends it; wire its permission check
+COLLECTIONSHEET	UPDATE	backlog	
+CONFIGURATION	READ	not-in-app	read only through other screens' templates; no screen of its own
+CONFIGURATION	UPDATE	not-in-app	organisation setup — web back office
+DATATABLE	CREATE	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	DELETE	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	DEREGISTER	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	REGISTER	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	UPDATE	not-in-app	defining data tables and reports is administration — web back office
+DISBURSEMENTDETAIL	UPDATE	backlog	
+DOCUMENT	DELETE	built-ungated	DocumentCommandRepository.removeDocument — the app sends it; wire its permission check
+DOCUMENT	UPDATE	built-ungated	DocumentCommandRepository.updateDocument — the app sends it; wire its permission check
+FAMILYMEMBERS	CREATE	backlog	
+FAMILYMEMBERS	DELETE	backlog	
+FAMILYMEMBERS	READ	backlog	
+FAMILYMEMBERS	UPDATE	backlog	
+FIXEDDEPOSITACCOUNT	ACTIVATE	backlog	
+FIXEDDEPOSITACCOUNT	ADJUSTTRANSACTION	not-in-app	accounting adjustment — web back office
+FIXEDDEPOSITACCOUNT	APPROVALUNDO	backlog	
+FIXEDDEPOSITACCOUNT	APPROVE	backlog	
+FIXEDDEPOSITACCOUNT	CALCULATEINTEREST	not-in-app	interest, fees and holds are back-office operations
+FIXEDDEPOSITACCOUNT	CLOSE	backlog	
+FIXEDDEPOSITACCOUNT	DELETE	backlog	
+FIXEDDEPOSITACCOUNT	DEPOSIT	backlog	
+FIXEDDEPOSITACCOUNT	POSTINTEREST	not-in-app	interest, fees and holds are back-office operations
+FIXEDDEPOSITACCOUNT	PREMATURECLOSE	backlog	
+FIXEDDEPOSITACCOUNT	REJECT	backlog	
+FIXEDDEPOSITACCOUNT	UNDOTRANSACTION	backlog	
+FIXEDDEPOSITACCOUNT	UPDATE	backlog	
+FIXEDDEPOSITACCOUNT	WITHDRAW	backlog	
+FIXEDDEPOSITACCOUNT	WITHDRAWAL	backlog	
+GLIMLOAN	APPROVE	backlog	
+GLIMLOAN	DISBURSE	backlog	
+GLIMLOAN	REJECT	backlog	
+GLIMLOAN	REPAYMENT	backlog	
+GLIMLOAN	UNDOAPPROVAL	backlog	
+GLIMLOAN	UNDODISBURSAL	backlog	
+GROUP	ASSIGNROLE	backlog	
+GROUP	ASSIGNSTAFF	backlog	
+GROUP	ASSOCIATECLIENTS	backlog	
+GROUP	CLOSE	backlog	
+GROUP	DELETE	backlog	
+GROUP	DISASSOCIATECLIENTS	backlog	
+GROUP	SAVECOLLECTIONSHEET	backlog	
+GROUP	TRANSFERCLIENTS	backlog	
+GROUP	UNASSIGNROLE	backlog	
+GROUP	UNASSIGNSTAFF	backlog	
+GROUP	UPDATE	backlog	
+GROUP	UPDATEROLE	backlog	
+GROUPNOTE	CREATE	built-ungated	NoteCommandRepository.addNewNote — the app sends it; wire its permission check
+GROUPNOTE	DELETE	built-ungated	NoteCommandRepository.deleteNote — the app sends it; wire its permission check
+GROUPNOTE	UPDATE	built-ungated	NoteCommandRepository.updateNote — the app sends it; wire its permission check
+GSIMACCOUNT	ACTIVATE	backlog	
+GSIMACCOUNT	APPROVALUNDO	backlog	
+GSIMACCOUNT	APPROVE	backlog	
+GSIMACCOUNT	CLOSE	backlog	
+GSIMACCOUNT	CREATE	backlog	
+GSIMACCOUNT	DEPOSIT	backlog	
+GSIMACCOUNT	REJECT	backlog	
+GSIMACCOUNT	UPDATE	backlog	
+GUARANTOR	CREATE	built-ungated	LoanCommandRepository.createGuarantor — the app sends it; wire its permission check
+GUARANTOR	DELETE	backlog	
+GUARANTOR	READ	planned	MIFOSAC-685
+GUARANTOR	UPDATE	backlog	
+HOLIDAY	ACTIVATE	not-in-app	organisation setup — web back office
+HOLIDAY	CREATE	not-in-app	organisation setup — web back office
+HOLIDAY	DELETE	not-in-app	organisation setup — web back office
+HOLIDAY	READ	not-in-app	read only through other screens' templates; no screen of its own
+HOLIDAY	UPDATE	not-in-app	organisation setup — web back office
+INTEREST_PAUSE	CREATE	planned	MIFOSAC-688
+INTEREST_PAUSE	DELETE	backlog	
+INTEREST_PAUSE	UPDATE	backlog	
+LOAN	ADJUST	backlog	
+LOAN	APPROVALUNDO	planned	MIFOSAC-682 · PR #2665
+LOAN	BULKREASSIGN	not-in-app	accounting / back-office loan operation
+LOAN	BUYBACK	not-in-app	accounting / back-office loan operation
+LOAN	BUYDOWNFEE	not-in-app	accounting / back-office loan operation
+LOAN	BUYDOWNFEEADJUSTMENT	not-in-app	accounting / back-office loan operation
+LOAN	BYPASS	not-in-app	accounting / back-office loan operation
+LOAN	CAPITALIZEDINCOME	not-in-app	accounting / back-office loan operation
+LOAN	CAPITALIZEDINCOMEADJUSTMENT	not-in-app	accounting / back-office loan operation
+LOAN	CHARGEBACK	not-in-app	accounting / back-office loan operation
+LOAN	CHARGEOFF	built-ungated	LoanCommandRepository.chargeOff — the app sends it; wire its permission check
+LOAN	CHARGEREFUND	not-in-app	accounting / back-office loan operation
+LOAN	CLOSE	planned	MIFOSAC-693 · PR #2670
+LOAN	CLOSEASRESCHEDULED	planned	MIFOSAC-696
+LOAN	CONTRACT_TERMINATION	planned	MIFOSAC-699
+LOAN	CONTRACT_TERMINATION_UNDO	backlog	
+LOAN	CREATESCHEDULEEXCEPTIONS	not-in-app	accounting / back-office loan operation
+LOAN	CREDITBALANCEREFUND	planned	MIFOSAC-678 · PR #2656
+LOAN	DELETE	backlog	
+LOAN	DELETESCHEDULEEXCEPTIONS	not-in-app	accounting / back-office loan operation
+LOAN	DISBURSALLASTUNDO	backlog	
+LOAN	DISBURSALUNDO	backlog	
+LOAN	DISBURSETOSAVINGS	planned	MIFOSAC-381
+LOAN	DISBURSEWITHOUTAUTODOWNPAYMENT	not-in-app	accounting / back-office loan operation
+LOAN	DOWNPAYMENT	backlog	
+LOAN	FORECLOSURE	planned	MIFOSAC-687 · PR #2680
+LOAN	GOODWILLCREDIT	not-in-app	accounting / back-office loan operation
+LOAN	INTERESTPAYMENTWAIVER	not-in-app	accounting / back-office loan operation
+LOAN	INTERMEDIARYSALE	not-in-app	accounting / back-office loan operation
+LOAN	LOAN_WITHDRAWAL	backlog	
+LOAN	LOAN_WITHDRAWAL_UNDO	backlog	
+LOAN	MANUAL_INTEREST_REFUND_TRANSACTION	not-in-app	accounting / back-office loan operation
+LOAN	MERCHANTISSUEDREFUND	not-in-app	accounting / back-office loan operation
+LOAN	PAYOUTREFUND	not-in-app	accounting / back-office loan operation
+LOAN	REAGE	planned	MIFOSAC-691
+LOAN	REAMORTIZE	planned	MIFOSAC-692
+LOAN	RECALCULATE	not-in-app	accounting / back-office loan operation
+LOAN	RECOVERGUARANTEES	planned	MIFOSAC-697
+LOAN	RECOVERYPAYMENT	backlog	
+LOAN	REFUNDBYCASH	backlog	
+LOAN	REJECT	built-ungated	LoanCommandRepository.rejectLoan — the app sends it; wire its permission check
+LOAN	REMOVELOANOFFICER	backlog	
+LOAN	SALE	planned	MIFOSAC-698
+LOAN	SETFRAUD	not-in-app	accounting / back-office loan operation
+LOAN	UNDOCHARGEOFF	backlog	
+LOAN	UNDOWRITEOFF	backlog	
+LOAN	UNDO_REAGE	backlog	
+LOAN	UNDO_REAMORTIZE	backlog	
+LOAN	UPDATE	backlog	
+LOAN	UPDATEDELINQUENCY	not-in-app	accounting / back-office loan operation
+LOAN	UPDATELOANOFFICER	built-ungated	LoanCommandRepository.assignLoanOfficer — the app sends it; wire its permission check
+LOAN	UPDATE_APPROVED_AMOUNT	backlog	
+LOAN	WAIVEINTERESTPORTION	planned	MIFOSAC-694
+LOAN	WITHDRAW	backlog	
+LOAN	WRITEOFF	planned	MIFOSAC-695
+LOANCHARGE	ADJUSTMENT	not-in-app	accounting adjustment — web back office
+LOANCHARGE	CREATE	built-ungated	ChargeCommandRepository.createCharge — the app sends it; wire its permission check
+LOANCHARGE	DEACTIVATEOVERDUE	not-in-app	accounting adjustment — web back office
+LOANCHARGE	DELETE	built-ungated	ChargeCommandRepository.deleteCharge — the app sends it; wire its permission check
+LOANCHARGE	PAY	backlog	
+LOANCHARGE	UPDATE	built-ungated	ChargeCommandRepository.updateCharge — the app sends it; wire its permission check
+LOANCHARGE	WAIVE	backlog	
+LOANNOTE	CREATE	built-ungated	NoteCommandRepository.addNewNote — the app sends it; wire its permission check
+LOANNOTE	DELETE	built-ungated	NoteCommandRepository.deleteNote — the app sends it; wire its permission check
+LOANNOTE	UPDATE	built-ungated	NoteCommandRepository.updateNote — the app sends it; wire its permission check
+LOANPRODUCT	CREATE	not-in-app	organisation setup — web back office
+LOANPRODUCT	DELETE	not-in-app	organisation setup — web back office
+LOANPRODUCT	READ	not-in-app	read only through other screens' templates; no screen of its own
+LOANPRODUCT	UPDATE	not-in-app	organisation setup — web back office
+LOANTRANSACTIONNOTE	CREATE	backlog	
+LOANTRANSACTIONNOTE	DELETE	backlog	
+LOANTRANSACTIONNOTE	READ	backlog	
+LOANTRANSACTIONNOTE	UPDATE	backlog	
+LOAN_ORIGINATOR	ATTACH	planned	MIFOSAC-709
+LOAN_ORIGINATOR	CREATE	backlog	
+LOAN_ORIGINATOR	DELETE	backlog	
+LOAN_ORIGINATOR	DETACH	backlog	
+LOAN_ORIGINATOR	READ	backlog	
+LOAN_ORIGINATOR	UPDATE	backlog	
+MEETING	CREATE	backlog	
+MEETING	DELETE	backlog	
+MEETING	READ	backlog	
+MEETING	SAVEORUPDATEATTENDANCE	backlog	
+MEETING	UPDATE	backlog	
+OFFICE	CREATE	not-in-app	organisation setup — web back office
+OFFICE	READ	not-in-app	read only through other screens' templates; no screen of its own
+OFFICE	UPDATE	not-in-app	organisation setup — web back office
+PAYMENTTYPE	CREATE	not-in-app	organisation setup — web back office
+PAYMENTTYPE	DELETE	not-in-app	organisation setup — web back office
+PAYMENTTYPE	READ	not-in-app	read only through other screens' templates; no screen of its own
+PAYMENTTYPE	UPDATE	not-in-app	organisation setup — web back office
+RECURRINGDEPOSITACCOUNT	ACTIVATE	backlog	
+RECURRINGDEPOSITACCOUNT	ADJUSTTRANSACTION	not-in-app	accounting adjustment — web back office
+RECURRINGDEPOSITACCOUNT	APPROVALUNDO	backlog	
+RECURRINGDEPOSITACCOUNT	APPROVE	backlog	
+RECURRINGDEPOSITACCOUNT	CALCULATEINTEREST	not-in-app	interest, fees and holds are back-office operations
+RECURRINGDEPOSITACCOUNT	CLOSE	backlog	
+RECURRINGDEPOSITACCOUNT	DELETE	backlog	
+RECURRINGDEPOSITACCOUNT	DEPOSIT	backlog	
+RECURRINGDEPOSITACCOUNT	POSTINTEREST	not-in-app	interest, fees and holds are back-office operations
+RECURRINGDEPOSITACCOUNT	PREMATURECLOSE	backlog	
+RECURRINGDEPOSITACCOUNT	REJECT	backlog	
+RECURRINGDEPOSITACCOUNT	UNDOTRANSACTION	backlog	
+RECURRINGDEPOSITACCOUNT	UPDATE	backlog	
+RECURRINGDEPOSITACCOUNT	UPDATEDEPOSITAMOUNT	backlog	
+RECURRINGDEPOSITACCOUNT	WITHDRAW	backlog	
+RECURRINGDEPOSITACCOUNT	WITHDRAWAL	backlog	
+REPORT	CREATE	not-in-app	defining data tables and reports is administration — web back office
+REPORT	DELETE	not-in-app	defining data tables and reports is administration — web back office
+REPORT	UPDATE	not-in-app	defining data tables and reports is administration — web back office
+RESCHEDULELOAN	APPROVE	built-ungated	LoanCommandRepository.approveLoanReschedule — the app sends it; wire its permission check
+RESCHEDULELOAN	CREATE	built-ungated	LoanCommandRepository.submitLoanReschedule — the app sends it; wire its permission check
+RESCHEDULELOAN	REJECT	built-ungated	LoanCommandRepository.rejectLoanReschedule — the app sends it; wire its permission check
+SAVINGNOTE	CREATE	backlog	
+SAVINGNOTE	DELETE	backlog	
+SAVINGNOTE	READ	backlog	
+SAVINGNOTE	UPDATE	backlog	
+SAVINGSACCOUNT	ADJUSTTRANSACTION	not-in-app	accounting adjustment — web back office
+SAVINGSACCOUNT	APPLYANNUALFEE	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	APPROVALUNDO	backlog	
+SAVINGSACCOUNT	BLOCK	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	BLOCKCREDIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	BLOCKDEBIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	CALCULATEINTEREST	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	CLOSE	backlog	
+SAVINGSACCOUNT	DELETE	backlog	
+SAVINGSACCOUNT	FORCE_WITHDRAWAL	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	HOLDAMOUNT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	POSTINTEREST	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	POSTINTERESTASONDATE	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	REJECT	backlog	
+SAVINGSACCOUNT	RELEASEAMOUNT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	REMOVESAVINGSOFFICER	backlog	
+SAVINGSACCOUNT	REVERSETRANSACTION	backlog	
+SAVINGSACCOUNT	UNBLOCK	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	UNBLOCKCREDIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	UNBLOCKDEBIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	UNDOTRANSACTION	backlog	
+SAVINGSACCOUNT	UPDATE	backlog	
+SAVINGSACCOUNT	UPDATESAVINGSOFFICER	backlog	
+SAVINGSACCOUNT	UPDATEWITHHOLDTAX	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	WITHDRAW	backlog	
+SAVINGSACCOUNTCHARGE	CREATE	built-ungated	ChargeCommandRepository.createCharge — the app sends it; wire its permission check
+SAVINGSACCOUNTCHARGE	DELETE	built-ungated	ChargeCommandRepository.deleteCharge — the app sends it; wire its permission check
+SAVINGSACCOUNTCHARGE	INACTIVATE	not-in-app	accounting adjustment — web back office
+SAVINGSACCOUNTCHARGE	PAY	backlog	
+SAVINGSACCOUNTCHARGE	UPDATE	built-ungated	ChargeCommandRepository.updateCharge — the app sends it; wire its permission check
+SAVINGSACCOUNTCHARGE	WAIVE	backlog	
+SAVINGSPRODUCT	CREATE	not-in-app	organisation setup — web back office
+SAVINGSPRODUCT	DELETE	not-in-app	organisation setup — web back office
+SAVINGSPRODUCT	READ	not-in-app	read only through other screens' templates; no screen of its own
+SAVINGSPRODUCT	UPDATE	not-in-app	organisation setup — web back office
+SHAREACCOUNT	ACTIVATE	backlog	
+SHAREACCOUNT	APPLYADDITIONALSHARES	backlog	
+SHAREACCOUNT	APPROVE	backlog	
+SHAREACCOUNT	APPROVEADDITIONALSHARES	backlog	
+SHAREACCOUNT	CLOSE	backlog	
+SHAREACCOUNT	REDEEMSHARES	backlog	
+SHAREACCOUNT	REJECT	backlog	
+SHAREACCOUNT	REJECTADDITIONALSHARES	backlog	
+SHAREACCOUNT	UNDOAPPROVAL	backlog	
+STAFF	CREATE	not-in-app	organisation setup — web back office
+STAFF	DELETE	not-in-app	organisation setup — web back office
+STAFF	READ	not-in-app	read only through other screens' templates; no screen of its own
+STAFF	UPDATE	not-in-app	organisation setup — web back office
+STAFFIMAGE	CREATE	not-in-app	organisation setup — web back office
+STAFFIMAGE	DELETE	not-in-app	organisation setup — web back office
+STAFFIMAGE	READ	not-in-app	read only through other screens' templates; no screen of its own
+STAFFIMAGE	UPDATE	not-in-app	organisation setup — web back office
+STANDINGINSTRUCTION	CREATE	planned	MIFOSAC-672 · PR #2694
+STANDINGINSTRUCTION	DELETE	backlog	
+STANDINGINSTRUCTION	READ	planned	MIFOSAC-672 · PR #2694
+STANDINGINSTRUCTION	UPDATE	backlog	
+SURVEY	CREATE	backlog	
+SURVEY	READ	backlog	
+SURVEY	UPDATE	backlog	
+TEMPLATE	CREATE	not-in-app	organisation setup — web back office
+TEMPLATE	DELETE	not-in-app	organisation setup — web back office
+TEMPLATE	READ	not-in-app	read only through other screens' templates; no screen of its own
+TEMPLATE	UPDATE	not-in-app	organisation setup — web back office
+WORKINGDAYS	READ	not-in-app	read only through other screens' templates; no screen of its own
+WORKINGDAYS	UPDATE	not-in-app	organisation setup — web back office
