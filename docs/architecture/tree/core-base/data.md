@@ -47,16 +47,16 @@ internal class LoanRepositoryImpl(
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:34</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/access/impl/AccessControlImpl.kt:27</code></summary>
 
 ```kotlin
- * ([CommandSpec.localApply]), so the session exists the moment `Applied` comes back.
+ * [Access.NONE], whatever an old record still holds.
  */
-@RepositoryBinding(binds = AuthCommandRepository::class)
-internal class AuthCommandRepositoryImpl(
-    private val authApi: AuthApi,
-    private val gateway: MutationGateway,
-    private val preferences: ForkPreferencesRepository,
+@RepositoryBinding(binds = AccessControl::class)
+internal class AccessControlImpl(
+    preferences: ForkPreferencesRepository,
+    dispatchers: DispatcherManager,
+) : AccessControl {
 ```
 
 </details>

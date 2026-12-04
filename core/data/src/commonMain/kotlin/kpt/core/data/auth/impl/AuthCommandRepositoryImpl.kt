@@ -21,6 +21,7 @@ import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.model.auth.ChangePasswordRequest
 import kpt.core.model.auth.PostAuthenticationRequest
 import kpt.core.model.auth.PostAuthenticationResponse
+import kpt.core.model.objects.clients.Role
 import kpt.core.model.objects.users.User
 import kpt.core.network.mifos.auth.api.AuthApi
 
@@ -147,5 +148,6 @@ internal fun PostAuthenticationResponse.toSessionUser(username: String?): User =
     isAuthenticated = true,
     officeId = officeId ?: 0,
     officeName = officeName,
+    roles = roles.orEmpty().map { Role(id = it.id?.toInt() ?: 0, name = it.name) },
     permissions = permissions.orEmpty(),
 )

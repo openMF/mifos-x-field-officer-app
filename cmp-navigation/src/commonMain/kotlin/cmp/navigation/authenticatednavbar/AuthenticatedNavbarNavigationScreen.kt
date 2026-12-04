@@ -47,6 +47,7 @@ import kpt.core.base.designsystem.theme.motion
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.base.ui.util.RootTransitionProviders
+import kpt.core.ui.access.LocalAccess
 import kpt.feature.home.HomeDestination
 import kpt.feature.home.homeGraph
 import kpt.feature.home.navigateToHome
@@ -108,8 +109,10 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     // Tabs from the fork-owned ForkTabRegistry seam (backbone Home/Profile + fork extraTabs) — the
-    // navbar renders the list generically instead of a hardcoded item list (S6 heal, T7).
-    val navigationItems = ForkTabRegistry.tabs.toImmutableList()
+    // navbar renders the list generically instead of a hardcoded item list (S6 heal, T7). Only the
+    // tabs the signed-in user may see: LocalAccess changes with the session, and the bar with it.
+    val access = LocalAccess.current
+    val navigationItems = remember(access) { ForkTabRegistry.visibleTabs(access).toImmutableList() }
     // The top bar's connection pill reads the app's own NetworkMonitor (Stitch shell: "● Online").
     val online by koinInject<NetworkMonitor>().isOnline.collectAsState(initial = true)
 

@@ -12,7 +12,13 @@ package kpt.core.model.objects.users
 import kotlinx.serialization.Serializable
 import kpt.core.model.objects.clients.Role
 
-/** A signed-in user. */
+/**
+ * A signed-in user.
+ *
+ * The password, the auth key, the roles and the permissions are sensitive: the record lives only in
+ * the encrypted secure settings, and [toString] leaves them out so a log line or a crash report
+ * never carries them. Features do not read [roles] or [permissions]; they ask `AccessControl`.
+ */
 @Serializable
 data class User(
     /** The username. */
@@ -33,4 +39,9 @@ data class User(
     val roles: List<Role> = emptyList(),
     /** The permission codes the user holds. */
     val permissions: List<String> = emptyList(),
-)
+) {
+    /** Identifies the user without printing any credential, role or permission. */
+    override fun toString(): String =
+        "User(username=$username, userId=$userId, isAuthenticated=$isAuthenticated, officeId=$officeId, " +
+            "roles=${roles.size}, permissions=${permissions.size})"
+}

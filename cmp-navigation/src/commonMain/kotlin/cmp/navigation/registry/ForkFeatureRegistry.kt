@@ -115,86 +115,118 @@ object ForkFeatureRegistry {
         centerListDestination(
             navController = navController,
             links = CenterLinks(
-                openGroup = { navController.navigateToGroupsDetail(it) },
-                activateCenter = { navController.navigateToActivateCenter(it) },
-                addSavingsApplication = { navController.navigateToSavingsApplication(ownerId = it, isGroup = true) },
+                openGroup = AppFlow.OPEN_GROUP.gate { navController.navigateToGroupsDetail(it) },
+                activateCenter = AppFlow.ACTIVATE_CENTER.gate { navController.navigateToActivateCenter(it) },
+                addSavingsApplication = AppFlow.NEW_SAVINGS.gate {
+                    navController.navigateToSavingsApplication(ownerId = it, isGroup = true)
+                },
             ),
         )
         checkerInboxDestinations(
             navController = navController,
-            links = CheckerInboxLinks(openLoanReschedules = { navController.navigateToLoanReschedules(it) }),
+            links = CheckerInboxLinks(
+                openLoanReschedules = AppFlow.LOAN_RESCHEDULES.gate { navController.navigateToLoanReschedules(it) },
+            ),
         )
         groupsListDestination(
             navController = navController,
             links = GroupLinks(
-                activateGroup = { navController.navigateToActivateGroup(it) },
-                openDocumentList = { type, id -> navController.navigateToDocumentList(type, id) },
-                openDataTableList = { table, id -> navController.navigateToDataTableList(table, id) },
-                openGroupLoanApplication = { navController.navigateToGroupLoanApplication(it) },
-                openSavingsApplication = { owner, isGroup ->
+                activateGroup = AppFlow.ACTIVATE_GROUP.gate { navController.navigateToActivateGroup(it) },
+                openDocumentList = AppFlow.DOCUMENTS.gate { type, id ->
+                    navController.navigateToDocumentList(type, id)
+                },
+                openDataTableList = AppFlow.DATA_TABLES.gate { table, id ->
+                    navController.navigateToDataTableList(table, id)
+                },
+                openGroupLoanApplication = AppFlow.NEW_LOAN.gate { navController.navigateToGroupLoanApplication(it) },
+                openSavingsApplication = AppFlow.NEW_SAVINGS.gate { owner, isGroup ->
                     navController.navigateToSavingsApplication(owner, isGroup)
                 },
-                openNotes = { type, id -> navController.navigateToNotes(type, id) },
-                openLoanSummary = { navController.navigateToLoanSummary(it) },
-                openSavingsSummary = { id, type -> navController.navigateToSavingsSummary(id, type) },
-                openClientProfile = { navController.navigateToClientProfile(it) },
+                openNotes = AppFlow.GROUP_NOTES.gate { type, id -> navController.navigateToNotes(type, id) },
+                openLoanSummary = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanSummary(it) },
+                openSavingsSummary = AppFlow.OPEN_SAVINGS.gate { id, type ->
+                    navController.navigateToSavingsSummary(id, type)
+                },
+                openClientProfile = AppFlow.OPEN_CLIENT.gate { navController.navigateToClientProfile(it) },
             ),
         )
         loanDestinations(
             navController = navController,
             links = LoanLinks(
-                openCharges = { resource, id -> navController.navigateToCharges(resource, id) },
-                openDocumentList = { type, id -> navController.navigateToDocumentList(type, id) },
-                openDataTableList = { table, id -> navController.navigateToDataTableList(table, id) },
-                openNotes = { type, id -> navController.navigateToNotes(type, id) },
+                openCharges = AppFlow.LOAN_CHARGES.gate { resource, id ->
+                    navController.navigateToCharges(resource, id)
+                },
+                openDocumentList = AppFlow.DOCUMENTS.gate { type, id ->
+                    navController.navigateToDocumentList(type, id)
+                },
+                openDataTableList = AppFlow.DATA_TABLES.gate { table, id ->
+                    navController.navigateToDataTableList(table, id)
+                },
+                openNotes = AppFlow.LOAN_NOTES.gate { type, id -> navController.navigateToNotes(type, id) },
             ),
         )
         savingsDestination(
             navController = navController,
             links = SavingsLinks(
-                openCharges = { resource, id -> navController.navigateToCharges(resource, id) },
-                openDocumentList = { type, id -> navController.navigateToDocumentList(type, id) },
-                openDataTableList = { table, id -> navController.navigateToDataTableList(table, id) },
+                openCharges = AppFlow.SAVINGS_CHARGES.gate { resource, id ->
+                    navController.navigateToCharges(resource, id)
+                },
+                openDocumentList = AppFlow.DOCUMENTS.gate { type, id ->
+                    navController.navigateToDocumentList(type, id)
+                },
+                openDataTableList = AppFlow.DATA_TABLES.gate { table, id ->
+                    navController.navigateToDataTableList(table, id)
+                },
             ),
         )
         notificationsDestination(
             navController = navController,
             links = NotificationLinks(
-                openLoan = { navController.navigateToLoanProfile(it) },
-                openClient = { navController.navigateToClientProfile(it) },
-                openGroup = { navController.navigateToGroupsDetail(it) },
-                openCenter = { navController.navigateToCenterDetail(it) },
-                openSavings = { navController.navigateToSavingsSummary(it) },
+                openLoan = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanProfile(it) },
+                openClient = AppFlow.OPEN_CLIENT.gate { navController.navigateToClientProfile(it) },
+                openGroup = AppFlow.OPEN_GROUP.gate { navController.navigateToGroupsDetail(it) },
+                openCenter = AppFlow.OPEN_CENTER.gate { navController.navigateToCenterDetail(it) },
+                openSavings = AppFlow.OPEN_SAVINGS.gate { navController.navigateToSavingsSummary(it) },
             ),
         )
         offlineSyncDestination(
             navController = navController,
             links = OfflineSyncLinks(
-                openCenter = { navController.navigateToCenterDetail(it) },
-                openGroup = { navController.navigateToGroupsDetail(it) },
-                openClient = { navController.navigateToClientProfile(it) },
+                openCenter = AppFlow.OPEN_CENTER.gate { navController.navigateToCenterDetail(it) },
+                openGroup = AppFlow.OPEN_GROUP.gate { navController.navigateToGroupsDetail(it) },
+                openClient = AppFlow.OPEN_CLIENT.gate { navController.navigateToClientProfile(it) },
                 openDrafts = { navController.navigateToSyncAndDrafts() },
             ),
         )
         clientListDestination(
             navController = navController,
             links = ClientLinks(
-                openClientNotes = { navController.navigateToClientNotes(it) },
-                openGroup = { navController.navigateToGroupsDetail(it) },
-                openCharges = { resource, id -> navController.navigateToCharges(resource, id) },
-                openAddCharge = { resource, id -> navController.navigateToAddCharge(resource, id) },
+                openClientNotes = AppFlow.CLIENT_NOTES.gate { navController.navigateToClientNotes(it) },
+                openGroup = AppFlow.OPEN_GROUP.gate { navController.navigateToGroupsDetail(it) },
+                openCharges = AppFlow.CLIENT_CHARGES.gate { resource, id ->
+                    navController.navigateToCharges(resource, id)
+                },
+                openAddCharge = AppFlow.ADD_CLIENT_CHARGE.gate { resource, id ->
+                    navController.navigateToAddCharge(resource, id)
+                },
                 openSearchRecord = { navController.navigateToSearchRecord(it) },
-                openNewLoanApplication = { navController.navigateToNewLoanApplication(it) },
-                openSavingsApplication = { owner, isGroup ->
+                openNewLoanApplication = AppFlow.NEW_LOAN.gate { navController.navigateToNewLoanApplication(it) },
+                openSavingsApplication = AppFlow.NEW_SAVINGS.gate { owner, isGroup ->
                     navController.navigateToSavingsApplication(owner, isGroup)
                 },
-                openRecurringDepositApplication = { navController.navigateToRecurringDepositApplication(it) },
-                activateClient = { navController.navigateToActivateClient(it) },
-                openLoanProfile = { navController.navigateToLoanProfile(it) },
-                openLoanRepayment = { navController.navigateToLoanRepayment(it) },
-                openSavingsSummary = { id, type -> navController.navigateToSavingsSummary(id, type) },
-                openSavingsApproval = { navController.navigateToSavingsApproval(it) },
-                openDocumentList = { type, id -> navController.navigateToDocumentList(type, id) },
+                openRecurringDepositApplication = AppFlow.NEW_RECURRING_DEPOSIT.gate {
+                    navController.navigateToRecurringDepositApplication(it)
+                },
+                activateClient = AppFlow.ACTIVATE_CLIENT.gate { navController.navigateToActivateClient(it) },
+                openLoanProfile = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanProfile(it) },
+                openLoanRepayment = AppFlow.LOAN_REPAYMENT.gate { navController.navigateToLoanRepayment(it) },
+                openSavingsSummary = AppFlow.OPEN_SAVINGS.gate { id, type ->
+                    navController.navigateToSavingsSummary(id, type)
+                },
+                openSavingsApproval = AppFlow.SAVINGS_APPROVAL.gate { navController.navigateToSavingsApproval(it) },
+                openDocumentList = AppFlow.DOCUMENTS.gate { type, id ->
+                    navController.navigateToDocumentList(type, id)
+                },
             ),
         )
         // Record search belongs to feature/searchrecord; both ends of a search are client screens.

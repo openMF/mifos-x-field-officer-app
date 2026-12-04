@@ -10,7 +10,6 @@
 package kpt.core.model.dashboard
 
 import kotlinx.serialization.Serializable
-import kpt.core.model.objects.users.User
 
 /**
  * Whose book the dashboard shows. A user linked to a staff record sees their own portfolio; an
@@ -168,31 +167,3 @@ fun portfolioOf(activeLoans: List<DashboardLoan>): LoanPortfolio = LoanPortfolio
         )
     },
 )
-
-// ── Permissions ──────────────────────────────────────────────────────────────────────────────
-// One predicate for every gated affordance: a card or action the user cannot use is not shown, so a
-// 403 is prevented at the affordance instead of discovered after the tap.
-
-private const val ALL_FUNCTIONS = "ALL_FUNCTIONS"
-private const val ALL_FUNCTIONS_READ = "ALL_FUNCTIONS_READ"
-private const val CHECKER_SUPER_USER = "CHECKER_SUPER_USER"
-private const val REPORTING_SUPER_USER = "REPORTING_SUPER_USER"
-
-/** True when the user holds permission `code`, directly or through a covering super-permission. */
-fun User.can(code: String): Boolean =
-    code in permissions ||
-        ALL_FUNCTIONS in permissions ||
-        (code.startsWith("READ_") && ALL_FUNCTIONS_READ in permissions) ||
-        (code.endsWith("_CHECKER") && CHECKER_SUPER_USER in permissions)
-
-/** Any maker-checker approval right. */
-fun User.canAnyChecker(): Boolean =
-    ALL_FUNCTIONS in permissions || CHECKER_SUPER_USER in permissions || permissions.any { it.endsWith("_CHECKER") }
-
-/** Running reports needs READ_REPORT plus at least one report read (or the reporting super user). */
-fun User.canRunReports(): Boolean =
-    can("READ_REPORT") && (
-        ALL_FUNCTIONS in permissions ||
-            REPORTING_SUPER_USER in permissions ||
-            permissions.any { it.startsWith("READ_") && it.contains(' ') }
-        )

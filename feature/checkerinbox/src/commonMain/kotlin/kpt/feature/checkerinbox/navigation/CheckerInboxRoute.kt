@@ -13,6 +13,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
+import kpt.core.model.access.GatedLink
+import kpt.core.ui.access.ifAllowed
 import kpt.feature.checkerinbox.ui.CheckerInboxScreen
 
 /**
@@ -28,7 +30,7 @@ data object CheckerInboxRoute
  *
  * @property openLoanReschedules opens a loan's reschedules screen, which approves and rejects them
  */
-data class CheckerInboxLinks(val openLoanReschedules: (loanId: Int) -> Unit)
+data class CheckerInboxLinks(val openLoanReschedules: GatedLink<(loanId: Int) -> Unit>)
 
 /**
  * Registers the checker inbox and its task detail in the nav graph. Not `@FeatureDestination`: it
@@ -39,7 +41,7 @@ fun NavGraphBuilder.checkerInboxDestinations(navController: NavController, links
         CheckerInboxScreen(
             onNavigateBack = { navController.popBackStack() },
             // The loan's own reschedules screen approves and rejects — not duplicated here.
-            onOpenLoanReschedules = links.openLoanReschedules,
+            onOpenLoanReschedules = links.openLoanReschedules.ifAllowed(),
         )
     }
 }

@@ -23,10 +23,10 @@ ViewModels: `OfflineSyncViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/offlinesync sha=efd5d5d632aabf128564f49716b4c5755cb22262 -->
+<!-- api-docs:begin module=feature/offlinesync sha=d953c1ada36d6545c7f6612f0173e3d767c98522 -->
 ## API reference
 
-_Generated from `feature/offlinesync` at tree `efd5d5d632aa` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/offlinesync` at tree `d953c1ada36d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

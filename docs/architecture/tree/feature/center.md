@@ -23,10 +23,10 @@ ViewModels: `CenterDetailViewModel`, `CenterListViewModel`, `CreateCenterViewMod
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/center sha=4a05fa63bca19da0653474b82185cd4d3e5889de -->
+<!-- api-docs:begin module=feature/center sha=ca3f0ad699a035c5fb69727ca9246b9b8945e6a8 -->
 ## API reference
 
-_Generated from `feature/center` at tree `4a05fa63bca1` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/center` at tree `ca3f0ad699a0` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -111,7 +111,7 @@ Opens the new-centre form.
 ```kotlin
 data class CenterLinks(
 ```
-Where the centre screens lead outside this feature. A feature never depends on another, so these are callbacks; `ForkFeatureRegistry` fills them with the owning feature's `navigateTo…`.
+Where the centre screens lead outside this feature.
 
 ```kotlin
 fun NavGraphBuilder.centerListDestination(navController: NavController, links: CenterLinks)

@@ -56,6 +56,7 @@ class HomeDashboardScreenUiTest {
             HomeCardSlot(HomeCardId.WORK_QUEUE, queueState),
         ),
         quickActions = listOf(QuickAction.NEW_CLIENT, QuickAction.SEARCH, QuickAction.PATH_TRACKER),
+        canOpenCollectionSheet = true,
         draftCount = draftCount,
     )
 

@@ -9,6 +9,7 @@
  */
 package kpt.feature.loan.navigation
 
+import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
@@ -16,7 +17,12 @@ import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.common.utils.Constants
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.FlowEntry
+import kpt.core.model.access.GatedLink
+import kpt.core.model.access.UserAction
 import kpt.core.model.objects.charge.ChargeResource
+import kpt.core.ui.access.LocalAccess
 import kpt.feature.loan.approval.LoanApprovalScreen
 import kpt.feature.loan.disbursement.LoanDisbursementScreen
 import kpt.feature.loan.grouploan.GroupLoanApplicationScreen
@@ -205,10 +211,10 @@ fun NavController.navigateToLoanRepayment(loanId: Int, navOptions: NavOptions? =
  * @property openNotes opens an entity's notes (`resourceType`, `resourceId`)
  */
 data class LoanLinks(
-    val openCharges: (resource: ChargeResource, resourceId: Int) -> Unit,
-    val openDocumentList: (entityType: String, entityId: Int) -> Unit,
-    val openDataTableList: (appTable: String, entityId: Int) -> Unit,
-    val openNotes: (resourceType: String, resourceId: Int) -> Unit,
+    val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
+    val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
+    val openDataTableList: GatedLink<(appTable: String, entityId: Int) -> Unit>,
+    val openNotes: GatedLink<(resourceType: String, resourceId: Int) -> Unit>,
 )
 
 /**
@@ -217,14 +223,18 @@ data class LoanLinks(
  */
 fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLinks) {
     composableWithPushTransitions<LoanProfileRoute> {
+        val access = LocalAccess.current
         LoanProfileScreen(
             onBackPressed = navController::popBackStackSafely,
             onDetail = { item, loanId -> navController.navigateToProfileDetail(item, loanId, links) },
             // Only the rows whose destination exists are drawn. The other eleven arrive with the
             // rest of S4; until then they are ABSENT rather than tappable-and-dead.
-            availableDetails = PORTED_DETAILS,
+            // ...and of those, only the ones the signed-in user may open or do.
+            availableDetails = remember(access) { PORTED_DETAILS.filter { access.isAllowed(it.entry(links)) } },
             onPrimaryAction = navController::navigateToProfilePrimaryAction,
-            availableActions = PORTED_ACTIONS,
+            availableActions = remember(access) {
+                PORTED_ACTIONS.filterTo(mutableSetOf()) { access.isAllowed(it.entry) }
+            },
             // The account-details screen is the rest of S4; the card is not clickable until then.
             onAccountDetails = null,
         )
@@ -274,12 +284,15 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
     }
 
     composableWithPushTransitions<LoanSummaryRoute> {
+        val access = LocalAccess.current
         LoanSummaryScreen(
             onBackPressed = navController::popBackStackSafely,
             onMenuItem = { item, loanId -> navController.navigateToSummaryMenuItem(item, loanId, links) },
-            availableMenuItems = SUMMARY_MENU_ITEMS,
+            availableMenuItems = remember(access) { SUMMARY_MENU_ITEMS.filter { access.isAllowed(it.entry(links)) } },
             onAction = navController::navigateToSummaryAction,
-            availableActions = SUMMARY_ACTIONS,
+            availableActions = remember(access) {
+                SUMMARY_ACTIONS.filterTo(mutableSetOf()) { access.isAllowed(it.entry) }
+            },
         )
     }
 }
@@ -292,16 +305,16 @@ private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, l
             navigate(LoanTransactionsRoute(loanId))
         // The ONE charge module, scoped to this loan — list, add, edit, delete.
         LoanProfileActionItem.Charges ->
-            links.openCharges(ChargeResource.LOAN, loanId)
+            links.openCharges.open(ChargeResource.LOAN, loanId)
         LoanProfileActionItem.Reschedules ->
             navigate(LoanReschedulesRoute(loanId))
         // The GENERIC document list, which is entity-agnostic and already ported —
         // the original passed `Constants.ENTITY_TYPE_LOANS` to the same screen.
         LoanProfileActionItem.Documents ->
-            links.openDocumentList(Constants.ENTITY_TYPE_LOANS, loanId)
+            links.openDocumentList.open(Constants.ENTITY_TYPE_LOANS, loanId)
         // The original's `navigateToNotes(loanId)` — the generic note module, owner `loans`.
         LoanProfileActionItem.Notes ->
-            links.openNotes(Constants.ENTITY_TYPE_LOANS, loanId)
+            links.openNotes.open(Constants.ENTITY_TYPE_LOANS, loanId)
         // Unreachable: only the items in `PORTED_DETAILS` are drawn as rows.
         else -> Unit
     }
@@ -322,12 +335,12 @@ private fun NavController.navigateToSummaryMenuItem(item: LoanSummaryMenuItem, l
         LoanSummaryMenuItem.RepaymentSchedule ->
             navigate(LoanScheduleRoute(loanId))
         LoanSummaryMenuItem.Charges ->
-            links.openCharges(ChargeResource.LOAN, loanId)
+            links.openCharges.open(ChargeResource.LOAN, loanId)
         LoanSummaryMenuItem.Documents ->
-            links.openDocumentList(Constants.ENTITY_TYPE_LOANS, loanId)
+            links.openDocumentList.open(Constants.ENTITY_TYPE_LOANS, loanId)
         // The loan's datatables — the original's "More Loan Info" (`DATA_TABLE_NAME_LOANS`).
         LoanSummaryMenuItem.MoreInfo ->
-            links.openDataTableList(Constants.DATA_TABLE_NAME_LOANS, loanId)
+            links.openDataTableList.open(Constants.DATA_TABLE_NAME_LOANS, loanId)
     }
 }
 
@@ -400,3 +413,38 @@ private val SUMMARY_ACTIONS = setOf(
     LoanSummaryAct.Disburse,
     LoanSummaryAct.Transfer,
 )
+
+// ── Access ───────────────────────────────────────────────────────────────────────────────────────
+// What each row and button needs. A row that opens another feature needs what its link needs
+// (`AppFlow`, through [LoanLinks]); the rest are this feature's own catalogue actions.
+
+private fun LoanProfileActionItem.entry(links: LoanLinks): FlowEntry = when (this) {
+    LoanProfileActionItem.Charges -> links.openCharges.entry
+    LoanProfileActionItem.Documents -> links.openDocumentList.entry
+    LoanProfileActionItem.Notes -> links.openNotes.entry
+    LoanProfileActionItem.Reschedules -> FlowEntry(AppFeature.RESCHEDULELOAN)
+    else -> FlowEntry(AppFeature.LOAN)
+}
+
+private fun LoanSummaryMenuItem.entry(links: LoanLinks): FlowEntry = when (this) {
+    LoanSummaryMenuItem.Charges -> links.openCharges.entry
+    LoanSummaryMenuItem.Documents -> links.openDocumentList.entry
+    LoanSummaryMenuItem.MoreInfo -> links.openDataTableList.entry
+    LoanSummaryMenuItem.Transactions, LoanSummaryMenuItem.RepaymentSchedule -> FlowEntry(AppFeature.LOAN)
+}
+
+private val LoanPrimaryAction.entry: FlowEntry
+    get() = when (this) {
+        LoanPrimaryAction.Approve -> FlowEntry(AppFeature.LOAN, UserAction.APPROVE)
+        LoanPrimaryAction.Repayment -> FlowEntry(AppFeature.LOAN, UserAction.REPAYMENT)
+        // An overpaid loan's credit is moved to another account: an account transfer.
+        LoanPrimaryAction.Transfer -> FlowEntry(AppFeature.ACCOUNTTRANSFER, UserAction.CREATE)
+    }
+
+private val LoanSummaryAct.entry: FlowEntry
+    get() = when (this) {
+        LoanSummaryAct.Approve -> FlowEntry(AppFeature.LOAN, UserAction.APPROVE)
+        LoanSummaryAct.MakeRepayment -> FlowEntry(AppFeature.LOAN, UserAction.REPAYMENT)
+        LoanSummaryAct.Disburse -> FlowEntry(AppFeature.LOAN, UserAction.DISBURSE)
+        LoanSummaryAct.Transfer -> FlowEntry(AppFeature.ACCOUNTTRANSFER, UserAction.CREATE)
+    }

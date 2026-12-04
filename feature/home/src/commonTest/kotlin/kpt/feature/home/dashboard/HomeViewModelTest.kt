@@ -22,6 +22,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.data.testing.FakeAccessControl
 import kpt.core.data.testing.FakeCenterRepository
 import kpt.core.data.testing.FakeCheckerInboxRepository
 import kpt.core.data.testing.FakeCollectionSheetRepository
@@ -92,6 +93,7 @@ class HomeViewModelTest {
             formDraftRepository = FakeFormDraftRepository(),
             serverConfigRepository = FakeServerConfigRepository(),
             recentRecordsRepository = FakeRecentRecordsRepository(),
+            accessControl = FakeAccessControl(*permissions.toTypedArray()),
         )
     }
 
@@ -221,21 +223,32 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun quickActionsAreTheSixStitchOptionsInOrder() = runTest(dispatcher) {
-        // Stitch home: the same six tiles whatever the role — never client-owned account creates.
+    fun quickActionsShowOnlyWhatTheRoleMayUse() = runTest(dispatcher) {
+        // The Stitch tiles, in order, minus the ones the role has no permission for: this officer
+        // cannot read the collection sheet and has no report to run.
         val state = Fixture(fieldOfficer - "READ_COLLECTIONSHEET").settled()
         assertEquals(
             listOf(
                 QuickAction.NEW_CLIENT,
                 QuickAction.NEW_GROUP,
                 QuickAction.NEW_CENTER,
-                QuickAction.COLLECTION_SHEET,
-                QuickAction.RUN_REPORTS,
                 QuickAction.SEARCH,
                 QuickAction.PATH_TRACKER,
             ),
             state.quickActions,
         )
+    }
+
+    @Test
+    fun theCollectionsCardLinksToTheSheetOnlyForAUserWhoCanReadIt() = runTest(dispatcher) {
+        assertTrue(Fixture(fieldOfficer).settled().canOpenCollectionSheet)
+        assertFalse(Fixture(fieldOfficer - "READ_COLLECTIONSHEET").settled().canOpenCollectionSheet)
+    }
+
+    @Test
+    fun anAdministratorSeesEveryQuickAction() = runTest(dispatcher) {
+        val state = Fixture(listOf("ALL_FUNCTIONS")).settled()
+        assertEquals(QuickAction.entries.toList(), state.quickActions)
     }
 
     @Test

@@ -19,9 +19,14 @@ import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.composableWithStayTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.common.utils.Constants
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.GatedLink
+import kpt.core.model.access.UserAction
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.model.objects.searchrecord.GenericSearchRecord
 import kpt.core.model.objects.searchrecord.RecordType
+import kpt.core.ui.access.ifAllowed
+import kpt.core.ui.access.isAllowed
 import kpt.feature.client.addaddress.ClientAddAddressScreen
 import kpt.feature.client.addidentifier.ClientAddIdentifierScreen
 import kpt.feature.client.address.ClientAddressScreen
@@ -340,21 +345,21 @@ data class ClientDocumentPreviewRoute(
  * @property openSavingsApproval opens the approval of a savings account
  */
 data class ClientLinks(
-    val openClientNotes: (clientId: Int) -> Unit,
-    val openGroup: (groupId: Int) -> Unit,
-    val openCharges: (resource: ChargeResource, resourceId: Int) -> Unit,
-    val openAddCharge: (resource: ChargeResource, resourceId: Int) -> Unit,
+    val openClientNotes: GatedLink<(clientId: Int) -> Unit>,
+    val openGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
+    val openAddCharge: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
     val openSearchRecord: (type: RecordType) -> Unit,
-    val openNewLoanApplication: (clientId: Int) -> Unit,
-    val openSavingsApplication: (ownerId: Int, isGroup: Boolean) -> Unit,
-    val openRecurringDepositApplication: (clientId: Int) -> Unit,
-    val activateClient: (clientId: Int) -> Unit,
-    val openLoanProfile: (loanId: Int) -> Unit,
-    val openLoanRepayment: (loanId: Int) -> Unit,
-    val openSavingsSummary: (accountId: Int, accountType: String) -> Unit,
-    val openSavingsApproval: (accountId: Int) -> Unit,
+    val openNewLoanApplication: GatedLink<(clientId: Int) -> Unit>,
+    val openSavingsApplication: GatedLink<(ownerId: Int, isGroup: Boolean) -> Unit>,
+    val openRecurringDepositApplication: GatedLink<(clientId: Int) -> Unit>,
+    val activateClient: GatedLink<(clientId: Int) -> Unit>,
+    val openLoanProfile: GatedLink<(loanId: Int) -> Unit>,
+    val openLoanRepayment: GatedLink<(loanId: Int) -> Unit>,
+    val openSavingsSummary: GatedLink<(accountId: Int, accountType: String) -> Unit>,
+    val openSavingsApproval: GatedLink<(accountId: Int) -> Unit>,
     /** The shared documents screen (feature/documents) — the same one loans, savings and groups open. */
-    val openDocumentList: (entityType: String, entityId: Int) -> Unit,
+    val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
 )
 
 /**
@@ -371,11 +376,12 @@ data class ClientLinks(
  */
 fun NavGraphBuilder.clientListDestination(navController: NavController, links: ClientLinks) {
     composableWithStayTransitions<ClientListRoute> {
+        val canCreate = isAllowed(AppFeature.CLIENT, UserAction.CREATE)
         ClientListScreen(
             // Detail exists as of S3b, so rows are clickable. The create FAB went live in
             // cluster B; it was null (not an empty lambda) so the FAB was not drawn at all.
             onClientClick = navController::navigateToClientProfile,
-            onCreateClient = navController::navigateToCreateNewClient,
+            onCreateClient = { navController.navigateToCreateNewClient() }.takeIf { canCreate },
         )
     }
 
@@ -383,20 +389,23 @@ fun NavGraphBuilder.clientListDestination(navController: NavController, links: C
     // TOP-LEVEL entries carry @FeatureDestination (spec §4) — annotating this one would register the
     // profile screen as its own root entry.
     composableWithPushTransitions<ClientProfileRoute> {
+        val openDocumentList = links.openDocumentList.ifAllowed()
+        val canReadIdentifiers = isAllowed(AppFeature.CLIENTIDENTIFIER, UserAction.READ)
+        val canReadAddresses = isAllowed(AppFeature.ADDRESS, UserAction.READ)
         ClientProfileScreen(
             onNavigateBack = navController::popBackStackSafely,
             onNavigateToClientDetails = navController::navigateToClientDetails,
             // Live as of S3b/S5. The rest are null, so their ROWS are not drawn at all rather than
             // drawn inert (RULE-IMPL-DEAD-CLICKABLE-001).
-            onNotes = links.openClientNotes,
-            onIdentifiers = navController::navigateToClientIdentifiers,
-            onDocuments = { links.openDocumentList(Constants.ENTITY_TYPE_CLIENTS, it) },
-            onViewAddress = navController::navigateToClientAddress,
+            onNotes = links.openClientNotes.ifAllowed(),
+            onIdentifiers = { id: Int -> navController.navigateToClientIdentifiers(id) }.takeIf { canReadIdentifiers },
+            onDocuments = openDocumentList?.let { open -> { open(Constants.ENTITY_TYPE_CLIENTS, it) } },
+            onViewAddress = { id: Int -> navController.navigateToClientAddress(id) }.takeIf { canReadAddresses },
             onViewAssociatedAccounts = navController::navigateToClientGeneral,
             // Blocked on Google Maps — see `client-pinpoint-blocked-on-maps-key`.
             onPinpointLocation = null,
             // The original's `navigateToGroupDetails` — group detail (feature/groups) has landed.
-            onNavigateToGroupDetails = links.openGroup,
+            onNavigateToGroupDetails = links.openGroup.ifAllowed(),
         )
     }
 
@@ -447,48 +456,58 @@ fun NavGraphBuilder.clientListDestination(navController: NavController, links: C
 private fun NavGraphBuilder.clientDrillDownDestinations(navController: NavController, links: ClientLinks) {
     // The client's general view. Nested drill-down, NOT annotated.
     composableWithPushTransitions<ClientGeneralRoute> {
+        val openCharges = links.openCharges.ifAllowed()
+        val canReadCollateral = isAllowed(AppFeature.CLIENT_COLLATERAL_PRODUCT, UserAction.READ)
+        val canReadLoans = isAllowed(AppFeature.LOAN, UserAction.READ)
+        val canReadSavings = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.READ)
+        val canReadFixed = isAllowed(AppFeature.FIXEDDEPOSITACCOUNT, UserAction.READ)
+        val canReadRecurring = isAllowed(AppFeature.RECURRINGDEPOSITACCOUNT, UserAction.READ)
+        val canReadShares = isAllowed(AppFeature.SHAREACCOUNT, UserAction.READ)
         ClientGeneralScreen(
             onNavigateBack = navController::popBackStackSafely,
             // The original's "Collateral Data" row opens the read-only PLEDGED list, not the add
             // form — `clientProfileGeneralDestination(collateralData =
             // navigateToClientCollateralDetailRoute)`. An earlier pass of this port had it on the
             // form; corrected. The add form is reached from client details' "Create Collateral".
-            onCollateralData = navController::navigateToClientCollateralDetails,
+            onCollateralData = { id: Int -> navController.navigateToClientCollateralDetails(id) }
+                .takeIf { canReadCollateral },
             // The ONE charge list (`feature/charge`), scoped to this client — not a port of
             // `clientUpcomingCharges`. That original is a second screen over the SAME endpoint
             // (`getListOfPagingCharges` vs `getListOfClientCharges`, the same path with
             // `?offset=0&limit=0`); neither filters for anything "upcoming" — the name is a
             // misnomer (`upcoming-charges-is-the-same-list-as-charges`).
-            onUpcomingCharges = { clientId -> links.openCharges(ChargeResource.CLIENT, clientId) },
+            onUpcomingCharges = openCharges?.let { open -> { clientId -> open(ChargeResource.CLIENT, clientId) } },
             // The client's loan accounts — and the loan PROFILE's only path in, which is why this
             // row is no longer null-gated. See `ClientLoanAccountsRoute`.
-            onLoanAccounts = navController::navigateToClientLoanAccounts,
+            onLoanAccounts = { id: Int -> navController.navigateToClientLoanAccounts(id) }.takeIf { canReadLoans },
             // The three deposit rows. `null` (so ABSENT, not drawn dead) until S6-A1 landed the
             // one parameterised destination that replaced the original's three near-identical
             // screens — see `ClientDepositAccountsRoute`.
-            onSavingAccounts = {
-                navController.navigateToClientDepositAccounts(it, DepositAccountKind.SAVINGS)
-            },
-            onFixedDepositAccounts = {
-                navController.navigateToClientDepositAccounts(it, DepositAccountKind.FIXED)
-            },
-            onRecurringDepositAccounts = {
-                navController.navigateToClientDepositAccounts(it, DepositAccountKind.RECURRING)
-            },
+            onSavingAccounts = { id: Int ->
+                navController.navigateToClientDepositAccounts(id, DepositAccountKind.SAVINGS)
+            }.takeIf { canReadSavings },
+            onFixedDepositAccounts = { id: Int ->
+                navController.navigateToClientDepositAccounts(id, DepositAccountKind.FIXED)
+            }.takeIf { canReadFixed },
+            onRecurringDepositAccounts = { id: Int ->
+                navController.navigateToClientDepositAccounts(id, DepositAccountKind.RECURRING)
+            }.takeIf { canReadRecurring },
             // Live as of cluster D. A separate screen over a different entity — share accounts
             // carry approved/pending COUNTS, not a balance — so it did not fold into the
             // parameterised deposit destination above.
-            onSharesAccounts = navController::navigateToClientShareAccounts,
+            onSharesAccounts = { id: Int -> navController.navigateToClientShareAccounts(id) }.takeIf { canReadShares },
         )
     }
 
     // The client's identity documents. Nested drill-down, NOT annotated.
     composableWithPushTransitions<ClientIdentifiersRoute> {
+        val canAddIdentifier = isAllowed(AppFeature.CLIENTIDENTIFIER, UserAction.CREATE)
         ClientIdentifiersScreen(
             onBackPress = navController::popBackStackSafely,
             // Live as of cluster C — null (so the "+" was ABSENT, not inert) until the add form
             // landed.
-            onAddNewIdentifier = navController::navigateToClientAddIdentifier,
+            onAddNewIdentifier = { id: Long -> navController.navigateToClientAddIdentifier(id) }
+                .takeIf { canAddIdentifier },
             onNavigateToSearch = { links.openSearchRecord(RecordType.IDENTIFIER) },
             // The original form's VIEW_DOCUMENT phase, now the shared in-app preview. The scan
             // is a `client_identifiers` document keyed by the CLIENT's id — the original's
@@ -511,46 +530,69 @@ private fun NavGraphBuilder.clientDrillDownDestinations(navController: NavContro
     // reachable: Closure, Transfer, Assign Staff and Create Collateral all route from here.
     // Nested drill-down, NOT annotated.
     composableWithPushTransitions<ClientApplyNewRoute> {
+        val openSavingsApplication = links.openSavingsApplication.ifAllowed()
+        val canApplyShare = isAllowed(AppFeature.SHAREACCOUNT, UserAction.CREATE)
+        val canApplyFixed = isAllowed(AppFeature.FIXEDDEPOSITACCOUNT, UserAction.CREATE)
         ClientApplyNewScreen(
             onBackPressed = navController::popBackStackSafely,
             // Every row is drawn: loan, savings, recurring deposit, share and fixed deposit all
             // have an application now, so the chooser finally offers every product type the
             // client's eligibility allows rather than the subset this port had reached.
-            onApplyLoan = links.openNewLoanApplication,
+            onApplyLoan = links.openNewLoanApplication.ifAllowed(),
             // This is what gives the savings wizard its CLIENT path — S5c wired only the group
             // path, from group detail, so `isGroup = false` was unreachable.
-            onApplySavings = { clientId ->
-                links.openSavingsApplication(clientId, false)
-            },
-            onApplyRecurringDeposit = links.openRecurringDepositApplication,
-            onApplyShare = navController::navigateToShareApplication,
-            onApplyFixedDeposit = navController::navigateToFixedDepositApplication,
+            onApplySavings = openSavingsApplication?.let { open -> { clientId -> open(clientId, false) } },
+            onApplyRecurringDeposit = links.openRecurringDepositApplication.ifAllowed(),
+            onApplyShare = { id: Int -> navController.navigateToShareApplication(id) }.takeIf { canApplyShare },
+            onApplyFixedDeposit = { id: Int -> navController.navigateToFixedDepositApplication(id) }
+                .takeIf { canApplyFixed },
         )
     }
 
     composableWithPushTransitions<ClientDetailsRoute> {
+        val openAddCharge = links.openAddCharge.ifAllowed()
+        val canClose = isAllowed(AppFeature.CLIENT, UserAction.CLOSE)
+        val canTransfer = isAllowed(AppFeature.CLIENT, UserAction.PROPOSETRANSFER)
+        val canAssignStaff = isAllowed(AppFeature.CLIENT, UserAction.ASSIGNSTAFF)
+        val canAddCollateral = isAllowed(AppFeature.CLIENT_COLLATERAL_PRODUCT, UserAction.CREATE)
+        val canUpdateDefaultAccount = isAllowed(AppFeature.CLIENT, UserAction.UPDATESAVINGSACCOUNT)
+        val canUpdate = isAllowed(AppFeature.CLIENT, UserAction.UPDATE)
+        val canUpdatePhoto = isAllowed(AppFeature.CLIENTIMAGE, UserAction.CREATE)
+        val canUpdateSignature = isAllowed(AppFeature.DOCUMENT, UserAction.CREATE)
+        // The chooser is worth opening only when at least one application can be made from it.
+        val canApply = listOf(
+            AppFeature.LOAN,
+            AppFeature.SAVINGSACCOUNT,
+            AppFeature.RECURRINGDEPOSITACCOUNT,
+            AppFeature.FIXEDDEPOSITACCOUNT,
+            AppFeature.SHAREACCOUNT,
+        ).any { isAllowed(it, UserAction.CREATE) }
         ClientDetailsScreen(
             onNavigateBack = navController::popBackStackSafely,
-            onClosureApplication = navController::navigateToClientClosure,
-            onTransferClient = navController::navigateToClientTransfer,
-            onAssignStaff = navController::navigateToClientStaff,
-            onCreateCollateral = navController::navigateToClientCollateral,
+            onClosureApplication = { id: Int -> navController.navigateToClientClosure(id) }.takeIf { canClose },
+            onTransferClient = { id: Int -> navController.navigateToClientTransfer(id) }.takeIf { canTransfer },
+            onAssignStaff = { id: Int -> navController.navigateToClientStaff(id) }.takeIf { canAssignStaff },
+            onCreateCollateral = { id: Int -> navController.navigateToClientCollateral(id) }
+                .takeIf { canAddCollateral },
             // Straight to the add form — the original's `navigateToChargesRoute(it, clients)`
             // opened on that same form. Was null (row absent) until feature/charge landed a
             // client-charge CREATE; before that it pointed at a read-only list.
-            onAddCharge = { clientId -> links.openAddCharge(ChargeResource.CLIENT, clientId) },
-            onApplyNewApplication = navController::navigateToClientApplyNew,
+            onAddCharge = openAddCharge?.let { open -> { clientId -> open(ChargeResource.CLIENT, clientId) } },
+            onApplyNewApplication = { id: Int -> navController.navigateToClientApplyNew(id) }.takeIf { canApply },
             // Live as of cluster B — each was null (so the row was ABSENT, not inert) until its
             // destination landed.
-            onUpdateDefaultAccount = navController::navigateToClientDefaultAccount,
-            onUpdateDetails = navController::navigateToClientEditDetails,
-            onUpdatePhoto = navController::navigateToClientEditProfile,
+            onUpdateDefaultAccount = { id: Int -> navController.navigateToClientDefaultAccount(id) }
+                .takeIf { canUpdateDefaultAccount },
+            onUpdateDetails = { id: Int -> navController.navigateToClientEditDetails(id) }.takeIf { canUpdate },
+            onUpdatePhoto = { id: Int, a: String, b: String -> navController.navigateToClientEditProfile(id, a, b) }
+                .takeIf { canUpdatePhoto },
             // Standing instructions has NO original at 6b66e8a43 — there is nothing to port, so
             // this row is permanently absent rather than pending.
             onCreateStandingInstructions = null,
-            onUpdateSignature = navController::navigateToClientSignature,
+            onUpdateSignature = { id: Int, a: String, b: String -> navController.navigateToClientSignature(id, a, b) }
+                .takeIf { canUpdateSignature },
             // The original's `activateClient` → feature/activate (was a route with no caller).
-            onActivate = links.activateClient,
+            onActivate = links.activateClient.ifAllowed(),
         )
     }
 }
@@ -558,11 +600,12 @@ private fun NavGraphBuilder.clientDrillDownDestinations(navController: NavContro
 private fun NavGraphBuilder.clientAccountDestinations(navController: NavController, links: ClientLinks) {
     // The client's postal addresses + attached documents. Nested drill-downs, NOT annotated.
     composableWithPushTransitions<ClientAddressRoute> {
+        val canAddAddress = isAllowed(AppFeature.ADDRESS, UserAction.CREATE)
         ClientAddressScreen(
             onNavigateBack = navController::popBackStackSafely,
             // The add-address form is a 610-line screen (S3d) — null, so the "+" is absent.
             // Live as of cluster C — null (so the "+" was ABSENT) until the form landed.
-            onAddAddress = navController::navigateToClientAddAddress,
+            onAddAddress = { id: Int -> navController.navigateToClientAddAddress(id) }.takeIf { canAddAddress },
             onNavigateToSearch = { links.openSearchRecord(RecordType.ADDRESS) },
         )
     }
@@ -579,19 +622,30 @@ private fun NavGraphBuilder.clientAccountDestinations(navController: NavControll
             onNavigateBack = navController::popBackStackSafely,
             // The loan PROFILE, not the summary — this list is what the original points at the
             // profile, and the two are different screens over the same loan.
-            onViewAccount = links.openLoanProfile,
-            onMakeRepayment = links.openLoanRepayment,
+            onViewAccount = links.openLoanProfile.ifAllowed(),
+            onMakeRepayment = links.openLoanRepayment.ifAllowed(),
             // `newLoanAccount` is a ~2,900-line five-page wizard and is not ported, so the "+"
             // and the empty state's create button are not drawn at all.
             // The new-application wizard in `feature/loan` — the original's
             // `clientLoanAccountsDestination(createAccount = …)`. This was `null` (so the "add
             // account" affordance was ABSENT rather than drawn dead) until S4l landed the screen.
-            onAddAccount = links.openNewLoanApplication,
+            onAddAccount = links.openNewLoanApplication.ifAllowed(),
         )
     }
 
     // The client's deposit accounts of one kind. Nested drill-down, NOT annotated.
-    composableWithPushTransitions<ClientDepositAccountsRoute> {
+    composableWithPushTransitions<ClientDepositAccountsRoute> { entry ->
+        // Creating needs the permission of THIS list's kind; the route says which kind it is.
+        val kind = DepositAccountKind.valueOf(entry.toRoute<ClientDepositAccountsRoute>().kind)
+        val openSavingsSummary = links.openSavingsSummary.ifAllowed()
+        val openSavingsApplication = links.openSavingsApplication.ifAllowed()
+        val openRecurringDepositApplication = links.openRecurringDepositApplication.ifAllowed()
+        val canCreateFixed = isAllowed(AppFeature.FIXEDDEPOSITACCOUNT, UserAction.CREATE)
+        val canCreateKind = when (kind) {
+            DepositAccountKind.SAVINGS -> openSavingsApplication != null
+            DepositAccountKind.RECURRING -> openRecurringDepositApplication != null
+            DepositAccountKind.FIXED -> canCreateFixed
+        }
         // The route's `kind` is NOT read here any more.
         //
         // It used to be, because whether the create affordance existed was a navigation fact:
@@ -607,26 +661,27 @@ private fun NavGraphBuilder.clientAccountDestinations(navController: NavControll
             onNavigateBack = navController::popBackStackSafely,
             // The account SUMMARY, addressed by the row's own deposit-type endpoint so a
             // recurring-deposit row opens `recurringdepositaccounts` rather than `savingsaccounts`.
-            onViewAccount = { accountId, endpoint ->
-                links.openSavingsSummary(accountId, endpoint)
+            onViewAccount = openSavingsSummary?.let { open ->
+                { accountId, endpoint -> open(accountId, endpoint) }
             },
             // The approval half of the status-change screen. The ACCOUNT id — the original passed
             // the CLIENT id here, which approved the wrong record.
-            onApproveAccount = links.openSavingsApproval,
+            onApproveAccount = links.openSavingsApproval.ifAllowed(),
             // All three kinds have a create destination as of cluster D, so the "+" and the empty
             // state's create button are drawn for every one.
             //
-            onAddAccount = { clientId, which ->
+            onAddAccount = { clientId: Int, which: DepositAccountKind ->
                 when (which) {
                     // The savings wizard serves both owners; a client is not a group.
                     DepositAccountKind.SAVINGS ->
-                        links.openSavingsApplication(clientId, false)
+                        openSavingsApplication?.invoke(clientId, false)
                     DepositAccountKind.RECURRING ->
-                        links.openRecurringDepositApplication(clientId)
+                        openRecurringDepositApplication?.invoke(clientId)
                     DepositAccountKind.FIXED ->
                         navController.navigateToFixedDepositApplication(clientId)
                 }
-            },
+                Unit
+            }.takeIf { canCreateKind },
         )
     }
 }
@@ -767,12 +822,13 @@ fun NavController.openClientRecord(record: GenericSearchRecord) {
 fun NavGraphBuilder.clientTabGraph(outerNav: NavController) {
     navigation<ClientDestination>(startDestination = ClientListRoute) {
         composableWithStayTransitions<ClientListRoute> {
+            val canCreate = isAllowed(AppFeature.CLIENT, UserAction.CREATE)
             ClientListScreen(
                 onClientClick = outerNav::navigateToClientProfile,
                 // The TAB-graph copy of the list — the path a field officer actually takes from
                 // the bottom bar. Wiring only the other call site would ship a FAB that exists on
                 // one entry path and is missing on the one people use.
-                onCreateClient = outerNav::navigateToCreateNewClient,
+                onCreateClient = { outerNav.navigateToCreateNewClient() }.takeIf { canCreate },
             )
         }
     }

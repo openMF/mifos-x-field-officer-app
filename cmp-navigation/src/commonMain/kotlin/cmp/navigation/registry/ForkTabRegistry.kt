@@ -13,6 +13,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import cmp.navigation.authenticatednavbar.AuthenticatedNavBarTabItem
+import kpt.core.model.access.Access
 import kpt.core.ui.navigation.NavigationItem
 import kpt.feature.center.navigation.CenterTab
 import kpt.feature.center.navigation.centerTabGraph
@@ -107,4 +108,19 @@ object ForkTabRegistry {
                 " — add it in the position the bar should show it."
         }
     }
+
+    /**
+     * The [AppFlow] entry each fork tab needs. Home is the backbone and always shown;
+     * every other tab MUST have an entry (`AppFlowTest` fails otherwise) so a user who cannot read a
+     * feature never sees its tab.
+     */
+    val tabAccess: Map<String, AppFlow> = mapOf(
+        ClientTab.testTag to AppFlow.CLIENTS_TAB,
+        CenterTab.testTag to AppFlow.CENTERS_TAB,
+        GroupsTab.testTag to AppFlow.GROUPS_TAB,
+    )
+
+    /** [tabs] the user may see. */
+    fun visibleTabs(access: Access): List<NavigationItem> =
+        tabs.filter { tab -> tabAccess[tab.testTag]?.let { access.isAllowed(it.entry) } ?: true }
 }

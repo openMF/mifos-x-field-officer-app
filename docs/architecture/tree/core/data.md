@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 169 Kotlin files, 34 test files
+> **Measured:** 173 Kotlin files, 35 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccountStores`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`, `ChargeCommandRepository`, `ChargeCommandRepositoryImpl`, `ChargeRepository`, `ChargeRepositoryImpl`, `CheckerInboxCommandRepository`, `CheckerInboxCommandRepositoryImpl`, `CheckerInboxRepository`  …and 88 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`, `ChargeCommandRepository`, `ChargeCommandRepositoryImpl`, `ChargeRepository`, `ChargeRepositoryImpl`, `CheckerInboxCommandRepository`  …and 90 more
 
 <!-- scaffold:end -->
 
@@ -27,11 +27,49 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=d859d0cc43e2914fbbc39e62172fa2efdcbb3818 -->
+<!-- api-docs:begin module=core/data sha=0f2f8fd866741c32d66eed29b383708ea65d8667 -->
 ## API reference
 
-_Generated from `core/data` at tree `d859d0cc43e2` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `0f2f8fd86674` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
+
+```kotlin
+interface AccessControl
+```
+The one place that decides what the signed-in user may see and do. It reads the permissions stored (encrypted) with the session at sign-in and answers yes/no per feature and action; nothing else in the app reads the permission list.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:83</code></summary>
+
+```kotlin
+    private val serverConfigRepository: ServerConfigRepository,
+    private val recentRecordsRepository: RecentRecordsRepository,
+    private val accessControl: AccessControl,
+) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
+
+    /** What the signed-in user may see — every card and quick action asks this, never the raw list. */
+    private val access: Access get() = accessControl.access.value
+```
+
+</details>
+
+- `val access: StateFlow<Access>` — What the current user may do. `Access.NONE` when nobody is signed in.
+
+```kotlin
+fun AccessControl.isAllowed(feature: AppFeature, action: UserAction, asChecker: Boolean = false): Boolean =
+```
+True when the current user may do `action` on `feature`.
+
+```kotlin
+fun AccessControl.isAllowed(entry: FlowEntry): Boolean = access.value.isAllowed(entry)
+```
+True when the current user may use `entry`.
+
+```kotlin
+fun AccessControl.canView(feature: AppFeature): Boolean = access.value.canView(feature)
+```
+True when the current user may see `feature`.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/auth/AuthCommandRepository.kt`
 
@@ -1134,16 +1172,15 @@ interface ServerConfigRepository
 ```
 The Fineract server configuration, read and written through `core/data` like every other value a screen shows — never by a ViewModel reaching into `core/datastore` itself.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:79</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:81</code></summary>
 
 ```kotlin
     private val groupRepository: GroupRepository,
     private val formDraftRepository: FormDraftRepository,
     private val serverConfigRepository: ServerConfigRepository,
     private val recentRecordsRepository: RecentRecordsRepository,
+    private val accessControl: AccessControl,
 ) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
-
-    /** The live streams behind each card, by source — what that card's retry re-requests. */
 ```
 
 </details>
@@ -1160,7 +1197,7 @@ interface SessionRepository
 ```
 The stored Fineract session, read through core/data — never by a feature reaching into core/datastore.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:74</code></summary>
 
 ```kotlin
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -1298,6 +1335,27 @@ Opt-in marker for `core/data` test doubles that ship in commonMain so consuming 
 package kpt.feature.activate.ui
 
 import androidx.lifecycle.SavedStateHandle
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeAccessControl.kt`
+
+```kotlin
+class FakeAccessControl(vararg granted: String) : AccessControl
+```
+Access control for tests: grant exactly the codes a test needs, or `ALL_FUNCTIONS`, and change them mid-test to check that a screen follows sign-in and sign-out.
+
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:96</code></summary>
+
+```kotlin
+            serverConfigRepository = FakeServerConfigRepository(),
+            recentRecordsRepository = FakeRecentRecordsRepository(),
+            accessControl = FakeAccessControl(*permissions.toTypedArray()),
+        )
+    }
+
+    private suspend fun Fixture.settled(): HomeUiState =
 ```
 
 </details>
@@ -1518,7 +1576,7 @@ class FakeDashboardRepository(
 ```
 Scripted dashboard sources; every stream is a `MutableStateFlow` a test can move. `requested` records each call.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:70</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:71</code></summary>
 
 ```kotlin
         permissions: List<String>,
@@ -1935,13 +1993,14 @@ class FakeServerConfigRepository(
 ```
 Test double for `ServerConfigRepository`: `saved` is the persisted preference, so a test reads what a submit actually wrote. `failSaves` models the write failing.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:93</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:94</code></summary>
 
 ```kotlin
             groupRepository = FakeGroupRepository(),
             formDraftRepository = FakeFormDraftRepository(),
             serverConfigRepository = FakeServerConfigRepository(),
             recentRecordsRepository = FakeRecentRecordsRepository(),
+            accessControl = FakeAccessControl(*permissions.toTypedArray()),
         )
     }
 ```
@@ -1955,7 +2014,7 @@ class FakeSessionRepository(initial: User = User()) : SessionRepository
 ```
 Test double for `SessionRepository`: `session` is the stored user; an empty `User` is "signed out".
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:78</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:79</code></summary>
 
 ```kotlin
     ) {
@@ -2129,5 +2188,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_88 type(s), 210 function(s)/property(ies); 298 carry KDoc at source; 2 authored example(s); 83 live call site(s)._
+_90 type(s), 214 function(s)/property(ies); 304 carry KDoc at source; 2 authored example(s); 85 live call site(s)._
 <!-- api-docs:end -->

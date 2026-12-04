@@ -175,9 +175,15 @@ private fun Cards(
         states = indices.map { states[it] },
         onRetry = { i -> onRetry(slots[i].id) },
         cardChrome = { i, card ->
-            Section(slots[i], state.draftCount, state.header.businessDate, onNavigate, {
-                onRetry(slots[i].id)
-            }, card)
+            Section(
+                slot = slots[i],
+                draftCount = state.draftCount,
+                businessDate = state.header.businessDate,
+                onNavigate = onNavigate,
+                onRetry = { onRetry(slots[i].id) },
+                canOpenCollectionSheet = state.canOpenCollectionSheet,
+                card = card,
+            )
         },
         loading = { i -> CardSkeleton(slots[i].id) },
         error = { i, error -> CardError(onRetry = { onRetry(slots[i].id) }, error = error) },

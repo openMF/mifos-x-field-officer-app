@@ -117,7 +117,7 @@ import kotlin.time.Instant
 @Composable
 internal fun CheckerInboxScreen(
     onNavigateBack: () -> Unit,
-    onOpenLoanReschedules: (loanId: Int) -> Unit,
+    onOpenLoanReschedules: ((loanId: Int) -> Unit)?,
     viewModel: CheckerInboxViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
@@ -128,7 +128,7 @@ internal fun CheckerInboxScreen(
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
             CheckerInboxEvent.NavigateBack -> onNavigateBack()
-            is CheckerInboxEvent.OpenLoanReschedules -> onOpenLoanReschedules(event.loanId)
+            is CheckerInboxEvent.OpenLoanReschedules -> onOpenLoanReschedules?.invoke(event.loanId)
         }
     }
 

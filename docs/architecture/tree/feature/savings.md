@@ -23,10 +23,10 @@ ViewModels: `RecurringDepositViewModel`, `SavingsApplicationViewModel`, `Savings
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/savings sha=2408f7fe68eb981d37224567725e5d15b275390c -->
+<!-- api-docs:begin module=feature/savings sha=1c42018f58ed06d0dfb07f46155aefaef6cb7494 -->
 ## API reference
 
-_Generated from `feature/savings` at tree `2408f7fe68eb` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/savings` at tree `1c42018f58ed` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

@@ -185,16 +185,16 @@ interface ForkPreferencesRepository : UserPreferencesRepository
 ```
 The fork's preference surface: everything the framework has no concept of. Inheritance is the contract — a framework preference cannot be dropped without a compile error, and anything declared here is additive.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/access/impl/AccessControlImpl.kt:29</code></summary>
 
 ```kotlin
-    private val authApi: AuthApi,
-    private val gateway: MutationGateway,
-    private val preferences: ForkPreferencesRepository,
-    private val storeCacheManager: StoreCacheManager,
-) : AuthCommandRepository {
+@RepositoryBinding(binds = AccessControl::class)
+internal class AccessControlImpl(
+    preferences: ForkPreferencesRepository,
+    dispatchers: DispatcherManager,
+) : AccessControl {
 
-    override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
+    override val access: StateFlow<Access> = preferences.fineractUser
 ```
 
 </details>
@@ -211,7 +211,7 @@ class ForkPreferencesRepositoryImpl(
 ```
 Fork preferences, delegating every framework preference to the template's implementation. The keys are namespaced `fineract.*` per the seam's contract, so a future framework preference cannot collide with one of these.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:55</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/access/AccessControlTest.kt:43</code></summary>
 
 ```kotlin
         val plain = MapSettings()
@@ -269,7 +269,7 @@ class UserPreferencesRepositoryImpl(
 ```
 Splits user data storage between plain (UI preferences) and secure (credentials/auth state) Settings backends.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:56</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/access/AccessControlTest.kt:44</code></summary>
 
 ```kotlin
         val secure = MapSettings()

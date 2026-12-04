@@ -16,14 +16,20 @@ import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.common.utils.Constants
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.GatedLink
+import kpt.core.model.access.UserAction
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.model.savings.SavingAccountDepositType
+import kpt.core.ui.access.ifAllowed
+import kpt.core.ui.access.isAllowed
 import kpt.feature.savings.application.SavingsApplicationScreen
 import kpt.feature.savings.recurring.RecurringDepositScreen
 import kpt.feature.savings.statuschange.SavingsStatusChange
 import kpt.feature.savings.statuschange.SavingsStatusChangeScreen
 import kpt.feature.savings.summary.SavingsSummaryScreen
 import kpt.feature.savings.transaction.SavingsTransactionScreen
+import kpt.feature.savings.transaction.TransactionKind
 
 /**
  * The savings vertical's destinations — ported from
@@ -155,9 +161,9 @@ fun NavController.navigateToSavingsActivation(accountId: Int, navOptions: NavOpt
  * @property openDataTableList opens an entity's datatables (`appTable`, `entityId`)
  */
 data class SavingsLinks(
-    val openCharges: (resource: ChargeResource, resourceId: Int) -> Unit,
-    val openDocumentList: (entityType: String, entityId: Int) -> Unit,
-    val openDataTableList: (appTable: String, entityId: Int) -> Unit,
+    val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
+    val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
+    val openDataTableList: GatedLink<(appTable: String, entityId: Int) -> Unit>,
 )
 
 /**
@@ -166,24 +172,35 @@ data class SavingsLinks(
  */
 fun NavGraphBuilder.savingsDestination(navController: NavController, links: SavingsLinks) {
     composableWithPushTransitions<SavingsSummaryRoute> {
+        val openDocumentList = links.openDocumentList.ifAllowed()
+        val openCharges = links.openCharges.ifAllowed()
+        val openDataTableList = links.openDataTableList.ifAllowed()
+        val canApprove = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.APPROVE)
+        val canActivate = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.ACTIVATE)
+        val canDeposit = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.DEPOSIT)
+        val canWithdraw = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.WITHDRAWAL)
         SavingsSummaryScreen(
             onBackPressed = navController::popBackStackSafely,
             // The generic document list, scoped to this savings account — the same entity-agnostic
             // screen group detail and the loan profile open.
-            onDocuments = { accountId ->
-                links.openDocumentList(Constants.ENTITY_TYPE_SAVINGS, accountId)
+            onDocuments = openDocumentList?.let { open ->
+                { accountId -> open(Constants.ENTITY_TYPE_SAVINGS, accountId) }
             },
             // The ONE charge module, scoped to this account — `savingsaccounts/{id}/charges`,
             // which deposit accounts share (they are savings accounts underneath in Fineract).
-            onCharges = { accountId -> links.openCharges(ChargeResource.SAVINGS, accountId) },
+            onCharges = openCharges?.let { open -> { accountId -> open(ChargeResource.SAVINGS, accountId) } },
             // The account's datatables — the original's "More savings account info".
-            onMoreInfo = { accountId ->
-                links.openDataTableList(Constants.DATA_TABLE_NAME_SAVINGS, accountId)
+            onMoreInfo = openDataTableList?.let { open ->
+                { accountId -> open(Constants.DATA_TABLE_NAME_SAVINGS, accountId) }
             },
-            onApprove = navController::navigateToSavingsApproval,
-            onActivate = navController::navigateToSavingsActivation,
+            onApprove = { id: Int -> navController.navigateToSavingsApproval(id) }.takeIf { canApprove },
+            onActivate = { id: Int -> navController.navigateToSavingsActivation(id) }.takeIf { canActivate },
             onTransaction = { accountType, accountId, kind ->
                 navController.navigate(SavingsTransactionRoute(accountType, accountId, kind.name))
+            },
+            allowedTransactions = buildSet {
+                if (canDeposit) add(TransactionKind.DEPOSIT)
+                if (canWithdraw) add(TransactionKind.WITHDRAWAL)
             },
         )
     }

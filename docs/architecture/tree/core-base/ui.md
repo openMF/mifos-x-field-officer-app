@@ -252,7 +252,7 @@ Renders a vertical stack of cards where each card carries its OWN `ScreenState` 
         states = indices.map { states[it] },
         onRetry = { i -> onRetry(slots[i].id) },
         cardChrome = { i, card ->
-            Section(slots[i], state.draftCount, state.header.businessDate, onNavigate, {
+            Section(
 ```
 
 </details>
@@ -281,7 +281,7 @@ IndependentCardLayout(
         states = indices.map { states[it] },
         onRetry = { i -> onRetry(slots[i].id) },
         cardChrome = { i, card ->
-            Section(slots[i], state.draftCount, state.header.businessDate, onNavigate, {
+            Section(
 ```
 
 </details>

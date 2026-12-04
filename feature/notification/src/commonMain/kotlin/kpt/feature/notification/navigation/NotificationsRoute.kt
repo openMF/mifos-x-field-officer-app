@@ -13,7 +13,9 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
+import kpt.core.model.access.GatedLink
 import kpt.core.model.notification.AppNotification
+import kpt.core.ui.access.ifAllowed
 import kpt.feature.notification.ui.NotificationTarget
 import kpt.feature.notification.ui.NotificationsScreen
 import kpt.feature.notification.ui.target
@@ -33,11 +35,11 @@ data object NotificationsRoute
  * @property openSavings opens a savings account's summary
  */
 data class NotificationLinks(
-    val openLoan: (loanId: Int) -> Unit,
-    val openClient: (clientId: Int) -> Unit,
-    val openGroup: (groupId: Int) -> Unit,
-    val openCenter: (centerId: Int) -> Unit,
-    val openSavings: (accountId: Int) -> Unit,
+    val openLoan: GatedLink<(loanId: Int) -> Unit>,
+    val openClient: GatedLink<(clientId: Int) -> Unit>,
+    val openGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openCenter: GatedLink<(centerId: Int) -> Unit>,
+    val openSavings: GatedLink<(accountId: Int) -> Unit>,
 )
 
 /**
@@ -47,9 +49,17 @@ data class NotificationLinks(
  */
 fun NavGraphBuilder.notificationsDestination(navController: NavController, links: NotificationLinks) {
     composableWithPushTransitions<NotificationsRoute> {
+        // Only the records the user may read open; a notification about any other stays as text.
+        val open = OpenRecord(
+            loan = links.openLoan.ifAllowed(),
+            client = links.openClient.ifAllowed(),
+            group = links.openGroup.ifAllowed(),
+            center = links.openCenter.ifAllowed(),
+            savings = links.openSavings.ifAllowed(),
+        )
         NotificationsScreen(
             onNavigateBack = { navController.popBackStack() },
-            onOpen = { links.openRecordOf(it) },
+            onOpen = { open.recordOf(it) },
         )
     }
 }
@@ -57,15 +67,24 @@ fun NavGraphBuilder.notificationsDestination(navController: NavController, links
 /** Opens the notifications screen. */
 fun NavController.navigateToNotifications() = navigate(NotificationsRoute)
 
-/** Opens the record a notification is about; the screen only offers the tap for these kinds. */
-private fun NotificationLinks.openRecordOf(notification: AppNotification) {
-    val id = notification.objectId?.toInt() ?: return
-    when (notification.target) {
-        NotificationTarget.LOAN -> openLoan(id)
-        NotificationTarget.CLIENT -> openClient(id)
-        NotificationTarget.GROUP -> openGroup(id)
-        NotificationTarget.CENTER -> openCenter(id)
-        NotificationTarget.SAVINGS -> openSavings(id)
-        null -> Unit
+/** The record links the user may use; null for a kind they may not read. */
+private class OpenRecord(
+    val loan: ((Int) -> Unit)?,
+    val client: ((Int) -> Unit)?,
+    val group: ((Int) -> Unit)?,
+    val center: ((Int) -> Unit)?,
+    val savings: ((Int) -> Unit)?,
+) {
+    /** Opens the record a notification is about; the screen only offers the tap for these kinds. */
+    fun recordOf(notification: AppNotification) {
+        val id = notification.objectId?.toInt() ?: return
+        when (notification.target) {
+            NotificationTarget.LOAN -> loan?.invoke(id)
+            NotificationTarget.CLIENT -> client?.invoke(id)
+            NotificationTarget.GROUP -> group?.invoke(id)
+            NotificationTarget.CENTER -> center?.invoke(id)
+            NotificationTarget.SAVINGS -> savings?.invoke(id)
+            null -> Unit
+        }
     }
 }

@@ -76,6 +76,7 @@ internal fun Section(
     businessDate: String?,
     onNavigate: (HomeNavigation) -> Unit,
     onRetry: () -> Unit,
+    canOpenCollectionSheet: Boolean = true,
     card: @Composable () -> Unit,
 ) {
     val c = KptTheme.colorScheme
@@ -113,7 +114,7 @@ internal fun Section(
                     )
                 }
             }
-            SectionTrailing(slot.id, data, businessDate, onNavigate)
+            SectionTrailing(slot.id, data, businessDate, canOpenCollectionSheet, onNavigate)
         }
         if (!failed && slot.id != HomeCardId.MEETINGS && slot.id != HomeCardId.WORK_QUEUE) {
             sectionSummary(data)?.let {
@@ -144,12 +145,14 @@ private fun SectionTrailing(
     id: HomeCardId,
     data: HomeCard?,
     businessDate: String?,
+    canOpenCollectionSheet: Boolean,
     onNavigate: (HomeNavigation) -> Unit,
 ) {
     val c = KptTheme.colorScheme
     when {
         // In every state the card shows — the sheet opens even when this summary failed to load.
-        id == HomeCardId.COLLECTIONS -> LinkAction(
+        // Not for a user who cannot read the sheet: the card is then built from their loans instead.
+        id == HomeCardId.COLLECTIONS && canOpenCollectionSheet -> LinkAction(
             stringResource(Res.string.feature_home_dashboard_collections_open),
             chevron = true,
             modifier = Modifier.testTag(TestTags.Home.OPEN_COLLECTION_SHEET),

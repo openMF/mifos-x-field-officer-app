@@ -37,6 +37,7 @@ import kpt.core.base.store.screen.combineScreenStates
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.access.AccessControl
 import kpt.core.data.center.CenterRepository
 import kpt.core.data.checkerinbox.CheckerInboxRepository
 import kpt.core.data.collectionsheet.CollectionSheetRepository
@@ -45,6 +46,9 @@ import kpt.core.data.group.GroupRepository
 import kpt.core.data.recent.RecentRecordsRepository
 import kpt.core.data.serverconfig.ServerConfigRepository
 import kpt.core.data.session.SessionRepository
+import kpt.core.model.access.Access
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
 import kpt.core.model.collectionsheet.IndividualCollectionSheet
@@ -54,8 +58,6 @@ import kpt.core.model.dashboard.DashboardScope
 import kpt.core.model.dashboard.DashboardUser
 import kpt.core.model.dashboard.DueTodayLoan
 import kpt.core.model.dashboard.LoanPortfolio
-import kpt.core.model.dashboard.can
-import kpt.core.model.dashboard.canAnyChecker
 import kpt.core.model.dashboard.ownedBy
 import kpt.core.model.dashboard.portfolioOf
 import kpt.core.model.objects.collectionsheets.LoanCollectionSheet
@@ -78,7 +80,11 @@ class HomeViewModel(
     private val formDraftRepository: FormDraftRepository,
     private val serverConfigRepository: ServerConfigRepository,
     private val recentRecordsRepository: RecentRecordsRepository,
+    private val accessControl: AccessControl,
 ) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
+
+    /** What the signed-in user may see — every card and quick action asks this, never the raw list. */
+    private val access: Access get() = accessControl.access.value
 
     /** The live streams behind each card, by source — what that card's retry re-requests. */
     private val cardStreams = HomeCardId.entries.associateWith { mutableMapOf<String, ScreenDataStream<*>>() }
@@ -123,7 +129,8 @@ class HomeViewModel(
         updateState {
             copy(
                 header = header.copy(name = user.username.orEmpty(), officeName = user.officeName.orEmpty()),
-                quickActions = QuickAction.entries.toList(),
+                quickActions = QuickAction.entries.filter { it.isAllowed(access) },
+                canOpenCollectionSheet = access.canView(AppFeature.COLLECTIONSHEET),
             )
         }
 
@@ -149,9 +156,9 @@ class HomeViewModel(
         val cards = buildList {
             // Stitch home leads with Today's collections for every officer; a role the server refuses the
             // sheet to sees the card's own error state (03), never a missing section.
-            add(HomeCardId.COLLECTIONS to collectionsCard(user, businessDate, scope))
+            add(HomeCardId.COLLECTIONS to collectionsCard(businessDate, scope))
             workQueueCard(user, scope)?.let { add(HomeCardId.WORK_QUEUE to it) }
-            if (user.can("READ_CALENDAR") && user.can("READ_CENTER")) {
+            if (access.canView(AppFeature.CALENDAR) && access.canView(AppFeature.CENTER)) {
                 add(
                     HomeCardId.MEETINGS to meetingsCard(businessDate, scope, centers),
                 )
@@ -194,14 +201,15 @@ class HomeViewModel(
     }
 
     private fun collectionsCard(
-        user: User,
         businessDate: ScreenDataStream<String>,
         scope: Flow<DashboardScope>,
     ): Flow<ScreenState<HomeCard>> {
         // No collection sheet for this role, but its loans are readable: compute the day from them.
-        if (!user.can("READ_COLLECTIONSHEET") && user.can("READ_LOAN")) return collectionsFromLoans(businessDate, scope)
+        if (!access.canView(AppFeature.COLLECTIONSHEET) && access.canView(AppFeature.LOAN)) {
+            return collectionsFromLoans(businessDate, scope)
+        }
         // Clients with an active loan in arrears — the "overdue" side of today's list. Absent without READ_LOAN.
-        val inArrears: Flow<Set<Long>?> = if (user.can("READ_LOAN")) {
+        val inArrears: Flow<Set<Long>?> = if (access.canView(AppFeature.LOAN)) {
             dashboardRepository.loansStream(
                 DashboardRepository.STATUS_ACTIVE,
                 viewModelScope,
@@ -234,20 +242,20 @@ class HomeViewModel(
     private fun workQueueCard(user: User, scope: Flow<DashboardScope>): Flow<ScreenState<HomeCard>>? {
         val q = HomeCardId.WORK_QUEUE
         val parts = buildList<Flow<ScreenState<Pair<String, Int>>>> {
-            if (user.canAnyChecker()) {
+            if (access.hasAnyCheckerRight()) {
                 add(
                     checkerInboxRepository.checkerTasksStream(
                         viewModelScope,
                     ).on(q, key = CHECKER).state.mapContent { t, _ -> CHECKER to t.size },
                 )
             }
-            if (user.can("READ_LOAN")) {
+            if (access.canView(AppFeature.LOAN)) {
                 for (status in listOf(DashboardRepository.STATUS_SUBMITTED, DashboardRepository.STATUS_APPROVED)) {
                     val loans = dashboardRepository.loansStream(status, viewModelScope).on(q, key = "loans:$status")
                     add(loans.state.combineContent(scope) { list, sc, _ -> "loans:$status" to list.ownedBy(sc).size })
                 }
             }
-            if (user.can("READ_CLIENT")) {
+            if (access.canView(AppFeature.CLIENT)) {
                 add(
                     dashboardRepository.clientCountStream(
                         user.officeId,
@@ -256,7 +264,7 @@ class HomeViewModel(
                     ).on(q, key = PENDING).state.mapContent { n, _ -> PENDING to n },
                 )
             }
-            if (user.can("READ_RESCHEDULELOAN")) {
+            if (access.canView(AppFeature.RESCHEDULELOAN)) {
                 add(
                     checkerInboxRepository.rescheduleRequestsStream(
                         viewModelScope,
@@ -328,7 +336,7 @@ class HomeViewModel(
     ): Flow<ScreenState<HomeCard>>? {
         val p = HomeCardId.PORTFOLIO
         val parts = buildList<Flow<ScreenState<Pair<String, Any>>>> {
-            if (user.can("READ_LOAN")) {
+            if (access.canView(AppFeature.LOAN)) {
                 val active = dashboardRepository.loansStream(
                     DashboardRepository.STATUS_ACTIVE,
                     viewModelScope,
@@ -339,7 +347,7 @@ class HomeViewModel(
                     ) { list, sc, _ -> LOANS to portfolioOf(if (sc.staffId != null) list.ownedBy(sc) else list) },
                 )
             }
-            if (user.can("READ_CLIENT")) {
+            if (access.canView(AppFeature.CLIENT)) {
                 add(
                     dashboardRepository.clientCountStream(
                         user.officeId,
@@ -348,7 +356,7 @@ class HomeViewModel(
                     ).on(p, key = "activeClients").state.mapContent { n, _ -> CLIENTS to n },
                 )
             }
-            if (user.can("READ_SAVINGSACCOUNT")) {
+            if (access.canView(AppFeature.SAVINGSACCOUNT)) {
                 val savings = dashboardRepository.savingsStream(viewModelScope).on(p, key = SAVINGS)
                 add(
                     savings.state.combineContent(scope) { list, sc, _ ->
@@ -359,7 +367,7 @@ class HomeViewModel(
                     },
                 )
             }
-            if (user.can("READ_GROUP")) {
+            if (access.canView(AppFeature.GROUP)) {
                 val groups = groupRepository.groupsStream(viewModelScope).on(p, key = GROUPS)
                 add(
                     groups.state.combineContent(scope) { list, sc, _ ->
@@ -373,7 +381,7 @@ class HomeViewModel(
                     },
                 )
             }
-            if (user.can("READ_CENTER")) {
+            if (access.canView(AppFeature.CENTER)) {
                 add(
                     centers().on(
                         p,
@@ -543,3 +551,14 @@ private fun <T> Flow<ScreenState<T>>.thenCard(inner: (T) -> Flow<ScreenState<Hom
                 flowOf(state).mapContent<T, HomeCard> { _, _ -> error("unreachable: state is not Content") }
             }
         }
+
+/** Whether the user may use [this] quick action: creates need CREATE, the rest need what they open. */
+private fun QuickAction.isAllowed(access: Access): Boolean = when (this) {
+    QuickAction.NEW_CLIENT -> access.isAllowed(AppFeature.CLIENT, UserAction.CREATE)
+    QuickAction.NEW_GROUP -> access.isAllowed(AppFeature.GROUP, UserAction.CREATE)
+    QuickAction.NEW_CENTER -> access.isAllowed(AppFeature.CENTER, UserAction.CREATE)
+    QuickAction.COLLECTION_SHEET -> access.canView(AppFeature.COLLECTIONSHEET)
+    QuickAction.RUN_REPORTS -> access.canRunReports()
+    // Searching and the path tracker read only what the user can already see.
+    QuickAction.SEARCH, QuickAction.PATH_TRACKER -> true
+}

@@ -448,14 +448,14 @@ private fun PrimaryActionButton(
     onAction: (LoanSummaryAction) -> Unit,
 ) {
     val action = loan.status.primaryAction()
+    // An action the user may not take (or that has nowhere to go) is not drawn at all — the role
+    // rule (MIFOSAC-792): a user does not see what they cannot do.
+    if (action != null && action !in availableActions) return
 
     AppButton(
-        // CLOSED has no action at all, so the button is inert by derivation rather than by a
-        // second `isButtonActive()` predicate that could disagree with the label. An action whose
-        // destination is not ported is disabled for the same reason as on the loan profile:
-        // absent is impossible here (the original always draws this button), so disabled-with-its-
-        // real-label is the honest rendering.
-        enabled = action != null && action in availableActions,
+        // CLOSED has no action at all, so the button stays as an inert status label ("Loan
+        // Closed") by derivation rather than by a second predicate that could disagree with it.
+        enabled = action != null,
         onClick = { onAction(LoanSummaryAction.OnPrimaryActionClick(loan.status)) },
         modifier = Modifier
             .fillMaxWidth()
