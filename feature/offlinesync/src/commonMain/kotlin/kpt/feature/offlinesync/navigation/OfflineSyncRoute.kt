@@ -13,7 +13,9 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
+import kpt.core.model.access.GatedLink
 import kpt.core.model.offline.RecordKind
+import kpt.core.ui.access.ifAllowed
 import kpt.feature.offlinesync.ui.OfflineSyncScreen
 
 /** Settings → Offline sync. */
@@ -30,9 +32,9 @@ data object OfflineSyncRoute
  * @property openDrafts opens Settings → Sync and drafts
  */
 data class OfflineSyncLinks(
-    val openCenter: (centerId: Int) -> Unit,
-    val openGroup: (groupId: Int) -> Unit,
-    val openClient: (clientId: Int) -> Unit,
+    val openCenter: GatedLink<(centerId: Int) -> Unit>,
+    val openGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openClient: GatedLink<(clientId: Int) -> Unit>,
     val openDrafts: () -> Unit,
 )
 
@@ -42,13 +44,17 @@ data class OfflineSyncLinks(
  */
 fun NavGraphBuilder.offlineSyncDestination(navController: NavController, links: OfflineSyncLinks) {
     composableWithPushTransitions<OfflineSyncRoute> {
+        // A record opens only when the user may read its kind.
+        val openCenter = links.openCenter.ifAllowed()
+        val openGroup = links.openGroup.ifAllowed()
+        val openClient = links.openClient.ifAllowed()
         OfflineSyncScreen(
             onNavigateBack = { navController.popBackStack() },
             onOpenRecord = { kind, id ->
                 when (kind) {
-                    RecordKind.CENTRE -> links.openCenter(id)
-                    RecordKind.GROUP -> links.openGroup(id)
-                    RecordKind.CLIENT -> links.openClient(id)
+                    RecordKind.CENTRE -> openCenter?.invoke(id)
+                    RecordKind.GROUP -> openGroup?.invoke(id)
+                    RecordKind.CLIENT -> openClient?.invoke(id)
                 }
             },
             onOpenDrafts = links.openDrafts,

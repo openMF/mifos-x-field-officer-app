@@ -10,16 +10,22 @@
 package cmp.navigation.registry
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navOptions
 import cmp.navigation.authenticated.AuthenticatedGraphRoute
 import cmp.navigation.rootnav.RootNavScreen
+import kpt.core.data.access.AccessControl
+import kpt.core.ui.access.LocalAccess
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.settings.serverconfig.serverConfigDestination
 import kpt.feature.signin.SignInRoute
 import kpt.feature.signin.signInDestination
+import org.koin.compose.koinInject
 
 /**
  * ForkAppShell — the FORK-OWNED seam for the app root, so a fork never edits the template's
@@ -43,8 +49,14 @@ object ForkAppShell {
      * Wraps the whole app, outside the theme: the place for an SDK's composition-time init (ads, a
      * consent UI) and app-wide `CompositionLocalProvider`s. Forks did this by editing `SharedApp.kt`
      * (5 of 21); the default renders the app unchanged.
+     *
+     * This fork provides [LocalAccess] here — what the signed-in user may do, live from
+     * `AccessControl` — so every gated tab, link and action below reads the same answer.
      */
-    val wrap: @Composable (content: @Composable () -> Unit) -> Unit = { content -> content() }
+    val wrap: @Composable (content: @Composable () -> Unit) -> Unit = { content ->
+        val access by koinInject<AccessControl>().access.collectAsState()
+        CompositionLocalProvider(LocalAccess provides access) { content() }
+    }
 
     /**
      * The app's root content inside the theme. The default is the template's navigation root; a fork

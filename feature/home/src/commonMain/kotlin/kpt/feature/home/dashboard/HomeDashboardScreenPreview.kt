@@ -149,6 +149,7 @@ private fun state(
         HomeCardSlot(HomeCardId.PORTFOLIO, all ?: content(demoPortfolio)),
     ),
     quickActions = demoQuickActions,
+    canOpenCollectionSheet = true,
     draftCount = 1,
     recent = demoRecent(),
 )

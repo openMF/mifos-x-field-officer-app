@@ -25,6 +25,7 @@ import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
 import kpt.core.model.auth.ChangePasswordRequest
 import kpt.core.model.auth.PostAuthenticationRequest
 import kpt.core.model.auth.PostAuthenticationResponse
+import kpt.core.model.shared.RoleData
 import kpt.core.network.mifos.auth.api.AuthApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,6 +83,8 @@ class AuthCommandRepositoryTest {
                 },
                 officeId = 1,
                 officeName = "Head Office",
+                roles = listOf(RoleData(id = 12, name = "Field officer")),
+                permissions = listOf("READ_LOAN", "CREATE_CLIENT"),
             )
 
         override suspend fun changePassword(userId: Long, request: ChangePasswordRequest) {
@@ -130,6 +133,16 @@ class AuthCommandRepositoryTest {
         // Cited as the lock in the original port's comment, but it never existed until now.
         repository().authenticate(request)
         assertNull(preferences.fineractUser.value.password)
+    }
+
+    @Test
+    fun theRolesAndPermissionsOfTheSignInAreKept() = runTest {
+        // Roles used to be parsed and then dropped here, leaving `User.roles` always empty.
+        repository().authenticate(request)
+
+        val user = preferences.fineractUser.value
+        assertEquals(listOf(12 to "Field officer"), user.roles.map { it.id to it.name })
+        assertEquals(listOf("READ_LOAN", "CREATE_CLIENT"), user.permissions)
     }
 
     @Test

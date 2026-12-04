@@ -168,22 +168,25 @@ internal fun LoanProfileContent(
 
                 Spacer(Modifier.height(KptTheme.spacing.md))
 
-                AppButton(
-                    // Carries the status the card just rendered, so the button and the chip cannot
-                    // describe different loans.
-                    onClick = { onAction(LoanProfileAction.OnPrimaryActionClick(profileStatus)) },
-                    // UNKNOWN has no action of its own — it falls through to account details, so
-                    // it is live only when THAT is wired. See this file's header.
-                    enabled = profileStatus.primaryAction()
-                        ?.let { it in availableActions }
-                        ?: accountDetailsAvailable,
-                    modifier = Modifier.fillMaxWidth().testTag(LoanProfileTestTags.PRIMARY_ACTION),
-                ) {
-                    Text(
-                        text = stringResource(profileStatus.primaryActionLabel()),
-                        style = AppTypography.labelMediumEmphasized,
-                        color = KptTheme.colorScheme.onPrimary,
-                    )
+                // An action the user may not take (or that has nowhere to go) is not drawn at all —
+                // the role rule (MIFOSAC-792): a user does not see what they cannot do.
+                val primaryAction = profileStatus.primaryAction()
+                if (primaryAction == null || primaryAction in availableActions) {
+                    AppButton(
+                        // Carries the status the card just rendered, so the button and the chip
+                        // cannot describe different loans.
+                        onClick = { onAction(LoanProfileAction.OnPrimaryActionClick(profileStatus)) },
+                        // UNKNOWN has no action of its own — it falls through to account details,
+                        // so it is live only when THAT is wired. See this file's header.
+                        enabled = primaryAction != null || accountDetailsAvailable,
+                        modifier = Modifier.fillMaxWidth().testTag(LoanProfileTestTags.PRIMARY_ACTION),
+                    ) {
+                        Text(
+                            text = stringResource(profileStatus.primaryActionLabel()),
+                            style = AppTypography.labelMediumEmphasized,
+                            color = KptTheme.colorScheme.onPrimary,
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(KptTheme.spacing.lg))

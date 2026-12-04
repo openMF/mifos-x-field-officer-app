@@ -99,6 +99,7 @@ internal fun SavingsSummaryScreen(
     onBackPressed: () -> Unit,
     modifier: Modifier = Modifier,
     onTransaction: ((String, Int, TransactionKind) -> Unit)? = null,
+    allowedTransactions: Set<TransactionKind> = TransactionKind.entries.toSet(),
     onApprove: ((Int) -> Unit)? = null,
     onActivate: ((Int) -> Unit)? = null,
     onDocuments: ((Int) -> Unit)? = null,
@@ -127,6 +128,9 @@ internal fun SavingsSummaryScreen(
         account = account,
         // Each control needs BOTH a permitting status and somewhere to send it.
         canTransact = onTransaction != null,
+        // Deposit and withdraw are separate permissions: each button needs its own.
+        canDeposit = onTransaction != null && TransactionKind.DEPOSIT in allowedTransactions,
+        canWithdraw = onTransaction != null && TransactionKind.WITHDRAWAL in allowedTransactions,
         canApprove = onApprove != null,
         canActivate = onActivate != null,
         canOpenDocuments = onDocuments != null,
@@ -156,6 +160,8 @@ internal fun SavingsSummaryContent(
     canApprove: Boolean = false,
     canActivate: Boolean = false,
     canOpenDocuments: Boolean = false,
+    canDeposit: Boolean = canTransact,
+    canWithdraw: Boolean = canTransact,
     canOpenCharges: Boolean = false,
     canOpenMoreInfo: Boolean = false,
 ) {
@@ -190,7 +196,8 @@ internal fun SavingsSummaryContent(
 
                 ActionRow(
                     summary = summary,
-                    canTransact = canTransact,
+                    canDeposit = canDeposit,
+                    canWithdraw = canWithdraw,
                     canApprove = canApprove,
                     canActivate = canActivate,
                     onAction = onAction,
@@ -391,7 +398,8 @@ private fun TransactionRow(
 @Composable
 private fun ActionRow(
     summary: SavingsSummary,
-    canTransact: Boolean,
+    canDeposit: Boolean,
+    canWithdraw: Boolean,
     canApprove: Boolean,
     canActivate: Boolean,
     onAction: (SavingsSummaryAction) -> Unit,
@@ -404,16 +412,20 @@ private fun ActionRow(
         horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
     ) {
         when (summary.available) {
-            SavingsAction.TRANSACT -> if (canTransact) {
-                OutlinedButton(
-                    onClick = { onAction(SavingsSummaryAction.WithdrawClicked) },
-                    modifier = Modifier.weight(1f).testTag(SavingsSummaryTestTags.WITHDRAW),
-                ) { Text(stringResource(Res.string.feature_savings_withdraw)) }
+            SavingsAction.TRANSACT -> {
+                if (canWithdraw) {
+                    OutlinedButton(
+                        onClick = { onAction(SavingsSummaryAction.WithdrawClicked) },
+                        modifier = Modifier.weight(1f).testTag(SavingsSummaryTestTags.WITHDRAW),
+                    ) { Text(stringResource(Res.string.feature_savings_withdraw)) }
+                }
 
-                Button(
-                    onClick = { onAction(SavingsSummaryAction.DepositClicked) },
-                    modifier = Modifier.weight(1f).testTag(SavingsSummaryTestTags.DEPOSIT),
-                ) { Text(stringResource(Res.string.feature_savings_deposit)) }
+                if (canDeposit) {
+                    Button(
+                        onClick = { onAction(SavingsSummaryAction.DepositClicked) },
+                        modifier = Modifier.weight(1f).testTag(SavingsSummaryTestTags.DEPOSIT),
+                    ) { Text(stringResource(Res.string.feature_savings_deposit)) }
+                }
             }
 
             SavingsAction.APPROVE -> if (canApprove) {

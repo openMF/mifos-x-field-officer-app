@@ -17,6 +17,11 @@ import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.composableWithStayTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.GatedLink
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.ifAllowed
+import kpt.core.ui.access.isAllowed
 import kpt.feature.center.create.CreateCenterScreen
 import kpt.feature.center.detail.CenterDetailScreen
 import kpt.feature.center.list.CenterListScreen
@@ -58,16 +63,18 @@ fun NavController.navigateToCreateCenter(navOptions: NavOptions? = null) = navig
 
 /**
  * Where the centre screens lead outside this feature. A feature never depends on another, so these are
- * callbacks; `ForkFeatureRegistry` fills them with the owning feature's `navigateTo…`.
+ * callbacks; `ForkFeatureRegistry` fills them with the owning feature's `navigateTo…`, each gated by
+ * the permission `AppFlow` declares — a link the user may not use resolves to null and its button
+ * is not shown.
  *
  * @property openGroup opens a group's details
  * @property activateCenter opens the activation form for a centre
  * @property addSavingsApplication opens a savings application owned by the centre (a Fineract group)
  */
 data class CenterLinks(
-    val openGroup: (groupId: Int) -> Unit,
-    val activateCenter: (centerId: Int) -> Unit,
-    val addSavingsApplication: (centerId: Int) -> Unit,
+    val openGroup: GatedLink<(groupId: Int) -> Unit>,
+    val activateCenter: GatedLink<(centerId: Int) -> Unit>,
+    val addSavingsApplication: GatedLink<(centerId: Int) -> Unit>,
 )
 
 /**
@@ -78,9 +85,10 @@ data class CenterLinks(
  */
 fun NavGraphBuilder.centerListDestination(navController: NavController, links: CenterLinks) {
     composableWithStayTransitions<CenterListRoute> {
+        val canCreate = isAllowed(AppFeature.CENTER, UserAction.CREATE)
         CenterListScreen(
             onCenterClick = navController::navigateToCenterDetail,
-            onCreateCenter = navController::navigateToCreateCenter,
+            onCreateCenter = { navController.navigateToCreateCenter() }.takeIf { canCreate },
         )
     }
 
@@ -98,11 +106,11 @@ fun NavGraphBuilder.centerListDestination(navController: NavController, links: C
         CenterDetailScreen(
             onBackClick = navController::popBackStackSafely,
             // Group detail is owned by feature/groups; live now that it has landed.
-            onGroupClick = links.openGroup,
-            onActivate = links.activateCenter,
+            onGroupClick = links.openGroup.ifAllowed(),
+            onActivate = links.activateCenter.ifAllowed(),
             // The original's "Add savings account". A centre is a Fineract GROUP (level 1), so the
             // application goes as a group one (see ForkFeatureRegistry).
-            onAddSavingsAccount = links.addSavingsApplication,
+            onAddSavingsAccount = links.addSavingsApplication.ifAllowed(),
         )
     }
 }
@@ -120,11 +128,12 @@ fun NavGraphBuilder.centerListDestination(navController: NavController, links: C
 fun NavGraphBuilder.centerTabGraph(outerNav: NavController) {
     navigation<CenterDestination>(startDestination = CenterListRoute) {
         composableWithStayTransitions<CenterListRoute> {
+            val canCreate = isAllowed(AppFeature.CENTER, UserAction.CREATE)
             CenterListScreen(
                 onCenterClick = outerNav::navigateToCenterDetail,
                 // The TAB copy of the list — the one officers actually use. Wiring only the other
                 // registration would ship a FAB on one entry path and not on the one people take.
-                onCreateCenter = outerNav::navigateToCreateCenter,
+                onCreateCenter = { outerNav.navigateToCreateCenter() }.takeIf { canCreate },
             )
         }
     }

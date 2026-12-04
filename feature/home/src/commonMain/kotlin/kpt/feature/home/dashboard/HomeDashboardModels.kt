@@ -173,6 +173,8 @@ data class HomeUiState(
     val cards: List<HomeCardSlot> = emptyList(),
     /** The quick-action tiles to show, in order. */
     val quickActions: List<QuickAction> = emptyList(),
+    /** True when the user may open the collection sheet, so the collections card links to it. */
+    val canOpenCollectionSheet: Boolean = false,
     /** Unsynced local drafts — read from the device, so always known, never a loading slot. */
     val draftCount: Int = 0,
     /** Recently opened records (local, per user) — newest first; the card hides when empty. */

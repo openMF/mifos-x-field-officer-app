@@ -18,6 +18,11 @@ import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.composableWithStayTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.common.utils.Constants
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.GatedLink
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.ifAllowed
+import kpt.core.ui.access.isAllowed
 import kpt.feature.groups.create.CreateGroupScreen
 import kpt.feature.groups.detail.GroupsDetailScreen
 import kpt.feature.groups.list.GroupsListScreen
@@ -73,15 +78,15 @@ fun NavController.navigateToCreateGroup(navOptions: NavOptions? = null) =
  * @property openClientProfile opens a client's profile
  */
 data class GroupLinks(
-    val activateGroup: (groupId: Int) -> Unit,
-    val openDocumentList: (entityType: String, entityId: Int) -> Unit,
-    val openDataTableList: (appTable: String, entityId: Int) -> Unit,
-    val openGroupLoanApplication: (groupId: Int) -> Unit,
-    val openSavingsApplication: (ownerId: Int, isGroup: Boolean) -> Unit,
-    val openNotes: (resourceType: String, resourceId: Int) -> Unit,
-    val openLoanSummary: (loanId: Int) -> Unit,
-    val openSavingsSummary: (accountId: Int, accountType: String) -> Unit,
-    val openClientProfile: (clientId: Int) -> Unit,
+    val activateGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
+    val openDataTableList: GatedLink<(appTable: String, entityId: Int) -> Unit>,
+    val openGroupLoanApplication: GatedLink<(groupId: Int) -> Unit>,
+    val openSavingsApplication: GatedLink<(ownerId: Int, isGroup: Boolean) -> Unit>,
+    val openNotes: GatedLink<(resourceType: String, resourceId: Int) -> Unit>,
+    val openLoanSummary: GatedLink<(loanId: Int) -> Unit>,
+    val openSavingsSummary: GatedLink<(accountId: Int, accountType: String) -> Unit>,
+    val openClientProfile: GatedLink<(clientId: Int) -> Unit>,
 )
 
 /**
@@ -95,9 +100,10 @@ data class GroupLinks(
  */
 fun NavGraphBuilder.groupsListDestination(navController: NavController, links: GroupLinks) {
     composableWithStayTransitions<GroupsListRoute> {
+        val canCreate = isAllowed(AppFeature.GROUP, UserAction.CREATE)
         GroupsListScreen(
             onGroupClick = navController::navigateToGroupsDetail,
-            onCreateGroup = navController::navigateToCreateGroup,
+            onCreateGroup = { navController.navigateToCreateGroup() }.takeIf { canCreate },
         )
     }
 
@@ -117,35 +123,39 @@ fun NavGraphBuilder.groupsListDestination(navController: NavController, links: G
     }
 
     composableWithPushTransitions<GroupsDetailRoute> {
+        val openDocumentList = links.openDocumentList.ifAllowed()
+        val openDataTableList = links.openDataTableList.ifAllowed()
+        val openSavingsApplication = links.openSavingsApplication.ifAllowed()
+        val openNotes = links.openNotes.ifAllowed()
         GroupsDetailScreen(
             onBackClick = navController::popBackStackSafely,
-            onActivate = links.activateGroup,
+            onActivate = links.activateGroup.ifAllowed(),
             // The generic document list, scoped to this group — the original's `loadDocumentList`.
-            onDocuments = { groupId ->
-                links.openDocumentList(Constants.ENTITY_TYPE_GROUPS, groupId)
+            onDocuments = openDocumentList?.let { open ->
+                { groupId -> open(Constants.ENTITY_TYPE_GROUPS, groupId) }
             },
             // The group's datatables. The APPLICATION table name is what selects them — the
             // original passed `Constants.DATA_TABLE_NAME_GROUP` here.
-            onDataTables = { groupId ->
-                links.openDataTableList(Constants.DATA_TABLE_NAME_GROUP, groupId)
+            onDataTables = openDataTableList?.let { open ->
+                { groupId -> open(Constants.DATA_TABLE_NAME_GROUP, groupId) }
             },
             // The group loan application form in `feature/loan` — the original's
             // `addGroupLoanAccount`. This edge is what makes `GroupLoanApplicationRoute`
             // reachable; it was registered and caller-less until S4k.
-            onAddLoanAccount = links.openGroupLoanApplication,
+            onAddLoanAccount = links.openGroupLoanApplication.ifAllowed(),
             // The savings application in `feature/savings`, as a GROUP application — the original's
             // `addSavingsAccount` edge passed `(groupId, 0, true)` into a wizard that read only the
             // client id, so this path created an application against client 0.
-            onAddSavingsAccount = { groupId ->
-                links.openSavingsApplication(groupId, true)
+            onAddSavingsAccount = openSavingsApplication?.let { open ->
+                { groupId -> open(groupId, true) }
             },
             // The original's `loadNotes = navigateToNoteScreen` with the group as owner.
-            onNotes = { groupId -> links.openNotes(Constants.ENTITY_TYPE_GROUPS, groupId) },
+            onNotes = openNotes?.let { open -> { groupId -> open(Constants.ENTITY_TYPE_GROUPS, groupId) } },
             // The original's `loadLoanAccountSummary` / `loadSavingsAccountSummary`.
-            onOpenLoan = links.openLoanSummary,
-            onOpenSavings = links.openSavingsSummary,
+            onOpenLoan = links.openLoanSummary.ifAllowed(),
+            onOpenSavings = links.openSavingsSummary.ifAllowed(),
             // A member row opens that client's profile.
-            onOpenClient = links.openClientProfile,
+            onOpenClient = links.openClientProfile.ifAllowed(),
         )
     }
 }
@@ -166,9 +176,10 @@ fun NavGraphBuilder.groupsTabGraph(outerNav: NavController) {
             // The TAB-graph copy — the path a field officer actually takes from the bottom
             // bar. Wiring only the other call site would ship a FAB that exists on one entry
             // path and is missing on the one people use.
+            val canCreate = isAllowed(AppFeature.GROUP, UserAction.CREATE)
             GroupsListScreen(
                 onGroupClick = outerNav::navigateToGroupsDetail,
-                onCreateGroup = outerNav::navigateToCreateGroup,
+                onCreateGroup = { outerNav.navigateToCreateGroup() }.takeIf { canCreate },
             )
         }
     }

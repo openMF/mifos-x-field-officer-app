@@ -12,7 +12,6 @@ package kpt.feature.loan.profile
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -99,7 +98,7 @@ class LoanProfileScreenUiTest {
     }
 
     @Test
-    fun anUnportedActionRendersItsRealLabelDisabledRatherThanDoingNothing() = runComposeUiTest {
+    fun anActionTheUserMayNotTakeIsNotShown() = runComposeUiTest {
         setContent {
             KptTheme {
                 LoanProfileContent(
@@ -111,11 +110,10 @@ class LoanProfileScreenUiTest {
                 )
             }
         }
-        // Disabled, not hidden: this is the screen's one call to action and the original always
-        // draws it. The label still names the action that belongs to this loan's status, which is
-        // true and useful; a live button that silently did nothing would not be.
-        onNodeWithTag(LoanProfileTestTags.PRIMARY_ACTION).assertIsNotEnabled()
-        onNodeWithText("Make Repayment").assertIsDisplayed()
+        // Hidden, not disabled (MIFOSAC-792): a user does not see an action they cannot take — e.g.
+        // a field officer without REPAYMENT_LOAN on an active loan.
+        onNodeWithTag(LoanProfileTestTags.PRIMARY_ACTION).assertDoesNotExist()
+        onNodeWithText("Make Repayment").assertDoesNotExist()
     }
 
     @Test
@@ -126,6 +124,9 @@ class LoanProfileScreenUiTest {
                     loan = loan,
                     status = ScreenState.Content(LoanProfileStatus.OVERPAID),
                     onAction = {},
+                    // Allowed, so the button is drawn: what is checked is that its label follows
+                    // the same status as the chip.
+                    availableActions = setOf(LoanPrimaryAction.Transfer),
                 )
             }
         }
