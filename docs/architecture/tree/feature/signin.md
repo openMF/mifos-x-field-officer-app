@@ -1,7 +1,7 @@
 # `feature/signin/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 19 tracked files — 9× `.kt`, 5× `.png`, 2× `.md`, 2× `.xml`, 1× `.kts`
+> **Measured:** 21 tracked files — 9× `.kt`, 7× `.png`, 2× `.md`, 2× `.xml`, 1× `.kts`
 
 **9 Kotlin files** — 1 screen(s), 1 ViewModel(s).
 
@@ -23,10 +23,10 @@ ViewModels: `SignInViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/signin sha=f416fcb6bced687106735db29690043cf8d6c1ad -->
+<!-- api-docs:begin module=feature/signin sha=db4dcb61b3f2707e342854847cc4d84e14a2cb5b -->
 ## API reference
 
-_Generated from `feature/signin` at tree `f416fcb6bced` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/signin` at tree `db4dcb61b3f2` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -86,10 +86,10 @@ object SignInTestTags
 ```
 Stable handles for the login screen — asserted by UI tests, never shown to a user.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:208</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:213</code></summary>
 
 ```kotlin
-                    .verticalScroll(rememberScrollState())
+                    .adaptiveContentWidth(ContentWidth.Form)
                     .padding(horizontal = 24.dp)
                     .testTag(SignInTestTags.SCREEN),
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -139,7 +139,7 @@ data class SignInState(
 ```
 What the sign-in screen shows: the typed credentials, the server, lockout progress and the biometric shortcut.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:168</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:170</code></summary>
 
 ```kotlin
 @Composable
@@ -158,7 +158,7 @@ enum class SignInError
 ```
 Distinct causes, because the officer's next step differs for each.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:335</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:340</code></summary>
 
 ```kotlin
         // the server rejected it with a message the user could do nothing about.
@@ -177,7 +177,7 @@ sealed interface SignInAction
 ```
 What the officer did on the sign-in screen.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:169</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:171</code></summary>
 
 ```kotlin
 internal fun SignInContent(
@@ -196,7 +196,7 @@ sealed interface SignInEvent
 ```
 One-off effects of the sign-in screen, for the screen to act on.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:149</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:151</code></summary>
 
 ```kotlin
         viewModel.eventFlow.collect { event ->

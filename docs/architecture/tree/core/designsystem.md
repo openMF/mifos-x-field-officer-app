@@ -727,7 +727,7 @@ fun AppCard(
 ```
 Card with the app's default shape, elevation and colours; clickable when `onClick` is set.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:156</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:162</code></summary>
 
 ```kotlin
                 }
@@ -864,7 +864,7 @@ data class AppPasswordToggle(
 ```
 Password visibility toggle state. `isDisplayed` left null shows the toggle for password fields (`KeyboardType.Password`) only.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:376</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:381</code></summary>
 
 ```kotlin
         // while there is no error, an error icon instead when there is one. Disabling

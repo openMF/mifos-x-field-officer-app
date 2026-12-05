@@ -1,9 +1,9 @@
 # `feature/appflow/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 12 tracked files — 8× `.kt`, 2× `.xml`, 1× `.md`, 1× `.kts`
+> **Measured:** 17 tracked files — 10× `.kt`, 3× `.png`, 2× `.xml`, 1× `.md`, 1× `.kts`
 
-**8 Kotlin files** — 1 screen(s), 0 ViewModel(s).
+**10 Kotlin files** — 1 screen(s), 0 ViewModel(s).
 
 Screens: `AllFeaturesScreen`
 
@@ -18,10 +18,10 @@ Screens: `AllFeaturesScreen`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/appflow sha=80babbbb9112cec7deaef1501c456699ece61110 -->
+<!-- api-docs:begin module=feature/appflow sha=0d8c3495914b004dcbc7c7d5c79ff707bceb8549 -->
 ## API reference
 
-_Generated from `feature/appflow` at tree `80babbbb9112` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/appflow` at tree `0d8c3495914b` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -41,7 +41,7 @@ data class AppFlowLinks(
 ```
 The screens All features can open, by feature — each an `AppFlow` gated link, so a row offers Open only when the user may use that entry.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:105</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:107</code></summary>
 
 ```kotlin
 /** Every permission the user's role holds, out of the whole catalogue: available, coming soon, or web app. */

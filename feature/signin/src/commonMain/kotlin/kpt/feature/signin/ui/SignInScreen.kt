@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kpt.core.base.designsystem.layout.ContentWidth
+import kpt.core.base.designsystem.layout.adaptiveContentWidth
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.platform.LocalUrlLauncher
 import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
@@ -204,6 +206,9 @@ internal fun SignInContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    // The whole window scrolls; the form stays one readable column on a tablet,
+                    // desktop or web window instead of fields stretched edge to edge.
+                    .adaptiveContentWidth(ContentWidth.Form)
                     .padding(horizontal = 24.dp)
                     .testTag(SignInTestTags.SCREEN),
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -612,7 +617,7 @@ internal fun ConsentText(onOpenTerms: () -> Unit, onOpenPrivacyPolicy: () -> Uni
         color = KptTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = modifier
-            .fillMaxWidth()
+            .adaptiveContentWidth(ContentWidth.Form)
             .padding(horizontal = 24.dp, vertical = 16.dp)
             .testTag(SignInTestTags.CONSENT),
     )

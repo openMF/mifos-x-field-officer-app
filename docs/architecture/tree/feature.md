@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 960 tracked files — 505× `.kt`, 195× `.xml`, 182× `.png`, 45× `.md`, 24× `.kts`
+> **Measured:** 967 tracked files — 507× `.kt`, 195× `.xml`, 187× `.png`, 45× `.md`, 24× `.kts`
 
 ## Shape
 
@@ -23,14 +23,14 @@
 | `feature/charge/` | 31 |
 | `feature/note/` | 30 |
 | `feature/report/` | 27 |
+| `feature/signin/` | 21 |
 | `feature/collectionsheet/` | 19 |
-| `feature/signin/` | 19 |
 | `feature/checkerinbox/` | 18 |
 | `feature/datatable/` | 18 |
 | `feature/activate/` | 17 |
+| `feature/appflow/` | 17 |
 | `feature/searchrecord/` | 17 |
 | `feature/about/` | 16 |
-| `feature/appflow/` | 12 |
 | (files at the root) | 1 |
 
 ## Modules
@@ -39,7 +39,7 @@
 |---|---|
 | `feature:about` | 7 Kotlin files — [guide](feature/about.md) |
 | `feature:activate` | 9 Kotlin files — [guide](feature/activate.md) |
-| `feature:appflow` | 8 Kotlin files — [guide](feature/appflow.md) |
+| `feature:appflow` | 10 Kotlin files — [guide](feature/appflow.md) |
 | `feature:center` | 20 Kotlin files — [guide](feature/center.md) |
 | `feature:charge` | 17 Kotlin files — [guide](feature/charge.md) |
 | `feature:checkerinbox` | 7 Kotlin files — [guide](feature/checkerinbox.md) |
@@ -68,7 +68,7 @@
 |---|---:|---|
 | `feature/about/` | 16 | [about](feature/about.md) |
 | `feature/activate/` | 17 | [activate](feature/activate.md) |
-| `feature/appflow/` | 12 | [appflow](feature/appflow.md) |
+| `feature/appflow/` | 17 | [appflow](feature/appflow.md) |
 | `feature/center/` | 34 | [center](feature/center.md) |
 | `feature/charge/` | 31 | [charge](feature/charge.md) |
 | `feature/checkerinbox/` | 18 | [checkerinbox](feature/checkerinbox.md) |
@@ -89,7 +89,7 @@
 | `feature/savings/` | 43 | [savings](feature/savings.md) |
 | `feature/searchrecord/` | 17 | [searchrecord](feature/searchrecord.md) |
 | `feature/settings/` | 85 | [settings](feature/settings.md) |
-| `feature/signin/` | 19 | [signin](feature/signin.md) |
+| `feature/signin/` | 21 | [signin](feature/signin.md) |
 
 ## Docs in the tree
 

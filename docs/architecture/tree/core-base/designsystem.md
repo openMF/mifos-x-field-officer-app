@@ -2,7 +2,7 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DESIGNSYSTEM.md`
-> **Measured:** 41 Kotlin files, 6 test files
+> **Measured:** 45 Kotlin files, 8 test files
 
 **Defines annotations:** `@ComponentDsl`, `@TopAppBarDsl`
 
@@ -10,7 +10,7 @@
 
 ## Principal types
 
-`AccessibilityProvider`, `Animatable`, `BarGeometry`, `BreakpointConfiguration`, `Clickable`, `ComponentColors`, `ComponentComposer`, `ComponentConfiguration`, `ComponentConfigurationScope`, `ComponentDsl`, `ComponentElevation`, `ComponentFactory`, `ComponentRegistry`, `ComponentRenderer`  …and 54 more
+`AccessibilityProvider`, `Animatable`, `BarGeometry`, `BreakpointConfiguration`, `Clickable`, `ComponentColors`, `ComponentComposer`, `ComponentConfiguration`, `ComponentConfigurationScope`, `ComponentDsl`, `ComponentElevation`, `ComponentFactory`, `ComponentRegistry`, `ComponentRenderer`  …and 57 more
 
 <!-- scaffold:end -->
 
@@ -18,10 +18,33 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/designsystem sha=09b77963fa63857fa6b9fefef89c25c33bc39c24 -->
+### Responsive screens (`layout/AdaptiveWidth.kt`, `layout/AdaptivePreview.kt`)
+
+Every screen is designed for three window widths — the Material window size classes:
+
+| `WindowWidth` | Width | Typical window |
+|---|---|---|
+| `Compact` | under 600dp | phone in portrait |
+| `Medium` | 600–840dp | small tablet, foldable, phone in landscape |
+| `Expanded` | 840dp and wider | tablet, desktop, web |
+
+- **Keep content readable — most screens need only this.** `Modifier.adaptiveContentWidth(ContentWidth.X)`
+  fills a phone and stops at `Form` (560dp), `Detail` (840dp) or `Wide` (1200dp) on wider windows,
+  centred. Put it after `verticalScroll` on a scrolling `Column` (the whole window still scrolls) or
+  directly on a `LazyColumn`.
+- **Change the layout only where it really changes** (one pane or two, list or grid): branch on
+  `currentWindowWidth()`, use `WindowWidth.columns` for a grid of cards, `KptResponsiveLayout` for whole
+  alternative layouts, or the list-detail / navigation-suite scaffolds in this package.
+- **Never read `LocalWindowInfo.containerSize` for a breakpoint.** It is in pixels; `currentWindowWidth()`
+  and `rememberResponsiveLayoutInfo()` read the official window size class (dp, recomposed on resize).
+- **Prove it at three widths.** Wrap a screen's `@Preview` in `AdaptivePreview(WindowWidth.Medium)` /
+  `AdaptivePreview(WindowWidth.Expanded)`; the device-free render tier captures each as a golden. In a
+  UI test, `AdaptivePreview(width)` plus `assertWidthIsEqualTo` pins the width a screen gives its content.
+
+<!-- api-docs:begin module=core-base/designsystem sha=f05b88aa67df27b329eeca41150a2dbf4f61937c -->
 ## API reference
 
-_Generated from `core-base/designsystem` at tree `09b77963fa63` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/designsystem` at tree `f05b88aa67df` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -416,7 +439,7 @@ fun AppCard(
 ```
 Material 3 elevated card for grouping related content (loan rows, form sections, dashboard tiles).
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:156</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:162</code></summary>
 
 ```kotlin
                 }
@@ -1544,6 +1567,116 @@ fun AdaptiveNavigationSuiteScaffold(
 ```
 A responsive scaffold that adapts the navigation UI (drawer, rail, or bottom bar) based on the current window size and device posture.
 
+### `core-base/designsystem/src/commonMain/kotlin/kpt/core/base/designsystem/layout/AdaptivePreview.kt`
+
+```kotlin
+val AdaptivePreviewHeight: Dp = 760.dp
+```
+The height `AdaptivePreview` renders at: fits the 1024 x 768 window of the desktop render tests.
+
+```kotlin
+fun AdaptivePreview(width: WindowWidth, modifier: Modifier = Modifier, content: @Composable () -> Unit)
+```
+Renders `content` as if the window were `width` wide: the window size the adaptive APIs read (`currentWindowWidth`, navigation suite, list-detail) and the space the layout gets both match.
+
+<details><summary>Example</summary>
+
+```kotlin
+@Preview
+@Composable
+internal fun SignInExpandedPreview() {
+    AdaptivePreview(WindowWidth.Expanded) { KptTheme { SignInContent(...) } }
+}
+```
+
+</details>
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesPreviews.kt:43</code></summary>
+
+```kotlin
+@Composable
+private fun AllFeatures(width: WindowWidth) {
+    AdaptivePreview(width) {
+        KptTheme { AllFeaturesContent(features = previewRole, opens = emptyMap(), onBack = {}) }
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun AdaptivePreview(width: Dp, height: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit)
+```
+`AdaptivePreview` at an exact window size, for tests at a breakpoint's edge.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesPreviews.kt:43</code></summary>
+
+```kotlin
+@Composable
+private fun AllFeatures(width: WindowWidth) {
+    AdaptivePreview(width) {
+        KptTheme { AllFeaturesContent(features = previewRole, opens = emptyMap(), onBack = {}) }
+    }
+}
+```
+
+</details>
+
+### `core-base/designsystem/src/commonMain/kotlin/kpt/core/base/designsystem/layout/AdaptiveWidth.kt`
+
+```kotlin
+enum class WindowWidth(
+```
+The three window widths every screen is designed for — the Material window size classes. Read it with `currentWindowWidth`. Most screens never need it: `adaptiveContentWidth` keeps a form or a detail readable at any width on its own.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesPreviews.kt:42</code></summary>
+
+```kotlin
+
+@Composable
+private fun AllFeatures(width: WindowWidth) {
+    AdaptivePreview(width) {
+        KptTheme { AllFeaturesContent(features = previewRole, opens = emptyMap(), onBack = {}) }
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun currentWindowWidth(): WindowWidth = currentWindowAdaptiveInfo().windowSizeClass.toWindowWidth()
+```
+The current `WindowWidth`, from the official window size class: density-correct (dp, not pixels) and recomposed when the window is resized — desktop, web, foldables and multi-window included.
+
+```kotlin
+fun WindowSizeClass.toWindowWidth(): WindowWidth = when
+```
+Maps a window size class onto the three widths the app designs for.
+
+```kotlin
+enum class ContentWidth(
+```
+The widest a kind of content may grow before it stops being comfortable to read or fill in.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:134</code></summary>
+
+```kotlin
+                .fillMaxSize()
+                .padding(padding)
+                .adaptiveContentWidth(ContentWidth.Detail)
+                .testTag(AllFeaturesTestTags.LIST),
+            contentPadding = PaddingValues(KptTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+        ) {
+```
+
+</details>
+
+```kotlin
+fun Modifier.adaptiveContentWidth(width: ContentWidth = ContentWidth.Form): Modifier = this
+```
+Fills the width up to `width`'s maximum and centers the content beyond it: full width on a phone, a centered column on a tablet, desktop or web window.
+
 ### `core-base/designsystem/src/commonMain/kotlin/kpt/core/base/designsystem/layout/KptFlowColumn.kt`
 
 ```kotlin
@@ -1657,10 +1790,38 @@ KptResponsiveLayout(
 
 </details>
 
+<details><summary>Used in the template — <code>core-base/designsystem/src/commonTest/kotlin/kpt/core/base/designsystem/layout/KptResponsiveLayoutUiTest.kt:51</code></summary>
+
+```kotlin
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                AdaptivePreview(width = width, height = 700.dp) {
+                    KptResponsiveLayout(
+                        compact = { shown = "compact" },
+                        medium = { shown = "medium" },
+                        expanded = { shown = "expanded" },
+                    )
+```
+
+</details>
+
 ```kotlin
 class ResponsiveLayoutInfo(
 ```
 Contains information about the current screen size and responsive breakpoints. This class provides both the raw screen dimensions and convenience boolean flags for determining which breakpoint the current screen size falls into.
+
+<details><summary>Used in the template — <code>core-base/designsystem/src/commonTest/kotlin/kpt/core/base/designsystem/layout/KptResponsiveLayoutUiTest.kt:31</code></summary>
+
+```kotlin
+    @Test
+    fun aHighDensityPhoneIsCompactAndReportsDp() = runComposeUiTest {
+        var info: ResponsiveLayoutInfo? = null
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2.75f)) {
+                AdaptivePreview(width = 393.dp, height = 873.dp) { info = rememberResponsiveLayoutInfo() }
+            }
+```
+
+</details>
 
 ```kotlin
 fun rememberResponsiveLayoutInfo(): ResponsiveLayoutInfo
@@ -2073,5 +2234,5 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithSlideTransitions(
 
 ---
 
-_64 type(s), 179 function(s)/property(ies); 233 carry KDoc at source; 20 authored example(s); 59 live call site(s)._
+_66 type(s), 185 function(s)/property(ies); 241 carry KDoc at source; 21 authored example(s); 65 live call site(s)._
 <!-- api-docs:end -->

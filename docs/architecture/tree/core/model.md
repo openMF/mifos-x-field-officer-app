@@ -1080,7 +1080,7 @@ data class Savings(
 ```
 Created by nellyk on 2/19/2016.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:462</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:468</code></summary>
 
 ```kotlin
         AppFlowArea.GROUPS -> Icons.Outlined.Groups
@@ -4179,16 +4179,16 @@ data class Role(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:479</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesPreviews.kt:29</code></summary>
 
 ```kotlin
-            .heightIn(min = 14.tw)
-            .clip(KptTheme.shapes.small)
-            .clickable(role = Role.Button, onClick = onClick)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.tw),
-    ) {
+ */
+
+private val previewRole = AppFlowMap.visibleTo(
+    Access(
+        listOf(
+            AppFeature.CLIENT to UserAction.READ,
+            AppFeature.CLIENT to UserAction.CREATE,
 ```
 
 </details>
