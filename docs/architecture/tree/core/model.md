@@ -1566,7 +1566,7 @@ data class CurrencyTotals(
 ```
 Money sums for one currency — never mixed across currencies.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:711</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:722</code></summary>
 
 ```kotlin
 /** col-span-2 bg-primary-container/40 — total outstanding per currency under a bank glyph (03 #portfolio_card). */

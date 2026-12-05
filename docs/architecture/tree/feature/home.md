@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=63c9074197781c404289ed207c4b8cc56253c356 -->
+<!-- api-docs:begin module=feature/home sha=c1c7fa64632e54b267305eb16de8d9e19f68456d -->
 ## API reference
 
-_Generated from `feature/home` at tree `63c907419778` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `c1c7fa64632e` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -107,7 +107,7 @@ sealed interface HomeCard
 ```
 One remote card's payload. Each card owns its own `ScreenState`, so one failure never blanks the rest.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:113</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:115</code></summary>
 
 ```kotlin
 
@@ -126,7 +126,7 @@ data class Money(val amount: Double, val currencyCode: String, val currencySymbo
 ```
 An amount in one currency — the dashboard never adds amounts across currencies.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:42</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:44</code></summary>
 
 ```kotlin
     clientsDue = 14,
@@ -144,7 +144,7 @@ data class MeetingToday(val centerId: Int, val name: String, val groups: Int, va
 ```
 A centre meeting due on the business date; `time` is `HH:mm` when the calendar carries one.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:59</code></summary>
 
 ```kotlin
 private val demoMeetings = HomeCard.Meetings(
@@ -162,7 +162,7 @@ data class HomeCardSlot(val id: HomeCardId, val state: ScreenState<HomeCard>)
 ```
 One dashboard card in its own load state.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:146</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:148</code></summary>
 
 ```kotlin
     header = demoHeader,
@@ -237,7 +237,7 @@ sealed interface HomeNavigation
 ```
 Where a tap goes; the nav graph owns the destinations.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:374</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:376</code></summary>
 
 ```kotlin
 
@@ -263,16 +263,15 @@ fun HomeDashboardScreenContent(
 ```
 The stateless dashboard: header, the four remote cards each in its own load state, quick actions and recent records. Taps go to `onNavigate`; `onRetry` reloads one card and `onRefresh` (pull-to-refresh) reloads them all.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:161</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:166</code></summary>
 
 ```kotlin
-    // Light, on the app background — the scheme every Stitch render is drawn in.
-    Surface(color = KptBaseTheme.colorScheme.background) {
-        HomeDashboardScreenContent(state = state, onRetry = {}, onRefresh = {}, onNavigate = {})
+    CompositionLocalProvider(LocalMeetingClock provides { LocalTime(12, 0) }) {
+        Surface(color = KptBaseTheme.colorScheme.background) {
+            HomeDashboardScreenContent(state = state, onRetry = {}, onRefresh = {}, onNavigate = {})
+        }
     }
 }
-
-/** 01-home-loading */
 ```
 
 </details>
