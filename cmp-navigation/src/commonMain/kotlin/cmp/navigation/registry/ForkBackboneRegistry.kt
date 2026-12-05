@@ -21,7 +21,6 @@ import kpt.feature.appflow.navigation.navigateToAllFeatures
 import kpt.feature.center.navigation.navigateToCenterDetail
 import kpt.feature.center.navigation.navigateToCreateCenter
 import kpt.feature.checkerinbox.navigation.navigateToCheckerInbox
-import kpt.feature.client.navigation.navigateToClientList
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.client.navigation.navigateToCreateNewClient
 import kpt.feature.collectionsheet.navigation.navigateToIndividualCollectionSheet
@@ -32,6 +31,8 @@ import kpt.feature.home.dashboard.HomeNavigation
 import kpt.feature.home.dashboard.QuickAction
 import kpt.feature.home.dashboard.loanQueueDestination
 import kpt.feature.home.dashboard.navigateToLoanQueue
+import kpt.feature.home.dashboard.navigateToPendingClients
+import kpt.feature.home.dashboard.pendingClientsDestination
 import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.notification.navigation.navigateToNotifications
 import kpt.feature.offlinesync.navigation.navigateToOfflineSync
@@ -178,6 +179,11 @@ object ForkBackboneRegistry {
             onBack = { navController.popBackStackSafely() },
             onLoanClick = { loanId -> navController.navigateToLoanProfile(loanId.toInt()) },
         )
+        // Clients pending activation: the client's profile offers Activate (gated by ACTIVATE_CLIENT).
+        pendingClientsDestination(
+            onBack = { navController.popBackStackSafely() },
+            onClientClick = { clientId -> navController.navigateToClientProfile(clientId.toInt()) },
+        )
     }
 }
 
@@ -187,8 +193,7 @@ private fun NavController.navigateHome(target: HomeNavigation) = when (target) {
     HomeNavigation.CheckerInbox -> navigateToCheckerInbox()
     HomeNavigation.Reschedules -> navigateToCheckerInbox(reschedules = true)
     is HomeNavigation.LoanQueue -> navigateToLoanQueue(target.status)
-    // ponytail: the client list has no status filter yet, so this opens the full list.
-    HomeNavigation.PendingClients -> navigateToClientList()
+    HomeNavigation.PendingClients -> navigateToPendingClients()
     HomeNavigation.Drafts -> navigateToSyncAndDrafts()
     HomeNavigation.Settings -> navigateToSettings()
     HomeNavigation.Profile -> navigateToProfile()

@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=70096c89b369d9d6f004882a943c3186e68b1aa4 -->
+<!-- api-docs:begin module=core/data sha=6dff54907f734571464912af92aedbce4ae58ba3 -->
 ## API reference
 
-_Generated from `core/data` at tree `70096c89b369` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `6dff54907f73` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -417,6 +417,7 @@ Home dashboard reads — each its own stream, so one failing card never blanks t
 - `fun businessDateStream(scope: CoroutineScope): ScreenDataStream<String>` — Fineract's business date as `yyyy-MM-dd` — the "today" every card means.
 - `fun loansStream(status: Int, scope: CoroutineScope): ScreenDataStream<List<DashboardLoan>>` — Loans in one status (100 submitted, 200 approved, 300 active), unfiltered by officer.
 - `fun clientCountStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<Int>` — How many clients of `officeId` are in `status` (`pending`, `active`).
+- `fun clientsStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<List<DashboardClient>>` — The office's clients in `status` (`pending`) — the list behind `clientCountStream`.
 - `fun savingsStream(scope: CoroutineScope): ScreenDataStream<List<DashboardSavings>>` — The officer's savings accounts.
 - `fun dueTodayStream(date: String, loanIds: List<Long>, scope: CoroutineScope): ScreenDataStream<List<DueTodayLoan>>` — Installments of `loanIds` due on `date` (`yyyy-MM-dd`) — Today's collections without the collection sheet.
 - `const val STATUS_SUBMITTED = 100` — Submitted, waiting for approval.
@@ -2188,5 +2189,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_90 type(s), 214 function(s)/property(ies); 304 carry KDoc at source; 2 authored example(s); 85 live call site(s)._
+_90 type(s), 215 function(s)/property(ies); 305 carry KDoc at source; 2 authored example(s); 85 live call site(s)._
 <!-- api-docs:end -->

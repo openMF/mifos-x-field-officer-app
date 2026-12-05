@@ -142,6 +142,12 @@ object TestTags {
         /** One loan-queue row, keyed by its loan id. */
         fun loanQueueRow(loanId: Long): String = "home_loan_queue_row_$loanId"
 
+        /** The pending-activation list. */
+        const val PENDING_CLIENTS: String = "home_pending_clients"
+
+        /** One pending client, keyed by its id. */
+        fun pendingClientRow(clientId: Long): String = "home_pending_client_row_$clientId"
+
         /** Search — its own destination behind the top bar's magnifier (SearchNavigation). */
         const val SEARCH: String = "home.search"
 

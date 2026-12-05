@@ -6,7 +6,7 @@
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 369 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 370 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=d0e65f493140c267f89375e6f202ab608e6d9031 -->
+<!-- api-docs:begin module=core/model sha=b485b50049f3f00adfea0cda2e7dd2a0af3ebd7d -->
 ## API reference
 
-_Generated from `core/model` at tree `d0e65f493140` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `b485b50049f3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -1525,11 +1525,30 @@ One loan as the dashboard needs it: ownership, arrears and the summary sums.
 </details>
 
 ```kotlin
+data class DashboardClient(
+```
+One client in a work-queue list (pending activation): who they are and where they are.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt:79</code></summary>
+
+```kotlin
+    dashboardRepository: DashboardRepository,
+) : ViewModel() {
+    private var clients: ScreenDataStream<List<DashboardClient>>? = null
+
+    /** The clients, or empty when none is waiting. */
+    val state: StateFlow<ScreenState<List<DashboardClient>>> =
+        sessionRepository.sessionStream(viewModelScope).state
+```
+
+</details>
+
+```kotlin
 data class DashboardSavings(
 ```
 One savings account's balance, for the portfolio total.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardRepository.kt:35</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardRepository.kt:39</code></summary>
 
 ```kotlin
 
@@ -9783,5 +9802,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_476 type(s), 55 function(s)/property(ies); 512 carry KDoc at source; 2 authored example(s); 466 live call site(s)._
+_477 type(s), 55 function(s)/property(ies); 513 carry KDoc at source; 2 authored example(s); 467 live call site(s)._
 <!-- api-docs:end -->

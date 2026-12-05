@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=886add1efc499176234e423091735a6767723afc -->
+<!-- api-docs:begin module=core/store sha=16929a8363592fa469b8c70a7a25c86d72382a80 -->
 ## API reference
 
-_Generated from `core/store` at tree `886add1efc49` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `16929a836359` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -632,12 +632,13 @@ data class ClientCountKey(val officeId: Long, val status: String)
 ```
 Key of a client-count read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:39</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.DashboardBusinessDate) private val businessDateStore: Store<Unit, String>,
     @FromStore(AppStoreIds.DashboardLoans) private val loansStore: Store<Int, List<DashboardLoan>>,
     @FromStore(AppStoreIds.DashboardClientCount) private val clientCountStore: Store<ClientCountKey, Int>,
+    @FromStore(AppStoreIds.DashboardClients) private val clientsStore: Store<ClientCountKey, List<DashboardClient>>,
     @FromStore(AppStoreIds.DashboardSavings) private val savingsStore: Store<Unit, List<DashboardSavings>>,
     @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
 ) : DashboardRepository {
@@ -650,10 +651,10 @@ data class DueTodayKey(val date: String, val loanIds: List<Long>)
 ```
 The business date (`yyyy-MM-dd`) and the officer's active loans to read the schedules of.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:42</code></summary>
 
 ```kotlin
-    @FromStore(AppStoreIds.DashboardClientCount) private val clientCountStore: Store<ClientCountKey, Int>,
+    @FromStore(AppStoreIds.DashboardClients) private val clientsStore: Store<ClientCountKey, List<DashboardClient>>,
     @FromStore(AppStoreIds.DashboardSavings) private val savingsStore: Store<Unit, List<DashboardSavings>>,
     @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
 ) : DashboardRepository {
@@ -683,6 +684,11 @@ Store reading the dashboard loans.
 fun provideDashboardClientCountStore(
 ```
 Store reading the dashboard client count.
+
+```kotlin
+fun provideDashboardClientsStore(
+```
+Store reading the office's clients in one status (`pending`) — the list behind the count.
 
 ```kotlin
 fun provideDashboardDueTodayStore(
@@ -2506,5 +2512,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_50 type(s), 297 function(s)/property(ies); 322 carry KDoc at source; 4 authored example(s); 39 live call site(s)._
+_50 type(s), 298 function(s)/property(ies); 323 carry KDoc at source; 4 authored example(s); 39 live call site(s)._
 <!-- api-docs:end -->

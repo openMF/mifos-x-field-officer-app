@@ -975,7 +975,7 @@ interface DashboardApi
 ```
 Reads behind the home dashboard that no other feature needed. Every figure is computed from these, never from a report.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:66</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:67</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "dashboardUser:{key}", params = ["key:String"])
@@ -1079,7 +1079,7 @@ data class LoanListItemDto(
 ```
 Wire shape of a loan list item.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:117</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:118</code></summary>
 
 ```kotlin
             do {
@@ -1148,7 +1148,7 @@ data class LoanScheduleDto(
 ```
 `GET loans/{id}?associations=repaymentSchedule` — only what Today's collections reads.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:169</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:189</code></summary>
 
 ```kotlin
             error("Client request(POST batches) invalid: ${first.statusCode}. Text: \"${first.body.orEmpty()}\"")

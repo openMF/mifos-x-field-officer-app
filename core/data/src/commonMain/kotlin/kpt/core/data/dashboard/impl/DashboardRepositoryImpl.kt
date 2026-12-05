@@ -16,6 +16,7 @@ import kpt.core.base.store.screen.FetchPolicy
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.asScreenStream
 import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardSavings
 import kpt.core.model.dashboard.DashboardUser
@@ -36,6 +37,7 @@ internal class DashboardRepositoryImpl(
     @FromStore(AppStoreIds.DashboardBusinessDate) private val businessDateStore: Store<Unit, String>,
     @FromStore(AppStoreIds.DashboardLoans) private val loansStore: Store<Int, List<DashboardLoan>>,
     @FromStore(AppStoreIds.DashboardClientCount) private val clientCountStore: Store<ClientCountKey, Int>,
+    @FromStore(AppStoreIds.DashboardClients) private val clientsStore: Store<ClientCountKey, List<DashboardClient>>,
     @FromStore(AppStoreIds.DashboardSavings) private val savingsStore: Store<Unit, List<DashboardSavings>>,
     @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
 ) : DashboardRepository {
@@ -75,6 +77,18 @@ internal class DashboardRepositoryImpl(
             fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
             ttl = AppStoreRegistry.Ttl.DASHBOARD_CLIENT_COUNT,
         )
+
+    override fun clientsStream(
+        officeId: Long,
+        status: String,
+        scope: CoroutineScope,
+    ): ScreenDataStream<List<DashboardClient>> = clientsStore.asScreenStream(
+        key = ClientCountKey(officeId, status),
+        cacheKey = AppCacheKeys.DashboardClients.forKey("$officeId:$status"),
+        scope = scope,
+        fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+        ttl = AppStoreRegistry.Ttl.DASHBOARD_CLIENT_COUNT,
+    )
 
     override fun savingsStream(scope: CoroutineScope): ScreenDataStream<List<DashboardSavings>> =
         savingsStore.asScreenStream(

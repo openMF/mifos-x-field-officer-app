@@ -1,9 +1,9 @@
 # `feature/home/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 59 tracked files — 26× `.kt`, 21× `.xml`, 7× `.png`, 2× `.md`, 1× `.gitignore`
+> **Measured:** 61 tracked files — 28× `.kt`, 21× `.xml`, 7× `.png`, 2× `.md`, 1× `.gitignore`
 
-**26 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**28 Kotlin files** — 2 screen(s), 2 ViewModel(s).
 
 Screens: `HomeDashboardScreen`, `HomeScreen`
 
@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=8189dd1086d8a259d2faa17b3d406b0aa1514d09 -->
+<!-- api-docs:begin module=feature/home sha=6295b74a1e414f14dbd7fc4174982098bcced2b6 -->
 ## API reference
 
-_Generated from `feature/home` at tree `8189dd1086d8` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `6295b74a1e41` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -320,12 +320,46 @@ class LoanQueueViewModel(
 ```
 Backs the loan queue: the officer's own loans in the route's status, scoped by the same staff-or-office rule as the dashboard count.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:22</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:23</code></summary>
 
 ```kotlin
     viewModelOf(::SearchViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::LoanQueueViewModel)
+    viewModelOf(::PendingClientsViewModel)
+}
+```
+
+</details>
+
+### `feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt`
+
+```kotlin
+data object PendingClientsRoute
+```
+The work queue's "Clients pending activation": the office's clients waiting to be activated.
+
+```kotlin
+fun NavController.navigateToPendingClients() = navigate(PendingClientsRoute)
+```
+Opens the pending-activation list.
+
+```kotlin
+fun NavGraphBuilder.pendingClientsDestination(onBack: () -> Unit, onClientClick: (Long) -> Unit)
+```
+The pending-activation list; a row opens the client, whose profile offers Activate (when allowed).
+
+```kotlin
+class PendingClientsViewModel(
+```
+The office's pending clients — the list behind the Home count, from the same query.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:24</code></summary>
+
+```kotlin
+    viewModelOf(::HomeViewModel)
+    viewModelOf(::LoanQueueViewModel)
+    viewModelOf(::PendingClientsViewModel)
 }
 ```
 
@@ -352,7 +386,7 @@ class SearchViewModel(
 ```
 Fineract resource search — the Home tab's content. Ported from `6b66e8a43:feature/search/.../SearchViewModel.kt`.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:20</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:21</code></summary>
 
 ```kotlin
 /** Koin bindings for the home feature's view models: dashboard, search and loan queue. */
@@ -360,6 +394,7 @@ val HomeModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::LoanQueueViewModel)
+    viewModelOf(::PendingClientsViewModel)
 }
 ```
 
@@ -466,5 +501,5 @@ Test-tag registry for the home / bottom-nav dashboard. Consumed by: - `HomeScree
 
 ---
 
-_21 type(s), 22 function(s)/property(ies); 43 carry KDoc at source; 0 authored example(s); 18 live call site(s)._
+_23 type(s), 24 function(s)/property(ies); 47 carry KDoc at source; 0 authored example(s); 19 live call site(s)._
 <!-- api-docs:end -->
