@@ -11,13 +11,6 @@
 
 package kpt.feature.activate.ui
 
-import kotlin.time.Instant
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.atTime
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.LocalDate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +36,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.common.utils.DateHelper
@@ -67,6 +66,7 @@ import kpt.feature.activate.generated.resources.feature_activate_select
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Carried over from `6b66e8a43:feature/activate/ActivateScreen.kt` — the date field, its

@@ -23,10 +23,10 @@ ViewModels: `ActivateViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/activate sha=9bb2b9af22989de058d17be9d6f86f8f92f86249 -->
+<!-- api-docs:begin module=feature/activate sha=0b78172da0ca06ce0c031e4d1d2a66268f8033d2 -->
 ## API reference
 
-_Generated from `feature/activate` at tree `9bb2b9af2298` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/activate` at tree `0b78172da0ca` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
