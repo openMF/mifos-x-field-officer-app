@@ -12,6 +12,7 @@ package cmp.navigation.registry
 import kpt.core.model.access.AppFeature
 import kpt.core.model.access.PermissionCatalogue
 import kpt.core.model.access.PermissionGrouping
+import kpt.core.model.access.ProductScope
 import org.junit.Test
 import java.io.File
 import kotlin.test.assertTrue
@@ -21,7 +22,8 @@ import kotlin.test.assertTrue
  *
  * Every Fineract permission — the whole server catalogue — has exactly one status. "Implemented" is
  * never written down: it is what the code asks access for — so a row cannot claim a status the code
- * has already overtaken, and a permission cannot be silently forgotten. `scope.py` applies the same rules and writes the report.
+ * has already overtaken, and a permission cannot be silently forgotten. `scope.py` applies the same
+ * rules and writes the report.
  */
 class ProductScopeTest {
 
@@ -103,6 +105,24 @@ class ProductScopeTest {
             val expected = "| $label | ${counts[status] ?: 0} |"
             assertTrue(expected in report, "SCOPE.md is out of date ($expected) — run permission-catalogue/scope.py")
         }
+    }
+
+    @Test
+    fun theRunTimeScopeIsCurrent() {
+        // The app reads the same statuses at run time (ProductScope, for All features); a change to
+        // the code or scope.tsv without re-running scope.py would show users a stale flow.
+        val listed = rows.associate { it.key to it.status }
+        val stale = ProductScope.entries.mapNotNull { entry ->
+            val key = entry.feature.entityName to entry.action.actionName
+            val expected = if (key in implemented) "implemented" else listed[key]
+            val actual = entry.status.name.lowercase().replace('_', '-')
+            if (actual == expected) null else "$key: app has $actual, scope list says $expected"
+        }
+        assertTrue(
+            stale.isEmpty(),
+            "ProductScopeGenerated.kt is out of date — run scope.py:\n${stale.joinToString("\n")}",
+        )
+        assertTrue(ProductScope.entries.size == catalogue.size, "ProductScope must cover every catalogue permission")
     }
 
     private fun isSource(file: File): Boolean =

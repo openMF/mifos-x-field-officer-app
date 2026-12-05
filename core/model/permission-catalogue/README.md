@@ -89,11 +89,25 @@ Workflow:
 row has no ticket, a row claims something the code already implements, a permission has no status,
 or `SCOPE.md` was not regenerated. `scope.py --check` applies the same rules locally.
 
+## The app flow: All features (`feature/appflow`)
+
+The scope list is not only a report: `scope.py` also generates it for the app (`ProductScope`,
+`ProductScopeGenerated.kt`). The **All features** screen (Profile → Roles → What your role can do)
+shows every permission the user's role holds — a subset of the whole catalogue — as **available**
+(implemented), **coming soon** (planned or backlog) or **in the web app** (not in this app). Areas and
+labels come from `labels.tsv` (generated into `feature/appflow` string resources); `scope.py --check`
+fails when any catalogue feature or action has no label. Reports are named by the server.
+
+Building a feature therefore needs no change to the flow: gate it, delete its `scope.tsv` rows, run
+`scope.py` — it moves to available. A feature with its own screen can be offered as **Open** by
+adding an `AppFlow` entry and its gated link in `ForkFeatureRegistry` (`AppFlowLinks`).
+
 ## The guards
 
 - `PermissionCatalogueTest` — every app row matches the server row field for field (bar the listed
   mislabel corrections), and every server row is in the app.
 - `PermissionRulesTest` — the rules above, case by case.
+- `ProductScopeTest` — also fails when `ProductScopeGenerated.kt` (the app's run-time statuses) is stale.
 - `AppFlowTest` — every `AppFlow` entry is a real catalogue row, every fork tab is gated, and no file
   under `feature/` or `cmp-navigation/` names a raw permission code.
 - `generate.py --check` — the generated file is up to date.

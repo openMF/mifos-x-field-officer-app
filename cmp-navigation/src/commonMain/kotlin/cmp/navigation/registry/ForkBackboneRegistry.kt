@@ -17,6 +17,7 @@ import androidx.navigation.NavGraphBuilder
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.model.recent.RecentKind
 import kpt.feature.about.navigation.navigateToAbout
+import kpt.feature.appflow.navigation.navigateToAllFeatures
 import kpt.feature.center.navigation.navigateToCenterDetail
 import kpt.feature.center.navigation.navigateToCreateCenter
 import kpt.feature.checkerinbox.navigation.navigateToCheckerInbox
@@ -118,6 +119,8 @@ object ForkBackboneRegistry {
             onBack = { navController.popBackStackSafely() },
             onServerSettings = { navController.navigateToServerConfig() },
             onSignOut = { signOutViewModel.trySendAction(SignOutAction.Requested) },
+            // The app flow by role lives under Profile → Roles, not on the main screens.
+            onAllFeatures = { navController.navigateToAllFeatures() },
             signOutDialog = {
                 if (signOut.confirming) SignOutDialog(state = signOut, onAction = signOutViewModel::trySendAction)
             },

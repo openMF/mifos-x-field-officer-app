@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 944 tracked files — 493× `.kt`, 193× `.xml`, 182× `.png`, 44× `.md`, 23× `.kts`
+> **Measured:** 956 tracked files — 501× `.kt`, 195× `.xml`, 182× `.png`, 45× `.md`, 24× `.kts`
 
 ## Shape
 
@@ -30,6 +30,7 @@
 | `feature/searchrecord/` | 17 |
 | `feature/about/` | 16 |
 | `feature/activate/` | 16 |
+| `feature/appflow/` | 12 |
 | (files at the root) | 1 |
 
 ## Modules
@@ -38,6 +39,7 @@
 |---|---|
 | `feature:about` | 7 Kotlin files — [guide](feature/about.md) |
 | `feature:activate` | 8 Kotlin files — [guide](feature/activate.md) |
+| `feature:appflow` | 8 Kotlin files — [guide](feature/appflow.md) |
 | `feature:center` | 20 Kotlin files — [guide](feature/center.md) |
 | `feature:charge` | 17 Kotlin files — [guide](feature/charge.md) |
 | `feature:checkerinbox` | 7 Kotlin files — [guide](feature/checkerinbox.md) |
@@ -66,6 +68,7 @@
 |---|---:|---|
 | `feature/about/` | 16 | [about](feature/about.md) |
 | `feature/activate/` | 16 | [activate](feature/activate.md) |
+| `feature/appflow/` | 12 | [appflow](feature/appflow.md) |
 | `feature/center/` | 34 | [center](feature/center.md) |
 | `feature/charge/` | 31 | [charge](feature/charge.md) |
 | `feature/checkerinbox/` | 18 | [checkerinbox](feature/checkerinbox.md) |
@@ -98,6 +101,7 @@ _Authored beside the code, where the module's own consumers read them._
 | `feature/about/README.md` | :feature:about |
 | `feature/activate/MIGRATION.md` | feature/activate — migration ledger |
 | `feature/activate/README.md` | :feature:activate |
+| `feature/appflow/README.md` | feature/appflow — All features |
 | `feature/center/MIGRATION.md` | feature/center — migration ledger |
 | `feature/center/README.md` | :feature:center |
 | `feature/charge/MIGRATION.md` | feature/charge — migration ledger |

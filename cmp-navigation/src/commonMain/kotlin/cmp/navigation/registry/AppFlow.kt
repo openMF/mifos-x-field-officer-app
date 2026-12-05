@@ -27,6 +27,10 @@ import kpt.core.model.access.UserAction
  * Actions a feature performs inside its own screens (approve a loan, deposit to savings) are not
  * wired through the shell; the feature's ViewModel asks `AccessControl` with the same catalogue
  * feature and action.
+ *
+ * The whole flow — every field feature in the catalogue, built or not — is `feature/appflow`'s
+ * All features screen: available now where the scope list says implemented, coming soon where it
+ * says planned or backlog, each filtered by the user's role. Entries here are what it can open.
  */
 enum class AppFlow(
     /** The feature the entry belongs to. */
@@ -111,6 +115,12 @@ enum class AppFlow(
 
     /** A client's notes. */
     CLIENT_NOTES(AppFeature.CLIENTNOTE),
+
+    /** The report list (opened from All features; Home asks `canRunReports` for its quick action). */
+    REPORTS(AppFeature.REPORT),
+
+    /** The individual collection sheet. */
+    COLLECTION_SHEET(AppFeature.COLLECTIONSHEET),
     ;
 
     /** The permission this entry needs. */

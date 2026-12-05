@@ -74,6 +74,8 @@ fork:
   # feature/ migration, and the first feature->feature edge (client -> note), which the original
   # also declared.
   - { id: note,             status: exists }
+  # MIFOSAC-793: the All features screen — the app flow over the whole permission catalogue.
+  - { id: appflow,          status: exists }
   # The ONE charge module for every owner (client / loan / savings): list, detail, add, edit,
   # delete. Consolidated 2026-10-23 from feature/client `charges/` and feature/loan
   # `charges/` + `chargeform/` — see feature/charge/MIGRATION.md.

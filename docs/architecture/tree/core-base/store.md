@@ -920,16 +920,16 @@ fun <Value : Any> Store<PageKey, List<Value>>.asPagingScreenStream(
 ```
 Creates a `PagingScreenStream` with network-fused state via cmp-network-monitor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:478</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -939,16 +939,16 @@ fun <Value : Any> Store<PageKey, List<Value>>.asPagingScreenStream(
 ```
 `asPagingScreenStream` overload taking a bundled `ScreenStreamContext` instead of the two infra deps — so a paginated repository reads `store.asPagingScreenStream(screen, cacheKey, scope, …)` with `screen` its one injected `ScreenStreamContext`. Delegates to the primary overload.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:478</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -996,16 +996,16 @@ class ClientPagingSource(
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:478</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>

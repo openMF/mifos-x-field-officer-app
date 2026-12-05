@@ -727,16 +727,16 @@ fun AppCard(
 ```
 Card with the app's default shape, elevation and colours; clickable when `onClick` is set.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/profile/components/ProfileCard.kt:61</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:159</code></summary>
 
 ```kotlin
-    onGroupClick: () -> Unit = {},
-) {
-    AppCard(
-        modifier = modifier.clickable { onClick() },
-        colors = CardDefaults.cardColors(
-            containerColor = KptTheme.colorScheme.primary,
-            contentColor = KptTheme.colorScheme.onPrimary,
+                }
+                item(key = "card:${area.name}") {
+                    AppCard(modifier = Modifier.fillMaxWidth()) {
+                        inArea.forEachIndexed { index, feature ->
+                            if (index > 0) HorizontalDivider(color = KptTheme.colorScheme.outlineVariant)
+                            FeatureRow(feature, area.icon, opens[feature.flow.feature])
+                        }
 ```
 
 </details>

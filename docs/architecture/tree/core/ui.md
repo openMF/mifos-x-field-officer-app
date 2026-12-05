@@ -196,16 +196,16 @@ val LocalAccess = compositionLocalOf { Access.NONE }
 ```
 What the signed-in user may do, for composables. The app shell provides it once at the root from `AccessControl.access`, so it changes with sign-in and sign-out and every reader recomposes.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:86</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:109</code></summary>
 
 ```kotlin
-    }
-
+@Composable
+internal fun AllFeaturesScreen(links: AppFlowLinks, onBack: () -> Unit) {
     val access = LocalAccess.current
-    ChargeDetailContent(
-        charge = charge,
-        canEdit = viewModel.canEdit && viewModel.permissions.update?.let(access::isAllowed) == true,
-        onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
+    val features = remember(access) { AppFlowMap.visibleTo(access) }
+    val opens = links.opens.mapNotNull { (feature, link) -> link.ifAllowed()?.let { feature to it } }.toMap()
+    AllFeaturesContent(features = features, opens = opens, onBack = onBack)
+}
 ```
 
 </details>
@@ -1094,16 +1094,16 @@ enum class Status(val color: Color)
 ```
 Status of a listed item.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
-    PortfolioCard(
-        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
-        status = center.recordStatus,
-        serverStatusLabel = center.status?.value,
-        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
-        leading = { IconTile(AppIcons.LocationOn) },
-        onClick = onClick,
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
