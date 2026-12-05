@@ -18,10 +18,10 @@ Screens: `AllFeaturesScreen`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/appflow sha=29e51d97ca308faf4d32292ec756fbe9243e4db1 -->
+<!-- api-docs:begin module=feature/appflow sha=80babbbb9112cec7deaef1501c456699ece61110 -->
 ## API reference
 
-_Generated from `feature/appflow` at tree `29e51d97ca30` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/appflow` at tree `80babbbb9112` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -41,7 +41,7 @@ data class AppFlowLinks(
 ```
 The screens All features can open, by feature — each an `AppFlow` gated link, so a row offers Open only when the user may use that entry.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:108</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:105</code></summary>
 
 ```kotlin
 /** Every permission the user's role holds, out of the whole catalogue: available, coming soon, or web app. */

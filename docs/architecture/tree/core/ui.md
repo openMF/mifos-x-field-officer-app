@@ -196,7 +196,7 @@ val LocalAccess = compositionLocalOf { Access.NONE }
 ```
 What the signed-in user may do, for composables. The app shell provides it once at the root from `AccessControl.access`, so it changes with sign-in and sign-out and every reader recomposes.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:109</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:106</code></summary>
 
 ```kotlin
 @Composable

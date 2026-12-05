@@ -1079,7 +1079,7 @@ data class Savings(
 ```
 Created by nellyk on 2/19/2016.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:472</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:462</code></summary>
 
 ```kotlin
         AppFlowArea.GROUPS -> Icons.Outlined.Groups

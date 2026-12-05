@@ -9,7 +9,6 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
-    <string name="screens_home_app_title">App Toolkit</string>
     <string name="screens_home_settings_cd">Ustawienia</string>
     <string name="screens_home_outstanding_label">Pozostałe saldo</string>
     <string name="screens_home_no_loans_message">Brak aktywnych kredytów — zacznij od dodania jednego.</string>

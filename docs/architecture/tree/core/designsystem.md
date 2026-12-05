@@ -727,7 +727,7 @@ fun AppCard(
 ```
 Card with the app's default shape, elevation and colours; clickable when `onClick` is set.
 
-<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:159</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:156</code></summary>
 
 ```kotlin
                 }
