@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=c5957893e5cf877a3470ed66e6aae4353ac1f978 -->
+<!-- api-docs:begin module=feature/home sha=8189dd1086d8a259d2faa17b3d406b0aa1514d09 -->
 ## API reference
 
-_Generated from `feature/home` at tree `c5957893e5cf` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `8189dd1086d8` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -219,7 +219,7 @@ sealed interface HomeAction
 ```
 What the user asked the dashboard to do.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:84</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:85</code></summary>
 
 ```kotlin
     private val recentRecordsRepository: RecentRecordsRepository,

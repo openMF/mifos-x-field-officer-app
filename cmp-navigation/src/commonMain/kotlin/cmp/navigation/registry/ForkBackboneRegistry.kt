@@ -184,7 +184,8 @@ object ForkBackboneRegistry {
 /** Where each Home dashboard tap goes. Reschedules are approved from the checker inbox's own tab. */
 private fun NavController.navigateHome(target: HomeNavigation) = when (target) {
     HomeNavigation.CollectionSheet -> navigateToIndividualCollectionSheet()
-    HomeNavigation.CheckerInbox, HomeNavigation.Reschedules -> navigateToCheckerInbox()
+    HomeNavigation.CheckerInbox -> navigateToCheckerInbox()
+    HomeNavigation.Reschedules -> navigateToCheckerInbox(reschedules = true)
     is HomeNavigation.LoanQueue -> navigateToLoanQueue(target.status)
     // ponytail: the client list has no status filter yet, so this opens the full list.
     HomeNavigation.PendingClients -> navigateToClientList()

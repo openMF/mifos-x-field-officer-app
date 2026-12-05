@@ -70,6 +70,16 @@ object PermissionRules {
             )
 
     /**
+     * True when [granted] may approve, reject or delete someone else's maker-checker command
+     * [actionName] on [entityName]: its `<ACTION>_<ENTITY>_CHECKER`, `CHECKER_SUPER_USER` or
+     * `ALL_FUNCTIONS` — the same rule the server applies to `makercheckers`.
+     */
+    fun canCheck(granted: Set<String>, actionName: String, entityName: String): Boolean =
+        ALL_FUNCTIONS in granted ||
+            CHECKER_SUPER_USER in granted ||
+            "${actionName.uppercase()}_${entityName.uppercase()}$CHECKER_SUFFIX" in granted
+
+    /**
      * True when [granted] may run the report [reportName]: its own `READ_<report name>` (the report's
      * catalogue row, or the same code for a report this server added), `REPORTING_SUPER_USER`, or a
      * grant on every function. The same rule the server applies to `runreports`.

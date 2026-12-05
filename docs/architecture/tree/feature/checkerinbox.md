@@ -9,7 +9,7 @@ Screens: `CheckerInboxScreen`
 
 ViewModels: `CheckerInboxViewModel`
 
-**Consumes:** `core/store/checkerinbox`, `core/store/testing`
+**Consumes:** `core/store/access`, `core/store/checkerinbox`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `CheckerInboxViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/checkerinbox sha=23483f4c56f065fbc4fef0acf1ee49027e8ba022 -->
+<!-- api-docs:begin module=feature/checkerinbox sha=63b8ec64e5dbf12304ef8e154e71975419df7634 -->
 ## API reference
 
-_Generated from `feature/checkerinbox` at tree `23483f4c56f0` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/checkerinbox` at tree `63b8ec64e5db` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -44,9 +44,9 @@ Collected by `:cmp-navigation:generateFeatureKoinBindings` — the `di` package 
 ### `feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/navigation/CheckerInboxRoute.kt`
 
 ```kotlin
-data object CheckerInboxRoute
+data class CheckerInboxRoute(
 ```
-The drawer's "Checker Inbox & Tasks" — the original's `CheckerInboxTaskScreenRoute` hub + `CheckerInboxScreenRoute`.
+The checker inbox.
 
 ```kotlin
 data class CheckerInboxLinks(val openLoanReschedules: GatedLink<(loanId: Int) -> Unit>)
@@ -59,7 +59,7 @@ fun NavGraphBuilder.checkerInboxDestinations(navController: NavController, links
 Registers the checker inbox and its task detail in the nav graph. Not `@FeatureDestination`: it opens a loan's reschedules, so `ForkFeatureRegistry` registers it with `CheckerInboxLinks`.
 
 ```kotlin
-fun NavController.navigateToCheckerInbox() = navigate(CheckerInboxRoute)
+fun NavController.navigateToCheckerInbox(reschedules: Boolean = false) = navigate(CheckerInboxRoute(reschedules))
 ```
 Opens the maker-checker inbox.
 

@@ -28,6 +28,10 @@ class Access(private val granted: Set<String>) {
     /** True when the user may see [feature] at all. */
     fun canView(feature: AppFeature): Boolean = PermissionRules.canView(granted, feature)
 
+    /** True when the user may decide someone else's maker-checker command [actionName] on [entityName]. */
+    fun canCheck(actionName: String, entityName: String): Boolean =
+        PermissionRules.canCheck(granted, actionName, entityName)
+
     /** True when the user can approve at least one kind of maker-checker request. */
     fun hasAnyCheckerRight(): Boolean = PermissionRules.hasAnyCheckerRight(granted)
 

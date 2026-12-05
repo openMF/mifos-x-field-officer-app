@@ -26,6 +26,7 @@ import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.data.testing.ExperimentalDataTestingApi
+import kpt.core.data.testing.FakeAccessControl
 import kpt.core.data.testing.FakeCheckerInboxCommandRepository
 import kpt.core.data.testing.FakeCheckerInboxRepository
 import kpt.core.data.testing.fineractRejection
@@ -35,6 +36,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.ExperimentalTime
@@ -61,7 +63,8 @@ class CheckerInboxViewModelTest {
     private fun TestScope.started(
         inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
         commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
-    ) = CheckerInboxViewModel(inbox, commands).also { vm ->
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
         backgroundScope.launch { vm.inbox.collect {} }
         backgroundScope.launch { vm.reschedules.collect {} }
         runCurrent()
@@ -188,5 +191,46 @@ class CheckerInboxViewModelTest {
             runCurrent()
             assertEquals(CheckerInboxEvent.OpenLoanReschedules(77), awaitItem())
         }
+    }
+
+    // ── role-based access ──────────────────────────────────────────────────────────────────────────
+
+    @Test
+    fun onlyATaskTheUserCanCheckOffersADecision() = runTest(dispatcher) {
+        // CREATE_CLIENT_CHECKER: task 1 (CREATE CLIENT) is theirs to decide; 2 and 3 are not.
+        val vm = started(access = FakeAccessControl("CREATE_CLIENT_CHECKER", "READ_RESCHEDULELOAN"))
+        assertTrue(vm.canDecide(tasks[0]))
+        assertFalse(vm.canDecide(tasks[1]))
+
+        vm.trySendAction(CheckerInboxAction.TaskLongPressed(2))
+        vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.APPROVE, 2))
+        runCurrent()
+        assertTrue(vm.stateFlow.value.selected.isEmpty())
+        assertNull(vm.stateFlow.value.confirm)
+
+        vm.trySendAction(CheckerInboxAction.TaskLongPressed(1))
+        vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.APPROVE))
+        runCurrent()
+        assertEquals(setOf(1), vm.stateFlow.value.confirm?.ids)
+    }
+
+    @Test
+    fun withoutAnyCheckerRightThereIsNoApprovalsTabAndNoRequestForIt() = runTest(dispatcher) {
+        val inbox = FakeCheckerInboxRepository(tasks)
+        val vm = started(inbox = inbox, access = FakeAccessControl("READ_RESCHEDULELOAN"))
+        assertEquals(listOf(InboxTab.RESCHEDULES), vm.stateFlow.value.tabs)
+        assertEquals(InboxTab.RESCHEDULES, vm.stateFlow.value.tab)
+        assertEquals(listOf("reschedules"), inbox.requested)
+        vm.trySendAction(CheckerInboxAction.TabSelected(InboxTab.APPROVALS))
+        runCurrent()
+        assertEquals(InboxTab.RESCHEDULES, vm.stateFlow.value.tab)
+    }
+
+    @Test
+    fun withoutRescheduleReadThereIsNoReschedulesTab() = runTest(dispatcher) {
+        val inbox = FakeCheckerInboxRepository(tasks)
+        val vm = started(inbox = inbox, access = FakeAccessControl("CHECKER_SUPER_USER"))
+        assertEquals(listOf(InboxTab.APPROVALS), vm.stateFlow.value.tabs)
+        assertEquals(listOf("tasks"), inbox.requested)
     }
 }

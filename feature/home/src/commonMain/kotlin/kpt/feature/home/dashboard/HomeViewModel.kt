@@ -62,6 +62,7 @@ import kpt.core.model.dashboard.ownedBy
 import kpt.core.model.dashboard.portfolioOf
 import kpt.core.model.objects.collectionsheets.LoanCollectionSheet
 import kpt.core.model.objects.users.User
+import kpt.core.model.recent.RecentKind
 import kpt.core.model.utils.matching
 
 /**
@@ -96,6 +97,8 @@ class HomeViewModel(
             .launchIn(viewModelScope)
         // Local and per user, like drafts — a plain list, never a ScreenState slot.
         recentRecordsRepository.recent
+            // A record the role can no longer read (its permissions changed) is not offered.
+            .combine(accessControl.access) { recent, access -> recent.filter { access.canView(it.kind.feature) } }
             .onEach { recent -> updateState { copy(recent = recent) } }
             .launchIn(viewModelScope)
         viewModelScope.launch {
@@ -154,9 +157,11 @@ class HomeViewModel(
 
         val centers by lazy { centerRepository.centersStream(viewModelScope) }
         val cards = buildList {
-            // Stitch home leads with Today's collections for every officer; a role the server refuses the
-            // sheet to sees the card's own error state (03), never a missing section.
-            add(HomeCardId.COLLECTIONS to collectionsCard(businessDate, scope))
+            // Today's collections leads the home — from the collection sheet, or computed from the officer's
+            // loans. A role that can read neither does not see the card (and the server is never asked).
+            if (access.canView(AppFeature.COLLECTIONSHEET) || access.canView(AppFeature.LOAN)) {
+                add(HomeCardId.COLLECTIONS to collectionsCard(businessDate, scope))
+            }
             workQueueCard(user, scope)?.let { add(HomeCardId.WORK_QUEUE to it) }
             if (access.canView(AppFeature.CALENDAR) && access.canView(AppFeature.CENTER)) {
                 add(
@@ -562,3 +567,12 @@ private fun QuickAction.isAllowed(access: Access): Boolean = when (this) {
     // Searching and the path tracker read only what the user can already see.
     QuickAction.SEARCH, QuickAction.PATH_TRACKER -> true
 }
+
+/** The catalogue feature a recent record belongs to. */
+private val RecentKind.feature: AppFeature
+    get() = when (this) {
+        RecentKind.CLIENT -> AppFeature.CLIENT
+        RecentKind.GROUP -> AppFeature.GROUP
+        RecentKind.CENTER -> AppFeature.CENTER
+        RecentKind.LOAN -> AppFeature.LOAN
+    }

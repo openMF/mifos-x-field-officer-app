@@ -602,7 +602,7 @@ fun AppEmptyCard(
 ```
 Card shown when a list is empty, with an optional action button.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:421</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:452</code></summary>
 
 ```kotlin
 @Composable

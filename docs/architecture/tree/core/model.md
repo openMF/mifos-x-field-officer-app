@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=853c2f4872678bea239e18411eccc9597c8a1384 -->
+<!-- api-docs:begin module=core/model sha=d0e65f493140c267f89375e6f202ab608e6d9031 -->
 ## API reference
 
-_Generated from `core/model` at tree `853c2f487267` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `d0e65f493140` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -224,6 +224,7 @@ How Fineract decides whether a permission list allows an action — the same rul
 - `fun canView(granted: Set<String>, feature: AppFeature): Boolean =` — True when `granted` lets the user see `feature` at all: its READ permission. A feature the server gives no READ permission is not gated on reading.
 - `fun hasAnyCheckerRight(granted: Set<String>): Boolean =` — True when `granted` can approve at least one kind of maker-checker request.
 - `fun canRunReports(granted: Set<String>): Boolean =` — True when `granted` can run reports: `READ_REPORT` plus at least one report to read (report permissions are `READ_<report name>`, the only codes with a space) or `REPORTING_SUPER_USER`.
+- `fun canCheck(granted: Set<String>, actionName: String, entityName: String): Boolean =` — True when `granted` may approve, reject or delete someone else's maker-checker command `actionName` on `entityName`: its `<ACTION>_<ENTITY>_CHECKER`, `CHECKER_SUPER_USER` or `ALL_FUNCTIONS` — the same rule the server applies to `makercheckers`.
 - `fun canRunReport(granted: Set<String>, reportName: String): Boolean =` — True when `granted` may run the report `reportName`: its own `READ_<report name>` (the report's catalogue row, or the same code for a report this server added), `REPORTING_SUPER_USER`, or a grant on every function.
 - `fun isAllowedOnDataTable(granted: Set<String>, tableName: String, action: UserAction): Boolean = when` — True when `granted` allows `action` on the data table `tableName`. Fineract creates `<ACTION>_<table>` for every registered data table, so these codes differ per server and are not in the catalogue.
 
@@ -1471,7 +1472,7 @@ data class DashboardScope(val officeId: Long, val staffId: Long?, val username: 
 ```
 Whose book the dashboard shows. A user linked to a staff record sees their own portfolio; an unlinked user (the gateway demo user) sees their office, and "own" loans fall back to the ones they submitted.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:142</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:145</code></summary>
 
 ```kotlin
         ).on(HomeCardId.entries, key = "user")
@@ -1490,7 +1491,7 @@ data class DashboardUser(
 ```
 The signed-in user's own Fineract record — the fields the dashboard and Profile read.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:176</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:181</code></summary>
 
 ```kotlin
     private fun header(
@@ -1509,7 +1510,7 @@ data class DashboardLoan(
 ```
 One loan as the dashboard needs it: ownership, arrears and the summary sums.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:437</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:442</code></summary>
 
 ```kotlin
     }
@@ -1565,7 +1566,7 @@ data class LoanPortfolio(val activeLoans: Int, val inArrears: Int, val byCurrenc
 ```
 The officer's loan portfolio totals.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:396</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
 
 ```kotlin
         return combineScreenStates(parts).mapContent { values, _ ->
@@ -1584,7 +1585,7 @@ data class DueTodayLoan(
 ```
 A loan's installment due on the business date, read from its repayment schedule: `due` is what is still outstanding on it, `paid` what has already been paid against it.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:437</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:442</code></summary>
 
 ```kotlin
     }
@@ -2479,7 +2480,7 @@ data class Currency(
 ```
 Created by mayankjindal on 22/10/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -4482,7 +4483,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -5079,7 +5080,7 @@ data class Currency(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -5769,7 +5770,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -6056,7 +6057,7 @@ data class Currency(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -6965,7 +6966,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -8140,7 +8141,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -9782,5 +9783,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_476 type(s), 54 function(s)/property(ies); 511 carry KDoc at source; 2 authored example(s); 466 live call site(s)._
+_476 type(s), 55 function(s)/property(ies); 512 carry KDoc at source; 2 authored example(s); 466 live call site(s)._
 <!-- api-docs:end -->
