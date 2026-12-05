@@ -87,4 +87,32 @@ class PendingClientsTest {
         onNodeWithContentDescription("Back", substring = true, ignoreCase = true).performClick()
         assertTrue(back)
     }
+
+    @Test
+    fun aRoleThatMayActivateGetsActivateOnEachRow() = runComposeUiTest {
+        val activated = mutableListOf<Long>()
+        setContent {
+            KptTheme {
+                PendingClientsContent(
+                    state = ScreenState.Content(pending),
+                    onBack = {},
+                    onRefresh = {},
+                    onClientClick = {},
+                    onActivate = { activated += it },
+                )
+            }
+        }
+        onNodeWithTag(TestTags.Home.pendingClientActivate(7)).performClick()
+        assertEquals(listOf(7L), activated)
+    }
+
+    @Test
+    fun withoutTheActivatePermissionThereIsNoActivateButton() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                PendingClientsContent(ScreenState.Content(pending), onBack = {}, onRefresh = {}, onClientClick = {})
+            }
+        }
+        onNodeWithTag(TestTags.Home.pendingClientActivate(7)).assertDoesNotExist()
+    }
 }

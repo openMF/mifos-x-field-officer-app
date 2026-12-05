@@ -148,6 +148,9 @@ object TestTags {
         /** One pending client, keyed by its id. */
         fun pendingClientRow(clientId: Long): String = "home_pending_client_row_$clientId"
 
+        /** A pending client's Activate button. */
+        fun pendingClientActivate(clientId: Long): String = "home_pending_client_activate_$clientId"
+
         /** Search — its own destination behind the top bar's magnifier (SearchNavigation). */
         const val SEARCH: String = "home.search"
 

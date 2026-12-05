@@ -133,6 +133,7 @@
     <string name="feature_home_dashboard_profile">Profile</string>
     <string name="feature_home_dashboard_loan_queue_empty">No loans in this queue</string>
     <string name="feature_home_dashboard_pending_clients_empty">No clients are waiting for activation</string>
+    <string name="feature_home_dashboard_pending_clients_activate">Activate</string>
     <string name="feature_home_dashboard_queue_pending_badge">%1$d items pending</string>
     <string name="feature_home_dashboard_meetings_summary">%1$d scheduled · %2$s</string>
     <string name="feature_home_dashboard_summary_active_clients">%1$d active clients</string>

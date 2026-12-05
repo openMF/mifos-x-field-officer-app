@@ -17,6 +17,7 @@ import androidx.navigation.NavGraphBuilder
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.model.recent.RecentKind
 import kpt.feature.about.navigation.navigateToAbout
+import kpt.feature.activate.navigation.navigateToActivateClient
 import kpt.feature.appflow.navigation.navigateToAllFeatures
 import kpt.feature.center.navigation.navigateToCenterDetail
 import kpt.feature.center.navigation.navigateToCreateCenter
@@ -179,10 +180,13 @@ object ForkBackboneRegistry {
             onBack = { navController.popBackStackSafely() },
             onLoanClick = { loanId -> navController.navigateToLoanProfile(loanId.toInt()) },
         )
-        // Clients pending activation: the client's profile offers Activate (gated by ACTIVATE_CLIENT).
+        // Clients pending activation: Activate on each row, gated by ACTIVATE_CLIENT like the client's own.
         pendingClientsDestination(
             onBack = { navController.popBackStackSafely() },
             onClientClick = { clientId -> navController.navigateToClientProfile(clientId.toInt()) },
+            activate = AppFlow.ACTIVATE_CLIENT.gate { clientId ->
+                navController.navigateToActivateClient(clientId.toInt())
+            },
         )
     }
 }

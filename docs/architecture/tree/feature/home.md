@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=6295b74a1e414f14dbd7fc4174982098bcced2b6 -->
+<!-- api-docs:begin module=feature/home sha=17a89a5a4bf94bec97ffa02403b0410a380cf2ea -->
 ## API reference
 
-_Generated from `feature/home` at tree `6295b74a1e41` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `17a89a5a4bf9` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -345,9 +345,9 @@ fun NavController.navigateToPendingClients() = navigate(PendingClientsRoute)
 Opens the pending-activation list.
 
 ```kotlin
-fun NavGraphBuilder.pendingClientsDestination(onBack: () -> Unit, onClientClick: (Long) -> Unit)
+fun NavGraphBuilder.pendingClientsDestination(
 ```
-The pending-activation list; a row opens the client, whose profile offers Activate (when allowed).
+The pending-activation list. A row opens the client; `activate` — the shell's `AppFlow.ACTIVATE_CLIENT` link — puts Activate on each row for a role with ACTIVATE_CLIENT.
 
 ```kotlin
 class PendingClientsViewModel(

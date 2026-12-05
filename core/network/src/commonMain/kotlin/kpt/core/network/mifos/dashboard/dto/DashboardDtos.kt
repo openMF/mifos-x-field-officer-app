@@ -9,6 +9,8 @@
  */
 package kpt.core.network.mifos.dashboard.dto
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** `GET users/{userId}` — the signed-in user's own record; `staff` is the link that scopes their book. */
@@ -210,8 +212,15 @@ data class SchedulePeriodDto(
  * @property requestId the id that ties this part of a batch to its request
  * @property relativeUrl the API path of the batched request
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class BatchRequestDto(val requestId: Long, val relativeUrl: String, val method: String = "GET")
+data class BatchRequestDto(
+    val requestId: Long,
+    val relativeUrl: String,
+    // Always sent: Fineract answers 500 for a batch request with no method, and the client's Json
+    // (no encodeDefaults) would otherwise drop this default.
+    @EncodeDefault val method: String = "GET",
+)
 
 /**
  * Its answer: [body] is the JSON the single request would have returned, as a string.

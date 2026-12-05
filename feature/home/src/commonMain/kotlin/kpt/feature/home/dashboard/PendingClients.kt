@@ -20,13 +20,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
@@ -47,9 +50,12 @@ import kpt.core.base.ui.screen.RefreshableScreenContent
 import kpt.core.data.dashboard.DashboardRepository
 import kpt.core.data.session.SessionRepository
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
+import kpt.core.model.access.GatedLink
 import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.objects.users.User
+import kpt.core.ui.access.ifAllowed
 import kpt.feature.home.generated.resources.Res
+import kpt.feature.home.generated.resources.feature_home_dashboard_pending_clients_activate
 import kpt.feature.home.generated.resources.feature_home_dashboard_pending_clients_empty
 import kpt.feature.home.generated.resources.feature_home_dashboard_queue_pending_clients
 import kpt.feature.home.ui.TestTags
@@ -63,10 +69,17 @@ data object PendingClientsRoute
 /** Opens the pending-activation list. */
 fun NavController.navigateToPendingClients() = navigate(PendingClientsRoute)
 
-/** The pending-activation list; a row opens the client, whose profile offers Activate (when allowed). */
-fun NavGraphBuilder.pendingClientsDestination(onBack: () -> Unit, onClientClick: (Long) -> Unit) {
+/**
+ * The pending-activation list. A row opens the client; [activate] — the shell's `AppFlow.ACTIVATE_CLIENT`
+ * link — puts Activate on each row for a role with ACTIVATE_CLIENT.
+ */
+fun NavGraphBuilder.pendingClientsDestination(
+    onBack: () -> Unit,
+    onClientClick: (Long) -> Unit,
+    activate: GatedLink<(Long) -> Unit>,
+) {
     composableWithPushTransitions<PendingClientsRoute> {
-        PendingClientsScreen(onBack = onBack, onClientClick = onClientClick)
+        PendingClientsScreen(onBack = onBack, onClientClick = onClientClick, onActivate = activate.ifAllowed())
     }
 }
 
@@ -95,6 +108,11 @@ class PendingClientsViewModel(
         clients?.retry()
     }
 
+    /** Re-reads the list from the server — after an activation, the client is no longer pending. */
+    fun refresh() {
+        clients?.refresh(forceFresh = true)
+    }
+
     private companion object {
         const val PENDING = "pending"
         const val STOP_TIMEOUT_MS = 5_000L
@@ -105,10 +123,13 @@ class PendingClientsViewModel(
 internal fun PendingClientsScreen(
     onBack: () -> Unit,
     onClientClick: (Long) -> Unit,
+    onActivate: ((Long) -> Unit)?,
     viewModel: PendingClientsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    PendingClientsContent(state, onBack, viewModel::retry, onClientClick)
+    // Back from an activation: re-read, so the activated client leaves the list.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    PendingClientsContent(state, onBack, viewModel::retry, onClientClick, onActivate)
 }
 
 @Composable
@@ -117,6 +138,8 @@ internal fun PendingClientsContent(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onClientClick: (Long) -> Unit,
+    /** Opens the activation form; null for a role without ACTIVATE_CLIENT — no button then. */
+    onActivate: ((Long) -> Unit)? = null,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_home_dashboard_queue_pending_clients),
@@ -136,7 +159,7 @@ internal fun PendingClientsContent(
         ) { clients, _ ->
             LazyColumn(Modifier.fillMaxSize()) {
                 items(clients, key = { it.id }) { client ->
-                    ClientRow(client) { onClientClick(client.id) }
+                    ClientRow(client, onActivate?.let { { it(client.id) } }) { onClientClick(client.id) }
                     HorizontalDivider()
                 }
             }
@@ -145,7 +168,7 @@ internal fun PendingClientsContent(
 }
 
 @Composable
-private fun ClientRow(client: DashboardClient, onClick: () -> Unit) {
+private fun ClientRow(client: DashboardClient, onActivate: (() -> Unit)?, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -161,6 +184,14 @@ private fun ClientRow(client: DashboardClient, onClick: () -> Unit) {
                 style = KptTheme.typography.bodySmall,
                 color = KptTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (onActivate != null) {
+            TextButton(
+                onClick = onActivate,
+                modifier = Modifier.testTag(TestTags.Home.pendingClientActivate(client.id)),
+            ) {
+                Text(stringResource(Res.string.feature_home_dashboard_pending_clients_activate))
+            }
         }
     }
 }

@@ -1529,7 +1529,7 @@ data class DashboardClient(
 ```
 One client in a work-queue list (pending activation): who they are and where they are.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt:79</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt:92</code></summary>
 
 ```kotlin
     dashboardRepository: DashboardRepository,
