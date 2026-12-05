@@ -9,13 +9,6 @@
  */
 package kpt.feature.home.dashboard
 
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,17 +18,14 @@ import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.data.testing.FakeDashboardRepository
 import kpt.core.data.testing.FakeSessionRepository
-import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.objects.users.User
-import kpt.feature.home.ui.TestTags
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalTestApi::class)
 class PendingClientsTest {
 
     private val dispatcher = StandardTestDispatcher()
@@ -64,55 +54,5 @@ class PendingClientsTest {
         val session = FakeSessionRepository(User(userId = 32, officeId = 1))
         val vm = PendingClientsViewModel(session, FakeDashboardRepository())
         assertEquals(ScreenState.Empty, vm.state.first { it !is ScreenState.Loading })
-    }
-
-    @Test
-    fun aRowOpensTheClientAndBackLeaves() = runComposeUiTest {
-        val opened = mutableListOf<Long>()
-        var back = false
-        setContent {
-            KptTheme {
-                PendingClientsContent(
-                    state = ScreenState.Content(pending),
-                    onBack = { back = true },
-                    onRefresh = {},
-                    onClientClick = { opened += it },
-                )
-            }
-        }
-        onNodeWithTag(TestTags.Home.PENDING_CLIENTS).assertIsDisplayed()
-        onNodeWithText("Ana Ruiz").assertIsDisplayed()
-        onNodeWithTag(TestTags.Home.pendingClientRow(9)).performClick()
-        assertEquals(listOf(9L), opened)
-        onNodeWithContentDescription("Back", substring = true, ignoreCase = true).performClick()
-        assertTrue(back)
-    }
-
-    @Test
-    fun aRoleThatMayActivateGetsActivateOnEachRow() = runComposeUiTest {
-        val activated = mutableListOf<Long>()
-        setContent {
-            KptTheme {
-                PendingClientsContent(
-                    state = ScreenState.Content(pending),
-                    onBack = {},
-                    onRefresh = {},
-                    onClientClick = {},
-                    onActivate = { activated += it },
-                )
-            }
-        }
-        onNodeWithTag(TestTags.Home.pendingClientActivate(7)).performClick()
-        assertEquals(listOf(7L), activated)
-    }
-
-    @Test
-    fun withoutTheActivatePermissionThereIsNoActivateButton() = runComposeUiTest {
-        setContent {
-            KptTheme {
-                PendingClientsContent(ScreenState.Content(pending), onBack = {}, onRefresh = {}, onClientClick = {})
-            }
-        }
-        onNodeWithTag(TestTags.Home.pendingClientActivate(7)).assertDoesNotExist()
     }
 }

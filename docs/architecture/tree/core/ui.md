@@ -513,7 +513,7 @@ fun AppAlertDialog(
 ```
 Alert dialog with a message, a confirm button and an optional dismiss button.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:232</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:250</code></summary>
 
 ```kotlin
     }

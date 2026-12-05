@@ -1,9 +1,9 @@
 # `feature/home/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 61 tracked files — 28× `.kt`, 21× `.xml`, 7× `.png`, 2× `.md`, 1× `.gitignore`
+> **Measured:** 62 tracked files — 29× `.kt`, 21× `.xml`, 7× `.png`, 2× `.md`, 1× `.gitignore`
 
-**28 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**29 Kotlin files** — 2 screen(s), 2 ViewModel(s).
 
 Screens: `HomeDashboardScreen`, `HomeScreen`
 
@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=17a89a5a4bf94bec97ffa02403b0410a380cf2ea -->
+<!-- api-docs:begin module=feature/home sha=c643a0fbcc43228fec7c181597c08b162fb2adf3 -->
 ## API reference
 
-_Generated from `feature/home` at tree `17a89a5a4bf9` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `c643a0fbcc43` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

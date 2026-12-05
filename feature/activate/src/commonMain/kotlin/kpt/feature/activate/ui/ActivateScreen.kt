@@ -11,6 +11,13 @@
 
 package kpt.feature.activate.ui
 
+import kotlin.time.Instant
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.atTime
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.LocalDate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -104,8 +111,8 @@ internal fun ActivateContent(
     onBackPressed: () -> Unit,
     modifier: Modifier = Modifier,
     /**
-     * The date the picker starts on — today in the app. A parameter so a preview can pin it: read
-     * from the clock here, the screen's golden would change every day.
+     * The date the form starts on until the server's business date is known — today in the app. A
+     * parameter so a preview can pin it: read from the clock here, the golden would change every day.
      */
     initialDateMillis: Long = Clock.System.now().toEpochMilliseconds(),
 ) {
@@ -120,15 +127,22 @@ internal fun ActivateContent(
                 .testTag(ActivateTestTags.SCREEN),
         ) {
             var showDatePicker by rememberSaveable { mutableStateOf(false) }
-            var activateDate by rememberSaveable { mutableLongStateOf(initialDateMillis) }
+            // Starts on the server's business date (Fineract refuses an activation in its future);
+            // the phone's today only until that date is read.
+            val businessDate = state.businessDate
+            var activateDate by rememberSaveable(businessDate?.toString()) {
+                mutableLongStateOf(businessDate?.atLocalNoonMillis() ?: initialDateMillis)
+            }
+            // The picker speaks UTC midnights; the latest selectable day is the business date.
+            val latestUtc = businessDate?.atStartOfDayIn(TimeZone.UTC)?.toEpochMilliseconds()
             val datePickerState = rememberDatePickerState(
-                initialSelectedDateMillis = activateDate,
-                selectableDates = remember {
+                initialSelectedDateMillis = activateDate.localDate().atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+                selectableDates = remember(latestUtc) {
                     object : SelectableDates {
-                        // The original's rule, kept: an activation is dated TODAY OR LATER. (The
-                        // inverse of closure, which is past-only.)
+                        // An activation is dated ON OR BEFORE the server's business date — the
+                        // original's "today or later" was the inverse of what Fineract accepts.
                         override fun isSelectableDate(utcTimeMillis: Long) =
-                            utcTimeMillis >= Clock.System.now().toEpochMilliseconds()
+                            utcTimeMillis <= (latestUtc ?: Clock.System.now().toEpochMilliseconds())
                     }
                 },
             )
@@ -140,7 +154,11 @@ internal fun ActivateContent(
                         TextButton(
                             onClick = {
                                 showDatePicker = false
-                                datePickerState.selectedDateMillis?.let { activateDate = it }
+                                // UTC midnight → the same day at local noon, so it never shows as the day before.
+                                datePickerState.selectedDateMillis?.let {
+                                    activateDate = Instant.fromEpochMilliseconds(it)
+                                        .toLocalDateTime(TimeZone.UTC).date.atLocalNoonMillis()
+                                }
                             },
                         ) { Text(stringResource(Res.string.feature_activate_select)) }
                     },
@@ -249,3 +267,13 @@ private fun Result(
 }
 
 private const val OFFLINE_MESSAGE = "No connection — the activation was not sent."
+
+/** This day at noon in the phone's zone: formats as the same date in any zone the app shows it in. */
+private fun LocalDate.atLocalNoonMillis(): Long =
+    atTime(NOON, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+
+/** The phone-local day of these epoch millis. */
+private fun Long.localDate(): LocalDate =
+    Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.currentSystemDefault()).date
+
+private const val NOON = 12

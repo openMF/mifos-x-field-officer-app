@@ -146,7 +146,7 @@ object DateHelper
 ```
 Date conversions between Fineract's `[year, month, day]` arrays, display strings and epoch millis.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:158</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:176</code></summary>
 
 ```kotlin
 

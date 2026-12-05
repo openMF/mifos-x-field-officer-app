@@ -122,16 +122,16 @@ interface CenterCommandRepository
 ```
 Every center write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:57</code></summary>
 
 ```kotlin
 internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
-    ActivateState(
 ```
 
 </details>
@@ -274,7 +274,7 @@ interface ClientCommandRepository
 ```
 Every client write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:56</code></summary>
 
 ```kotlin
  */
@@ -282,8 +282,8 @@ internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
-) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
 ```
 
 </details>
@@ -399,16 +399,16 @@ interface DashboardRepository
 ```
 Home dashboard reads — each its own stream, so one failing card never blanks the rest.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:400</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:59</code></summary>
 
 ```kotlin
-                    c.tertiary,
-                    TestTags.Home.QUEUE_APPROVAL,
-                ) { onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED)) }
-            }
-        }
-        data.awaitingDisbursal?.let { n ->
-            add {
+    private val centers: CenterCommandRepository,
+    private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
+    ActivateState(
+        id = savedStateHandle.get<Int>(ID_KEY) ?: -1,
 ```
 
 </details>
@@ -640,16 +640,16 @@ interface GroupCommandRepository
 ```
 Every group write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:58</code></summary>
 
 ```kotlin
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
     ActivateState(
-        id = savedStateHandle.get<Int>(ID_KEY) ?: -1,
 ```
 
 </details>
@@ -1494,7 +1494,7 @@ class FakeClientCommandRepository(
 ```
 Test double for `ClientCommandRepository`, owned by the module that owns the CONTRACT.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:57</code></summary>
 
 ```kotlin
     @AfterTest fun tearDown() = Dispatchers.resetMain()
@@ -1577,16 +1577,16 @@ class FakeDashboardRepository(
 ```
 Scripted dashboard sources; every stream is a `MutableStateFlow` a test can move. `requested` records each call.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:73</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:66</code></summary>
 
 ```kotlin
-        permissions: List<String>,
-        staffId: Long? = 1,
-        val dashboard: FakeDashboardRepository = FakeDashboardRepository(
-            user = DashboardUser(id = 32, firstname = "Irving", staffId = staffId),
-            loansByStatus = mapOf(100 to emptyList(), 200 to emptyList(), 300 to emptyList()),
-        ),
-        val sheet: FakeCollectionSheetRepository =
+            centers,
+            groups,
+            FakeDashboardRepository(),
+            SavedStateHandle(mapOf("id" to id, "type" to type)),
+        )
+
+    private fun payload(millis: Long = 1_760_000_000_000L) = ActivatePayload(
 ```
 
 </details>

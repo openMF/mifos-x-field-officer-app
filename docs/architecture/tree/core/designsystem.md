@@ -604,7 +604,7 @@ fun AppButton(
 ```
 App button with generic content slot. Wraps Material 3 `Button`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:184</code></summary>
 
 ```kotlin
             Spacer(modifier = Modifier.height(KptTheme.spacing.md))
@@ -623,7 +623,7 @@ fun AppButton(
 ```
 App button with generic content slot. Wraps Material 3 `Button`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:184</code></summary>
 
 ```kotlin
             Spacer(modifier = Modifier.height(KptTheme.spacing.md))
@@ -826,7 +826,7 @@ fun AppDatePickerTextField(
 ```
 Read-only field showing a date; tapping it calls `openDatePicker`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:157</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:175</code></summary>
 
 ```kotlin
             }

@@ -27,6 +27,7 @@
 :core:ui
 :feature:about
 :feature:activate
+:feature:appflow
 :feature:center
 :feature:charge
 :feature:checkerinbox

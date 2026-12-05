@@ -9,6 +9,12 @@
  */
 package kpt.feature.activate.ui
 
+import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.base.store.screen.ScreenState
+import kotlinx.datetime.LocalDate
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.filterIsInstance
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -50,6 +56,7 @@ internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
     ActivateState(
@@ -58,6 +65,19 @@ internal class ActivateViewModel(
             ?: ActivateType.Client,
     ),
 ) {
+
+    init {
+        // The date the activation is for: the SERVER's business date. Fineract refuses one in its
+        // future, and a server can run behind the calendar (mifos-bank-1 on 2026-03-05 in December) —
+        // dated by the phone, every activation there failed.
+        dashboard.businessDateStream(viewModelScope).state
+            .filterIsInstance<ScreenState.Content<String>>()
+            .onEach { date ->
+                runCatching { LocalDate.parse(date.data.take(ISO_DATE_LENGTH)) }.getOrNull()
+                    ?.let { mutableStateFlow.value = state.copy(businessDate = it) }
+            }
+            .launchIn(viewModelScope)
+    }
 
     override fun handleAction(action: ActivateAction) {
         when (action) {
@@ -112,6 +132,7 @@ internal class ActivateViewModel(
 
     private companion object {
         const val TAG = "Activate"
+        const val ISO_DATE_LENGTH = 10
         const val ID_KEY = "id"
         const val TYPE_KEY = "type"
     }
@@ -144,6 +165,8 @@ internal data class ActivateState(
     val result: ActivateResult? = null,
     /** The server's reason for a [ActivateResult.Failed], when it gave one. */
     val failureReason: String? = null,
+    /** The server's business date: the form's default and the latest date it accepts. Null until read. */
+    val businessDate: LocalDate? = null,
 )
 
 internal enum class ActivateResult { Succeeded, Offline, Failed }

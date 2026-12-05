@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 958 tracked files — 503× `.kt`, 195× `.xml`, 182× `.png`, 45× `.md`, 24× `.kts`
+> **Measured:** 960 tracked files — 505× `.kt`, 195× `.xml`, 182× `.png`, 45× `.md`, 24× `.kts`
 
 ## Shape
 
@@ -10,7 +10,7 @@
 | `feature/client/` | 150 |
 | `feature/loan/` | 93 |
 | `feature/settings/` | 85 |
-| `feature/home/` | 61 |
+| `feature/home/` | 62 |
 | `feature/profile/` | 49 |
 | `feature/onboarding/` | 46 |
 | `feature/savings/` | 43 |
@@ -27,9 +27,9 @@
 | `feature/signin/` | 19 |
 | `feature/checkerinbox/` | 18 |
 | `feature/datatable/` | 18 |
+| `feature/activate/` | 17 |
 | `feature/searchrecord/` | 17 |
 | `feature/about/` | 16 |
-| `feature/activate/` | 16 |
 | `feature/appflow/` | 12 |
 | (files at the root) | 1 |
 
@@ -38,7 +38,7 @@
 | | |
 |---|---|
 | `feature:about` | 7 Kotlin files — [guide](feature/about.md) |
-| `feature:activate` | 8 Kotlin files — [guide](feature/activate.md) |
+| `feature:activate` | 9 Kotlin files — [guide](feature/activate.md) |
 | `feature:appflow` | 8 Kotlin files — [guide](feature/appflow.md) |
 | `feature:center` | 20 Kotlin files — [guide](feature/center.md) |
 | `feature:charge` | 17 Kotlin files — [guide](feature/charge.md) |
@@ -48,7 +48,7 @@
 | `feature:datatable` | 10 Kotlin files — [guide](feature/datatable.md) |
 | `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
 | `feature:groups` | 22 Kotlin files — [guide](feature/groups.md) |
-| `feature:home` | 28 Kotlin files — [guide](feature/home.md) |
+| `feature:home` | 29 Kotlin files — [guide](feature/home.md) |
 | `feature:loan` | 66 Kotlin files — [guide](feature/loan.md) |
 | `feature:note` | 17 Kotlin files — [guide](feature/note.md) |
 | `feature:notification` | 7 Kotlin files — [guide](feature/notification.md) |
@@ -67,7 +67,7 @@
 | Unit | Files | Page |
 |---|---:|---|
 | `feature/about/` | 16 | [about](feature/about.md) |
-| `feature/activate/` | 16 | [activate](feature/activate.md) |
+| `feature/activate/` | 17 | [activate](feature/activate.md) |
 | `feature/appflow/` | 12 | [appflow](feature/appflow.md) |
 | `feature/center/` | 34 | [center](feature/center.md) |
 | `feature/charge/` | 31 | [charge](feature/charge.md) |
@@ -77,7 +77,7 @@
 | `feature/datatable/` | 18 | [datatable](feature/datatable.md) |
 | `feature/documents/` | 34 | [documents](feature/documents.md) |
 | `feature/groups/` | 32 | [groups](feature/groups.md) |
-| `feature/home/` | 61 | [home](feature/home.md) |
+| `feature/home/` | 62 | [home](feature/home.md) |
 | `feature/loan/` | 93 | [loan](feature/loan.md) |
 | `feature/note/` | 30 | [note](feature/note.md) |
 | `feature/notification/` | 34 | [notification](feature/notification.md) |

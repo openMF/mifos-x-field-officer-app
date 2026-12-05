@@ -423,7 +423,7 @@ data class CenterPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `CenterPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:278</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:302</code></summary>
 
 ```kotlin
     ) = error("not used by these tests")
@@ -465,7 +465,7 @@ data class PostCentersCenterIdRequest(
 ```
 PostCentersCenterIdRequest
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:264</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:288</code></summary>
 
 ```kotlin
     override suspend fun activate2(
@@ -632,7 +632,7 @@ data class Client(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:228</code></summary>
 
 ```kotlin
         ActivateResult.Succeeded -> stringResource(
@@ -1185,7 +1185,7 @@ data class CollectionSheetPayload(
 ```
 Created by Tarun on 31-07-17.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:270</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:294</code></summary>
 
 ```kotlin
     override suspend fun saveCollectionSheet(
@@ -1370,7 +1370,7 @@ class CollectionSheetPayload : Payload()
 ```
 Request body for a collection sheet.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:270</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:294</code></summary>
 
 ```kotlin
     override suspend fun saveCollectionSheet(
@@ -1778,7 +1778,7 @@ data class Group(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:230</code></summary>
 
 ```kotlin
                 ActivateType.Client -> Res.string.feature_activate_client
@@ -1840,7 +1840,7 @@ data class GroupPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:297</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:321</code></summary>
 
 ```kotlin
     }
@@ -3944,7 +3944,7 @@ data class ActivatePayload(
 ```
 Created by Rajan Maurya on 09/02/17.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:173</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:191</code></summary>
 
 ```kotlin
                             // the formatter that owns the format constant, which closure and
@@ -4443,7 +4443,7 @@ data class Client(
 ```
 A client.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:228</code></summary>
 
 ```kotlin
         ActivateResult.Succeeded -> stringResource(
@@ -4482,7 +4482,7 @@ data class CollectionSheet(
 ```
 A collection sheet.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:268</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:292</code></summary>
 
 ```kotlin
     ) = error("not used by these tests")
@@ -6201,7 +6201,7 @@ data class Group(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:230</code></summary>
 
 ```kotlin
                 ActivateType.Client -> Res.string.feature_activate_client
@@ -9253,7 +9253,7 @@ data class GenericResponse(
 ```
 Server response to a generic request.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:248</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:272</code></summary>
 
 ```kotlin
 private class FakeCenterCommands(
@@ -9273,7 +9273,7 @@ open class Payload
 ```
 Request body for creating an entity.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:255</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:279</code></summary>
 
 ```kotlin
     override suspend fun activateCenter(
@@ -9655,7 +9655,7 @@ val payload = ClientPayload(
 
 </details>
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:174</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:192</code></summary>
 
 ```kotlin
                             // transfer did NOT (see their ViewModels).
