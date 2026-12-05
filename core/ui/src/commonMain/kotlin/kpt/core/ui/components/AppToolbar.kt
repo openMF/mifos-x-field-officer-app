@@ -17,9 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Top bar of selection mode: the selected count, a close button and actions. */
 @OptIn(ExperimentalMaterial3Api::class)

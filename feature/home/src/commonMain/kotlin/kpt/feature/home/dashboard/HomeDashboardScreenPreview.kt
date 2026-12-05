@@ -11,13 +11,13 @@ package kpt.feature.home.dashboard
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.dashboard.CurrencyTotals
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kpt.core.base.designsystem.theme.KptTheme as KptBaseTheme

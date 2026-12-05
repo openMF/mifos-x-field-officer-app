@@ -66,15 +66,9 @@ fun main() {
                     handleThemeMode = {},
                     handleAppLocale = { languageTag ->
                         if (languageTag != null) {
-                            // Parse language tag and set as default locale
-                            val locale = when {
-                                languageTag.contains("-") -> {
-                                    val parts = languageTag.split("-")
-                                    Locale(parts[0], parts[1])
-                                }
-                                else -> Locale(languageTag)
-                            }
-                            Locale.setDefault(locale)
+                            // A BCP-47 tag ("en", "pt-BR", "zh-Hant-TW"): forLanguageTag parses every form,
+                            // where the deprecated Locale(language, country) constructors handled only two.
+                            Locale.setDefault(Locale.forLanguageTag(languageTag))
                         } else {
                             // System Default: reset to system locale
                             val systemLocale = Locale.getDefault(Locale.Category.DISPLAY)

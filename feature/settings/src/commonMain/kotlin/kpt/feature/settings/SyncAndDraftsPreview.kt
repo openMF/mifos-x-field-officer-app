@@ -10,17 +10,17 @@
 package kpt.feature.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.infra.DraftRecord
 import kpt.core.base.store.mutation.conflict.ConflictEntry
 import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.base.ui.draft.DraftPickerItem
 import kpt.core.base.ui.draft.DraftPickerList
 import kpt.core.designsystem.theme.KptTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * Device-free CMP render-tier previews (SCREENSHOT_TEST.md CMP-PRIMARY) for the E4 draft surfaces.
- * `CommonComposablePreviewScanner` auto-discovers each `internal @Preview` in this package and
+ * `AndroidComposablePreviewScanner` auto-discovers each `internal @Preview` in this package and
  * renders it off desktopTest via `verifyRoborazziDesktop` — no emulator, no Robolectric.
  * (Previews MUST be `internal`, never `private` — the scanner's reflective invoke can't see private,
  * which silently renders nothing = vacuous green.)

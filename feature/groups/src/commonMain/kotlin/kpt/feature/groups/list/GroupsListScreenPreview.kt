@@ -10,14 +10,14 @@
 package kpt.feature.groups.list
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.client.ClientStatus
 import kpt.core.model.group.Group
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
- * @Preview siblings for the device-free CMP render tier: `CommonComposablePreviewScanner`
+ * @Preview siblings for the device-free CMP render tier: `AndroidComposablePreviewScanner`
  * discovers these from commonMain and renders them off `desktopTest`. The Koin-bound screens are
  * not previewed; their stateless `*Content` halves are. Fixture names are server content, not app
  * copy — `// i18n:skip`.

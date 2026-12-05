@@ -23,10 +23,10 @@ ViewModels: `CheckerInboxViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/checkerinbox sha=63b8ec64e5dbf12304ef8e154e71975419df7634 -->
+<!-- api-docs:begin module=feature/checkerinbox sha=419ee3daec35673a7da19c9c940dedc9a6e9a63c -->
 ## API reference
 
-_Generated from `feature/checkerinbox` at tree `63b8ec64e5db` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/checkerinbox` at tree `419ee3daec35` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

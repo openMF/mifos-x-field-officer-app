@@ -13,7 +13,7 @@ How this file is produced and kept current: `docs/architecture/cross-cutting/thi
 |---|---|
 | [](https://www.zetetic.net/sqlcipher/license/) | 1 |
 | [Android Software Development Kit License](https://developer.android.com/studio/terms.html) | 14 |
-| [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) | 350 |
+| [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) | 352 |
 | [Bouncy Castle Licence](https://www.bouncycastle.org/licence.html) | 1 |
 | [BSD 3-Clause "New" or "Revised" License](https://spdx.org/licenses/BSD-3-Clause.html) | 2 |
 | [GNU Lesser General Public License v2.1 or later](https://spdx.org/licenses/LGPL-2.1-or-later.html) | 2 |
@@ -22,7 +22,7 @@ How this file is produced and kept current: `docs/architecture/cross-cutting/thi
 
 A library listed under two licences is offered under either.
 
-## Libraries (388)
+## Libraries (390)
 
 | Library | Artifact | Licence |
 |---|---|---|
@@ -47,6 +47,7 @@ A library listed under two licences is offered under either.
 | Material Adaptive | `androidx.compose.material3.adaptive:adaptive-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Material Adaptive Navigation Suite | `androidx.compose.material3:material3-adaptive-navigation-suite-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material3 Components | `androidx.compose.material3:material3-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Compose Material3 Ripple | `androidx.compose.material3:material3-ripple-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material Components | `androidx.compose.material:material-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material Icons Core | `androidx.compose.material:material-icons-core-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material Icons Extended | `androidx.compose.material:material-icons-extended-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
@@ -318,25 +319,24 @@ A library listed under two licences is offered under either.
 | Bouncy Castle Provider | `org.bouncycastle:bcprov-jdk18on` | [Bouncy Castle Licence](https://www.bouncycastle.org/licence.html) |
 | Checker Qual | `org.checkerframework:checker-qual` | [MIT License](https://spdx.org/licenses/MIT.html) |
 | androidx.core:core-bundle | `org.jetbrains.androidx.core:core-bundle-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Lifecycle-Common | `org.jetbrains.androidx.lifecycle:lifecycle-common` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Lifecycle Runtime | `org.jetbrains.androidx.lifecycle:lifecycle-runtime` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Lifecycle Runtime Compose | `org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Lifecycle ViewModel | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Lifecycle ViewModel Compose | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Lifecycle ViewModel with SavedState | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Lifecycle-Common | `org.jetbrains.androidx.lifecycle:lifecycle-common-jvm` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Lifecycle Runtime | `org.jetbrains.androidx.lifecycle:lifecycle-runtime-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Lifecycle Runtime Compose | `org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Lifecycle ViewModel | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Lifecycle ViewModel Compose | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Lifecycle ViewModel with SavedState | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Navigation Common | `org.jetbrains.androidx.navigation:navigation-common` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Navigation | `org.jetbrains.androidx.navigation:navigation-compose` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Navigation Runtime | `org.jetbrains.androidx.navigation:navigation-runtime` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| NavigationEvent Compose | `org.jetbrains.androidx.navigationevent:navigationevent-compose-desktop` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| NavigationEvent Compose | `org.jetbrains.androidx.navigationevent:navigationevent-compose` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Saved State | `org.jetbrains.androidx.savedstate:savedstate` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Saved State Compose | `org.jetbrains.androidx.savedstate:savedstate-compose` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | WindowManager Core | `org.jetbrains.androidx.window:window-core` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Animation | `org.jetbrains.compose.animation:animation-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Animation Core | `org.jetbrains.compose.animation:animation-core-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Annotation | `org.jetbrains.compose.annotation-internal:annotation` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| collections | `org.jetbrains.compose.collection-internal:collection` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Annotation | `org.jetbrains.compose.annotation-internal:annotation-js` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| collections | `org.jetbrains.compose.collection-internal:collection-js` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Resources for Compose JB | `org.jetbrains.compose.components:components-resources-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Experimental Compose Multiplatform tooling library API. This library provides the API required to declare @Preview composables in user apps. | `org.jetbrains.compose.components:components-ui-tooling-preview-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Desktop | `org.jetbrains.compose.desktop:desktop-jvm-<host>` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Foundation | `org.jetbrains.compose.foundation:foundation-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Layouts | `org.jetbrains.compose.foundation:foundation-layout-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
@@ -346,19 +346,21 @@ A library listed under two licences is offered under either.
 | hot-reload-orchestration | `org.jetbrains.compose.hot-reload:hot-reload-orchestration` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | hot-reload-runtime-api | `org.jetbrains.compose.hot-reload:hot-reload-runtime-api-jvm` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | hot-reload-runtime-jvm | `org.jetbrains.compose.hot-reload:hot-reload-runtime-jvm` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Material Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive-layout` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Compose Material3 Components | `org.jetbrains.compose.material3:material3` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Material Adaptive Navigation Suite | `org.jetbrains.compose.material3:material3-adaptive-navigation-suite` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Material Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Material Adaptive Navigation Suite | `org.jetbrains.compose.material3:material3-adaptive-navigation-suite-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Compose Material3 Components | `org.jetbrains.compose.material3:material3-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Compose Material3 Ripple | `org.jetbrains.compose.material3:material3-ripple-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material Components | `org.jetbrains.compose.material:material-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material Icons Core | `org.jetbrains.compose.material:material-icons-core` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Material Icons Extended | `org.jetbrains.compose.material:material-icons-extended` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Compose Material Ripple | `org.jetbrains.compose.material:material-ripple` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Compose Material Ripple | `org.jetbrains.compose.material:material-ripple-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Runtime | `org.jetbrains.compose.runtime:runtime-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Saveable | `org.jetbrains.compose.runtime:runtime-saveable-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose UI | `org.jetbrains.compose.ui:ui-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Compose BackHandler | `org.jetbrains.compose.ui:ui-backhandler-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Compose BackHandler | `org.jetbrains.compose.ui:ui-backhandler-desktop` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Geometry | `org.jetbrains.compose.ui:ui-geometry-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Graphics | `org.jetbrains.compose.ui:ui-graphics-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Compose UI Skiko | `org.jetbrains.compose.ui:ui-skiko-desktop` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose UI Text | `org.jetbrains.compose.ui:ui-text-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Tooling | `org.jetbrains.compose.ui:ui-tooling-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compose Tooling Data | `org.jetbrains.compose.ui:ui-tooling-data-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
@@ -406,8 +408,8 @@ A library listed under two licences is offered under either.
 | Skiko KMP | `org.jetbrains.skiko:skiko` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Skiko Awt | `org.jetbrains.skiko:skiko-awt` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Skiko JVM Runtime | `org.jetbrains.skiko:skiko-awt-runtime-<host>` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Composition of all Skiko AWT Runtimes | `org.jetbrains.skiko:skiko-awt-runtime-all` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Skiko Js | `org.jetbrains.skiko:skiko-js` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| Skiko WASM Runtime | `org.jetbrains.skiko:skiko-js-wasm-runtime` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Skiko WasmJs | `org.jetbrains.skiko:skiko-wasm-js` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | JetBrains Java Annotations | `org.jetbrains:annotations` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | markdown | `org.jetbrains:markdown-jvm` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |

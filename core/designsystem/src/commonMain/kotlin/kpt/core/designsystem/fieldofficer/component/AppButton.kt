@@ -31,12 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.theme.AppColors
 import kpt.core.designsystem.theme.AppTheme
 import kpt.core.designsystem.theme.DesignToken
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * App button with generic content slot. Wraps Material 3 [Button].

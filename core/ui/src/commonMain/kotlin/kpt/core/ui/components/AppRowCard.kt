@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.fieldofficer.component.AppButton
 import kpt.core.designsystem.icon.AppIcons
@@ -37,7 +38,6 @@ import kpt.core.designsystem.theme.DesignToken
 import kpt.core.ui.util.TextUtil
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Clickable card with a title and two columns of text. */
 @OptIn(ExperimentalMaterial3Api::class)

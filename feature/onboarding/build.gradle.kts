@@ -18,13 +18,13 @@ kotlin {
             // the feature's only inbound seam. AppPrivacyConfig (the hosted policy URL) is core/model.
             implementation(projects.core.data)
             implementation(projects.core.model)
-            // System back steps to the previous page (androidx.compose.ui.backhandler.BackHandler).
-            implementation(libs.ui.backhandler)
-            implementation(compose.ui)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            // System back steps to the previous page (androidx.navigationevent.compose.NavigationBackHandler).
+            implementation(libs.jb.navigationevent.compose)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
         }
         commonTest.dependencies {
             implementation(projects.core.store)

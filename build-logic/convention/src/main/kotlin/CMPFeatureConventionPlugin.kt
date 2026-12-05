@@ -48,12 +48,15 @@ class CMPFeatureConventionPlugin : Plugin<Project> {
             dependencies {
                 // The @Preview annotation itself, in commonMain. This is what makes the device-free
                 // render tier automatic per the block above: a feature declares `@Preview` siblings
-                // and CommonComposablePreviewScanner picks them up with zero per-module wiring.
-                // MUST be the org.jetbrains artifact — the androidx `ui-tooling-preview` annotation
-                // is Android-only and is rejected by G-COMPOSE-PREVIEW (CP-3).
+                // and the render tier's AndroidComposablePreviewScanner picks them up with zero per-module wiring.
+                // Since Compose Multiplatform 1.10 the common annotation is
+                // `androidx.compose.ui.tooling.preview.Preview` from `org.jetbrains.compose.ui:ui-tooling-preview`
+                // (multiplatform); the old `org.jetbrains.compose.ui.tooling.preview.Preview` from
+                // `components-ui-tooling-preview` is deprecated. NOT the Android-only `androidx.compose.ui`
+                // artifact, which has no common variant.
                 add(
                     "commonMainImplementation",
-                    "org.jetbrains.compose.components:components-ui-tooling-preview:$composeVersion",
+                    "org.jetbrains.compose.ui:ui-tooling-preview:$composeVersion",
                 )
 
                 add("commonTestImplementation", "org.jetbrains.compose.ui:ui-test:$composeVersion")
@@ -66,8 +69,7 @@ class CMPFeatureConventionPlugin : Plugin<Project> {
                 // has no JS/Wasm variant, so it MUST NOT go in the js/wasm-shared commonTest. The plain
                 // `roborazzi` AAR is never added here (no JVM variant → breaks desktopTest classpath).
                 add("desktopTestImplementation", libs.findLibrary("roborazzi-composeDesktop").get())
-                add("desktopTestImplementation", libs.findLibrary("composablePreviewScanner-common").get())
-                add("desktopTestImplementation", libs.findLibrary("composablePreviewScanner-jvm").get())
+                add("desktopTestImplementation", libs.findLibrary("composablePreviewScanner-android").get())
 
                 // core:ui and core:designsystem re-export core-base:ui and core-base:designsystem (`api`);
                 // a feature never depends on core-base directly.

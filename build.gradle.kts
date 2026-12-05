@@ -95,18 +95,30 @@ subprojects {
     configurations.all {
         resolutionStrategy.eachDependency {
             // Replace Google androidx.lifecycle with JetBrains fork for non-Android targets.
-            // Pin to the version shipped WITH compose-multiplatform 1.11.1 — Compose's
-            // emitted IR symbols (LocalViewModelStoreOwner etc.) require this exact
-            // version. Without strictly{}, Gradle prefers stable 2.9.6 over pre-release
-            // 2.11.0-beta01 and produces 'IrPropertySymbolImpl is already bound' on
-            // Kotlin/JS compile.
+            // Pin to the lifecycle version paired WITH the Compose Multiplatform release in use
+            // (catalog `composeLifecycle`; 2.11.0 for Compose 1.13) — Compose's emitted IR symbols
+            // (LocalViewModelStoreOwner etc.) require it. Without the pin Gradle can mix in an older
+            // 2.9.x pulled transitively and produce 'IrPropertySymbolImpl is already bound' on
+            // Kotlin/JS compile. Read from the catalog so a Compose upgrade cannot leave it behind.
             if (requested.group == "org.jetbrains.androidx.lifecycle") {
-                useVersion("2.11.0-beta01")
-                because("Compose Multiplatform 1.11.1 bundles 2.11.0-beta01")
+                useVersion(libs.versions.composeLifecycle.get())
+                because("Compose Multiplatform is paired with this lifecycle version")
             }
             if (requested.group == "org.jetbrains.androidx.savedstate") {
                 useVersion("1.3.6")
             }
+        }
+    }
+
+    // coil 3.6.3 (its latest release) is built against Skiko 0.150.1 while Compose Multiplatform 1.13
+    // ships 0.156.1, so Compose's runtime-compatibility check warns in every module. coil is verified
+    // on the newer Skiko by core/designsystem's CoilSkikoDecodeTest (it decodes a real image on
+    // desktop); exclude coil from the check rather than hold Compose back. Remove once coil ships a
+    // release built on Compose 1.13.
+    plugins.withId("org.jetbrains.compose") {
+        val compose = extensions.getByName("compose") as ExtensionAware
+        compose.extensions.configure<org.jetbrains.compose.DependencyCompatibilityExtension>("dependencyCompatibility") {
+            exclude("io.coil-kt.coil3")
         }
     }
 

@@ -12,7 +12,7 @@ package kpt.core.base.designsystem.layout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +48,7 @@ enum class WindowWidth(
  * and recomposed when the window is resized — desktop, web, foldables and multi-window included.
  */
 @Composable
-fun currentWindowWidth(): WindowWidth = currentWindowAdaptiveInfo().windowSizeClass.toWindowWidth()
+fun currentWindowWidth(): WindowWidth = currentWindowAdaptiveInfoV2().windowSizeClass.toWindowWidth()
 
 /** Maps a window size class onto the three widths the app designs for. */
 fun WindowSizeClass.toWindowWidth(): WindowWidth = when {

@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=1130ddca229a5c5a2303f3aa94d4d819e04777ce -->
+<!-- api-docs:begin module=core/network sha=0d8da730141c9d5ad942772f6d019d39b4adc32e -->
 ## API reference
 
-_Generated from `core/network` at tree `1130ddca229a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `0d8da730141c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`

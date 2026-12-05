@@ -28,11 +28,14 @@ internal fun Project.configureKotlinAndroid(
     commonExtension: CommonExtension,
 ) {
     val compileSdkVersion = libs.findVersion("compileSdk").get().requiredVersion.toInt()
+    val compileSdkMinor = libs.findVersion("compileSdkMinor").get().requiredVersion.toInt()
     val minSdkVersion = libs.findVersion("minSdk").get().requiredVersion.toInt()
     val javaVer = JavaVersion.toVersion(libs.findVersion("javaVersion").get().requiredVersion)
 
     commonExtension.apply {
-        compileSdk = compileSdkVersion
+        compileSdk {
+            version = release(compileSdkVersion) { minorApiLevel = compileSdkMinor }
+        }
         defaultConfig.minSdk = minSdkVersion
         compileOptions.sourceCompatibility = javaVer
         compileOptions.targetCompatibility = javaVer
@@ -72,7 +75,7 @@ private fun Project.configureKotlin() {
             jvmTarget = jvmTargetVersion
             // Treat all Kotlin warnings as errors (disabled by default)
             // Override by setting warningsAsErrors=true in your ~/.gradle/gradle.properties
-            val warningsAsErrors: String? by project
+            val warningsAsErrors = project.findProperty("warningsAsErrors") as String?
             allWarningsAsErrors = warningsAsErrors.toBoolean()
             freeCompilerArgs.add(
                 // Enable experimental coroutines APIs, including Flow

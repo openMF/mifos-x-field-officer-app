@@ -20,7 +20,7 @@ plugins {
 }
 
 kotlin {
-    js(IR) {
+    js {
         useEsModules()
         outputModuleName = "cmp-web"
         browser {
@@ -46,7 +46,12 @@ kotlin {
     applyDefaultHierarchyTemplate()
 
     sourceSets {
-        val jsWasmMain by creating {
+        // The Compose resources generator emits accessors into commonMain even though this module keeps
+        // its code in jsWasmMain, so the resources runtime belongs on commonMain (jsWasmMain inherits it).
+        commonMain.dependencies {
+            implementation(libs.jb.compose.componentsResources)
+        }
+        val jsWasmMain = create("jsWasmMain") {
             dependsOn(commonMain.get())
             dependencies {
                 implementation(projects.cmpShared)
@@ -57,11 +62,10 @@ kotlin {
                 implementation(projects.core.datastore)
                 implementation(projects.coreBase.datastore)
 
-                implementation(compose.runtime)
-                implementation(compose.ui)
-                implementation(compose.foundation)
-                implementation(compose.material3)
-                implementation(compose.components.resources)
+                implementation(libs.jb.composeRuntime)
+                implementation(libs.jb.compose.ui)
+                implementation(libs.jb.compose.foundation)
+                implementation(libs.jb.compose.material3)
 
                 implementation(libs.multiplatform.settings)
                 implementation(libs.multiplatform.settings.serialization)

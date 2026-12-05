@@ -26,10 +26,10 @@ CoinGecko market list and coin detail — the **paging** showcase over a real re
 targeted refresh can evict one page rather than the whole list. The detail screen is reachable by deep
 link, which is why `CoinDetail` carries the market rank: a detail opened cold must not need the list.
 
-<!-- api-docs:begin module=feature/crypto sha=eada72807318fd2e06481242fee3b8eb453f2c48 -->
+<!-- api-docs:begin module=feature/crypto sha=9507203d9c9f4c924154518ab2ecabb815907802 -->
 ## API reference
 
-_Generated from `feature/crypto` at tree `eada72807318` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/crypto` at tree `9507203d9c9f` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

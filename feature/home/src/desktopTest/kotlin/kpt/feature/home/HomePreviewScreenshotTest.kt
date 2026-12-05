@@ -13,10 +13,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
-import sergio.sastre.composable.preview.scanner.common.CommonComposablePreviewScanner
+import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreviewScanner
 import kotlin.test.assertTrue
 
 /**
@@ -29,7 +29,7 @@ class HomePreviewScreenshotTest {
 
     @Test
     fun captureAllPreviews() {
-        val previews = CommonComposablePreviewScanner()
+        val previews = AndroidComposablePreviewScanner()
             .scanPackageTrees("kpt.feature.home")
             .getPreviews()
 

@@ -23,10 +23,10 @@ ViewModels: `SignInViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/signin sha=db4dcb61b3f2707e342854847cc4d84e14a2cb5b -->
+<!-- api-docs:begin module=feature/signin sha=3bc0150b34c12088b12c2b3beb23ddc753a76c48 -->
 ## API reference
 
-_Generated from `feature/signin` at tree `db4dcb61b3f2` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/signin` at tree `3bc0150b34c1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

@@ -37,6 +37,10 @@ actual class SecureSettingsFactory(private val context: Context) {
         return SharedPreferencesSettings(encryptedPrefs)
     }
 
+    // androidx.security:security-crypto is deprecated as a whole, with no drop-in replacement. Moving
+    // off it means migrating every user's existing encrypted prefs on upgrade, so it is a planned change
+    // of its own (KMPPT-99), not part of a warning clean-up; until then this is the one sanctioned use.
+    @Suppress("DEPRECATION")
     private fun openEncryptedPrefs() = EncryptedSharedPreferences.create(
         context,
         PREFS_NAME,

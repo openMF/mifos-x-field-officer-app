@@ -42,10 +42,10 @@ class NetworkMonitorContractTest {
     @Test
     fun isOnlineIsStateFlow_invariant1() = runTest {
         val monitor = NetworkMonitorProvider.install()
-        assertTrue(
-            monitor.isOnline is StateFlow<*>,
-            "NetworkMonitor.isOnline MUST be StateFlow per NetworkMonitorContract invariant 1",
-        )
+        // Invariant 1 is a TYPE guarantee: this assignment only compiles while isOnline is a StateFlow
+        // (a runtime `is StateFlow` check was always true and proved nothing). Reading .value proves it.
+        val isOnline: StateFlow<Boolean> = monitor.isOnline
+        assertNotNull(isOnline.value, "isOnline MUST be a StateFlow (NetworkMonitorContract invariant 1)")
     }
 
     // TODO: re-enable when cmp-network-monitor provides a JVM-friendly default
@@ -67,10 +67,9 @@ class NetworkMonitorContractTest {
     @Test
     fun networkStatusIsStateFlow_invariant3() = runTest {
         val monitor = NetworkMonitorProvider.install()
-        assertTrue(
-            monitor.networkStatus is StateFlow<*>,
-            "NetworkMonitor.networkStatus MUST be StateFlow per NetworkMonitorContract invariant 3",
-        )
+        // Type guarantee, as in invariant 1: the assignment is the check.
+        val networkStatus: StateFlow<*> = monitor.networkStatus
+        assertNotNull(networkStatus.value, "networkStatus MUST be a StateFlow (NetworkMonitorContract invariant 3)")
     }
 
     // TODO: re-enable — see invariant1 note.
@@ -86,9 +85,8 @@ class NetworkMonitorContractTest {
     fun versionCounterIsStateFlow_invariant7() = runTest {
         // New in v3.3.0+: NetworkMonitorProvider.version is a StateFlow<Int>
         // generation counter that increments on install/reset.
-        assertTrue(
-            NetworkMonitorProvider.version is StateFlow<*>,
-            "NetworkMonitorProvider.version MUST be StateFlow per NetworkMonitorContract invariant 7",
-        )
+        // Type guarantee: the assignment is the check; the counter starts at a real value.
+        val version: StateFlow<Int> = NetworkMonitorProvider.version
+        assertTrue(version.value >= 0, "version MUST be a StateFlow<Int> (NetworkMonitorContract invariant 7)")
     }
 }

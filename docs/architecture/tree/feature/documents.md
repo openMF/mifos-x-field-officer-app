@@ -23,10 +23,10 @@ ViewModels: `DocumentListViewModel`, `DocumentUploadViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/documents sha=74d382dbf6a32eb955b298b2f852b1352e333e89 -->
+<!-- api-docs:begin module=feature/documents sha=fb5c97d38cc5653ed3810dda7574c14fbc3f2f5b -->
 ## API reference
 
-_Generated from `feature/documents` at tree `74d382dbf6a3` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/documents` at tree `fb5c97d38cc5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

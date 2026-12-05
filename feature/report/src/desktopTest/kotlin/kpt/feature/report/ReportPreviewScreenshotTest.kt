@@ -11,15 +11,15 @@ package kpt.feature.report
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
-import sergio.sastre.composable.preview.scanner.common.CommonComposablePreviewScanner
+import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreviewScanner
 import kotlin.test.assertTrue
 
 /**
  * Device-free CMP render tier (SCREENSHOT_TEST.md CMP-PRIMARY). Auto-discovers every commonMain
- * `@Preview` in this feature via `CommonComposablePreviewScanner`, renders each off `desktopTest`
+ * `@Preview` in this feature via `AndroidComposablePreviewScanner`, renders each off `desktopTest`
  * (JVM — no emulator, no Robolectric) and captures via roborazzi-compose-desktop. Drives
  * `recordRoborazziDesktop` / `verifyRoborazziDesktop`.
  *
@@ -35,7 +35,7 @@ class ReportPreviewScreenshotTest {
 
     @Test
     fun captureAllPreviews() {
-        val previews = CommonComposablePreviewScanner()
+        val previews = AndroidComposablePreviewScanner()
             .scanPackageTrees("kpt.feature.report")
             .getPreviews()
 
@@ -46,7 +46,7 @@ class ReportPreviewScreenshotTest {
         assertTrue(
             previews.isNotEmpty(),
             "no @Preview found — the render tier is silently disabled. Previews must be `internal` " +
-                "or public; `private` ones are invisible to CommonComposablePreviewScanner.",
+                "or public; `private` ones are invisible to AndroidComposablePreviewScanner.",
         )
 
         // Names must be unique BEFORE anything is written. Two previews resolving to one file would

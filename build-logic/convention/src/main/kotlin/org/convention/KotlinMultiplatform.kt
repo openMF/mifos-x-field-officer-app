@@ -52,7 +52,7 @@ internal fun Project.configureKotlinMultiplatform() {
         // WHICH web test task actually runs is decided below by module kind (detected via the Compose
         // plugin, order-independent) — configuring both envs here keeps every target fully set up (a
         // bare `wasmJs {}` leaves a module "not configured for JS usage" and breaks wasm npm install).
-        js(IR) {
+        js {
             useEsModules()
             nodejs()
             browser {

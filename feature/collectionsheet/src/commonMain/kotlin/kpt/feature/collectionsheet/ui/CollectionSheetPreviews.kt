@@ -10,6 +10,7 @@
 package kpt.feature.collectionsheet.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.collectionsheet.ClientCollectionSheet
@@ -25,7 +26,6 @@ import kpt.feature.collectionsheet.ui.details.toView
 import kpt.feature.collectionsheet.ui.newsheet.Choice
 import kpt.feature.collectionsheet.ui.newsheet.NewCollectionSheetContent
 import kpt.feature.collectionsheet.ui.newsheet.NewCollectionSheetState
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // i18n:skip — preview fixtures
 private val previewSheet = IndividualCollectionSheet(

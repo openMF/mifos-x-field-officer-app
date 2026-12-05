@@ -23,10 +23,10 @@ ViewModels: `ChargeDetailViewModel`, `ChargeFormViewModel`, `ChargeListViewModel
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/charge sha=094242ce0b943764e60321a6483ab2d81b5484af -->
+<!-- api-docs:begin module=feature/charge sha=7942dfa0639d63175ae99528b870fe1746a0cc2d -->
 ## API reference
 
-_Generated from `feature/charge` at tree `094242ce0b94` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/charge` at tree `7942dfa0639d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

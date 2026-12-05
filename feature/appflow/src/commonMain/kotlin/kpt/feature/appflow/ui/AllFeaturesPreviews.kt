@@ -10,6 +10,7 @@
 package kpt.feature.appflow.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.layout.AdaptivePreview
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.designsystem.theme.KptTheme
@@ -18,7 +19,6 @@ import kpt.core.model.access.AppFeature
 import kpt.core.model.access.PermissionCatalogue
 import kpt.core.model.access.UserAction
 import kpt.feature.appflow.AppFlowMap
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * @Preview siblings for the device-free render tier, one per window width: the list fills a phone

@@ -23,10 +23,10 @@ ViewModels: `SearchRecordViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/searchrecord sha=3593e5775e1e1f57c077b0538cf16f85092580bf -->
+<!-- api-docs:begin module=feature/searchrecord sha=8ea8b536722ec00763bd1383c0968ce549684cb0 -->
 ## API reference
 
-_Generated from `feature/searchrecord` at tree `3593e5775e1e` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/searchrecord` at tree `8ea8b536722e` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

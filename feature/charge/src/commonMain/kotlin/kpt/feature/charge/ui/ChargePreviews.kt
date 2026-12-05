@@ -10,6 +10,7 @@
 package kpt.feature.charge.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.charge.ChargeResource
@@ -20,11 +21,10 @@ import kpt.feature.charge.form.ChargeType
 import kpt.feature.charge.list.ChargeListContent
 import kpt.feature.charge.list.ChargeListState
 import kpt.feature.charge.list.ChargeWriteError
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * @Preview siblings for the device-free CMP render tier (SCREENSHOT_TEST.md CMP-PRIMARY).
- * `CommonComposablePreviewScanner` discovers these from commonMain and `ChargePreviewScreenshotTest`
+ * `AndroidComposablePreviewScanner` discovers these from commonMain and `ChargePreviewScreenshotTest`
  * renders them off `desktopTest`. Only the stateless `*Content` halves are previewed — the `*Screen`
  * entries resolve a ViewModel through Koin.
  *

@@ -10,10 +10,10 @@
 package kpt.feature.center.create
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.office.Office
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // i18n:skip — preview fixtures
 private val offices = ScreenState.Content(listOf(Office(id = 1, name = "Head Office")))

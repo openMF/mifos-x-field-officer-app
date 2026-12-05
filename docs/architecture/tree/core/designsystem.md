@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DESIGNSYSTEM.md`
-> **Measured:** 67 Kotlin files, 4 test files
+> **Measured:** 67 Kotlin files, 5 test files
 
 ## Principal types
 
-`AccentColors`, `AppButtonDefaults`, `AppColors`, `AppElevation`, `AppIcons`, `AppPadding`, `AppPasswordToggle`, `AppPullToRefreshState`, `AppShapes`, `AppSizes`, `AppSpacing`, `AppStrokes`, `AppTextFieldConfig`, `AppTypography`  …and 19 more
+`AccentColors`, `AppButtonDefaults`, `AppColors`, `AppElevation`, `AppIcons`, `AppPadding`, `AppPasswordToggle`, `AppPullToRefreshState`, `AppShapes`, `AppSizes`, `AppSpacing`, `AppStrokes`, `AppTextFieldConfig`, `AppTypography`  …and 18 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/designsystem sha=3830a6625b423297d32899d00cb9a0067c3bd7f2 -->
+<!-- api-docs:begin module=core/designsystem sha=3611bd2dd01b9dd3d3a8dc5b192f1fcf25e07e0c -->
 ## API reference
 
-_Generated from `core/designsystem` at tree `3830a6625b42` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/designsystem` at tree `3611bd2dd01b` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/chart/ChartTokens.kt`
@@ -2227,14 +2227,7 @@ fun Modifier.onClick(
 ```
 Click handling with the app's ripple and accessibility semantics already attached, so a clickable element is announced correctly without each call site remembering to say so.
 
-### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/utils/NonLetterColorVisualTransformation.kt`
-
-```kotlin
-fun nonLetterColorVisualTransformation(): VisualTransformation
-```
-Tints digits and symbols differently from letters in a text field — used for passwords and codes, where character class is hard to read at a glance. Presentation only: it never alters the field's value.
-
 ---
 
-_31 type(s), 235 function(s)/property(ies); 264 carry KDoc at source; 6 authored example(s); 71 live call site(s)._
+_31 type(s), 234 function(s)/property(ies); 263 carry KDoc at source; 6 authored example(s); 71 live call site(s)._
 <!-- api-docs:end -->

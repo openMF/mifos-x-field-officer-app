@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 967 tracked files — 507× `.kt`, 195× `.xml`, 187× `.png`, 45× `.md`, 24× `.kts`
+> **Measured:** 971 tracked files — 507× `.kt`, 195× `.xml`, 191× `.png`, 45× `.md`, 24× `.kts`
 
 ## Shape
 
@@ -15,11 +15,11 @@
 | `feature/onboarding/` | 46 |
 | `feature/savings/` | 43 |
 | `feature/offlinesync/` | 40 |
-| `feature/center/` | 34 |
+| `feature/center/` | 37 |
 | `feature/documents/` | 34 |
 | `feature/notification/` | 34 |
+| `feature/groups/` | 33 |
 | `feature/pathtracking/` | 33 |
-| `feature/groups/` | 32 |
 | `feature/charge/` | 31 |
 | `feature/note/` | 30 |
 | `feature/report/` | 27 |
@@ -69,14 +69,14 @@
 | `feature/about/` | 16 | [about](feature/about.md) |
 | `feature/activate/` | 17 | [activate](feature/activate.md) |
 | `feature/appflow/` | 17 | [appflow](feature/appflow.md) |
-| `feature/center/` | 34 | [center](feature/center.md) |
+| `feature/center/` | 37 | [center](feature/center.md) |
 | `feature/charge/` | 31 | [charge](feature/charge.md) |
 | `feature/checkerinbox/` | 18 | [checkerinbox](feature/checkerinbox.md) |
 | `feature/client/` | 150 | [client](feature/client.md) |
 | `feature/collectionsheet/` | 19 | [collectionsheet](feature/collectionsheet.md) |
 | `feature/datatable/` | 18 | [datatable](feature/datatable.md) |
 | `feature/documents/` | 34 | [documents](feature/documents.md) |
-| `feature/groups/` | 32 | [groups](feature/groups.md) |
+| `feature/groups/` | 33 | [groups](feature/groups.md) |
 | `feature/home/` | 62 | [home](feature/home.md) |
 | `feature/loan/` | 93 | [loan](feature/loan.md) |
 | `feature/note/` | 30 | [note](feature/note.md) |

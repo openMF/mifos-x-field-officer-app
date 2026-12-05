@@ -31,11 +31,11 @@ kotlin {
             // which is part of why the port shipped an inline spinner instead.
             implementation(projects.core.ui)
             implementation(libs.koin.compose.navigation)
-            implementation(compose.ui)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
         }
         commonTest.dependencies {
             implementation(projects.core.common)

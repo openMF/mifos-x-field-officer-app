@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/ui sha=7c2b5e951e7802d88367a27ad7f037e5fc58b72b -->
+<!-- api-docs:begin module=core-base/ui sha=1e6d13186f9309d0459d894a373b0f20aa6c943b -->
 ## API reference
 
-_Generated from `core-base/ui` at tree `7c2b5e951e78` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/ui` at tree `1e6d13186f93` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -510,7 +510,7 @@ object KptSharedAxis
 ```
 Shared-axis-X enter/exit factories, per Material Motion. Use for **forward/back navigation in a single stack** — pushing onto the stack slides left-and-fades, popping reverses.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:216</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:220</code></summary>
 
 ```kotlin
                 transitionSpec = {

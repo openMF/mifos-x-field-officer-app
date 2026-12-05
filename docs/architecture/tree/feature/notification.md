@@ -23,10 +23,10 @@ ViewModels: `NotificationsViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/notification sha=a02591f473fd7db43cc513ec5af175db13cd4b9a -->
+<!-- api-docs:begin module=feature/notification sha=748ca82826b30ce1af400f0eb96b30ee87b84efc -->
 ## API reference
 
-_Generated from `feature/notification` at tree `a02591f473fd` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/notification` at tree `748ca82826b3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

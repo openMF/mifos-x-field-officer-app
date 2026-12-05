@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=c2c3b3d4f6b3cf4bb9221ebcaf3b1cd507b86266 -->
+<!-- api-docs:begin module=core/ui sha=38838935ac628792fceac8799f15b8231a613a02 -->
 ## API reference
 
-_Generated from `core/ui` at tree `c2c3b3d4f6b3` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `38838935ac62` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`

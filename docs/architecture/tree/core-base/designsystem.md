@@ -2,7 +2,7 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DESIGNSYSTEM.md`
-> **Measured:** 45 Kotlin files, 8 test files
+> **Measured:** 46 Kotlin files, 9 test files
 
 **Defines annotations:** `@ComponentDsl`, `@TopAppBarDsl`
 
@@ -41,10 +41,10 @@ Every screen is designed for three window widths — the Material window size cl
   `AdaptivePreview(WindowWidth.Expanded)`; the device-free render tier captures each as a golden. In a
   UI test, `AdaptivePreview(width)` plus `assertWidthIsEqualTo` pins the width a screen gives its content.
 
-<!-- api-docs:begin module=core-base/designsystem sha=f05b88aa67df27b329eeca41150a2dbf4f61937c -->
+<!-- api-docs:begin module=core-base/designsystem sha=4dade1299aee47951c36df1bd191e5d12e7d7144 -->
 ## API reference
 
-_Generated from `core-base/designsystem` at tree `f05b88aa67df` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/designsystem` at tree `4dade1299aee` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -1644,7 +1644,7 @@ private fun AllFeatures(width: WindowWidth) {
 </details>
 
 ```kotlin
-fun currentWindowWidth(): WindowWidth = currentWindowAdaptiveInfo().windowSizeClass.toWindowWidth()
+fun currentWindowWidth(): WindowWidth = currentWindowAdaptiveInfoV2().windowSizeClass.toWindowWidth()
 ```
 The current `WindowWidth`, from the official window size class: density-correct (dp, not pixels) and recomposed when the window is resized — desktop, web, foldables and multi-window included.
 

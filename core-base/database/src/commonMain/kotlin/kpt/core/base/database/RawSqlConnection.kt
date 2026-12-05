@@ -30,7 +30,8 @@ class RawSqlConnection internal constructor(private val connection: PooledConnec
     suspend fun execute(sql: String, vararg args: String) {
         connection.usePrepared(sql) { statement: SQLiteStatement ->
             statement.bindAll(args)
-            while (statement.stepRow()) Unit
+            while (statement.stepRow()) { // drain: execute() wants the side effects, not the rows
+            }
         }
     }
 

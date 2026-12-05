@@ -1,7 +1,7 @@
 # `core-base/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 514 tracked files — 432× `.kt`, 28× `.md`, 22× `.xml`, 13× `.kts`, 6× `.gitignore`
+> **Measured:** 515 tracked files — 433× `.kt`, 28× `.md`, 22× `.xml`, 13× `.kts`, 6× `.gitignore`
 
 ## Shape
 
@@ -9,7 +9,7 @@
 |---|---:|
 | `core-base/store/` | 117 |
 | `core-base/ui/` | 110 |
-| `core-base/designsystem/` | 49 |
+| `core-base/designsystem/` | 50 |
 | `core-base/security/` | 47 |
 | `core-base/network/` | 39 |
 | `core-base/database/` | 36 |
@@ -31,7 +31,7 @@
 | `core-base:data` | 9 Kotlin files — [guide](core-base/data.md) |
 | `core-base:database` | 27 Kotlin files — [guide](core-base/database.md) |
 | `core-base:datastore` | 19 Kotlin files — [guide](core-base/datastore.md) |
-| `core-base:designsystem` | 45 Kotlin files — [guide](core-base/designsystem.md) |
+| `core-base:designsystem` | 46 Kotlin files — [guide](core-base/designsystem.md) |
 | `core-base:firebase` | 1 Kotlin files — [guide](core-base/firebase.md) |
 | `core-base:network` | 34 Kotlin files — [guide](core-base/network.md) |
 | `core-base:observability` | 4 Kotlin files — [guide](core-base/observability.md) |

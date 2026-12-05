@@ -58,12 +58,12 @@ kotlin {
             // commonMain). Android capture is auto-init (ContentProvider); RootNavScreen collects
             // DeepLinkHandler.lastReceived and dispatches through the fork-owned ForkDeepLinkRegistry seam.
             implementation(libs.cmp.deep.link)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.foundation)
-            implementation(compose.ui)
-            implementation(compose.components.uiToolingPreview)
-            implementation(compose.components.resources)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.materialIconsExtended)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.uiToolingPreview)
+            implementation(libs.jb.compose.componentsResources)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             // Phase 3 (store5-screen-state-persistence 03-vm-scoping) — enables

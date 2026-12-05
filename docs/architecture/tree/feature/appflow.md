@@ -18,10 +18,10 @@ Screens: `AllFeaturesScreen`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/appflow sha=0d8c3495914b004dcbc7c7d5c79ff707bceb8549 -->
+<!-- api-docs:begin module=feature/appflow sha=bb9e18a0af000176369c23693369bc20574b6238 -->
 ## API reference
 
-_Generated from `feature/appflow` at tree `0d8c3495914b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/appflow` at tree `bb9e18a0af00` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

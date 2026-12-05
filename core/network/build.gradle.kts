@@ -49,8 +49,8 @@ buildkonfig {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(compose.runtime)
-            implementation(compose.components.resources)
+            implementation(libs.jb.composeRuntime)
+            implementation(libs.jb.compose.componentsResources)
             api(projects.core.common)
             api(projects.core.model)
             api(projects.coreBase.network)

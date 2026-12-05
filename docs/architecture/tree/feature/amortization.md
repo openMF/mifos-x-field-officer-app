@@ -29,10 +29,10 @@ Its cost scales with tenure: a 30-year loan is 360 rows. That is why the schedul
 despite being computed — a revisit is free, and `SCHEDULE_ROWS` is a crash key precisely because an
 out-of-memory failure here scales with that number.
 
-<!-- api-docs:begin module=feature/amortization sha=d460c41cb98fd1264e02e0c746eb7a889624db9e -->
+<!-- api-docs:begin module=feature/amortization sha=e2102b9a3809a2de965829eaaf6848ab9a9c9c79 -->
 ## API reference
 
-_Generated from `feature/amortization` at tree `d460c41cb98f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/amortization` at tree `e2102b9a3809` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

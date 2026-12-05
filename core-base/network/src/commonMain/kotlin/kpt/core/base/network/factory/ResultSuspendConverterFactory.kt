@@ -78,7 +78,7 @@ class ResultSuspendConverterFactory : Converter.Factory {
                 override suspend fun convert(result: KtorfitResult): NetworkResult<Any, NetworkError> {
                     return when (result) {
                         is KtorfitResult.Failure -> {
-                            Logger.d("ResultConverter") { "Failure: ${result.throwable.message}" }
+                            Logger.d(tag = "ResultConverter") { "Failure: ${result.throwable.message}" }
                             NetworkResult.Error(NetworkError.UNKNOWN)
                         }
 
@@ -93,7 +93,7 @@ class ResultSuspendConverterFactory : Converter.Factory {
                                     } catch (e: NoTransformationFoundException) {
                                         NetworkResult.Error(NetworkError.SERIALIZATION)
                                     } catch (e: SerializationException) {
-                                        Logger.d("ResultConverter") { "Serialization error: ${e.message}" }
+                                        Logger.d(tag = "ResultConverter") { "Serialization error: ${e.message}" }
                                         NetworkResult.Error(NetworkError.SERIALIZATION)
                                     }
                                 }
@@ -105,7 +105,7 @@ class ResultSuspendConverterFactory : Converter.Factory {
                                 429 -> NetworkResult.Error(NetworkError.TOO_MANY_REQUESTS)
                                 in 500..599 -> NetworkResult.Error(NetworkError.SERVER)
                                 else -> {
-                                    Logger.d("ResultConverter") { "Unhandled status code $status" }
+                                    Logger.d(tag = "ResultConverter") { "Unhandled status code $status" }
                                     NetworkResult.Error(NetworkError.UNKNOWN)
                                 }
                             }
