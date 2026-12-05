@@ -54,6 +54,13 @@ To ensure a clean and organized Git history, contributors are encouraged to squa
 Occasionally, merge conflicts may arise when your pull request is being reviewed. These conflicts need to be resolved manually.
 To learn how to resolve merge conflicts, please refer to the [Solving Merge Conflicts](https://github.com/openMF/mifos-x-field-officer-app/wiki/Solving-Merge-Conflicts) guide
 
+## Role-based Access
+Users see only what their Fineract role allows: no tab, link or button for a feature or action the role does not have. Every check reads one source of truth — the **whole Fineract permission catalogue** (741 permissions), generated into `core/model` — and every permission has one status (implemented, planned, backlog or not in this app) in [`SCOPE.md`](core/model/permission-catalogue/SCOPE.md); *implemented* is derived from the code.
+
+In the app, **Profile → Roles → What your role can do** shows every permission the signed-in user holds: available now, coming soon, or in the web app.
+
+Adding a feature needs no permission work: gate its controls with `AppFeature` + `UserAction`, delete its rows from `scope.tsv`, and run `scope.py`. Full guide: [Role-based Access and All Features](https://github.com/openMF/mifos-x-field-officer-app/wiki/Role-based-Access-and-All-Features) (wiki) and [`core/model/permission-catalogue/README.md`](core/model/permission-catalogue/README.md).
+
 ## Code of Conduct
 Mifos has adopted a Code of Conduct that we expect project participants to adhere to. Please read [the full text](CODE_OF_CONDUCT.md) so that you can understand what actions will and will not be tolerated.
 
