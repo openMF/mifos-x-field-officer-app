@@ -117,4 +117,48 @@ class NoteListScreenUiTest {
         onNodeWithTag(TestTags.NoteList.WRITE_ERROR).assertIsDisplayed()
         onNodeWithTag(TestTags.NoteList.row(1)).assertIsDisplayed()
     }
+
+    @Test
+    fun withoutCreatePermissionThereIsNoAddButton() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NoteListContent(notes = ScreenState.Loading, ui = NoteListState(), onAction = {}, canAdd = false)
+            }
+        }
+        // Role-based access (MIFOSAC-795): a user without <OWNER>NOTE CREATE does not see the FAB.
+        onNodeWithTag(TestTags.NoteList.FAB).assertDoesNotExist()
+    }
+
+    @Test
+    fun eachRowActionNeedsItsOwnPermission() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NoteListContent(
+                    notes = ScreenState.Content(listOf(note(1, "first"))),
+                    ui = NoteListState(expandedNoteId = 1),
+                    onAction = {},
+                    canEdit = true,
+                    canDelete = false,
+                )
+            }
+        }
+        onNodeWithTag(TestTags.NoteList.ROW_EDIT, useUnmergedTree = true).assertIsDisplayed()
+        onNodeWithTag(TestTags.NoteList.ROW_DELETE, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aUserWhoCanNeitherEditNorDeleteGetsNoActionRow() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NoteListContent(
+                    notes = ScreenState.Content(listOf(note(1, "first"))),
+                    ui = NoteListState(expandedNoteId = 1),
+                    onAction = {},
+                    canEdit = false,
+                    canDelete = false,
+                )
+            }
+        }
+        onNodeWithTag(TestTags.NoteList.ROW_ACTIONS, useUnmergedTree = true).assertDoesNotExist()
+    }
 }

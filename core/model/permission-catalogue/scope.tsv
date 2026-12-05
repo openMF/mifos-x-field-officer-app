@@ -1,0 +1,584 @@
+# Product scope — one row per Fineract permission the code does NOT implement yet (the whole server catalogue).
+# Columns (tab-separated): feature, action, status, note
+# Status: built-ungated | planned | backlog | not-in-app   (implemented is derived from the code; never listed)
+# planned needs a Jira ticket or PR in the note; built-ungated and not-in-app need a note.
+# After editing: python3 core/model/permission-catalogue/scope.py
+ACCOUNTINGRULE	CREATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+ACCOUNTINGRULE	DELETE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+ACCOUNTINGRULE	READ	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+ACCOUNTINGRULE	UPDATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+ACCOUNTNUMBERFORMAT	CREATE	not-in-app	System configuration (web back office)
+ACCOUNTNUMBERFORMAT	DELETE	not-in-app	System configuration (web back office)
+ACCOUNTNUMBERFORMAT	READ	not-in-app	System configuration (web back office)
+ACCOUNTNUMBERFORMAT	UPDATE	not-in-app	System configuration (web back office)
+ACCOUNTTRANSFER	READ	backlog	
+ACCOUNTTRANSFER	REFUNDBYTRANSFER	not-in-app	accounting adjustment — web back office
+ACCOUNTTRANSFER	UNDO	backlog	
+ADDRESS	DELETE	backlog	
+ADDRESS	UPDATE	backlog	
+ADHOC	CREATE	not-in-app	Users, roles and security settings are administered in the web back office
+ADHOC	DELETE	not-in-app	Users, roles and security settings are administered in the web back office
+ADHOC	READ	not-in-app	Users, roles and security settings are administered in the web back office
+ADHOC	UPDATE	not-in-app	Users, roles and security settings are administered in the web back office
+ASSET_OWNER_TRANSACTION	CANCEL	not-in-app	External asset owners (loans sold to investors) are a back-office task
+AUDIT	READ	not-in-app	System configuration (web back office)
+BATCH_BUSINESS_STEP	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+BUSINESS_DATE	READ	not-in-app	read only through other screens' templates; no screen of its own
+BUSINESS_DATE	UPDATE	not-in-app	organisation setup — web back office
+CACHE	READ	not-in-app	System configuration (web back office)
+CACHE	UPDATE	not-in-app	System configuration (web back office)
+CALENDAR	CREATE	backlog	
+CALENDAR	DELETE	backlog	
+CALENDAR	UPDATE	backlog	
+CENTER	ASSOCIATEGROUPS	backlog	
+CENTER	CLOSE	backlog	
+CENTER	DELETE	backlog	
+CENTER	DISASSOCIATEGROUPS	backlog	
+CENTER	SAVECOLLECTIONSHEET	backlog	
+CENTER	UPDATE	backlog	
+CHARGE	CREATE	not-in-app	organisation setup — web back office
+CHARGE	DELETE	not-in-app	organisation setup — web back office
+CHARGE	READ	not-in-app	read only through other screens' templates; no screen of its own
+CHARGE	UPDATE	not-in-app	organisation setup — web back office
+CHARTSLAB	CREATE	not-in-app	Product setup (web back office)
+CHARTSLAB	DELETE	not-in-app	Product setup (web back office)
+CHARTSLAB	READ	not-in-app	Product setup (web back office)
+CHARTSLAB	UPDATE	not-in-app	Product setup (web back office)
+CLIENT	ACCEPTTRANSFER	backlog	
+CLIENT	DELETE	backlog	
+CLIENT	PROPOSEANDACCEPTTRANSFER	backlog	
+CLIENT	REACTIVATE	backlog	
+CLIENT	READTRANSACTION	backlog	
+CLIENT	REJECT	backlog	
+CLIENT	REJECTTRANSFER	backlog	
+CLIENT	UNDOREJECT	backlog	
+CLIENT	UNDOTRANSACTION	backlog	
+CLIENT	UNDOWITHDRAWAL	backlog	
+CLIENT	WITHDRAW	backlog	
+CLIENT	WITHDRAWTRANSFER	backlog	
+CLIENTCHARGE	PAY	backlog	
+CLIENTCHARGE	UPDATE	not-in-app	Fineract has no endpoint to edit a levied client charge
+CLIENTCHARGE	WAIVE	backlog	
+CLIENTIDENTIFIER	UPDATE	backlog	
+CLIENTIMAGE	READ	backlog	
+CLIENTIMAGE	UPDATE	backlog	
+CLIENT_COLLATERAL_PRODUCT	DELETE	backlog	
+CLIENT_COLLATERAL_PRODUCT	UPDATE	backlog	
+CODE	CREATE	not-in-app	organisation setup — web back office
+CODE	DELETE	not-in-app	organisation setup — web back office
+CODE	READ	not-in-app	read only through other screens' templates; no screen of its own
+CODE	UPDATE	not-in-app	organisation setup — web back office
+CODEVALUE	CREATE	not-in-app	organisation setup — web back office
+CODEVALUE	DELETE	not-in-app	organisation setup — web back office
+CODEVALUE	READ	not-in-app	read only through other screens' templates; no screen of its own
+CODEVALUE	UPDATE	not-in-app	organisation setup — web back office
+COLLATERAL	CREATE	backlog	
+COLLATERAL	DELETE	backlog	
+COLLATERAL	READ	planned	MIFOSAC-669
+COLLATERAL	UPDATE	backlog	
+COLLATERAL_PRODUCT	CREATE	not-in-app	Product setup (web back office)
+COLLATERAL_PRODUCT	DELETE	not-in-app	Product setup (web back office)
+COLLATERAL_PRODUCT	READ	not-in-app	Product setup (web back office)
+COLLATERAL_PRODUCT	UPDATE	not-in-app	Product setup (web back office)
+COLLECTIONSHEET	UPDATE	backlog	
+CONFIGURATION	READ	not-in-app	read only through other screens' templates; no screen of its own
+CONFIGURATION	UPDATE	not-in-app	organisation setup — web back office
+CREDITBUREAU_CONFIGURATION	CREATE	not-in-app	System configuration (web back office)
+CREDITBUREAU_CONFIGURATION	UPDATE	not-in-app	System configuration (web back office)
+CREDITBUREAU_LOANPRODUCT_MAPPING	CREATE	not-in-app	System configuration (web back office)
+CREDITBUREAU_LOANPRODUCT_MAPPING	UPDATE	not-in-app	System configuration (web back office)
+CREDITREPORT	DELETE	not-in-app	System configuration (web back office)
+CREDITREPORT	GET	not-in-app	System configuration (web back office)
+CREDITREPORT	SAVE	not-in-app	System configuration (web back office)
+CURRENCY	READ	not-in-app	System configuration (web back office)
+CURRENCY	UPDATE	not-in-app	System configuration (web back office)
+DATATABLE	CREATE	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	DELETE	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	DEREGISTER	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	REGISTER	not-in-app	defining data tables and reports is administration — web back office
+DATATABLE	UPDATE	not-in-app	defining data tables and reports is administration — web back office
+DELINQUENCY_ACTION	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_BUCKET	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_BUCKET	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_BUCKET	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_BUCKET	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_RANGE	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_RANGE	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_RANGE	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_TAGS	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DELINQUENCY_TAGS	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+DISBURSEMENTDETAIL	UPDATE	backlog	
+EMAIL	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	ACTIVATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	CLOSE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	REACTIVATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CAMPAIGN	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CONFIGURATION	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+EMAIL_CONFIGURATION	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+ENTITYMAPPING	CREATE	not-in-app	System infrastructure (web back office)
+ENTITYMAPPING	DELETE	not-in-app	System infrastructure (web back office)
+ENTITYMAPPING	READ	not-in-app	System infrastructure (web back office)
+ENTITYMAPPING	UPDATE	not-in-app	System infrastructure (web back office)
+ENTITY_DATATABLE_CHECK	CREATE	not-in-app	Data table rules are configured in the web back office
+ENTITY_DATATABLE_CHECK	DELETE	not-in-app	Data table rules are configured in the web back office
+ENTITY_DATATABLE_CHECK	READ	not-in-app	Data table rules are configured in the web back office
+EXTERNALSERVICES	UPDATE	not-in-app	External service settings (web back office)
+EXTERNAL_ASSET_OWNER	CREATE	not-in-app	External asset owners (loans sold to investors) are a back-office task
+EXTERNAL_ASSET_OWNER	READ	not-in-app	External asset owners (loans sold to investors) are a back-office task
+EXTERNAL_ASSET_OWNER_LOAN_ATTRIBUTE	UPDATE	not-in-app	External asset owners (loans sold to investors) are a back-office task
+EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE	CREATE	not-in-app	Loan product setup (web back office)
+EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE	DELETE	not-in-app	Loan product setup (web back office)
+EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE	UPDATE	not-in-app	Loan product setup (web back office)
+EXTERNAL_EVENT_CONFIGURATION	READ	not-in-app	System configuration (web back office)
+EXTERNAL_EVENT_CONFIGURATION	UPDATE	not-in-app	System configuration (web back office)
+FAMILYMEMBERS	CREATE	backlog	
+FAMILYMEMBERS	DELETE	backlog	
+FAMILYMEMBERS	READ	backlog	
+FAMILYMEMBERS	UPDATE	backlog	
+FINANCIALACTIVITYACCOUNT	CREATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+FINANCIALACTIVITYACCOUNT	DELETE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+FINANCIALACTIVITYACCOUNT	READ	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+FINANCIALACTIVITYACCOUNT	UPDATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+FIXEDDEPOSITACCOUNT	ACTIVATE	backlog	
+FIXEDDEPOSITACCOUNT	ADJUSTTRANSACTION	not-in-app	accounting adjustment — web back office
+FIXEDDEPOSITACCOUNT	APPROVALUNDO	backlog	
+FIXEDDEPOSITACCOUNT	APPROVE	backlog	
+FIXEDDEPOSITACCOUNT	CALCULATEINTEREST	not-in-app	interest, fees and holds are back-office operations
+FIXEDDEPOSITACCOUNT	CLOSE	backlog	
+FIXEDDEPOSITACCOUNT	DELETE	backlog	
+FIXEDDEPOSITACCOUNT	DEPOSIT	backlog	
+FIXEDDEPOSITACCOUNT	POSTINTEREST	not-in-app	interest, fees and holds are back-office operations
+FIXEDDEPOSITACCOUNT	PREMATURECLOSE	backlog	
+FIXEDDEPOSITACCOUNT	REJECT	backlog	
+FIXEDDEPOSITACCOUNT	UNDOTRANSACTION	backlog	
+FIXEDDEPOSITACCOUNT	UPDATE	backlog	
+FIXEDDEPOSITACCOUNT	WITHDRAW	backlog	
+FIXEDDEPOSITACCOUNT	WITHDRAWAL	backlog	
+FIXEDDEPOSITPRODUCT	CREATE	not-in-app	Product setup (web back office)
+FIXEDDEPOSITPRODUCT	DELETE	not-in-app	Product setup (web back office)
+FIXEDDEPOSITPRODUCT	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+FIXEDDEPOSITPRODUCT	UPDATE	not-in-app	Product setup (web back office)
+FLOATINGRATE	CREATE	not-in-app	Product setup (web back office)
+FLOATINGRATE	READ	not-in-app	Product setup (web back office)
+FLOATINGRATE	UPDATE	not-in-app	Product setup (web back office)
+FUND	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+FUND	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+FUND	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+FUND	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+GLACCOUNT	CREATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLACCOUNT	DELETE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLACCOUNT	READ	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLACCOUNT	UPDATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLCLOSURE	CREATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLCLOSURE	DELETE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLCLOSURE	READ	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLCLOSURE	UPDATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+GLIMLOAN	APPROVE	backlog	
+GLIMLOAN	DISBURSE	backlog	
+GLIMLOAN	REJECT	backlog	
+GLIMLOAN	REPAYMENT	backlog	
+GLIMLOAN	UNDOAPPROVAL	backlog	
+GLIMLOAN	UNDODISBURSAL	backlog	
+GROUP	ASSIGNROLE	backlog	
+GROUP	ASSIGNSTAFF	backlog	
+GROUP	ASSOCIATECLIENTS	backlog	
+GROUP	CLOSE	backlog	
+GROUP	DELETE	backlog	
+GROUP	DISASSOCIATECLIENTS	backlog	
+GROUP	SAVECOLLECTIONSHEET	backlog	
+GROUP	TRANSFERCLIENTS	backlog	
+GROUP	UNASSIGNROLE	backlog	
+GROUP	UNASSIGNSTAFF	backlog	
+GROUP	UPDATE	backlog	
+GROUP	UPDATEROLE	backlog	
+GSIMACCOUNT	ACTIVATE	backlog	
+GSIMACCOUNT	APPROVALUNDO	backlog	
+GSIMACCOUNT	APPROVE	backlog	
+GSIMACCOUNT	CLOSE	backlog	
+GSIMACCOUNT	CREATE	backlog	
+GSIMACCOUNT	DEPOSIT	backlog	
+GSIMACCOUNT	REJECT	backlog	
+GSIMACCOUNT	UPDATE	backlog	
+GUARANTOR	CREATE	backlog	
+GUARANTOR	DELETE	backlog	
+GUARANTOR	READ	planned	MIFOSAC-685
+GUARANTOR	UPDATE	backlog	
+HOLIDAY	ACTIVATE	not-in-app	organisation setup — web back office
+HOLIDAY	CREATE	not-in-app	organisation setup — web back office
+HOLIDAY	DELETE	not-in-app	organisation setup — web back office
+HOLIDAY	READ	not-in-app	read only through other screens' templates; no screen of its own
+HOLIDAY	UPDATE	not-in-app	organisation setup — web back office
+HOOK	CREATE	not-in-app	System configuration (web back office)
+HOOK	DELETE	not-in-app	System configuration (web back office)
+HOOK	READ	not-in-app	System configuration (web back office)
+HOOK	UPDATE	not-in-app	System configuration (web back office)
+IMPORT	READ	not-in-app	System infrastructure (web back office)
+INLINE_JOB	EXECUTE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+INTERESTRATECHART	CREATE	not-in-app	Product setup (web back office)
+INTERESTRATECHART	DELETE	not-in-app	Product setup (web back office)
+INTERESTRATECHART	READ	not-in-app	Product setup (web back office)
+INTERESTRATECHART	UPDATE	not-in-app	Product setup (web back office)
+INTEREST_PAUSE	CREATE	planned	MIFOSAC-688
+INTEREST_PAUSE	DELETE	backlog	
+INTEREST_PAUSE	UPDATE	backlog	
+INTERID	CREATE	not-in-app	Interoperation API for other systems, not a user action
+INTERID	DELETE	not-in-app	Interoperation API for other systems, not a user action
+INTERID	READ	not-in-app	Interoperation API for other systems, not a user action
+INTERQUOTE	CREATE	not-in-app	Interoperation API for other systems, not a user action
+INTERQUOTE	READ	not-in-app	Interoperation API for other systems, not a user action
+INTERREQUEST	CREATE	not-in-app	Interoperation API for other systems, not a user action
+INTERREQUEST	READ	not-in-app	Interoperation API for other systems, not a user action
+INTERTRANSFER	CREATE	not-in-app	Interoperation API for other systems, not a user action
+INTERTRANSFER	PREPARE	not-in-app	Interoperation API for other systems, not a user action
+INTERTRANSFER	READ	not-in-app	Interoperation API for other systems, not a user action
+INTERTRANSFER	RELEASE	not-in-app	Interoperation API for other systems, not a user action
+JOURNALENTRY	CREATE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+JOURNALENTRY	DEFINEOPENINGBALANCE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+JOURNALENTRY	READ	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+JOURNALENTRY	REVERSE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+JOURNALENTRY	UPDATEOPENINGBALANCE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+JOURNALENTRY	UPDATERUNNINGBALANCE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+LOAN	ADJUST	backlog	
+LOAN	APPROVALUNDO	planned	MIFOSAC-682 · PR #2665
+LOAN	BULKREASSIGN	not-in-app	accounting / back-office loan operation
+LOAN	BUYBACK	not-in-app	accounting / back-office loan operation
+LOAN	BUYDOWNFEE	not-in-app	accounting / back-office loan operation
+LOAN	BUYDOWNFEEADJUSTMENT	not-in-app	accounting / back-office loan operation
+LOAN	BYPASS	not-in-app	accounting / back-office loan operation
+LOAN	CAPITALIZEDINCOME	not-in-app	accounting / back-office loan operation
+LOAN	CAPITALIZEDINCOMEADJUSTMENT	not-in-app	accounting / back-office loan operation
+LOAN	CHARGEBACK	not-in-app	accounting / back-office loan operation
+LOAN	CHARGEOFF	backlog	
+LOAN	CHARGEREFUND	not-in-app	accounting / back-office loan operation
+LOAN	CLOSE	planned	MIFOSAC-693 · PR #2670
+LOAN	CLOSEASRESCHEDULED	planned	MIFOSAC-696
+LOAN	CONTRACT_TERMINATION	planned	MIFOSAC-699
+LOAN	CONTRACT_TERMINATION_UNDO	backlog	
+LOAN	CREATESCHEDULEEXCEPTIONS	not-in-app	accounting / back-office loan operation
+LOAN	CREDITBALANCEREFUND	planned	MIFOSAC-678 · PR #2656
+LOAN	DELETE	backlog	
+LOAN	DELETESCHEDULEEXCEPTIONS	not-in-app	accounting / back-office loan operation
+LOAN	DISBURSALLASTUNDO	backlog	
+LOAN	DISBURSALUNDO	backlog	
+LOAN	DISBURSETOSAVINGS	planned	MIFOSAC-381
+LOAN	DISBURSEWITHOUTAUTODOWNPAYMENT	not-in-app	accounting / back-office loan operation
+LOAN	DOWNPAYMENT	backlog	
+LOAN	FORECLOSURE	planned	MIFOSAC-687 · PR #2680
+LOAN	GOODWILLCREDIT	not-in-app	accounting / back-office loan operation
+LOAN	INTERESTPAYMENTWAIVER	not-in-app	accounting / back-office loan operation
+LOAN	INTERMEDIARYSALE	not-in-app	accounting / back-office loan operation
+LOAN	LOAN_WITHDRAWAL	backlog	
+LOAN	LOAN_WITHDRAWAL_UNDO	backlog	
+LOAN	MANUAL_INTEREST_REFUND_TRANSACTION	not-in-app	accounting / back-office loan operation
+LOAN	MERCHANTISSUEDREFUND	not-in-app	accounting / back-office loan operation
+LOAN	PAYOUTREFUND	not-in-app	accounting / back-office loan operation
+LOAN	REAGE	planned	MIFOSAC-691
+LOAN	REAMORTIZE	planned	MIFOSAC-692
+LOAN	RECALCULATE	not-in-app	accounting / back-office loan operation
+LOAN	RECOVERGUARANTEES	planned	MIFOSAC-697
+LOAN	RECOVERYPAYMENT	backlog	
+LOAN	REFUNDBYCASH	backlog	
+LOAN	REJECT	backlog	
+LOAN	REMOVELOANOFFICER	backlog	
+LOAN	SALE	planned	MIFOSAC-698
+LOAN	SETFRAUD	not-in-app	accounting / back-office loan operation
+LOAN	UNDOCHARGEOFF	backlog	
+LOAN	UNDOWRITEOFF	backlog	
+LOAN	UNDO_REAGE	backlog	
+LOAN	UNDO_REAMORTIZE	backlog	
+LOAN	UPDATE	backlog	
+LOAN	UPDATEDELINQUENCY	not-in-app	accounting / back-office loan operation
+LOAN	UPDATELOANOFFICER	backlog	
+LOAN	UPDATE_APPROVED_AMOUNT	backlog	
+LOAN	WAIVEINTERESTPORTION	planned	MIFOSAC-694
+LOAN	WITHDRAW	backlog	
+LOAN	WRITEOFF	planned	MIFOSAC-695
+LOANCHARGE	ADJUSTMENT	not-in-app	accounting adjustment — web back office
+LOANCHARGE	DEACTIVATEOVERDUE	not-in-app	accounting adjustment — web back office
+LOANCHARGE	PAY	backlog	
+LOANCHARGE	WAIVE	backlog	
+LOANPRODUCT	CREATE	not-in-app	organisation setup — web back office
+LOANPRODUCT	DELETE	not-in-app	organisation setup — web back office
+LOANPRODUCT	READ	not-in-app	read only through other screens' templates; no screen of its own
+LOANPRODUCT	UPDATE	not-in-app	organisation setup — web back office
+LOANTRANSACTIONNOTE	CREATE	backlog	
+LOANTRANSACTIONNOTE	DELETE	backlog	
+LOANTRANSACTIONNOTE	READ	backlog	
+LOANTRANSACTIONNOTE	UPDATE	backlog	
+LOAN_COLLATERAL_PRODUCT	DELETE	not-in-app	Product setup (web back office)
+LOAN_ORIGINATOR	ATTACH	planned	MIFOSAC-709
+LOAN_ORIGINATOR	CREATE	backlog	
+LOAN_ORIGINATOR	DELETE	backlog	
+LOAN_ORIGINATOR	DETACH	backlog	
+LOAN_ORIGINATOR	READ	backlog	
+LOAN_ORIGINATOR	UPDATE	backlog	
+LOOKUPTABLE	CREATE	not-in-app	Survey setup (web back office)
+LOOKUPTABLE	READ	not-in-app	Survey setup (web back office)
+MEETING	CREATE	backlog	
+MEETING	DELETE	backlog	
+MEETING	READ	backlog	
+MEETING	SAVEORUPDATEATTENDANCE	backlog	
+MEETING	UPDATE	backlog	
+OFFICE	CREATE	not-in-app	organisation setup — web back office
+OFFICE	READ	not-in-app	read only through other screens' templates; no screen of its own
+OFFICE	UPDATE	not-in-app	organisation setup — web back office
+OFFICETRANSACTION	CREATE	not-in-app	Office-to-office fund transfers are a back-office task
+OFFICETRANSACTION	DELETE	not-in-app	Office-to-office fund transfers are a back-office task
+OFFICETRANSACTION	READ	not-in-app	Office-to-office fund transfers are a back-office task
+ORGANISATIONCREDITBUREAU	CREATE	not-in-app	System configuration (web back office)
+ORGANISATIONCREDITBUREAU	UPDATE	not-in-app	System configuration (web back office)
+PASSWORD_PREFERENCES	READ	not-in-app	Users, roles and security settings are administered in the web back office
+PASSWORD_PREFERENCES	UPDATE	not-in-app	Users, roles and security settings are administered in the web back office
+PAYMENTTYPE	CREATE	not-in-app	organisation setup — web back office
+PAYMENTTYPE	DELETE	not-in-app	organisation setup — web back office
+PAYMENTTYPE	READ	not-in-app	read only through other screens' templates; no screen of its own
+PAYMENTTYPE	UPDATE	not-in-app	organisation setup — web back office
+PERIODICACCRUALACCOUNTING	EXECUTE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+PERIODICACCRUALACCOUNTINGFORSAVINGS	EXECUTE	not-in-app	Accounting (GL accounts, journal entries, closures, accruals) is a back-office task
+PERMISSION	READ	not-in-app	The permission catalogue and role permissions are administered in the web back office
+PERMISSION	UPDATE	not-in-app	The permission catalogue and role permissions are administered in the web back office
+POCKET	DELINK_ACCOUNT_FROM	not-in-app	Pockets belong to the self-service app
+POCKET	LINK_ACCOUNT_TO	not-in-app	Pockets belong to the self-service app
+PRODUCTMIX	CREATE	not-in-app	Product setup (web back office)
+PRODUCTMIX	DELETE	not-in-app	Product setup (web back office)
+PRODUCTMIX	READ	not-in-app	Product setup (web back office)
+PRODUCTMIX	UPDATE	not-in-app	Product setup (web back office)
+PROVISIONCATEGORY	CREATE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONCATEGORY	DELETE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONCATEGORY	READ	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONCATEGORY	UPDATE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGCRITERIA	CREATE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGCRITERIA	DELETE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGCRITERIA	READ	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGCRITERIA	UPDATE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGENTRIES	CREATE	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGENTRIES	CREATEJOURNALENTRY	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGENTRIES	READ	not-in-app	Loan loss provisioning is an accounting task
+PROVISIONINGENTRIES	RECREATE	not-in-app	Loan loss provisioning is an accounting task
+RATE	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+RATE	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+RATE	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+RECURRINGDEPOSITACCOUNT	ACTIVATE	backlog	
+RECURRINGDEPOSITACCOUNT	ADJUSTTRANSACTION	not-in-app	accounting adjustment — web back office
+RECURRINGDEPOSITACCOUNT	APPROVALUNDO	backlog	
+RECURRINGDEPOSITACCOUNT	APPROVE	backlog	
+RECURRINGDEPOSITACCOUNT	CALCULATEINTEREST	not-in-app	interest, fees and holds are back-office operations
+RECURRINGDEPOSITACCOUNT	CLOSE	backlog	
+RECURRINGDEPOSITACCOUNT	DELETE	backlog	
+RECURRINGDEPOSITACCOUNT	DEPOSIT	backlog	
+RECURRINGDEPOSITACCOUNT	POSTINTEREST	not-in-app	interest, fees and holds are back-office operations
+RECURRINGDEPOSITACCOUNT	PREMATURECLOSE	backlog	
+RECURRINGDEPOSITACCOUNT	REJECT	backlog	
+RECURRINGDEPOSITACCOUNT	UNDOTRANSACTION	backlog	
+RECURRINGDEPOSITACCOUNT	UPDATE	backlog	
+RECURRINGDEPOSITACCOUNT	UPDATEDEPOSITAMOUNT	backlog	
+RECURRINGDEPOSITACCOUNT	WITHDRAW	backlog	
+RECURRINGDEPOSITACCOUNT	WITHDRAWAL	backlog	
+RECURRINGDEPOSITPRODUCT	CREATE	not-in-app	Product setup (web back office)
+RECURRINGDEPOSITPRODUCT	DELETE	not-in-app	Product setup (web back office)
+RECURRINGDEPOSITPRODUCT	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+RECURRINGDEPOSITPRODUCT	UPDATE	not-in-app	Product setup (web back office)
+REPAYMENT_WITH_POSTDATEDCHECKS	BOUNCE	backlog	Post-dated cheque repayments of a loan
+REPAYMENT_WITH_POSTDATEDCHECKS	DELETE	backlog	Post-dated cheque repayments of a loan
+REPAYMENT_WITH_POSTDATEDCHECKS	UPDATE	backlog	Post-dated cheque repayments of a loan
+REPORT	CREATE	not-in-app	defining data tables and reports is administration — web back office
+REPORT	DELETE	not-in-app	defining data tables and reports is administration — web back office
+REPORT	UPDATE	not-in-app	defining data tables and reports is administration — web back office
+REPORTMAILINGJOB	CREATE	not-in-app	Scheduler and mailing jobs are run from the web back office
+REPORTMAILINGJOB	DELETE	not-in-app	Scheduler and mailing jobs are run from the web back office
+REPORTMAILINGJOB	READ	not-in-app	Scheduler and mailing jobs are run from the web back office
+REPORTMAILINGJOB	UPDATE	not-in-app	Scheduler and mailing jobs are run from the web back office
+ROLE	CREATE	not-in-app	Users, roles and security settings are administered in the web back office
+ROLE	DELETE	not-in-app	Users, roles and security settings are administered in the web back office
+ROLE	DISABLE	not-in-app	Users, roles and security settings are administered in the web back office
+ROLE	ENABLE	not-in-app	Users, roles and security settings are administered in the web back office
+ROLE	PERMISSIONS	not-in-app	Users, roles and security settings are administered in the web back office
+ROLE	READ	not-in-app	Users, roles and security settings are administered in the web back office
+ROLE	UPDATE	not-in-app	Users, roles and security settings are administered in the web back office
+SAVINGNOTE	CREATE	backlog	
+SAVINGNOTE	DELETE	backlog	
+SAVINGNOTE	READ	backlog	
+SAVINGNOTE	UPDATE	backlog	
+SAVINGSACCOUNT	ADJUSTTRANSACTION	not-in-app	accounting adjustment — web back office
+SAVINGSACCOUNT	APPLYANNUALFEE	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	APPROVALUNDO	backlog	
+SAVINGSACCOUNT	BLOCK	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	BLOCKCREDIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	BLOCKDEBIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	CALCULATEINTEREST	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	CLOSE	backlog	
+SAVINGSACCOUNT	DELETE	backlog	
+SAVINGSACCOUNT	FORCE_WITHDRAWAL	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	HOLDAMOUNT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	POSTINTEREST	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	POSTINTERESTASONDATE	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	REJECT	backlog	
+SAVINGSACCOUNT	RELEASEAMOUNT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	REMOVESAVINGSOFFICER	backlog	
+SAVINGSACCOUNT	REVERSETRANSACTION	backlog	
+SAVINGSACCOUNT	UNBLOCK	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	UNBLOCKCREDIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	UNBLOCKDEBIT	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	UNDOTRANSACTION	backlog	
+SAVINGSACCOUNT	UPDATE	backlog	
+SAVINGSACCOUNT	UPDATESAVINGSOFFICER	backlog	
+SAVINGSACCOUNT	UPDATEWITHHOLDTAX	not-in-app	interest, fees and holds are back-office operations
+SAVINGSACCOUNT	WITHDRAW	backlog	
+SAVINGSACCOUNTCHARGE	INACTIVATE	not-in-app	accounting adjustment — web back office
+SAVINGSACCOUNTCHARGE	PAY	backlog	
+SAVINGSACCOUNTCHARGE	WAIVE	backlog	
+SAVINGSPRODUCT	CREATE	not-in-app	organisation setup — web back office
+SAVINGSPRODUCT	DELETE	not-in-app	organisation setup — web back office
+SAVINGSPRODUCT	READ	not-in-app	read only through other screens' templates; no screen of its own
+SAVINGSPRODUCT	UPDATE	not-in-app	organisation setup — web back office
+SAVINGSTRANSACTIONNOTE	CREATE	backlog	Notes on a savings transaction
+SAVINGSTRANSACTIONNOTE	DELETE	backlog	Notes on a savings transaction
+SAVINGSTRANSACTIONNOTE	READ	backlog	Notes on a savings transaction
+SAVINGSTRANSACTIONNOTE	UPDATE	backlog	Notes on a savings transaction
+SCHEDULER	EXECUTEJOB	not-in-app	Scheduler and mailing jobs are run from the web back office
+SCHEDULER	READ	not-in-app	Scheduler and mailing jobs are run from the web back office
+SCHEDULER	UPDATE	not-in-app	Scheduler and mailing jobs are run from the web back office
+SCORECARD	CREATE	backlog	Surveys (scorecards) taken with a client
+SCORECARD	READ	backlog	Surveys (scorecards) taken with a client
+SHAREACCOUNT	ACTIVATE	backlog	
+SHAREACCOUNT	APPLYADDITIONALSHARES	backlog	
+SHAREACCOUNT	APPROVE	backlog	
+SHAREACCOUNT	APPROVEADDITIONALSHARES	backlog	
+SHAREACCOUNT	CLOSE	backlog	
+SHAREACCOUNT	REDEEMSHARES	backlog	
+SHAREACCOUNT	REJECT	backlog	
+SHAREACCOUNT	REJECTADDITIONALSHARES	backlog	
+SHAREACCOUNT	UNDOAPPROVAL	backlog	
+SHAREACCOUNT	UPDATE	backlog	
+SHAREACCOUNTNOTE	CREATE	backlog	Notes on a share account
+SHAREACCOUNTNOTE	DELETE	backlog	Notes on a share account
+SHAREACCOUNTNOTE	READ	backlog	Notes on a share account
+SHAREACCOUNTNOTE	UPDATE	backlog	Notes on a share account
+SHAREPRODUCT	APPROVE_DIVIDEND	not-in-app	Share product setup (web back office)
+SHAREPRODUCT	CREATE	not-in-app	Share product setup (web back office)
+SHAREPRODUCT	CREATE_DIVIDEND	not-in-app	Share product setup (web back office)
+SHAREPRODUCT	DELETE_DIVIDEND	not-in-app	Share product setup (web back office)
+SHAREPRODUCT	READ	not-in-app	Share product setup (web back office)
+SHAREPRODUCT	READ_DIVIDEND	not-in-app	Share product setup (web back office)
+SHAREPRODUCT	UPDATE	not-in-app	Share product setup (web back office)
+SMS	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMS	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMS	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMS	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	ACTIVATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	CLOSE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	DELETE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	REACTIVATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SMSCAMPAIGN	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+SSBENEFICIARYTPT	CREATE	not-in-app	Self-service transfer beneficiaries belong to the self-service app
+SSBENEFICIARYTPT	DELETE	not-in-app	Self-service transfer beneficiaries belong to the self-service app
+SSBENEFICIARYTPT	READ	not-in-app	Self-service transfer beneficiaries belong to the self-service app
+SSBENEFICIARYTPT	UPDATE	not-in-app	Self-service transfer beneficiaries belong to the self-service app
+STAFF	CREATE	not-in-app	organisation setup — web back office
+STAFF	DELETE	not-in-app	organisation setup — web back office
+STAFF	READ	not-in-app	read only through other screens' templates; no screen of its own
+STAFF	UPDATE	not-in-app	organisation setup — web back office
+STAFFIMAGE	CREATE	not-in-app	organisation setup — web back office
+STAFFIMAGE	DELETE	not-in-app	organisation setup — web back office
+STAFFIMAGE	READ	not-in-app	read only through other screens' templates; no screen of its own
+STAFFIMAGE	UPDATE	not-in-app	organisation setup — web back office
+STANDINGINSTRUCTION	CREATE	planned	MIFOSAC-672 · PR #2694
+STANDINGINSTRUCTION	DELETE	backlog	
+STANDINGINSTRUCTION	READ	planned	MIFOSAC-672 · PR #2694
+STANDINGINSTRUCTION	UPDATE	backlog	
+SURVEY	CREATE	backlog	
+SURVEY	READ	backlog	
+SURVEY	REGISTER	not-in-app	Survey setup (web back office)
+SURVEY	UPDATE	backlog	
+TAXCOMPONENT	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+TAXCOMPONENT	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+TAXCOMPONENT	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+TAXGROUP	CREATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+TAXGROUP	READ	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+TAXGROUP	UPDATE	not-in-app	Organisation setup (products, funds, taxes, rates, delinquency rules, messaging) — web back office
+TELLER	ALLOCATE	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	ALLOCATECASHTOCASHIER	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	CREATE	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	DELETE	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	DELETECASHIERALLOCATION	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	READ	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	SETTLECASHFROMCASHIER	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	UPDATE	not-in-app	Teller and cashier cash management is a branch back-office task
+TELLER	UPDATECASHIERALLOCATION	not-in-app	Teller and cashier cash management is a branch back-office task
+TEMPLATE	CREATE	not-in-app	organisation setup — web back office
+TEMPLATE	DELETE	not-in-app	organisation setup — web back office
+TEMPLATE	READ	not-in-app	read only through other screens' templates; no screen of its own
+TEMPLATE	UPDATE	not-in-app	organisation setup — web back office
+TWOFACTOR_ACCESSTOKEN	INVALIDATE	not-in-app	Users, roles and security settings are administered in the web back office
+TWOFACTOR_CONFIGURATION	READ	not-in-app	System configuration (web back office)
+TWOFACTOR_CONFIGURATION	UPDATE	not-in-app	System configuration (web back office)
+USER	CHANGEPWD	not-in-app	Users, roles and security settings are administered in the web back office
+USER	CREATE	not-in-app	Users, roles and security settings are administered in the web back office
+USER	DELETE	not-in-app	Users, roles and security settings are administered in the web back office
+USER	READ	not-in-app	Users, roles and security settings are administered in the web back office
+USER	UPDATE	not-in-app	Users, roles and security settings are administered in the web back office
+WAIVECHARGE	UNDO	backlog	Undo a waived loan charge
+WC_BREACH_ACTION	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_BREACH_ACTION	READ	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_BREACH_DISABLE	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_BREACH_RESET	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_DELINQUENCY_ACTION	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_DELINQUENCY_ACTION	READ	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_DELINQUENCY_DISABLE	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_DELINQUENCY_RESET	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_NEAR_BREACH_ACTION	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WC_NEAR_BREACH_ACTION	READ	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALBREACH	CREATE	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALBREACH	DELETE	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALBREACH	READ	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALBREACH	UPDATE	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALLOAN	APPROVALUNDO	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	APPROVE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	CHARGEOFF	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	CREDITBALANCEREFUND	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	DELETE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	DISBURSALUNDO	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	DISBURSE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	DISCOUNTFEE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	DISCOUNTFEEADJUSTMENT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	GOODWILLCREDIT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	PAYOUTREFUND	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	READ	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	RECOVERYPAYMENT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	REJECT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	REPAYMENT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	SETFRAUD	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	UNDOCHARGEOFF	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	UNDOWRITEOFF	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	UPDATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	UPDATEDISCOUNT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	UPDATERATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOAN	WRITEOFF	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOANCHARGE	ADJUSTMENT	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOANCHARGE	CREATE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOANCHARGE	WAIVE	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOANPRODUCT	CREATE	not-in-app	Working capital loan product setup (web back office)
+WORKINGCAPITALLOANPRODUCT	DELETE	not-in-app	Working capital loan product setup (web back office)
+WORKINGCAPITALLOANPRODUCT	READ	not-in-app	Working capital loan product setup (web back office)
+WORKINGCAPITALLOANPRODUCT	UPDATE	not-in-app	Working capital loan product setup (web back office)
+WORKINGCAPITALLOANTRANSACTION	ADJUST	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOANTRANSACTION	ADJUSTBYDELTA	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALLOANTRANSACTION	UNDO	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKINGCAPITALNEARBREACH	CREATE	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALNEARBREACH	DELETE	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALNEARBREACH	READ	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGCAPITALNEARBREACH	UPDATE	not-in-app	Working capital breach rules are product setup (web back office)
+WORKINGDAYS	READ	not-in-app	read only through other screens' templates; no screen of its own
+WORKINGDAYS	UPDATE	not-in-app	organisation setup — web back office
+WORKING_CAPITAL_LOAN_ORIGINATOR	ATTACH	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+WORKING_CAPITAL_LOAN_ORIGINATOR	DETACH	backlog	Working capital loans (Fineract's newer loan type) are not in the app yet
+likelihood	UPDATE	not-in-app	A data table of the snapshot server; data tables are gated per table at run time (isAllowedOnDataTable)

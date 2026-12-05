@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
 import kpt.core.database.cache.dao.ApiResponseCacheDao
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardSavings
 import kpt.core.model.dashboard.DashboardUser
@@ -132,6 +133,25 @@ fun provideDashboardClientCountStore(
     keyOf = { key -> AppCacheKeys.DashboardClientCount.forKey("${key.officeId}:${key.status}") },
     fetch = { key -> clientApi.retrieveAll21(officeId = key.officeId, status = key.status, limit = 1) },
     map = { response -> response.totalFilteredRecords ?: 0 },
+)
+
+/** Store reading the office's clients in one status (`pending`) — the list behind the count. */
+@StoreProvider(id = "dashboardClients", ttl = "15m")
+@CacheKey(fn = "forKey", key = "dashboardClients:{key}", params = ["key:String"])
+fun provideDashboardClientsStore(
+    clientApi: ClientApi,
+    cache: ApiResponseCacheDao,
+): Store<ClientCountKey, List<DashboardClient>> = cachedRead(
+    dao = cache,
+    keyOf = { key -> AppCacheKeys.DashboardClients.forKey("${key.officeId}:${key.status}") },
+    fetch = { key -> clientApi.retrieveAll21(officeId = key.officeId, status = key.status, limit = PAGE) },
+    map = { response ->
+        response.pageItems.orEmpty().mapNotNull { c ->
+            c.id?.let { id ->
+                DashboardClient(id, c.displayName.orEmpty(), c.accountNo, c.officeName)
+            }
+        }
+    },
 )
 
 /**

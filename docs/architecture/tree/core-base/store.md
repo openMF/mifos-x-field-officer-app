@@ -707,7 +707,7 @@ sealed interface MutationResult<out T>
 ```
 The exhaustive outcome of a mutation. The caller (ViewModel) must handle every arm, so an offline write or a conflict can never be silently swallowed.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:77</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:97</code></summary>
 
 ```kotlin
             // Each branch unwraps to the same three outcomes, so the result shape is uniform even
@@ -726,7 +726,7 @@ enum class BlockReason
 ```
 Why an `MutationPolicy.OnlineRequired` mutation was `MutationResult.Blocked`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:109</code></summary>
 
 ```kotlin
                 is MutationResult.Blocked -> state.copy(
@@ -920,16 +920,16 @@ fun <Value : Any> Store<PageKey, List<Value>>.asPagingScreenStream(
 ```
 Creates a `PagingScreenStream` with network-fused state via cmp-network-monitor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:468</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -939,16 +939,16 @@ fun <Value : Any> Store<PageKey, List<Value>>.asPagingScreenStream(
 ```
 `asPagingScreenStream` overload taking a bundled `ScreenStreamContext` instead of the two infra deps — so a paginated repository reads `store.asPagingScreenStream(screen, cacheKey, scope, …)` with `screen` its one injected `ScreenStreamContext`. Delegates to the primary overload.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:468</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -996,16 +996,16 @@ class ClientPagingSource(
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:468</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -1191,16 +1191,16 @@ sealed interface ScreenState<out T>
 ```
 Unified UI state produced by `ScreenDataStream`. Replaces per-ViewModel ScreenUiState + isFromCache + isRefreshing + networkStatus.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/create/CreateCenterScreen.kt:106</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:74</code></summary>
 
 ```kotlin
-internal fun CreateCenterContent(
-    state: CreateCenterState,
-    offices: ScreenState<List<Office>>,
-    onAction: (CreateCenterAction) -> Unit,
-    modifier: Modifier = Modifier,
-    onRetry: () -> Unit = {},
-    offeredDraft: SavedFormDraft? = null,
+        // dated by the phone, every activation there failed.
+        dashboard.businessDateStream(viewModelScope).state
+            .filterIsInstance<ScreenState.Content<String>>()
+            .onEach { date ->
+                runCatching { LocalDate.parse(date.data.take(ISO_DATE_LENGTH)) }.getOrNull()
+                    ?.let { mutableStateFlow.value = state.copy(businessDate = it) }
+            }
 ```
 
 </details>

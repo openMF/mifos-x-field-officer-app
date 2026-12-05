@@ -196,16 +196,16 @@ val LocalAccess = compositionLocalOf { Access.NONE }
 ```
 What the signed-in user may do, for composables. The app shell provides it once at the root from `AccessControl.access`, so it changes with sign-in and sign-out and every reader recomposes.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:226</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:106</code></summary>
 
 ```kotlin
-fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLinks) {
-    composableWithPushTransitions<LoanProfileRoute> {
-        val access = LocalAccess.current
-        LoanProfileScreen(
-            onBackPressed = navController::popBackStackSafely,
-            onDetail = { item, loanId -> navController.navigateToProfileDetail(item, loanId, links) },
-            // Only the rows whose destination exists are drawn. The other eleven arrive with the
+@Composable
+internal fun AllFeaturesScreen(links: AppFlowLinks, onBack: () -> Unit) {
+    val access = LocalAccess.current
+    val features = remember(access) { AppFlowMap.visibleTo(access) }
+    val opens = links.opens.mapNotNull { (feature, link) -> link.ifAllowed()?.let { feature to it } }.toMap()
+    AllFeaturesContent(features = features, opens = opens, onBack = onBack)
+}
 ```
 
 </details>
@@ -309,7 +309,7 @@ fun AppActionsIdentifierListingComponent(
 ```
 Identifier card with its actions menu.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/ClientIdentifiersScreen.kt:209</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/ClientIdentifiersScreen.kt:215</code></summary>
 
 ```kotlin
                         val status = getClientIdentifierStatus(identifier.status)
@@ -390,7 +390,7 @@ fun AppActionsChargeListingComponent(
 ```
 Charge card with its actions menu, expandable for the details.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:223</code></summary>
 
 ```kotlin
 ) {
@@ -447,14 +447,14 @@ sealed class Actions(open val icon: ImageVector, open val text: StringResource)
 ```
 An entry of a listing card's actions menu.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:219</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:230</code></summary>
 
 ```kotlin
             amount = charge.amount,
             menuList = buildList {
                 add(Actions.ViewDetails())
                 if (canEdit) add(Actions.Edit())
-                add(Actions.Delete())
+                if (canDelete) add(Actions.Delete())
             },
             onActionClicked = { action ->
 ```
@@ -513,7 +513,7 @@ fun AppAlertDialog(
 ```
 Alert dialog with a message, a confirm button and an optional dismiss button.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:232</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:250</code></summary>
 
 ```kotlin
     }
@@ -602,7 +602,7 @@ fun AppEmptyCard(
 ```
 Card shown when a list is empty, with an optional action button.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:421</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:452</code></summary>
 
 ```kotlin
 @Composable
@@ -623,7 +623,7 @@ fun AppEmptyUi(
 ```
 Centred icon and message for an empty screen.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:123</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:125</code></summary>
 
 ```kotlin
             // Deleted elsewhere, or a link to a charge the account no longer carries.
@@ -980,7 +980,7 @@ fun AppDefaultListingComponentFromStringResources(
 ```
 Listing card of `data`'s key/value rows, keys from string resources.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:296</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:309</code></summary>
 
 ```kotlin
             // Derived from the client rather than written into the state on load.
@@ -1094,16 +1094,16 @@ enum class Status(val color: Color)
 ```
 Status of a listed item.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
-    PortfolioCard(
-        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
-        status = center.recordStatus,
-        serverStatusLabel = center.status?.value,
-        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
-        leading = { IconTile(AppIcons.LocationOn) },
-        onClick = onClick,
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -1278,7 +1278,7 @@ fun AppRowCard(
 ```
 Clickable card with a title and two columns of text.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:351</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:364</code></summary>
 
 ```kotlin
 
@@ -1297,7 +1297,7 @@ fun AppRowCard(
 ```
 Card with an image, a title and two columns of text.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:351</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:364</code></summary>
 
 ```kotlin
 
@@ -1417,7 +1417,7 @@ fun AppSignatureDrawDialog(
 ```
 Dialog for drawing a signature; saving returns it as an image.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:283</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:291</code></summary>
 
 ```kotlin
         ClientSignatureState.DialogState.ShowUploadOptions -> UploadOptions(onAction)
@@ -1668,7 +1668,7 @@ fun AppUserSignatureImage(
 ```
 Signature image from image bytes, or `emptyMessage` when there is none.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:183</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:189</code></summary>
 
 ```kotlin
             Spacer(Modifier.height(DesignToken.padding.largeIncreased))
@@ -2277,7 +2277,7 @@ val FAB_CLEARANCE: Dp = 96.dp
 ```
 Room under the last card so the extended Create FAB never covers it.
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:273</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:286</code></summary>
 
 ```kotlin
                 top = KptTheme.spacing.md,
@@ -2864,7 +2864,7 @@ data class TextUtil(
 ```
 Text with an optional style and colour.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:355</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:368</code></summary>
 
 ```kotlin
                     imageVector = item.icon,

@@ -56,7 +56,7 @@ internal class NoteListViewModel(
      *
      * The owner — Fineract's `/{resourceType}/{resourceId}/notes` (clients, groups). See `NoteNavigation`.
      */
-    private val resourceType: String = savedStateHandle.get<String>(RESOURCE_TYPE_KEY) ?: Constants.ENTITY_TYPE_CLIENTS
+    val resourceType: String = savedStateHandle.get<String>(RESOURCE_TYPE_KEY) ?: Constants.ENTITY_TYPE_CLIENTS
     private val resourceId: Int = savedStateHandle.get<Int>(RESOURCE_ID_KEY) ?: 0
 
     /**

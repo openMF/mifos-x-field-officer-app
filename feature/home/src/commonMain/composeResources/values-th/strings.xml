@@ -9,7 +9,6 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
-    <string name="screens_home_app_title">App Toolkit</string>
     <string name="screens_home_settings_cd">การตั้งค่า</string>
     <string name="screens_home_outstanding_label">ยอดคงค้าง</string>
     <string name="screens_home_no_loans_message">ไม่มีสินเชื่อที่ใช้งานอยู่ — เริ่มด้วยการเพิ่มสักรายการ</string>

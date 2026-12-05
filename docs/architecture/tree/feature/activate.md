@@ -1,15 +1,15 @@
 # `feature/activate/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 16 tracked files — 8× `.kt`, 4× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 17 tracked files — 9× `.kt`, 4× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**8 Kotlin files** — 1 screen(s), 1 ViewModel(s).
+**9 Kotlin files** — 1 screen(s), 1 ViewModel(s).
 
 Screens: `ActivateScreen`
 
 ViewModels: `ActivateViewModel`
 
-**Consumes:** `core/store/center`, `core/store/client`, `core/store/group`, `core/store/testing`
+**Consumes:** `core/store/center`, `core/store/client`, `core/store/dashboard`, `core/store/group`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `ActivateViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/activate sha=47e5b38b5a85a5b3315555f722688d6ef85b681a -->
+<!-- api-docs:begin module=feature/activate sha=0b78172da0ca06ce0c031e4d1d2a66268f8033d2 -->
 ## API reference
 
-_Generated from `feature/activate` at tree `47e5b38b5a85` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/activate` at tree `0b78172da0ca` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

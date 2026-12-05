@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -118,6 +119,7 @@ import kotlin.time.Instant
 internal fun CheckerInboxScreen(
     onNavigateBack: () -> Unit,
     onOpenLoanReschedules: ((loanId: Int) -> Unit)?,
+    startOnReschedules: Boolean = false,
     viewModel: CheckerInboxViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
@@ -131,6 +133,10 @@ internal fun CheckerInboxScreen(
             is CheckerInboxEvent.OpenLoanReschedules -> onOpenLoanReschedules?.invoke(event.loanId)
         }
     }
+    // Home's Reschedules row opens here; the ViewModel ignores it for a role without the tab.
+    LaunchedEffect(viewModel, startOnReschedules) {
+        if (startOnReschedules) viewModel.trySendAction(CheckerInboxAction.TabSelected(InboxTab.RESCHEDULES))
+    }
 
     CheckerInboxContent(
         state = state,
@@ -139,6 +145,7 @@ internal fun CheckerInboxScreen(
         template = template,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         onRefresh = viewModel::onRefresh,
+        canDecide = viewModel::canDecide,
     )
 }
 
@@ -152,6 +159,8 @@ internal fun CheckerInboxContent(
     onAction: (CheckerInboxAction) -> Unit,
     modifier: Modifier = Modifier,
     onRefresh: () -> Unit = {},
+    /** Whether the user may approve, reject or delete a task (its `_CHECKER` code); previews allow all. */
+    canDecide: (CheckerTask) -> Boolean = { true },
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_checkerinbox_title),
@@ -159,34 +168,13 @@ internal fun CheckerInboxContent(
         modifier = modifier,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).testTag(CheckerInboxTestTags.SCREEN)) {
-            PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
-                Tab(
-                    selected = state.tab == InboxTab.APPROVALS,
-                    onClick = { onAction(CheckerInboxAction.TabSelected(InboxTab.APPROVALS)) },
-                    text = {
-                        Text(
-                            stringResource(Res.string.feature_checkerinbox_tab_approvals, inbox.dataOrNull?.total ?: 0),
-                        )
-                    },
-                    modifier = Modifier.testTag(CheckerInboxTestTags.TAB_APPROVALS),
-                )
-                Tab(
-                    selected = state.tab == InboxTab.RESCHEDULES,
-                    onClick = { onAction(CheckerInboxAction.TabSelected(InboxTab.RESCHEDULES)) },
-                    text = {
-                        Text(
-                            stringResource(
-                                Res.string.feature_checkerinbox_tab_reschedules,
-                                reschedules.dataOrNull?.size ?: 0,
-                            ),
-                        )
-                    },
-                    modifier = Modifier.testTag(CheckerInboxTestTags.TAB_RESCHEDULES),
-                )
+            // Only the tabs this role may see; with one, no tab row at all.
+            if (state.tabs.size > 1) {
+                InboxTabs(state, inbox, reschedules, onAction)
             }
             if (state.isDeciding) LinearProgressIndicator(Modifier.fillMaxWidth())
             when (state.tab) {
-                InboxTab.APPROVALS -> Approvals(state, inbox, onAction, onRefresh)
+                InboxTab.APPROVALS -> Approvals(state, inbox, onAction, onRefresh, canDecide)
                 InboxTab.RESCHEDULES -> Reschedules(reschedules, onAction, onRefresh)
             }
         }
@@ -198,11 +186,46 @@ internal fun CheckerInboxContent(
 }
 
 @Composable
+private fun InboxTabs(
+    state: CheckerInboxState,
+    inbox: ScreenState<InboxView>,
+    reschedules: ScreenState<List<RescheduleLoansTask>>,
+    onAction: (CheckerInboxAction) -> Unit,
+) {
+    PrimaryTabRow(selectedTabIndex = state.tabs.indexOf(state.tab).coerceAtLeast(0)) {
+        Tab(
+            selected = state.tab == InboxTab.APPROVALS,
+            onClick = { onAction(CheckerInboxAction.TabSelected(InboxTab.APPROVALS)) },
+            text = {
+                Text(
+                    stringResource(Res.string.feature_checkerinbox_tab_approvals, inbox.dataOrNull?.total ?: 0),
+                )
+            },
+            modifier = Modifier.testTag(CheckerInboxTestTags.TAB_APPROVALS),
+        )
+        Tab(
+            selected = state.tab == InboxTab.RESCHEDULES,
+            onClick = { onAction(CheckerInboxAction.TabSelected(InboxTab.RESCHEDULES)) },
+            text = {
+                Text(
+                    stringResource(
+                        Res.string.feature_checkerinbox_tab_reschedules,
+                        reschedules.dataOrNull?.size ?: 0,
+                    ),
+                )
+            },
+            modifier = Modifier.testTag(CheckerInboxTestTags.TAB_RESCHEDULES),
+        )
+    }
+}
+
+@Composable
 private fun Approvals(
     state: CheckerInboxState,
     inbox: ScreenState<InboxView>,
     onAction: (CheckerInboxAction) -> Unit,
     onRefresh: () -> Unit,
+    canDecide: (CheckerTask) -> Boolean,
 ) {
     Column(Modifier.fillMaxSize()) {
         if (state.selected.isNotEmpty()) {
@@ -245,6 +268,7 @@ private fun Approvals(
                             task = task,
                             selected = task.id in state.selected,
                             expanded = state.expanded == task.id && state.selected.isEmpty(),
+                            canDecide = canDecide(task),
                             onAction = onAction,
                         )
                     }
@@ -321,7 +345,13 @@ private fun DecisionIcons(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TaskCard(task: CheckerTask, selected: Boolean, expanded: Boolean, onAction: (CheckerInboxAction) -> Unit) {
+private fun TaskCard(
+    task: CheckerTask,
+    selected: Boolean,
+    expanded: Boolean,
+    canDecide: Boolean,
+    onAction: (CheckerInboxAction) -> Unit,
+) {
     OutlinedCard(
         colors = CardDefaults.outlinedCardColors(
             containerColor = if (selected) KptTheme.colorScheme.primaryContainer else KptTheme.colorScheme.surface,
@@ -331,7 +361,7 @@ private fun TaskCard(task: CheckerTask, selected: Boolean, expanded: Boolean, on
             .padding(horizontal = KptTheme.spacing.md)
             .combinedClickable(
                 onClick = { onAction(CheckerInboxAction.TaskClicked(task.id)) },
-                onLongClick = { onAction(CheckerInboxAction.TaskLongPressed(task.id)) },
+                onLongClick = if (canDecide) ({ onAction(CheckerInboxAction.TaskLongPressed(task.id)) }) else null,
             )
             .testTag(CheckerInboxTestTags.task(task.id)),
     ) {
@@ -352,7 +382,8 @@ private fun TaskCard(task: CheckerTask, selected: Boolean, expanded: Boolean, on
                 }
             },
         )
-        if (expanded) {
+        // Approve · reject · delete only for a task this user may decide (its _CHECKER code).
+        if (expanded && canDecide) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = KptTheme.spacing.sm),
                 horizontalArrangement = Arrangement.End,

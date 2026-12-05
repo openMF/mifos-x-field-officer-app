@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.data.testing.ExperimentalDataTestingApi
+import kpt.core.data.testing.FakeAccessControl
 import kpt.core.data.testing.FakeReportRepository
 import kpt.core.data.testing.fineractRejection
 import kpt.core.model.objects.runreport.ColumnHeader
@@ -77,7 +78,9 @@ class ReportViewModelsTest {
         ClientReportTypeItem(reportId = 3, reportName = "Savings Summary", reportCategory = "Savings"),
     )
 
-    private fun TestScope.list() = ReportListViewModel(FakeReportRepository(reports = catalogue)).also { vm ->
+    private fun TestScope.list(
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = ReportListViewModel(FakeReportRepository(reports = catalogue), access).also { vm ->
         backgroundScope.launch { vm.reports.collect {} }
         runCurrent()
     }
@@ -90,6 +93,20 @@ class ReportViewModelsTest {
         runCurrent()
         assertEquals(listOf("Active Loans"), vm.reports.value.dataOrNull!!.map { it.reportName })
         vm.trySendAction(ReportListAction.CategorySelected(ReportCategory.ALL))
+        runCurrent()
+        assertEquals(3, vm.reports.value.dataOrNull!!.size)
+    }
+
+    @Test
+    fun onlyTheReportsTheUserMayRunAreListed() = runTest(dispatcher) {
+        // Each report is its own permission (READ_<report name>); the server refuses the others.
+        val access = FakeAccessControl("READ_Client Listing")
+        val vm = list(access)
+        vm.trySendAction(ReportListAction.CategorySelected(ReportCategory.ALL))
+        runCurrent()
+        assertEquals(listOf("Client Listing"), vm.reports.value.dataOrNull!!.map { it.reportName })
+
+        access.grant("READ_Client Listing", "REPORTING_SUPER_USER")
         runCurrent()
         assertEquals(3, vm.reports.value.dataOrNull!!.size)
     }

@@ -46,6 +46,9 @@ import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.core.designsystem.fieldofficer.component.AppTextFieldDropdown
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.AppEmptyCard
 import kpt.feature.collectionsheet.generated.resources.Res
 import kpt.feature.collectionsheet.generated.resources.feature_collection_sheet_account_number
@@ -99,6 +102,7 @@ internal fun CollectionSheetDetailsScreen(
         sheet = sheet,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         onRetry = viewModel::onRetry,
+        canSubmit = isAllowed(AppFeature.COLLECTIONSHEET, UserAction.SAVE),
     )
 }
 
@@ -110,6 +114,8 @@ internal fun CollectionSheetDetailsContent(
     onAction: (CollectionSheetDetailsAction) -> Unit,
     modifier: Modifier = Modifier,
     onRetry: () -> Unit = {},
+    /** False for a user without COLLECTIONSHEET SAVE: the sheet is read-only, with no submit. */
+    canSubmit: Boolean = true,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_collection_sheet_individual_collection_details),
@@ -135,21 +141,25 @@ internal fun CollectionSheetDetailsContent(
                     verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
                 ) {
                     items(view.rows, key = { it.loanId }) { row ->
-                        CollectionRowCard(row) { onAction(CollectionSheetDetailsAction.EditPayment(row.loanId)) }
+                        CollectionRowCard(row) {
+                            if (canSubmit) onAction(CollectionSheetDetailsAction.EditPayment(row.loanId))
+                        }
                     }
                 }
-                AppButton(
-                    onClick = { onAction(CollectionSheetDetailsAction.Submit) },
-                    enabled = !state.isSubmitting,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(KptTheme.spacing.md)
-                        .testTag(CollectionSheetDetailsTestTags.SUBMIT),
-                ) {
-                    if (state.isSubmitting) {
-                        CircularProgressIndicator(strokeWidth = KptTheme.spacing.xs / 2)
-                    } else {
-                        Text(stringResource(Res.string.feature_collection_sheet_submit))
+                if (canSubmit) {
+                    AppButton(
+                        onClick = { onAction(CollectionSheetDetailsAction.Submit) },
+                        enabled = !state.isSubmitting,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(KptTheme.spacing.md)
+                            .testTag(CollectionSheetDetailsTestTags.SUBMIT),
+                    ) {
+                        if (state.isSubmitting) {
+                            CircularProgressIndicator(strokeWidth = KptTheme.spacing.xs / 2)
+                        } else {
+                            Text(stringResource(Res.string.feature_collection_sheet_submit))
+                        }
                     }
                 }
             }

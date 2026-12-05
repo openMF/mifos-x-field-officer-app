@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=0f2f8fd866741c32d66eed29b383708ea65d8667 -->
+<!-- api-docs:begin module=core/data sha=6dff54907f734571464912af92aedbce4ae58ba3 -->
 ## API reference
 
-_Generated from `core/data` at tree `0f2f8fd86674` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `6dff54907f73` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -40,16 +40,15 @@ interface AccessControl
 ```
 The one place that decides what the signed-in user may see and do. It reads the permissions stored (encrypted) with the session at sign-in and answers yes/no per feature and action; nothing else in the app reads the permission list.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:83</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:56</code></summary>
 
 ```kotlin
-    private val serverConfigRepository: ServerConfigRepository,
-    private val recentRecordsRepository: RecentRecordsRepository,
+    repository: CheckerInboxRepository,
+    private val commands: CheckerInboxCommandRepository,
     private val accessControl: AccessControl,
-) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
-
-    /** What the signed-in user may see — every card and quick action asks this, never the raw list. */
-    private val access: Access get() = accessControl.access.value
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
+) {
 ```
 
 </details>
@@ -123,16 +122,16 @@ interface CenterCommandRepository
 ```
 Every center write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:57</code></summary>
 
 ```kotlin
 internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
-    ActivateState(
 ```
 
 </details>
@@ -200,7 +199,7 @@ interface ChargeRepository
 ```
 Every charge READ, for any `ChargeResource` — the one surface `feature/charge` reads through.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:42</code></summary>
 
 ```kotlin
  */
@@ -225,16 +224,16 @@ interface CheckerInboxCommandRepository
 ```
 Every checkerinbox write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:55</code></summary>
 
 ```kotlin
 internal class CheckerInboxViewModel(
     repository: CheckerInboxRepository,
     private val commands: CheckerInboxCommandRepository,
-) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(CheckerInboxState()) {
-
-    private val taskStream = repository.checkerTasksStream(viewModelScope)
-    private val rescheduleStream = repository.rescheduleRequestsStream(viewModelScope)
+    private val accessControl: AccessControl,
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
+) {
 ```
 
 </details>
@@ -250,16 +249,16 @@ interface CheckerInboxRepository
 ```
 Reads the maker-checker inbox and its filter template.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:54</code></summary>
 
 ```kotlin
  */
 internal class CheckerInboxViewModel(
     repository: CheckerInboxRepository,
     private val commands: CheckerInboxCommandRepository,
-) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(CheckerInboxState()) {
-
-    private val taskStream = repository.checkerTasksStream(viewModelScope)
+    private val accessControl: AccessControl,
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
 ```
 
 </details>
@@ -275,7 +274,7 @@ interface ClientCommandRepository
 ```
 Every client write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:56</code></summary>
 
 ```kotlin
  */
@@ -283,8 +282,8 @@ internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
-) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
 ```
 
 </details>
@@ -400,16 +399,16 @@ interface DashboardRepository
 ```
 Home dashboard reads — each its own stream, so one failing card never blanks the rest.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:400</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:59</code></summary>
 
 ```kotlin
-                    c.tertiary,
-                    TestTags.Home.QUEUE_APPROVAL,
-                ) { onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED)) }
-            }
-        }
-        data.awaitingDisbursal?.let { n ->
-            add {
+    private val centers: CenterCommandRepository,
+    private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
+    ActivateState(
+        id = savedStateHandle.get<Int>(ID_KEY) ?: -1,
 ```
 
 </details>
@@ -418,6 +417,7 @@ Home dashboard reads — each its own stream, so one failing card never blanks t
 - `fun businessDateStream(scope: CoroutineScope): ScreenDataStream<String>` — Fineract's business date as `yyyy-MM-dd` — the "today" every card means.
 - `fun loansStream(status: Int, scope: CoroutineScope): ScreenDataStream<List<DashboardLoan>>` — Loans in one status (100 submitted, 200 approved, 300 active), unfiltered by officer.
 - `fun clientCountStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<Int>` — How many clients of `officeId` are in `status` (`pending`, `active`).
+- `fun clientsStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<List<DashboardClient>>` — The office's clients in `status` (`pending`) — the list behind `clientCountStream`.
 - `fun savingsStream(scope: CoroutineScope): ScreenDataStream<List<DashboardSavings>>` — The officer's savings accounts.
 - `fun dueTodayStream(date: String, loanIds: List<Long>, scope: CoroutineScope): ScreenDataStream<List<DueTodayLoan>>` — Installments of `loanIds` due on `date` (`yyyy-MM-dd`) — Today's collections without the collection sheet.
 - `const val STATUS_SUBMITTED = 100` — Submitted, waiting for approval.
@@ -640,16 +640,16 @@ interface GroupCommandRepository
 ```
 Every group write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:58</code></summary>
 
 ```kotlin
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
     ActivateState(
-        id = savedStateHandle.get<Int>(ID_KEY) ?: -1,
 ```
 
 </details>
@@ -1045,12 +1045,13 @@ interface ReportRepository
 ```
 Reads reports, their parameters and their results.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/list/ReportListViewModel.kt:31</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/list/ReportListViewModel.kt:33</code></summary>
 
 ```kotlin
  */
 internal class ReportListViewModel(
     repository: ReportRepository,
+    accessControl: AccessControl,
 ) : BaseViewModel<ReportListState, ReportListEvent, ReportListAction>(ReportListState()) {
 
     private val stream = repository.reportTypesStream(viewModelScope)
@@ -1172,7 +1173,7 @@ interface ServerConfigRepository
 ```
 The Fineract server configuration, read and written through `core/data` like every other value a screen shows — never by a ViewModel reaching into `core/datastore` itself.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:82</code></summary>
 
 ```kotlin
     private val groupRepository: GroupRepository,
@@ -1197,7 +1198,7 @@ interface SessionRepository
 ```
 The stored Fineract session, read through core/data — never by a feature reaching into core/datastore.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:74</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:75</code></summary>
 
 ```kotlin
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -1346,16 +1347,16 @@ class FakeAccessControl(vararg granted: String) : AccessControl
 ```
 Access control for tests: grant exactly the codes a test needs, or `ALL_FUNCTIONS`, and change them mid-test to check that a screen follows sign-in and sign-out.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:66</code></summary>
 
 ```kotlin
-            serverConfigRepository = FakeServerConfigRepository(),
-            recentRecordsRepository = FakeRecentRecordsRepository(),
-            accessControl = FakeAccessControl(*permissions.toTypedArray()),
-        )
-    }
-
-    private suspend fun Fixture.settled(): HomeUiState =
+        inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
+        commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
+        backgroundScope.launch { vm.inbox.collect {} }
+        backgroundScope.launch { vm.reschedules.collect {} }
+        runCurrent()
 ```
 
 </details>
@@ -1451,16 +1452,16 @@ class FakeCheckerInboxCommandRepository(
 ```
 Records every decision; `result` answers per task. An APPLIED decision is removed from `inbox`, as the real command clears the row through the store.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:63</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:65</code></summary>
 
 ```kotlin
     private fun TestScope.started(
         inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
         commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
-    ) = CheckerInboxViewModel(inbox, commands).also { vm ->
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
         backgroundScope.launch { vm.inbox.collect {} }
         backgroundScope.launch { vm.reschedules.collect {} }
-        runCurrent()
 ```
 
 </details>
@@ -1472,16 +1473,16 @@ class FakeCheckerInboxRepository(
 ```
 Scripted inbox. `tasks` and `reschedules` stream; `FakeCheckerInboxCommandRepository` removes decided tasks from `tasks`.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:62</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:64</code></summary>
 
 ```kotlin
 
     private fun TestScope.started(
         inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
         commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
-    ) = CheckerInboxViewModel(inbox, commands).also { vm ->
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
         backgroundScope.launch { vm.inbox.collect {} }
-        backgroundScope.launch { vm.reschedules.collect {} }
 ```
 
 </details>
@@ -1493,7 +1494,7 @@ class FakeClientCommandRepository(
 ```
 Test double for `ClientCommandRepository`, owned by the module that owns the CONTRACT.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:57</code></summary>
 
 ```kotlin
     @AfterTest fun tearDown() = Dispatchers.resetMain()
@@ -1576,16 +1577,16 @@ class FakeDashboardRepository(
 ```
 Scripted dashboard sources; every stream is a `MutableStateFlow` a test can move. `requested` records each call.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:71</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:66</code></summary>
 
 ```kotlin
-        permissions: List<String>,
-        staffId: Long? = 1,
-        val dashboard: FakeDashboardRepository = FakeDashboardRepository(
-            user = DashboardUser(id = 32, firstname = "Irving", staffId = staffId),
-            loansByStatus = mapOf(100 to emptyList(), 200 to emptyList(), 300 to emptyList()),
-        ),
-        val sheet: FakeCollectionSheetRepository =
+            centers,
+            groups,
+            FakeDashboardRepository(),
+            SavedStateHandle(mapOf("id" to id, "type" to type)),
+        )
+
+    private fun payload(millis: Long = 1_760_000_000_000L) = ActivatePayload(
 ```
 
 </details>
@@ -1890,12 +1891,12 @@ class FakeReportRepository(
 ```
 Scripted reports: `reports` and `parameters` stream; `options` answer by parameter name; `result` answers a run.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/ReportViewModelsTest.kt:80</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/ReportViewModelsTest.kt:83</code></summary>
 
 ```kotlin
-    )
-
-    private fun TestScope.list() = ReportListViewModel(FakeReportRepository(reports = catalogue)).also { vm ->
+    private fun TestScope.list(
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = ReportListViewModel(FakeReportRepository(reports = catalogue), access).also { vm ->
         backgroundScope.launch { vm.reports.collect {} }
         runCurrent()
     }
@@ -1993,13 +1994,13 @@ class FakeServerConfigRepository(
 ```
 Test double for `ServerConfigRepository`: `saved` is the persisted preference, so a test reads what a submit actually wrote. `failSaves` models the write failing.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:94</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:97</code></summary>
 
 ```kotlin
             groupRepository = FakeGroupRepository(),
             formDraftRepository = FakeFormDraftRepository(),
             serverConfigRepository = FakeServerConfigRepository(),
-            recentRecordsRepository = FakeRecentRecordsRepository(),
+            recentRecordsRepository = FakeRecentRecordsRepository(recent),
             accessControl = FakeAccessControl(*permissions.toTypedArray()),
         )
     }
@@ -2014,7 +2015,7 @@ class FakeSessionRepository(initial: User = User()) : SessionRepository
 ```
 Test double for `SessionRepository`: `session` is the stored user; an empty `User` is "signed out".
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:79</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:82</code></summary>
 
 ```kotlin
     ) {
@@ -2188,5 +2189,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_90 type(s), 214 function(s)/property(ies); 304 carry KDoc at source; 2 authored example(s); 85 live call site(s)._
+_90 type(s), 215 function(s)/property(ies); 305 carry KDoc at source; 2 authored example(s); 85 live call site(s)._
 <!-- api-docs:end -->

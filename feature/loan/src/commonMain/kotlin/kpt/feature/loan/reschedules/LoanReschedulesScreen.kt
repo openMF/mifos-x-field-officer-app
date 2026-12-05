@@ -43,6 +43,9 @@ import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppColors
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.AppEmptyUi
 import kpt.feature.loan.generated.resources.Res
 import kpt.feature.loan.generated.resources.feature_loan_cancel
@@ -104,8 +107,10 @@ internal fun LoanReschedulesScreen(
         state = state,
         history = history,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
-        canPropose = onPropose != null,
+        canPropose = onPropose != null && isAllowed(AppFeature.RESCHEDULELOAN, UserAction.CREATE),
         modifier = modifier,
+        canApprove = isAllowed(AppFeature.RESCHEDULELOAN, UserAction.APPROVE),
+        canReject = isAllowed(AppFeature.RESCHEDULELOAN, UserAction.REJECT),
     )
 }
 
@@ -117,6 +122,8 @@ internal fun LoanReschedulesContent(
     onAction: (LoanReschedulesAction) -> Unit,
     modifier: Modifier = Modifier,
     canPropose: Boolean = false,
+    canApprove: Boolean = true,
+    canReject: Boolean = true,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_loan_reschedules),
@@ -164,6 +171,8 @@ internal fun LoanReschedulesContent(
                         // row's actions are held.
                         isBusy = state.actingOn == row.id,
                         onAction = onAction,
+                        canApprove = canApprove,
+                        canReject = canReject,
                     )
                 }
             }
@@ -212,6 +221,8 @@ private fun RescheduleCard(
     row: RescheduleRow,
     isBusy: Boolean,
     onAction: (LoanReschedulesAction) -> Unit,
+    canApprove: Boolean = true,
+    canReject: Boolean = true,
 ) {
     AppCard(
         modifier = Modifier
@@ -239,7 +250,8 @@ private fun RescheduleCard(
                 // ABSENT on a decided row, not greyed — there is nothing to do to a reschedule
                 // the server has already approved or rejected. The original drew both icons on
                 // every row and its handlers returned silently for the non-pending ones.
-                if (row.isActionable) {
+                // Each also only for a user with its permission (RESCHEDULELOAN APPROVE / REJECT).
+                if (row.isActionable && canApprove) {
                     IconButton(
                         onClick = { onAction(LoanReschedulesAction.OnApproveClick(row)) },
                         enabled = !isBusy,
@@ -253,6 +265,8 @@ private fun RescheduleCard(
                             modifier = Modifier.size(DesignToken.sizes.iconAverage),
                         )
                     }
+                }
+                if (row.isActionable && canReject) {
                     IconButton(
                         onClick = { onAction(LoanReschedulesAction.OnRejectClick(row)) },
                         enabled = !isBusy,

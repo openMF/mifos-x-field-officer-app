@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardSavings
 import kpt.core.model.dashboard.DashboardUser
@@ -28,6 +29,7 @@ class FakeDashboardRepository(
     businessDate: String = "2026-10-26",
     loansByStatus: Map<Int, List<DashboardLoan>> = emptyMap(),
     clientCounts: Map<String, Int> = emptyMap(),
+    clientsByStatus: Map<String, List<DashboardClient>> = emptyMap(),
     savings: List<DashboardSavings> = emptyList(),
     dueToday: List<DueTodayLoan> = emptyList(),
 ) : DashboardRepository {
@@ -73,6 +75,15 @@ class FakeDashboardRepository(
     override fun clientCountStream(officeId: Long, status: String, scope: CoroutineScope) =
         screenDataStreamForTesting(clientCounts.getOrPut(status) { MutableStateFlow(ScreenState.Content(0)) })
             .also { requested += "clients:$status" }
+
+    /** The clients each status lists. */
+    val clients = clientsByStatus
+        .mapValues { MutableStateFlow<ScreenState<List<DashboardClient>>>(ScreenState.Content(it.value)) }
+        .toMutableMap()
+
+    override fun clientsStream(officeId: Long, status: String, scope: CoroutineScope) =
+        screenDataStreamForTesting(clients.getOrPut(status) { MutableStateFlow(ScreenState.Content(emptyList())) })
+            .also { requested += "clientList:$status" }
 
     override fun savingsStream(
         scope: CoroutineScope,

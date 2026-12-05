@@ -17,10 +17,11 @@ import androidx.navigation.NavGraphBuilder
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.model.recent.RecentKind
 import kpt.feature.about.navigation.navigateToAbout
+import kpt.feature.activate.navigation.navigateToActivateClient
+import kpt.feature.appflow.navigation.navigateToAllFeatures
 import kpt.feature.center.navigation.navigateToCenterDetail
 import kpt.feature.center.navigation.navigateToCreateCenter
 import kpt.feature.checkerinbox.navigation.navigateToCheckerInbox
-import kpt.feature.client.navigation.navigateToClientList
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.client.navigation.navigateToCreateNewClient
 import kpt.feature.collectionsheet.navigation.navigateToIndividualCollectionSheet
@@ -31,6 +32,8 @@ import kpt.feature.home.dashboard.HomeNavigation
 import kpt.feature.home.dashboard.QuickAction
 import kpt.feature.home.dashboard.loanQueueDestination
 import kpt.feature.home.dashboard.navigateToLoanQueue
+import kpt.feature.home.dashboard.navigateToPendingClients
+import kpt.feature.home.dashboard.pendingClientsDestination
 import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.notification.navigation.navigateToNotifications
 import kpt.feature.offlinesync.navigation.navigateToOfflineSync
@@ -118,6 +121,8 @@ object ForkBackboneRegistry {
             onBack = { navController.popBackStackSafely() },
             onServerSettings = { navController.navigateToServerConfig() },
             onSignOut = { signOutViewModel.trySendAction(SignOutAction.Requested) },
+            // The app flow by role lives under Profile → Roles, not on the main screens.
+            onAllFeatures = { navController.navigateToAllFeatures() },
             signOutDialog = {
                 if (signOut.confirming) SignOutDialog(state = signOut, onAction = signOutViewModel::trySendAction)
             },
@@ -175,16 +180,24 @@ object ForkBackboneRegistry {
             onBack = { navController.popBackStackSafely() },
             onLoanClick = { loanId -> navController.navigateToLoanProfile(loanId.toInt()) },
         )
+        // Clients pending activation: Activate on each row, gated by ACTIVATE_CLIENT like the client's own.
+        pendingClientsDestination(
+            onBack = { navController.popBackStackSafely() },
+            onClientClick = { clientId -> navController.navigateToClientProfile(clientId.toInt()) },
+            activate = AppFlow.ACTIVATE_CLIENT.gate { clientId ->
+                navController.navigateToActivateClient(clientId.toInt())
+            },
+        )
     }
 }
 
 /** Where each Home dashboard tap goes. Reschedules are approved from the checker inbox's own tab. */
 private fun NavController.navigateHome(target: HomeNavigation) = when (target) {
     HomeNavigation.CollectionSheet -> navigateToIndividualCollectionSheet()
-    HomeNavigation.CheckerInbox, HomeNavigation.Reschedules -> navigateToCheckerInbox()
+    HomeNavigation.CheckerInbox -> navigateToCheckerInbox()
+    HomeNavigation.Reschedules -> navigateToCheckerInbox(reschedules = true)
     is HomeNavigation.LoanQueue -> navigateToLoanQueue(target.status)
-    // ponytail: the client list has no status filter yet, so this opens the full list.
-    HomeNavigation.PendingClients -> navigateToClientList()
+    HomeNavigation.PendingClients -> navigateToPendingClients()
     HomeNavigation.Drafts -> navigateToSyncAndDrafts()
     HomeNavigation.Settings -> navigateToSettings()
     HomeNavigation.Profile -> navigateToProfile()

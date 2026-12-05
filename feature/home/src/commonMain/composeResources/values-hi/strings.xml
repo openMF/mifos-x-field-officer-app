@@ -9,7 +9,6 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
-    <string name="screens_home_app_title">App Toolkit</string>
     <string name="screens_home_settings_cd">सेटिंग</string>
     <string name="screens_home_outstanding_label">बकाया राशि</string>
     <string name="screens_home_no_loans_message">कोई सक्रिय ऋण नहीं — एक जोड़कर शुरू करें।</string>

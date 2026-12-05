@@ -72,6 +72,22 @@ internal data class CardActions(
     val isBusy: Boolean,
 )
 
+/**
+ * What the signed-in user may do with documents (DOCUMENT CREATE / UPDATE / DELETE). Combined with
+ * being online: an action needs both, and one the user may not take is absent, not disabled.
+ */
+internal data class DocumentPermissions(
+    val canUpload: Boolean,
+    val canEdit: Boolean,
+    val canDelete: Boolean,
+) {
+    /** Constants. */
+    companion object {
+        /** Everything allowed — the default for previews and tests outside the app shell. */
+        val ALL = DocumentPermissions(canUpload = true, canEdit = true, canDelete = true)
+    }
+}
+
 /** Everything a card needs besides its document — grouped so the composables stay readable. */
 internal class CardCallbacks(
     val onAction: (DocumentListAction) -> Unit,

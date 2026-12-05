@@ -12,6 +12,7 @@ package cmp.navigation.registry
 import cmp.navigation.authenticatednavbar.AuthenticatedNavBarTabItem
 import kpt.core.model.access.Access
 import kpt.core.model.access.PermissionCatalogue
+import kpt.core.model.access.SpecialPermission
 import org.junit.Test
 import java.io.File
 import kotlin.test.assertFalse
@@ -61,7 +62,7 @@ class AppFlowTest {
     fun noFeatureNamesARawPermissionCode() {
         // Access is decided by catalogue feature + action, never by a string a typo can break.
         val codes = PermissionCatalogue.rows.map { it.code }.toSet() +
-            setOf("ALL_FUNCTIONS", "ALL_FUNCTIONS_READ", "CHECKER_SUPER_USER", "REPORTING_SUPER_USER")
+            SpecialPermission.entries.map { it.code }
         val literal = Regex("\"([A-Z][A-Z_]+)\"")
         val root = File("..").canonicalFile
         val offenders = listOf("feature", "cmp-navigation/src/commonMain")

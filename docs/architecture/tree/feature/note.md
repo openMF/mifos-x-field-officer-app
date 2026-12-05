@@ -1,9 +1,9 @@
 # `feature/note/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 28 tracked files — 15× `.kt`, 9× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 30 tracked files — 17× `.kt`, 9× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**15 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**17 Kotlin files** — 2 screen(s), 2 ViewModel(s).
 
 Screens: `AddEditNoteScreen`, `NoteListScreen`
 
@@ -23,10 +23,10 @@ ViewModels: `AddEditNoteViewModel`, `NoteListViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/note sha=52faafee789b9397d1be1c473dab4f0490f47aa3 -->
+<!-- api-docs:begin module=feature/note sha=0dbd28132cb8d4e1c24a1e32a44d6e3d161f4543 -->
 ## API reference
 
-_Generated from `feature/note` at tree `52faafee789b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/note` at tree `0dbd28132cb8` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -85,7 +85,7 @@ object TestTags
 ```
 Append-only test-tag registry for the note feature. Consumed by: - Compose UI tests in `feature/note/src/commonTest/` (`NoteListScreenUiTest`, `AddEditNoteScreenUiTest`).
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:104</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:106</code></summary>
 
 ```kotlin
         title = stringResource(Res.string.feature_charge_details),

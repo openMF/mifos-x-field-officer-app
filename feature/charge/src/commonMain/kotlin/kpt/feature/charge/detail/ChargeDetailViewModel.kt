@@ -22,9 +22,11 @@ import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.charge.ChargeRepository
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.feature.charge.ui.CHARGE_ID_KEY
+import kpt.feature.charge.ui.ChargePermissions
 import kpt.feature.charge.ui.ChargeUi
 import kpt.feature.charge.ui.chargeResource
 import kpt.feature.charge.ui.chargeResourceId
+import kpt.feature.charge.ui.permissions
 import kpt.feature.charge.ui.toUi
 
 /**
@@ -42,6 +44,9 @@ internal class ChargeDetailViewModel(
 ) : BaseViewModel<Unit, ChargeDetailEvent, ChargeDetailAction>(Unit) {
 
     private val resource: ChargeResource = savedStateHandle.chargeResource()
+
+    /** The permissions behind this owner's charge actions; the screen hides what the user may not do. */
+    val permissions: ChargePermissions = resource.permissions()
     private val resourceId: Int = savedStateHandle.chargeResourceId()
     private val chargeId: Int = savedStateHandle.get<Int>(CHARGE_ID_KEY) ?: -1
 

@@ -1,9 +1,9 @@
 # `feature/home/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 59 tracked files — 26× `.kt`, 21× `.xml`, 7× `.png`, 2× `.md`, 1× `.gitignore`
+> **Measured:** 62 tracked files — 29× `.kt`, 21× `.xml`, 7× `.png`, 2× `.md`, 1× `.gitignore`
 
-**26 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**29 Kotlin files** — 2 screen(s), 2 ViewModel(s).
 
 Screens: `HomeDashboardScreen`, `HomeScreen`
 
@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=c5957893e5cf877a3470ed66e6aae4353ac1f978 -->
+<!-- api-docs:begin module=feature/home sha=c643a0fbcc43228fec7c181597c08b162fb2adf3 -->
 ## API reference
 
-_Generated from `feature/home` at tree `c5957893e5cf` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `c643a0fbcc43` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -219,7 +219,7 @@ sealed interface HomeAction
 ```
 What the user asked the dashboard to do.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:84</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:85</code></summary>
 
 ```kotlin
     private val recentRecordsRepository: RecentRecordsRepository,
@@ -320,12 +320,46 @@ class LoanQueueViewModel(
 ```
 Backs the loan queue: the officer's own loans in the route's status, scoped by the same staff-or-office rule as the dashboard count.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:22</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:23</code></summary>
 
 ```kotlin
     viewModelOf(::SearchViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::LoanQueueViewModel)
+    viewModelOf(::PendingClientsViewModel)
+}
+```
+
+</details>
+
+### `feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt`
+
+```kotlin
+data object PendingClientsRoute
+```
+The work queue's "Clients pending activation": the office's clients waiting to be activated.
+
+```kotlin
+fun NavController.navigateToPendingClients() = navigate(PendingClientsRoute)
+```
+Opens the pending-activation list.
+
+```kotlin
+fun NavGraphBuilder.pendingClientsDestination(
+```
+The pending-activation list. A row opens the client; `activate` — the shell's `AppFlow.ACTIVATE_CLIENT` link — puts Activate on each row for a role with ACTIVATE_CLIENT.
+
+```kotlin
+class PendingClientsViewModel(
+```
+The office's pending clients — the list behind the Home count, from the same query.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:24</code></summary>
+
+```kotlin
+    viewModelOf(::HomeViewModel)
+    viewModelOf(::LoanQueueViewModel)
+    viewModelOf(::PendingClientsViewModel)
 }
 ```
 
@@ -352,7 +386,7 @@ class SearchViewModel(
 ```
 Fineract resource search — the Home tab's content. Ported from `6b66e8a43:feature/search/.../SearchViewModel.kt`.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:20</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/di/HomeModule.kt:21</code></summary>
 
 ```kotlin
 /** Koin bindings for the home feature's view models: dashboard, search and loan queue. */
@@ -360,6 +394,7 @@ val HomeModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::LoanQueueViewModel)
+    viewModelOf(::PendingClientsViewModel)
 }
 ```
 
@@ -434,7 +469,7 @@ object TestTags
 ```
 Test-tag registry for the home / bottom-nav dashboard. Consumed by: - `HomeScreen` via `Modifier.testTag(...)`.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:104</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:106</code></summary>
 
 ```kotlin
         title = stringResource(Res.string.feature_charge_details),
@@ -466,5 +501,5 @@ Test-tag registry for the home / bottom-nav dashboard. Consumed by: - `HomeScree
 
 ---
 
-_21 type(s), 22 function(s)/property(ies); 43 carry KDoc at source; 0 authored example(s); 18 live call site(s)._
+_23 type(s), 24 function(s)/property(ies); 47 carry KDoc at source; 0 authored example(s); 19 live call site(s)._
 <!-- api-docs:end -->

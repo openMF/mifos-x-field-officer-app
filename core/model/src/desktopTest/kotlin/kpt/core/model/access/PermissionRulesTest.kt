@@ -87,6 +87,27 @@ class PermissionRulesTest {
     }
 
     @Test
+    fun checkingAMakerCheckerTaskNeedsItsCheckerCode() {
+        // Fineract: approving someone else's command needs <ACTION>_<ENTITY>_CHECKER or a super grant.
+        assertTrue(PermissionRules.canCheck(setOf("CREATE_CLIENT_CHECKER"), "CREATE", "CLIENT"))
+        assertFalse(PermissionRules.canCheck(setOf("CREATE_CLIENT"), "CREATE", "CLIENT"))
+        assertFalse(PermissionRules.canCheck(setOf("CREATE_CLIENT_CHECKER"), "APPROVE", "LOAN"))
+        assertTrue(PermissionRules.canCheck(setOf("CHECKER_SUPER_USER"), "APPROVE", "LOAN"))
+        assertTrue(PermissionRules.canCheck(setOf("ALL_FUNCTIONS"), "APPROVE", "LOAN"))
+    }
+
+    @Test
+    fun aReportNeedsItsOwnReadPermission() {
+        val report = "Active Loans - Summary"
+        assertTrue(PermissionRules.canRunReport(setOf("READ_$report"), report))
+        assertFalse(PermissionRules.canRunReport(setOf("READ_Balance Sheet"), report))
+        assertFalse(PermissionRules.canRunReport(setOf("READ_REPORT"), report))
+        assertTrue(PermissionRules.canRunReport(setOf("REPORTING_SUPER_USER"), report))
+        assertTrue(PermissionRules.canRunReport(setOf("ALL_FUNCTIONS_READ"), report))
+        assertTrue(PermissionRules.canRunReport(setOf("ALL_FUNCTIONS"), report))
+    }
+
+    @Test
     fun aDataTableActionNeedsTheTablesOwnCode() {
         // Fineract creates `<ACTION>_<table>` for every registered data table; they are per server.
         val table = "DATOS_CONTACTO"

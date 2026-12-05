@@ -20,6 +20,8 @@ import kpt.core.store.di.ForkStoreModule
 import kpt.feature.activate.navigation.navigateToActivateCenter
 import kpt.feature.activate.navigation.navigateToActivateClient
 import kpt.feature.activate.navigation.navigateToActivateGroup
+import kpt.feature.appflow.navigation.AppFlowLinks
+import kpt.feature.appflow.navigation.allFeaturesDestination
 import kpt.feature.center.navigation.CenterLinks
 import kpt.feature.center.navigation.centerListDestination
 import kpt.feature.center.navigation.navigateToCenterDetail
@@ -31,6 +33,7 @@ import kpt.feature.client.navigation.ClientLinks
 import kpt.feature.client.navigation.clientListDestination
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.client.navigation.openClientRecord
+import kpt.feature.collectionsheet.navigation.navigateToIndividualCollectionSheet
 import kpt.feature.datatable.navigation.navigateToDataTableList
 import kpt.feature.documents.navigation.navigateToDocumentList
 import kpt.feature.groups.navigation.GroupLinks
@@ -50,6 +53,7 @@ import kpt.feature.notification.navigation.NotificationLinks
 import kpt.feature.notification.navigation.notificationsDestination
 import kpt.feature.offlinesync.navigation.OfflineSyncLinks
 import kpt.feature.offlinesync.navigation.offlineSyncDestination
+import kpt.feature.report.navigation.navigateToReports
 import kpt.feature.savings.navigation.SavingsLinks
 import kpt.feature.savings.navigation.navigateToRecurringDepositApplication
 import kpt.feature.savings.navigation.navigateToSavingsApplication
@@ -227,6 +231,16 @@ object ForkFeatureRegistry {
                 openDocumentList = AppFlow.DOCUMENTS.gate { type, id ->
                     navController.navigateToDocumentList(type, id)
                 },
+            ),
+        )
+        // All features: the whole app flow by role. A row opens its feature only through an AppFlow entry.
+        allFeaturesDestination(
+            navController = navController,
+            links = AppFlowLinks(
+                opens = listOf(
+                    AppFlow.REPORTS.gate { navController.navigateToReports() },
+                    AppFlow.COLLECTION_SHEET.gate { navController.navigateToIndividualCollectionSheet() },
+                ).associateBy { it.entry.feature },
             ),
         )
         // Record search belongs to feature/searchrecord; both ends of a search are client screens.

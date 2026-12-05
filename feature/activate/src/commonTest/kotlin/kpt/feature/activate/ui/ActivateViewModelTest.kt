@@ -19,12 +19,14 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.common.utils.Constants
 import kpt.core.data.center.CenterCommandRepository
 import kpt.core.data.group.GroupCommandRepository
 import kpt.core.data.testing.FakeClientCommandRepository
+import kpt.core.data.testing.FakeDashboardRepository
 import kpt.core.model.center.CenterPayload
 import kpt.core.model.center.PostCentersCenterIdRequest
 import kpt.core.model.collectionsheet.payload.CollectionSheetPayload
@@ -61,6 +63,7 @@ class ActivateViewModelTest {
             clients,
             centers,
             groups,
+            FakeDashboardRepository(),
             SavedStateHandle(mapOf("id" to id, "type" to type)),
         )
 
@@ -69,6 +72,23 @@ class ActivateViewModelTest {
         dateFormat = ApiDateFormatter.DATE_FORMAT,
         locale = ApiDateFormatter.LOCALE,
     )
+
+    // ---- the activation date: the server's business date, not the phone's ----
+
+    @Test
+    fun theFormStartsOnTheServersBusinessDate() = runTest(dispatcher) {
+        // mifos-bank-1 runs on 2026-03-05 while the phone says December: dated "today" by the phone,
+        // Fineract refused the activation ("Activation date cannot be in the future").
+        val vm = ActivateViewModel(
+            clients,
+            centers,
+            groups,
+            FakeDashboardRepository(businessDate = "2026-03-05"),
+            SavedStateHandle(mapOf("id" to 7, "type" to Constants.ACTIVATE_CLIENT)),
+        )
+        testScheduler.advanceUntilIdle()
+        assertEquals(LocalDate(2026, 3, 5), vm.stateFlow.value.businessDate)
+    }
 
     // ---- the reason this screen exists: one date, three endpoints ----
 
@@ -140,6 +160,7 @@ class ActivateViewModelTest {
             clients,
             centers,
             gated,
+            FakeDashboardRepository(),
             SavedStateHandle(mapOf("id" to 7, "type" to Constants.ACTIVATE_GROUP)),
         )
 
@@ -167,6 +188,7 @@ class ActivateViewModelTest {
             clients,
             centers,
             rejecting,
+            FakeDashboardRepository(),
             SavedStateHandle(mapOf("id" to 7, "type" to Constants.ACTIVATE_GROUP)),
         )
 
@@ -184,6 +206,7 @@ class ActivateViewModelTest {
             clients,
             centers,
             offline,
+            FakeDashboardRepository(),
             SavedStateHandle(mapOf("id" to 7, "type" to Constants.ACTIVATE_GROUP)),
         )
 
@@ -221,6 +244,7 @@ class ActivateViewModelTest {
             clients,
             centers,
             gated,
+            FakeDashboardRepository(),
             SavedStateHandle(mapOf("id" to 7, "type" to Constants.ACTIVATE_GROUP)),
         )
 

@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 433 Kotlin files, 5 test files
+> **Measured:** 435 Kotlin files, 5 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 365 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 370 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=ad2584303a8f6b88440faa3eed058c71feb71d29 -->
+<!-- api-docs:begin module=core/model sha=b485b50049f3f00adfea0cda2e7dd2a0af3ebd7d -->
 ## API reference
 
-_Generated from `core/model` at tree `ad2584303a8f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `b485b50049f3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -27,15 +27,16 @@ class Access(private val granted: Set<String>)
 ```
 What the signed-in user may do, as a set of yes/no questions.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:80</code></summary>
 
 ```kotlin
 
-    /** What the signed-in user may see — every card and quick action asks this, never the raw list. */
-    private val access: Access get() = accessControl.access.value
-
-    /** The live streams behind each card, by source — what that card's retry re-requests. */
-    private val cardStreams = HomeCardId.entries.associateWith { mutableMapOf<String, ScreenDataStream<*>>() }
+    /** What [access] holds, feature by feature. A feature with nothing allowed is left out. */
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
 ```
 
 </details>
@@ -45,16 +46,15 @@ data class FlowEntry(
 ```
 One entry point of the app flow — a tab, a menu entry, a link between features or an action — and the permission it needs, named by its feature and action from `PermissionCatalogue`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:421</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/ui/ChargePermissions.kt:19</code></summary>
 
 ```kotlin
-// (`AppFlow`, through [LoanLinks]); the rest are this feature's own catalogue actions.
-
-private fun LoanProfileActionItem.entry(links: LoanLinks): FlowEntry = when (this) {
-    LoanProfileActionItem.Charges -> links.openCharges.entry
-    LoanProfileActionItem.Documents -> links.openDocumentList.entry
-    LoanProfileActionItem.Notes -> links.openNotes.entry
-    LoanProfileActionItem.Reschedules -> FlowEntry(AppFeature.RESCHEDULELOAN)
+/** The permissions behind a charge list's add, edit and delete. [update] is null where Fineract has no edit. */
+internal data class ChargePermissions(
+    val create: FlowEntry,
+    val update: FlowEntry?,
+    val delete: FlowEntry,
+)
 ```
 
 </details>
@@ -64,15 +64,16 @@ class GatedLink<T>(
 ```
 A link from one feature to another, handed to a feature by the app shell: `open` runs it, and `entry` is the permission it needs.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterNavigation.kt:75</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/navigation/AllFeaturesNavigation.kt:32</code></summary>
 
 ```kotlin
- */
-data class CenterLinks(
-    val openGroup: GatedLink<(groupId: Int) -> Unit>,
-    val activateCenter: GatedLink<(centerId: Int) -> Unit>,
-    val addSavingsApplication: GatedLink<(centerId: Int) -> Unit>,
+data class AppFlowLinks(
+    /** A feature's own screen, where it has one outside the tabs. */
+    val opens: Map<AppFeature, GatedLink<() -> Unit>> = emptyMap(),
 )
+
+/** Opens All features. */
+fun NavController.navigateToAllFeatures() = navigate(AllFeaturesRoute)
 ```
 
 </details>
@@ -84,15 +85,15 @@ data class AppPermission(
 ```
 One row of the Fineract permission catalogue (`GET /v1/permissions`), in the server's own shape. `code` is kept as the server sends it rather than derived from `action` and `feature`: most codes are `ACTION_ENTITY`, but not all of them.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionCatalogueGenerated.kt:601</code></summary>
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionCatalogueGenerated.kt:1281</code></summary>
 
 ```kotlin
 
-/** Every catalogue row for the features the app covers, as the server lists them. */
+/** Every server catalogue row with an entity, as the server lists them (mislabels corrected). */
 internal val GENERATED_PERMISSIONS: List<AppPermission> = listOf(
     AppPermission(
-        grouping = PermissionGrouping.TRANSACTION_SAVINGS,
-        feature = AppFeature.ACCOUNTTRANSFER,
+        grouping = PermissionGrouping.ACCOUNTING,
+        feature = AppFeature.ACCOUNTINGRULE,
         action = UserAction.CREATE,
 ```
 
@@ -103,16 +104,16 @@ object PermissionCatalogue
 ```
 The permission catalogue for every feature the app covers — the single source of truth for which (feature, action) pairs exist and which permission each needs. Generated from the server's catalogue; see `core/model/permission-catalogue/`.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:71</code></summary>
 
 ```kotlin
-        asChecker: Boolean = false,
-    ): Boolean {
-        val permission = PermissionCatalogue.find(feature, action) ?: return false
-        return when {
-            ALL_FUNCTIONS in granted -> true
-            asChecker -> CHECKER_SUPER_USER in granted || permission.code + CHECKER_SUFFIX in granted
-            action == UserAction.READ && ALL_FUNCTIONS_READ in granted -> true
+    val features: List<FeatureFlow> = buildList {
+        FEATURE_LABELS.forEach { (feature, labelled) -> add(flow(feature, labelled.first, labelled.second)) }
+        PermissionCatalogue.rows
+            .filter { it.grouping == PermissionGrouping.REPORT && it.feature != AppFeature.REPORT }
+            .map { it.feature }
+            .distinct()
+            .sortedBy { it.entityName.trim().lowercase() }
 ```
 
 </details>
@@ -127,16 +128,16 @@ enum class PermissionGrouping(
 ```
 A Fineract permission `grouping`, as `GET /v1/permissions` names it.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/AppPermission.kt:20</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:72</code></summary>
 
 ```kotlin
-data class AppPermission(
-    /** The server's `grouping`. */
-    val grouping: PermissionGrouping,
-    /** The server's `entityName`: the feature this permission belongs to. */
-    val feature: AppFeature,
-    /** The server's `actionName`: what the user does. */
-    val action: UserAction,
+        FEATURE_LABELS.forEach { (feature, labelled) -> add(flow(feature, labelled.first, labelled.second)) }
+        PermissionCatalogue.rows
+            .filter { it.grouping == PermissionGrouping.REPORT && it.feature != AppFeature.REPORT }
+            .map { it.feature }
+            .distinct()
+            .sortedBy { it.entityName.trim().lowercase() }
+            .forEach { add(flow(it, AppFlowArea.REPORTS, null)) }
 ```
 
 </details>
@@ -146,16 +147,16 @@ enum class AppFeature(
 ```
 A feature of the app: one Fineract permission `entityName`.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterNavigation.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowArea.kt:386</code></summary>
 
 ```kotlin
-fun NavGraphBuilder.centerListDestination(navController: NavController, links: CenterLinks) {
-    composableWithStayTransitions<CenterListRoute> {
-        val canCreate = isAllowed(AppFeature.CENTER, UserAction.CREATE)
-        CenterListScreen(
-            onCenterClick = navController::navigateToCenterDetail,
-            onCreateCenter = { navController.navigateToCreateCenter() }.takeIf { canCreate },
-        )
+
+/** Each field feature's area and label, in screen order. */
+internal val FEATURE_LABELS: Map<AppFeature, Pair<AppFlowArea, StringResource>> = mapOf(
+    AppFeature.CLIENT to Pair(
+        AppFlowArea.CLIENTS,
+        Res.string.app_flow_feature_client,
+    ),
 ```
 
 </details>
@@ -165,16 +166,35 @@ enum class UserAction(
 ```
 Something a user does to a feature: one Fineract permission `actionName`.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterNavigation.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowArea.kt:958</code></summary>
 
 ```kotlin
-fun NavGraphBuilder.centerListDestination(navController: NavController, links: CenterLinks) {
-    composableWithStayTransitions<CenterListRoute> {
-        val canCreate = isAllowed(AppFeature.CENTER, UserAction.CREATE)
-        CenterListScreen(
-            onCenterClick = navController::navigateToCenterDetail,
-            onCreateCenter = { navController.navigateToCreateCenter() }.takeIf { canCreate },
-        )
+
+/** Each action's label. */
+internal val ACTION_LABELS: Map<UserAction, StringResource> = mapOf(
+    UserAction.ACCEPTTRANSFER to Res.string.app_flow_action_accepttransfer,
+    UserAction.ACTIVATE to Res.string.app_flow_action_activate,
+    UserAction.ADJUST to Res.string.app_flow_action_adjust,
+    UserAction.ADJUSTBYDELTA to Res.string.app_flow_action_adjustbydelta,
+```
+
+</details>
+
+```kotlin
+enum class SpecialPermission(
+```
+A grant that spans every feature: a server row with no entity.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt:28</code></summary>
+
+```kotlin
+object PermissionRules {
+
+    private val ALL_FUNCTIONS = SpecialPermission.ALL_FUNCTIONS.code
+    private val ALL_FUNCTIONS_READ = SpecialPermission.ALL_FUNCTIONS_READ.code
+    private val CHECKER_SUPER_USER = SpecialPermission.CHECKER_SUPER_USER.code
+    private val REPORTING_SUPER_USER = SpecialPermission.REPORTING_SUPER_USER.code
+    private const val CHECKER_SUFFIX = "_CHECKER"
 ```
 
 </details>
@@ -204,7 +224,71 @@ How Fineract decides whether a permission list allows an action — the same rul
 - `fun canView(granted: Set<String>, feature: AppFeature): Boolean =` — True when `granted` lets the user see `feature` at all: its READ permission. A feature the server gives no READ permission is not gated on reading.
 - `fun hasAnyCheckerRight(granted: Set<String>): Boolean =` — True when `granted` can approve at least one kind of maker-checker request.
 - `fun canRunReports(granted: Set<String>): Boolean =` — True when `granted` can run reports: `READ_REPORT` plus at least one report to read (report permissions are `READ_<report name>`, the only codes with a space) or `REPORTING_SUPER_USER`.
+- `fun canCheck(granted: Set<String>, actionName: String, entityName: String): Boolean =` — True when `granted` may approve, reject or delete someone else's maker-checker command `actionName` on `entityName`: its `<ACTION>_<ENTITY>_CHECKER`, `CHECKER_SUPER_USER` or `ALL_FUNCTIONS` — the same rule the server applies to `makercheckers`.
+- `fun canRunReport(granted: Set<String>, reportName: String): Boolean =` — True when `granted` may run the report `reportName`: its own `READ_<report name>` (the report's catalogue row, or the same code for a report this server added), `REPORTING_SUPER_USER`, or a grant on every function.
 - `fun isAllowedOnDataTable(granted: Set<String>, tableName: String, action: UserAction): Boolean = when` — True when `granted` allows `action` on the data table `tableName`. Fineract creates `<ACTION>_<table>` for every registered data table, so these codes differ per server and are not in the catalogue.
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/access/ProductScope.kt`
+
+```kotlin
+enum class ScopeStatus
+```
+What the app does about one catalogue permission — the product scope list, at run time.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:33</code></summary>
+
+```kotlin
+    val label: StringResource?,
+    /** Its actions, each with what the app does about it. */
+    val actions: List<Pair<UserAction, ScopeStatus>>,
+) {
+    /** A report's own name, as the server lists it. */
+    val serverName: String get() = feature.entityName.trim()
+}
+```
+
+</details>
+
+```kotlin
+data class ScopeEntry(
+```
+One catalogue permission's status, and the ticket or note behind it.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/ProductScopeGenerated.kt:15</code></summary>
+
+```kotlin
+
+/** Every catalogue permission's status (SCOPE.md). */
+internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
+    ScopeEntry(
+        AppFeature.ACCOUNTINGRULE,
+        UserAction.CREATE,
+        ScopeStatus.NOT_IN_APP,
+```
+
+</details>
+
+```kotlin
+object ProductScope
+```
+The product scope list of `core/model/permission-catalogue/SCOPE.md`, at run time: every catalogue permission with its `ScopeStatus`.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:102</code></summary>
+
+```kotlin
+        area = area,
+        label = label,
+        actions = ProductScope.entries.filter { it.feature == feature }.map { it.action to it.status },
+    )
+
+    /**
+     * Reports: the Reports entry is running one (`READ_REPORT` alone shows an empty list), and each
+```
+
+</details>
+
+- `val entries: List<ScopeEntry> = GENERATED_SCOPE` — One entry per catalogue permission.
+- `fun status(feature: AppFeature, action: UserAction): ScopeStatus? = byPair[feature to action]?.status` — The status of `action` on `feature`; null for a pair the catalogue does not define.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/auth/ChangePasswordRequest.kt`
 
@@ -339,7 +423,7 @@ data class CenterPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `CenterPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:278</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:302</code></summary>
 
 ```kotlin
     ) = error("not used by these tests")
@@ -381,7 +465,7 @@ data class PostCentersCenterIdRequest(
 ```
 PostCentersCenterIdRequest
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:264</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:288</code></summary>
 
 ```kotlin
     override suspend fun activate2(
@@ -548,7 +632,7 @@ data class Client(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:228</code></summary>
 
 ```kotlin
         ActivateResult.Succeeded -> stringResource(
@@ -996,16 +1080,16 @@ data class Savings(
 ```
 Created by nellyk on 2/19/2016.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:58</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:462</code></summary>
 
 ```kotlin
-    listOf(
-        MeetingToday(centerId = 10, name = "Centro Arin", groups = 3, time = "09:30"),
-        MeetingToday(centerId = 18, name = "Arin Savings", groups = 2, time = "14:00"),
-    ),
-)
-
-private val demoPortfolio = HomeCard.Portfolio(
+        AppFlowArea.GROUPS -> Icons.Outlined.Groups
+        AppFlowArea.LOANS -> Icons.Outlined.AccountBalance
+        AppFlowArea.SAVINGS -> Icons.Outlined.Savings
+        AppFlowArea.SHARES -> Icons.Outlined.PieChart
+        AppFlowArea.COLLECTIONS -> Icons.Outlined.EventNote
+        AppFlowArea.RECORDS -> Icons.Outlined.Description
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
 ```
 
 </details>
@@ -1101,7 +1185,7 @@ data class CollectionSheetPayload(
 ```
 Created by Tarun on 31-07-17.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:270</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:294</code></summary>
 
 ```kotlin
     override suspend fun saveCollectionSheet(
@@ -1286,7 +1370,7 @@ class CollectionSheetPayload : Payload()
 ```
 Request body for a collection sheet.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:270</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:294</code></summary>
 
 ```kotlin
     override suspend fun saveCollectionSheet(
@@ -1388,7 +1472,7 @@ data class DashboardScope(val officeId: Long, val staffId: Long?, val username: 
 ```
 Whose book the dashboard shows. A user linked to a staff record sees their own portfolio; an unlinked user (the gateway demo user) sees their office, and "own" loans fall back to the ones they submitted.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:142</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:145</code></summary>
 
 ```kotlin
         ).on(HomeCardId.entries, key = "user")
@@ -1407,7 +1491,7 @@ data class DashboardUser(
 ```
 The signed-in user's own Fineract record — the fields the dashboard and Profile read.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:176</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:181</code></summary>
 
 ```kotlin
     private fun header(
@@ -1426,7 +1510,7 @@ data class DashboardLoan(
 ```
 One loan as the dashboard needs it: ownership, arrears and the summary sums.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:437</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:442</code></summary>
 
 ```kotlin
     }
@@ -1441,11 +1525,30 @@ One loan as the dashboard needs it: ownership, arrears and the summary sums.
 </details>
 
 ```kotlin
+data class DashboardClient(
+```
+One client in a work-queue list (pending activation): who they are and where they are.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt:92</code></summary>
+
+```kotlin
+    dashboardRepository: DashboardRepository,
+) : ViewModel() {
+    private var clients: ScreenDataStream<List<DashboardClient>>? = null
+
+    /** The clients, or empty when none is waiting. */
+    val state: StateFlow<ScreenState<List<DashboardClient>>> =
+        sessionRepository.sessionStream(viewModelScope).state
+```
+
+</details>
+
+```kotlin
 data class DashboardSavings(
 ```
 One savings account's balance, for the portfolio total.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardRepository.kt:35</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardRepository.kt:39</code></summary>
 
 ```kotlin
 
@@ -1482,7 +1585,7 @@ data class LoanPortfolio(val activeLoans: Int, val inArrears: Int, val byCurrenc
 ```
 The officer's loan portfolio totals.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:396</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
 
 ```kotlin
         return combineScreenStates(parts).mapContent { values, _ ->
@@ -1501,7 +1604,7 @@ data class DueTodayLoan(
 ```
 A loan's installment due on the business date, read from its repayment schedule: `due` is what is still outstanding on it, `paid` what has already been paid against it.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:437</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:442</code></summary>
 
 ```kotlin
     }
@@ -1675,7 +1778,7 @@ data class Group(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:230</code></summary>
 
 ```kotlin
                 ActivateType.Client -> Res.string.feature_activate_client
@@ -1737,7 +1840,7 @@ data class GroupPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:297</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:321</code></summary>
 
 ```kotlin
     }
@@ -2396,7 +2499,7 @@ data class Currency(
 ```
 Created by mayankjindal on 22/10/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -2890,7 +2993,7 @@ data class Type(
 ```
 A Fineract code value: an id, a code and its display text.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:73</code></summary>
 
 ```kotlin
 internal fun ChargeDetailScreen(
@@ -3739,16 +3842,16 @@ enum class ChargeResource(val path: String)
 ```
 What a charge is levied ON. `path` is the Fineract path segment of `/{resource}/{resourceId}/charges`.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:44</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:46</code></summary>
 
 ```kotlin
 ) : BaseViewModel<Unit, ChargeDetailEvent, ChargeDetailAction>(Unit) {
 
     private val resource: ChargeResource = savedStateHandle.chargeResource()
-    private val resourceId: Int = savedStateHandle.chargeResourceId()
-    private val chargeId: Int = savedStateHandle.get<Int>(CHARGE_ID_KEY) ?: -1
 
-    val canEdit: Boolean = resource.canUpdate
+    /** The permissions behind this owner's charge actions; the screen hides what the user may not do. */
+    val permissions: ChargePermissions = resource.permissions()
+    private val resourceId: Int = savedStateHandle.chargeResourceId()
 ```
 
 </details>
@@ -3841,7 +3944,7 @@ data class ActivatePayload(
 ```
 Created by Rajan Maurya on 09/02/17.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:173</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:191</code></summary>
 
 ```kotlin
                             // the formatter that owns the format constant, which closure and
@@ -4340,7 +4443,7 @@ data class Client(
 ```
 A client.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:228</code></summary>
 
 ```kotlin
         ActivateResult.Succeeded -> stringResource(
@@ -4379,7 +4482,7 @@ data class CollectionSheet(
 ```
 A collection sheet.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:268</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:292</code></summary>
 
 ```kotlin
     ) = error("not used by these tests")
@@ -4399,7 +4502,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -4521,16 +4624,16 @@ data class Status(
 ```
 Lifecycle status flags of an account.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
-    PortfolioCard(
-        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
-        status = center.recordStatus,
-        serverStatusLabel = center.status?.value,
-        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
-        leading = { IconTile(AppIcons.LocationOn) },
-        onClick = onClick,
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -4684,7 +4787,7 @@ data class DocumentListPreferences(
 ```
 How the officer last left the documents list — remembered on this device for every record (MIFOSAC-785: "view and sort are remembered").
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:155</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:164</code></summary>
 
 ```kotlin
     state: DocumentListState,
@@ -4703,7 +4806,7 @@ enum class DocumentSort
 ```
 Sort orders for the documents list.
 
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:361</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:374</code></summary>
 
 ```kotlin
             }
@@ -4996,7 +5099,7 @@ data class Currency(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -5686,7 +5789,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -5973,7 +6076,7 @@ data class Currency(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -6098,7 +6201,7 @@ data class Group(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:230</code></summary>
 
 ```kotlin
                 ActivateType.Client -> Res.string.feature_activate_client
@@ -6592,16 +6695,16 @@ data class Status(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
-    PortfolioCard(
-        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
-        status = center.recordStatus,
-        serverStatusLabel = center.status?.value,
-        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
-        leading = { IconTile(AppIcons.LocationOn) },
-        onClick = onClick,
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -6714,7 +6817,7 @@ data class Type(
 ```
 A Fineract code value: an id, a code and its display text.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:73</code></summary>
 
 ```kotlin
 internal fun ChargeDetailScreen(
@@ -6882,7 +6985,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -8057,7 +8160,7 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:406</code></summary>
 
 ```kotlin
                 activeLoans = loans?.activeLoans,
@@ -8281,16 +8384,16 @@ data class Status(
 ```
 Lifecycle status flags of an account.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:301</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
-    PortfolioCard(
-        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
-        status = center.recordStatus,
-        serverStatusLabel = center.status?.value,
-        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
-        leading = { IconTile(AppIcons.LocationOn) },
-        onClick = onClick,
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -8302,7 +8405,7 @@ data class Summary(
 ```
 A summary.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsScreen.kt:132</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsScreen.kt:138</code></summary>
 
 ```kotlin
         ) { view, _ ->
@@ -9150,7 +9253,7 @@ data class GenericResponse(
 ```
 Server response to a generic request.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:248</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:272</code></summary>
 
 ```kotlin
 private class FakeCenterCommands(
@@ -9170,7 +9273,7 @@ open class Payload
 ```
 Request body for creating an entity.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:255</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:279</code></summary>
 
 ```kotlin
     override suspend fun activateCenter(
@@ -9552,7 +9655,7 @@ val payload = ClientPayload(
 
 </details>
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:174</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:192</code></summary>
 
 ```kotlin
                             // transfer did NOT (see their ViewModels).
@@ -9699,5 +9802,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_472 type(s), 51 function(s)/property(ies); 504 carry KDoc at source; 2 authored example(s); 462 live call site(s)._
+_477 type(s), 55 function(s)/property(ies); 513 carry KDoc at source; 2 authored example(s); 467 live call site(s)._
 <!-- api-docs:end -->

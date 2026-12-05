@@ -64,8 +64,11 @@ import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.screen.ScreenContent
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
 import kpt.core.model.objects.noncoreobjects.DocumentListPreferences
 import kpt.core.model.objects.noncoreobjects.DocumentSort
+import kpt.core.ui.access.isAllowed
 import kpt.feature.documents.generated.resources.Res
 import kpt.feature.documents.generated.resources.feature_document_back
 import kpt.feature.documents.generated.resources.feature_document_category_all
@@ -123,6 +126,11 @@ internal fun DocumentListScreen(
     val documents by viewModel.documentList.collectAsStateWithLifecycle()
     val preferences by viewModel.listPreferences.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    val permissions = DocumentPermissions(
+        canUpload = isAllowed(AppFeature.DOCUMENT, UserAction.CREATE),
+        canEdit = isAllowed(AppFeature.DOCUMENT, UserAction.UPDATE),
+        canDelete = isAllowed(AppFeature.DOCUMENT, UserAction.DELETE),
+    )
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
@@ -139,6 +147,7 @@ internal fun DocumentListScreen(
         documents = documents,
         preferences = preferences,
         isOnline = isOnline,
+        permissions = permissions,
         categories = viewModel.categories,
         onAction = onAction,
         onUpload = { onAction(DocumentListAction.OpenUpload()) },
@@ -159,6 +168,7 @@ internal fun DocumentListContent(
     onUpload: () -> Unit,
     onReplace: (DocumentItem) -> Unit,
     modifier: Modifier = Modifier,
+    permissions: DocumentPermissions = DocumentPermissions.ALL,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val noticeText = state.notice?.let { noticeText(it) }
@@ -171,7 +181,8 @@ internal fun DocumentListContent(
 
     val count = (documents as? ScreenState.Content)?.data?.size
     // The empty state carries its own upload tile; once there are documents the FAB takes over.
-    val showFab = (count ?: 0) > 0 && isOnline
+    val canUpload = isOnline && permissions.canUpload
+    val showFab = (count ?: 0) > 0 && canUpload
     AppScaffold(
         modifier = modifier.testTag(DocumentListTestTags.SCREEN),
         snackbarHostState = snackbarHostState,
@@ -185,17 +196,18 @@ internal fun DocumentListContent(
                 onRetry = { onAction(DocumentListAction.Refresh) },
                 modifier = Modifier.fillMaxSize(),
                 loading = { SkeletonList() },
-                empty = { EmptyDocuments(canUpload = isOnline, onUpload) },
+                empty = { EmptyDocuments(canUpload = canUpload, onUpload) },
                 error = { ErrorState(onRetry = { onAction(DocumentListAction.Refresh) }) },
             ) { items, _ ->
                 if (items.isEmpty()) {
-                    EmptyDocuments(canUpload = isOnline, onUpload)
+                    EmptyDocuments(canUpload = canUpload, onUpload)
                 } else {
                     DocumentsBody(
                         items = items,
                         state = state,
                         preferences = preferences,
                         isOnline = isOnline,
+                        permissions = permissions,
                         categories = categories,
                         callbacks = CardCallbacks(onAction, onReplace),
                     )
@@ -255,6 +267,7 @@ private fun DocumentsBody(
     state: DocumentListState,
     preferences: DocumentListPreferences,
     isOnline: Boolean,
+    permissions: DocumentPermissions,
     categories: List<String>,
     callbacks: CardCallbacks,
 ) {
@@ -291,8 +304,8 @@ private fun DocumentsBody(
             items(visible, key = { it.id }) { item ->
                 val actions = CardActions(
                     canView = isOnline || item.id in state.saved,
-                    canEdit = isOnline,
-                    canDelete = isOnline,
+                    canEdit = isOnline && permissions.canEdit,
+                    canDelete = isOnline && permissions.canDelete,
                     isSaved = !isOnline && item.id in state.saved,
                     isBusy = state.busy == item.id,
                 )

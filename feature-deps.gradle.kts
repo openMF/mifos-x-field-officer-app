@@ -102,6 +102,9 @@ dependencies {
     "commonMainImplementation"(project(":feature:collectionsheet"))
     "commonMainImplementation"(project(":feature:report"))
     "commonMainImplementation"(project(":feature:checkerinbox"))
+    // All features: the app flow — every field feature with what is available now and what is coming
+    // soon, filtered by the user's role. Links to other features arrive as AppFlow gated links.
+    "commonMainImplementation"(project(":feature:appflow"))
     // The top bar's bell → Fineract notifications (2026-10-27).
     "commonMainImplementation"(project(":feature:notification"))
     "commonMainImplementation"(project(":feature:pathtracking"))

@@ -80,6 +80,19 @@ data class DashboardLoan(
     val principal: Double = 0.0,
 )
 
+/** One client in a work-queue list (pending activation): who they are and where they are. */
+@Serializable
+data class DashboardClient(
+    /** The server id of the client. */
+    val id: Long,
+    /** The client's display name. */
+    val displayName: String,
+    /** The account number Fineract assigned. */
+    val accountNo: String? = null,
+    /** The office the client belongs to. */
+    val officeName: String? = null,
+)
+
 /** One savings account's balance, for the portfolio total. */
 @Serializable
 data class DashboardSavings(

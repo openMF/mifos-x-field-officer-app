@@ -9,7 +9,6 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
-    <string name="screens_home_app_title">App Toolkit</string>
     <string name="screens_home_settings_cd">设置</string>
     <string name="screens_home_outstanding_label">未还余额</string>
     <string name="screens_home_no_loans_message">暂无进行中的贷款 — 先添加一笔。</string>

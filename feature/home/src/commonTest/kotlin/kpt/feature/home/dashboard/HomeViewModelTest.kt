@@ -37,6 +37,8 @@ import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardUser
 import kpt.core.model.dashboard.DueTodayLoan
 import kpt.core.model.objects.users.User
+import kpt.core.model.recent.RecentKind
+import kpt.core.model.recent.RecentRecord
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -74,6 +76,7 @@ class HomeViewModelTest {
         ),
         val sheet: FakeCollectionSheetRepository =
             FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet())),
+        val recent: List<RecentRecord> = emptyList(),
     ) {
         val vm = HomeViewModel(
             sessionRepository = FakeSessionRepository(
@@ -92,7 +95,7 @@ class HomeViewModelTest {
             groupRepository = FakeGroupRepository(),
             formDraftRepository = FakeFormDraftRepository(),
             serverConfigRepository = FakeServerConfigRepository(),
-            recentRecordsRepository = FakeRecentRecordsRepository(),
+            recentRecordsRepository = FakeRecentRecordsRepository(recent),
             accessControl = FakeAccessControl(*permissions.toTypedArray()),
         )
     }
@@ -115,6 +118,10 @@ class HomeViewModelTest {
         val f = Fixture(fieldOfficer - "READ_COLLECTIONSHEET" - "READ_LOAN")
         val state = f.settled()
         assertFalse(f.dashboard.requested.any { it.startsWith("loans:") })
+        // Neither the sheet nor the loans it could be computed from: no Today's collections card at all,
+        // and the sheet the server would refuse is never asked for.
+        assertFalse(HomeCardId.COLLECTIONS in state.cards.map { it.id })
+        assertTrue(f.sheet.requested.isEmpty())
     }
 
     @Test
@@ -243,6 +250,18 @@ class HomeViewModelTest {
     fun theCollectionsCardLinksToTheSheetOnlyForAUserWhoCanReadIt() = runTest(dispatcher) {
         assertTrue(Fixture(fieldOfficer).settled().canOpenCollectionSheet)
         assertFalse(Fixture(fieldOfficer - "READ_COLLECTIONSHEET").settled().canOpenCollectionSheet)
+    }
+
+    @Test
+    fun recentRecordsShowOnlyKindsTheRoleCanRead() = runTest(dispatcher) {
+        val recent = listOf(
+            RecentRecord(RecentKind.CLIENT, 1, "Ana"),
+            RecentRecord(RecentKind.LOAN, 2, "Loan 2"),
+            RecentRecord(RecentKind.GROUP, 3, "Group 3"),
+        )
+        val state = Fixture(fieldOfficer - "READ_LOAN" - "READ_GROUP", recent = recent).settled()
+        assertEquals(listOf(RecentKind.CLIENT), state.recent.map { it.kind })
+        assertEquals(recent, Fixture(listOf("ALL_FUNCTIONS"), recent = recent).settled().recent)
     }
 
     @Test

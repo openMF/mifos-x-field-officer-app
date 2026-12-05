@@ -11,6 +11,7 @@ package kpt.core.data.dashboard
 
 import kotlinx.coroutines.CoroutineScope
 import kpt.core.base.store.screen.ScreenDataStream
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardSavings
 import kpt.core.model.dashboard.DashboardUser
@@ -30,6 +31,9 @@ interface DashboardRepository {
 
     /** How many clients of [officeId] are in [status] (`pending`, `active`). */
     fun clientCountStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<Int>
+
+    /** The office's clients in [status] (`pending`) — the list behind [clientCountStream]. */
+    fun clientsStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<List<DashboardClient>>
 
     /** The officer's savings accounts. */
     fun savingsStream(scope: CoroutineScope): ScreenDataStream<List<DashboardSavings>>

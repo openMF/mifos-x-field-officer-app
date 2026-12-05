@@ -28,11 +28,18 @@ class Access(private val granted: Set<String>) {
     /** True when the user may see [feature] at all. */
     fun canView(feature: AppFeature): Boolean = PermissionRules.canView(granted, feature)
 
+    /** True when the user may decide someone else's maker-checker command [actionName] on [entityName]. */
+    fun canCheck(actionName: String, entityName: String): Boolean =
+        PermissionRules.canCheck(granted, actionName, entityName)
+
     /** True when the user can approve at least one kind of maker-checker request. */
     fun hasAnyCheckerRight(): Boolean = PermissionRules.hasAnyCheckerRight(granted)
 
     /** True when the user can run reports. */
     fun canRunReports(): Boolean = PermissionRules.canRunReports(granted)
+
+    /** True when the user may run the report [reportName]. */
+    fun canRunReport(reportName: String): Boolean = PermissionRules.canRunReport(granted, reportName)
 
     /** True when the user may do [action] on the data table [tableName]. */
     fun isAllowedOnDataTable(tableName: String, action: UserAction): Boolean =

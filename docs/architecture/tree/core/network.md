@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 112 Kotlin files, 19 test files
+> **Measured:** 113 Kotlin files, 20 test files
 
 ## Codegen contracts owned here
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=e3bfdfcad1d193b14790a3f1232bc54dd218b4b3 -->
+<!-- api-docs:begin module=core/network sha=1130ddca229a5c5a2303f3aa94d4d819e04777ce -->
 ## API reference
 
-_Generated from `core/network` at tree `e3bfdfcad1d1` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `1130ddca229a` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -975,7 +975,7 @@ interface DashboardApi
 ```
 Reads behind the home dashboard that no other feature needed. Every figure is computed from these, never from a report.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:66</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:67</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "dashboardUser:{key}", params = ["key:String"])
@@ -1079,7 +1079,7 @@ data class LoanListItemDto(
 ```
 Wire shape of a loan list item.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:117</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:118</code></summary>
 
 ```kotlin
             do {
@@ -1148,7 +1148,7 @@ data class LoanScheduleDto(
 ```
 `GET loans/{id}?associations=repaymentSchedule` — only what Today's collections reads.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:169</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:189</code></summary>
 
 ```kotlin
             error("Client request(POST batches) invalid: ${first.statusCode}. Text: \"${first.body.orEmpty()}\"")
@@ -1201,7 +1201,7 @@ class DueTodayTest {
 </details>
 
 ```kotlin
-data class BatchRequestDto(val requestId: Long, val relativeUrl: String, val method: String = "GET")
+data class BatchRequestDto(
 ```
 One request inside `POST batches`; `relativeUrl` is relative to the API root (`loans/7?…`).
 
