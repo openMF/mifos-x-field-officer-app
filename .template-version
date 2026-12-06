@@ -2,7 +2,7 @@
 # Managed by scripts/white-label/sync-dirs.sh — DO NOT hand-edit.
 # Format: bash-parseable key=value (same convention as gradle/fork.properties).
 template_repo=openMF/kmp-project-template
-template_ref=1e064f66bbb78af53767ed4bd9e04eb3c0ea9bc1
-template_sha=1e064f66bbb78af53767ed4bd9e04eb3c0ea9bc1
+template_ref=dev
+template_sha=ccb76960b25edff3efb4b9e02fe80d96df172f3d
 template_tag=
-synced_at=2026-11-30T20:54:29Z
+synced_at=2026-12-05T21:05:23Z

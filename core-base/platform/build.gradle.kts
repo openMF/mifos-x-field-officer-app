@@ -16,8 +16,11 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(compose.ui)
-            implementation(compose.runtime)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.composeRuntime)
+            // Declared, not only inherited: foundation otherwise arrives solely through the cmp-* toolkit
+            // libraries, which pin an older Compose, and resolves below the Compose plugin version.
+            implementation(libs.jb.compose.foundation)
             implementation(libs.calf.permissions)
 
             // KmpToolkit IPC modules — power the cross-platform IntentManager impl
@@ -71,7 +74,7 @@ kotlin {
             implementation(libs.androidx.browser)
             implementation(libs.androidx.compose.runtime)
 
-            implementation(compose.material3)
+            implementation(libs.jb.compose.material3)
 
             // Play Core review (libs.review / libs.review.ktx) was removed here: cmp-app-review
             // brings its own Play In-App Review path on Android and a real implementation on every

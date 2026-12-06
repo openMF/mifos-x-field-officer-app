@@ -312,7 +312,7 @@ class CacheFirstSwrTest {
                 next is ScreenState.Loading ||
                 (
                     next is ScreenState.Content<List<String>> &&
-                        (next as ScreenState.Content<List<String>>).data == listOf("stale-cached")
+                        next.data == listOf("stale-cached")
                     )
             ) {
                 next = awaitItem()

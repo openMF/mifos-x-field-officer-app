@@ -7,6 +7,8 @@
  *
  * See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
  */
+@file:OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
 package kpt.core.base.store.screen
 
 import app.cash.turbine.test

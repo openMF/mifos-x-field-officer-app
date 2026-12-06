@@ -10,15 +10,15 @@
 package kpt.feature.loan.transfer
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.account.loan.transfer.AccountOption
 import kpt.core.model.objects.account.loan.transfer.AccountTypeOption
 import kpt.core.model.objects.account.loan.transfer.ClientOption
 import kpt.core.model.objects.account.loan.transfer.OfficeOption
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
- * @Preview siblings for the device-free CMP render tier: `CommonComposablePreviewScanner`
+ * @Preview siblings for the device-free CMP render tier: `AndroidComposablePreviewScanner`
  * discovers these from commonMain and renders them off `desktopTest`. The Koin-bound screen is not
  * previewed; its stateless `*Content` half is. Values are server content, not app copy —
  * `// i18n:skip`.

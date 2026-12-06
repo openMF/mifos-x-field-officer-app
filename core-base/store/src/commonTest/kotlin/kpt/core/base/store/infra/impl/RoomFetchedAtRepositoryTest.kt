@@ -11,7 +11,6 @@ package kpt.core.base.store.infra.impl
 
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.database.infra.dao.FetchedAtDao
-import kpt.core.base.database.infra.entity.FetchedAtEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,8 +20,8 @@ import kotlin.time.Instant
 private class FakeFetchedAtDao : FetchedAtDao {
     val rows = mutableMapOf<String, Long>()
     override suspend fun read(storeKey: String): Long? = rows[storeKey]
-    override suspend fun upsert(entity: FetchedAtEntity) {
-        rows[entity.storeKey] = entity.lastFetchedMillis
+    override suspend fun stamp(storeKey: String, lastFetchedMillis: Long) {
+        rows[storeKey] = lastFetchedMillis
     }
 }
 

@@ -10,11 +10,11 @@
 package kpt.feature.center.detail
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.center.Center
 import kpt.core.model.group.Group
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * @Preview siblings for the device-free CMP render tier (see CenterListScreenPreview). Fixture

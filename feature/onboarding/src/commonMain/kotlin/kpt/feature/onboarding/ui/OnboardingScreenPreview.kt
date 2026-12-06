@@ -13,16 +13,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.theme.KptTheme
 import kpt.feature.onboarding.generated.resources.Res
 import kpt.feature.onboarding.generated.resources.feature_onboarding_analytics_body
 import kpt.feature.onboarding.generated.resources.feature_onboarding_analytics_label
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Every page, plus the privacy page in each consent state — each preview is a Roborazzi golden
 // (feature/onboarding/src/desktopTest/resources/screenshots/onboarding/<name>.png). `internal`, not private:
-// CommonComposablePreviewScanner only sees internal/public previews.
+// AndroidComposablePreviewScanner only sees internal/public previews.
 
 @Composable
 private fun Preview(state: OnboardingState) {

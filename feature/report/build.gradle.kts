@@ -21,11 +21,11 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.ui)
             implementation(libs.koin.compose.navigation)
-            implementation(compose.ui)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
             implementation(libs.kotlinx.serialization.json)
             // Export CSV through the platform's own save dialog (Android: a document picker, no
             // storage permission) — the original wrote to a hardcoded path on Android and TODO()'d elsewhere.

@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kpt.core.base.designsystem.theme.KptTheme
@@ -526,6 +528,15 @@ internal fun String.clock12(): String {
     )}:${m.toString().padStart(2, '0')} ${if (h < HOURS_HALF_DAY) "AM" else "PM"}"
 }
 
+/**
+ * The local time of day a meeting's status is measured against. The app reads the wall clock; a preview
+ * provides a fixed time, because "On schedule" vs "Upcoming" otherwise depends on when — and in which
+ * time zone — the golden was recorded.
+ */
+internal val LocalMeetingClock = staticCompositionLocalOf<() -> LocalTime> {
+    { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time }
+}
+
 @Composable
 internal fun MeetingsBody(data: HomeCard.Meetings, onNavigate: (HomeNavigation) -> Unit) {
     val c = KptTheme.colorScheme
@@ -537,7 +548,7 @@ internal fun MeetingsBody(data: HomeCard.Meetings, onNavigate: (HomeNavigation) 
         )
         return
     }
-    val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
+    val now = LocalMeetingClock.current()
     val nowHm = "${now.hour.toString().padStart(2, '0')}:${now.minute.toString().padStart(2, '0')}"
     Column(verticalArrangement = Arrangement.spacedBy(2.5f.tw)) {
         data.today.forEach { meeting ->

@@ -10,16 +10,16 @@
 package kpt.feature.loan.profile
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanAccountSummary
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.model.objects.account.loan.loanWithAssociations.SavingAccountCurrency
 import kpt.feature.loan.profile.components.LoanProfileActionItem
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
- * @Preview siblings for the device-free CMP render tier: `CommonComposablePreviewScanner`
+ * @Preview siblings for the device-free CMP render tier: `AndroidComposablePreviewScanner`
  * discovers these from commonMain and renders them off `desktopTest`. The Koin-bound screen is not
  * previewed; its stateless `*Content` half is. Values are server content, not app copy —
  * `// i18n:skip`.

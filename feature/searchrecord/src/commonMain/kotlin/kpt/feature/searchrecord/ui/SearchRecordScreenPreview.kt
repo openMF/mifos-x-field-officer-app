@@ -10,15 +10,15 @@
 package kpt.feature.searchrecord.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.common.utils.Constants
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.searchrecord.GenericSearchRecord
 import kpt.core.model.objects.searchrecord.RecordType
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * The original's four preview states (`SearchRecordPreviewProvider`), as INTERNAL previews: the
- * device-free render tier (`CommonComposablePreviewScanner`) cannot see private ones. Values are
+ * device-free render tier (`AndroidComposablePreviewScanner`) cannot see private ones. Values are
  * fixture data, not app copy — `// i18n:skip`.
  */
 

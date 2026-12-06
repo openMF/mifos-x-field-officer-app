@@ -49,7 +49,7 @@ junitPlatformLauncherVersion = "1.14.4"
 okhttp = "5.4.0"
 robolectric = "4.16.1"
 roborazzi = "1.67.0"
-composablePreviewScanner = "0.9.1"
+composablePreviewScanner = "0.9.3"
 
 # Testing Dependencies
 junitVersion = "4.13.2"
@@ -115,8 +115,8 @@ koinAnnotationsVersion = "4.2.2"
 kmptoolkit = "3.5.41"
 
 # CMP Libraries
-compose-plugin = "1.12.0"
-coil = "3.5.0"
+compose-plugin = "1.13.0"
+coil = "3.6.3"
 backHandlerVersion = "2.5.0"
 constraintLayout = "0.8.0"
 multiplatformSettings = "1.3.0"
@@ -137,17 +137,16 @@ composeSignature = "1.0.1"
 # In-app PDF viewer (PDFium, every target incl. web) — core/ui AppDocumentViewer, the client
 # document preview. Replaces the original's five per-platform PdfPreview actuals + PDFBox.
 pdfViewer = "0.3.0"
-uiBackhandler = "1.11.1"
 wire = "6.2.0"
-compottie = "2.2.4"
+compottie = "2.4.0"
 
 # Jetbrains CMP
-composeJB = "1.11.1"
-composeLifecycle = "2.11.0-beta01"
+composeJB = "1.13.0"
+composeLifecycle = "2.11.0"
 composeNavigation = "2.9.2"
 jbCoreBundle = "1.0.1"
 jbSavedState = "1.4.0"
-material3adaptive = "1.2.0"
+material3adaptive = "1.3.0"
 aboutLibraries = "15.0.3"
 
 # Desktop Version
@@ -181,6 +180,10 @@ worker-version = "4.0.7"
 kmpnotifier = "2.0.0"
 
 cmpSupabaseAuth = "0.3.3"
+compileSdkMinor = "2"
+jbNavigationEvent = "1.1.0"
+jbMaterial3 = "1.13.0"
+jbMaterialIconsExtended = "1.7.3"
 [libraries]
 kmp-product-flavors-plugin = { group = "io.github.mobilebytelabs.kmpflavors", name = "flavor-plugin", version.ref = "kmpProductFlavors" }
 android-desugarJdkLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "androidDesugarJdkLibs" }
@@ -390,7 +393,6 @@ multiplatform-settings-test = { group = "com.russhwolf", name = "multiplatform-s
 moko-permission = { group = "dev.icerock.moko", name = "permissions", version.ref = "mokoPermission" }
 moko-permission-compose = { group = "dev.icerock.moko", name = "permissions-compose", version.ref = "mokoPermission" }
 
-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "uiBackhandler" }
 
 
 cmp-intent-launcher = { module = "io.github.mobilebytelabs:cmp-intent-launcher", version.ref = "kmptoolkit" }
@@ -484,6 +486,19 @@ kmpnotifier-local  = { module = "io.github.mirzemehdi:kmpnotifier-local",       
 
 cmp-supabase-auth = { group = "io.github.mobilebytelabs", name = "cmp-supabase-auth", version.ref = "cmpSupabaseAuth" }
 cmp-supabase-auth-compose = { group = "io.github.mobilebytelabs", name = "cmp-supabase-auth-compose", version.ref = "cmpSupabaseAuth" }
+jb-compose-componentsResources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-plugin" }
+jb-compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "compose-plugin" }
+jb-compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-plugin" }
+jb-compose-material = { module = "org.jetbrains.compose.material:material", version.ref = "compose-plugin" }
+jb-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "jbMaterial3" }
+jb-compose-material3AdaptiveNavigationSuite = { module = "org.jetbrains.compose.material3:material3-adaptive-navigation-suite", version.ref = "jbMaterial3" }
+jb-compose-materialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "jbMaterialIconsExtended" }
+jb-compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-plugin" }
+jb-compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-plugin" }
+jb-compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-plugin" }
+jb-compose-uiUtil = { module = "org.jetbrains.compose.ui:ui-util", version.ref = "compose-plugin" }
+jb-navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "jbNavigationEvent" }
+composablePreviewScanner-android = { group = "io.github.sergio-sastre.ComposablePreviewScanner", name = "android", version.ref = "composablePreviewScanner" }
 [bundles]
 androidx-compose-ui-test = [
     "androidx-compose-ui-test",

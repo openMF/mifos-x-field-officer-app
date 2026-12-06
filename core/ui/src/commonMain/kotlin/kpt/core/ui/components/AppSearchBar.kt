@@ -30,12 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppColors
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Search bar with back and search buttons. */
 @Composable

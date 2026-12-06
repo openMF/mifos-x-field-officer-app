@@ -155,16 +155,16 @@ object NetworkMonitorContract
 ```
 Framework contract for `NetworkMonitor` implementations. The bundled `cmp-network-monitor` (v3.3.1+, from MobileByteLabs KmpToolkit) satisfies this contract; forks substituting their own implementation MUST also satisfy it.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/infra/NetworkMonitorContractTest.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/infra/NetworkMonitorContractTest.kt:48</code></summary>
 
 ```kotlin
-        assertTrue(
-            monitor.isOnline is StateFlow<*>,
-            "NetworkMonitor.isOnline MUST be StateFlow per NetworkMonitorContract invariant 1",
-        )
+        // (a runtime `is StateFlow` check was always true and proved nothing). Reading .value proves it.
+        val isOnline: StateFlow<Boolean> = monitor.isOnline
+        assertNotNull(isOnline.value, "isOnline MUST be a StateFlow (NetworkMonitorContract invariant 1)")
     }
 
     // TODO: re-enable when cmp-network-monitor provides a JVM-friendly default
+    // monitor. In Android-host tests there's no real Android network framework,
 ```
 
 </details>

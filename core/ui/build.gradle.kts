@@ -19,7 +19,7 @@ kotlin {
             api(libs.androidx.metrics)
             implementation(libs.androidx.browser)
             implementation(libs.androidx.compose.runtime)
-            implementation(compose.uiTooling)
+            implementation(libs.jb.compose.uiTooling)
         }
 
         commonMain.dependencies {
@@ -38,9 +38,9 @@ kotlin {
             implementation(libs.jb.lifecycleViewmodelSavedState)
             implementation(libs.coil.kt)
             implementation(libs.coil.kt.compose)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
             implementation(libs.jb.composeNavigation)
             implementation(libs.filekit.compose)
             implementation(libs.filekit.core)

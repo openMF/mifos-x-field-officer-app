@@ -10,14 +10,14 @@
 package kpt.feature.activate.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.theme.KptTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** 2025-10-09 — fixed so a golden never changes because the clock moved. */
 private const val PREVIEW_DATE_MILLIS = 1_760_000_000_000L
 
 /*
- * @Preview siblings for the device-free CMP render tier: `CommonComposablePreviewScanner`
+ * @Preview siblings for the device-free CMP render tier: `AndroidComposablePreviewScanner`
  * discovers these from commonMain and renders them off `desktopTest`. `ActivateScreen` resolves
  * its ViewModel through Koin, so the stateless `ActivateContent` is what is previewed.
  */

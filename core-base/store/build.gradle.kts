@@ -12,6 +12,13 @@ plugins {
 }
 
 kotlin {
+    // Store5 marks its write/offline APIs (MutableStore, Bookkeeper, Updater…) @ExperimentalStoreApi, and this
+    // module — and the store-ksp/data-ksp bindings generated into it — is built on them. Opt in once for every
+    // source set, so neither hand-written nor generated code needs a file-level @OptIn (and KGP's hierarchy
+    // consistency check passes: androidMain etc. carry the same opt-in as commonMain).
+    sourceSets.configureEach {
+        languageSettings.optIn("org.mobilenativefoundation.store.core5.ExperimentalStoreApi")
+    }
     sourceSets {
         commonMain.dependencies {
             api(libs.store5)

@@ -10,11 +10,13 @@
 package kpt.feature.signin.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import kpt.core.base.designsystem.layout.AdaptivePreview
+import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.designsystem.theme.KptTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
- * @Preview siblings for the device-free CMP render tier: `CommonComposablePreviewScanner`
+ * @Preview siblings for the device-free CMP render tier: `AndroidComposablePreviewScanner`
  * discovers these from commonMain and renders them off `desktopTest`. `SignInScreen` resolves its
  * ViewModel through Koin, so the stateless `SignInContent` is previewed. Host and username are
  * fixture values, not app copy — `// i18n:skip`.
@@ -28,6 +30,24 @@ private val previewState = SignInState(instanceHost = "sandbox.mifos.community",
 internal fun SignInContentPreview() {
     KptTheme {
         SignInContent(state = previewState, onAction = {}, onUpdateServerConfig = {})
+    }
+}
+
+// The same screen at the medium and expanded widths: the form stays one readable column instead of
+// fields stretched edge to edge on a tablet, desktop or web window.
+@Preview
+@Composable
+internal fun SignInContentMediumPreview() {
+    AdaptivePreview(WindowWidth.Medium) {
+        KptTheme { SignInContent(state = previewState, onAction = {}, onUpdateServerConfig = {}) }
+    }
+}
+
+@Preview
+@Composable
+internal fun SignInContentExpandedPreview() {
+    AdaptivePreview(WindowWidth.Expanded) {
+        KptTheme { SignInContent(state = previewState, onAction = {}, onUpdateServerConfig = {}) }
     }
 }
 

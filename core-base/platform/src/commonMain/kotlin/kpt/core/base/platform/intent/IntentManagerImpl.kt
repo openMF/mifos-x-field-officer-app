@@ -9,7 +9,6 @@
  */
 package kpt.core.base.platform.intent
 
-import com.mobilebytelabs.kmptoolkit.intentlauncher.ExperimentalIntentLauncherApi
 import com.mobilebytelabs.kmptoolkit.intentlauncher.IntentResult
 import com.mobilebytelabs.kmptoolkit.intentlauncher.SystemIntents
 
@@ -18,7 +17,6 @@ import com.mobilebytelabs.kmptoolkit.intentlauncher.SystemIntents
  *
  * `cmp-intent-launcher` carries the per-target `actual`s, so there is no source-set split here.
  */
-@OptIn(ExperimentalIntentLauncherApi::class)
 class IntentManagerImpl : IntentManager {
 
     override suspend fun openAppSettings(): IntentResult = SystemIntents.openAppSettings()

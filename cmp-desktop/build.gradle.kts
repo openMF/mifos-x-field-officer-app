@@ -34,7 +34,7 @@ kotlin {
             implementation(projects.cmpShared)
 
             implementation(libs.kotlinx.coroutines.swing)
-            implementation(compose.desktop.currentOs)
+            implementation(libs.jb.compose.desktop)
             implementation(libs.jb.kotlin.stdlib)
             implementation(libs.kotlin.reflect)
 

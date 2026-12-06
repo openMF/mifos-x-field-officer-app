@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/platform sha=3a6afef6a573dfb511a5f6f7a1a9a4bf8ee952aa -->
+<!-- api-docs:begin module=core-base/platform sha=895365142b35b81c4286e409adaac2fe70b05119 -->
 ## API reference
 
-_Generated from `core-base/platform` at tree `3a6afef6a573` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/platform` at tree `895365142b35` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -47,7 +47,7 @@ val LocalUrlLauncher: ProvidableCompositionLocal<UrlLauncher> =
 ```
 Opens URLs, email, maps, phone and SMS. Provided by `LocalManagerProvider`.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:143</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:145</code></summary>
 
 ```kotlin
 ) {
@@ -56,7 +56,7 @@ Opens URLs, email, maps, phone and SMS. Provided by `LocalManagerProvider`.
 
     // System back steps to the previous page; on the first page it falls through to the system, which leaves
     // without saving — both choices stay off and onboarding shows again next launch.
-    BackHandler(enabled = state.page != OnboardingPage.Clients) {
+    NavigationBackHandler(
 ```
 
 </details>

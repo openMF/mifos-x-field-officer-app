@@ -23,10 +23,10 @@ ViewModels: `ReportListViewModel`, `ReportRunViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/report sha=ef953a0bb9ae52e87d46f338439121430e7e7d33 -->
+<!-- api-docs:begin module=feature/report sha=a546264b9bf965d2533a447bf305766510f93e74 -->
 ## API reference
 
-_Generated from `feature/report` at tree `ef953a0bb9ae` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/report` at tree `a546264b9bf9` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

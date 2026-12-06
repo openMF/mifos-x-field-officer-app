@@ -23,10 +23,10 @@ ViewModels: `AddEditNoteViewModel`, `NoteListViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/note sha=0dbd28132cb8d4e1c24a1e32a44d6e3d161f4543 -->
+<!-- api-docs:begin module=feature/note sha=5f12099cbb7611aab6363f7a01b69f323f5f90b8 -->
 ## API reference
 
-_Generated from `feature/note` at tree `0dbd28132cb8` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/note` at tree `5f12099cbb76` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

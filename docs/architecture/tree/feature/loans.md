@@ -30,10 +30,10 @@ It is a *tracker*, not a ledger: `principalRemaining`, `monthsRemaining` and `to
 user-maintained, not derived from a payment history. That is a deliberate scope line — a "log a payment"
 feature would recompute them, and until it exists the fields must not pretend to be computed.
 
-<!-- api-docs:begin module=feature/loans sha=2162b8db63706d1b98229ff178cccd8c6584be6a -->
+<!-- api-docs:begin module=feature/loans sha=1115e69e86836df63e8a0135d429e20272a86fe0 -->
 ## API reference
 
-_Generated from `feature/loans` at tree `2162b8db6370` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loans` at tree `1115e69e8683` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

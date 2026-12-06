@@ -29,10 +29,10 @@ The point is the **4-way fan-in**: one slow or failing series must not blank the
 series means extending `RateSeriesCatalog.kt`; no client change is needed, which is the seam a fork
 exercises when it points the feature at its own data.
 
-<!-- api-docs:begin module=feature/rates sha=681d39f05c53be0813c73b5fef9923c6ba7a6579 -->
+<!-- api-docs:begin module=feature/rates sha=d9fb594cef4e187beace07aea94d47468cf2a2a2 -->
 ## API reference
 
-_Generated from `feature/rates` at tree `681d39f05c53` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/rates` at tree `d9fb594cef4e` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

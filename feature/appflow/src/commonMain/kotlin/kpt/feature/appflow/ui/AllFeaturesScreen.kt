@@ -71,6 +71,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import kpt.core.base.designsystem.layout.ContentWidth
+import kpt.core.base.designsystem.layout.adaptiveContentWidth
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.fieldofficer.component.AppCard
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
@@ -126,7 +128,11 @@ internal fun AllFeaturesContent(
         modifier = modifier.testTag(AllFeaturesTestTags.SCREEN),
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).testTag(AllFeaturesTestTags.LIST),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .adaptiveContentWidth(ContentWidth.Detail)
+                .testTag(AllFeaturesTestTags.LIST),
             contentPadding = PaddingValues(KptTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
         ) {

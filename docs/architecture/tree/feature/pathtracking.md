@@ -23,10 +23,10 @@ ViewModels: `PathTrackingViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/pathtracking sha=71734cfc4e53eec2d6fca78ad698a08adc9e9ee8 -->
+<!-- api-docs:begin module=feature/pathtracking sha=e7940998ddc65c13de2e5a8b4fc94403cf76b1c1 -->
 ## API reference
 
-_Generated from `feature/pathtracking` at tree `71734cfc4e53` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/pathtracking` at tree `e7940998ddc6` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

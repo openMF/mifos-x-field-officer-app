@@ -1,7 +1,7 @@
 # `feature/center/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 34 tracked files — 20× `.kt`, 10× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 37 tracked files — 20× `.kt`, 13× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
 **20 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
@@ -23,10 +23,10 @@ ViewModels: `CenterDetailViewModel`, `CenterListViewModel`, `CreateCenterViewMod
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/center sha=ca3f0ad699a035c5fb69727ca9246b9b8945e6a8 -->
+<!-- api-docs:begin module=feature/center sha=8405d2616bff599fc03c879550e75d1ad9d09a10 -->
 ## API reference
 
-_Generated from `feature/center` at tree `ca3f0ad699a0` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/center` at tree `8405d2616bff` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

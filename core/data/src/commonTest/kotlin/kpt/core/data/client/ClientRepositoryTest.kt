@@ -116,8 +116,8 @@ class ClientRepositoryTest {
         override fun observeByPrefix(
             prefix: String,
         ) = cacheRows.map { rows -> rows.filterKeys { it.startsWith(prefix) }.values.toList() }
-        override suspend fun upsert(row: ApiResponseCacheEntity) {
-            cacheRows.value += row.cacheKey to row
+        override suspend fun save(cacheKey: String, payload: String, fetchedAtMs: Long) {
+            cacheRows.value += cacheKey to ApiResponseCacheEntity(cacheKey, payload, fetchedAtMs)
         }
         override suspend fun delete(cacheKey: String) {
             cacheRows.value -= cacheKey

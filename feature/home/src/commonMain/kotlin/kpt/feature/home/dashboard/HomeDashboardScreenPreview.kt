@@ -11,13 +11,15 @@ package kpt.feature.home.dashboard
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.datetime.LocalTime
 import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.dashboard.CurrencyTotals
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kpt.core.base.designsystem.theme.KptTheme as KptBaseTheme
@@ -156,9 +158,13 @@ private fun state(
 
 @Composable
 private fun Render(state: HomeUiState) = KptTheme(darkTheme = false) {
-    // Light, on the app background — the scheme every Stitch render is drawn in.
-    Surface(color = KptBaseTheme.colorScheme.background) {
-        HomeDashboardScreenContent(state = state, onRetry = {}, onRefresh = {}, onNavigate = {})
+    // Light, on the app background — the scheme every Stitch render is drawn in. Noon sits between the
+    // two demo meetings, so the golden shows both "On schedule" (09:30) and "Upcoming" (14:00) however
+    // and wherever it is recorded.
+    CompositionLocalProvider(LocalMeetingClock provides { LocalTime(12, 0) }) {
+        Surface(color = KptBaseTheme.colorScheme.background) {
+            HomeDashboardScreenContent(state = state, onRetry = {}, onRefresh = {}, onNavigate = {})
+        }
     }
 }
 

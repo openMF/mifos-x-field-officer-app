@@ -14,11 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.model.datatable.ColumnHeader
 import kpt.core.model.datatable.ColumnValue
 import kpt.core.model.datatable.DataTable
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.theme.KptTheme as AppTheme
 
 // i18n:skip — preview fixtures (a tenant's datatable — its names come from the server)

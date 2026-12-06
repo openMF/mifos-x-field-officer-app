@@ -20,12 +20,12 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.ui)
             implementation(libs.koin.compose.navigation)
-            implementation(compose.ui)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.materialIconsExtended)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
         }
         commonTest.dependencies {
             // screenDataStreamForTesting — the sanctioned test factory, so the fake repository hands

@@ -12,12 +12,17 @@ package kpt.feature.appflow.ui
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import kpt.core.base.designsystem.layout.AdaptivePreview
+import kpt.core.base.designsystem.layout.ContentWidth
+import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.access.Access
 import kpt.core.model.access.AppFeature
@@ -109,5 +114,23 @@ class AllFeaturesScreenUiTest {
     fun aRoleWithNothingToShowSaysSo() = runComposeUiTest {
         show(features = emptyList())
         onNodeWithTag(AllFeaturesTestTags.EMPTY).assertIsDisplayed()
+    }
+
+    // Responsive: the list fills a phone and stops at the Detail width on a tablet, desktop or web
+    // window, so rows never stretch edge to edge.
+    @Test
+    fun theListFillsAPhoneAndStaysReadableOnWideWindows() {
+        listWidthAt(WindowWidth.Compact, expected = WindowWidth.Compact.previewWidth)
+        listWidthAt(WindowWidth.Medium, expected = WindowWidth.Medium.previewWidth)
+        listWidthAt(WindowWidth.Expanded, expected = ContentWidth.Detail.max)
+    }
+
+    private fun listWidthAt(width: WindowWidth, expected: Dp) = runComposeUiTest {
+        setContent {
+            AdaptivePreview(width) {
+                KptTheme { AllFeaturesContent(features = role, opens = emptyMap(), onBack = {}) }
+            }
+        }
+        onNodeWithTag(AllFeaturesTestTags.LIST).assertWidthIsEqualTo(expected)
     }
 }

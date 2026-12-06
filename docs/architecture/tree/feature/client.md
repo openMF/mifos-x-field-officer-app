@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `Client
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=438c81e17f793c01b707d15154b9d94ec4288d73 -->
+<!-- api-docs:begin module=feature/client sha=fa933b8c464223b552c6a0630fd6b1a48335b98a -->
 ## API reference
 
-_Generated from `feature/client` at tree `438c81e17f79` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `fa933b8c4642` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

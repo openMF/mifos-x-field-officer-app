@@ -15,11 +15,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kpt.core.base.designsystem.layout.AdaptivePreview
+import kpt.core.base.designsystem.layout.ContentWidth
+import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.designsystem.theme.KptTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -225,7 +231,22 @@ class SignInScreenUiTest {
         onNodeWithTag(SignInTestTags.LOCKOUT_NOTICE, useUnmergedTree = true).assertDoesNotExist()
     }
 
+    // Responsive: the form fills a phone and stays one readable column on a tablet, desktop or web
+    // window. The fields sit inside the form's 24dp side padding.
+    @Test
+    fun theFormFillsAPhoneAndStaysOneColumnOnWideWindows() {
+        formWidthAt(WindowWidth.Compact, expected = WindowWidth.Compact.previewWidth - FORM_PADDING * 2)
+        formWidthAt(WindowWidth.Medium, expected = ContentWidth.Form.max - FORM_PADDING * 2)
+        formWidthAt(WindowWidth.Expanded, expected = ContentWidth.Form.max - FORM_PADDING * 2)
+    }
+
+    private fun formWidthAt(width: WindowWidth, expected: Dp) = runComposeUiTest {
+        setContent { AdaptivePreview(width) { content(SignInState())() } }
+        onNodeWithTag(SignInTestTags.USERNAME).assertWidthIsEqualTo(expected)
+    }
+
     private companion object {
+        val FORM_PADDING = 24.dp
         const val VISIBILITY_ON = "VisibilityOn"
         const val VISIBILITY_OFF = "VisibilityOff"
     }

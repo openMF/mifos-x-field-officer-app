@@ -23,10 +23,10 @@ ViewModels: `DataTableListViewModel`, `DataTableRowsViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/datatable sha=2abd114a4289d4721bf95fb52c5d96a453faf613 -->
+<!-- api-docs:begin module=feature/datatable sha=0b911d47f470ada0887049736c5891ecc5619a7b -->
 ## API reference
 
-_Generated from `feature/datatable` at tree `2abd114a4289` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/datatable` at tree `0b911d47f470` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

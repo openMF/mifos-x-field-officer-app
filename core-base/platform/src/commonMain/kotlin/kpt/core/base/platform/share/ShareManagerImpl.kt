@@ -10,7 +10,6 @@
 package kpt.core.base.platform.share
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.mobilebytelabs.kmptoolkit.share.ExperimentalShareApi
 import com.mobilebytelabs.kmptoolkit.share.Share
 import com.mobilebytelabs.kmptoolkit.share.SharePayload
 import com.mobilebytelabs.kmptoolkit.share.file
@@ -25,7 +24,6 @@ import kpt.core.base.platform.model.MimeType
  * [encodeImageAsPng], because turning an [ImageBitmap] into bytes needs the platform's own bitmap
  * codec — there is no toolkit module for it.
  */
-@OptIn(ExperimentalShareApi::class)
 class ShareManagerImpl : ShareManager {
 
     override suspend fun shareText(text: String) {

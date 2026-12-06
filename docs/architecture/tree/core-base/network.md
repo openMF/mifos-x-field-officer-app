@@ -117,10 +117,10 @@ network-failure retry rules), `build-logic/convention/src/test/kotlin/WebCorsCon
 (parsing, validation, migration, generated JSON), `scripts/product-health/tests/web-cors-relay-canary/`
 (the worker itself).
 
-<!-- api-docs:begin module=core-base/network sha=23431b446640dfd7cdd4d37ad7f32f75c342cdf7 -->
+<!-- api-docs:begin module=core-base/network sha=7e204ff433a359bd3db944a9ae897724989cdda1 -->
 ## API reference
 
-_Generated from `core-base/network` at tree `23431b446640` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/network` at tree `7e204ff433a3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is

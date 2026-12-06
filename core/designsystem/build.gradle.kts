@@ -37,14 +37,14 @@ kotlin {
             // wrapped by KptTheme picks up the app's branded ScreenState defaults.
             implementation(projects.core.store)
 
-            implementation(compose.ui)
-            implementation(compose.uiUtil)
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.uiUtil)
+            implementation(libs.jb.composeRuntime)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.materialIconsExtended)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
 
             implementation(libs.coil.kt.compose)
         }

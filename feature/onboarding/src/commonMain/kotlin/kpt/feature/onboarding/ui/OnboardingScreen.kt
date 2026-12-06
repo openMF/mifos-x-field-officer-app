@@ -51,7 +51,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -69,6 +68,9 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import kpt.core.base.designsystem.theme.motion
 import kpt.core.base.platform.LocalUrlLauncher
 import kpt.core.base.ui.motion.KptSharedAxis
@@ -144,9 +146,11 @@ internal fun OnboardingScreen(
 
     // System back steps to the previous page; on the first page it falls through to the system, which leaves
     // without saving — both choices stay off and onboarding shows again next launch.
-    BackHandler(enabled = state.page != OnboardingPage.Clients) {
-        viewModel.trySendAction(OnboardingAction.Previous)
-    }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.page != OnboardingPage.Clients,
+        onBackCompleted = { viewModel.trySendAction(OnboardingAction.Previous) },
+    )
 
     OnboardingScreenContent(
         state = state,

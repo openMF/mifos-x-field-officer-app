@@ -46,7 +46,7 @@ kotlin {
         // was exercised on ONE target and android/native/ios never ran a single DAO test. This
         // source set is the honest middle: share them across all four, keep them out of the two
         // that physically cannot run them, and do it without an `expect`/`actual` per test.
-        val nonWebTest by creating { dependsOn(commonTest.get()) }
+        val nonWebTest = create("nonWebTest") { dependsOn(commonTest.get()) }
         desktopTest.get().dependsOn(nonWebTest)
         // `androidHostTest` is created by the AGP KMP-library plugin (withHostTest, called from
         // the convention's finalizeDsl) — which runs AFTER this script's kotlin{} block, so the

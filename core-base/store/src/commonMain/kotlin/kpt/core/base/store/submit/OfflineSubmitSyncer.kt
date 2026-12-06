@@ -107,7 +107,8 @@ class OfflineSubmitSyncer<P, R>(
      * Each later round still waits its entry's backoff first, so this cannot spin.
      */
     private suspend fun sweepUntilSettled() {
-        while (retryAll()) Unit
+        while (retryAll()) { // each round waits its own backoff (see above)
+        }
     }
 
     /** @return true when an entry was requeued and the sweep should run again. */

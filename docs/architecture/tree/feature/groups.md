@@ -1,7 +1,7 @@
 # `feature/groups/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 32 tracked files — 22× `.kt`, 6× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 33 tracked files — 22× `.kt`, 7× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
 **22 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
@@ -23,10 +23,10 @@ ViewModels: `CreateGroupViewModel`, `GroupsDetailViewModel`, `GroupsListViewMode
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/groups sha=675ca94286dfcddb58eb7779fcea4e42ce0159bb -->
+<!-- api-docs:begin module=feature/groups sha=985c54376950424086f834c3edffe5f4cc6b49e3 -->
 ## API reference
 
-_Generated from `feature/groups` at tree `675ca94286df` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/groups` at tree `985c54376950` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

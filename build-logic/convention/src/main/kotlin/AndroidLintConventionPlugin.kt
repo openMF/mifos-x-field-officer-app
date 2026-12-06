@@ -41,8 +41,7 @@ class AndroidLintConventionPlugin : Plugin<Project> {
 }
 
 private fun Lint.configure() {
-    xmlReport = true
-    sarifReport = true
+    // XML and SARIF reports are always generated (AGP 9): the old xmlReport/sarifReport switches are gone.
     checkDependencies = true
     disable += "GradleDependency"
 }

@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATABASE.md`
-> **Measured:** 178 Kotlin files, 12 test files
+> **Measured:** 180 Kotlin files, 14 test files
 
 ## Codegen contracts owned here
 
@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=97aa81e7e6be6cb4d34860e8f5321ab737d60ce5 -->
+<!-- api-docs:begin module=core/database sha=77035dcecbdd38523bbc7eb8d70b6b794c34148a -->
 ## API reference
 
-_Generated from `core/database` at tree `97aa81e7e6be` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `77035dcecbdd` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -53,7 +53,7 @@ Room queries for api response cache rows.
 
 - `fun observe(cacheKey: String): Flow<ApiResponseCacheEntity?>` — Observes the `api_response_cache` row whose `cacheKey` is `cacheKey`.
 - `fun observeByPrefix(prefix: String): Flow<List<ApiResponseCacheEntity>>` — Every cached response under one prefix, re-emitting on any write to the table — the read side of `deleteByPrefix`.
-- `suspend fun upsert(row: ApiResponseCacheEntity)` — Inserts `row`, or replaces the row with the same key.
+- `suspend fun save(cacheKey: String, payload: String, fetchedAtMs: Long)` — Caches `payload` under `cacheKey`, fetched at `fetchedAtMs`: inserts the row, or updates it in place. One SQL upsert (`ON CONFLICT … DO UPDATE`), not Room `@Upsert`, which runs an INSERT that fails on the existing key and then an UPDATE.
 - `suspend fun delete(cacheKey: String)` — Deletes the `api_response_cache` rows whose `cacheKey` is `cacheKey`.
 - `suspend fun deleteByPrefix(prefix: String)` — Drop every cached response under one prefix — the seam a feature uses to invalidate its own reads after a write, without knowing which keys exist.
 - `suspend fun deleteAll()` — Deletes every `api_response_cache` row.
