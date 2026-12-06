@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/database sha=3b560484ba013ab2ce8e1a41741d14991b5bf804 -->
+<!-- api-docs:begin module=core-base/database sha=751b0103a96da376b81d442b6e5abfaf14fb9659 -->
 ## API reference
 
-_Generated from `core-base/database` at tree `3b560484ba01` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/database` at tree `751b0103a96d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -102,7 +102,7 @@ interface LoanDao { ... }
 
 </details>
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt:20</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt:19</code></summary>
 
 ```kotlin
 
@@ -232,7 +232,7 @@ interface FetchedAtDao
 ```
 DAO for the framework-owned `framework_fetched_at` table. Backing store for `kpt.core.base.store.FetchedAtRepository`. Wired in `core/data` via `RoomFetchedAtRepository`.
 
-<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/infra/dao/FetchedAtDaoTest.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/infra/dao/FetchedAtDaoTest.kt:36</code></summary>
 
 ```kotlin
 
@@ -247,7 +247,7 @@ DAO for the framework-owned `framework_fetched_at` table. Backing store for `kpt
 </details>
 
 - `suspend fun read(storeKey: String): Long?` — When `storeKey` was last fetched, epoch millis, or null if never — the input to every freshness decision.
-- `suspend fun upsert(entity: FetchedAtEntity)` — Stamps a store key as fetched now.
+- `suspend fun stamp(storeKey: String, lastFetchedMillis: Long)` — Stamps `storeKey` as last fetched at `lastFetchedMillis`: inserts the row, or updates it in place. One SQL upsert (`ON CONFLICT … DO UPDATE`), not Room `@Upsert`.
 
 ### `core-base/database/src/commonMain/kotlin/kpt/core/base/database/infra/entity/BookkeeperEntity.kt`
 
@@ -318,21 +318,7 @@ data class FetchedAtEntity(
 ```
 Persistent record of the last successful network fetch for a Store, keyed by the framework's `kpt.core.base.store.FetchedAtRepository` convention (`<feature>:<storeName>[:<key>]`).
 
-<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/infra/dao/FetchedAtDaoTest.kt:67</code></summary>
-
-```kotlin
-    fun upsertThenReadReturnsTimestamp() = runTest {
-        val now = 1_762_000_000_000L
-        dao.upsert(FetchedAtEntity(storeKey = "crypto:coinMarkets", lastFetchedMillis = now))
-        assertEquals(now, dao.read("crypto:coinMarkets"))
-    }
-
-    @Test
-```
-
-</details>
-
 ---
 
-_13 type(s), 26 function(s)/property(ies); 39 carry KDoc at source; 2 authored example(s); 12 live call site(s)._
+_13 type(s), 26 function(s)/property(ies); 39 carry KDoc at source; 2 authored example(s); 11 live call site(s)._
 <!-- api-docs:end -->
