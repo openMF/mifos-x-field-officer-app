@@ -32,10 +32,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Locks the onboarding contract (docs.yaml#decisions):
+ * Locks the onboarding contract (docs.yaml#decisions, D1 redesign MIFOSAC-857):
  *
+ * - each platform gets its own page set, privacy last on all;
+ * - Skip and Before you start's Continue / Not now land on privacy, never past it, so consent is never skipped;
+ * - permission answers are recorded per row and never block moving on, and nothing about them is written;
  * - both consents start OFF and stay in memory until a finishing button — browsing writes nothing;
- * - Skip lands on the privacy page and never past it, so consent is never skipped silently;
  * - "Allow and get started" is the affirmative one-tap consent (both ON); "Continue …" saves the switches
  *   EXACTLY as shown. Either marks first run done LAST, so RootNav only moves on once consent is stored;
  * - a failed save leaves the officer on the privacy page and does NOT mark first run done.
@@ -89,131 +91,189 @@ class OnboardingViewModelTest {
         private fun unused(): Nothing = throw AssertionError("onboarding must not touch this member")
     }
 
-    @Test
-    fun startsOnTheFirstPageWithBothConsentsOff() {
-        val state = OnboardingViewModel(FakeUserDataRepository()).stateFlow.value
-
-        assertEquals(OnboardingPage.Clients, state.page)
-        assertFalse(state.analytics)
-        assertFalse(state.crashReports)
+    /** Actions are handled on the main dispatcher; send one and let it (and any save it starts) finish. */
+    private fun OnboardingViewModel.act(action: OnboardingAction) {
+        trySendAction(action)
+        dispatcher.scheduler.advanceUntilIdle()
     }
 
+    private fun viewModel(
+        platform: OnboardingPlatform = OnboardingPlatform.Mobile,
+        repository: FakeUserDataRepository = FakeUserDataRepository(),
+    ) = OnboardingViewModel(repository, platform)
+
     @Test
-    fun nextWalksThePagesAndStopsAtPrivacy() = runTest(dispatcher) {
-        val vm = OnboardingViewModel(FakeUserDataRepository())
-        val seen = mutableListOf(vm.stateFlow.value.page)
-
-        repeat(5) {
-            vm.trySendAction(OnboardingAction.Next)
-            dispatcher.scheduler.advanceUntilIdle()
-            seen += vm.stateFlow.value.page
-        }
-
+    fun eachPlatformGetsItsOwnPageSetWithPrivacyLast() {
         assertEquals(
             listOf(
-                OnboardingPage.Clients,
-                OnboardingPage.Collections,
                 OnboardingPage.Offline,
-                OnboardingPage.Privacy,
-                OnboardingPage.Privacy,
+                OnboardingPage.Planned,
+                OnboardingPage.Capture,
+                OnboardingPage.Role,
+                OnboardingPage.Permissions,
                 OnboardingPage.Privacy,
             ),
-            seen,
+            pagesFor(OnboardingPlatform.Mobile),
+        )
+        assertEquals(
+            listOf(
+                OnboardingPage.DeskGlance,
+                OnboardingPage.DeskApprove,
+                OnboardingPage.DeskOffline,
+                OnboardingPage.Privacy,
+            ),
+            pagesFor(OnboardingPlatform.Desktop),
+        )
+        assertEquals(
+            listOf(OnboardingPage.WebBrowser, OnboardingPage.WebRole, OnboardingPage.WebApp, OnboardingPage.Privacy),
+            pagesFor(OnboardingPlatform.Web),
         )
     }
 
     @Test
-    fun skipLandsOnPrivacyAndBackReturnsToTheIntro() = runTest(dispatcher) {
-        val vm = OnboardingViewModel(FakeUserDataRepository())
+    fun startsOnThePlatformsFirstPageWithBothConsentsOff() {
+        val mobile = viewModel(OnboardingPlatform.Mobile).stateFlow.value
+        assertEquals(OnboardingPage.Offline, mobile.page)
+        assertTrue(mobile.isFirstPage)
+        assertFalse(mobile.analytics)
+        assertFalse(mobile.crashReports)
+        assertEquals(OnboardingPage.DeskGlance, viewModel(OnboardingPlatform.Desktop).stateFlow.value.page)
+        assertEquals(OnboardingPage.WebBrowser, viewModel(OnboardingPlatform.Web).stateFlow.value.page)
+    }
 
-        vm.trySendAction(OnboardingAction.Skip)
+    @Test
+    fun nextWalksTheMobilePagesAndTheLastIntroReadsGetStarted() {
+        val vm = viewModel()
+        repeat(3) { vm.act(OnboardingAction.Next) }
+        assertEquals(OnboardingPage.Role, vm.stateFlow.value.page)
+        assertTrue(vm.stateFlow.value.isLastIntro)
+
+        vm.act(OnboardingAction.Next)
+        assertEquals(OnboardingPage.Permissions, vm.stateFlow.value.page)
+        assertFalse(vm.stateFlow.value.isLastIntro)
+    }
+
+    @Test
+    fun theLastDesktopStepReadsGetStartedAndLeadsToPrivacy() {
+        val vm = viewModel(OnboardingPlatform.Desktop)
+        repeat(2) { vm.act(OnboardingAction.Next) }
+        assertEquals(OnboardingPage.DeskOffline, vm.stateFlow.value.page)
+        assertTrue(vm.stateFlow.value.isLastIntro)
+        vm.act(OnboardingAction.Next)
+        assertEquals(OnboardingPage.Privacy, vm.stateFlow.value.page)
+    }
+
+    @Test
+    fun nextAndPreviousStayInsideThePageSet() {
+        val vm = viewModel(OnboardingPlatform.Web)
+        vm.act(OnboardingAction.Previous)
+        assertEquals(OnboardingPage.WebBrowser, vm.stateFlow.value.page)
+        repeat(10) { vm.act(OnboardingAction.Next) }
+        assertEquals(OnboardingPage.Privacy, vm.stateFlow.value.page)
+    }
+
+    @Test
+    fun skipLandsOnPrivacyPassingBeforeYouStart() {
+        val vm = viewModel()
+        vm.act(OnboardingAction.Next)
+        vm.act(OnboardingAction.Skip)
+        assertEquals(OnboardingPage.Privacy, vm.stateFlow.value.page)
+        assertTrue(vm.stateFlow.value.permissions.isEmpty())
+    }
+
+    @Test
+    fun permissionAnswersAreRecordedPerRowAndNeverBlock() = runTest(dispatcher) {
+        val repository = FakeUserDataRepository()
+        val vm = viewModel(repository = repository)
+        repeat(4) { vm.act(OnboardingAction.Next) }
+        assertEquals(OnboardingPermissionStatus.NotAsked, vm.stateFlow.value.statusOf(OnboardingPermission.Camera))
+
+        vm.act(
+            OnboardingAction.PermissionChanged(OnboardingPermission.Location, OnboardingPermissionStatus.Granted),
+        )
+        vm.act(
+            OnboardingAction.PermissionChanged(
+                permission = OnboardingPermission.Camera,
+                status = OnboardingPermissionStatus.DeniedPermanently,
+            ),
+        )
+        assertEquals(OnboardingPermissionStatus.Granted, vm.stateFlow.value.statusOf(OnboardingPermission.Location))
+        assertEquals(
+            OnboardingPermissionStatus.DeniedPermanently,
+            vm.stateFlow.value.statusOf(OnboardingPermission.Camera),
+        )
+
+        vm.act(OnboardingAction.PermissionsDone)
         dispatcher.scheduler.advanceUntilIdle()
         assertEquals(OnboardingPage.Privacy, vm.stateFlow.value.page)
-
-        vm.trySendAction(OnboardingAction.Previous)
-        dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(OnboardingPage.Offline, vm.stateFlow.value.page)
+        // Onboarding stores nothing about permissions — the OS keeps the answers.
+        assertTrue(repository.writes.isEmpty())
     }
 
     @Test
-    fun choicesStayInMemoryUntilGetStarted() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository()
-        val vm = OnboardingViewModel(repo)
-
-        vm.trySendAction(OnboardingAction.Skip)
-        vm.trySendAction(OnboardingAction.SetAnalytics(true))
-        vm.trySendAction(OnboardingAction.SetCrashReports(true))
+    fun togglingTheSwitchesWritesNothing() = runTest(dispatcher) {
+        val repository = FakeUserDataRepository()
+        val vm = viewModel(repository = repository)
+        vm.act(OnboardingAction.Skip)
+        vm.act(OnboardingAction.SetAnalytics(true))
+        vm.act(OnboardingAction.SetCrashReports(true))
         dispatcher.scheduler.advanceUntilIdle()
 
-        assertTrue(vm.stateFlow.value.analytics)
-        assertTrue(vm.stateFlow.value.crashReports)
-        assertEquals(emptyList(), repo.writes, "toggling a switch must not persist anything")
-    }
-
-    @Test
-    fun allowAndGetStartedStoresBothOnThenMarksFirstRunDoneLast() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository()
-        val vm = OnboardingViewModel(repo)
-
-        // The one-tap affirmative consent: both switches were OFF, the tap itself turns both on.
-        vm.trySendAction(OnboardingAction.Skip)
-        vm.trySendAction(OnboardingAction.AllowAll)
-        dispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals(listOf("analytics=true", "crashReports=true", "firstTime=false"), repo.writes)
-        assertTrue(vm.stateFlow.value.analytics)
-        assertTrue(vm.stateFlow.value.crashReports)
-    }
-
-    @Test
-    fun continueSavesTheChoicesExactlyAsShown() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository()
-        val vm = OnboardingViewModel(repo)
-
-        // Opposite values, so a swapped write cannot pass.
-        vm.trySendAction(OnboardingAction.Skip)
-        vm.trySendAction(OnboardingAction.SetAnalytics(true))
-        vm.trySendAction(OnboardingAction.ContinueWithChoices)
-        dispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals(listOf("analytics=true", "crashReports=false", "firstTime=false"), repo.writes)
-    }
-
-    @Test
-    fun continueWithoutTouchingTheSwitchesStoresBothOff() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository()
-        val vm = OnboardingViewModel(repo)
-
-        vm.trySendAction(OnboardingAction.Skip)
-        vm.trySendAction(OnboardingAction.ContinueWithChoices)
-        dispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals(listOf("analytics=false", "crashReports=false", "firstTime=false"), repo.writes)
-    }
-
-    @Test
-    fun theSecondaryLabelFollowsTheSwitches() = runTest(dispatcher) {
-        val vm = OnboardingViewModel(FakeUserDataRepository())
-        assertFalse(vm.stateFlow.value.anyShared)
-
-        vm.trySendAction(OnboardingAction.SetCrashReports(true))
-        dispatcher.scheduler.advanceUntilIdle()
         assertTrue(vm.stateFlow.value.anyShared)
+        assertTrue(repository.writes.isEmpty())
     }
 
     @Test
-    fun aFailedSaveStaysOnPrivacyAndDoesNotFinishOnboarding() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository(failWrites = true)
-        val vm = OnboardingViewModel(repo)
+    fun allowAllSavesBothOnThenMarksFirstRunDoneLast() = runTest(dispatcher) {
+        val repository = FakeUserDataRepository()
+        val vm = viewModel(OnboardingPlatform.Desktop, repository)
+        vm.act(OnboardingAction.Skip)
+        vm.act(OnboardingAction.AllowAll)
+        dispatcher.scheduler.advanceUntilIdle()
 
-        vm.trySendAction(OnboardingAction.Skip)
-        vm.trySendAction(OnboardingAction.AllowAll)
+        assertEquals(listOf("analytics=true", "crashReports=true", "firstTime=false"), repository.writes)
+        assertFalse(vm.stateFlow.value.saving)
+        assertFalse(vm.stateFlow.value.saveFailed)
+    }
+
+    @Test
+    fun continueSavesTheSwitchesExactlyAsShown() = runTest(dispatcher) {
+        val repository = FakeUserDataRepository()
+        val vm = viewModel(OnboardingPlatform.Web, repository)
+        vm.act(OnboardingAction.Skip)
+        vm.act(OnboardingAction.SetCrashReports(true))
+        vm.act(OnboardingAction.ContinueWithChoices)
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(listOf("analytics=false", "crashReports=true", "firstTime=false"), repository.writes)
+    }
+
+    @Test
+    fun continueWithBothOffSavesBothOff() = runTest(dispatcher) {
+        val repository = FakeUserDataRepository()
+        val vm = viewModel(repository = repository)
+        vm.act(OnboardingAction.Skip)
+        vm.act(OnboardingAction.ContinueWithChoices)
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(listOf("analytics=false", "crashReports=false", "firstTime=false"), repository.writes)
+    }
+
+    @Test
+    fun aFailedSaveStaysOnPrivacyAndDoesNotMarkFirstRunDone() = runTest(dispatcher) {
+        val repository = FakeUserDataRepository(failWrites = true)
+        val vm = viewModel(repository = repository)
+        vm.act(OnboardingAction.Skip)
+        vm.act(OnboardingAction.AllowAll)
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = vm.stateFlow.value
         assertEquals(OnboardingPage.Privacy, state.page)
         assertTrue(state.saveFailed)
         assertFalse(state.saving)
-        assertFalse(repo.writes.contains("firstTime=false"))
+        assertFalse("firstTime=false" in repository.writes)
+
+        vm.act(OnboardingAction.DismissSaveError)
+        assertFalse(vm.stateFlow.value.saveFailed)
     }
 }

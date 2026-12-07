@@ -25,6 +25,13 @@ kotlin {
             implementation(libs.jb.compose.material3)
             implementation(libs.jb.compose.componentsResources)
             implementation(libs.jb.compose.uiToolingPreview)
+            // "Before you start" (mobile) and the desktop notifications row ask through Calf: one
+            // rememberPermissionState per permission, real dialogs on Android and iOS (operator decision
+            // 2026-12-07 — the template PermissionRequester has no iOS actual). Compottie (hero overlays)
+            // arrives as core-base/ui's api dependency.
+            implementation(libs.calf.permissions)
+            // The web "In the field? Use the app" step draws the install QR code.
+            implementation(libs.qrose)
         }
         commonTest.dependencies {
             implementation(projects.core.store)

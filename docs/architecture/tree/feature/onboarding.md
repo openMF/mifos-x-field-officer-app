@@ -1,9 +1,9 @@
 # `feature/onboarding/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 46 tracked files — 21× `.xml`, 15× `.png`, 9× `.kt`, 1× `.kts`
+> **Measured:** 93 tracked files — 26× `.kt`, 22× `.png`, 21× `.xml`, 12× `.webp`, 11× `.json`
 
-**9 Kotlin files** — 1 screen(s), 1 ViewModel(s).
+**26 Kotlin files** — 1 screen(s), 1 ViewModel(s).
 
 Screens: `OnboardingScreen`
 
@@ -46,10 +46,10 @@ swipes move between pages; back on the first page leaves without saving.
 
 Like the other `feature/` starters, this module is fork-owned once forked: a template sync never overwrites it.
 
-<!-- api-docs:begin module=feature/onboarding sha=461c17b0c74a2037e05d32927b39ccf61b7ba369 -->
+<!-- api-docs:begin module=feature/onboarding sha=4e9fa1780ce49b8f1152f27650a963654f4ccd81 -->
 ## API reference
 
-_Generated from `feature/onboarding` at tree `461c17b0c74a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/onboarding` at tree `4e9fa1780ce4` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -79,43 +79,65 @@ Onboarding is NOT annotated `@FeatureDestination`, for the same reason sign-in i
 ```kotlin
 val OnboardingModule = module
 ```
-Koin bindings for the onboarding feature's view model.
+Koin bindings for the onboarding feature's view model; the platform picks the page set.
+
+### `feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingPlatform.kt`
+
+```kotlin
+enum class OnboardingPlatform
+```
+Which onboarding the running app shows (ui.yaml#platform_page_sets). The PLATFORM picks the page set; the window width only picks the layout — a phone platform on a tablet keeps the mobile pages in the split layout.
+
+<details><summary>Used in the template — <code>feature/onboarding/src/androidMain/kotlin/kpt/feature/onboarding/ui/OnboardingPlatform.android.kt:13</code></summary>
+
+```kotlin
+
+/** Android shows the Mobile onboarding. */
+actual val currentOnboardingPlatform: OnboardingPlatform = OnboardingPlatform.Mobile
+```
+
+</details>
+
+```kotlin
+expect val currentOnboardingPlatform: OnboardingPlatform
+```
+The platform this build runs on.
 
 ### `feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingTestTags.kt`
 
 ```kotlin
 object OnboardingTestTags
 ```
-Stable handles for the onboarding screen — the Preview, the Compose UI test and the Maestro flow (idea-layer/screens/onboarding/maestro) all read these, never a hand-typed string.
+Stable handles for the onboarding screen — the Preview, the Compose UI test and the Maestro flow (idea-layer/screens/onboarding/maestro) all read these, never a hand-typed string. Names match ui.yaml#components[].testTag.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:181</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingActions.kt:125</code></summary>
 
 ```kotlin
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding()
-            .testTag(OnboardingTestTags.SCREEN)
-            .pointerInput(state.page) {
-                // A horizontal swipe is the same as Next / back and never saves.
-                var dragged = 0f
-                detectHorizontalDragGestures(
+                    onClick = { callbacks.onAction(OnboardingAction.Previous) },
+                    enabled = !state.saving,
+                    modifier = Modifier.testTag(OnboardingTestTags.BACK),
+                ) {
+                    Text(stringResource(Res.string.feature_onboarding_back))
+                }
+            }
 ```
 
 </details>
 
 - `const val SCREEN = "onboarding_pager"` — The screen root.
-- `const val SKIP = "onboarding_skip"` — Skip, on the intro pages.
-- `const val BRAND_MARK = "onboarding_brand_mark"` — The Mifos X mark.
-- `const val TITLE = "onboarding_title"` — The intro page's title.
-- `const val BODY = "onboarding_body"` — The intro page's body.
-- `const val PAGE_INDICATOR = "onboarding_page_indicator"` — The page dots.
-- `const val NEXT = "onboarding_next"` — Next, on the intro pages.
-- `const val PRIVACY_TITLE = "onboarding_privacy_title"` — The privacy page's title.
-- `const val ANALYTICS_SWITCH = "onboarding_analytics_switch"` — The "Share usage analytics" switch row.
-- `const val CRASH_REPORTS_SWITCH = "onboarding_crash_reports_switch"` — The "Send crash reports" switch row.
-- `const val AGREEMENT = "onboarding_agreement"` — "By using our service you accept our Terms & Conditions and Privacy Policy." — one localized sentence whose two links are inline `LinkAnnotation`s (so each locale keeps its own word order).
-- `const val CONNECT_INSTANCE = "onboarding_connect_instance"` — "Connect to your Mifos instance".
-- `const val ALLOW_GET_STARTED = "onboarding_allow_get_started"` — "Allow and get started" — the primary, one-tap consent.
-- `const val CONTINUE_CHOICES = "onboarding_continue_choices"` — "Continue without sharing" / "Continue with my choices".
+- `const val HERO = "onboarding_hero"` — The hero illustration (key frame + Lottie overlay).
+- `const val HERO_SMALL = "onboarding_hero_small"` — The small hero on Before you start and the privacy page.
+- `const val INSTITUTION = "onboarding_institution"` — The institution logo + name, top start.
+- `const val SKIP = "onboarding_skip"` — Skip, on the intro and step pages.
+- `const val STEPPER = "onboarding_stepper"` — The 1 · 2 · 3 · 4 stepper (wide layouts).
+- `const val TITLE = "onboarding_title"` — The page's title.
+- `const val BODY = "onboarding_body"` — The page's body.
+- `const val PAGE_INDICATOR = "onboarding_page_indicator"` — The page dots (compact layouts).
+- `const val BACK = "onboarding_back"` — Back (wide layouts, from the second step).
+- `const val NEXT = "onboarding_next"` — Next / Get started.
+- `const val PERMISSIONS_TITLE = "onboarding_permissions_title"` — "Before you start".
+- `const val PERMISSION_LOCATION = "onboarding_permission_location"` — The Location row.
+- `const val PERMISSION_CAMERA = "onboarding_permission_camera"` — The Camera row.
   _…more members; read the file._
 
 ### `feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingViewModel.kt`
@@ -123,14 +145,14 @@ Stable handles for the onboarding screen — the Preview, the Compose UI test an
 ```kotlin
 class OnboardingViewModel(
 ```
-First-run onboarding: three intro pages and the privacy page (idea-layer/screens/onboarding).
+First-run onboarding (idea-layer/screens/onboarding, D1 redesign MIFOSAC-857). The page set depends on the platform (`pagesFor`): mobile shows four intro pages, Before you start and privacy; desktop and web show three steps and privacy.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/di/OnboardingModule.kt:18</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/di/OnboardingModule.kt:19</code></summary>
 
 ```kotlin
-/** Koin bindings for the onboarding feature's view model. */
+/** Koin bindings for the onboarding feature's view model; the platform picks the page set. */
 val OnboardingModule = module {
-    viewModelOf(::OnboardingViewModel)
+    viewModel { OnboardingViewModel(userDataRepository = get(), platform = currentOnboardingPlatform) }
 }
 ```
 
@@ -139,18 +161,61 @@ val OnboardingModule = module {
 ```kotlin
 enum class OnboardingPage
 ```
-The four onboarding pages, in order.
+Every onboarding page; `pagesFor` picks the platform's set and order.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:151</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingActions.kt:105</code></summary>
 
 ```kotlin
-    NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = state.page != OnboardingPage.Clients,
-        onBackCompleted = { viewModel.trySendAction(OnboardingAction.Previous) },
-    )
+    val sp = MaterialTheme.spacing
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(sp.sm)) {
+        if (state.page == OnboardingPage.Privacy && state.saveFailed) SaveFailedText()
+        // The two finishing buttons get a row of their own, equally wide — a narrow content panel cannot fit them
+        // beside Back, and neither may be pushed out of view.
+        if (state.page.actionKind() == ActionKind.Privacy) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.sm)) {
+```
 
-    OnboardingScreenContent(
+</details>
+
+```kotlin
+fun pagesFor(platform: OnboardingPlatform): List<OnboardingPage> = when (platform)
+```
+The pages `platform` shows, in order (ui.yaml#platform_page_sets).
+
+```kotlin
+enum class OnboardingPermission
+```
+A device permission onboarding asks for.
+
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:340</code></summary>
+
+```kotlin
+            when (page) {
+                OnboardingPage.DeskOffline -> PermissionRow(
+                    permission = OnboardingPermission.Notifications,
+                    status = state.statusOf(OnboardingPermission.Notifications),
+                    icon = AppIcons.OutlinedNotifications,
+                    label = stringResource(Res.string.feature_onboarding_perm_notifications),
+                    reason = stringResource(Res.string.feature_onboarding_desk_notifications_reason),
+```
+
+</details>
+
+```kotlin
+enum class OnboardingPermissionStatus
+```
+The answer a permission row shows.
+
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:446</code></summary>
+
+```kotlin
+internal fun PermissionRow(
+    permission: OnboardingPermission,
+    status: OnboardingPermissionStatus,
+    icon: ImageVector,
+    label: String,
+    reason: String,
+    deniedText: String,
 ```
 
 </details>
@@ -160,16 +225,16 @@ data class OnboardingState(
 ```
 What the onboarding screen renders.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:168</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingActions.kt:64</code></summary>
 
 ```kotlin
+ */
 @Composable
-internal fun OnboardingScreenContent(
-    state: OnboardingState,
-    onAction: (OnboardingAction) -> Unit,
-    onOpenServerConfig: () -> Unit,
-    onOpenPrivacyPolicy: () -> Unit,
-    onOpenTerms: () -> Unit,
+internal fun CompactBottomBar(state: OnboardingState, callbacks: OnboardingCallbacks, modifier: Modifier = Modifier) {
+    val sp = MaterialTheme.spacing
+    val motion = MaterialTheme.motion
+    Column(
+        modifier = modifier.fillMaxWidth(),
 ```
 
 </details>
@@ -179,21 +244,28 @@ sealed interface OnboardingAction
 ```
 Intents accepted by `OnboardingViewModel`.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:152</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingActions.kt:123</code></summary>
 
 ```kotlin
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = state.page != OnboardingPage.Clients,
-        onBackCompleted = { viewModel.trySendAction(OnboardingAction.Previous) },
-    )
-
-    OnboardingScreenContent(
-        state = state,
+            if (!state.isFirstPage) {
+                TextButton(
+                    onClick = { callbacks.onAction(OnboardingAction.Previous) },
+                    enabled = !state.saving,
+                    modifier = Modifier.testTag(OnboardingTestTags.BACK),
+                ) {
+                    Text(stringResource(Res.string.feature_onboarding_back))
 ```
 
 </details>
 
+### `feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/ReduceMotion.kt`
+
+```kotlin
+expect fun rememberReduceMotion(): Boolean
+```
+Whether the system asks for reduced motion. The onboarding heroes then show their still key frame and pages crossfade instead of sliding (ui.yaml#motion.hero_animation.reduce_motion).
+
 ---
 
-_6 type(s), 17 function(s)/property(ies); 23 carry KDoc at source; 0 authored example(s); 5 live call site(s)._
+_9 type(s), 20 function(s)/property(ies); 29 carry KDoc at source; 0 authored example(s); 8 live call site(s)._
 <!-- api-docs:end -->

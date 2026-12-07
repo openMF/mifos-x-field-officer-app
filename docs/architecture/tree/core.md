@@ -1,7 +1,7 @@
 # `core/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1396 tracked files — 1202× `.kt`, 54× `.xml`, 35× `.md`, 27× `.ttf`, 24× `.kts`
+> **Measured:** 1397 tracked files — 1203× `.kt`, 54× `.xml`, 35× `.md`, 27× `.ttf`, 24× `.kts`
 
 ## Shape
 
@@ -10,7 +10,7 @@
 | `core/model/` | 455 |
 | `core/database/` | 196 |
 | `core/data/` | 182 |
-| `core/ui/` | 132 |
+| `core/ui/` | 133 |
 | `core/network/` | 123 |
 | `core/store/` | 114 |
 | `core/designsystem/` | 106 |
@@ -35,7 +35,7 @@
 | `core:network` | 113 Kotlin files — [guide](core/network.md) |
 | `core:platform` | 5 Kotlin files — [guide](core/platform.md) |
 | `core:store` | 87 Kotlin files — [guide](core/store.md) |
-| `core:ui` | 100 Kotlin files — [guide](core/ui.md) |
+| `core:ui` | 101 Kotlin files — [guide](core/ui.md) |
 
 ## Docs in the tree
 

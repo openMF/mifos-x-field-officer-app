@@ -8,4 +8,16 @@
 
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
-<manifest />
+<!--
+    Onboarding's "Before you start" page asks for these, one at a time and never blocking (FR-ONB-09).
+    A permission must be declared to be grantable: an undeclared one is refused without a dialog.
+    POST_NOTIFICATIONS is already declared by cmp-android and calf-permissions-notifications.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Route and distance to each meeting. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- KYC photos and documents. Not required hardware: documents can still be picked from files. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+</manifest>

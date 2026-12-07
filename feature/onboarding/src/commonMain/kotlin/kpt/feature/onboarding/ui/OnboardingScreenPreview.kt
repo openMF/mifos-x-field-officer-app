@@ -9,125 +9,107 @@
  */
 package kpt.feature.onboarding.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.theme.KptTheme
-import kpt.feature.onboarding.generated.resources.Res
-import kpt.feature.onboarding.generated.resources.feature_onboarding_analytics_body
-import kpt.feature.onboarding.generated.resources.feature_onboarding_analytics_label
-import org.jetbrains.compose.resources.stringResource
 
-// Every page, plus the privacy page in each consent state — each preview is a Roborazzi golden
-// (feature/onboarding/src/desktopTest/resources/screenshots/onboarding/<name>.png). `internal`, not private:
-// AndroidComposablePreviewScanner only sees internal/public previews.
+// One preview per page and per in-place state, at the size each platform actually uses — each is a Roborazzi
+// golden (feature/onboarding/src/desktopTest/resources/screenshots/onboarding/<name>.png). `internal`, not private:
+// AndroidComposablePreviewScanner only sees internal/public previews. Heroes render as their still key frame
+// (reduceMotion = true), so goldens are deterministic.
 
+/** A phone (Stitch mobile screens are 412 wide). */
 @Composable
-private fun Preview(state: OnboardingState) {
+private fun Phone(state: OnboardingState) {
     KptTheme {
-        OnboardingScreenContent(
-            state = state,
-            onAction = {},
-            onOpenServerConfig = {},
-            onOpenPrivacyPolicy = {},
-            onOpenTerms = {},
-        )
+        Box(Modifier.size(width = 412.dp, height = 915.dp)) {
+            OnboardingScreenContent(state = state, callbacks = OnboardingCallbacks(), reduceMotion = true)
+        }
     }
 }
 
-@Preview
+/** The desktop / web window — 1024x768 is the render window, still the expanded layout (Stitch: 1440 wide). */
 @Composable
-internal fun OnboardingClientsPreview() = Preview(OnboardingState(page = OnboardingPage.Clients))
+internal fun Wide(state: OnboardingState) {
+    KptTheme {
+        Box(Modifier.size(width = 1024.dp, height = 768.dp)) {
+            OnboardingScreenContent(state = state, callbacks = OnboardingCallbacks(), reduceMotion = true)
+        }
+    }
+}
+
+private fun mobile(page: OnboardingPage, block: OnboardingState.() -> OnboardingState = { this }) =
+    OnboardingState(platform = OnboardingPlatform.Mobile)
+        .let { it.copy(pageIndex = it.pages.indexOf(page)) }
+        .block()
+
+internal fun desktop(page: OnboardingPage, block: OnboardingState.() -> OnboardingState = { this }) =
+    OnboardingState(platform = OnboardingPlatform.Desktop)
+        .let { it.copy(pageIndex = it.pages.indexOf(page)) }
+        .block()
+
+internal fun web(page: OnboardingPage) =
+    OnboardingState(platform = OnboardingPlatform.Web).let { it.copy(pageIndex = it.pages.indexOf(page)) }
+
+// ── mobile ──
 
 @Preview
 @Composable
-internal fun OnboardingCollectionsPreview() = Preview(OnboardingState(page = OnboardingPage.Collections))
+internal fun OnboardingMobileOfflinePreview() = Phone(mobile(OnboardingPage.Offline))
 
 @Preview
 @Composable
-internal fun OnboardingOfflinePreview() = Preview(OnboardingState(page = OnboardingPage.Offline))
+internal fun OnboardingMobilePlannedPreview() = Phone(mobile(OnboardingPage.Planned))
+
+@Preview
+@Composable
+internal fun OnboardingMobileCapturePreview() = Phone(mobile(OnboardingPage.Capture))
+
+/** The last intro page: its button reads "Get started". */
+@Preview
+@Composable
+internal fun OnboardingMobileRolePreview() = Phone(mobile(OnboardingPage.Role))
+
+/** Before you start, nothing asked yet. */
+@Preview
+@Composable
+internal fun OnboardingMobilePermissionsPreview() = Phone(mobile(OnboardingPage.Permissions))
+
+/** Before you start after answers: location allowed, camera refused, notifications refused for good. */
+@Preview
+@Composable
+internal fun OnboardingMobilePermissionsAnsweredPreview() = Phone(
+    mobile(OnboardingPage.Permissions) {
+        copy(
+            permissions = mapOf(
+                OnboardingPermission.Location to OnboardingPermissionStatus.Granted,
+                OnboardingPermission.Camera to OnboardingPermissionStatus.Denied,
+                OnboardingPermission.Notifications to OnboardingPermissionStatus.DeniedPermanently,
+            ),
+        )
+    },
+)
 
 /** The page a first run actually lands on: both switches OFF, "Continue without sharing". */
 @Preview
 @Composable
-internal fun OnboardingPrivacyDefaultPreview() = Preview(OnboardingState(page = OnboardingPage.Privacy))
+internal fun OnboardingMobilePrivacyPreview() = Phone(mobile(OnboardingPage.Privacy))
 
 /** One switch on: the secondary button reads "Continue with my choices". */
 @Preview
 @Composable
-internal fun OnboardingPrivacyOneChosenPreview() =
-    Preview(OnboardingState(page = OnboardingPage.Privacy, crashReports = true))
+internal fun OnboardingMobilePrivacyChoiceOnPreview() = Phone(mobile(OnboardingPage.Privacy) { copy(analytics = true) })
 
 @Preview
 @Composable
-internal fun OnboardingPrivacySaveFailedPreview() =
-    Preview(OnboardingState(page = OnboardingPage.Privacy, saveFailed = true))
+internal fun OnboardingMobilePrivacySaveFailedPreview() =
+    Phone(mobile(OnboardingPage.Privacy) { copy(saveFailed = true) })
 
-// The building blocks on their own, so a regression in one part shows in a golden of its own.
-
-/** Parts drawn outside the screen's own Surface would otherwise render on a transparent background. */
-@Composable
-private fun PartsFrame(content: @Composable ColumnScope.() -> Unit) {
-    Surface { Column(content = content) }
-}
-
+/** A phone platform on a tablet keeps the mobile pages in the split layout. */
 @Preview
 @Composable
-internal fun OnboardingIntroPartsPreview() {
-    KptTheme {
-        PartsFrame {
-            OnboardingTopBar(page = OnboardingPage.Clients, onSkip = {})
-            PageIllustration(page = OnboardingPage.Clients)
-            IntroPage(page = OnboardingPage.Clients)
-            PageActions(state = OnboardingState(page = OnboardingPage.Clients), onAction = {})
-        }
-    }
-}
-
-@Preview
-@Composable
-internal fun OnboardingPageBodyPreview() {
-    KptTheme {
-        PageBody(
-            state = OnboardingState(page = OnboardingPage.Offline),
-            onAction = {},
-            onOpenServerConfig = {},
-            onOpenPrivacyPolicy = {},
-            onOpenTerms = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-internal fun OnboardingPrivacyPagePreview() {
-    KptTheme {
-        PrivacyPage(
-            state = OnboardingState(page = OnboardingPage.Privacy, analytics = true),
-            onAction = {},
-            onOpenServerConfig = {},
-            onOpenPrivacyPolicy = {},
-            onOpenTerms = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-internal fun OnboardingConsentPartsPreview() {
-    KptTheme {
-        PartsFrame {
-            PageIndicator(page = OnboardingPage.Privacy)
-            OnboardingConsentRow(
-                title = stringResource(Res.string.feature_onboarding_analytics_label),
-                description = stringResource(Res.string.feature_onboarding_analytics_body),
-                checked = true,
-                onCheckedChange = {},
-            )
-            NoClientDataNote()
-            AgreementText(onOpenPrivacyPolicy = {}, onOpenTerms = {})
-        }
-    }
-}
+internal fun OnboardingMobileTabletPreview() = Wide(mobile(OnboardingPage.Planned))

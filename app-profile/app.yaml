@@ -284,6 +284,9 @@ org:
     # content/legal/field-officer/terms.md on the Mifos products site — linked beside the privacy policy on
     # onboarding's consent page ("By continuing, you agree to the Privacy Policy and Terms").
     terms: https://mifos-products.pages.dev/mobile/field-officer/terms/
+    # The Play listing for identity.app_id — the web onboarding's "In the field? Use the app" step links it
+    # (feature/onboarding). Add app_store here once the iOS listing exists; until then that badge is hidden.
+    play_store: https://play.google.com/store/apps/details?id=com.mifos.mifosxdroid
 
 # Legal entity behind the app — rendered into the generated privacy policy and terms.
 # Required before a store submission; a store rejects a listing whose policy names no entity.
