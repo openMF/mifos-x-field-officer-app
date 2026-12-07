@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Pular</string>
     <string name="feature_onboarding_skip_a11y">Pular para as opções de privacidade</string>
     <string name="feature_onboarding_next">Avançar</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Página %1$d de %2$d</string>
     <string name="feature_onboarding_offline_title">Trabalhe em qualquer lugar, até offline</string>
     <string name="feature_onboarding_offline_body">Cobre, cadastre e registre em vilarejos sem sinal. Tudo é sincronizado quando você voltar a ficar online.</string>

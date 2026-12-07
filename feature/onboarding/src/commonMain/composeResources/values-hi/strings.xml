@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">छोड़ें</string>
     <string name="feature_onboarding_skip_a11y">सीधे गोपनीयता विकल्पों पर जाएँ</string>
     <string name="feature_onboarding_next">आगे</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">पृष्ठ %1$d / %2$d</string>
     <string name="feature_onboarding_offline_title">कहीं भी काम करें, ऑफ़लाइन भी</string>
     <string name="feature_onboarding_offline_body">बिना सिग्नल वाले गाँवों में भी वसूली, पंजीकरण और रिकॉर्ड करें। ऑनलाइन होते ही सब कुछ सिंक हो जाता है।</string>

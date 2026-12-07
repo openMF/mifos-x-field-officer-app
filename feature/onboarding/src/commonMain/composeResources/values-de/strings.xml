@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Überspringen</string>
     <string name="feature_onboarding_skip_a11y">Zu den Datenschutzoptionen springen</string>
     <string name="feature_onboarding_next">Weiter</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Seite %1$d von %2$d</string>
     <string name="feature_onboarding_offline_title">Überall arbeiten, auch offline</string>
     <string name="feature_onboarding_offline_body">Einziehen, registrieren und erfassen – auch in Dörfern ohne Empfang. Alles wird synchronisiert, sobald Sie wieder online sind.</string>

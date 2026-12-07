@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Пропустить</string>
     <string name="feature_onboarding_skip_a11y">Перейти к настройкам конфиденциальности</string>
     <string name="feature_onboarding_next">Далее</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Страница %1$d из %2$d</string>
     <string name="feature_onboarding_offline_title">Работайте где угодно, даже офлайн</string>
     <string name="feature_onboarding_offline_body">Собирайте платежи, регистрируйте и записывайте в деревнях без сигнала. Всё синхронизируется, когда вы снова в сети.</string>

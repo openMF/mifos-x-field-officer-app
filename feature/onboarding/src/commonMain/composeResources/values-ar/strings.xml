@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">تخطٍّ</string>
     <string name="feature_onboarding_skip_a11y">الانتقال مباشرةً إلى خيارات الخصوصية</string>
     <string name="feature_onboarding_next">التالي</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">الصفحة %1$d من %2$d</string>
     <string name="feature_onboarding_offline_title">اعمل في أي مكان، حتى دون اتصال</string>
     <string name="feature_onboarding_offline_body">اجمع وسجّل ودوّن في القرى دون إشارة. تتم مزامنة كل شيء عند عودتك إلى الاتصال.</string>

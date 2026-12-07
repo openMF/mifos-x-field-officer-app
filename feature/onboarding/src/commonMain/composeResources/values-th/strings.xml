@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">ข้าม</string>
     <string name="feature_onboarding_skip_a11y">ข้ามไปยังตัวเลือกความเป็นส่วนตัว</string>
     <string name="feature_onboarding_next">ถัดไป</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">หน้า %1$d จาก %2$d</string>
     <string name="feature_onboarding_offline_title">ทำงานได้ทุกที่ แม้ออฟไลน์</string>
     <string name="feature_onboarding_offline_body">เก็บเงิน ลงทะเบียน และบันทึกในหมู่บ้านที่ไม่มีสัญญาณ ทุกอย่างจะซิงค์เมื่อคุณกลับมาออนไลน์</string>

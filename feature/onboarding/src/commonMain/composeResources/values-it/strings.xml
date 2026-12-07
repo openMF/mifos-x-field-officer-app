@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Salta</string>
     <string name="feature_onboarding_skip_a11y">Vai direttamente alle scelte sulla privacy</string>
     <string name="feature_onboarding_next">Avanti</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Pagina %1$d di %2$d</string>
     <string name="feature_onboarding_offline_title">Lavora ovunque, anche offline</string>
     <string name="feature_onboarding_offline_body">Incassa, registra e annota nei villaggi senza segnale. Tutto si sincronizza quando torni online.</string>

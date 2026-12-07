@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Omitir</string>
     <string name="feature_onboarding_skip_a11y">Ir directamente a las opciones de privacidad</string>
     <string name="feature_onboarding_next">Siguiente</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Página %1$d de %2$d</string>
     <string name="feature_onboarding_offline_title">Trabaja en cualquier lugar, incluso sin conexión</string>
     <string name="feature_onboarding_offline_body">Cobra, registra y anota en aldeas sin señal. Todo se sincroniza cuando vuelves a tener conexión.</string>

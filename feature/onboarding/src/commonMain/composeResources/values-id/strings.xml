@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Lewati</string>
     <string name="feature_onboarding_skip_a11y">Langsung ke pilihan privasi</string>
     <string name="feature_onboarding_next">Berikutnya</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Halaman %1$d dari %2$d</string>
     <string name="feature_onboarding_offline_title">Bekerja di mana saja, bahkan offline</string>
     <string name="feature_onboarding_offline_body">Tagih, daftarkan, dan catat di desa tanpa sinyal. Semuanya tersinkron saat Anda kembali online.</string>

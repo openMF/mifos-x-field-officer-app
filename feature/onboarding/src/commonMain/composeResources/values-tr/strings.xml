@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Atla</string>
     <string name="feature_onboarding_skip_a11y">Gizlilik tercihlerine geç</string>
     <string name="feature_onboarding_next">İleri</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Sayfa %1$d / %2$d</string>
     <string name="feature_onboarding_offline_title">Her yerde, çevrimdışı bile çalışın</string>
     <string name="feature_onboarding_offline_body">Sinyal olmayan köylerde tahsilat yapın, kayıt açın ve not alın. Tekrar çevrimiçi olduğunuzda her şey eşitlenir.</string>

@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Bỏ qua</string>
     <string name="feature_onboarding_skip_a11y">Chuyển đến tùy chọn quyền riêng tư</string>
     <string name="feature_onboarding_next">Tiếp</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Trang %1$d / %2$d</string>
     <string name="feature_onboarding_offline_title">Làm việc mọi nơi, kể cả ngoại tuyến</string>
     <string name="feature_onboarding_offline_body">Thu tiền, đăng ký và ghi chép ở những ngôi làng không có sóng. Mọi thứ được đồng bộ khi bạn có mạng trở lại.</string>

@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Пропустити</string>
     <string name="feature_onboarding_skip_a11y">Перейти до налаштувань конфіденційності</string>
     <string name="feature_onboarding_next">Далі</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Сторінка %1$d з %2$d</string>
     <string name="feature_onboarding_offline_title">Працюйте будь-де, навіть офлайн</string>
     <string name="feature_onboarding_offline_body">Збирайте платежі, реєструйте й записуйте в селах без зв’язку. Усе синхронізується, коли ви знову в мережі.</string>

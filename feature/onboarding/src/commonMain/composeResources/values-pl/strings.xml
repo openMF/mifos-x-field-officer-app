@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">Pomiń</string>
     <string name="feature_onboarding_skip_a11y">Przejdź do ustawień prywatności</string>
     <string name="feature_onboarding_next">Dalej</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">Strona %1$d z %2$d</string>
     <string name="feature_onboarding_offline_title">Pracuj wszędzie, także offline</string>
     <string name="feature_onboarding_offline_body">Pobieraj, rejestruj i zapisuj w wioskach bez zasięgu. Wszystko zsynchronizuje się, gdy wrócisz do sieci.</string>

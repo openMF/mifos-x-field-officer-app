@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">スキップ</string>
     <string name="feature_onboarding_skip_a11y">プライバシー設定へスキップ</string>
     <string name="feature_onboarding_next">次へ</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">%2$d ページ中 %1$d ページ目</string>
     <string name="feature_onboarding_offline_title">どこでも、オフラインでも作業</string>
     <string name="feature_onboarding_offline_body">電波のない村でも集金・登録・記録ができます。オンラインに戻るとすべて同期されます。</string>

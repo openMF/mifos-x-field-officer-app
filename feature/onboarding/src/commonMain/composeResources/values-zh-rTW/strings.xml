@@ -12,7 +12,6 @@
     <string name="feature_onboarding_skip">略過</string>
     <string name="feature_onboarding_skip_a11y">跳至隱私選項</string>
     <string name="feature_onboarding_next">下一步</string>
-    <string name="feature_onboarding_brand_a11y">Mifos X</string>
     <string name="feature_onboarding_page_of">第 %1$d 頁，共 %2$d 頁</string>
     <string name="feature_onboarding_offline_title">隨時隨地工作，離線也可以</string>
     <string name="feature_onboarding_offline_body">在沒有訊號的村莊也能收款、登錄和記錄。恢復連線後一切自動同步。</string>
