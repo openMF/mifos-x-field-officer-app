@@ -47,7 +47,7 @@ val LocalUrlLauncher: ProvidableCompositionLocal<UrlLauncher> =
 ```
 Opens URLs, email, maps, phone and SMS. Provided by `LocalManagerProvider`.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:145</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:94</code></summary>
 
 ```kotlin
 ) {
@@ -107,16 +107,16 @@ expect val LocalContext: ProvidableCompositionLocal<AppContext>
 ```
 A composition local that provides the current `AppContext` to the composition tree. This allows composable functions to access the platform-specific context without explicit parameters.
 
-<details><summary>Used in the template — <code>core/designsystem/src/androidMain/kotlin/kpt/core/designsystem/theme/AppTheme.android.kt:24</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/androidMain/kotlin/kpt/feature/onboarding/ui/ReduceMotion.android.kt:20</code></summary>
 
 ```kotlin
-    return when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (useDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        useDarkTheme -> darkScheme
+@Composable
+actual fun rememberReduceMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+}
 ```
 
 </details>

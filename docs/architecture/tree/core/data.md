@@ -2097,16 +2097,16 @@ interface UserDataRepository
 ```
 Repository interface for managing user preferences with reactive capabilities. This interface provides reactive access to user preferences including theme settings, dark mode configuration, and dynamic color preferences.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingViewModel.kt:34</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingViewModel.kt:40</code></summary>
 
 ```kotlin
  */
 class OnboardingViewModel(
     private val userDataRepository: UserDataRepository,
-) : BaseViewModel<OnboardingState, Nothing, OnboardingAction>(OnboardingState()) {
+    platform: OnboardingPlatform,
+) : BaseViewModel<OnboardingState, Nothing, OnboardingAction>(OnboardingState(platform = platform)) {
 
     override fun handleAction(action: OnboardingAction) {
-        when (action) {
 ```
 
 </details>

@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 100 Kotlin files, 3 test files
+> **Measured:** 101 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=38838935ac628792fceac8799f15b8231a613a02 -->
+<!-- api-docs:begin module=core/ui sha=03349d2fd0fd633bcd90d7244d619f280da79dc3 -->
 ## API reference
 
-_Generated from `core/ui` at tree `38838935ac62` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `03349d2fd0fd` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -1161,6 +1161,40 @@ private fun PreviewAppSellLoanListingComponent() {
             effectiveForm = "2025-08-20",
             ownerExternalId = "OWN123",
             transferExternalId = "TRF456",
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppLottieHero.kt`
+
+```kotlin
+fun AppLottieHero(
+```
+An illustration with a calm Lottie overlay: the still `keyframe` is always drawn, and the `overlay` animation (Compottie) plays on top of it, looping, while the app is in the foreground.
+
+<details><summary>Example</summary>
+
+```kotlin
+AppLottieHero(
+    keyframe = painterResource(Res.drawable.onboarding_offline_hero),
+    overlay = { LottieCompositionSpec.JsonString(Res.readBytes("files/onboarding/offline.json").decodeToString()) },
+    animate = !reduceMotion,
+    alignment = Alignment.BottomCenter,
+)
+```
+
+</details>
+
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:157</code></summary>
+
+```kotlin
+) {
+    val overlay = page.overlayFile()
+    AppLottieHero(
+        keyframe = painterResource(page.keyframe()),
+        overlay = overlay?.let { file ->
+            { LottieCompositionSpec.JsonString(Res.readBytes("files/onboarding/$file.json").decodeToString()) }
+        },
 ```
 
 </details>
@@ -2988,5 +3022,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_40 type(s), 230 function(s)/property(ies); 245 carry KDoc at source; 2 authored example(s); 127 live call site(s)._
+_40 type(s), 231 function(s)/property(ies); 246 carry KDoc at source; 3 authored example(s); 128 live call site(s)._
 <!-- api-docs:end -->

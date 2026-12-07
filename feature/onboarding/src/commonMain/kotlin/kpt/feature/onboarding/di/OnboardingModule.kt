@@ -10,10 +10,11 @@
 package kpt.feature.onboarding.di
 
 import kpt.feature.onboarding.ui.OnboardingViewModel
-import org.koin.core.module.dsl.viewModelOf
+import kpt.feature.onboarding.ui.currentOnboardingPlatform
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Koin bindings for the onboarding feature's view model. */
+/** Koin bindings for the onboarding feature's view model; the platform picks the page set. */
 val OnboardingModule = module {
-    viewModelOf(::OnboardingViewModel)
+    viewModel { OnboardingViewModel(userDataRepository = get(), platform = currentOnboardingPlatform) }
 }

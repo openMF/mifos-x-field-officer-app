@@ -510,16 +510,16 @@ object KptSharedAxis
 ```
 Shared-axis-X enter/exit factories, per Material Motion. Use for **forward/back navigation in a single stack** — pushing onto the stack slides left-and-fades, popping reverses.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:220</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:308</code></summary>
 
 ```kotlin
-                transitionSpec = {
-                    if (targetState.ordinal > initialState.ordinal) {
-                        KptSharedAxis.enterForward(motion) togetherWith KptSharedAxis.exitForward(motion)
-                    } else {
-                        KptSharedAxis.enterBack(motion) togetherWith KptSharedAxis.exitBack(motion)
-                    }
-                },
+    when {
+        reduceMotion -> fadeIn(tween(motion.durationMedium1)) togetherWith fadeOut(tween(motion.durationMedium1))
+        targetState > initialState -> KptSharedAxis.enterForward(motion) togetherWith KptSharedAxis.exitForward(motion)
+        else -> KptSharedAxis.enterBack(motion) togetherWith KptSharedAxis.exitBack(motion)
+    }
+
+/** The intro pages swipe forward; Before you start and privacy move on only through their own buttons. */
 ```
 
 </details>

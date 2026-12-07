@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 971 tracked files — 507× `.kt`, 195× `.xml`, 191× `.png`, 45× `.md`, 24× `.kts`
+> **Measured:** 1017 tracked files — 524× `.kt`, 197× `.png`, 195× `.xml`, 45× `.md`, 24× `.kts`
 
 ## Shape
 
@@ -9,10 +9,10 @@
 |---|---:|
 | `feature/client/` | 150 |
 | `feature/loan/` | 93 |
+| `feature/onboarding/` | 92 |
 | `feature/settings/` | 85 |
 | `feature/home/` | 62 |
 | `feature/profile/` | 49 |
-| `feature/onboarding/` | 46 |
 | `feature/savings/` | 43 |
 | `feature/offlinesync/` | 40 |
 | `feature/center/` | 37 |
@@ -53,7 +53,7 @@
 | `feature:note` | 17 Kotlin files — [guide](feature/note.md) |
 | `feature:notification` | 7 Kotlin files — [guide](feature/notification.md) |
 | `feature:offlinesync` | 10 Kotlin files — [guide](feature/offlinesync.md) |
-| `feature:onboarding` | 9 Kotlin files — [guide](feature/onboarding.md) |
+| `feature:onboarding` | 26 Kotlin files — [guide](feature/onboarding.md) |
 | `feature:pathtracking` | 7 Kotlin files — [guide](feature/pathtracking.md) |
 | `feature:profile` | 14 Kotlin files — [guide](feature/profile.md) |
 | `feature:report` | 17 Kotlin files — [guide](feature/report.md) |
@@ -82,7 +82,7 @@
 | `feature/note/` | 30 | [note](feature/note.md) |
 | `feature/notification/` | 34 | [notification](feature/notification.md) |
 | `feature/offlinesync/` | 40 | [offlinesync](feature/offlinesync.md) |
-| `feature/onboarding/` | 46 | [onboarding](feature/onboarding.md) |
+| `feature/onboarding/` | 92 | [onboarding](feature/onboarding.md) |
 | `feature/pathtracking/` | 33 | [pathtracking](feature/pathtracking.md) |
 | `feature/profile/` | 49 | [profile](feature/profile.md) |
 | `feature/report/` | 27 | [report](feature/report.md) |

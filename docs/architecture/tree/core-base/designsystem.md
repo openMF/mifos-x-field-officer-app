@@ -2175,16 +2175,16 @@ data class Motion(
 ```
 Shared motion specs — durations, easings, and motion-pattern parameters. Values align with Material 3 motion guidance (https://m3.material.io/styles/motion/easing-and-duration). All durations in milliseconds.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:75</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:152</code></summary>
 
 ```kotlin
-        CompositionLocalProvider(
-            LocalFinanceColors provides financeColors,
-            LocalMotion provides Motion(),
-            LocalSpacing provides Spacing(),
-            LocalElevation provides Elevation(),
-            LocalScreenStateDefaults provides screenStateDefaults,
-        ) {
+internal fun OnboardingHero(
+    page: OnboardingPage,
+    reduceMotion: Boolean,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val overlay = page.overlayFile()
 ```
 
 </details>
