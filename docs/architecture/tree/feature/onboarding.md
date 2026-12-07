@@ -1,7 +1,7 @@
 # `feature/onboarding/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 93 tracked files — 26× `.kt`, 22× `.png`, 21× `.xml`, 12× `.webp`, 11× `.json`
+> **Measured:** 92 tracked files — 26× `.kt`, 21× `.xml`, 21× `.png`, 12× `.webp`, 11× `.json`
 
 **26 Kotlin files** — 1 screen(s), 1 ViewModel(s).
 
@@ -46,10 +46,10 @@ swipes move between pages; back on the first page leaves without saving.
 
 Like the other `feature/` starters, this module is fork-owned once forked: a template sync never overwrites it.
 
-<!-- api-docs:begin module=feature/onboarding sha=4e9fa1780ce49b8f1152f27650a963654f4ccd81 -->
+<!-- api-docs:begin module=feature/onboarding sha=a20b542c06e6a7041fdfd0ca40dff9208b76985a -->
 ## API reference
 
-_Generated from `feature/onboarding` at tree `4e9fa1780ce4` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/onboarding` at tree `a20b542c06e6` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -127,7 +127,6 @@ Stable handles for the onboarding screen — the Preview, the Compose UI test an
 - `const val SCREEN = "onboarding_pager"` — The screen root.
 - `const val HERO = "onboarding_hero"` — The hero illustration (key frame + Lottie overlay).
 - `const val HERO_SMALL = "onboarding_hero_small"` — The small hero on Before you start and the privacy page.
-- `const val INSTITUTION = "onboarding_institution"` — The institution logo + name, top start.
 - `const val SKIP = "onboarding_skip"` — Skip, on the intro and step pages.
 - `const val STEPPER = "onboarding_stepper"` — The 1 · 2 · 3 · 4 stepper (wide layouts).
 - `const val TITLE = "onboarding_title"` — The page's title.
@@ -138,6 +137,7 @@ Stable handles for the onboarding screen — the Preview, the Compose UI test an
 - `const val PERMISSIONS_TITLE = "onboarding_permissions_title"` — "Before you start".
 - `const val PERMISSION_LOCATION = "onboarding_permission_location"` — The Location row.
 - `const val PERMISSION_CAMERA = "onboarding_permission_camera"` — The Camera row.
+- `const val PERMISSION_NOTIFICATIONS = "onboarding_permission_notifications"` — The Notifications row.
   _…more members; read the file._
 
 ### `feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingViewModel.kt`
@@ -187,7 +187,7 @@ enum class OnboardingPermission
 ```
 A device permission onboarding asks for.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:340</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:300</code></summary>
 
 ```kotlin
             when (page) {
@@ -206,7 +206,7 @@ enum class OnboardingPermissionStatus
 ```
 The answer a permission row shows.
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:446</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:406</code></summary>
 
 ```kotlin
 internal fun PermissionRow(

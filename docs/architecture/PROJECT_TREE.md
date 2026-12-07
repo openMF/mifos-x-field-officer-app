@@ -18,7 +18,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `feature/` | 1018 | [`feature/`](tree/feature.md) |
+| `feature/` | 1017 | [`feature/`](tree/feature.md) |
 
 ## Core layers
 

@@ -1185,7 +1185,7 @@ AppLottieHero(
 
 </details>
 
-<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:160</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:157</code></summary>
 
 ```kotlin
 ) {

@@ -17,12 +17,12 @@ How this file is produced and kept current: `docs/architecture/cross-cutting/thi
 | [Bouncy Castle Licence](https://www.bouncycastle.org/licence.html) | 1 |
 | [BSD 3-Clause "New" or "Revised" License](https://spdx.org/licenses/BSD-3-Clause.html) | 2 |
 | [GNU Lesser General Public License v2.1 or later](https://spdx.org/licenses/LGPL-2.1-or-later.html) | 2 |
-| [MIT License](https://spdx.org/licenses/MIT.html) | 15 |
+| [MIT License](https://spdx.org/licenses/MIT.html) | 16 |
 | [Play Core Software Development Kit Terms of Service](https://developer.android.com/guide/playcore/license) | 5 |
 
 A library listed under two licences is offered under either.
 
-## Libraries (390)
+## Libraries (391)
 
 | Library | Artifact | Licence |
 |---|---|---|
@@ -240,6 +240,7 @@ A library listed under two licences is offered under either.
 | coil-svg | `io.coil-kt.coil3:coil-svg-android` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Compottie | `io.github.alexzhirkevich:compottie-android` | [MIT License](https://spdx.org/licenses/MIT.html) |
 | Keight | `io.github.alexzhirkevich:keight-core-android` | [MIT License](https://spdx.org/licenses/MIT.html) |
+| QRose | `io.github.alexzhirkevich:qrose-android` | [MIT License](https://spdx.org/licenses/MIT.html) |
 | auth-kt | `io.github.jan-tennert.supabase:auth-kt-android` | [MIT License](https://spdx.org/licenses/MIT.html) |
 | auth-kt | `io.github.jan-tennert.supabase:auth-kt-jvm` | [MIT License](https://spdx.org/licenses/MIT.html) |
 | postgrest-kt | `io.github.jan-tennert.supabase:postgrest-kt-android` | [MIT License](https://spdx.org/licenses/MIT.html) |

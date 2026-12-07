@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1018 tracked files — 524× `.kt`, 198× `.png`, 195× `.xml`, 45× `.md`, 24× `.kts`
+> **Measured:** 1017 tracked files — 524× `.kt`, 197× `.png`, 195× `.xml`, 45× `.md`, 24× `.kts`
 
 ## Shape
 
@@ -9,7 +9,7 @@
 |---|---:|
 | `feature/client/` | 150 |
 | `feature/loan/` | 93 |
-| `feature/onboarding/` | 93 |
+| `feature/onboarding/` | 92 |
 | `feature/settings/` | 85 |
 | `feature/home/` | 62 |
 | `feature/profile/` | 49 |
@@ -82,7 +82,7 @@
 | `feature/note/` | 30 | [note](feature/note.md) |
 | `feature/notification/` | 34 | [notification](feature/notification.md) |
 | `feature/offlinesync/` | 40 | [offlinesync](feature/offlinesync.md) |
-| `feature/onboarding/` | 93 | [onboarding](feature/onboarding.md) |
+| `feature/onboarding/` | 92 | [onboarding](feature/onboarding.md) |
 | `feature/pathtracking/` | 33 | [pathtracking](feature/pathtracking.md) |
 | `feature/profile/` | 49 | [profile](feature/profile.md) |
 | `feature/report/` | 27 | [report](feature/report.md) |
