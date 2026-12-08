@@ -9,15 +9,22 @@
  */
 package kpt.core.store.client
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kpt.core.base.store.annotation.CacheKey
+import kpt.core.base.store.annotation.FromQualifier
 import kpt.core.base.store.annotation.StoreProvider
 import kpt.core.base.store.infra.StoreFactory
 import kpt.core.database.client.dao.ClientDao
 import kpt.core.model.client.Client
+import kpt.core.model.dashboard.DashboardUser
 import kpt.core.network.mifos.client.api.ClientApi
 import kpt.core.store.mapping.toEntity
 import kpt.core.store.mapping.toModel
+import kpt.core.store.session.SessionSource
+import kpt.core.store.session.SignedInStaff
+import kpt.core.store.session.StaffScope
+import kpt.core.store.session.StaffScopedStore
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.MutableStore
 import org.mobilenativefoundation.store.store5.SourceOfTruth
@@ -29,25 +36,59 @@ import org.mobilenativefoundation.store.store5.Store
  * The app's hub entity: most other features are reached THROUGH a client, so this is the store a
  * field officer depends on most when offline. Room answers from cache immediately and a reconnect
  * refreshes it.
+ *
+ * The roster is the signed-in loan officer's own: the store reads who that is ([SignedInStaff]), so no
+ * caller passes a staff id. A user with no staff record gets every client the server lets them see.
  */
 @StoreProvider(id = "clients", ttl = "1h")
 @CacheKey(name = "LIST", key = "clients")
 fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
-): Store<Unit, List<Client>> = StoreFactory.createStore(
-    fetcher = Fetcher.of { _: Unit ->
-        service.getAllClients(b = true, offset = 0, limit = CLIENT_PAGE_LIMIT).pageItems
+    session: SessionSource,
+    @FromQualifier("dashboardUser") users: Store<Long, DashboardUser>,
+): Store<Unit, List<Client>> = clientRosterStore(
+    staff = SignedInStaff(session, users),
+    fetch = { staffId ->
+        service.getAllClients(b = true, offset = 0, limit = CLIENT_PAGE_LIMIT, staffId = staffId).pageItems
     },
-    sourceOfTruth = SourceOfTruth.of(
-        // An empty table is an empty LIST, never null — a null-for-empty reader stops the stream from
-        // ever showing "empty" once data existed (measured, `NullReaderStreamTest` in core/data).
-        reader = { _: Unit -> dao.getAllClients().map { rows -> rows.map { it.toModel() } } },
-        writer = { _: Unit, clients: List<Client> -> clients.map { it.toEntity() }.forEach { dao.insertClient(it) } },
-        delete = { _: Unit -> dao.deleteAllClients() },
-        // What the logout purge (`Store.clear()`) reaches the `Client` table through. Without it the
-        // roster survived sign-out for the next officer to read.
-        deleteAll = { dao.deleteAllClients() },
+    saved = { staffId ->
+        val rows = if (staffId != null) dao.getClientsByStaffId(staffId) else dao.getAllClients()
+        rows.map { list -> list.map { it.toModel() } }
+    },
+    save = { clients -> clients.map { it.toEntity() }.forEach { dao.insertClient(it) } },
+    deleteAll = { dao.deleteAllClients() },
+)
+
+/**
+ * The roster store over its network and database calls; a null staff id in either means every client.
+ *
+ * @param staff who is signed in
+ * @param fetch reads the clients from the server
+ * @param saved observes the saved clients
+ * @param save saves fetched clients
+ * @param deleteAll deletes every saved client
+ */
+internal fun clientRosterStore(
+    staff: SignedInStaff,
+    fetch: suspend (staffId: Long?) -> List<Client>,
+    saved: (staffId: Long?) -> Flow<List<Client>>,
+    save: suspend (List<Client>) -> Unit,
+    deleteAll: suspend () -> Unit,
+): Store<Unit, List<Client>> = StaffScopedStore(
+    staff = staff,
+    byStaff = StoreFactory.createStore(
+        fetcher = Fetcher.of { scope: StaffScope -> fetch(scope.staffId) },
+        sourceOfTruth = SourceOfTruth.of(
+            // An empty table is an empty LIST, never null — a null-for-empty reader stops the stream from
+            // ever showing "empty" once data existed (measured, `NullReaderStreamTest` in core/data).
+            reader = { scope: StaffScope -> saved(scope.staffId) },
+            writer = { _: StaffScope, clients: List<Client> -> save(clients) },
+            delete = { _: StaffScope -> deleteAll() },
+            // What the logout purge (`Store.clear()`) reaches the `Client` table through. Without it the
+            // roster survived sign-out for the next officer to read.
+            deleteAll = { deleteAll() },
+        ),
     ),
 )
 
