@@ -199,9 +199,9 @@ object ForkBackboneRegistry {
         // graph lacks crashes ("Destination with route SearchRoute cannot be found" — device,
         // 2026-10-27, Home's Search quick action). Same screen and callbacks, opened full-screen.
         searchDestination(
-            onBackClick = { navController.popBackStackSafely() },
-            onResultClick = navController::navigateToSearchResult,
-            onCreate = navController::navigateToCreate,
+            onBack = { navController.popBackStackSafely() },
+            onOpen = navController::navigateToSearchResult,
+            onOpenRecent = navController::navigateToRecentRecord,
         )
         loanQueueDestination(
             onBack = { navController.popBackStackSafely() },
@@ -231,6 +231,7 @@ internal fun NavController.navigateHome(target: HomeNavigation) {
         is HomeNavigation.Report -> navigateToReport(target.name)
         HomeNavigation.Reports -> navigateToReports()
         is HomeNavigation.Record -> navigateToRecent(target.kind, target.id)
+        is HomeNavigation.SearchResult -> navigateToSearchResult(target.type, target.id)
         else -> navigateFromAvatarMenu(target)
     }
 }
@@ -246,7 +247,7 @@ private fun NavController.navigateFromAvatarMenu(target: HomeNavigation) {
     }
 }
 
-private fun NavController.navigateToRecent(kind: RecentKind, id: Long) = when (kind) {
+internal fun NavController.navigateToRecent(kind: RecentKind, id: Long) = when (kind) {
     RecentKind.CLIENT -> navigateToClientProfile(id.toInt())
     RecentKind.GROUP -> navigateToGroupsDetail(id.toInt())
     RecentKind.CENTER -> navigateToCenterDetail(id.toInt())

@@ -7,6 +7,8 @@
  *
  * See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
  */
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package kpt.feature.home.dashboard
 
 import androidx.compose.foundation.background
@@ -27,26 +29,34 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.designsystem.layout.currentWindowWidth
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.model.search.SearchScope
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_create
+import kpt.feature.home.search.GlobalSearchBar
+import kpt.feature.home.search.GlobalSearchOverlay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
@@ -65,7 +75,23 @@ fun HomeDashboardScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    HomeContent(state = state, onAction = viewModel::trySendAction, onNavigate = onNavigate, modifier = modifier)
+    // Global search (D5): the bar is its collapsed end, the overlay grows out of it. Everything Home can read.
+    val search = rememberSearchBarState()
+    HomeContent(
+        state = state,
+        onAction = viewModel::trySendAction,
+        onNavigate = onNavigate,
+        modifier = modifier,
+        search = search,
+        searchOverlay = {
+            GlobalSearchOverlay(
+                state = search,
+                scope = SearchScope.Everything,
+                onOpen = { type, id -> onNavigate(HomeNavigation.SearchResult(type, id)) },
+                onOpenRecent = { onNavigate(HomeNavigation.Record(it.kind, it.id)) },
+            )
+        },
+    )
 }
 
 /** Stateless Home, for previews and tests. [hour] picks the greeting; [width] the layout. */
@@ -77,8 +103,19 @@ internal fun HomeContent(
     modifier: Modifier = Modifier,
     hour: Int = currentHour(),
     width: WindowWidth = currentWindowWidth(),
+    search: SearchBarState? = null,
+    searchOverlay: @Composable () -> Unit = {},
 ) {
     val compact = width == WindowWidth.Compact
+    // With the overlay, everything that asks for Search (the bar, an action that first picks a client) opens it.
+    val coroutines = rememberCoroutineScope()
+    val navigate: (HomeNavigation) -> Unit = { target ->
+        if (target == HomeNavigation.Search && search != null) {
+            coroutines.launch { search.animateToExpanded() }
+        } else {
+            onNavigate(target)
+        }
+    }
     val fab = compact && state.canCreate && !state.isLoading && !state.isError
     Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         Column(
@@ -91,9 +128,9 @@ internal fun HomeContent(
                     .fillMaxWidth()
                     .padding(horizontal = pageMargin(compact)),
             ) {
-                Top(state, onAction, onNavigate)
+                Top(state, onAction, navigate, search)
                 Spacer(Modifier.height(16.dp))
-                Body(state, onAction, onNavigate, hour, width)
+                Body(state, onAction, navigate, hour, width)
                 Spacer(Modifier.height(if (fab) FAB_CLEARANCE else 24.dp))
             }
         }
@@ -103,7 +140,8 @@ internal fun HomeContent(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             )
         }
-        Overlays(state, onAction, onNavigate)
+        Overlays(state, onAction, navigate)
+        if (search != null && state.searchable) searchOverlay()
     }
 }
 
@@ -113,17 +151,25 @@ private fun ColumnScope.Top(
     state: HomeState,
     onAction: (HomeAction) -> Unit,
     onNavigate: (HomeNavigation) -> Unit,
+    search: SearchBarState?,
 ) {
     Spacer(Modifier.height(16.dp))
-    HomeSearchBar(
-        hint = state.searchHint,
-        sync = state.sync,
-        initials = state.greeting.initials,
-        firstName = state.greeting.firstName,
-        onSearch = { onNavigate(HomeNavigation.Search) },
-        onSync = { onNavigate(HomeNavigation.OfflineSync) },
-        onAvatar = { onAction(HomeAction.AvatarMenu(open = true)) },
-    )
+    val bar: @Composable (onSearch: (() -> Unit)?) -> Unit = { onSearch ->
+        HomeSearchBar(
+            hint = state.searchHint,
+            sync = state.sync,
+            initials = state.greeting.initials,
+            firstName = state.greeting.firstName,
+            onSearch = onSearch,
+            onSync = { onNavigate(HomeNavigation.OfflineSync) },
+            onAvatar = { onAction(HomeAction.AvatarMenu(open = true)) },
+        )
+    }
+    if (search != null && state.searchable) {
+        GlobalSearchBar(search) { open -> bar(open) }
+    } else {
+        bar({ onNavigate(HomeNavigation.Search) }.takeIf { state.searchable })
+    }
     Spacer(Modifier.height(8.dp))
     state.sync.firstSync?.let { progress ->
         FirstSyncRow(progress, onClick = { onNavigate(HomeNavigation.OfflineSync) }, Modifier.padding(top = 4.dp))

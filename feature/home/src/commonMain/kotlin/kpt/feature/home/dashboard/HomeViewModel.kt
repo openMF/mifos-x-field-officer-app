@@ -67,6 +67,7 @@ import kpt.core.model.objects.users.User
 import kpt.core.model.offline.SyncJobStatus
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.utils.ServerConfig
+import kpt.feature.home.search.searchTypes
 
 /**
  * The D4 Home (MIFOSAC-860, home ui.yaml + data-flow.yaml): one Home per role, each module its own stream and its
@@ -174,6 +175,7 @@ class HomeViewModel(
                 ),
                 actions = HomeQuickAction.entries.filter { it.isAllowed(access) },
                 canCreate = access.canCreateAnything(),
+                searchable = access.searchTypes().isNotEmpty(),
                 allActions = allowedActions(access),
             )
         }
@@ -523,6 +525,16 @@ internal fun Access.canDecide(): Boolean =
 internal fun Access.canCreateAnything(): Boolean =
     listOf(AppFeature.CLIENT, AppFeature.LOAN, AppFeature.SAVINGSACCOUNT, AppFeature.GROUP)
         .any { isAllowed(it, UserAction.CREATE) }
+
+/** The search placeholder for what this user can do — Home's bar and the search field say the same. */
+internal fun Access.searchHint(): SearchHint {
+    val actions = HomeQuickAction.entries.filter { it.isAllowed(this) }
+    return when {
+        actions.any { !it.decides && it != HomeQuickAction.REPORTS } -> SearchHint.Records
+        actions.any { it.decides } || hasAnyCheckerRight() -> SearchHint.Branch
+        else -> SearchHint.Reading
+    }
+}
 
 private fun HomeQuickAction.isAllowed(access: Access): Boolean = when (this) {
     HomeQuickAction.COLLECT -> access.canView(AppFeature.COLLECTIONSHEET)

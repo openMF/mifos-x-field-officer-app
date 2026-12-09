@@ -291,6 +291,8 @@ data class HomeState(
     val actions: List<HomeQuickAction> = emptyList(),
     val allActions: List<AllAction> = emptyList(),
     val canCreate: Boolean = false,
+    /** The user can read at least one kind of record, so the bar opens Search (D5: else no search at all). */
+    val searchable: Boolean = true,
     val sync: SyncStatus = SyncStatus(),
     val avatarMenuOpen: Boolean = false,
     val allActionsOpen: Boolean = false,
@@ -358,6 +360,14 @@ sealed interface HomeAction {
 sealed interface HomeNavigation {
     /** Global search (the search bar; actions that need a client first pick one there). */
     data object Search : HomeNavigation
+
+    /**
+     * A record found by global search.
+     *
+     * @property type its kind
+     * @property id its server id
+     */
+    data class SearchResult(val type: kpt.core.model.search.SearchType, val id: Long) : HomeNavigation
 
     /** Offline sync (the sync icon, the first-sync row, the avatar menu). */
     data object OfflineSync : HomeNavigation

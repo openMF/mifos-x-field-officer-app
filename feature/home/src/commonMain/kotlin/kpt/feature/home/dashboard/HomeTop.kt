@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -79,7 +80,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The top of Home (ui.yaml#search_bar): `min-h-[56px] pl-4 pr-2 rounded-full bg-light-surface-container gap-2` — search
  * icon, the [hint], the sync icon (48dp) and the avatar (a 36dp circle in a 48dp target). No app name or logo
- * (white-label). The whole bar opens Search; the icons open their own targets.
+ * (white-label). The whole bar opens Search; the icons open their own targets. [onSearch] null — no record type the
+ * user may read (D5) — drops the search icon and hint and leaves sync and the avatar.
  */
 @Composable
 internal fun HomeSearchBar(
@@ -87,7 +89,7 @@ internal fun HomeSearchBar(
     sync: SyncStatus,
     initials: String,
     firstName: String,
-    onSearch: () -> Unit,
+    onSearch: (() -> Unit)?,
     onSync: () -> Unit,
     onAvatar: () -> Unit,
     modifier: Modifier = Modifier,
@@ -99,12 +101,38 @@ internal fun HomeSearchBar(
             .heightIn(min = 56.dp)
             .clip(CircleShape)
             .background(colors.surfaceContainer)
-            .clickable(onClick = onSearch)
+            .then(if (onSearch != null) Modifier.clickable(onClick = onSearch) else Modifier)
             .padding(start = 16.dp, end = 8.dp)
             .testTag(HomeTags.SEARCH_BAR),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onSearch == null) {
+            Spacer(Modifier.weight(1f))
+        } else {
+            SearchHintText(hint, Modifier.weight(1f))
+        }
+        SyncIconButton(sync = sync, onClick = onSync)
+        val avatarCd = stringResource(Res.string.feature_home_d4_avatar_cd, firstName)
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onAvatar)
+                .semantics { contentDescription = avatarCd }
+                .testTag(HomeTags.AVATAR),
+            contentAlignment = Alignment.Center,
+        ) {
+            Initials(initials, Modifier.size(36.dp))
+        }
+    }
+}
+
+/** The bar's search icon and [hint], which fill the space before the sync icon. */
+@Composable
+private fun SearchHintText(hint: SearchHint, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Search, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
         Text(
             text = stringResource(
@@ -120,19 +148,6 @@ internal fun HomeSearchBar(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        SyncIconButton(sync = sync, onClick = onSync)
-        val avatarCd = stringResource(Res.string.feature_home_d4_avatar_cd, firstName)
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onAvatar)
-                .semantics { contentDescription = avatarCd }
-                .testTag(HomeTags.AVATAR),
-            contentAlignment = Alignment.Center,
-        ) {
-            Initials(initials, Modifier.size(36.dp))
-        }
     }
 }
 

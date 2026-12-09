@@ -20,6 +20,8 @@ import kpt.core.datastore.offline.SettingsOfflineSyncSettingsStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
 import kpt.core.datastore.prefs.UserPreferencesRepository
+import kpt.core.datastore.search.RecentSearchStore
+import kpt.core.datastore.search.SettingsRecentSearchStore
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -51,6 +53,7 @@ val ForkDatastoreModule = module {
             secureSettings = get<Settings>(named("secure")),
         )
     }
+    single<RecentSearchStore> { SettingsRecentSearchStore(plainSettings = get<Settings>(named("plain"))) }
     single<DocumentListPreferencesStore> {
         SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
     }

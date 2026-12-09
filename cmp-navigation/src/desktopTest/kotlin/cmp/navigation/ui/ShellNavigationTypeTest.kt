@@ -31,4 +31,15 @@ class ShellNavigationTypeTest {
 
     @Test
     fun wideWindowsGetThePermanentDrawer() = assertEquals(ShellNavigationType.Drawer, at(1280f))
+
+    @Test
+    fun searchKeepsTheRailAndDrawerButNotTheBottomBar() {
+        // D5 (search ui.yaml#shell): full-screen search view on a phone; the rail or drawer stays beside it.
+        assertEquals(false, showsNavigation(ShellNavigationType.Bar, onTabRoot = false, keepsSideNavigation = true))
+        assertEquals(true, showsNavigation(ShellNavigationType.Rail, onTabRoot = false, keepsSideNavigation = true))
+        assertEquals(true, showsNavigation(ShellNavigationType.Drawer, onTabRoot = false, keepsSideNavigation = true))
+        // Any other drill-down hides the navigation, as before.
+        assertEquals(false, showsNavigation(ShellNavigationType.Rail, onTabRoot = false, keepsSideNavigation = false))
+        assertEquals(true, showsNavigation(ShellNavigationType.Bar, onTabRoot = true, keepsSideNavigation = false))
+    }
 }

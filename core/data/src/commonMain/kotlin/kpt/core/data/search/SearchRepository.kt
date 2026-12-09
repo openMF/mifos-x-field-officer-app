@@ -11,8 +11,8 @@ package kpt.core.data.search
 
 import kotlinx.coroutines.CoroutineScope
 import kpt.core.base.store.screen.ScreenDataStream
-import kpt.core.model.objects.SearchedEntity
-import kpt.core.model.search.SearchResourcesKey
+import kpt.core.model.search.GlobalSearchKey
+import kpt.core.model.search.SearchHit
 
 /**
  * Fineract resource search — the read behind the Home tab.
@@ -24,10 +24,9 @@ import kpt.core.model.search.SearchResourcesKey
 interface SearchRepository {
 
     /**
-     * Results for [key], served through the store so the last answer still renders with no signal.
-     *
-     * A BLANK query returns empty without reaching the server — see [SearchRepositoryImpl]. The
-     * search endpoint treats an empty `query` as unfiltered and would return the whole directory.
+     * Global search (D5) for [key], over the `globalSearch` store (NETWORK_WITH_CACHE): content at once from the
+     * records downloaded on this device, `isRefreshing` while `GET /search` is asked, the merged rows when it answers,
+     * and `lastError` on the content when the server could not be reached or failed — the device rows stay.
      */
-    fun searchStream(key: SearchResourcesKey, scope: CoroutineScope): ScreenDataStream<List<SearchedEntity>>
+    fun searchStream(key: GlobalSearchKey, scope: CoroutineScope): ScreenDataStream<List<SearchHit>>
 }

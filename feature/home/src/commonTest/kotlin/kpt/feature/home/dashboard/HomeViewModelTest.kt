@@ -341,6 +341,13 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun searchIsOfferedOnlyWithAReadableRecordType() = runTest(dispatcher) {
+        // D5 (search ui.yaml#permissions.none_readable): no readable type → no search, never an empty search screen.
+        assertTrue(Fixture(setOf("READ_CLIENT")).vm.stateFlow.first { it.ready }.searchable)
+        assertFalse(Fixture(setOf("READ_REPORT", "READ_Active Loans")).vm.stateFlow.first { it.ready }.searchable)
+    }
+
+    @Test
     fun branchTodayWithNoFigureIsNotShown() = runTest(dispatcher) {
         // Device-found 2026-12-09 (sandbox administrator): no loan book and nothing due drew an empty "— —" card.
         val f = Fixture(officer + "APPROVE_LOAN")

@@ -33,7 +33,8 @@ import androidx.navigation.navOptions
 import cmp.navigation.registry.DashboardTopBar
 import cmp.navigation.registry.ForkBackboneRegistry
 import cmp.navigation.registry.ForkTabRegistry
-import cmp.navigation.registry.navigateToCreate
+import cmp.navigation.registry.SearchRoute
+import cmp.navigation.registry.navigateToRecentRecord
 import cmp.navigation.registry.navigateToSearch
 import cmp.navigation.registry.navigateToSearchResult
 import cmp.navigation.registry.rememberSignedInInitials
@@ -42,6 +43,7 @@ import cmp.navigation.ui.KptRootScaffold
 import cmp.navigation.ui.ScaffoldNavigationData
 import cmp.navigation.ui.logDestinationChanged
 import cmp.navigation.ui.rememberKptNavController
+import cmp.navigation.utils.toObjectNavigationRoute
 import io.github.mobilebytelabs.kmptoolkit.firebase.compose.rememberAnalyticsHelper
 import kotlinx.collections.immutable.toImmutableList
 import kpt.core.base.data.infra.NetworkMonitor
@@ -155,6 +157,7 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
                 }
             },
             shouldShowNavigation = isTabRoot,
+            keepsSideNavigation = navBackStackEntry.isCurrentRoute(SEARCH_ROUTE),
             // Named tabs. The app being ported labels all four (Home · Clients · Centers · Groups)
             // and a field officer picks between them by name, not by a monochrome glyph.
             showLabels = true,
@@ -212,14 +215,10 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
 
             // Search, reached from the top bar's magnifier rather than from a tab.
             searchDestination(
-                onBackClick = { navController.popBackStackSafely() },
-                // Both on the OUTER controller: search sits in this INNER (bottom-bar) host, but every
-                // destination it opens — the five entity details and the three create forms — is a
-                // feature destination registered on the outer graph (`ForkFeatureRegistry`). On the
-                // inner controller `navigate()` threw "Destination … cannot be found" and crashed
-                // the app (device, 2026-10-25: the FAB's Create centre).
-                onResultClick = outerNavController::navigateToSearchResult,
-                onCreate = outerNavController::navigateToCreate,
+                onBack = { navController.popBackStackSafely() },
+                // Records live on the OUTER graph: opened full-screen, as every drill-down is.
+                onOpen = outerNavController::navigateToSearchResult,
+                onOpenRecent = outerNavController::navigateToRecentRecord,
             )
 
             // Fork INLINE extra-tab top screens (ForkTabRegistry.extraInlineTabDestinations). Registered in
@@ -271,6 +270,9 @@ private fun NavController.navigateToTabOrRoot(
         )
     }
 }
+
+/** Search's route string, to keep the rail or drawer beside it. */
+private val SEARCH_ROUTE: String = SearchRoute.toObjectNavigationRoute()
 
 private fun NavBackStackEntry?.isCurrentRoute(route: String): Boolean = this
     ?.destination

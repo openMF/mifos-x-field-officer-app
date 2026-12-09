@@ -9,14 +9,16 @@
  */
 package kpt.feature.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import kpt.core.base.store.screen.ScreenState
+import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.theme.KptTheme
-import kpt.feature.home.search.SearchBodyContent
-import kpt.feature.home.search.SearchState
 import kpt.feature.home.ui.TestTags
 import kotlin.test.Test
 
@@ -43,13 +45,7 @@ class HomeScreenUiTest {
             KptTheme {
                 HomeScreen(
                     onSettingsClick = {},
-                    homeBody = {
-                        SearchBodyContent(
-                            results = ScreenState.Empty,
-                            state = SearchState(),
-                            onAction = {},
-                        )
-                    },
+                    homeBody = { Box(Modifier.size(1.dp).testTag(TestTags.Home.SEARCH)) },
                 )
             }
         }

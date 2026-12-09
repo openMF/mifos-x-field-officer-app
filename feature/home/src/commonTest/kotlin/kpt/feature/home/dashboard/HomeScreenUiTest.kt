@@ -75,6 +75,15 @@ class HomeScreenUiTest {
     }
 
     @Test
+    fun withNothingToSearchTheBarKeepsSyncAndTheAvatarButOpensNoSearch() = runComposeUiTest {
+        setContent(screen(officer.copy(searchable = false)))
+        onNodeWithTag(HomeTags.SEARCH_BAR).performClick()
+        onNodeWithTag(HomeTags.AVATAR).assertIsDisplayed()
+        onNodeWithText("Search clients, groups, loans").assertDoesNotExist()
+        assertEquals(emptyList(), targets)
+    }
+
+    @Test
     fun theFieldOfficerGreetingAndNextStopShowAndStartCollectionOpensTheSheet() = runComposeUiTest {
         setContent(screen(officer))
         onNodeWithText("Good morning, Asha").assertIsDisplayed()

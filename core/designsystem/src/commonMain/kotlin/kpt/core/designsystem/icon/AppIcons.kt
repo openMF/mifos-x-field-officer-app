@@ -107,6 +107,7 @@ import androidx.compose.material.icons.outlined.HomeWork
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.MobileFriendly
@@ -118,6 +119,7 @@ import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Redo
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.RequestQuote
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
@@ -149,6 +151,7 @@ import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -696,4 +699,13 @@ object AppIcons {
 
     /** `BarChartOutlined` icon (Icons.Outlined.BarChart) — the Reports tab. */
     val BarChartOutlined = Icons.Outlined.BarChart
+
+    /** `History` icon (Icons.Rounded.History) — a recent search. */
+    val History = Icons.Rounded.History
+
+    /** `LocationCity` icon (Icons.Outlined.LocationCity) — a centre in search. */
+    val LocationCity = Icons.Outlined.LocationCity
+
+    /** `RequestQuote` icon (Icons.Outlined.RequestQuote) — a loan account in search. */
+    val RequestQuote = Icons.Outlined.RequestQuote
 }

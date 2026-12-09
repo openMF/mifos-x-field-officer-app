@@ -14,12 +14,13 @@ package kpt.core.data.testing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.search.SearchRepository
-import kpt.core.model.objects.SearchedEntity
-import kpt.core.model.search.SearchResourcesKey
+import kpt.core.model.search.GlobalSearchKey
+import kpt.core.model.search.SearchHit
 
 /**
  * Test double for [SearchRepository], owned by the module that owns the CONTRACT.
@@ -40,26 +41,44 @@ import kpt.core.model.search.SearchResourcesKey
 class FakeSearchRepository : SearchRepository {
 
     /** Live state per key, so a test can resolve searches out of order. */
-    val states = mutableMapOf<SearchResourcesKey, MutableStateFlow<ScreenState<List<SearchedEntity>>>>()
+    val states = mutableMapOf<GlobalSearchKey, MutableStateFlow<ScreenState<List<SearchHit>>>>()
 
     /** Every key asked for, in order — proves WHAT was searched, not merely that something was. */
-    val requested = mutableListOf<SearchResourcesKey>()
+    val requested = mutableListOf<GlobalSearchKey>()
 
     private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
 
-    override fun searchStream(
-        key: SearchResourcesKey,
-        scope: CoroutineScope,
-    ): ScreenDataStream<List<SearchedEntity>> {
+    /** Retry asks for a fresh fetch; replayed so a test can count them. */
+    private val forced = MutableSharedFlow<Unit>(replay = 8)
+
+    /** How many times Retry reached a stream. */
+    val retries: Int get() = forced.replayCache.size
+
+    override fun searchStream(key: GlobalSearchKey, scope: CoroutineScope): ScreenDataStream<List<SearchHit>> {
         requested += key
-        return screenDataStreamForTesting(stateFor(key), refreshTrigger = refreshes)
+        return screenDataStreamForTesting(stateFor(key), refreshTrigger = refreshes, forceFreshTrigger = forced)
     }
 
-    /** Answer [key] with [found] — an empty Content when nothing is passed, as the real stream does. */
-    fun resolve(key: SearchResourcesKey, vararg found: SearchedEntity) {
-        stateFor(key).value = ScreenState.Content(found.toList())
+    /** The device's rows for [key], with the server still asked. */
+    fun device(key: GlobalSearchKey, vararg hits: SearchHit) {
+        stateFor(key).value = ScreenState.Content(hits.toList(), freshnessSignal = refreshing(true))
     }
 
-    private fun stateFor(key: SearchResourcesKey) =
+    /** The merged answer for [key] once the server replied — an empty Content when nothing is passed. */
+    fun resolve(key: GlobalSearchKey, vararg hits: SearchHit) {
+        stateFor(key).value = ScreenState.Content(hits.toList(), freshnessSignal = refreshing(false))
+    }
+
+    /** The server failed with [error]; the device's [hits] stay. */
+    fun fail(key: GlobalSearchKey, error: Throwable, vararg hits: SearchHit) {
+        stateFor(key).value = ScreenState.Content(
+            hits.toList(),
+            freshnessSignal = refreshing(false).copy(lastError = error),
+        )
+    }
+
+    private fun refreshing(on: Boolean) = FreshnessSignal.initial().copy(isRefreshing = on)
+
+    private fun stateFor(key: GlobalSearchKey) =
         states.getOrPut(key) { MutableStateFlow(ScreenState.Loading) }
 }

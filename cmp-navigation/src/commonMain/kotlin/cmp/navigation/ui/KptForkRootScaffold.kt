@@ -74,9 +74,13 @@ fun KptRootScaffold(
     content: @Composable () -> Unit,
 ) {
     val navigationType = shellNavigationType(currentWindowAdaptiveInfoV2().windowSizeClass)
-    val hasNavigationItems = navigationData?.shouldShowNavigation == true
-    val isNavigationRailVisible = navigationType != ShellNavigationType.Bar && hasNavigationItems
-    val isNavigationBarVisible = navigationType == ShellNavigationType.Bar && hasNavigationItems
+    val visible = navigationData != null && showsNavigation(
+        type = navigationType,
+        onTabRoot = navigationData.shouldShowNavigation,
+        keepsSideNavigation = navigationData.keepsSideNavigation,
+    )
+    val isNavigationRailVisible = navigationType != ShellNavigationType.Bar && visible
+    val isNavigationBarVisible = navigationType == ShellNavigationType.Bar && visible
     Scaffold(
         modifier = modifier,
         topBar = topBar,
@@ -161,6 +165,13 @@ fun KptRootScaffold(
 
 /** Which navigation surface the shell draws: home ui.yaml#navigation (compact · medium · expanded). */
 internal enum class ShellNavigationType { Bar, Rail, Drawer }
+
+/**
+ * Whether the shell draws its navigation: always on a tab root; off one only where the destination [keepsSideNavigation]
+ * and the navigation is a rail or drawer — never the compact bar.
+ */
+internal fun showsNavigation(type: ShellNavigationType, onTabRoot: Boolean, keepsSideNavigation: Boolean): Boolean =
+    onTabRoot || (keepsSideNavigation && type != ShellNavigationType.Bar)
 
 /**
  * Bar under 600dp, rail from 600dp, permanent drawer from the Material "large" width (1200dp). The spec writes
