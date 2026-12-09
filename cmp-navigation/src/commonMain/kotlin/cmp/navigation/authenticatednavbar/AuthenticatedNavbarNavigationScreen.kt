@@ -16,7 +16,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
@@ -115,6 +117,8 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
     val navigationItems = remember(access) { ForkTabRegistry.visibleTabs(access).toImmutableList() }
     // The top bar's connection pill reads the app's own NetworkMonitor (Stitch shell: "● Online").
     val online by koinInject<NetworkMonitor>().isOnline.collectAsState(initial = true)
+    // The rail's and drawer's Create (D4): the fork's All actions sheet over the current tab.
+    var createOpen by remember { mutableStateOf(false) }
 
     // The dashboard chrome belongs to TAB ROOTS, and to exactly the destinations the bottom bar
     // also serves — one condition for both bars, so they can never disagree. A drill-down (client
@@ -154,9 +158,14 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
             // Named tabs. The app being ported labels all four (Home · Clients · Centers · Groups)
             // and a field officer picks between them by name, not by a monochrome glyph.
             showLabels = true,
+            onCreate = { createOpen = true }.takeIf { ForkBackboneRegistry.canCreate(access) },
         ),
+        overlay = {
+            if (createOpen) ForkBackboneRegistry.createSheet(outerNavController) { createOpen = false }
+        },
         topBar = {
-            if (!isTabRoot) return@KptRootScaffold
+            val selected = navigationItems.find { navBackStackEntry.isCurrentRoute(it.startDestinationRoute) }
+            if (selected?.testTag !in ForkTabRegistry.tabsWithShellTopBar) return@KptRootScaffold
             DashboardTopBar(
                 online = online,
                 onSearchIconClick = { navController.navigateToSearch() },

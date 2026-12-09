@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d일 전</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">오프라인 준비하기</string>
+    <string name="feature_offlinesync_first_run_body">신호가 없는 마을에서도 일할 수 있도록 오늘 필요한 데이터를 다운로드하세요.</string>
+    <string name="feature_offlinesync_first_run_office">담당 지점: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">대출 및 저축 상품</string>
+    <string name="feature_offlinesync_first_run_permissions">내 권한</string>
+    <string name="feature_offlinesync_first_run_size">약 %1$s · Wi-Fi 권장</string>
+    <string name="feature_offlinesync_first_run_download">지금 다운로드</string>
+    <string name="feature_offlinesync_first_run_later">나중에</string>
+    <string name="feature_offlinesync_first_run_downloading">준비 중…</string>
+    <string name="feature_offlinesync_first_run_progress">고객 %2$d명 중 %1$d명 · %4$s 중 %3$s</string>
+    <string name="feature_offlinesync_first_run_background">계속 진행하셔도 됩니다. 백그라운드에서 완료됩니다.</string>
+    <string name="feature_offlinesync_first_run_paused">다운로드 일시중지됨</string>
+    <string name="feature_offlinesync_first_run_paused_line">연결이 없습니다. 다시 온라인이 되면 자동으로 재개됩니다.</string>
+    <string name="feature_offlinesync_first_run_continue">계속</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">고객 %1$d명</item>
+        <item quantity="other">고객 %1$d명</item>
+    </plurals>
 </resources>

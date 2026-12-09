@@ -8,88 +8,55 @@
 
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
+<!--
+    D2 (MIFOSAC-858) copy, 2026-12-09. Each string is the approved Stitch frame's text (idea-layer/mockups/signin/stitch)
+    and its idea-layer/_strings/strings.yaml key. The app name and organisation are never here: they come from
+    app-profile through AppInfo.appDisplayName / AppOrg.NAME. "Powered by Mifos Initiative" is core/ui's
+    core_ui_powered_by.
+-->
 <resources>
-    <string name="feature_signin_login">Login</string>
+    <!-- Header (variant C): "Sign in" over "{app} · {organisation}". -->
+    <string name="feature_signin_title">Sign in</string>
+    <!-- %1$s = app name, %2$s = organisation (app-profile). Without an organisation the app name shows alone. -->
+    <string name="feature_signin_brand_line">%1$s · %2$s</string>
+
     <string name="feature_signin_username">Username</string>
     <string name="feature_signin_password">Password</string>
-
-    <!-- Restored from 6b66e8a43 (S1 T3): absent from the authored replacement. -->
-    <string name="feature_signin_enter_credentials">Please enter your credentials</string>
-    <string name="feature_signin_error_enter_credentials">Please enter the credentials</string>
-    <string name="feature_signin_error_not_connected_internet">No internet connection</string>
+    <string name="feature_signin_login">Sign in</string>
 
     <!--
-        Deliberately carries NO number. The replacement read "Username must be at least 5
-        characters", which hardcoded a threshold into user-facing copy AND hardcoded the wrong one —
-        the rule is 4 (kpt.core.domain.validation.CredentialRules.MIN_USERNAME_LENGTH). The original
-        said "Invalid username length" for exactly this reason: copy that names a number drifts from
-        the rule silently. If a count is ever wanted here, format it from the constant.
+        The count is formatted from kpt.core.domain.validation.CredentialRules, never written here: copy that names a
+        number drifts from the rule silently (an earlier "at least 5 characters" sat beside a rule of 4).
     -->
-    <string name="feature_signin_error_username_length">Invalid username length</string>
-    <string name="feature_signin_error_password_length">Invalid password length</string>
+    <string name="feature_signin_error_username_length">Username must be at least %1$d characters</string>
+    <string name="feature_signin_error_password_length">Password must be at least %1$d characters</string>
 
-    <string name="feature_signin_error_login_failed">Login failed. Check your credentials and try again.</string>
-
-    <!--
-        No original equivalent. The old app could not tell "offline" from "rejected" — DataState had
-        no such state. MutationResult.Blocked(OFFLINE) can, so this is a deliberate addition rather
-        than a port (ledger §5).
-    -->
+    <!-- In-form error message (frame 04), replaces the old snackbar. -->
+    <string name="feature_signin_error_rejected">That username or password isn't right for this server. Check the server, then try again.</string>
+    <string name="feature_signin_error_unreachable">Could not reach the server. Check the server, then try again.</string>
     <string name="feature_signin_error_offline">You are offline. Signing in needs a connection.</string>
-    <string name="feature_signin_error_unreachable">Could not reach the server. Check the server in settings and try again.</string>
-    <string name="feature_signin_demo_credentials">Demo server. Tap a role to fill its sign-in</string>
-
-    <!-- Server-config entry point, reached from login (S1 T4). -->
-    <string name="feature_signin_update_server_config">Update server configuration</string>
-
-    <!--
-        ─────────── Added 2026-10-03 by the stitch-driven implement ───────────
-        Structure comes from the resolved stitch mockups (the design SoT per RULE-UI-SOURCE-001 US9);
-        the COPY is authored here rather than lifted from the renders. The mockups' own prompt marks
-        their concrete text as "REALISTIC SAMPLE data", and theirs read like a vendor demo
-        ("Verifying credentials with core banking...", "Successfully authenticated. Welcome!"). The
-        mockup is authoritative for what EXISTS and where it sits, not for what it says.
-    -->
-    <string name="feature_signin_username_placeholder">Enter username</string>
-    <string name="feature_signin_password_placeholder">Enter password</string>
-    <string name="feature_signin_authenticating">Signing in…</string>
-
-    <!-- a11y. Every Icon carries a contentDescription (RULE-FEATURE-A11Y-001). -->
-    <string name="feature_signin_cd_logo">App logo</string>
-    <string name="feature_signin_cd_change_instance">Change server</string>
-
-    <!--
-        Lockout copy. Both forms state WHAT HAPPENS NEXT: a throttle with no stated exit reads as a
-        dead app, and a field officer who cannot sign in has no other route into their work.
-        The plural is formatted from the live count, never hardcoded, so the copy cannot drift from
-        SignInViewModel.LOCK_AFTER_ATTEMPTS the way the old "at least 5 characters" string drifted
-        from the username rule.
-    -->
+    <string name="feature_signin_attempts_left">%1$d attempts left before sign-in is paused.</string>
     <string name="feature_signin_locked_out">Too many sign-in attempts. Signing in is paused for 5 minutes. You can still change the server if you are connecting to the wrong instance.</string>
-    <string name="feature_signin_attempts_remaining">%1$d attempts remaining before sign-in is paused.</string>
 
-    <!--
-        Consent, pinned above the fold of the action it qualifies. No v1 equivalent: the original
-        collected credentials and transmitted banking data without stating terms anywhere.
-    -->
-    <!-- Biometric unlock (v2). Names the ACCELERATOR, not the mechanism: a returning officer
-         cares that they skip typing, not that a fingerprint API is involved. -->
-    <!-- The instance chip before a server is known. Names the ACTION, since at that point there
-         is no value to state. -->
+    <!-- Standing notices (frames 05 and the app lock's sign-out). -->
+    <string name="feature_signin_offline_first">You're offline. Your first sign-in on this device needs a connection.</string>
+    <string name="feature_signin_signed_out_attempts">Too many wrong passcodes. Sign in again — your unsynced changes are kept.</string>
+
+    <!-- Server section: one list row, tenant over host. -->
+    <string name="feature_signin_server_section">Server</string>
+    <!-- %1$s = tenant; the row's screen-reader description. -->
+    <string name="feature_signin_server_link">Server · %1$s</string>
+    <!-- The row's title before a server is known. -->
     <string name="feature_signin_set_instance">Set server</string>
-    <string name="feature_signin_biometric_unlock">Unlock with biometrics</string>
-    <string name="feature_signin_error_biometric_failed">Biometric check did not match. Enter your password instead.</string>
-    <!-- %1$s = feature_signin_terms, %2$s = feature_signin_privacy_policy; each renders as an in-app link.
-         Same acceptance wording as onboarding's agreement line, so the officer reads one rule twice. -->
+
+    <!-- %1$s = feature_signin_terms, %2$s = feature_signin_privacy_policy; each renders as an in-app link. -->
     <string name="feature_signin_consent">By signing in you accept our %1$s and %2$s.</string>
     <string name="feature_signin_terms">Terms &amp; Conditions</string>
     <string name="feature_signin_privacy_policy">Privacy Policy</string>
+
+    <!-- a11y. -->
+    <string name="feature_signin_cd_show_password">Show password</string>
+    <string name="feature_signin_cd_hide_password">Hide password</string>
     <string name="feature_signin_cd_username_error">Username is invalid</string>
     <string name="feature_signin_cd_password_error">Password is invalid</string>
-    <!--
-        NOT declared: show/hide-password descriptions. AppOutlinedTextField hardcodes its own
-        ("VisibilityOn"/"VisibilityOff") and accepts no override, so a key here would be dead weight
-        that reads like a11y coverage. That hardcoded English string is a core/designsystem defect
-        (unlocalisable screen-reader text) — it belongs upstream, not worked around here.
-    -->
 </resources>

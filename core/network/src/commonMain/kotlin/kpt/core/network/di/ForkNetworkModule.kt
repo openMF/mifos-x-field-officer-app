@@ -9,8 +9,11 @@
  */
 package kpt.core.network.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import kpt.core.base.network.SupabaseConfigClient
 import kpt.core.base.network.SupabaseExtrasProvider
+import kpt.core.network.mifos.server.ServerProbe
 import org.koin.dsl.module
 
 /**
@@ -73,6 +76,19 @@ import org.koin.dsl.module
  * [NetworkModule], which the sync full-copies.
  */
 val ForkNetworkModule = module {
+    // D2a Test connection: a PLAIN client for an address that is not the server in use — no auth, no default
+    // headers, no runtime network config; 10 s and the platform's TLS validation (api.yaml#testConnection).
+    single {
+        ServerProbe(
+            HttpClient {
+                expectSuccess = false
+                install(HttpTimeout) {
+                    requestTimeoutMillis = PROBE_TIMEOUT_MS
+                    connectTimeoutMillis = PROBE_TIMEOUT_MS
+                }
+            },
+        )
+    }
     // Intentionally empty on the template — a fork adds its own non-derivable network singles here.
     // ── Supabase modules beyond Postgrest ────────────────────────────────────────────────────────
     // BOUND, not merely documented. SupabaseClientFactory resolves this with `getOrNull`, so an
@@ -106,3 +122,5 @@ val ForkNetworkModule = module {
         }
     }
 }
+
+private const val PROBE_TIMEOUT_MS = 10_000L

@@ -11,6 +11,7 @@ package cmp.navigation.rootnav
 
 import cmp.navigation.testing.FakeUserDataRepository
 import cmp.navigation.testing.defaultUserData
+import cmp.navigation.utils.toObjectNavigationRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.setMain
 import kpt.core.model.config.AppSecurityConfig
 import kpt.core.model.user.UserData
 import kpt.feature.onboarding.OnboardingRoute
+import kpt.feature.signin.SignInRoute
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -153,6 +155,18 @@ class RootNavViewModelTest {
         )
         val deadEnds = states.filter { rootTargetRoute(it) is String }
         assertEquals(emptyList(), deadEnds, "states mapped to a String are unrouted dead ends")
+    }
+
+    /**
+     * A route with arguments (SignInRoute(reason)) registers its destination with an argument template. The
+     * already-at-target guard compares route NAMES, or it never matches on sign-in and re-navigates on every re-entry.
+     */
+    @Test
+    fun theAlreadyThereGuardComparesRouteNamesWithoutArguments() {
+        val target = SignInRoute().toObjectNavigationRoute()
+        assertEquals(target, routeName("$target?reason={reason}"))
+        assertEquals(target, routeName(target))
+        assertEquals(null, routeName(null))
     }
 
     /** Signed out and locked land on sign-in, exactly as `6b66e8a43:RootNavScreen.kt` did. */

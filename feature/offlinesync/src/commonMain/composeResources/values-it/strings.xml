@@ -118,4 +118,24 @@
         <item quantity="one">%1$d giorno fa</item>
         <item quantity="other">%1$d giorni fa</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">Preparati per l'offline</string>
+    <string name="feature_offlinesync_first_run_body">Scarica ciò che ti serve oggi per lavorare nei villaggi senza segnale.</string>
+    <string name="feature_offlinesync_first_run_office">Le tue filiali: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">Prodotti di prestito e risparmio</string>
+    <string name="feature_offlinesync_first_run_permissions">Le tue autorizzazioni</string>
+    <string name="feature_offlinesync_first_run_size">Circa %1$s · meglio con Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">Scarica ora</string>
+    <string name="feature_offlinesync_first_run_later">Più tardi</string>
+    <string name="feature_offlinesync_first_run_downloading">Preparazione…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d di %2$d clienti · %3$s di %4$s</string>
+    <string name="feature_offlinesync_first_run_background">Puoi continuare: termina in background.</string>
+    <string name="feature_offlinesync_first_run_paused">Download in pausa</string>
+    <string name="feature_offlinesync_first_run_paused_line">Nessuna connessione. Riprende da solo quando torni online.</string>
+    <string name="feature_offlinesync_first_run_continue">Continua</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d cliente</item>
+        <item quantity="other">%1$d clienti</item>
+    </plurals>
 </resources>

@@ -60,117 +60,175 @@
     <string name="feature_home_dashboard_greeting_morning">صباح الخير، %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">مساء الخير، %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">مساء الخير، %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">محفظتي</string>
-    <string name="feature_home_dashboard_scope_office">الفرع: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">تحصيلات اليوم</string>
-    <string name="feature_home_dashboard_collections_due_clients">عملاء مستحقون اليوم</string>
-    <string name="feature_home_dashboard_collections_due_amount">مستحق اليوم</string>
-    <string name="feature_home_dashboard_collections_empty">لا توجد تحصيلات اليوم</string>
-    <string name="feature_home_dashboard_collections_open">فتح كشف التحصيل</string>
-    <string name="feature_home_dashboard_queue_title">قائمة العمل</string>
-    <string name="feature_home_dashboard_queue_checker">مهام المراجعة</string>
     <string name="feature_home_dashboard_queue_approval">قروض بانتظار الموافقة</string>
     <string name="feature_home_dashboard_queue_disbursal">موافق عليها، بانتظار الصرف</string>
     <string name="feature_home_dashboard_queue_pending_clients">عملاء بانتظار التفعيل</string>
-    <string name="feature_home_dashboard_queue_reschedules">طلبات إعادة جدولة معلقة</string>
-    <string name="feature_home_dashboard_queue_drafts">مسوداتي غير المتزامنة</string>
-    <string name="feature_home_dashboard_meetings_title">اجتماعات اليوم</string>
-    <string name="feature_home_dashboard_meetings_empty">لا شيء مجدول اليوم</string>
-    <string name="feature_home_dashboard_meetings_groups">المجموعات: %1$d</string>
-    <string name="feature_home_dashboard_portfolio_title">المحفظة في لمحة</string>
-    <string name="feature_home_dashboard_tile_active_clients">العملاء النشطون</string>
-    <string name="feature_home_dashboard_tile_active_loans">القروض النشطة</string>
-    <string name="feature_home_dashboard_tile_outstanding">الرصيد القائم</string>
-    <string name="feature_home_dashboard_tile_overdue">متأخر</string>
-    <string name="feature_home_dashboard_tile_in_arrears">قروض متأخرة السداد</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">رصيد الادخار</string>
-    <string name="feature_home_dashboard_tile_groups">المجموعات</string>
-    <string name="feature_home_dashboard_tile_centers">المراكز</string>
-    <string name="feature_home_dashboard_quick_actions_title">إجراءات سريعة</string>
-    <string name="feature_home_dashboard_qa_new_client">عميل جديد</string>
-    <string name="feature_home_dashboard_qa_new_group">مجموعة جديدة</string>
-    <string name="feature_home_dashboard_qa_new_center">مركز جديد</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">كشف التحصيل</string>
-    <string name="feature_home_dashboard_qa_run_reports">تشغيل التقارير</string>
-    <string name="feature_home_dashboard_qa_search">بحث</string>
-    <string name="feature_home_dashboard_qa_path_tracker">متتبع المسار</string>
-    <string name="feature_home_dashboard_settings">الإعدادات</string>
-    <string name="feature_home_dashboard_profile">الملف الشخصي</string>
     <string name="feature_home_dashboard_loan_queue_empty">لا توجد قروض في هذه القائمة</string>
-    <string name="feature_home_dashboard_queue_pending_badge">عناصر معلقة: %1$d</string>
-    <string name="feature_home_dashboard_meetings_summary">مجدولة: %1$d · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">العملاء النشطون: %1$d</string>
-    <string name="feature_home_dashboard_summary_active_loans">القروض النشطة: %1$d</string>
-    <string name="feature_home_dashboard_summary_outstanding">الرصيد القائم: %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">إجمالي المحفظة القائمة</string>
-    <string name="feature_home_dashboard_card_error">تعذر تحميل هذه البطاقة</string>
-    <string name="feature_home_dashboard_retry">إعادة المحاولة</string>
-    <string name="feature_home_dashboard_error_title">تعذر تحميل يومك</string>
-    <string name="feature_home_dashboard_error_body">تحقق من اتصالك وحاول مرة أخرى. الإجراءات السريعة لا تزال تعمل.</string>
-    <string name="feature_home_dashboard_card_error_body">لم يتم تحديث هذا القسم. البطاقات الأخرى لم تتأثر.</string>
-    <string name="feature_home_dashboard_retry_sync">إعادة المزامنة</string>
-    <string name="feature_home_dashboard_offline_label">غير متصل</string>
-    <string name="feature_home_dashboard_offline_body">تحقق من اتصالك وحاول مرة أخرى. الإجراءات السريعة والسجلات المحفوظة على هذا الجهاز متاحة دون اتصال.</string>
-    <string name="feature_home_dashboard_offline_banner_title">العمل دون اتصال</string>
-    <string name="feature_home_dashboard_offline_banner_body">تُحفظ الإدخالات الجديدة على هذا الجهاز وتتزامن تلقائيًا عند عودة الاتصال.</string>
-    <string name="feature_home_dashboard_offline_enabled">العمل دون اتصال مفعّل</string>
-    <string name="feature_home_dashboard_collections_loans_due">قروض مستحقة اليوم</string>
-    <string name="feature_home_dashboard_collections_loans_value">القروض: %1$d</string>
-    <string name="feature_home_dashboard_collections_hero_meta">العملاء: %1$d · القروض: %2$d</string>
-    <string name="feature_home_dashboard_recent_title">المفتوحة مؤخرًا</string>
-    <string name="feature_home_dashboard_recent_kind_client">عميل</string>
-    <string name="feature_home_dashboard_recent_kind_group">مجموعة</string>
-    <string name="feature_home_dashboard_recent_kind_center">مركز</string>
-    <string name="feature_home_dashboard_recent_kind_loan">قرض</string>
-    <string name="feature_home_dashboard_time_just_now">الآن</string>
-    <string name="feature_home_dashboard_time_minutes_ago">قبل %1$d د</string>
-    <string name="feature_home_dashboard_time_hours_ago">قبل %1$d س</string>
-    <string name="feature_home_dashboard_time_yesterday">أمس</string>
-    <string name="feature_home_dashboard_time_days_ago">قبل %1$d يوم</string>
-    <string name="feature_home_dashboard_collections_collected_today">المحصَّل اليوم</string>
-    <string name="feature_home_dashboard_collections_goal">الهدف: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">المتبقي: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s من الهدف</string>
-    <string name="feature_home_dashboard_collections_percent_collected">تم تحصيل %1$s</string>
-    <string name="feature_home_dashboard_collections_collected">المحصَّل</string>
-    <string name="feature_home_dashboard_collections_overdue">عملاء متأخرون</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">متأخر</string>
-    <string name="feature_home_dashboard_summary_collected">تم تحصيل %1$s</string>
-    <string name="feature_home_dashboard_summary_overdue">%1$d متأخر</string>
-    <string name="feature_home_dashboard_queue_view_all">عرض الكل</string>
-    <string name="feature_home_dashboard_meeting_center_groups">مركز · %1$d مجموعات</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">في الموعد</string>
-    <string name="feature_home_dashboard_meeting_upcoming">قادم</string>
-    <string name="feature_home_dashboard_meeting_today">اليوم</string>
-    <string name="feature_home_dashboard_tile_par_target">الهدف &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">مخزَّن: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">مخزَّن دون اتصال · %1$d سجلات</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d متاحة</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">تم رفض الوصول</string>
-    <string name="feature_home_dashboard_error_kind_not_found">غير موجود</string>
-    <string name="feature_home_dashboard_error_kind_rejected">تم رفض الطلب</string>
-    <string name="feature_home_dashboard_error_kind_server">خطأ في الخادم</string>
-    <string name="feature_home_dashboard_error_kind_offline">لا يوجد اتصال</string>
-    <string name="feature_home_dashboard_error_kind_timeout">انتهت المهلة</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">تم تسجيل الخروج</string>
-    <string name="feature_home_dashboard_error_kind_busy">طلبات كثيرة جدًا</string>
-    <string name="feature_home_dashboard_error_kind_failed">فشلت المزامنة</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
-        <item quantity="zero">العملاء: %1$d</item>
-        <item quantity="one">العملاء: %1$d</item>
-        <item quantity="two">العملاء: %1$d</item>
-        <item quantity="few">العملاء: %1$d</item>
-        <item quantity="many">العملاء: %1$d</item>
-        <item quantity="other">العملاء: %1$d</item>
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">ابحث عن العملاء والمجموعات والقروض</string>
+    <string name="feature_home_d4_search_hint_supervisor">ابحث عن الفرع والموظفين والقروض</string>
+    <string name="feature_home_d4_search_hint_viewer">ابحث عن العملاء والتقارير</string>
+    <string name="feature_home_d4_due_amount">مستحق: %1$s</string>
+    <string name="feature_home_d4_no_collections">لا تحصيلات مستحقة</string>
+    <string name="feature_home_d4_next_stop">المحطة التالية</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">بدء التحصيل</string>
+    <string name="feature_home_d4_no_meetings">لا اجتماعات اليوم · التالي في %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">لا اجتماعات اليوم</string>
+    <string name="feature_home_d4_your_actions">إجراءاتك</string>
+    <string name="feature_home_d4_more">المزيد</string>
+    <string name="feature_home_d4_act_collect">تحصيل</string>
+    <string name="feature_home_d4_act_repayment">سداد</string>
+    <string name="feature_home_d4_act_deposit">إيداع</string>
+    <string name="feature_home_d4_act_new_client">عميل جديد</string>
+    <string name="feature_home_d4_act_loan_application">طلب قرض</string>
+    <string name="feature_home_d4_act_open_savings">فتح ادخار</string>
+    <string name="feature_home_d4_act_add_note">إضافة ملاحظة</string>
+    <string name="feature_home_d4_act_upload_document">رفع مستند</string>
+    <string name="feature_home_d4_needs_attention">يحتاج إلى متابعة</string>
+    <string name="feature_home_d4_overdue_followups">متابعات متأخرة</string>
+    <string name="feature_home_d4_repayments_due_today">أقساط مستحقة اليوم</string>
+    <string name="feature_home_d4_all_caught_up">كل شيء منجز</string>
+    <string name="feature_home_d4_waiting_for_approval">بانتظار الموافقة</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">لدى مشرف الفرع</string>
+    <string name="feature_home_d4_submission_client">عميل جديد · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">بانتظار التفعيل · المشرف</string>
+    <string name="feature_home_d4_chip_pending">قيد الانتظار</string>
+    <string name="feature_home_d4_chip_activation">تفعيل</string>
+    <string name="feature_home_d4_recent_clients">العملاء الأخيرون</string>
+    <string name="feature_home_d4_your_reports">تقاريرك</string>
+    <string name="feature_home_d4_create">إنشاء</string>
+    <string name="feature_home_d4_needs_your_action">بانتظار موافقتك</string>
+    <string name="feature_home_d4_view_all_count">عرض الكل (%1$d)</string>
+    <string name="feature_home_d4_approve">موافقة</string>
+    <string name="feature_home_d4_approval_meta">بواسطة %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">الموافقة على هذا؟</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s، بواسطة %2$s.</string>
+    <string name="feature_home_d4_cancel">إلغاء</string>
+    <string name="feature_home_d4_act_approve_loans">الموافقة على القروض</string>
+    <string name="feature_home_d4_act_activate_clients">تفعيل العملاء</string>
+    <string name="feature_home_d4_act_disburse">صرف</string>
+    <string name="feature_home_d4_act_reports">تقارير الفرع</string>
+    <string name="feature_home_d4_branch_today">الفرع اليوم</string>
+    <string name="feature_home_d4_branch_collected">المحصَّل</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">البحث عن عميل</string>
+    <string name="feature_home_d4_first_sync">جارٍ تجهيز بياناتك · %1$d من %2$d عميل</string>
+    <string name="feature_home_d4_sync_failed">تعذّرت مزامنة %1$d تغييرات</string>
+    <string name="feature_home_d4_retry">إعادة المحاولة</string>
+    <string name="feature_home_d4_error_title">تعذّر تحميل يومك</string>
+    <string name="feature_home_d4_error_body">تحقّق من الاتصال وحاول مرة أخرى. الإجراءات السريعة لا تزال تعمل.</string>
+    <string name="feature_home_d4_menu_profile">الملف الشخصي</string>
+    <string name="feature_home_d4_menu_settings">الإعدادات</string>
+    <string name="feature_home_d4_menu_offline_sync">بلا اتصال والمزامنة</string>
+    <string name="feature_home_d4_menu_path_tracking">تتبّع المسار</string>
+    <string name="feature_home_d4_menu_help">المساعدة</string>
+    <string name="feature_home_d4_menu_sign_out">تسجيل الخروج</string>
+    <string name="feature_home_d4_avatar_cd">%1$s، قائمة الحساب</string>
+    <string name="feature_home_d4_sync_cd_synced">تمت مزامنة كل شيء</string>
+    <string name="feature_home_d4_sync_cd_offline">بلا اتصال</string>
+    <string name="feature_home_d4_sync_cd_failed">فشلت المزامنة</string>
+    <string name="feature_home_d4_loading_cd">جارٍ تحميل يومك</string>
+    <string name="feature_home_d4_all_actions">كل الإجراءات</string>
+    <string name="feature_home_d4_close">إغلاق</string>
+    <string name="feature_home_d4_section_collect_money">تحصيل الأموال</string>
+    <string name="feature_home_d4_section_clients">العملاء</string>
+    <string name="feature_home_d4_section_loans">القروض</string>
+    <string name="feature_home_d4_section_savings">المدخرات</string>
+    <string name="feature_home_d4_section_records">السجلات</string>
+    <string name="feature_home_d4_aa_collection_sheet">كشف التحصيل</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">تسجيل أقساط اجتماع المركز والحضور</string>
+    <string name="feature_home_d4_aa_loan_repayment">سداد قرض</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">تسجيل دفعة فردية نقدًا أو عبر UPI</string>
+    <string name="feature_home_d4_aa_savings_deposit">إيداع ادخار</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">تسجيل إيداع اختياري أو إلزامي</string>
+    <string name="feature_home_d4_aa_new_client">عميل جديد</string>
+    <string name="feature_home_d4_aa_new_client_d">تسجيل عضو وإرساله للتفعيل</string>
+    <string name="feature_home_d4_aa_edit_client">تعديل العميل</string>
+    <string name="feature_home_d4_aa_edit_client_d">تحديث الهاتف أو العنوان أو المجموعة</string>
+    <string name="feature_home_d4_aa_add_photo">إضافة صورة</string>
+    <string name="feature_home_d4_aa_add_photo_d">التقاط صورة شخصية أو لمكان العمل</string>
+    <string name="feature_home_d4_aa_close_client">إغلاق العميل</string>
+    <string name="feature_home_d4_aa_close_client_d">طلب الإغلاق بعد تسوية كل الحسابات</string>
+    <string name="feature_home_d4_aa_new_loan_application">طلب قرض جديد</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">إعداد شروط القرض وإرساله للموافقة</string>
+    <string name="feature_home_d4_aa_request_re_age">طلب إعادة جدولة</string>
+    <string name="feature_home_d4_aa_request_re_age_d">اقتراح جدول جديد للأقساط المتأخرة</string>
+    <string name="feature_home_d4_aa_open_savings_account">فتح حساب ادخار</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">إنشاء حساب ادخار فردي أو جماعي</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">فتح وديعة متكررة</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">إعداد خطة ادخار شهرية ثابتة</string>
+    <string name="feature_home_d4_aa_add_note">إضافة ملاحظة</string>
+    <string name="feature_home_d4_aa_add_note_d">تسجيل ملاحظة زيارة لعميل أو مركز</string>
+    <string name="feature_home_d4_aa_upload_document">رفع مستند</string>
+    <string name="feature_home_d4_aa_upload_document_d">مسح Aadhaar أو بطاقة الناخب أو نموذج موقّع</string>
+    <string name="feature_home_d4_aa_supervisor_note">الموافقة والتفعيل والصرف يقوم بها مشرفك.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="zero">%1$d اجتماع</item>
+        <item quantity="one">%1$d اجتماع</item>
+        <item quantity="two">%1$d اجتماع</item>
+        <item quantity="few">%1$d اجتماع</item>
+        <item quantity="many">%1$d اجتماع</item>
+        <item quantity="other">%1$d اجتماع</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="zero">عملاء مستحقون: %1$d · مستحق %2$s</item>
-        <item quantity="one">عملاء مستحقون: %1$d · مستحق %2$s</item>
-        <item quantity="two">عملاء مستحقون: %1$d · مستحق %2$s</item>
-        <item quantity="few">عملاء مستحقون: %1$d · مستحق %2$s</item>
-        <item quantity="many">عملاء مستحقون: %1$d · مستحق %2$s</item>
-        <item quantity="other">عملاء مستحقون: %1$d · مستحق %2$s</item>
+    <plurals name="feature_home_d4_clients">
+        <item quantity="zero">%1$d عميل</item>
+        <item quantity="one">%1$d عميل</item>
+        <item quantity="two">%1$d عميل</item>
+        <item quantity="few">%1$d عميل</item>
+        <item quantity="many">%1$d عميل</item>
+        <item quantity="other">%1$d عميل</item>
     </plurals>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="zero">%1$d قرض</item>
+        <item quantity="one">%1$d قرض</item>
+        <item quantity="two">%1$d قرض</item>
+        <item quantity="few">%1$d قرض</item>
+        <item quantity="many">%1$d قرض</item>
+        <item quantity="other">%1$d قرض</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="zero">%1$d موافقة معلّقة</item>
+        <item quantity="one">%1$d موافقة معلّقة</item>
+        <item quantity="two">%1$d موافقة معلّقة</item>
+        <item quantity="few">%1$d موافقة معلّقة</item>
+        <item quantity="many">%1$d موافقة معلّقة</item>
+        <item quantity="other">%1$d موافقة معلّقة</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="zero">%1$d تغيير بانتظار المزامنة</item>
+        <item quantity="one">%1$d تغيير بانتظار المزامنة</item>
+        <item quantity="two">%1$d تغيير بانتظار المزامنة</item>
+        <item quantity="few">%1$d تغيير بانتظار المزامنة</item>
+        <item quantity="many">%1$d تغيير بانتظار المزامنة</item>
+        <item quantity="other">%1$d تغيير بانتظار المزامنة</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>الاثنين</item>
+        <item>الثلاثاء</item>
+        <item>الأربعاء</item>
+        <item>الخميس</item>
+        <item>الجمعة</item>
+        <item>السبت</item>
+        <item>الأحد</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>يناير</item>
+        <item>فبراير</item>
+        <item>مارس</item>
+        <item>أبريل</item>
+        <item>مايو</item>
+        <item>يونيو</item>
+        <item>يوليو</item>
+        <item>أغسطس</item>
+        <item>سبتمبر</item>
+        <item>أكتوبر</item>
+        <item>نوفمبر</item>
+        <item>ديسمبر</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">الموافقة والصرف</string>
+    <string name="feature_home_d4_aa_approve_loans_d">مراجعة القروض المقدمة والموافقة عليها</string>
+    <string name="feature_home_d4_aa_activate_clients_d">تفعيل العملاء بانتظار التفعيل</string>
+    <string name="feature_home_d4_aa_disburse_d">صرف القروض الموافق عليها</string>
 </resources>

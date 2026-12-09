@@ -9,42 +9,54 @@
  */
 package kpt.feature.home.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kpt.core.base.designsystem.layout.WindowWidth
+import kpt.core.base.designsystem.layout.currentWindowWidth
 import kpt.core.base.store.screen.ScreenState
-import kpt.core.base.ui.dashboard.IndependentCardLayout
-import kpt.core.base.ui.dashboard.toDashboardProgressState
-import kpt.core.ui.util.exposeTestTagsAsResourceIds
-import kpt.feature.home.ui.TestTags
+import kpt.feature.home.generated.resources.Res
+import kpt.feature.home.generated.resources.feature_home_d4_create
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 
 /**
- * The Home tab body, built from the Stitch markup — one composition per state, each from its own
- * `idea-layer/mockups/home/stitch/0N-home-<state>/code.html`:
+ * The D4 Home (MIFOSAC-860; Stitch "Home", "Supervisor Home", "Home — Report viewer", tablet and wide): the search
+ * bar on top, then the role's modules — one column on phones, two from 600dp in a column capped at 1200dp. The app
+ * shell draws the navigation around it; on phones Home adds the extended Create button above the bar.
  *
- *   01 loading · 02 content · 03 partial_failure · 04 error · 05 offline
- *
- * Measurements are the HTML's Tailwind units, read through [tw] (one unit = `spacing.xs` = 4 dp),
- * so `p-3.5` is `3.5f.tw` and `w-11` is `11.tw`; colours are the theme slots the Tailwind
- * names map to (indigo-50 → primaryContainer, emerald → secondary, amber → tertiary, rose → the
- * finance negative pair, slate-100 → surfaceContainer). Every tap leaves through [onNavigate].
+ * @param onNavigate where a tap leaves Home; the nav graph owns the destinations
  */
 @Composable
 fun HomeDashboardScreen(
@@ -53,152 +65,240 @@ fun HomeDashboardScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    HomeDashboardScreenContent(
-        state = state,
-        onRetry = viewModel::onRetry,
-        onRefresh = viewModel::onRefresh,
-        onNavigate = onNavigate,
-        modifier = modifier,
+    HomeContent(state = state, onAction = viewModel::trySendAction, onNavigate = onNavigate, modifier = modifier)
+}
+
+/** Stateless Home, for previews and tests. [hour] picks the greeting; [width] the layout. */
+@Composable
+internal fun HomeContent(
+    state: HomeState,
+    onAction: (HomeAction) -> Unit,
+    onNavigate: (HomeNavigation) -> Unit,
+    modifier: Modifier = Modifier,
+    hour: Int = currentHour(),
+    width: WindowWidth = currentWindowWidth(),
+) {
+    val compact = width == WindowWidth.Compact
+    val fab = compact && state.canCreate && !state.isLoading && !state.isError
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag(HomeTags.SCROLL),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = if (compact) COMPACT_MAX else WIDE_MAX)
+                    .fillMaxWidth()
+                    .padding(horizontal = pageMargin(compact)),
+            ) {
+                Top(state, onAction, onNavigate)
+                Spacer(Modifier.height(16.dp))
+                Body(state, onAction, onNavigate, hour, width)
+                Spacer(Modifier.height(if (fab) FAB_CLEARANCE else 24.dp))
+            }
+        }
+        if (fab) {
+            CreateFab(
+                onClick = { onAction(HomeAction.AllActions(open = true)) },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            )
+        }
+        Overlays(state, onAction, onNavigate)
+    }
+}
+
+/** `pt-4 pb-2` around the search bar, then the first-sync row or the sync-failed alert (`pt-1`). */
+@Composable
+private fun ColumnScope.Top(
+    state: HomeState,
+    onAction: (HomeAction) -> Unit,
+    onNavigate: (HomeNavigation) -> Unit,
+) {
+    Spacer(Modifier.height(16.dp))
+    HomeSearchBar(
+        hint = state.searchHint,
+        sync = state.sync,
+        initials = state.greeting.initials,
+        firstName = state.greeting.firstName,
+        onSearch = { onNavigate(HomeNavigation.Search) },
+        onSync = { onNavigate(HomeNavigation.OfflineSync) },
+        onAvatar = { onAction(HomeAction.AvatarMenu(open = true)) },
     )
+    Spacer(Modifier.height(8.dp))
+    state.sync.firstSync?.let { progress ->
+        FirstSyncRow(progress, onClick = { onNavigate(HomeNavigation.OfflineSync) }, Modifier.padding(top = 4.dp))
+    }
+    if (state.sync.failed > 0) {
+        SyncFailedAlert(state.sync.failed, onRetry = { onAction(HomeAction.RetrySync) }, Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun Body(
+    state: HomeState,
+    onAction: (HomeAction) -> Unit,
+    onNavigate: (HomeNavigation) -> Unit,
+    hour: Int,
+    width: WindowWidth,
+) {
+    val compact = width == WindowWidth.Compact
+    val gap = if (width == WindowWidth.Expanded) 32.dp else 24.dp
+    when {
+        state.isLoading -> TwoColumns(compact, gap, start = { SkeletonStart() }, end = { SkeletonEnd() })
+        state.isError -> Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            HomeError(onRetry = { onAction(HomeAction.Refresh) })
+            if (state.recent.isNotEmpty()) RecentClients(state.recent, onOpen = { onNavigate(it.navigation) })
+        }
+        else -> TwoColumns(
+            compact,
+            gap,
+            start = { Start(state, onAction, onNavigate, hour, compact) },
+            end = { End(state, onNavigate) },
+        )
+    }
+}
+
+/** One column (`gap-section`) on phones; two equal columns (`md:grid-cols-2 gap-6 lg:gap-8`) from 600dp. */
+@Composable
+private fun TwoColumns(
+    compact: Boolean,
+    gap: Dp,
+    start: @Composable ColumnScope.() -> Unit,
+    end: @Composable ColumnScope.() -> Unit,
+) {
+    if (compact) {
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            start()
+            end()
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp), content = start)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp), content = end)
+        }
+    }
 }
 
 /**
- * The stateless dashboard: header, the four remote cards each in its own load state, quick actions and recent
- * records. Taps go to [onNavigate]; [onRetry] reloads one card and [onRefresh] (pull-to-refresh) reloads them all.
+ * The start column: the greeting, then every module the user's permissions allow — Next stop, Needs your approval,
+ * Your actions, and Find a client when there is nothing to act on. No role decides; someone with
+ * both collection and checker rights sees both (the frames' field officer, supervisor and read-only Homes are what
+ * those permission sets produce).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeDashboardScreenContent(
-    state: HomeUiState,
-    onRetry: (HomeCardId) -> Unit,
-    onRefresh: () -> Unit,
+private fun ColumnScope.Start(
+    state: HomeState,
+    onAction: (HomeAction) -> Unit,
     onNavigate: (HomeNavigation) -> Unit,
-    modifier: Modifier = Modifier,
+    hour: Int,
+    compact: Boolean,
 ) {
-    val states = state.cards.map { it.state }
-    val progress = states.toDashboardProgressState()
-    val allLoading = states.isNotEmpty() && states.all { it == ScreenState.Loading }
-    val allFailed = states.isNotEmpty() && states.all { it is ScreenState.Error || it is ScreenState.NoNetwork }
-    val offline = states.any { it is ScreenState.NoNetwork }
-
-    PullToRefreshBox(
-        isRefreshing = progress.isAnyLoading && progress.oldestFetchedAt != null,
-        onRefresh = onRefresh,
-        // Expose testTags as Android resource ids so the Maestro flows (ui.yaml testTags) can find them.
-        modifier = modifier.fillMaxSize().exposeTestTagsAsResourceIds().testTag(TestTags.Home.DASHBOARD),
-    ) {
-        // main: px-4 · 01 pt-3.5 space-y-4 · 02 pt-3 space-y-6 · 04 pt-4 gap-6 · 05 p-4 space-y-4
-        val gap = 4.tw
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .wrapContentWidth(Alignment.CenterHorizontally)
-                .widthIn(max = CONTENT_MAX_WIDTH)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 4.tw, end = 4.tw, top = 3.tw, bottom = 8.tw)
-                .testTag(TestTags.Home.DASHBOARD_SCROLL),
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            when {
-                allLoading -> {
-                    Header(state.header, HeaderStyle.Loading)
-                    DashboardSkeleton()
-                }
-                allFailed && offline -> {
-                    Header(state.header, HeaderStyle.Offline)
-                    OfflineError(onRetryAll = onRefresh)
-                    OfflineBanner()
-                    QuickActions(state.quickActions, onNavigate, QuickStyle.Offline)
-                    RecentCard(state.recent, onNavigate, RecentStyle.Offline)
-                }
-                allFailed -> {
-                    Header(state.header, HeaderStyle.Error)
-                    QuickActions(state.quickActions, onNavigate, QuickStyle.Error)
-                    RecentCard(state.recent, onNavigate, RecentStyle.Error)
-                    ScreenError(onRetryAll = onRefresh)
-                }
-                else -> {
-                    Header(state.header, HeaderStyle.Content)
-                    ContentState(state, states, onRetry, onNavigate)
-                }
-            }
-        }
+    HomeGreeting(state.greeting, hour, compact)
+    when (val stop = (state.nextStop as? ScreenState.Content)?.data) {
+        is NextStop.Meeting -> NextStopCard(
+            stop = stop,
+            onStart = { onNavigate(HomeNavigation.CollectionSheet) }
+                .takeIf { HomeQuickAction.COLLECT in state.actions },
+        )
+        is NextStop.NoMeetings -> NoMeetingsRow(stop.nextMeetingDate)
+        null -> Unit
+    }
+    (state.approvals as? ScreenState.Content)?.data?.takeIf { it.total > 0 }?.let { approvals ->
+        NeedsYourApproval(
+            approvals = approvals,
+            onApprove = { onAction(HomeAction.Approve(it)) },
+            onViewAll = { onNavigate(HomeNavigation.CheckerInbox) },
+        )
+    }
+    if (state.actions.isNotEmpty()) {
+        YourActions(
+            actions = state.actions,
+            onAction = { onNavigate(it.target) },
+            onMore = { onAction(HomeAction.AllActions(open = true)) },
+        )
+    }
+    if (state.readOnly && state.recent.isNotEmpty()) {
+        FindAClient(state.recent, onOpen = { onNavigate(it.navigation) })
     }
 }
 
-/** 02 content · 03 partial_failure — every card owns its state, so one failure never blanks the rest. */
+/** The end column: follow-ups, submissions, the branch, recent clients and reports — each only with its permission. */
 @Composable
-internal fun ContentState(
-    state: HomeUiState,
-    states: List<ScreenState<HomeCard>>,
-    onRetry: (HomeCardId) -> Unit,
-    onNavigate: (HomeNavigation) -> Unit,
-) {
-    // RULE-MOCKUP-RESPONSIVE-001 (2026-11-28 redesign): compact = one column; medium/expanded = two —
-    // (collections, work queue, meetings) | (portfolio, quick actions, recent).
-    BoxWithConstraints {
-        if (maxWidth >= TWO_PANE_MIN_WIDTH) {
-            val left = state.cards.indices.filter { state.cards[it].id != HomeCardId.PORTFOLIO }
-            val right = state.cards.indices - left.toSet()
-            Row(horizontalArrangement = Arrangement.spacedBy(6.tw)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.tw)) {
-                    Cards(state, states, left, onRetry, onNavigate)
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.tw)) {
-                    Cards(state, states, right, onRetry, onNavigate)
-                    QuickActions(state.quickActions, onNavigate, QuickStyle.Content)
-                    RecentCard(state.recent, onNavigate, RecentStyle.Content)
-                }
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(4.tw)) {
-                Cards(state, states, state.cards.indices.toList(), onRetry, onNavigate)
-                QuickActions(state.quickActions, onNavigate, QuickStyle.Content)
-                RecentCard(state.recent, onNavigate, RecentStyle.Content)
-            }
-        }
+private fun ColumnScope.End(state: HomeState, onNavigate: (HomeNavigation) -> Unit) {
+    (state.attention as? ScreenState.Content)?.data?.let { attention ->
+        NeedsAttention(attention, onOpen = { onNavigate(HomeNavigation.CollectionSheet) })
+    }
+    (state.submissions as? ScreenState.Content)?.data?.takeIf { it.isNotEmpty() }?.let { items ->
+        WaitingForApproval(items, onOpen = onNavigate)
+    }
+    (state.branch as? ScreenState.Content)?.data?.let { BranchTodayCard(it) }
+    if (!state.readOnly && state.recent.isNotEmpty()) {
+        RecentClients(state.recent, onOpen = { onNavigate(it.navigation) })
+    }
+    Reports(state.reports, yourReportsTitle(), onNavigate)
+}
+
+@Composable
+private fun Reports(reports: ScreenState<List<HomeReport>>?, title: String, onNavigate: (HomeNavigation) -> Unit) {
+    (reports as? ScreenState.Content)?.data?.takeIf { it.isNotEmpty() }?.let { list ->
+        YourReports(title, list, onOpen = { onNavigate(HomeNavigation.Report(it.name)) })
     }
 }
 
-/** The remote cards at [indices] — each in its own load state via [IndependentCardLayout]. */
+/** `min-h-[56px] px-5 rounded-md bg-light-primary-container`, add (22) and label-lg "Create". */
 @Composable
-private fun Cards(
-    state: HomeUiState,
-    states: List<ScreenState<HomeCard>>,
-    indices: List<Int>,
-    onRetry: (HomeCardId) -> Unit,
-    onNavigate: (HomeNavigation) -> Unit,
-) {
-    if (indices.isEmpty()) return
-    val slots = indices.map { state.cards[it] }
-    IndependentCardLayout(
-        states = indices.map { states[it] },
-        onRetry = { i -> onRetry(slots[i].id) },
-        cardChrome = { i, card ->
-            Section(
-                slot = slots[i],
-                draftCount = state.draftCount,
-                businessDate = state.header.businessDate,
-                onNavigate = onNavigate,
-                onRetry = { onRetry(slots[i].id) },
-                canOpenCollectionSheet = state.canOpenCollectionSheet,
-                card = card,
-            )
-        },
-        loading = { i -> CardSkeleton(slots[i].id) },
-        error = { i, error -> CardError(onRetry = { onRetry(slots[i].id) }, error = error) },
-        noNetwork = { i, _ -> CardError(onRetry = { onRetry(slots[i].id) }, offline = true) },
-    ) { _, data, _ ->
-        when (data) {
-            is HomeCard.Collections -> CollectionsBody(data)
-            is HomeCard.WorkQueue -> WorkQueueBody(data, state.draftCount, onNavigate)
-            is HomeCard.Meetings -> MeetingsBody(data, onNavigate)
-            is HomeCard.Portfolio -> PortfolioBody(data)
-        }
+private fun CreateFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 56.dp).testTag(HomeTags.CREATE),
+        shape = RoundedMd,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+        icon = { Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(22.dp)) },
+        text = { Text(stringResource(Res.string.feature_home_d4_create), style = MaterialTheme.typography.labelLarge) },
+    )
+}
+
+@Composable
+private fun Overlays(state: HomeState, onAction: (HomeAction) -> Unit, onNavigate: (HomeNavigation) -> Unit) {
+    if (state.avatarMenuOpen) {
+        AvatarMenu(
+            greeting = state.greeting,
+            onNavigate = { target ->
+                onAction(HomeAction.AvatarMenu(open = false))
+                onNavigate(target)
+            },
+            onDismiss = { onAction(HomeAction.AvatarMenu(open = false)) },
+        )
+    }
+    if (state.allActionsOpen) {
+        AllActionsSheet(
+            actions = state.allActions,
+            onAction = { action ->
+                onAction(HomeAction.AllActions(open = false))
+                onNavigate(action.target)
+            },
+            onDismiss = { onAction(HomeAction.AllActions(open = false)) },
+        )
+    }
+    state.confirming?.let { approval ->
+        ApproveDialog(
+            approval = approval,
+            onConfirm = { onAction(HomeAction.ConfirmApprove) },
+            onCancel = { onAction(HomeAction.CancelApprove) },
+        )
     }
 }
 
-private val TWO_PANE_MIN_WIDTH = 600.dp
-private val CONTENT_MAX_WIDTH = 1200.dp
+private val kpt.core.model.recent.RecentRecord.navigation: HomeNavigation
+    get() = HomeNavigation.Record(kind, id)
 
-// ── Header (#header) ───────────────────────────────────────────────────────────────────────────
+private fun currentHour(): Int = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+
+/** `max-w-2xl` on phones, `md:max-w-[1200px]` from 600dp. */
+private val COMPACT_MAX = 672.dp
+private val WIDE_MAX = 1200.dp
+
+/** Room under the last module for the extended Create FAB (56dp + its 16dp margins + air). */
+private val FAB_CLEARANCE = 96.dp

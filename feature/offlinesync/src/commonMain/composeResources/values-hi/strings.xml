@@ -118,4 +118,24 @@
         <item quantity="one">%1$d दिन पहले</item>
         <item quantity="other">%1$d दिन पहले</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">ऑफ़लाइन के लिए तैयार हों</string>
+    <string name="feature_offlinesync_first_run_body">आज के लिए ज़रूरी चीज़ें डाउनलोड करें ताकि बिना सिग्नल वाले गाँवों में भी काम कर सकें।</string>
+    <string name="feature_offlinesync_first_run_office">आपके कार्यालय: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">ऋण और बचत उत्पाद</string>
+    <string name="feature_offlinesync_first_run_permissions">आपकी अनुमतियाँ</string>
+    <string name="feature_offlinesync_first_run_size">लगभग %1$s · Wi-Fi पर बेहतर</string>
+    <string name="feature_offlinesync_first_run_download">अभी डाउनलोड करें</string>
+    <string name="feature_offlinesync_first_run_later">बाद में</string>
+    <string name="feature_offlinesync_first_run_downloading">तैयारी हो रही है…</string>
+    <string name="feature_offlinesync_first_run_progress">%2$d में से %1$d ग्राहक · %4$s में से %3$s</string>
+    <string name="feature_offlinesync_first_run_background">आप आगे बढ़ सकते हैं — यह बैकग्राउंड में पूरा होगा।</string>
+    <string name="feature_offlinesync_first_run_paused">डाउनलोड रुका हुआ है</string>
+    <string name="feature_offlinesync_first_run_paused_line">कनेक्शन नहीं है। ऑनलाइन होते ही यह अपने आप फिर शुरू होगा।</string>
+    <string name="feature_offlinesync_first_run_continue">जारी रखें</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d ग्राहक</item>
+        <item quantity="other">%1$d ग्राहक</item>
+    </plurals>
 </resources>

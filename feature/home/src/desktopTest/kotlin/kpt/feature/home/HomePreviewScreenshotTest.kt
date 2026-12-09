@@ -20,9 +20,8 @@ import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreview
 import kotlin.test.assertTrue
 
 /**
- * Device-free render tier for the Home dashboard: one golden per Stitch state preview
- * (`mockups/home/stitch/0{1..5}-home-*`), rendered phone-width and tall enough to hold the whole
- * scrolling dashboard so each golden compares against its `screen.png` whole.
+ * Device-free render tier for Home: one golden per D4 Stitch frame preview (`mockups/home/stitch/d4-*`),
+ * rendered at the frame's size so each golden compares against its `screen.png` whole.
  */
 @OptIn(ExperimentalTestApi::class)
 class HomePreviewScreenshotTest {
@@ -41,7 +40,12 @@ class HomePreviewScreenshotTest {
         )
 
         previews.forEach { preview ->
-            runDesktopComposeUiTest(width = PHONE_WIDTH, height = PHONE_TALL) {
+            // The preview's declared size when it has one (the D4 previews carry their Stitch frame's size), else a
+            // phone-width window tall enough for the whole page.
+            val info = preview.previewInfo
+            val width = info.widthDp.takeIf { it > 0 } ?: PHONE_WIDTH
+            val height = info.heightDp.takeIf { it > 0 } ?: PHONE_TALL
+            runDesktopComposeUiTest(width = width, height = height) {
                 // As the IDE renders a @Preview: inspection mode on, so time-dependent copy holds still.
                 setContent { CompositionLocalProvider(LocalInspectionMode provides true) { preview() } }
                 val roots = onAllNodes(isRoot())

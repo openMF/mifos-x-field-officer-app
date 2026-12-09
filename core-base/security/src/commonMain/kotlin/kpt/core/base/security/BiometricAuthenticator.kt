@@ -27,6 +27,18 @@ expect class BiometricAuthenticator() {
      * Returns the result synchronously on the calling coroutine.
      */
     suspend fun authenticate(reason: String): BiometricResult
+
+    /**
+     * Notes the biometrics enrolled on the device right now, after a successful [authenticate] that turned biometric
+     * unlock on. [enrollmentChanged] compares against this.
+     */
+    fun rememberEnrollment()
+
+    /**
+     * Whether a fingerprint or face was added or removed since [rememberEnrollment] — someone else's finger may now
+     * unlock the app, so the caller asks for its own credential first. False where the platform cannot tell.
+     */
+    fun enrollmentChanged(): Boolean
 }
 
 /**

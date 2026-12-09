@@ -83,7 +83,7 @@ class NavigationGraphSmokeTest {
         AuthenticatedNavbarRoute,
         // features
         OnboardingRoute,
-        SignInRoute,
+        SignInRoute(),
         HomeRoute,
         ProfileRoute,
         SettingsRoute,
@@ -176,17 +176,12 @@ class NavigationGraphSmokeTest {
     }
 
     @Test
-    fun theBottomBarIsTheFourPortedTabsInTheOriginalsOrder() {
-        // ORDER is the assertion, not just membership. Clients, Centers and Groups all arrive
-        // through @FeatureTab, so without an explicit order in ForkTabRegistry the bar would show
-        // whatever sequence `generateFeatureTabs` happened to scan the modules in — and tab order
-        // is muscle memory for a field officer, not a code-generation detail.
-        //
-        // Home is FIRST by product decision (the original's first tab was Search, which now lives
-        // on the top bar's magnifier). ProfileTab is absent: the original has no Profile tab, its
-        // account surface is the Home avatar.
+    fun theBottomBarIsTheD4TabsInOrder() {
+        // ORDER is the assertion, not just membership: every tab but Home arrives through @FeatureTab, so
+        // without the explicit order in ForkTabRegistry the bar would follow the generator's scan order.
+        // D4 (MIFOSAC-860): Home · Clients · Collect · Inbox · Reports; Centers and Groups left the bar.
         assertEquals(
-            listOf("HomeTab", "ClientTab", "CentersTab", "GroupsTab"),
+            listOf("HomeTab", "ClientTab", "CollectTab", "InboxTab", "ReportsTab"),
             ForkTabRegistry.tabs.map { it.testTag },
         )
     }

@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d วันที่แล้ว</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">เตรียมพร้อมใช้งานออฟไลน์</string>
+    <string name="feature_offlinesync_first_run_body">ดาวน์โหลดสิ่งที่ต้องใช้วันนี้ เพื่อทำงานในหมู่บ้านที่ไม่มีสัญญาณได้</string>
+    <string name="feature_offlinesync_first_run_office">สาขาของคุณ: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">ผลิตภัณฑ์สินเชื่อและเงินออม</string>
+    <string name="feature_offlinesync_first_run_permissions">สิทธิ์ของคุณ</string>
+    <string name="feature_offlinesync_first_run_size">ประมาณ %1$s · แนะนำ Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">ดาวน์โหลดเลย</string>
+    <string name="feature_offlinesync_first_run_later">ไว้ทีหลัง</string>
+    <string name="feature_offlinesync_first_run_downloading">กำลังเตรียม…</string>
+    <string name="feature_offlinesync_first_run_progress">ลูกค้า %1$d จาก %2$d ราย · %3$s จาก %4$s</string>
+    <string name="feature_offlinesync_first_run_background">ทำงานต่อได้เลย ระบบจะทำต่อเบื้องหลัง</string>
+    <string name="feature_offlinesync_first_run_paused">หยุดดาวน์โหลดชั่วคราว</string>
+    <string name="feature_offlinesync_first_run_paused_line">ไม่มีการเชื่อมต่อ ระบบจะทำต่อเองเมื่อกลับมาออนไลน์</string>
+    <string name="feature_offlinesync_first_run_continue">ดำเนินการต่อ</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">ลูกค้า %1$d ราย</item>
+        <item quantity="other">ลูกค้า %1$d ราย</item>
+    </plurals>
 </resources>

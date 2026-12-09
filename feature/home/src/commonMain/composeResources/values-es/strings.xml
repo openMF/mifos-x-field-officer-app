@@ -60,109 +60,155 @@
     <string name="feature_home_dashboard_greeting_morning">Buenos días, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">Buenas tardes, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">Buenas noches, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">Mi cartera</string>
-    <string name="feature_home_dashboard_scope_office">Oficina: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">Cobros de hoy</string>
-    <string name="feature_home_dashboard_collections_due_clients">Clientes con pago hoy</string>
-    <string name="feature_home_dashboard_collections_due_amount">Vence hoy</string>
-    <string name="feature_home_dashboard_collections_empty">No hay cobros para hoy</string>
-    <string name="feature_home_dashboard_collections_open">Abrir hoja de cobro</string>
-    <string name="feature_home_dashboard_queue_title">Pendientes</string>
-    <string name="feature_home_dashboard_queue_checker">Tareas del buzón de verificación</string>
     <string name="feature_home_dashboard_queue_approval">Préstamos por aprobar</string>
     <string name="feature_home_dashboard_queue_disbursal">Aprobados, por desembolsar</string>
     <string name="feature_home_dashboard_queue_pending_clients">Clientes por activar</string>
-    <string name="feature_home_dashboard_queue_reschedules">Reprogramaciones pendientes</string>
-    <string name="feature_home_dashboard_queue_drafts">Mis borradores sin sincronizar</string>
-    <string name="feature_home_dashboard_meetings_title">Reuniones de hoy</string>
-    <string name="feature_home_dashboard_meetings_empty">Nada programado para hoy</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d grupos</string>
-    <string name="feature_home_dashboard_portfolio_title">Resumen de cartera</string>
-    <string name="feature_home_dashboard_tile_active_clients">Clientes activos</string>
-    <string name="feature_home_dashboard_tile_active_loans">Préstamos activos</string>
-    <string name="feature_home_dashboard_tile_outstanding">Saldo pendiente</string>
-    <string name="feature_home_dashboard_tile_overdue">Vencido</string>
-    <string name="feature_home_dashboard_tile_in_arrears">Préstamos en mora</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">Saldo de ahorros</string>
-    <string name="feature_home_dashboard_tile_groups">Grupos</string>
-    <string name="feature_home_dashboard_tile_centers">Centros</string>
-    <string name="feature_home_dashboard_quick_actions_title">Acciones rápidas</string>
-    <string name="feature_home_dashboard_qa_new_client">Nuevo cliente</string>
-    <string name="feature_home_dashboard_qa_new_group">Nuevo grupo</string>
-    <string name="feature_home_dashboard_qa_new_center">Nuevo centro</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">Hoja de cobro</string>
-    <string name="feature_home_dashboard_qa_run_reports">Ejecutar informes</string>
-    <string name="feature_home_dashboard_qa_search">Buscar</string>
-    <string name="feature_home_dashboard_qa_path_tracker">Rastreador de ruta</string>
-    <string name="feature_home_dashboard_settings">Configuración</string>
-    <string name="feature_home_dashboard_profile">Perfil</string>
     <string name="feature_home_dashboard_loan_queue_empty">No hay préstamos en esta cola</string>
-    <string name="feature_home_dashboard_queue_pending_badge">%1$d pendientes</string>
-    <string name="feature_home_dashboard_meetings_summary">%1$d programadas · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">%1$d clientes activos</string>
-    <string name="feature_home_dashboard_summary_active_loans">%1$d préstamos activos</string>
-    <string name="feature_home_dashboard_summary_outstanding">%1$s pendiente</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">Cartera total pendiente</string>
-    <string name="feature_home_dashboard_card_error">No se pudo cargar esta tarjeta</string>
-    <string name="feature_home_dashboard_retry">Reintentar</string>
-    <string name="feature_home_dashboard_error_title">No se pudo cargar tu día</string>
-    <string name="feature_home_dashboard_error_body">Revisa tu conexión e inténtalo de nuevo. Las acciones rápidas siguen disponibles.</string>
-    <string name="feature_home_dashboard_card_error_body">Esta sección no se actualizó. Las demás tarjetas no se ven afectadas.</string>
-    <string name="feature_home_dashboard_retry_sync">Reintentar sincronización</string>
-    <string name="feature_home_dashboard_offline_label">Sin conexión</string>
-    <string name="feature_home_dashboard_offline_body">Revisa tu conexión e inténtalo de nuevo. Las acciones rápidas y los registros guardados en este dispositivo funcionan sin conexión.</string>
-    <string name="feature_home_dashboard_offline_banner_title">Trabajando sin conexión</string>
-    <string name="feature_home_dashboard_offline_banner_body">Los nuevos registros se guardan en este dispositivo y se sincronizan al recuperar la conexión.</string>
-    <string name="feature_home_dashboard_offline_enabled">Sin conexión habilitado</string>
-    <string name="feature_home_dashboard_collections_loans_due">Préstamos con pago hoy</string>
-    <string name="feature_home_dashboard_collections_loans_value">%1$d préstamos</string>
-    <string name="feature_home_dashboard_collections_hero_meta">%1$d clientes · %2$d préstamos</string>
-    <string name="feature_home_dashboard_recent_title">Abiertos recientemente</string>
-    <string name="feature_home_dashboard_recent_kind_client">Cliente</string>
-    <string name="feature_home_dashboard_recent_kind_group">Grupo</string>
-    <string name="feature_home_dashboard_recent_kind_center">Centro</string>
-    <string name="feature_home_dashboard_recent_kind_loan">Préstamo</string>
-    <string name="feature_home_dashboard_time_just_now">Ahora</string>
-    <string name="feature_home_dashboard_time_minutes_ago">hace %1$d min</string>
-    <string name="feature_home_dashboard_time_hours_ago">hace %1$d h</string>
-    <string name="feature_home_dashboard_time_yesterday">Ayer</string>
-    <string name="feature_home_dashboard_time_days_ago">hace %1$d d</string>
-    <string name="feature_home_dashboard_collections_collected_today">Cobrado hoy</string>
-    <string name="feature_home_dashboard_collections_goal">Meta: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">Restante: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s de la meta</string>
-    <string name="feature_home_dashboard_collections_percent_collected">%1$s cobrado</string>
-    <string name="feature_home_dashboard_collections_collected">Cobrado</string>
-    <string name="feature_home_dashboard_collections_overdue">Clientes en mora</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">en mora</string>
-    <string name="feature_home_dashboard_summary_collected">%1$s cobrado</string>
-    <string name="feature_home_dashboard_summary_overdue">%1$d en mora</string>
-    <string name="feature_home_dashboard_queue_view_all">Ver todo</string>
-    <string name="feature_home_dashboard_meeting_center_groups">Centro · %1$d grupos</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">A tiempo</string>
-    <string name="feature_home_dashboard_meeting_upcoming">Próxima</string>
-    <string name="feature_home_dashboard_meeting_today">Hoy</string>
-    <string name="feature_home_dashboard_tile_par_target">meta &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">En caché: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">Guardado sin conexión · %1$d registros</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d disponibles</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">Acceso denegado</string>
-    <string name="feature_home_dashboard_error_kind_not_found">No encontrado</string>
-    <string name="feature_home_dashboard_error_kind_rejected">Solicitud rechazada</string>
-    <string name="feature_home_dashboard_error_kind_server">Error del servidor</string>
-    <string name="feature_home_dashboard_error_kind_offline">Sin conexión</string>
-    <string name="feature_home_dashboard_error_kind_timeout">Tiempo agotado</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">Sesión cerrada</string>
-    <string name="feature_home_dashboard_error_kind_busy">Demasiadas solicitudes</string>
-    <string name="feature_home_dashboard_error_kind_failed">Error de sincronización</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">Buscar clientes, grupos, préstamos</string>
+    <string name="feature_home_d4_search_hint_supervisor">Buscar sucursal, oficiales, préstamos</string>
+    <string name="feature_home_d4_search_hint_viewer">Buscar clientes, informes</string>
+    <string name="feature_home_d4_due_amount">%1$s por cobrar</string>
+    <string name="feature_home_d4_no_collections">Sin cobros pendientes</string>
+    <string name="feature_home_d4_next_stop">Próxima parada</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">Iniciar cobro</string>
+    <string name="feature_home_d4_no_meetings">Sin reuniones hoy · la próxima el %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">Sin reuniones hoy</string>
+    <string name="feature_home_d4_your_actions">Tus acciones</string>
+    <string name="feature_home_d4_more">Más</string>
+    <string name="feature_home_d4_act_collect">Cobrar</string>
+    <string name="feature_home_d4_act_repayment">Pago</string>
+    <string name="feature_home_d4_act_deposit">Depósito</string>
+    <string name="feature_home_d4_act_new_client">Nuevo cliente</string>
+    <string name="feature_home_d4_act_loan_application">Solicitud de préstamo</string>
+    <string name="feature_home_d4_act_open_savings">Abrir ahorro</string>
+    <string name="feature_home_d4_act_add_note">Añadir nota</string>
+    <string name="feature_home_d4_act_upload_document">Subir documento</string>
+    <string name="feature_home_d4_needs_attention">Requiere atención</string>
+    <string name="feature_home_d4_overdue_followups">Seguimientos vencidos</string>
+    <string name="feature_home_d4_repayments_due_today">Pagos que vencen hoy</string>
+    <string name="feature_home_d4_all_caught_up">Todo al día</string>
+    <string name="feature_home_d4_waiting_for_approval">Esperando aprobación</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">Con el supervisor de la sucursal</string>
+    <string name="feature_home_d4_submission_client">Nuevo cliente · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">Activación pendiente · supervisor</string>
+    <string name="feature_home_d4_chip_pending">Pendiente</string>
+    <string name="feature_home_d4_chip_activation">Activación</string>
+    <string name="feature_home_d4_recent_clients">Clientes recientes</string>
+    <string name="feature_home_d4_your_reports">Tus informes</string>
+    <string name="feature_home_d4_create">Crear</string>
+    <string name="feature_home_d4_needs_your_action">Requiere tu aprobación</string>
+    <string name="feature_home_d4_view_all_count">Ver los %1$d</string>
+    <string name="feature_home_d4_approve">Aprobar</string>
+    <string name="feature_home_d4_approval_meta">Por %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">¿Aprobar esto?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, hecho por %2$s.</string>
+    <string name="feature_home_d4_cancel">Cancelar</string>
+    <string name="feature_home_d4_act_approve_loans">Aprobar préstamos</string>
+    <string name="feature_home_d4_act_activate_clients">Activar clientes</string>
+    <string name="feature_home_d4_act_disburse">Desembolsar</string>
+    <string name="feature_home_d4_act_reports">Informes de sucursal</string>
+    <string name="feature_home_d4_branch_today">Sucursal hoy</string>
+    <string name="feature_home_d4_branch_collected">Cobrado</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">Buscar un cliente</string>
+    <string name="feature_home_d4_first_sync">Preparando tus datos · %1$d de %2$d clientes</string>
+    <string name="feature_home_d4_sync_failed">%1$d cambios no se pudieron sincronizar</string>
+    <string name="feature_home_d4_retry">Reintentar</string>
+    <string name="feature_home_d4_error_title">No se pudo cargar tu día</string>
+    <string name="feature_home_d4_error_body">Revisa tu conexión e inténtalo de nuevo. Las acciones rápidas siguen funcionando.</string>
+    <string name="feature_home_d4_menu_profile">Perfil</string>
+    <string name="feature_home_d4_menu_settings">Ajustes</string>
+    <string name="feature_home_d4_menu_offline_sync">Sin conexión y sincronización</string>
+    <string name="feature_home_d4_menu_path_tracking">Seguimiento de ruta</string>
+    <string name="feature_home_d4_menu_help">Ayuda</string>
+    <string name="feature_home_d4_menu_sign_out">Cerrar sesión</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, menú de la cuenta</string>
+    <string name="feature_home_d4_sync_cd_synced">Todo sincronizado</string>
+    <string name="feature_home_d4_sync_cd_offline">Sin conexión</string>
+    <string name="feature_home_d4_sync_cd_failed">La sincronización falló</string>
+    <string name="feature_home_d4_loading_cd">Cargando tu día</string>
+    <string name="feature_home_d4_all_actions">Todas las acciones</string>
+    <string name="feature_home_d4_close">Cerrar</string>
+    <string name="feature_home_d4_section_collect_money">Cobrar dinero</string>
+    <string name="feature_home_d4_section_clients">Clientes</string>
+    <string name="feature_home_d4_section_loans">Préstamos</string>
+    <string name="feature_home_d4_section_savings">Ahorros</string>
+    <string name="feature_home_d4_section_records">Registros</string>
+    <string name="feature_home_d4_aa_collection_sheet">Hoja de cobro</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">Registrar pagos y asistencia de la reunión del centro</string>
+    <string name="feature_home_d4_aa_loan_repayment">Pago de préstamo</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">Registrar un pago individual en efectivo o por UPI</string>
+    <string name="feature_home_d4_aa_savings_deposit">Depósito de ahorro</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">Registrar un depósito voluntario u obligatorio</string>
+    <string name="feature_home_d4_aa_new_client">Nuevo cliente</string>
+    <string name="feature_home_d4_aa_new_client_d">Dar de alta a un miembro y enviarlo para activación</string>
+    <string name="feature_home_d4_aa_edit_client">Editar cliente</string>
+    <string name="feature_home_d4_aa_edit_client_d">Cambiar teléfono, dirección o grupo</string>
+    <string name="feature_home_d4_aa_add_photo">Añadir foto</string>
+    <string name="feature_home_d4_aa_add_photo_d">Tomar foto de perfil o del negocio</string>
+    <string name="feature_home_d4_aa_close_client">Cerrar cliente</string>
+    <string name="feature_home_d4_aa_close_client_d">Solicitar el cierre cuando todas las cuentas estén saldadas</string>
+    <string name="feature_home_d4_aa_new_loan_application">Nueva solicitud de préstamo</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">Redactar las condiciones y enviar para aprobación</string>
+    <string name="feature_home_d4_aa_request_re_age">Solicitar reprogramación</string>
+    <string name="feature_home_d4_aa_request_re_age_d">Proponer una reprogramación de cuotas vencidas</string>
+    <string name="feature_home_d4_aa_open_savings_account">Abrir cuenta de ahorro</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">Crear una cuenta de ahorro normal o de grupo</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">Abrir depósito recurrente</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">Configurar un plan de ahorro mensual fijo</string>
+    <string name="feature_home_d4_aa_add_note">Añadir nota</string>
+    <string name="feature_home_d4_aa_add_note_d">Registrar una nota de visita al cliente o centro</string>
+    <string name="feature_home_d4_aa_upload_document">Subir documento</string>
+    <string name="feature_home_d4_aa_upload_document_d">Escanear Aadhaar, credencial de elector o formulario firmado</string>
+    <string name="feature_home_d4_aa_supervisor_note">Aprobar, activar y desembolsar lo hace tu supervisor.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="one">%1$d reunión</item>
+        <item quantity="other">%1$d reuniones</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="one">%1$d cliente</item>
         <item quantity="other">%1$d clientes</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="one">%1$d cliente con pago · %2$s por cobrar</item>
-        <item quantity="other">%1$d clientes con pago · %2$s por cobrar</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="one">%1$d préstamo</item>
+        <item quantity="other">%1$d préstamos</item>
     </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="one">%1$d aprobación pendiente</item>
+        <item quantity="other">%1$d aprobaciones pendientes</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="one">%1$d cambio por sincronizar</item>
+        <item quantity="other">%1$d cambios por sincronizar</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mié</item>
+        <item>jue</item>
+        <item>vie</item>
+        <item>sáb</item>
+        <item>dom</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>ene</item>
+        <item>feb</item>
+        <item>mar</item>
+        <item>abr</item>
+        <item>may</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>ago</item>
+        <item>sept</item>
+        <item>oct</item>
+        <item>nov</item>
+        <item>dic</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">Aprobar y desembolsar</string>
+    <string name="feature_home_d4_aa_approve_loans_d">Revisar los préstamos enviados y aprobarlos</string>
+    <string name="feature_home_d4_aa_activate_clients_d">Activar los clientes pendientes de activación</string>
+    <string name="feature_home_d4_aa_disburse_d">Desembolsar los préstamos aprobados</string>
 </resources>

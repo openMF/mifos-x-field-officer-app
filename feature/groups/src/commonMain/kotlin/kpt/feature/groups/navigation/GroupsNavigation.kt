@@ -159,28 +159,3 @@ fun NavGraphBuilder.groupsListDestination(navController: NavController, links: G
         )
     }
 }
-
-/**
- * The group graph for the bottom-nav tab's INNER NavHost.
- *
- * Same two-NavHost split as `clientTabGraph` / `centerTabGraph`: the list is the tab's start
- * destination so the bottom bar persists and the tab keeps its own back stack, while detail pushes
- * on the OUTER controller and covers the bar.
- *
- * Not annotated — `@FeatureDestination` collects entries for the outer graph, and registering the
- * same routes twice is a duplicate-destination crash at NavHost build.
- */
-fun NavGraphBuilder.groupsTabGraph(outerNav: NavController) {
-    navigation<GroupsDestination>(startDestination = GroupsListRoute) {
-        composableWithStayTransitions<GroupsListRoute> {
-            // The TAB-graph copy — the path a field officer actually takes from the bottom
-            // bar. Wiring only the other call site would ship a FAB that exists on one entry
-            // path and is missing on the one people use.
-            val canCreate = isAllowed(AppFeature.GROUP, UserAction.CREATE)
-            GroupsListScreen(
-                onGroupClick = outerNav::navigateToGroupsDetail,
-                onCreateGroup = { outerNav.navigateToCreateGroup() }.takeIf { canCreate },
-            )
-        }
-    }
-}

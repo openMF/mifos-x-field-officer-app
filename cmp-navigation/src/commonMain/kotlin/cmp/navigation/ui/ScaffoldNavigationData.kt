@@ -30,4 +30,9 @@ data class ScaffoldNavigationData(
      * pill instead, which is what the template ships and what existing forks look like.
      */
     val showLabels: Boolean = false,
+    /**
+     * The rail's and drawer's Create button (D4 shell); null hides it — no create permission (hide, never
+     * disable). The compact bar has none: Home draws its own extended Create FAB there.
+     */
+    val onCreate: (() -> Unit)? = null,
 )

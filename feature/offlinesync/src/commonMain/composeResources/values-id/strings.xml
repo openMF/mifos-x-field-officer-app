@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d hari lalu</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">Bersiap untuk offline</string>
+    <string name="feature_offlinesync_first_run_body">Unduh yang Anda perlukan hari ini agar bisa bekerja di desa tanpa sinyal.</string>
+    <string name="feature_offlinesync_first_run_office">Kantor Anda: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">Produk pinjaman dan tabungan</string>
+    <string name="feature_offlinesync_first_run_permissions">Izin Anda</string>
+    <string name="feature_offlinesync_first_run_size">Sekitar %1$s · sebaiknya lewat Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">Unduh sekarang</string>
+    <string name="feature_offlinesync_first_run_later">Nanti</string>
+    <string name="feature_offlinesync_first_run_downloading">Menyiapkan…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d dari %2$d nasabah · %3$s dari %4$s</string>
+    <string name="feature_offlinesync_first_run_background">Anda bisa lanjut — proses selesai di latar belakang.</string>
+    <string name="feature_offlinesync_first_run_paused">Unduhan dijeda</string>
+    <string name="feature_offlinesync_first_run_paused_line">Tidak ada koneksi. Akan berlanjut sendiri saat Anda kembali online.</string>
+    <string name="feature_offlinesync_first_run_continue">Lanjutkan</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d nasabah</item>
+        <item quantity="other">%1$d nasabah</item>
+    </plurals>
 </resources>

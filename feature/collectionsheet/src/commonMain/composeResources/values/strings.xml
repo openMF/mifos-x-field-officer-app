@@ -49,4 +49,6 @@
     <string name="feature_collection_sheet_nothing_due">No repayments are due for this office, staff and date.</string>
     <string name="feature_collection_sheet_offline">You are offline. Connect to submit the collection sheet.</string>
     <string name="feature_collection_sheet_ok">OK</string>
+    <!-- D4 shell (MIFOSAC-860): the navigation tab label. -->
+    <string name="feature_collectionsheet_tab">Collect</string>
 </resources>

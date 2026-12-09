@@ -60,107 +60,150 @@
     <string name="feature_home_dashboard_greeting_morning">อรุณสวัสดิ์ %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">สวัสดีตอนบ่าย %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">สวัสดีตอนเย็น %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">พอร์ตของฉัน</string>
-    <string name="feature_home_dashboard_scope_office">สาขา: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">การเก็บเงินวันนี้</string>
-    <string name="feature_home_dashboard_collections_due_clients">ลูกค้าที่ครบกำหนดวันนี้</string>
-    <string name="feature_home_dashboard_collections_due_amount">ครบกำหนดวันนี้</string>
-    <string name="feature_home_dashboard_collections_empty">วันนี้ไม่มีการเก็บเงิน</string>
-    <string name="feature_home_dashboard_collections_open">เปิดใบเก็บเงิน</string>
-    <string name="feature_home_dashboard_queue_title">คิวงาน</string>
-    <string name="feature_home_dashboard_queue_checker">งานรอตรวจสอบ</string>
     <string name="feature_home_dashboard_queue_approval">สินเชื่อรออนุมัติ</string>
     <string name="feature_home_dashboard_queue_disbursal">อนุมัติแล้ว รอเบิกจ่าย</string>
     <string name="feature_home_dashboard_queue_pending_clients">ลูกค้ารอเปิดใช้งาน</string>
-    <string name="feature_home_dashboard_queue_reschedules">คำขอปรับตารางที่รอดำเนินการ</string>
-    <string name="feature_home_dashboard_queue_drafts">ฉบับร่างที่ยังไม่ซิงค์ของฉัน</string>
-    <string name="feature_home_dashboard_meetings_title">การประชุมวันนี้</string>
-    <string name="feature_home_dashboard_meetings_empty">วันนี้ไม่มีนัดหมาย</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d กลุ่ม</string>
-    <string name="feature_home_dashboard_portfolio_title">ภาพรวมพอร์ต</string>
-    <string name="feature_home_dashboard_tile_active_clients">ลูกค้าที่ใช้งานอยู่</string>
-    <string name="feature_home_dashboard_tile_active_loans">สินเชื่อที่ใช้งานอยู่</string>
-    <string name="feature_home_dashboard_tile_outstanding">ยอดคงค้าง</string>
-    <string name="feature_home_dashboard_tile_overdue">ค้างชำระ</string>
-    <string name="feature_home_dashboard_tile_in_arrears">สินเชื่อค้างชำระ</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">ยอดเงินออม</string>
-    <string name="feature_home_dashboard_tile_groups">กลุ่ม</string>
-    <string name="feature_home_dashboard_tile_centers">ศูนย์</string>
-    <string name="feature_home_dashboard_quick_actions_title">การทำงานด่วน</string>
-    <string name="feature_home_dashboard_qa_new_client">ลูกค้าใหม่</string>
-    <string name="feature_home_dashboard_qa_new_group">กลุ่มใหม่</string>
-    <string name="feature_home_dashboard_qa_new_center">ศูนย์ใหม่</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">ใบเก็บเงิน</string>
-    <string name="feature_home_dashboard_qa_run_reports">เรียกใช้รายงาน</string>
-    <string name="feature_home_dashboard_qa_search">ค้นหา</string>
-    <string name="feature_home_dashboard_qa_path_tracker">ติดตามเส้นทาง</string>
-    <string name="feature_home_dashboard_settings">การตั้งค่า</string>
-    <string name="feature_home_dashboard_profile">โปรไฟล์</string>
     <string name="feature_home_dashboard_loan_queue_empty">ไม่มีสินเชื่อในคิวนี้</string>
-    <string name="feature_home_dashboard_queue_pending_badge">รอดำเนินการ %1$d รายการ</string>
-    <string name="feature_home_dashboard_meetings_summary">นัดหมาย %1$d รายการ · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">ลูกค้าที่ใช้งานอยู่ %1$d ราย</string>
-    <string name="feature_home_dashboard_summary_active_loans">สินเชื่อที่ใช้งานอยู่ %1$d รายการ</string>
-    <string name="feature_home_dashboard_summary_outstanding">ยอดคงค้าง %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">ยอดคงค้างรวมของพอร์ต</string>
-    <string name="feature_home_dashboard_card_error">โหลดการ์ดนี้ไม่ได้</string>
-    <string name="feature_home_dashboard_retry">ลองอีกครั้ง</string>
-    <string name="feature_home_dashboard_error_title">โหลดข้อมูลวันนี้ไม่ได้</string>
-    <string name="feature_home_dashboard_error_body">ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง การทำงานด่วนยังใช้งานได้</string>
-    <string name="feature_home_dashboard_card_error_body">ส่วนนี้รีเฟรชไม่สำเร็จ การ์ดอื่นไม่ได้รับผลกระทบ</string>
-    <string name="feature_home_dashboard_retry_sync">ซิงค์อีกครั้ง</string>
-    <string name="feature_home_dashboard_offline_label">ออฟไลน์</string>
-    <string name="feature_home_dashboard_offline_body">ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง การทำงานด่วนและข้อมูลที่บันทึกในอุปกรณ์นี้ใช้งานออฟไลน์ได้</string>
-    <string name="feature_home_dashboard_offline_banner_title">ทำงานแบบออฟไลน์</string>
-    <string name="feature_home_dashboard_offline_banner_body">รายการใหม่จะเก็บไว้ในอุปกรณ์นี้และซิงค์อัตโนมัติเมื่อกลับมาออนไลน์</string>
-    <string name="feature_home_dashboard_offline_enabled">เปิดใช้ออฟไลน์</string>
-    <string name="feature_home_dashboard_collections_loans_due">สินเชื่อครบกำหนดวันนี้</string>
-    <string name="feature_home_dashboard_collections_loans_value">สินเชื่อ %1$d รายการ</string>
-    <string name="feature_home_dashboard_collections_hero_meta">ลูกค้า %1$d ราย · สินเชื่อ %2$d รายการ</string>
-    <string name="feature_home_dashboard_recent_title">เปิดล่าสุด</string>
-    <string name="feature_home_dashboard_recent_kind_client">ลูกค้า</string>
-    <string name="feature_home_dashboard_recent_kind_group">กลุ่ม</string>
-    <string name="feature_home_dashboard_recent_kind_center">ศูนย์</string>
-    <string name="feature_home_dashboard_recent_kind_loan">สินเชื่อ</string>
-    <string name="feature_home_dashboard_time_just_now">เมื่อสักครู่</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d นาทีที่แล้ว</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d ชม.ที่แล้ว</string>
-    <string name="feature_home_dashboard_time_yesterday">เมื่อวาน</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d วันที่แล้ว</string>
-    <string name="feature_home_dashboard_collections_collected_today">เก็บได้วันนี้</string>
-    <string name="feature_home_dashboard_collections_goal">เป้าหมาย: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">คงเหลือ: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s ของเป้าหมาย</string>
-    <string name="feature_home_dashboard_collections_percent_collected">เก็บแล้ว %1$s</string>
-    <string name="feature_home_dashboard_collections_collected">เก็บแล้ว</string>
-    <string name="feature_home_dashboard_collections_overdue">ลูกค้าค้างชำระ</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">ค้างชำระ</string>
-    <string name="feature_home_dashboard_summary_collected">เก็บแล้ว %1$s</string>
-    <string name="feature_home_dashboard_summary_overdue">ค้างชำระ %1$d</string>
-    <string name="feature_home_dashboard_queue_view_all">ดูทั้งหมด</string>
-    <string name="feature_home_dashboard_meeting_center_groups">ศูนย์ · %1$d กลุ่ม</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">ตามกำหนด</string>
-    <string name="feature_home_dashboard_meeting_upcoming">กำลังจะถึง</string>
-    <string name="feature_home_dashboard_meeting_today">วันนี้</string>
-    <string name="feature_home_dashboard_tile_par_target">เป้า &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">แคช: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">แคชออฟไลน์ · %1$d รายการ</string>
-    <string name="feature_home_dashboard_quick_actions_available">ใช้ได้ %1$d รายการ</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">ถูกปฏิเสธการเข้าถึง</string>
-    <string name="feature_home_dashboard_error_kind_not_found">ไม่พบ</string>
-    <string name="feature_home_dashboard_error_kind_rejected">คำขอถูกปฏิเสธ</string>
-    <string name="feature_home_dashboard_error_kind_server">ข้อผิดพลาดของเซิร์ฟเวอร์</string>
-    <string name="feature_home_dashboard_error_kind_offline">ไม่มีการเชื่อมต่อ</string>
-    <string name="feature_home_dashboard_error_kind_timeout">หมดเวลา</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">ออกจากระบบแล้ว</string>
-    <string name="feature_home_dashboard_error_kind_busy">คำขอมากเกินไป</string>
-    <string name="feature_home_dashboard_error_kind_failed">ซิงค์ล้มเหลว</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
-        <item quantity="other">ลูกค้า %1$d ราย</item>
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">ค้นหาลูกค้า กลุ่ม สินเชื่อ</string>
+    <string name="feature_home_d4_search_hint_supervisor">ค้นหาสาขา เจ้าหน้าที่ สินเชื่อ</string>
+    <string name="feature_home_d4_search_hint_viewer">ค้นหาลูกค้า รายงาน</string>
+    <string name="feature_home_d4_due_amount">ต้องเก็บ %1$s</string>
+    <string name="feature_home_d4_no_collections">วันนี้ไม่มียอดต้องเก็บ</string>
+    <string name="feature_home_d4_next_stop">จุดถัดไป</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">เริ่มเก็บเงิน</string>
+    <string name="feature_home_d4_no_meetings">วันนี้ไม่มีการประชุม · ครั้งถัดไป %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">วันนี้ไม่มีการประชุม</string>
+    <string name="feature_home_d4_your_actions">งานของคุณ</string>
+    <string name="feature_home_d4_more">เพิ่มเติม</string>
+    <string name="feature_home_d4_act_collect">เก็บเงิน</string>
+    <string name="feature_home_d4_act_repayment">ชำระคืน</string>
+    <string name="feature_home_d4_act_deposit">ฝากเงิน</string>
+    <string name="feature_home_d4_act_new_client">ลูกค้าใหม่</string>
+    <string name="feature_home_d4_act_loan_application">ขอสินเชื่อ</string>
+    <string name="feature_home_d4_act_open_savings">เปิดบัญชีออม</string>
+    <string name="feature_home_d4_act_add_note">เพิ่มบันทึก</string>
+    <string name="feature_home_d4_act_upload_document">อัปโหลดเอกสาร</string>
+    <string name="feature_home_d4_needs_attention">ต้องดูแล</string>
+    <string name="feature_home_d4_overdue_followups">การติดตามที่เลยกำหนด</string>
+    <string name="feature_home_d4_repayments_due_today">ยอดชำระครบกำหนดวันนี้</string>
+    <string name="feature_home_d4_all_caught_up">เรียบร้อยทั้งหมด</string>
+    <string name="feature_home_d4_waiting_for_approval">รอการอนุมัติ</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">อยู่ที่หัวหน้าสาขา</string>
+    <string name="feature_home_d4_submission_client">ลูกค้าใหม่ · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">รอเปิดใช้งาน · หัวหน้า</string>
+    <string name="feature_home_d4_chip_pending">รอดำเนินการ</string>
+    <string name="feature_home_d4_chip_activation">เปิดใช้งาน</string>
+    <string name="feature_home_d4_recent_clients">ลูกค้าล่าสุด</string>
+    <string name="feature_home_d4_your_reports">รายงานของคุณ</string>
+    <string name="feature_home_d4_create">สร้าง</string>
+    <string name="feature_home_d4_needs_your_action">รอการอนุมัติจากคุณ</string>
+    <string name="feature_home_d4_view_all_count">ดูทั้งหมด %1$d</string>
+    <string name="feature_home_d4_approve">อนุมัติ</string>
+    <string name="feature_home_d4_approval_meta">โดย %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">อนุมัติรายการนี้?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s ทำโดย %2$s</string>
+    <string name="feature_home_d4_cancel">ยกเลิก</string>
+    <string name="feature_home_d4_act_approve_loans">อนุมัติสินเชื่อ</string>
+    <string name="feature_home_d4_act_activate_clients">เปิดใช้ลูกค้า</string>
+    <string name="feature_home_d4_act_disburse">เบิกจ่าย</string>
+    <string name="feature_home_d4_act_reports">รายงานสาขา</string>
+    <string name="feature_home_d4_branch_today">สาขาวันนี้</string>
+    <string name="feature_home_d4_branch_collected">เก็บได้</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">ค้นหาลูกค้า</string>
+    <string name="feature_home_d4_first_sync">กำลังเตรียมข้อมูล · %1$d จาก %2$d ราย</string>
+    <string name="feature_home_d4_sync_failed">ซิงค์ไม่สำเร็จ %1$d รายการ</string>
+    <string name="feature_home_d4_retry">ลองอีกครั้ง</string>
+    <string name="feature_home_d4_error_title">โหลดข้อมูลวันนี้ไม่ได้</string>
+    <string name="feature_home_d4_error_body">ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง งานด่วนยังใช้ได้</string>
+    <string name="feature_home_d4_menu_profile">โปรไฟล์</string>
+    <string name="feature_home_d4_menu_settings">การตั้งค่า</string>
+    <string name="feature_home_d4_menu_offline_sync">ออฟไลน์และการซิงค์</string>
+    <string name="feature_home_d4_menu_path_tracking">ติดตามเส้นทาง</string>
+    <string name="feature_home_d4_menu_help">ความช่วยเหลือ</string>
+    <string name="feature_home_d4_menu_sign_out">ออกจากระบบ</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, เมนูบัญชี</string>
+    <string name="feature_home_d4_sync_cd_synced">ซิงค์ครบแล้ว</string>
+    <string name="feature_home_d4_sync_cd_offline">ออฟไลน์</string>
+    <string name="feature_home_d4_sync_cd_failed">ซิงค์ไม่สำเร็จ</string>
+    <string name="feature_home_d4_loading_cd">กำลังโหลดข้อมูลวันนี้</string>
+    <string name="feature_home_d4_all_actions">งานทั้งหมด</string>
+    <string name="feature_home_d4_close">ปิด</string>
+    <string name="feature_home_d4_section_collect_money">เก็บเงิน</string>
+    <string name="feature_home_d4_section_clients">ลูกค้า</string>
+    <string name="feature_home_d4_section_loans">สินเชื่อ</string>
+    <string name="feature_home_d4_section_savings">เงินออม</string>
+    <string name="feature_home_d4_section_records">บันทึก</string>
+    <string name="feature_home_d4_aa_collection_sheet">แผ่นเก็บเงิน</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">บันทึกการชำระและการเข้าประชุมศูนย์</string>
+    <string name="feature_home_d4_aa_loan_repayment">ชำระสินเชื่อ</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">บันทึกการชำระเงินสดหรือ UPI รายการเดียว</string>
+    <string name="feature_home_d4_aa_savings_deposit">ฝากออม</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">บันทึกการฝากโดยสมัครใจหรือบังคับ</string>
+    <string name="feature_home_d4_aa_new_client">ลูกค้าใหม่</string>
+    <string name="feature_home_d4_aa_new_client_d">ลงทะเบียนสมาชิกและส่งเปิดใช้งาน</string>
+    <string name="feature_home_d4_aa_edit_client">แก้ไขลูกค้า</string>
+    <string name="feature_home_d4_aa_edit_client_d">อัปเดตโทรศัพท์ ที่อยู่ หรือกลุ่ม</string>
+    <string name="feature_home_d4_aa_add_photo">เพิ่มรูปภาพ</string>
+    <string name="feature_home_d4_aa_add_photo_d">ถ่ายรูปโปรไฟล์หรือสถานที่ประกอบการ</string>
+    <string name="feature_home_d4_aa_close_client">ปิดลูกค้า</string>
+    <string name="feature_home_d4_aa_close_client_d">ขอปิดเมื่อชำระทุกบัญชีครบแล้ว</string>
+    <string name="feature_home_d4_aa_new_loan_application">ขอสินเชื่อใหม่</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">ร่างเงื่อนไขสินเชื่อและส่งอนุมัติ</string>
+    <string name="feature_home_d4_aa_request_re_age">ขอปรับโครงสร้างหนี้</string>
+    <string name="feature_home_d4_aa_request_re_age_d">เสนอกำหนดการใหม่สำหรับงวดที่ค้าง</string>
+    <string name="feature_home_d4_aa_open_savings_account">เปิดบัญชีออมทรัพย์</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">สร้างบัญชีออมรายบุคคลหรือกลุ่ม</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">เปิดเงินฝากประจำ</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">ตั้งแผนออมรายเดือนคงที่</string>
+    <string name="feature_home_d4_aa_add_note">เพิ่มบันทึก</string>
+    <string name="feature_home_d4_aa_add_note_d">บันทึกการเยี่ยมลูกค้าหรือศูนย์</string>
+    <string name="feature_home_d4_aa_upload_document">อัปโหลดเอกสาร</string>
+    <string name="feature_home_d4_aa_upload_document_d">สแกน Aadhaar บัตรผู้มีสิทธิเลือกตั้ง หรือแบบฟอร์มที่ลงนาม</string>
+    <string name="feature_home_d4_aa_supervisor_note">การอนุมัติ เปิดใช้งาน และเบิกจ่ายทำโดยหัวหน้าของคุณ</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="other">%1$d การประชุม</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="other">ลูกค้าครบกำหนด %1$d ราย · ครบกำหนด %2$s</item>
+    <plurals name="feature_home_d4_clients">
+        <item quantity="other">%1$d ราย</item>
     </plurals>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="other">%1$d สินเชื่อ</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="other">%1$d รายการรออนุมัติ</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="other">%1$d รายการรอซิงค์</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>จ.</item>
+        <item>อ.</item>
+        <item>พ.</item>
+        <item>พฤ.</item>
+        <item>ศ.</item>
+        <item>ส.</item>
+        <item>อา.</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>ม.ค.</item>
+        <item>ก.พ.</item>
+        <item>มี.ค.</item>
+        <item>เม.ย.</item>
+        <item>พ.ค.</item>
+        <item>มิ.ย.</item>
+        <item>ก.ค.</item>
+        <item>ส.ค.</item>
+        <item>ก.ย.</item>
+        <item>ต.ค.</item>
+        <item>พ.ย.</item>
+        <item>ธ.ค.</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">อนุมัติและเบิกจ่าย</string>
+    <string name="feature_home_d4_aa_approve_loans_d">ตรวจสอบและอนุมัติสินเชื่อที่ส่งมา</string>
+    <string name="feature_home_d4_aa_activate_clients_d">เปิดใช้ลูกค้าที่รอการเปิดใช้งาน</string>
+    <string name="feature_home_d4_aa_disburse_d">เบิกจ่ายสินเชื่อที่อนุมัติแล้ว</string>
 </resources>

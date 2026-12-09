@@ -28,5 +28,5 @@ package kpt.core.database.config
  */
 object ForkDatabaseConfig {
     /** The Room schema version of the fork's database. */
-    const val VERSION = 20
+    const val VERSION = 21
 }

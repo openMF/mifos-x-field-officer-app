@@ -57,6 +57,7 @@ truth = "1.4.5"
 
 # Security Dependencies
 androidxSecurityCrypto = "1.1.0"
+androidxBiometric = "1.1.0"
 bouncycastle = "1.84"
 
 # Utility Dependencies
@@ -223,6 +224,7 @@ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = 
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "androidxCoreSplashscreen" }
 
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "androidxSecurityCrypto" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "androidxBiometric" }
 
 androidx-metrics = { group = "androidx.metrics", name = "metrics-performance", version.ref = "androidxMetrics" }
 

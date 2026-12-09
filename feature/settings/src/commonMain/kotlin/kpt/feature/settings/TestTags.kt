@@ -24,6 +24,9 @@ object TestTags {
         /** The settings row that opens offline sync. */
         const val OFFLINE_SYNC_ROW: String = "settings_offline_sync_row"
 
+        /** Settings › Security (feature appLock, security mode). */
+        const val SECURITY_ROW: String = "settings_security_row"
+
         /** The Privacy row that opens [PrivacySheet]. */
         const val PRIVACY_ROW: String = "settings_privacy_row"
 

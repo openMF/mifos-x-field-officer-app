@@ -32,6 +32,8 @@ kotlin {
             implementation(libs.jb.compose.material3)
             implementation(libs.jb.compose.componentsResources)
             implementation(libs.jb.compose.uiToolingPreview)
+            // System back closes the server form / dialog before it leaves the screen.
+            implementation(libs.jb.navigationevent.compose)
         }
     }
 }

@@ -60,107 +60,150 @@
     <string name="feature_home_dashboard_greeting_morning">Chào buổi sáng, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">Chào buổi chiều, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">Chào buổi tối, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">Danh mục của tôi</string>
-    <string name="feature_home_dashboard_scope_office">Văn phòng: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">Thu nợ hôm nay</string>
-    <string name="feature_home_dashboard_collections_due_clients">Khách hàng đến hạn hôm nay</string>
-    <string name="feature_home_dashboard_collections_due_amount">Đến hạn hôm nay</string>
-    <string name="feature_home_dashboard_collections_empty">Hôm nay không có khoản thu</string>
-    <string name="feature_home_dashboard_collections_open">Mở bảng thu nợ</string>
-    <string name="feature_home_dashboard_queue_title">Hàng đợi công việc</string>
-    <string name="feature_home_dashboard_queue_checker">Tác vụ kiểm duyệt</string>
     <string name="feature_home_dashboard_queue_approval">Khoản vay chờ duyệt</string>
     <string name="feature_home_dashboard_queue_disbursal">Đã duyệt, chờ giải ngân</string>
     <string name="feature_home_dashboard_queue_pending_clients">Khách hàng chờ kích hoạt</string>
-    <string name="feature_home_dashboard_queue_reschedules">Yêu cầu cơ cấu lại đang chờ</string>
-    <string name="feature_home_dashboard_queue_drafts">Bản nháp chưa đồng bộ của tôi</string>
-    <string name="feature_home_dashboard_meetings_title">Cuộc họp hôm nay</string>
-    <string name="feature_home_dashboard_meetings_empty">Hôm nay không có lịch</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d nhóm</string>
-    <string name="feature_home_dashboard_portfolio_title">Tổng quan danh mục</string>
-    <string name="feature_home_dashboard_tile_active_clients">Khách hàng đang hoạt động</string>
-    <string name="feature_home_dashboard_tile_active_loans">Khoản vay đang hoạt động</string>
-    <string name="feature_home_dashboard_tile_outstanding">Dư nợ</string>
-    <string name="feature_home_dashboard_tile_overdue">Quá hạn</string>
-    <string name="feature_home_dashboard_tile_in_arrears">Khoản vay quá hạn</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">Số dư tiết kiệm</string>
-    <string name="feature_home_dashboard_tile_groups">Nhóm</string>
-    <string name="feature_home_dashboard_tile_centers">Trung tâm</string>
-    <string name="feature_home_dashboard_quick_actions_title">Thao tác nhanh</string>
-    <string name="feature_home_dashboard_qa_new_client">Khách hàng mới</string>
-    <string name="feature_home_dashboard_qa_new_group">Nhóm mới</string>
-    <string name="feature_home_dashboard_qa_new_center">Trung tâm mới</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">Bảng thu nợ</string>
-    <string name="feature_home_dashboard_qa_run_reports">Chạy báo cáo</string>
-    <string name="feature_home_dashboard_qa_search">Tìm kiếm</string>
-    <string name="feature_home_dashboard_qa_path_tracker">Theo dõi lộ trình</string>
-    <string name="feature_home_dashboard_settings">Cài đặt</string>
-    <string name="feature_home_dashboard_profile">Hồ sơ</string>
     <string name="feature_home_dashboard_loan_queue_empty">Không có khoản vay trong hàng đợi này</string>
-    <string name="feature_home_dashboard_queue_pending_badge">%1$d mục đang chờ</string>
-    <string name="feature_home_dashboard_meetings_summary">%1$d đã lên lịch · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">%1$d khách hàng hoạt động</string>
-    <string name="feature_home_dashboard_summary_active_loans">%1$d khoản vay hoạt động</string>
-    <string name="feature_home_dashboard_summary_outstanding">Dư nợ %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">Tổng dư nợ danh mục</string>
-    <string name="feature_home_dashboard_card_error">Không thể tải thẻ này</string>
-    <string name="feature_home_dashboard_retry">Thử lại</string>
-    <string name="feature_home_dashboard_error_title">Không thể tải ngày của bạn</string>
-    <string name="feature_home_dashboard_error_body">Kiểm tra kết nối rồi thử lại. Thao tác nhanh vẫn hoạt động.</string>
-    <string name="feature_home_dashboard_card_error_body">Mục này chưa được làm mới. Các thẻ khác không bị ảnh hưởng.</string>
-    <string name="feature_home_dashboard_retry_sync">Đồng bộ lại</string>
-    <string name="feature_home_dashboard_offline_label">Ngoại tuyến</string>
-    <string name="feature_home_dashboard_offline_body">Kiểm tra kết nối rồi thử lại. Thao tác nhanh và dữ liệu đã lưu trên thiết bị vẫn dùng được khi ngoại tuyến.</string>
-    <string name="feature_home_dashboard_offline_banner_title">Làm việc ngoại tuyến</string>
-    <string name="feature_home_dashboard_offline_banner_body">Mục mới được lưu trên thiết bị và tự đồng bộ khi có kết nối trở lại.</string>
-    <string name="feature_home_dashboard_offline_enabled">Đã bật ngoại tuyến</string>
-    <string name="feature_home_dashboard_collections_loans_due">Khoản vay đến hạn hôm nay</string>
-    <string name="feature_home_dashboard_collections_loans_value">%1$d khoản vay</string>
-    <string name="feature_home_dashboard_collections_hero_meta">%1$d khách hàng · %2$d khoản vay</string>
-    <string name="feature_home_dashboard_recent_title">Mở gần đây</string>
-    <string name="feature_home_dashboard_recent_kind_client">Khách hàng</string>
-    <string name="feature_home_dashboard_recent_kind_group">Nhóm</string>
-    <string name="feature_home_dashboard_recent_kind_center">Trung tâm</string>
-    <string name="feature_home_dashboard_recent_kind_loan">Khoản vay</string>
-    <string name="feature_home_dashboard_time_just_now">Vừa xong</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d phút trước</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d giờ trước</string>
-    <string name="feature_home_dashboard_time_yesterday">Hôm qua</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d ngày trước</string>
-    <string name="feature_home_dashboard_collections_collected_today">Đã thu hôm nay</string>
-    <string name="feature_home_dashboard_collections_goal">Mục tiêu: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">Còn lại: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s mục tiêu</string>
-    <string name="feature_home_dashboard_collections_percent_collected">Đã thu %1$s</string>
-    <string name="feature_home_dashboard_collections_collected">Đã thu</string>
-    <string name="feature_home_dashboard_collections_overdue">Khách hàng quá hạn</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">quá hạn</string>
-    <string name="feature_home_dashboard_summary_collected">đã thu %1$s</string>
-    <string name="feature_home_dashboard_summary_overdue">%1$d quá hạn</string>
-    <string name="feature_home_dashboard_queue_view_all">Xem tất cả</string>
-    <string name="feature_home_dashboard_meeting_center_groups">Trung tâm · %1$d nhóm</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">Đúng lịch</string>
-    <string name="feature_home_dashboard_meeting_upcoming">Sắp tới</string>
-    <string name="feature_home_dashboard_meeting_today">Hôm nay</string>
-    <string name="feature_home_dashboard_tile_par_target">mục tiêu &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">Bộ nhớ đệm: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">Lưu ngoại tuyến · %1$d bản ghi</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d khả dụng</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">Bị từ chối truy cập</string>
-    <string name="feature_home_dashboard_error_kind_not_found">Không tìm thấy</string>
-    <string name="feature_home_dashboard_error_kind_rejected">Yêu cầu bị từ chối</string>
-    <string name="feature_home_dashboard_error_kind_server">Lỗi máy chủ</string>
-    <string name="feature_home_dashboard_error_kind_offline">Không có kết nối</string>
-    <string name="feature_home_dashboard_error_kind_timeout">Hết thời gian</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">Đã đăng xuất</string>
-    <string name="feature_home_dashboard_error_kind_busy">Quá nhiều yêu cầu</string>
-    <string name="feature_home_dashboard_error_kind_failed">Đồng bộ thất bại</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">Tìm khách hàng, nhóm, khoản vay</string>
+    <string name="feature_home_d4_search_hint_supervisor">Tìm chi nhánh, cán bộ, khoản vay</string>
+    <string name="feature_home_d4_search_hint_viewer">Tìm khách hàng, báo cáo</string>
+    <string name="feature_home_d4_due_amount">Cần thu %1$s</string>
+    <string name="feature_home_d4_no_collections">Hôm nay không có khoản thu</string>
+    <string name="feature_home_d4_next_stop">Điểm đến tiếp theo</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">Bắt đầu thu</string>
+    <string name="feature_home_d4_no_meetings">Hôm nay không có họp · lần tới %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">Hôm nay không có họp</string>
+    <string name="feature_home_d4_your_actions">Việc của bạn</string>
+    <string name="feature_home_d4_more">Thêm</string>
+    <string name="feature_home_d4_act_collect">Thu tiền</string>
+    <string name="feature_home_d4_act_repayment">Trả nợ</string>
+    <string name="feature_home_d4_act_deposit">Gửi tiền</string>
+    <string name="feature_home_d4_act_new_client">Khách hàng mới</string>
+    <string name="feature_home_d4_act_loan_application">Đơn vay</string>
+    <string name="feature_home_d4_act_open_savings">Mở tiết kiệm</string>
+    <string name="feature_home_d4_act_add_note">Thêm ghi chú</string>
+    <string name="feature_home_d4_act_upload_document">Tải lên tài liệu</string>
+    <string name="feature_home_d4_needs_attention">Cần chú ý</string>
+    <string name="feature_home_d4_overdue_followups">Theo dõi quá hạn</string>
+    <string name="feature_home_d4_repayments_due_today">Khoản trả đến hạn hôm nay</string>
+    <string name="feature_home_d4_all_caught_up">Mọi việc đã xong</string>
+    <string name="feature_home_d4_waiting_for_approval">Chờ phê duyệt</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">Ở giám sát chi nhánh</string>
+    <string name="feature_home_d4_submission_client">Khách hàng mới · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">Chờ kích hoạt · giám sát</string>
+    <string name="feature_home_d4_chip_pending">Đang chờ</string>
+    <string name="feature_home_d4_chip_activation">Kích hoạt</string>
+    <string name="feature_home_d4_recent_clients">Khách hàng gần đây</string>
+    <string name="feature_home_d4_your_reports">Báo cáo của bạn</string>
+    <string name="feature_home_d4_create">Tạo</string>
+    <string name="feature_home_d4_needs_your_action">Chờ bạn phê duyệt</string>
+    <string name="feature_home_d4_view_all_count">Xem tất cả %1$d</string>
+    <string name="feature_home_d4_approve">Phê duyệt</string>
+    <string name="feature_home_d4_approval_meta">Bởi %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">Phê duyệt mục này?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, do %2$s thực hiện.</string>
+    <string name="feature_home_d4_cancel">Hủy</string>
+    <string name="feature_home_d4_act_approve_loans">Duyệt khoản vay</string>
+    <string name="feature_home_d4_act_activate_clients">Kích hoạt khách hàng</string>
+    <string name="feature_home_d4_act_disburse">Giải ngân</string>
+    <string name="feature_home_d4_act_reports">Báo cáo chi nhánh</string>
+    <string name="feature_home_d4_branch_today">Chi nhánh hôm nay</string>
+    <string name="feature_home_d4_branch_collected">Đã thu</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">Tìm khách hàng</string>
+    <string name="feature_home_d4_first_sync">Đang chuẩn bị dữ liệu · %1$d/%2$d khách hàng</string>
+    <string name="feature_home_d4_sync_failed">%1$d thay đổi không đồng bộ được</string>
+    <string name="feature_home_d4_retry">Thử lại</string>
+    <string name="feature_home_d4_error_title">Không tải được ngày của bạn</string>
+    <string name="feature_home_d4_error_body">Kiểm tra kết nối rồi thử lại. Thao tác nhanh vẫn hoạt động.</string>
+    <string name="feature_home_d4_menu_profile">Hồ sơ</string>
+    <string name="feature_home_d4_menu_settings">Cài đặt</string>
+    <string name="feature_home_d4_menu_offline_sync">Ngoại tuyến và đồng bộ</string>
+    <string name="feature_home_d4_menu_path_tracking">Theo dõi lộ trình</string>
+    <string name="feature_home_d4_menu_help">Trợ giúp</string>
+    <string name="feature_home_d4_menu_sign_out">Đăng xuất</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, menu tài khoản</string>
+    <string name="feature_home_d4_sync_cd_synced">Đã đồng bộ tất cả</string>
+    <string name="feature_home_d4_sync_cd_offline">Ngoại tuyến</string>
+    <string name="feature_home_d4_sync_cd_failed">Đồng bộ thất bại</string>
+    <string name="feature_home_d4_loading_cd">Đang tải ngày của bạn</string>
+    <string name="feature_home_d4_all_actions">Tất cả thao tác</string>
+    <string name="feature_home_d4_close">Đóng</string>
+    <string name="feature_home_d4_section_collect_money">Thu tiền</string>
+    <string name="feature_home_d4_section_clients">Khách hàng</string>
+    <string name="feature_home_d4_section_loans">Khoản vay</string>
+    <string name="feature_home_d4_section_savings">Tiết kiệm</string>
+    <string name="feature_home_d4_section_records">Hồ sơ lưu</string>
+    <string name="feature_home_d4_aa_collection_sheet">Bảng thu</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">Ghi nhận khoản trả và điểm danh buổi họp trung tâm</string>
+    <string name="feature_home_d4_aa_loan_repayment">Trả nợ vay</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">Ghi một khoản trả bằng tiền mặt hoặc UPI</string>
+    <string name="feature_home_d4_aa_savings_deposit">Gửi tiết kiệm</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">Ghi khoản gửi tự nguyện hoặc bắt buộc</string>
+    <string name="feature_home_d4_aa_new_client">Khách hàng mới</string>
+    <string name="feature_home_d4_aa_new_client_d">Đăng ký thành viên và gửi kích hoạt</string>
+    <string name="feature_home_d4_aa_edit_client">Sửa khách hàng</string>
+    <string name="feature_home_d4_aa_edit_client_d">Cập nhật điện thoại, địa chỉ hoặc nhóm</string>
+    <string name="feature_home_d4_aa_add_photo">Thêm ảnh</string>
+    <string name="feature_home_d4_aa_add_photo_d">Chụp ảnh hồ sơ hoặc nơi kinh doanh</string>
+    <string name="feature_home_d4_aa_close_client">Đóng khách hàng</string>
+    <string name="feature_home_d4_aa_close_client_d">Yêu cầu đóng khi mọi tài khoản đã tất toán</string>
+    <string name="feature_home_d4_aa_new_loan_application">Đơn vay mới</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">Soạn điều kiện vay và gửi phê duyệt</string>
+    <string name="feature_home_d4_aa_request_re_age">Yêu cầu cơ cấu lại</string>
+    <string name="feature_home_d4_aa_request_re_age_d">Đề xuất lịch mới cho các kỳ quá hạn</string>
+    <string name="feature_home_d4_aa_open_savings_account">Mở tài khoản tiết kiệm</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">Tạo tài khoản tiết kiệm cá nhân hoặc nhóm</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">Mở tiền gửi định kỳ</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">Lập kế hoạch tiết kiệm hằng tháng cố định</string>
+    <string name="feature_home_d4_aa_add_note">Thêm ghi chú</string>
+    <string name="feature_home_d4_aa_add_note_d">Ghi chú chuyến thăm khách hàng hoặc trung tâm</string>
+    <string name="feature_home_d4_aa_upload_document">Tải lên tài liệu</string>
+    <string name="feature_home_d4_aa_upload_document_d">Quét Aadhaar, thẻ cử tri hoặc biểu mẫu đã ký</string>
+    <string name="feature_home_d4_aa_supervisor_note">Phê duyệt, kích hoạt và giải ngân do giám sát của bạn thực hiện.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="other">%1$d buổi họp</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="other">%1$d khách hàng</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="other">%1$d khách hàng đến hạn · %2$s đến hạn</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="other">%1$d khoản vay</item>
     </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="other">%1$d phê duyệt đang chờ</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="other">%1$d thay đổi chờ đồng bộ</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>thg 1</item>
+        <item>thg 2</item>
+        <item>thg 3</item>
+        <item>thg 4</item>
+        <item>thg 5</item>
+        <item>thg 6</item>
+        <item>thg 7</item>
+        <item>thg 8</item>
+        <item>thg 9</item>
+        <item>thg 10</item>
+        <item>thg 11</item>
+        <item>thg 12</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">Phê duyệt và giải ngân</string>
+    <string name="feature_home_d4_aa_approve_loans_d">Xem xét và phê duyệt các khoản vay đã gửi</string>
+    <string name="feature_home_d4_aa_activate_clients_d">Kích hoạt khách hàng đang chờ kích hoạt</string>
+    <string name="feature_home_d4_aa_disburse_d">Giải ngân các khoản vay đã duyệt</string>
 </resources>

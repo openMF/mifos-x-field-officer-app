@@ -13,9 +13,9 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * The app's MD3 palette, generated from the project design-token SoT (`design-tokens.yaml`) by
- * `kmp-designsystem-gen --project-theme` (RULE-IMPL-DESIGN-TOKEN-PARITY-001): Trust Indigo primary,
- * Emerald secondary, Warm Amber tertiary on a near-white slate surface — the palette every Stitch
- * mockup is rendered in.
+ * `kmp-designsystem-gen --project-theme` (RULE-IMPL-DESIGN-TOKEN-PARITY-001): the D1 visual system of the
+ * approved Release 1 Stitch frames — Trust Indigo primary on a warm #FAF8F5 surface with warm surface
+ * containers (2026-12-09). D1 declares the light scheme only, so the dark scheme below is unchanged.
  *
  * Brand decision 2026-10-27 (operator): the Stitch / design-token palette IS the brand. This replaces
  * the 2026-10-22 Mifos-blue port (c79850800). The tokens declare the light scheme only; the dark
@@ -33,108 +33,108 @@ val primaryLight = Color(0xFF4338CA)
 val onPrimaryLight = Color(0xFFFFFFFF)
 
 /** Material `primaryContainer` colour role, light scheme. */
-val primaryContainerLight = Color(0xFFE0E7FF)
+val primaryContainerLight = Color(0xFFE3DFFF)
 
 /** Material `onPrimaryContainer` colour role, light scheme. */
-val onPrimaryContainerLight = Color(0xFF1F1D75)
+val onPrimaryContainerLight = Color(0xFF100069)
 
-// Secondary — Emerald.
+// Secondary — D1 neutral indigo-grey.
 /** Material `secondary` colour role, light scheme. */
-val secondaryLight = Color(0xFF059669)
+val secondaryLight = Color(0xFF5B5D72)
 
 /** Material `onSecondary` colour role, light scheme. */
 val onSecondaryLight = Color(0xFFFFFFFF)
 
 /** Material `secondaryContainer` colour role, light scheme. */
-val secondaryContainerLight = Color(0xFFD1FAE5)
+val secondaryContainerLight = Color(0xFFE0E1FA)
 
 /** Material `onSecondaryContainer` colour role, light scheme. */
-val onSecondaryContainerLight = Color(0xFF064E3B)
+val onSecondaryContainerLight = Color(0xFF181A2C)
 
-// Tertiary — Warm Amber.
+// Tertiary — D1 amber-brown (also the "due" tone).
 /** Material `tertiary` colour role, light scheme. */
-val tertiaryLight = Color(0xFFD97706)
+val tertiaryLight = Color(0xFF904D00)
 
 /** Material `onTertiary` colour role, light scheme. */
 val onTertiaryLight = Color(0xFFFFFFFF)
 
 /** Material `tertiaryContainer` colour role, light scheme. */
-val tertiaryContainerLight = Color(0xFFFEF3C7)
+val tertiaryContainerLight = Color(0xFFFFEDE3)
 
 /** Material `onTertiaryContainer` colour role, light scheme. */
-val onTertiaryContainerLight = Color(0xFF78350F)
+val onTertiaryContainerLight = Color(0xFF2F1500)
 
 // Error.
 /** Material `error` colour role, light scheme. */
-val errorLight = Color(0xFFF87171)
+val errorLight = Color(0xFFBF0715)
 
 /** Material `onError` colour role, light scheme. */
 val onErrorLight = Color(0xFFFFFFFF)
 
 /** Material `errorContainer` colour role, light scheme. */
-val errorContainerLight = Color(0xFFFFE4E1)
+val errorContainerLight = Color(0xFFFFDAD6)
 
 /** Material `onErrorContainer` colour role, light scheme. */
-val onErrorContainerLight = Color(0xFF9F1239)
+val onErrorContainerLight = Color(0xFF410002)
 
-// Background + surface — slate neutral hierarchy.
+// Background + surface — D1 warm neutral hierarchy.
 /** Material `background` colour role, light scheme. */
-val backgroundLight = Color(0xFFFAFAFB)
+val backgroundLight = Color(0xFFFAF8F5)
 
 /** Material `onBackground` colour role, light scheme. */
-val onBackgroundLight = Color(0xFF0F172A)
+val onBackgroundLight = Color(0xFF1B1B21)
 
 /** Material `surface` colour role, light scheme. */
-val surfaceLight = Color(0xFFFAFAFB)
+val surfaceLight = Color(0xFFFAF8F5)
 
 /** Material `onSurface` colour role, light scheme. */
-val onSurfaceLight = Color(0xFF0F172A)
+val onSurfaceLight = Color(0xFF1B1B21)
 
 /** Material `surfaceVariant` colour role, light scheme. */
-val surfaceVariantLight = Color(0xFFE2E8F0)
+val surfaceVariantLight = Color(0xFFE4E0EC)
 
 /** Material `onSurfaceVariant` colour role, light scheme. */
-val onSurfaceVariantLight = Color(0xFF475569)
+val onSurfaceVariantLight = Color(0xFF464554)
 
 /** Material `outline` colour role, light scheme. */
-val outlineLight = Color(0xFF94A3B8)
+val outlineLight = Color(0xFF777586)
 
 /** Material `outlineVariant` colour role, light scheme. */
-val outlineVariantLight = Color(0xFFCBD5E1)
+val outlineVariantLight = Color(0xFFC7C4D0)
 
 /** Material `scrim` colour role, light scheme. */
 val scrimLight = Color(0xFF000000)
 
 /** Material `inverseSurface` colour role, light scheme. */
-val inverseSurfaceLight = Color(0xFF1E293B)
+val inverseSurfaceLight = Color(0xFF303036)
 
 /** Material `inverseOnSurface` colour role, light scheme. */
-val inverseOnSurfaceLight = Color(0xFFF1F5F9)
+val inverseOnSurfaceLight = Color(0xFFF3EFF8)
 
 /** Material `inversePrimary` colour role, light scheme. */
 val inversePrimaryLight = Color(0xFFA5B4FC)
 
 // Surface tonal ladder — used by AppCard / HeroCard to feel lifted.
 /** Material `surfaceDim` colour role, light scheme. */
-val surfaceDimLight = Color(0xFFE2E8F0)
+val surfaceDimLight = Color(0xFFDCD8D0)
 
 /** Material `surfaceBright` colour role, light scheme. */
-val surfaceBrightLight = Color(0xFFFAFAFB)
+val surfaceBrightLight = Color(0xFFFFFFFF)
 
 /** Material `surfaceContainerLowest` colour role, light scheme. */
 val surfaceContainerLowestLight = Color(0xFFFFFFFF)
 
 /** Material `surfaceContainerLow` colour role, light scheme. */
-val surfaceContainerLowLight = Color(0xFFF8FAFC)
+val surfaceContainerLowLight = Color(0xFFF4F1EA)
 
 /** Material `surfaceContainer` colour role, light scheme. */
-val surfaceContainerLight = Color(0xFFF1F5F9)
+val surfaceContainerLight = Color(0xFFEDE9E0)
 
 /** Material `surfaceContainerHigh` colour role, light scheme. */
-val surfaceContainerHighLight = Color(0xFFE2E8F0)
+val surfaceContainerHighLight = Color(0xFFE6E1D6)
 
 /** Material `surfaceContainerHighest` colour role, light scheme. */
-val surfaceContainerHighestLight = Color(0xFFCBD5E1)
+val surfaceContainerHighestLight = Color(0xFFDFDAD0)
 
 // ── Dark scheme ──────────────────────────────────────────────────────────────
 /** Material `primary` colour role, dark scheme. */
@@ -241,3 +241,16 @@ val surfaceContainerHighDark = Color(0xFF2D3B52)
 
 /** Material `surfaceContainerHighest` colour role, dark scheme. */
 val surfaceContainerHighestDark = Color(0xFF374558)
+
+// ── Loading shimmer (design-tokens.yaml#shimmer) ─────────────────────────────
+/** The D1 `skeleton-shimmer` base colour, light scheme. */
+val shimmerBaseLight = Color(0xFFEAE7E0)
+
+/** The D1 `skeleton-shimmer` highlight, light scheme. */
+val shimmerHighlightLight = Color(0xFFF7F5F0)
+
+/** Shimmer base, dark scheme (D1 has no dark palette: the dark surfaceContainerHigh). */
+val shimmerBaseDark = surfaceContainerHighDark
+
+/** Shimmer highlight, dark scheme (the dark surfaceContainer). */
+val shimmerHighlightDark = surfaceContainerDark

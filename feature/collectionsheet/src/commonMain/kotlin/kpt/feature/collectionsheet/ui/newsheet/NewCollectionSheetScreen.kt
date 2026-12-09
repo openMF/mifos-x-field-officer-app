@@ -66,7 +66,8 @@ import kotlin.time.ExperimentalTime
  */
 @Composable
 internal fun NewCollectionSheetScreen(
-    onNavigateBack: () -> Unit,
+    /** Null when the screen is a navigation tab root: no back arrow. */
+    onNavigateBack: (() -> Unit)?,
     onOpenSheet: (officeId: Int, staffId: Int?, transactionDate: String) -> Unit,
     viewModel: NewCollectionSheetViewModel = koinViewModel(),
 ) {
@@ -76,12 +77,13 @@ internal fun NewCollectionSheetScreen(
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
-            NewCollectionSheetEvent.NavigateBack -> onNavigateBack()
+            NewCollectionSheetEvent.NavigateBack -> onNavigateBack?.invoke()
             is NewCollectionSheetEvent.OpenSheet -> onOpenSheet(event.officeId, event.staffId, event.transactionDate)
         }
     }
 
     NewCollectionSheetContent(
+        canGoBack = onNavigateBack != null,
         state = state,
         offices = offices,
         staff = staff,
@@ -99,11 +101,12 @@ internal fun NewCollectionSheetContent(
     staff: List<Staff>,
     onAction: (NewCollectionSheetAction) -> Unit,
     modifier: Modifier = Modifier,
+    canGoBack: Boolean = true,
     onRetry: () -> Unit = {},
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_collection_sheet_individual_collection_sheet),
-        onBackPressed = { onAction(NewCollectionSheetAction.NavigateBack) },
+        onBackPressed = { onAction(NewCollectionSheetAction.NavigateBack) }.takeIf { canGoBack },
         modifier = modifier,
     ) { padding ->
         ScreenContent(

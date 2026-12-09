@@ -62,7 +62,13 @@ class OfflineSyncPreviewScreenshotTest {
         )
 
         previews.forEach { preview ->
-            runDesktopComposeUiTest {
+            // The preview's declared size when it has one (`@Preview(widthDp, heightDp)` — each first-run preview
+            // is a Stitch frame's size), so the golden holds the whole frame. Unsized previews keep the default
+            // window, so their goldens are unchanged.
+            val info = preview.previewInfo
+            val width = info.widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH
+            val height = info.heightDp.takeIf { it > 0 } ?: DEFAULT_HEIGHT
+            runDesktopComposeUiTest(width = width, height = height) {
                 setContent { preview() }
                 // Golden under src/desktopTest/resources (committed) so CI `verifyRoborazziDesktop`
                 // has a baseline to compare a fresh render against — not a throwaway build/ dir.
@@ -81,5 +87,10 @@ class OfflineSyncPreviewScreenshotTest {
                 }
             }
         }
+    }
+
+    private companion object {
+        const val DEFAULT_WIDTH = 1024
+        const val DEFAULT_HEIGHT = 768
     }
 }

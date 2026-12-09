@@ -128,9 +128,7 @@ object ForkFeatureRegistry {
         )
         checkerInboxDestinations(
             navController = navController,
-            links = CheckerInboxLinks(
-                openLoanReschedules = AppFlow.LOAN_RESCHEDULES.gate { navController.navigateToLoanReschedules(it) },
-            ),
+            links = checkerInboxLinks(navController),
         )
         groupsListDestination(
             navController = navController,
@@ -250,3 +248,8 @@ object ForkFeatureRegistry {
         )
     }
 }
+
+/** What the checker inbox opens outside itself — shared by its full-screen copy and the Inbox tab. */
+internal fun checkerInboxLinks(navController: NavController) = CheckerInboxLinks(
+    openLoanReschedules = AppFlow.LOAN_RESCHEDULES.gate { navController.navigateToLoanReschedules(it) },
+)

@@ -12,30 +12,39 @@
 package kpt.feature.home.dashboard
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kpt.core.base.store.infra.DraftInventory
+import kpt.core.base.store.infra.DraftRecord
 import kpt.core.base.store.screen.ScreenState
-import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.data.testing.FakeAccessControl
 import kpt.core.data.testing.FakeCenterRepository
+import kpt.core.data.testing.FakeCheckerInboxCommandRepository
 import kpt.core.data.testing.FakeCheckerInboxRepository
 import kpt.core.data.testing.FakeCollectionSheetRepository
 import kpt.core.data.testing.FakeDashboardRepository
-import kpt.core.data.testing.FakeFormDraftRepository
-import kpt.core.data.testing.FakeGroupRepository
+import kpt.core.data.testing.FakeNetworkMonitor
+import kpt.core.data.testing.FakeOfflineSyncRepository
 import kpt.core.data.testing.FakeRecentRecordsRepository
+import kpt.core.data.testing.FakeReportRepository
 import kpt.core.data.testing.FakeServerConfigRepository
 import kpt.core.data.testing.FakeSessionRepository
+import kpt.core.model.center.Center
+import kpt.core.model.center.CenterWithAssociations
 import kpt.core.model.collectionsheet.IndividualCollectionSheet
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardUser
-import kpt.core.model.dashboard.DueTodayLoan
+import kpt.core.model.objects.checkerinboxtask.CheckerTask
+import kpt.core.model.objects.collectionsheets.CollectionMeetingCalendar
 import kpt.core.model.objects.users.User
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
@@ -45,8 +54,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/** D4 Home (MIFOSAC-860): one Home per role, each module from its own permitted source. */
 class HomeViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
@@ -55,29 +66,57 @@ class HomeViewModelTest {
 
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
-    private val fieldOfficer = listOf(
-        "READ_COLLECTIONSHEET", "READ_LOAN", "READ_CLIENT", "READ_RESCHEDULELOAN", "APPROVE_LOAN_CHECKER",
-        "READ_CALENDAR", "READ_CENTER", "READ_GROUP", "READ_SAVINGSACCOUNT",
-        "CREATE_CLIENT", "CREATE_GROUP", "CREATE_CENTER", "CREATE_LOAN", "CREATE_SAVINGSACCOUNT",
+    private val officer = setOf(
+        "READ_COLLECTIONSHEET", "READ_LOAN", "READ_CLIENT", "READ_CALENDAR", "READ_CENTER", "READ_REPORT",
+        "READ_Active Loans", "CREATE_CLIENT", "CREATE_LOAN", "REPAYMENT_LOAN", "CREATE_SAVINGSACCOUNT",
     )
 
-    private fun loan(id: Long, officer: Long?, by: String = "x") = DashboardLoan(
-        id = id, accountNo = "$id", clientName = "c$id", loanOfficerId = officer, submittedByUsername = by,
-        inArrears = false, principalOutstanding = 0.0, principalOverdue = 0.0, totalOutstanding = 0.0,
-        totalOverdue = 0.0, currencyCode = "MXN", currencySymbol = "$",
+    private fun loan(id: Long, by: String = "fieldofficer", arrears: Boolean = false, overdue: Double = 0.0) =
+        DashboardLoan(
+            id = id, accountNo = "$id", clientName = "Lakshmi Devi", loanOfficerId = 1, submittedByUsername = by,
+            inArrears = arrears, principalOutstanding = 1000.0, principalOverdue = overdue, totalOutstanding = 1000.0,
+            totalOverdue = overdue, currencyCode = "INR", currencySymbol = "₹", productName = "Business loan",
+            principal = 30000.0,
+        )
+
+    private fun centre(id: Int, time: String, dates: List<List<Int>>) = CenterWithAssociations(
+        id = id,
+        name = "Centre $id",
+        collectionMeetingCalendar = CollectionMeetingCalendar(
+            nextTenRecurringDates = dates,
+            meetingTime = JsonPrimitive(time),
+        ),
     )
+
+    private class Drafts(initial: List<DraftRecord> = emptyList()) : DraftInventory {
+        val rows = MutableStateFlow(initial)
+        val retried = mutableListOf<Long>()
+        override fun observeAll(): Flow<List<DraftRecord>> = rows
+        override suspend fun discard(id: Long) = Unit
+        override suspend fun retry(id: Long) {
+            retried += id
+        }
+        override suspend fun pruneExpired() = Unit
+    }
+
+    private fun draft(id: Long, status: SubmitOutboxStatus) =
+        DraftRecord(id, "form", null, status, createdAtMs = 0, updatedAtMs = 0, errorMessage = null)
 
     private class Fixture(
-        permissions: List<String>,
-        staffId: Long? = 1,
+        val permissions: Set<String>,
         val dashboard: FakeDashboardRepository = FakeDashboardRepository(
-            user = DashboardUser(id = 32, firstname = "Irving", staffId = staffId),
+            user = DashboardUser(id = 32, firstname = "IRVING", lastname = "ZAMBRANO", staffId = 1),
             loansByStatus = mapOf(100 to emptyList(), 200 to emptyList(), 300 to emptyList()),
+            clientsByStatus = mapOf("pending" to emptyList()),
         ),
-        val sheet: FakeCollectionSheetRepository =
-            FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet())),
+        val centers: FakeCenterRepository = FakeCenterRepository(),
+        val inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(),
+        val drafts: Drafts = Drafts(),
+        val network: FakeNetworkMonitor = FakeNetworkMonitor(),
         val recent: List<RecentRecord> = emptyList(),
     ) {
+        val reports = FakeReportRepository()
+        val commands = FakeCheckerInboxCommandRepository(inbox)
         val vm = HomeViewModel(
             sessionRepository = FakeSessionRepository(
                 User(
@@ -85,217 +124,227 @@ class HomeViewModelTest {
                     userId = 32,
                     officeId = 1,
                     officeName = "CENTRAL",
-                    permissions = permissions,
+                    permissions = permissions.toList(),
                 ),
             ),
             dashboardRepository = dashboard,
-            checkerInboxRepository = FakeCheckerInboxRepository(),
-            collectionSheetRepository = sheet,
-            centerRepository = FakeCenterRepository(),
-            groupRepository = FakeGroupRepository(),
-            formDraftRepository = FakeFormDraftRepository(),
+            checkerInboxRepository = inbox,
+            checkerInboxCommands = commands,
+            collectionSheetRepository = FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet())),
+            centerRepository = centers,
+            reportRepository = reports,
+            draftInventory = drafts,
+            offlineSyncRepository = FakeOfflineSyncRepository(),
+            networkMonitor = network,
             serverConfigRepository = FakeServerConfigRepository(),
             recentRecordsRepository = FakeRecentRecordsRepository(recent),
             accessControl = FakeAccessControl(*permissions.toTypedArray()),
         )
     }
 
-    private suspend fun Fixture.settled(): HomeUiState =
-        vm.stateFlow.first { s -> s.cards.isNotEmpty() && s.cards.none { it.state == ScreenState.Loading } }
+    private suspend fun Fixture.settled(): HomeState = vm.stateFlow.first { !it.isLoading }
+
+    /** Waits for one module's content. */
+    private suspend fun <T> Fixture.content(module: (HomeState) -> ScreenState<T>?): T =
+        (vm.stateFlow.first { module(it) is ScreenState.Content }.let(module) as ScreenState.Content).data
 
     @Test
-    fun allPermittedCardsRenderAndHeaderUsesFirstName() = runTest(dispatcher) {
-        val f = Fixture(fieldOfficer)
-        val state = f.settled()
-        assertEquals(HomeCardId.entries.toList(), state.cards.map { it.id })
-        assertEquals("Irving", state.header.name)
-        assertEquals("2026-10-26", state.header.businessDate)
-        assertTrue(state.header.ownPortfolio)
+    fun modulesFollowPermissionsNotARoleSomeoneWithBothSeesBoth() = runTest(dispatcher) {
+        // Collection rights AND a checker right: both the field work and the approvals, no role picked.
+        val tasks = listOf(CheckerTask(1, 1, "", "asha", "CREATE", "LOAN", "1"))
+        val f = Fixture(officer + "APPROVE_LOAN_CHECKER" + "APPROVE_LOAN", inbox = FakeCheckerInboxRepository(tasks))
+        val state = f.vm.stateFlow.first { it.approvals is ScreenState.Content && it.attention is ScreenState.Content }
+        assertTrue(HomeQuickAction.COLLECT in state.actions)
+        assertTrue(HomeQuickAction.APPROVE_LOANS in state.actions)
+        assertTrue(state.canCreate)
     }
 
     @Test
-    fun aCardWithoutItsPermissionIsAbsentAndNeverRequested() = runTest(dispatcher) {
-        val f = Fixture(fieldOfficer - "READ_COLLECTIONSHEET" - "READ_LOAN")
+    fun theFieldOfficerIsGreetedByFirstNameWithTheirActionsInOrder() = runTest(dispatcher) {
+        val f = Fixture(officer)
+        // The name waits for the user record — never the username first and the name a moment later.
+        val state = f.vm.stateFlow.first { !it.isLoading && it.greeting.firstName.isNotEmpty() }
+        assertEquals("Irving", state.greeting.firstName)
+        assertEquals("IZ", state.greeting.initials)
+        assertEquals("2026-10-26", state.greeting.businessDate)
+        assertEquals(
+            listOf(
+                HomeQuickAction.COLLECT,
+                HomeQuickAction.REPAYMENT,
+                HomeQuickAction.NEW_CLIENT,
+                HomeQuickAction.LOAN_APPLICATION,
+                HomeQuickAction.OPEN_SAVINGS,
+                // READ_REPORT + a readable report: Reports is one more permitted action (the ninth, so under More).
+                HomeQuickAction.REPORTS,
+            ),
+            state.actions,
+        )
+        assertTrue(state.canCreate)
+        assertNull(state.approvals, "no checker right, no Needs your approval")
+        assertNull(state.branch, "no approve / activate / checker right, no Branch today")
+    }
+
+    @Test
+    fun nextStopIsTodaysEarliestMeeting() = runTest(dispatcher) {
+        val today = listOf(2026, 10, 26)
+        val f = Fixture(
+            officer,
+            centers = FakeCenterRepository(
+                centers = listOf(Center(id = 1, staffId = 1), Center(id = 2, staffId = 1)),
+                withMeeting = mapOf(
+                    1 to centre(1, "14:00", listOf(today)),
+                    2 to centre(2, "10:00", listOf(today)),
+                ),
+            ),
+        )
+        f.settled()
+        val stop = assertIs<NextStop.Meeting>(f.content { it.nextStop })
+        assertEquals("Centre 2", stop.name)
+        assertEquals("10:00", stop.time)
+        assertEquals(2, f.vm.stateFlow.value.greeting.meetingsToday)
+    }
+
+    @Test
+    fun withNoMeetingTodayNextStopNamesTheNextMeetingDay() = runTest(dispatcher) {
+        val f = Fixture(
+            officer,
+            centers = FakeCenterRepository(
+                centers = listOf(Center(id = 1, staffId = 1)),
+                withMeeting = mapOf(1 to centre(1, "10:00", listOf(listOf(2026, 10, 20), listOf(2026, 10, 29)))),
+            ),
+        )
+        assertEquals(NextStop.NoMeetings("2026-10-29"), f.content { it.nextStop })
+    }
+
+    @Test
+    fun overdueFollowUpsCountTheOfficersLoansInArrears() = runTest(dispatcher) {
+        val f = Fixture(
+            officer,
+            dashboard = FakeDashboardRepository(
+                user = DashboardUser(id = 32, staffId = 1),
+                loansByStatus = mapOf(
+                    100 to emptyList(),
+                    300 to listOf(
+                        loan(1, arrears = true, overdue = 200.0),
+                        loan(2),
+                        loan(3, arrears = true, overdue = 50.0),
+                    ),
+                ),
+                clientsByStatus = mapOf("pending" to emptyList()),
+            ),
+        )
+        val attention = f.content { it.attention }
+        assertEquals(CountAmount(2, listOf(Money(250.0, "INR", "₹"))), attention.overdue)
+        assertFalse(attention.allCaughtUp)
+    }
+
+    @Test
+    fun nothingOverdueAndNothingDueIsAllCaughtUp() = runTest(dispatcher) {
+        val f = Fixture(officer)
+        val attention = f.content { it.attention }
+        assertTrue(attention.allCaughtUp)
+    }
+
+    @Test
+    fun waitingForApprovalListsOnlyWhatThisUserSubmittedAndPendingClients() = runTest(dispatcher) {
+        val f = Fixture(
+            officer,
+            dashboard = FakeDashboardRepository(
+                user = DashboardUser(id = 32, staffId = 1),
+                loansByStatus = mapOf(100 to listOf(loan(7), loan(8, by = "someoneelse")), 300 to emptyList()),
+                clientsByStatus = mapOf("pending" to listOf(DashboardClient(id = 9, displayName = "Meena Kumari"))),
+            ),
+        )
+        val list = f.content { it.submissions }
+        assertEquals(
+            listOf(
+                Submission.Loan(7, "Business loan", Money(30000.0, "INR", "₹"), "Lakshmi Devi"),
+                Submission.Client(9, "Meena Kumari"),
+            ),
+            list,
+        )
+    }
+
+    @Test
+    fun aModuleWithoutItsPermissionIsAbsentAndNeverRequested() = runTest(dispatcher) {
+        val f = Fixture(setOf("READ_CLIENT", "CREATE_CLIENT"))
         val state = f.settled()
+        assertNull(state.nextStop)
+        assertNull(state.attention)
+        assertNull(state.reports)
         assertFalse(f.dashboard.requested.any { it.startsWith("loans:") })
-        // Neither the sheet nor the loans it could be computed from: no Today's collections card at all,
-        // and the sheet the server would refuse is never asked for.
-        assertFalse(HomeCardId.COLLECTIONS in state.cards.map { it.id })
-        assertTrue(f.sheet.requested.isEmpty())
+        assertEquals(listOf(HomeQuickAction.NEW_CLIENT), state.actions)
     }
 
     @Test
-    fun withoutTheCollectionSheetTodayIsComputedFromTheOfficersLoanSchedules() = runTest(dispatcher) {
-        val dashboard = FakeDashboardRepository(
-            user = DashboardUser(id = 32, staffId = 1),
-            // loan 1 + 3 belong to officer 1 (3 is in arrears); loan 2 is someone else's and is never read
-            loansByStatus = mapOf(
-                100 to emptyList(),
-                200 to emptyList(),
-                300 to listOf(
-                    loan(1, 1).copy(clientId = 10),
-                    loan(2, 2).copy(clientId = 20),
-                    loan(3, 1).copy(clientId = 30, inArrears = true),
-                ),
-            ),
-            dueToday = listOf(
-                DueTodayLoan(
-                    loanId = 1,
-                    clientId = 10,
-                    currencyCode = "MXN",
-                    currencySymbol = "$",
-                    due = 400.0,
-                    paid = 100.0,
-                ),
-                DueTodayLoan(
-                    loanId = 3,
-                    clientId = 30,
-                    currencyCode = "MXN",
-                    currencySymbol = "$",
-                    due = 250.0,
-                    paid = 0.0,
-                ),
-            ),
-        )
-        val f = Fixture(fieldOfficer - "READ_COLLECTIONSHEET", dashboard = dashboard)
-        val state = f.settled()
-        val card = assertIs<ScreenState.Content<HomeCard>>(
-            state.cards.first { it.id == HomeCardId.COLLECTIONS }.state,
-        ).data
-        assertEquals(
-            HomeCard.Collections(
-                clientsDue = 2,
-                loansDue = 2,
-                dueByCurrency = listOf(Money(650.0, "MXN", "$")),
-                collectedByCurrency = listOf(Money(100.0, "MXN", "$")),
-                overdueClients = 1,
-            ),
-            card,
-        )
-        // Only the officer's own loans are read, for the business date — and never the sheet.
-        assertTrue("dueToday:2026-10-26:1,3" in dashboard.requested)
-        assertTrue(f.sheet.requested.isEmpty())
+    fun theSupervisorSeesTheFirstThreeApprovalsAndTheTotal() = runTest(dispatcher) {
+        val tasks = (1..5).map { CheckerTask(it, it.toLong(), "", "asha", "CREATE", "LOAN", "$it") }
+        val f = Fixture(officer + "APPROVE_LOAN_CHECKER", inbox = FakeCheckerInboxRepository(tasks))
+        val approvals = f.content { it.approvals }
+        assertEquals(listOf(1, 2, 3), approvals.top.map { it.auditId })
+        assertEquals(5, approvals.total)
+        assertEquals(5, f.vm.stateFlow.value.greeting.pendingApprovals)
     }
 
     @Test
-    fun loanQueuesCountOnlyTheOfficersOwnLoans() = runTest(dispatcher) {
-        val dashboard = FakeDashboardRepository(
-            user = DashboardUser(id = 32, staffId = 1),
-            loansByStatus = mapOf(
-                100 to listOf(loan(1, 1), loan(2, 2), loan(3, 1)),
-                200 to listOf(loan(4, 2)),
-                300 to emptyList(),
-            ),
-        )
-        val state = Fixture(fieldOfficer, dashboard = dashboard).settled()
-        val queue = assertIs<ScreenState.Content<HomeCard>>(
-            state.cards.first { it.id == HomeCardId.WORK_QUEUE }.state,
-        ).data
-        assertIs<HomeCard.WorkQueue>(queue)
-        assertEquals(2, queue.awaitingApproval)
-        assertEquals(0, queue.awaitingDisbursal)
+    fun approvingAsksFirstThenApprovesThatEntry() = runTest(dispatcher) {
+        val tasks = listOf(CheckerTask(4, 1, "", "asha", "CREATE", "LOAN", "4"))
+        val f = Fixture(officer + "APPROVE_LOAN_CHECKER", inbox = FakeCheckerInboxRepository(tasks))
+        f.vm.stateFlow.first { it.approvals is ScreenState.Content }
+        val approval = Approval(4, "CREATE", "LOAN", "asha")
+        f.vm.trySendAction(HomeAction.Approve(approval))
+        advanceUntilIdle()
+        assertEquals(approval, f.vm.stateFlow.value.confirming)
+        f.vm.trySendAction(HomeAction.ConfirmApprove)
+        advanceUntilIdle()
+        assertNull(f.vm.stateFlow.value.confirming)
+        assertEquals(listOf("approve" to 4), f.commands.decisions)
     }
 
     @Test
-    fun withoutAStaffLinkOwnMeansSubmittedByTheUser() = runTest(dispatcher) {
-        val dashboard = FakeDashboardRepository(
-            user = DashboardUser(id = 32, staffId = null),
-            loansByStatus = mapOf(
-                100 to listOf(loan(1, null, by = "fieldofficer"), loan(2, null, by = "someone")),
-                200 to emptyList(),
-                300 to emptyList(),
-            ),
-        )
-        val state = Fixture(fieldOfficer, staffId = null, dashboard = dashboard).settled()
-        val queue = (
-            state.cards.first {
-                it.id == HomeCardId.WORK_QUEUE
-            }.state as ScreenState.Content
-            ).data as HomeCard.WorkQueue
-        assertEquals(1, queue.awaitingApproval)
-        assertFalse(state.header.ownPortfolio)
+    fun theSyncIconFollowsWaitingFailedAndOffline() = runTest(dispatcher) {
+        val drafts = Drafts(listOf(draft(1, SubmitOutboxStatus.PENDING), draft(2, SubmitOutboxStatus.PENDING)))
+        val f = Fixture(officer, drafts = drafts)
+        assertEquals(SyncIcon.Waiting, f.vm.stateFlow.first { it.sync.waiting == 2 }.sync.icon)
+        f.network.online.value = false
+        assertEquals(SyncIcon.Offline, f.vm.stateFlow.first { !it.sync.online }.sync.icon)
+        drafts.rows.value = drafts.rows.value + draft(3, SubmitOutboxStatus.FAILED)
+        assertEquals(SyncIcon.Failed, f.vm.stateFlow.first { it.sync.failed == 1 }.sync.icon)
     }
 
     @Test
-    fun oneFailingCardDoesNotBlankTheOthers() = runTest(dispatcher) {
-        val f =
-            Fixture(
-                fieldOfficer,
-                sheet = FakeCollectionSheetRepository(ScreenState.Error(IllegalStateException("500"))),
-            )
-        val state = f.settled()
-        assertIs<ScreenState.Error>(state.cards.first { it.id == HomeCardId.COLLECTIONS }.state)
-        assertIs<ScreenState.Content<HomeCard>>(state.cards.first { it.id == HomeCardId.WORK_QUEUE }.state)
-        assertIs<ScreenState.Content<HomeCard>>(state.cards.first { it.id == HomeCardId.PORTFOLIO }.state)
+    fun retrySyncRequeuesEveryFailedChange() = runTest(dispatcher) {
+        val drafts = Drafts(listOf(draft(1, SubmitOutboxStatus.FAILED), draft(2, SubmitOutboxStatus.PENDING)))
+        val f = Fixture(officer, drafts = drafts)
+        f.vm.trySendAction(HomeAction.RetrySync)
+        advanceUntilIdle()
+        assertEquals(listOf(1L), drafts.retried)
     }
 
     @Test
-    fun quickActionsShowOnlyWhatTheRoleMayUse() = runTest(dispatcher) {
-        // The Stitch tiles, in order, minus the ones the role has no permission for: this officer
-        // cannot read the collection sheet and has no report to run.
-        val state = Fixture(fieldOfficer - "READ_COLLECTIONSHEET").settled()
-        assertEquals(
-            listOf(
-                QuickAction.NEW_CLIENT,
-                QuickAction.NEW_GROUP,
-                QuickAction.NEW_CENTER,
-                QuickAction.SEARCH,
-                QuickAction.PATH_TRACKER,
-            ),
-            state.quickActions,
-        )
+    fun recentClientsAreTheFiveNewestClients() = runTest(dispatcher) {
+        val recent = (1..7).map { RecentRecord(RecentKind.CLIENT, it.toLong(), "Client $it") } +
+            RecentRecord(RecentKind.LOAN, 99, "Loan")
+        val f = Fixture(officer, recent = recent)
+        val state = f.vm.stateFlow.first { it.recent.isNotEmpty() }
+        assertEquals((1L..5L).toList(), state.recent.map { it.id })
     }
 
     @Test
-    fun theCollectionsCardLinksToTheSheetOnlyForAUserWhoCanReadIt() = runTest(dispatcher) {
-        assertTrue(Fixture(fieldOfficer).settled().canOpenCollectionSheet)
-        assertFalse(Fixture(fieldOfficer - "READ_COLLECTIONSHEET").settled().canOpenCollectionSheet)
+    fun readOnlyPermissionsGiveNoCreateAndNoActions() = runTest(dispatcher) {
+        val f = Fixture(setOf("READ_CLIENT", "READ_REPORT", "READ_Active Loans"))
+        val state = f.vm.stateFlow.first { it.ready }
+        assertFalse(state.canCreate)
+        assertEquals(listOf(HomeQuickAction.REPORTS), state.actions)
+        assertTrue(state.readOnly)
+        assertEquals(SearchHint.Reading, state.searchHint)
     }
 
     @Test
-    fun recentRecordsShowOnlyKindsTheRoleCanRead() = runTest(dispatcher) {
-        val recent = listOf(
-            RecentRecord(RecentKind.CLIENT, 1, "Ana"),
-            RecentRecord(RecentKind.LOAN, 2, "Loan 2"),
-            RecentRecord(RecentKind.GROUP, 3, "Group 3"),
-        )
-        val state = Fixture(fieldOfficer - "READ_LOAN" - "READ_GROUP", recent = recent).settled()
-        assertEquals(listOf(RecentKind.CLIENT), state.recent.map { it.kind })
-        assertEquals(recent, Fixture(listOf("ALL_FUNCTIONS"), recent = recent).settled().recent)
-    }
-
-    @Test
-    fun anAdministratorSeesEveryQuickAction() = runTest(dispatcher) {
-        val state = Fixture(listOf("ALL_FUNCTIONS")).settled()
-        assertEquals(QuickAction.entries.toList(), state.quickActions)
-    }
-
-    @Test
-    fun fineractDateIsDayMonthNameYear() {
-        assertEquals("26 October 2026", fineractDate("2026-10-26"))
-        assertEquals("05 January 2027", fineractDate("2027-01-05"))
-    }
-
-    @Test
-    fun meetingTimeReadsArraysAndStringsAndRejectsTheRest() {
-        assertEquals("09:05", JsonArray(listOf(JsonPrimitive(9), JsonPrimitive(5))).toMeetingTime())
-        assertEquals("14:30", JsonPrimitive("14:30:00").toMeetingTime())
-        assertEquals(null, JsonPrimitive("25:00").toMeetingTime())
-        assertEquals(null, JsonPrimitive("9").toMeetingTime())
-        assertEquals(null, JsonPrimitive("aa:bb").toMeetingTime())
-        assertEquals(null, JsonArray(listOf(JsonPrimitive(9))).toMeetingTime())
-        assertEquals(null, (null as JsonElement?).toMeetingTime())
-    }
-
-    @Test
-    fun statusConstantsMatchFineract() {
-        assertEquals(
-            listOf(100, 200, 300),
-            listOf(
-                DashboardRepository.STATUS_SUBMITTED,
-                DashboardRepository.STATUS_APPROVED,
-                DashboardRepository.STATUS_ACTIVE,
-            ),
-        )
+    fun branchTodayWithNoFigureIsNotShown() = runTest(dispatcher) {
+        // Device-found 2026-12-09 (sandbox administrator): no loan book and nothing due drew an empty "— —" card.
+        val f = Fixture(officer + "APPROVE_LOAN")
+        val state = f.vm.stateFlow.first { it.branch != null && it.branch !is ScreenState.Loading }
+        assertIs<ScreenState.Empty>(state.branch)
     }
 }

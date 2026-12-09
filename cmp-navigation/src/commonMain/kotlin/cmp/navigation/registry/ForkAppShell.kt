@@ -21,6 +21,10 @@ import cmp.navigation.authenticated.AuthenticatedGraphRoute
 import cmp.navigation.rootnav.RootNavScreen
 import kpt.core.data.access.AccessControl
 import kpt.core.ui.access.LocalAccess
+import kpt.feature.applock.AppLockHost
+import kpt.feature.applock.securityDestination
+import kpt.feature.offlinesync.firstrun.FirstRunScreen
+import kpt.feature.settings.navigateToSyncAndDrafts
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.settings.serverconfig.serverConfigDestination
 import kpt.feature.signin.SignInRoute
@@ -65,7 +69,11 @@ object ForkAppShell {
      */
     val root: @Composable (modifier: Modifier, onSplashScreenRemoved: () -> Unit) -> Unit =
         { modifier, onSplashScreenRemoved ->
-            RootNavScreen(modifier = modifier, onSplashScreenRemoved = onSplashScreenRemoved)
+            // D3 app lock (MIFOSAC-859): drawn OVER the navigation, so unlocking returns to the screen the officer
+            // left. After a first sign-in it shows Get ready (offlineSync first run), then Create a passcode.
+            AppLockHost(getReady = { onDone -> FirstRunScreen(onContinue = onDone) }, modifier = modifier) {
+                RootNavScreen(onSplashScreenRemoved = onSplashScreenRemoved)
+            }
         }
 
     /**
@@ -84,7 +92,7 @@ object ForkAppShell {
                     navOptions = navOptions {
                         // Drop login off the back stack: pressing back from the authenticated graph must
                         // not return a signed-in user to the sign-in screen.
-                        popUpTo(SignInRoute) { inclusive = true }
+                        popUpTo<SignInRoute> { inclusive = true }
                         launchSingleTop = true
                     },
                 )
@@ -97,6 +105,12 @@ object ForkAppShell {
         // reachable while signed OUT. Registered here exactly once: `navigate()` resolves across the
         // nested boundary, so Settings reaches the same destination once authenticated, whereas a second
         // registration inside `authenticatedGraph` would be a duplicate destination on one NavHost.
-        serverConfigDestination(onBackClick = navController::popBackStack)
+        serverConfigDestination(
+            onBackClick = navController::popBackStack,
+            onOpenSyncAndDrafts = navController::navigateToSyncAndDrafts,
+        )
+
+        // Settings › Security (appLock security mode) — beside server config for the same reason: registered once.
+        securityDestination(onBackClick = navController::popBackStack)
     }
 }

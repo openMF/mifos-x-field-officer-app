@@ -140,4 +140,24 @@
         <item quantity="many">%1$d днів тому</item>
         <item quantity="other">%1$d дня тому</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">Підготовка до роботи офлайн</string>
+    <string name="feature_offlinesync_first_run_body">Завантажте все потрібне на сьогодні, щоб працювати в селах без зв'язку.</string>
+    <string name="feature_offlinesync_first_run_office">Ваші відділення: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">Кредитні та ощадні продукти</string>
+    <string name="feature_offlinesync_first_run_permissions">Ваші дозволи</string>
+    <string name="feature_offlinesync_first_run_size">Близько %1$s · краще через Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">Завантажити зараз</string>
+    <string name="feature_offlinesync_first_run_later">Пізніше</string>
+    <string name="feature_offlinesync_first_run_downloading">Підготовка…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d з %2$d клієнтів · %3$s з %4$s</string>
+    <string name="feature_offlinesync_first_run_background">Можна продовжувати — завантаження завершиться у фоні.</string>
+    <string name="feature_offlinesync_first_run_paused">Завантаження призупинено</string>
+    <string name="feature_offlinesync_first_run_paused_line">Немає з'єднання. Продовжиться саме, щойно ви знову будете онлайн.</string>
+    <string name="feature_offlinesync_first_run_continue">Продовжити</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d клієнт</item>
+        <item quantity="other">%1$d клієнтів</item>
+    </plurals>
 </resources>

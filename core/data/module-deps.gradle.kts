@@ -31,6 +31,11 @@ dependencies {
     "commonMainImplementation"(libs.findLibrary("worker-kmp").get())
     // Kermit, for the command repositories' and UserLogoutManagerImpl's diagnostic logging.
     "commonMainImplementation"(libs.findLibrary("kermit-logging").get())
+    // App lock (feature appLock): the passcode's salted HMAC-SHA256 (okio) and its random salt (core-base/crypto).
+    "commonMainImplementation"(libs.findLibrary("squareup-okio").get())
+    "commonMainImplementation"(project(":core-base:crypto"))
+    // …and the device biometric (BiometricAuthenticator), wrapped as kpt.core.data.applock.BiometricUnlock.
+    "commonMainImplementation"(project(":core-base:security"))
 
     // In-memory `MapSettings` for core/data tests that exercise the REAL `core/datastore`
     // preferences (AuthCommandRepositoryTest: the session a sign-in persists). Resolved through the

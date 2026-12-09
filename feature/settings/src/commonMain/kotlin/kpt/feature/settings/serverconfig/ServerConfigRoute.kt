@@ -38,9 +38,20 @@ fun NavController.navigateToServerConfig(navOptions: NavOptions? = null) =
  * `navigate()` resolves across the nested boundary.
  *
  * This resolves the open question in `feature/settings/MIGRATION.md` §6.
+ *
+ * [onReturnToSignIn] runs after a switch signed the officer out (the session change already routes the
+ * root to sign-in; this closes the screen); [onOpenSyncAndDrafts] is the switch-blocked dialog's way out.
  */
-fun NavGraphBuilder.serverConfigDestination(onBackClick: () -> Unit) {
+fun NavGraphBuilder.serverConfigDestination(
+    onBackClick: () -> Unit,
+    onReturnToSignIn: () -> Unit = onBackClick,
+    onOpenSyncAndDrafts: () -> Unit,
+) {
     composableWithPushTransitions<ServerConfigRoute> {
-        ServerConfigScreen(onBackClick = onBackClick)
+        ServerConfigScreen(
+            onBackClick = onBackClick,
+            onReturnToSignIn = onReturnToSignIn,
+            onOpenSyncAndDrafts = onOpenSyncAndDrafts,
+        )
     }
 }

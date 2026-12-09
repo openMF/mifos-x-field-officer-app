@@ -28,6 +28,8 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.security.crypto)
+            // The system fingerprint / face prompt (BiometricAuthenticator's Android actual).
+            implementation(libs.androidx.biometric)
         }
 
         desktopMain.dependencies {

@@ -15,7 +15,7 @@ import kpt.core.model.access.PermissionCatalogue
 import kpt.core.model.access.SpecialPermission
 import org.junit.Test
 import java.io.File
-import kotlin.test.assertFalse
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -45,12 +45,45 @@ class AppFlowTest {
     }
 
     @Test
+    fun theBarIsHomeClientsCollectInboxReportsInThatOrder() {
+        // D4 (MIFOSAC-860, ui.yaml#navigation): Centers and Groups left the bar; search reaches them.
+        assertEquals(
+            listOf(AuthenticatedNavBarTabItem.HomeTab.testTag, "ClientTab", "CollectTab", "InboxTab", "ReportsTab"),
+            ForkTabRegistry.tabs.map { it.testTag },
+        )
+    }
+
+    @Test
+    fun everyTabStartsOnARouteWithoutArguments() {
+        // The shell draws the bar only on a tab root, matched by route string. A start destination with an argument
+        // registers as `Route?arg={arg}` and never matches, so the bar vanished on that tab (device-found 2026-12-09:
+        // the Inbox tab, whose start was CheckerInboxRoute(reschedules)).
+        val withArguments = ForkTabRegistry.tabs.filter { tab ->
+            val route = Class.forName(tab.startDestinationRoute).kotlin
+            route.objectInstance == null
+        }.map { it.testTag }
+        assertEquals(emptyList(), withArguments, "tabs whose start destination takes arguments")
+    }
+
+    @Test
     fun aTabTheUserCannotReadIsNotShown() {
         val tags = ForkTabRegistry.visibleTabs(Access(setOf("READ_CLIENT"))).map { it.testTag }
-        assertTrue(AuthenticatedNavBarTabItem.HomeTab.testTag in tags)
-        assertTrue("ClientTab" in tags)
-        assertFalse("CenterTab" in tags)
-        assertFalse("GroupsTab" in tags)
+        assertEquals(listOf(AuthenticatedNavBarTabItem.HomeTab.testTag, "ClientTab"), tags)
+    }
+
+    @Test
+    fun aFieldOfficerSeesCollectAndReportsButNoInbox() {
+        val officer = Access(setOf("READ_CLIENT", "READ_COLLECTIONSHEET", "READ_REPORT", "READ_Active Loans"))
+        assertEquals(
+            listOf(AuthenticatedNavBarTabItem.HomeTab.testTag, "ClientTab", "CollectTab", "ReportsTab"),
+            ForkTabRegistry.visibleTabs(officer).map { it.testTag },
+        )
+    }
+
+    @Test
+    fun anyCheckerRightShowsTheInbox() {
+        val supervisor = Access(setOf("READ_CLIENT", "APPROVE_LOAN_CHECKER"))
+        assertTrue("InboxTab" in ForkTabRegistry.visibleTabs(supervisor).map { it.testTag })
     }
 
     @Test

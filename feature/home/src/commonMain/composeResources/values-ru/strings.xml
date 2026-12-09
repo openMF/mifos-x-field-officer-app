@@ -60,113 +60,165 @@
     <string name="feature_home_dashboard_greeting_morning">Доброе утро, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">Добрый день, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">Добрый вечер, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">Мой портфель</string>
-    <string name="feature_home_dashboard_scope_office">Отделение: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">Сборы на сегодня</string>
-    <string name="feature_home_dashboard_collections_due_clients">Клиенты с платежом сегодня</string>
-    <string name="feature_home_dashboard_collections_due_amount">К оплате сегодня</string>
-    <string name="feature_home_dashboard_collections_empty">На сегодня сборов нет</string>
-    <string name="feature_home_dashboard_collections_open">Открыть ведомость сборов</string>
-    <string name="feature_home_dashboard_queue_title">Очередь задач</string>
-    <string name="feature_home_dashboard_queue_checker">Задачи на проверку</string>
     <string name="feature_home_dashboard_queue_approval">Займы на одобрении</string>
     <string name="feature_home_dashboard_queue_disbursal">Одобрены, ждут выдачи</string>
     <string name="feature_home_dashboard_queue_pending_clients">Клиенты на активации</string>
-    <string name="feature_home_dashboard_queue_reschedules">Запросы на реструктуризацию</string>
-    <string name="feature_home_dashboard_queue_drafts">Мои несинхронизированные черновики</string>
-    <string name="feature_home_dashboard_meetings_title">Встречи сегодня</string>
-    <string name="feature_home_dashboard_meetings_empty">На сегодня ничего не запланировано</string>
-    <string name="feature_home_dashboard_meetings_groups">Групп: %1$d</string>
-    <string name="feature_home_dashboard_portfolio_title">Портфель кратко</string>
-    <string name="feature_home_dashboard_tile_active_clients">Активные клиенты</string>
-    <string name="feature_home_dashboard_tile_active_loans">Активные займы</string>
-    <string name="feature_home_dashboard_tile_outstanding">Остаток долга</string>
-    <string name="feature_home_dashboard_tile_overdue">Просрочено</string>
-    <string name="feature_home_dashboard_tile_in_arrears">Займы с просрочкой</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">Остаток сбережений</string>
-    <string name="feature_home_dashboard_tile_groups">Группы</string>
-    <string name="feature_home_dashboard_tile_centers">Центры</string>
-    <string name="feature_home_dashboard_quick_actions_title">Быстрые действия</string>
-    <string name="feature_home_dashboard_qa_new_client">Новый клиент</string>
-    <string name="feature_home_dashboard_qa_new_group">Новая группа</string>
-    <string name="feature_home_dashboard_qa_new_center">Новый центр</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">Ведомость сборов</string>
-    <string name="feature_home_dashboard_qa_run_reports">Запустить отчёты</string>
-    <string name="feature_home_dashboard_qa_search">Поиск</string>
-    <string name="feature_home_dashboard_qa_path_tracker">Трекер маршрута</string>
-    <string name="feature_home_dashboard_settings">Настройки</string>
-    <string name="feature_home_dashboard_profile">Профиль</string>
     <string name="feature_home_dashboard_loan_queue_empty">В этой очереди нет займов</string>
-    <string name="feature_home_dashboard_queue_pending_badge">Ожидают: %1$d</string>
-    <string name="feature_home_dashboard_meetings_summary">Запланировано: %1$d · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">Активных клиентов: %1$d</string>
-    <string name="feature_home_dashboard_summary_active_loans">Активных займов: %1$d</string>
-    <string name="feature_home_dashboard_summary_outstanding">Остаток: %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">Общий остаток портфеля</string>
-    <string name="feature_home_dashboard_card_error">Не удалось загрузить карточку</string>
-    <string name="feature_home_dashboard_retry">Повторить</string>
-    <string name="feature_home_dashboard_error_title">Не удалось загрузить ваш день</string>
-    <string name="feature_home_dashboard_error_body">Проверьте подключение и повторите попытку. Быстрые действия по-прежнему работают.</string>
-    <string name="feature_home_dashboard_card_error_body">Этот раздел не обновился. Остальные карточки работают.</string>
-    <string name="feature_home_dashboard_retry_sync">Повторить синхронизацию</string>
-    <string name="feature_home_dashboard_offline_label">Офлайн</string>
-    <string name="feature_home_dashboard_offline_body">Проверьте подключение и повторите попытку. Быстрые действия и данные на этом устройстве доступны офлайн.</string>
-    <string name="feature_home_dashboard_offline_banner_title">Работа офлайн</string>
-    <string name="feature_home_dashboard_offline_banner_body">Новые записи сохраняются на устройстве и синхронизируются автоматически при подключении.</string>
-    <string name="feature_home_dashboard_offline_enabled">Офлайн-режим доступен</string>
-    <string name="feature_home_dashboard_collections_loans_due">Займы к оплате сегодня</string>
-    <string name="feature_home_dashboard_collections_loans_value">Займов: %1$d</string>
-    <string name="feature_home_dashboard_collections_hero_meta">Клиентов: %1$d · займов: %2$d</string>
-    <string name="feature_home_dashboard_recent_title">Недавно открытые</string>
-    <string name="feature_home_dashboard_recent_kind_client">Клиент</string>
-    <string name="feature_home_dashboard_recent_kind_group">Группа</string>
-    <string name="feature_home_dashboard_recent_kind_center">Центр</string>
-    <string name="feature_home_dashboard_recent_kind_loan">Займ</string>
-    <string name="feature_home_dashboard_time_just_now">Только что</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d мин назад</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d ч назад</string>
-    <string name="feature_home_dashboard_time_yesterday">Вчера</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d дн назад</string>
-    <string name="feature_home_dashboard_collections_collected_today">Собрано сегодня</string>
-    <string name="feature_home_dashboard_collections_goal">Цель: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">Осталось: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s от цели</string>
-    <string name="feature_home_dashboard_collections_percent_collected">Собрано %1$s</string>
-    <string name="feature_home_dashboard_collections_collected">Собрано</string>
-    <string name="feature_home_dashboard_collections_overdue">Клиенты с просрочкой</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">просрочка</string>
-    <string name="feature_home_dashboard_summary_collected">собрано %1$s</string>
-    <string name="feature_home_dashboard_summary_overdue">просрочено: %1$d</string>
-    <string name="feature_home_dashboard_queue_view_all">Показать все</string>
-    <string name="feature_home_dashboard_meeting_center_groups">Центр · групп: %1$d</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">По графику</string>
-    <string name="feature_home_dashboard_meeting_upcoming">Предстоит</string>
-    <string name="feature_home_dashboard_meeting_today">Сегодня</string>
-    <string name="feature_home_dashboard_tile_par_target">цель &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">Из кэша: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">Сохранено офлайн · записей: %1$d</string>
-    <string name="feature_home_dashboard_quick_actions_available">Доступно: %1$d</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">Доступ запрещён</string>
-    <string name="feature_home_dashboard_error_kind_not_found">Не найдено</string>
-    <string name="feature_home_dashboard_error_kind_rejected">Запрос отклонён</string>
-    <string name="feature_home_dashboard_error_kind_server">Ошибка сервера</string>
-    <string name="feature_home_dashboard_error_kind_offline">Нет подключения</string>
-    <string name="feature_home_dashboard_error_kind_timeout">Время ожидания истекло</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">Сеанс завершён</string>
-    <string name="feature_home_dashboard_error_kind_busy">Слишком много запросов</string>
-    <string name="feature_home_dashboard_error_kind_failed">Сбой синхронизации</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
-        <item quantity="one">Клиентов: %1$d</item>
-        <item quantity="few">Клиентов: %1$d</item>
-        <item quantity="many">Клиентов: %1$d</item>
-        <item quantity="other">Клиентов: %1$d</item>
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">Поиск клиентов, групп, займов</string>
+    <string name="feature_home_d4_search_hint_supervisor">Поиск отделения, сотрудников, займов</string>
+    <string name="feature_home_d4_search_hint_viewer">Поиск клиентов, отчётов</string>
+    <string name="feature_home_d4_due_amount">К сбору: %1$s</string>
+    <string name="feature_home_d4_no_collections">Сборов на сегодня нет</string>
+    <string name="feature_home_d4_next_stop">Следующая остановка</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">Начать сбор</string>
+    <string name="feature_home_d4_no_meetings">Сегодня встреч нет · следующая %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">Сегодня встреч нет</string>
+    <string name="feature_home_d4_your_actions">Ваши действия</string>
+    <string name="feature_home_d4_more">Ещё</string>
+    <string name="feature_home_d4_act_collect">Сбор</string>
+    <string name="feature_home_d4_act_repayment">Погашение</string>
+    <string name="feature_home_d4_act_deposit">Взнос</string>
+    <string name="feature_home_d4_act_new_client">Новый клиент</string>
+    <string name="feature_home_d4_act_loan_application">Заявка на заём</string>
+    <string name="feature_home_d4_act_open_savings">Открыть сбережения</string>
+    <string name="feature_home_d4_act_add_note">Добавить заметку</string>
+    <string name="feature_home_d4_act_upload_document">Загрузить документ</string>
+    <string name="feature_home_d4_needs_attention">Требует внимания</string>
+    <string name="feature_home_d4_overdue_followups">Просроченные напоминания</string>
+    <string name="feature_home_d4_repayments_due_today">Погашения на сегодня</string>
+    <string name="feature_home_d4_all_caught_up">Всё в порядке</string>
+    <string name="feature_home_d4_waiting_for_approval">Ожидает одобрения</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">У руководителя отделения</string>
+    <string name="feature_home_d4_submission_client">Новый клиент · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">Ожидает активации · руководитель</string>
+    <string name="feature_home_d4_chip_pending">Ожидает</string>
+    <string name="feature_home_d4_chip_activation">Активация</string>
+    <string name="feature_home_d4_recent_clients">Недавние клиенты</string>
+    <string name="feature_home_d4_your_reports">Ваши отчёты</string>
+    <string name="feature_home_d4_create">Создать</string>
+    <string name="feature_home_d4_needs_your_action">Ожидает вашего одобрения</string>
+    <string name="feature_home_d4_view_all_count">Все (%1$d)</string>
+    <string name="feature_home_d4_approve">Одобрить</string>
+    <string name="feature_home_d4_approval_meta">Автор: %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">Одобрить?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, выполнил(а) %2$s.</string>
+    <string name="feature_home_d4_cancel">Отмена</string>
+    <string name="feature_home_d4_act_approve_loans">Одобрить займы</string>
+    <string name="feature_home_d4_act_activate_clients">Активировать клиентов</string>
+    <string name="feature_home_d4_act_disburse">Выдать</string>
+    <string name="feature_home_d4_act_reports">Отчёты отделения</string>
+    <string name="feature_home_d4_branch_today">Отделение сегодня</string>
+    <string name="feature_home_d4_branch_collected">Собрано</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">Найти клиента</string>
+    <string name="feature_home_d4_first_sync">Подготовка данных · %1$d из %2$d клиентов</string>
+    <string name="feature_home_d4_sync_failed">Не удалось синхронизировать изменения: %1$d</string>
+    <string name="feature_home_d4_retry">Повторить</string>
+    <string name="feature_home_d4_error_title">Не удалось загрузить ваш день</string>
+    <string name="feature_home_d4_error_body">Проверьте подключение и повторите попытку. Быстрые действия по-прежнему работают.</string>
+    <string name="feature_home_d4_menu_profile">Профиль</string>
+    <string name="feature_home_d4_menu_settings">Настройки</string>
+    <string name="feature_home_d4_menu_offline_sync">Офлайн и синхронизация</string>
+    <string name="feature_home_d4_menu_path_tracking">Отслеживание маршрута</string>
+    <string name="feature_home_d4_menu_help">Справка</string>
+    <string name="feature_home_d4_menu_sign_out">Выйти</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, меню аккаунта</string>
+    <string name="feature_home_d4_sync_cd_synced">Всё синхронизировано</string>
+    <string name="feature_home_d4_sync_cd_offline">Офлайн</string>
+    <string name="feature_home_d4_sync_cd_failed">Ошибка синхронизации</string>
+    <string name="feature_home_d4_loading_cd">Загрузка вашего дня</string>
+    <string name="feature_home_d4_all_actions">Все действия</string>
+    <string name="feature_home_d4_close">Закрыть</string>
+    <string name="feature_home_d4_section_collect_money">Сбор денег</string>
+    <string name="feature_home_d4_section_clients">Клиенты</string>
+    <string name="feature_home_d4_section_loans">Займы</string>
+    <string name="feature_home_d4_section_savings">Сбережения</string>
+    <string name="feature_home_d4_section_records">Записи</string>
+    <string name="feature_home_d4_aa_collection_sheet">Ведомость сбора</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">Отметить погашения и присутствие на встрече центра</string>
+    <string name="feature_home_d4_aa_loan_repayment">Погашение займа</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">Провести разовый платёж наличными или через UPI</string>
+    <string name="feature_home_d4_aa_savings_deposit">Сберегательный взнос</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">Записать добровольный или обязательный взнос</string>
+    <string name="feature_home_d4_aa_new_client">Новый клиент</string>
+    <string name="feature_home_d4_aa_new_client_d">Зарегистрировать участника и отправить на активацию</string>
+    <string name="feature_home_d4_aa_edit_client">Изменить клиента</string>
+    <string name="feature_home_d4_aa_edit_client_d">Изменить телефон, адрес или группу</string>
+    <string name="feature_home_d4_aa_add_photo">Добавить фото</string>
+    <string name="feature_home_d4_aa_add_photo_d">Снять фото профиля или места работы</string>
+    <string name="feature_home_d4_aa_close_client">Закрыть клиента</string>
+    <string name="feature_home_d4_aa_close_client_d">Запросить закрытие, когда все счета погашены</string>
+    <string name="feature_home_d4_aa_new_loan_application">Новая заявка на заём</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">Составить условия займа и отправить на одобрение</string>
+    <string name="feature_home_d4_aa_request_re_age">Запросить реструктуризацию</string>
+    <string name="feature_home_d4_aa_request_re_age_d">Предложить новый график просроченных взносов</string>
+    <string name="feature_home_d4_aa_open_savings_account">Открыть сберегательный счёт</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">Создать обычный или групповой сберегательный счёт</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">Открыть регулярный вклад</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">Настроить фиксированный ежемесячный план сбережений</string>
+    <string name="feature_home_d4_aa_add_note">Добавить заметку</string>
+    <string name="feature_home_d4_aa_add_note_d">Записать заметку о визите к клиенту или в центр</string>
+    <string name="feature_home_d4_aa_upload_document">Загрузить документ</string>
+    <string name="feature_home_d4_aa_upload_document_d">Отсканировать Aadhaar, удостоверение избирателя или подписанную форму</string>
+    <string name="feature_home_d4_aa_supervisor_note">Одобрение, активацию и выдачу выполняет ваш руководитель.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="one">%1$d встреча</item>
+        <item quantity="few">%1$d встречи</item>
+        <item quantity="many">%1$d встреч</item>
+        <item quantity="other">%1$d встречи</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="one">Клиентов к оплате: %1$d · к оплате %2$s</item>
-        <item quantity="few">Клиентов к оплате: %1$d · к оплате %2$s</item>
-        <item quantity="many">Клиентов к оплате: %1$d · к оплате %2$s</item>
-        <item quantity="other">Клиентов к оплате: %1$d · к оплате %2$s</item>
+    <plurals name="feature_home_d4_clients">
+        <item quantity="one">%1$d клиент</item>
+        <item quantity="few">%1$d клиента</item>
+        <item quantity="many">%1$d клиентов</item>
+        <item quantity="other">%1$d клиента</item>
     </plurals>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="one">%1$d заём</item>
+        <item quantity="few">%1$d займа</item>
+        <item quantity="many">%1$d займов</item>
+        <item quantity="other">%1$d займа</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="one">%1$d ожидает одобрения</item>
+        <item quantity="few">%1$d ожидают одобрения</item>
+        <item quantity="many">%1$d ожидают одобрения</item>
+        <item quantity="other">%1$d ожидает одобрения</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="one">%1$d изменение ждёт синхронизации</item>
+        <item quantity="few">%1$d изменения ждут синхронизации</item>
+        <item quantity="many">%1$d изменений ждут синхронизации</item>
+        <item quantity="other">%1$d изменения ждут синхронизации</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>вс</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>янв</item>
+        <item>фев</item>
+        <item>мар</item>
+        <item>апр</item>
+        <item>мая</item>
+        <item>июн</item>
+        <item>июл</item>
+        <item>авг</item>
+        <item>сен</item>
+        <item>окт</item>
+        <item>ноя</item>
+        <item>дек</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">Одобрение и выдача</string>
+    <string name="feature_home_d4_aa_approve_loans_d">Проверить и одобрить поданные займы</string>
+    <string name="feature_home_d4_aa_activate_clients_d">Активировать клиентов, ожидающих активации</string>
+    <string name="feature_home_d4_aa_disburse_d">Выдать одобренные займы</string>
 </resources>

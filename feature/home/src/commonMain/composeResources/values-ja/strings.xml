@@ -60,107 +60,150 @@
     <string name="feature_home_dashboard_greeting_morning">おはようございます、%1$sさん</string>
     <string name="feature_home_dashboard_greeting_afternoon">こんにちは、%1$sさん</string>
     <string name="feature_home_dashboard_greeting_evening">こんばんは、%1$sさん</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">担当ポートフォリオ</string>
-    <string name="feature_home_dashboard_scope_office">支店: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">本日の回収</string>
-    <string name="feature_home_dashboard_collections_due_clients">本日支払期日の顧客</string>
-    <string name="feature_home_dashboard_collections_due_amount">本日期日</string>
-    <string name="feature_home_dashboard_collections_empty">本日の回収はありません</string>
-    <string name="feature_home_dashboard_collections_open">回収シートを開く</string>
-    <string name="feature_home_dashboard_queue_title">作業キュー</string>
-    <string name="feature_home_dashboard_queue_checker">承認待ちタスク</string>
     <string name="feature_home_dashboard_queue_approval">承認待ちの融資</string>
     <string name="feature_home_dashboard_queue_disbursal">承認済み・実行待ち</string>
     <string name="feature_home_dashboard_queue_pending_clients">有効化待ちの顧客</string>
-    <string name="feature_home_dashboard_queue_reschedules">保留中のリスケジュール申請</string>
-    <string name="feature_home_dashboard_queue_drafts">未同期の下書き</string>
-    <string name="feature_home_dashboard_meetings_title">本日の会合</string>
-    <string name="feature_home_dashboard_meetings_empty">本日の予定はありません</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d グループ</string>
-    <string name="feature_home_dashboard_portfolio_title">ポートフォリオ概要</string>
-    <string name="feature_home_dashboard_tile_active_clients">アクティブな顧客</string>
-    <string name="feature_home_dashboard_tile_active_loans">アクティブな融資</string>
-    <string name="feature_home_dashboard_tile_outstanding">残高</string>
-    <string name="feature_home_dashboard_tile_overdue">延滞額</string>
-    <string name="feature_home_dashboard_tile_in_arrears">延滞中の融資</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">預金残高</string>
-    <string name="feature_home_dashboard_tile_groups">グループ</string>
-    <string name="feature_home_dashboard_tile_centers">センター</string>
-    <string name="feature_home_dashboard_quick_actions_title">クイックアクション</string>
-    <string name="feature_home_dashboard_qa_new_client">新規顧客</string>
-    <string name="feature_home_dashboard_qa_new_group">新規グループ</string>
-    <string name="feature_home_dashboard_qa_new_center">新規センター</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">回収シート</string>
-    <string name="feature_home_dashboard_qa_run_reports">レポートを実行</string>
-    <string name="feature_home_dashboard_qa_search">検索</string>
-    <string name="feature_home_dashboard_qa_path_tracker">経路トラッカー</string>
-    <string name="feature_home_dashboard_settings">設定</string>
-    <string name="feature_home_dashboard_profile">プロフィール</string>
     <string name="feature_home_dashboard_loan_queue_empty">このキューに融資はありません</string>
-    <string name="feature_home_dashboard_queue_pending_badge">保留中 %1$d 件</string>
-    <string name="feature_home_dashboard_meetings_summary">予定 %1$d 件 · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">アクティブな顧客 %1$d 人</string>
-    <string name="feature_home_dashboard_summary_active_loans">アクティブな融資 %1$d 件</string>
-    <string name="feature_home_dashboard_summary_outstanding">残高 %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">ポートフォリオ残高合計</string>
-    <string name="feature_home_dashboard_card_error">このカードを読み込めませんでした</string>
-    <string name="feature_home_dashboard_retry">再試行</string>
-    <string name="feature_home_dashboard_error_title">今日の情報を読み込めませんでした</string>
-    <string name="feature_home_dashboard_error_body">接続を確認して再試行してください。クイックアクションは引き続き使えます。</string>
-    <string name="feature_home_dashboard_card_error_body">このセクションは更新されませんでした。他のカードには影響ありません。</string>
-    <string name="feature_home_dashboard_retry_sync">再同期</string>
-    <string name="feature_home_dashboard_offline_label">オフライン</string>
-    <string name="feature_home_dashboard_offline_body">接続を確認して再試行してください。クイックアクションとこの端末に保存された記録はオフラインで使えます。</string>
-    <string name="feature_home_dashboard_offline_banner_title">オフラインで作業中</string>
-    <string name="feature_home_dashboard_offline_banner_body">新しい入力はこの端末に保存され、オンラインに戻ると自動で同期されます。</string>
-    <string name="feature_home_dashboard_offline_enabled">オフライン対応</string>
-    <string name="feature_home_dashboard_collections_loans_due">本日期日の融資</string>
-    <string name="feature_home_dashboard_collections_loans_value">融資 %1$d 件</string>
-    <string name="feature_home_dashboard_collections_hero_meta">顧客 %1$d 人 · 融資 %2$d 件</string>
-    <string name="feature_home_dashboard_recent_title">最近開いた項目</string>
-    <string name="feature_home_dashboard_recent_kind_client">顧客</string>
-    <string name="feature_home_dashboard_recent_kind_group">グループ</string>
-    <string name="feature_home_dashboard_recent_kind_center">センター</string>
-    <string name="feature_home_dashboard_recent_kind_loan">融資</string>
-    <string name="feature_home_dashboard_time_just_now">たった今</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d分前</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d時間前</string>
-    <string name="feature_home_dashboard_time_yesterday">昨日</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d日前</string>
-    <string name="feature_home_dashboard_collections_collected_today">本日の回収額</string>
-    <string name="feature_home_dashboard_collections_goal">目標: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">残り: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">目標の%1$s</string>
-    <string name="feature_home_dashboard_collections_percent_collected">%1$s 回収済み</string>
-    <string name="feature_home_dashboard_collections_collected">回収済み</string>
-    <string name="feature_home_dashboard_collections_overdue">延滞顧客</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">延滞</string>
-    <string name="feature_home_dashboard_summary_collected">%1$s 回収済み</string>
-    <string name="feature_home_dashboard_summary_overdue">延滞 %1$d</string>
-    <string name="feature_home_dashboard_queue_view_all">すべて表示</string>
-    <string name="feature_home_dashboard_meeting_center_groups">センター · %1$d グループ</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">予定どおり</string>
-    <string name="feature_home_dashboard_meeting_upcoming">予定</string>
-    <string name="feature_home_dashboard_meeting_today">本日</string>
-    <string name="feature_home_dashboard_tile_par_target">目標 &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">キャッシュ: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">オフライン保存 · %1$d 件</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d 件利用可能</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">アクセス拒否</string>
-    <string name="feature_home_dashboard_error_kind_not_found">見つかりません</string>
-    <string name="feature_home_dashboard_error_kind_rejected">リクエスト拒否</string>
-    <string name="feature_home_dashboard_error_kind_server">サーバーエラー</string>
-    <string name="feature_home_dashboard_error_kind_offline">接続なし</string>
-    <string name="feature_home_dashboard_error_kind_timeout">タイムアウト</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">サインアウト済み</string>
-    <string name="feature_home_dashboard_error_kind_busy">リクエスト過多</string>
-    <string name="feature_home_dashboard_error_kind_failed">同期に失敗</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
-        <item quantity="other">%1$d 人の顧客</item>
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">顧客・グループ・融資を検索</string>
+    <string name="feature_home_d4_search_hint_supervisor">支店・担当者・融資を検索</string>
+    <string name="feature_home_d4_search_hint_viewer">顧客・レポートを検索</string>
+    <string name="feature_home_d4_due_amount">%1$s 回収予定</string>
+    <string name="feature_home_d4_no_collections">本日の回収予定なし</string>
+    <string name="feature_home_d4_next_stop">次の訪問先</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">回収を開始</string>
+    <string name="feature_home_d4_no_meetings">本日の集会なし · 次回 %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">本日の集会なし</string>
+    <string name="feature_home_d4_your_actions">あなたの操作</string>
+    <string name="feature_home_d4_more">その他</string>
+    <string name="feature_home_d4_act_collect">回収</string>
+    <string name="feature_home_d4_act_repayment">返済</string>
+    <string name="feature_home_d4_act_deposit">入金</string>
+    <string name="feature_home_d4_act_new_client">新規顧客</string>
+    <string name="feature_home_d4_act_loan_application">融資申請</string>
+    <string name="feature_home_d4_act_open_savings">貯蓄を開設</string>
+    <string name="feature_home_d4_act_add_note">メモを追加</string>
+    <string name="feature_home_d4_act_upload_document">書類をアップロード</string>
+    <string name="feature_home_d4_needs_attention">要対応</string>
+    <string name="feature_home_d4_overdue_followups">延滞のフォロー</string>
+    <string name="feature_home_d4_repayments_due_today">本日期日の返済</string>
+    <string name="feature_home_d4_all_caught_up">対応済み</string>
+    <string name="feature_home_d4_waiting_for_approval">承認待ち</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">支店責任者が確認中</string>
+    <string name="feature_home_d4_submission_client">新規顧客 · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">有効化待ち · 責任者</string>
+    <string name="feature_home_d4_chip_pending">保留中</string>
+    <string name="feature_home_d4_chip_activation">有効化</string>
+    <string name="feature_home_d4_recent_clients">最近の顧客</string>
+    <string name="feature_home_d4_your_reports">あなたのレポート</string>
+    <string name="feature_home_d4_create">作成</string>
+    <string name="feature_home_d4_needs_your_action">あなたの承認待ち</string>
+    <string name="feature_home_d4_view_all_count">すべて表示 (%1$d)</string>
+    <string name="feature_home_d4_approve">承認</string>
+    <string name="feature_home_d4_approval_meta">作成者: %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">承認しますか？</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s（%2$s が実施）</string>
+    <string name="feature_home_d4_cancel">キャンセル</string>
+    <string name="feature_home_d4_act_approve_loans">融資を承認</string>
+    <string name="feature_home_d4_act_activate_clients">顧客を有効化</string>
+    <string name="feature_home_d4_act_disburse">実行</string>
+    <string name="feature_home_d4_act_reports">支店レポート</string>
+    <string name="feature_home_d4_branch_today">本日の支店</string>
+    <string name="feature_home_d4_branch_collected">回収済み</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">顧客を探す</string>
+    <string name="feature_home_d4_first_sync">データを準備中 · %2$d 人中 %1$d 人</string>
+    <string name="feature_home_d4_sync_failed">%1$d 件の変更を同期できませんでした</string>
+    <string name="feature_home_d4_retry">再試行</string>
+    <string name="feature_home_d4_error_title">本日の情報を読み込めませんでした</string>
+    <string name="feature_home_d4_error_body">接続を確認して再試行してください。クイック操作は引き続き使えます。</string>
+    <string name="feature_home_d4_menu_profile">プロフィール</string>
+    <string name="feature_home_d4_menu_settings">設定</string>
+    <string name="feature_home_d4_menu_offline_sync">オフラインと同期</string>
+    <string name="feature_home_d4_menu_path_tracking">経路の記録</string>
+    <string name="feature_home_d4_menu_help">ヘルプ</string>
+    <string name="feature_home_d4_menu_sign_out">ログアウト</string>
+    <string name="feature_home_d4_avatar_cd">%1$s、アカウントメニュー</string>
+    <string name="feature_home_d4_sync_cd_synced">すべて同期済み</string>
+    <string name="feature_home_d4_sync_cd_offline">オフライン</string>
+    <string name="feature_home_d4_sync_cd_failed">同期に失敗しました</string>
+    <string name="feature_home_d4_loading_cd">本日の情報を読み込み中</string>
+    <string name="feature_home_d4_all_actions">すべての操作</string>
+    <string name="feature_home_d4_close">閉じる</string>
+    <string name="feature_home_d4_section_collect_money">集金</string>
+    <string name="feature_home_d4_section_clients">顧客</string>
+    <string name="feature_home_d4_section_loans">融資</string>
+    <string name="feature_home_d4_section_savings">貯蓄</string>
+    <string name="feature_home_d4_section_records">記録</string>
+    <string name="feature_home_d4_aa_collection_sheet">回収シート</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">センター集会の返済と出席を記録</string>
+    <string name="feature_home_d4_aa_loan_repayment">融資の返済</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">現金または UPI による個別の返済を記録</string>
+    <string name="feature_home_d4_aa_savings_deposit">貯蓄の入金</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">任意または義務の入金を記録</string>
+    <string name="feature_home_d4_aa_new_client">新規顧客</string>
+    <string name="feature_home_d4_aa_new_client_d">メンバーを登録して有効化を申請</string>
+    <string name="feature_home_d4_aa_edit_client">顧客を編集</string>
+    <string name="feature_home_d4_aa_edit_client_d">電話番号・住所・グループを更新</string>
+    <string name="feature_home_d4_aa_add_photo">写真を追加</string>
+    <string name="feature_home_d4_aa_add_photo_d">プロフィールまたは事業所の写真を撮影</string>
+    <string name="feature_home_d4_aa_close_client">顧客を閉鎖</string>
+    <string name="feature_home_d4_aa_close_client_d">すべての口座を精算後に閉鎖を申請</string>
+    <string name="feature_home_d4_aa_new_loan_application">新規融資申請</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">融資条件を作成して承認を申請</string>
+    <string name="feature_home_d4_aa_request_re_age">返済条件の変更を申請</string>
+    <string name="feature_home_d4_aa_request_re_age_d">延滞分の新しい返済予定を提案</string>
+    <string name="feature_home_d4_aa_open_savings_account">貯蓄口座を開設</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">個人またはグループの貯蓄口座を作成</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">積立預金を開設</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">毎月一定額の積立プランを設定</string>
+    <string name="feature_home_d4_aa_add_note">メモを追加</string>
+    <string name="feature_home_d4_aa_add_note_d">顧客またはセンター訪問のメモを記録</string>
+    <string name="feature_home_d4_aa_upload_document">書類をアップロード</string>
+    <string name="feature_home_d4_aa_upload_document_d">Aadhaar、有権者証、署名済みの書類をスキャン</string>
+    <string name="feature_home_d4_aa_supervisor_note">承認・有効化・実行は責任者が行います。</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="other">%1$d 件の集会</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="other">期日の顧客 %1$d 人 · 期日額 %2$s</item>
+    <plurals name="feature_home_d4_clients">
+        <item quantity="other">%1$d 人</item>
     </plurals>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="other">承認待ち %1$d 件</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="other">同期待ちの変更 %1$d 件</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>月</item>
+        <item>火</item>
+        <item>水</item>
+        <item>木</item>
+        <item>金</item>
+        <item>土</item>
+        <item>日</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">承認と実行</string>
+    <string name="feature_home_d4_aa_approve_loans_d">提出された融資を確認して承認</string>
+    <string name="feature_home_d4_aa_activate_clients_d">有効化待ちの顧客を有効化</string>
+    <string name="feature_home_d4_aa_disburse_d">承認済みの融資を実行</string>
 </resources>

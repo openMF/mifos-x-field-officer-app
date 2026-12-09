@@ -15,18 +15,22 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.layout.AdaptivePreview
-import kpt.core.base.designsystem.layout.ContentWidth
 import kpt.core.base.designsystem.layout.WindowWidth
+import kpt.core.base.ui.AppInfo
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.config.AppOrg
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -63,39 +67,62 @@ class SignInScreenUiTest {
         onNodeWithTag(SignInTestTags.PROGRESS_OVERLAY).assertDoesNotExist()
     }
 
+    /** Variant C: "Sign in" over "{app} · {organisation}", both from app-profile — never a literal brand. */
     @Test
-    fun biometricUnlockIsOfferedOnlyWhenItCanActuallySucceed() = runComposeUiTest {
-        // No stored session: the control would dead-end, so it must not render at all. Hidden, not
-        // disabled — a permanently greyed button reads as a broken feature rather than an absent one.
+    fun theHeaderNamesTheAppAndItsOrganisation() = runComposeUiTest {
         setContent(content(SignInState()))
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertDoesNotExist()
-
-        // A stored session on hardware that cannot perform the check is the same answer. This is
-        // the half a device test cannot show you: the emulator or phone you happen to run on has
-        // ONE enrolment state, and the other branch never gets exercised.
-        setContent(content(SignInState(hasStoredSession = true, biometricAvailable = false)))
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertDoesNotExist()
+        onNodeWithTag(SignInTestTags.TITLE, useUnmergedTree = true).assertTextContains("Sign in")
+        onNodeWithTag(SignInTestTags.BRAND_LINE, useUnmergedTree = true)
+            .assertTextEquals(brandLine(AppInfo.appDisplayName, AppOrg.NAME))
     }
 
     @Test
-    fun biometricUnlockRendersForAReturningOfficerAndIsWithdrawnOnLockout() = runComposeUiTest {
-        setContent(content(SignInState(hasStoredSession = true, biometricAvailable = true)))
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertIsDisplayed()
+    fun aProfileWithNoOrganisationShowsTheAppNameAlone() {
+        assertEquals("MifosXDroid", brandLine("MifosXDroid", ""))
+        assertEquals("MifosXDroid · Mifos Initiative", brandLine("MifosXDroid", "Mifos Initiative"))
+    }
 
-        // Lockout is a throttle on SIGNING IN, not on one credential path. Leaving biometrics live
-        // during a lockout would make the throttle trivially bypassable by the same person who just
-        // failed five password attempts.
-        setContent(
-            content(
-                SignInState(
-                    hasStoredSession = true,
-                    biometricAvailable = true,
-                    isLockedOut = true,
-                    failedAttempts = 5,
-                ),
-            ),
-        )
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertDoesNotExist()
+    /** FR-BRAND-02: the credit is fixed — present in every state, never the partner's name. */
+    @Test
+    fun poweredByMifosIsAlwaysShown() = runComposeUiTest {
+        setContent(content(SignInState(isLockedOut = true, failedAttempts = 5)))
+        onNodeWithText("Powered by Mifos Initiative", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun theServerRowShowsTenantOverHostAndOpensServerConfig() = runComposeUiTest {
+        var opened = 0
+        setContent {
+            KptTheme {
+                SignInContent(
+                    state = SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1"),
+                    onAction = {},
+                    onUpdateServerConfig = { opened++ },
+                )
+            }
+        }
+        onNodeWithText("mifos-bank-1", useUnmergedTree = true).assertExists()
+        onNodeWithText("apis.mifos.community", useUnmergedTree = true).assertExists()
+        onNodeWithTag(SignInTestTags.INSTANCE_CHIP).performScrollTo().performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun offlineShowsTheFirstSignInNotice() = runComposeUiTest {
+        setContent(content(SignInState(isOffline = true)))
+        onNodeWithTag(SignInTestTags.OFFLINE_NOTICE, useUnmergedTree = true).assertExists()
+
+        setContent(content(SignInState()))
+        onNodeWithTag(SignInTestTags.OFFLINE_NOTICE, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSignOutFromTheAppLockIsExplained() = runComposeUiTest {
+        setContent(content(SignInState(showSignedOutNotice = true)))
+        onNodeWithTag(SignInTestTags.SIGNED_OUT_NOTICE, useUnmergedTree = true).assertExists()
+
+        setContent(content(SignInState()))
+        onNodeWithTag(SignInTestTags.SIGNED_OUT_NOTICE, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -169,7 +196,7 @@ class SignInScreenUiTest {
     }
 
     @Test
-    fun theInstanceChipStatesWhereTheSignInWillGo() = runComposeUiTest {
+    fun theServerRowStatesWhereTheSignInWillGo() = runComposeUiTest {
         setContent(content(SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1")))
 
         // THE POINT. On 2026-10-01 every call 404'd against a wrong base path, sign-in reported
@@ -231,13 +258,20 @@ class SignInScreenUiTest {
         onNodeWithTag(SignInTestTags.LOCKOUT_NOTICE, useUnmergedTree = true).assertDoesNotExist()
     }
 
-    // Responsive: the form fills a phone and stays one readable column on a tablet, desktop or web
-    // window. The fields sit inside the form's 24dp side padding.
+    // Responsive (ui.yaml#layout.responsive): compact fills the phone inside 16dp margins; medium is a centred
+    // 480dp column under the banner; expanded puts the form in a 400dp column beside the brand pane.
     @Test
-    fun theFormFillsAPhoneAndStaysOneColumnOnWideWindows() {
-        formWidthAt(WindowWidth.Compact, expected = WindowWidth.Compact.previewWidth - FORM_PADDING * 2)
-        formWidthAt(WindowWidth.Medium, expected = ContentWidth.Form.max - FORM_PADDING * 2)
-        formWidthAt(WindowWidth.Expanded, expected = ContentWidth.Form.max - FORM_PADDING * 2)
+    fun theFormFollowsTheWindowSizeClass() {
+        formWidthAt(WindowWidth.Compact, expected = WindowWidth.Compact.previewWidth - 32.dp)
+        formWidthAt(WindowWidth.Medium, expected = 480.dp)
+        formWidthAt(WindowWidth.Expanded, expected = 400.dp)
+    }
+
+    @Test
+    fun onlyTheExpandedLayoutHasTheBrandPane() {
+        brandPaneAt(WindowWidth.Compact, exists = false)
+        brandPaneAt(WindowWidth.Medium, exists = false)
+        brandPaneAt(WindowWidth.Expanded, exists = true)
     }
 
     private fun formWidthAt(width: WindowWidth, expected: Dp) = runComposeUiTest {
@@ -245,9 +279,14 @@ class SignInScreenUiTest {
         onNodeWithTag(SignInTestTags.USERNAME).assertWidthIsEqualTo(expected)
     }
 
+    private fun brandPaneAt(width: WindowWidth, exists: Boolean) = runComposeUiTest {
+        setContent { AdaptivePreview(width) { content(SignInState())() } }
+        val node = onNodeWithTag(SignInTestTags.BRAND_PANE)
+        if (exists) node.assertExists() else node.assertDoesNotExist()
+    }
+
     private companion object {
-        val FORM_PADDING = 24.dp
-        const val VISIBILITY_ON = "VisibilityOn"
-        const val VISIBILITY_OFF = "VisibilityOff"
+        const val VISIBILITY_ON = "Show password"
+        const val VISIBILITY_OFF = "Hide password"
     }
 }

@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d ngày trước</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">Sẵn sàng làm việc ngoại tuyến</string>
+    <string name="feature_offlinesync_first_run_body">Tải xuống những gì bạn cần hôm nay để làm việc ở làng không có sóng.</string>
+    <string name="feature_offlinesync_first_run_office">Chi nhánh của bạn: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">Sản phẩm vay và tiết kiệm</string>
+    <string name="feature_offlinesync_first_run_permissions">Quyền của bạn</string>
+    <string name="feature_offlinesync_first_run_size">Khoảng %1$s · nên dùng Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">Tải xuống ngay</string>
+    <string name="feature_offlinesync_first_run_later">Để sau</string>
+    <string name="feature_offlinesync_first_run_downloading">Đang chuẩn bị…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d/%2$d khách hàng · %3$s/%4$s</string>
+    <string name="feature_offlinesync_first_run_background">Bạn có thể tiếp tục — quá trình sẽ hoàn tất ở chế độ nền.</string>
+    <string name="feature_offlinesync_first_run_paused">Đã tạm dừng tải xuống</string>
+    <string name="feature_offlinesync_first_run_paused_line">Không có kết nối. Sẽ tự tiếp tục khi bạn có mạng trở lại.</string>
+    <string name="feature_offlinesync_first_run_continue">Tiếp tục</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d khách hàng</item>
+        <item quantity="other">%1$d khách hàng</item>
+    </plurals>
 </resources>
