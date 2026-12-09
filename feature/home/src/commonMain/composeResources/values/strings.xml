@@ -102,7 +102,7 @@
     <string name="feature_home_dashboard_pending_clients_activate">Activate</string>
     <!-- D4 Home (MIFOSAC-860): search bar, modules, supervisor, All actions, avatar menu. -->
     <string name="feature_home_d4_search_hint">Search clients, groups, loans</string>
-    <string name="feature_home_d4_search_hint_supervisor">Search branch, officers, loans</string>
+    <string name="feature_home_d4_search_hint_branch">Search branch, officers, loans</string>
     <string name="feature_home_d4_search_hint_viewer">Search clients, reports</string>
     <string name="feature_home_d4_due_amount">%1$s due</string>
     <string name="feature_home_d4_no_collections">No collections due</string>
@@ -127,9 +127,9 @@
     <string name="feature_home_d4_all_caught_up">All caught up</string>
     <string name="feature_home_d4_waiting_for_approval">Waiting for approval</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">With branch supervisor</string>
+    <string name="feature_home_d4_submission_loan_meta">Pending approval</string>
     <string name="feature_home_d4_submission_client">New client · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Pending activation · supervisor</string>
+    <string name="feature_home_d4_submission_client_meta">Pending activation</string>
     <string name="feature_home_d4_chip_pending">Pending</string>
     <string name="feature_home_d4_chip_activation">Activation</string>
     <string name="feature_home_d4_recent_clients">Recent clients</string>
@@ -199,7 +199,7 @@
     <string name="feature_home_d4_aa_add_note_d">Log a field visit note on client or centre</string>
     <string name="feature_home_d4_aa_upload_document">Upload document</string>
     <string name="feature_home_d4_aa_upload_document_d">Scan Aadhaar, voter ID, or signed form</string>
-    <string name="feature_home_d4_aa_supervisor_note">Approve, activate and disburse are done by your supervisor.</string>
+    <string name="feature_home_d4_aa_permission_note">Approving, activating and disbursing need permissions you don’t have.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d meeting</item>
         <item quantity="other">%1$d meetings</item>
@@ -258,4 +258,36 @@
     <string name="feature_home_d5_retry">Retry</string>
     <string name="feature_home_d5_loading">Searching</string>
     <string name="feature_home_d5_filter">Filter search results</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">today</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Needs network</string>
+    <string name="feature_home_d4_documents_missing">Documents missing</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Every client has an ID document</string>
+    <string name="feature_home_d4_directions">Directions</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Directions to %1$s</string>
+    <string name="feature_home_d4_approval_savings">Savings · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · By %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC verified</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Your portfolio</string>
+    <string name="feature_home_d4_portfolio_branch">Branch portfolio</string>
+    <string name="feature_home_d4_portfolio_outstanding">Outstanding</string>
+    <string name="feature_home_d4_portfolio_at_risk">at risk</string>
+    <string name="feature_home_d4_portfolio_no_loans">No active loans</string>
+    <string name="feature_home_d4_portfolio_from_device">From downloaded loans</string>
+    <string name="feature_home_d4_portfolio_updated">Updated %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d active loan</item>
+        <item quantity="other">%1$d active loans</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d client</item>
+        <item quantity="other">%1$d clients</item>
+    </plurals>
 </resources>

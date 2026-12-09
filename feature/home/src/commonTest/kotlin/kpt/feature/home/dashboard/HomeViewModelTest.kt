@@ -25,10 +25,12 @@ import kpt.core.base.store.infra.DraftInventory
 import kpt.core.base.store.infra.DraftRecord
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.submit.SubmitOutboxStatus
+import kpt.core.data.dashboard.DashboardRepository
 import kpt.core.data.testing.FakeAccessControl
 import kpt.core.data.testing.FakeCenterRepository
 import kpt.core.data.testing.FakeCheckerInboxCommandRepository
 import kpt.core.data.testing.FakeCheckerInboxRepository
+import kpt.core.data.testing.FakeClientRepository
 import kpt.core.data.testing.FakeCollectionSheetRepository
 import kpt.core.data.testing.FakeDashboardRepository
 import kpt.core.data.testing.FakeNetworkMonitor
@@ -39,12 +41,21 @@ import kpt.core.data.testing.FakeServerConfigRepository
 import kpt.core.data.testing.FakeSessionRepository
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
+import kpt.core.model.center.GeoPoint
+import kpt.core.model.collectionsheet.ClientCollectionSheet
+import kpt.core.model.collectionsheet.CollectionSheetResponse
+import kpt.core.model.collectionsheet.GroupCollectionSheet
 import kpt.core.model.collectionsheet.IndividualCollectionSheet
 import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardUser
+import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.model.objects.checkerinboxtask.CheckerTask
 import kpt.core.model.objects.collectionsheets.CollectionMeetingCalendar
+import kpt.core.model.objects.collectionsheets.LoanCollectionSheet
+import kpt.core.model.objects.noncoreobjects.Identifier
+import kpt.core.model.objects.template.loan.Currency
 import kpt.core.model.objects.users.User
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
@@ -114,6 +125,9 @@ class HomeViewModelTest {
         val drafts: Drafts = Drafts(),
         val network: FakeNetworkMonitor = FakeNetworkMonitor(),
         val recent: List<RecentRecord> = emptyList(),
+        val sheets: FakeCollectionSheetRepository =
+            FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet())),
+        val clients: FakeClientRepository = FakeClientRepository(),
     ) {
         val reports = FakeReportRepository()
         val commands = FakeCheckerInboxCommandRepository(inbox)
@@ -130,7 +144,7 @@ class HomeViewModelTest {
             dashboardRepository = dashboard,
             checkerInboxRepository = inbox,
             checkerInboxCommands = commands,
-            collectionSheetRepository = FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet())),
+            collectionSheetRepository = sheets,
             centerRepository = centers,
             reportRepository = reports,
             draftInventory = drafts,
@@ -138,6 +152,7 @@ class HomeViewModelTest {
             networkMonitor = network,
             serverConfigRepository = FakeServerConfigRepository(),
             recentRecordsRepository = FakeRecentRecordsRepository(recent),
+            clientRepository = clients,
             accessControl = FakeAccessControl(*permissions.toTypedArray()),
         )
     }
@@ -182,6 +197,72 @@ class HomeViewModelTest {
         assertTrue(state.canCreate)
         assertNull(state.approvals, "no checker right, no Needs your approval")
         assertNull(state.branch, "no approve / activate / checker right, no Branch today")
+    }
+
+    @Test
+    fun nextStopDueIsThatCentresOwnNotTheWholeDays() = runTest(dispatcher) {
+        // The gap agreed on 8 Dec closed 9 Dec: the amount under Next stop is the meeting centre's collection sheet.
+        val today = listOf(2026, 10, 26)
+        val inr = Currency(code = "INR", displaySymbol = "₹")
+        val loanDue = { due: Double -> LoanCollectionSheet(totalDue = due, currency = inr) }
+        val sheet = CollectionSheetResponse(
+            groups = listOf(
+                GroupCollectionSheet(
+                    clients = mutableListOf(
+                        ClientCollectionSheet(clientId = 5, loans = arrayListOf(loanDue(1200.0))),
+                        ClientCollectionSheet(clientId = 6, loans = arrayListOf(loanDue(800.0))),
+                        ClientCollectionSheet(clientId = 7, loans = arrayListOf(loanDue(0.0))),
+                    ),
+                ),
+            ),
+        )
+        val f = Fixture(
+            officer,
+            centers = FakeCenterRepository(
+                centers = listOf(Center(id = 2, staffId = 1)),
+                withMeeting = mapOf(2 to centre(2, "10:00", listOf(today)).apply { collectionMeetingCalendar.id = 41 }),
+            ),
+            sheets = FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet()), mapOf(2 to sheet)),
+        )
+        val stop = f.vm.stateFlow
+            .first { ((it.nextStop as? ScreenState.Content)?.data as? NextStop.Meeting)?.clients != null }
+            .nextStop.let { assertIs<NextStop.Meeting>((it as ScreenState.Content).data) }
+        assertEquals(listOf(Money(2000.0, "INR", "₹")), stop.due)
+        assertEquals(2, stop.clients)
+        val (centreId, request) = f.sheets.productiveRequested.single()
+        assertEquals(2, centreId)
+        assertEquals(41, request.calendarId)
+    }
+
+    @Test
+    fun nextStopCarriesTheCentresSavedPlace() = runTest(dispatcher) {
+        val today = listOf(2026, 10, 26)
+        val f = Fixture(
+            officer,
+            centers = FakeCenterRepository(
+                centers = listOf(Center(id = 2, staffId = 1)),
+                withMeeting = mapOf(2 to centre(2, "10:00", listOf(today))),
+                locations = mapOf(2 to listOf(CentreLocation(latitude = 12.9, longitude = 77.6))),
+            ),
+        )
+        val stop = f.vm.stateFlow
+            .first { ((it.nextStop as? ScreenState.Content)?.data as? NextStop.Meeting)?.place != null }
+            .nextStop.let { (it as ScreenState.Content).data as NextStop.Meeting }
+        assertEquals(GeoPoint(12.9, 77.6), stop.place)
+    }
+
+    @Test
+    fun withoutASavedPlaceTheNextStopHasNone() = runTest(dispatcher) {
+        val today = listOf(2026, 10, 26)
+        val f = Fixture(
+            officer,
+            centers = FakeCenterRepository(
+                centers = listOf(Center(id = 2, staffId = 1)),
+                withMeeting = mapOf(2 to centre(2, "10:00", listOf(today))),
+            ),
+        )
+        f.settled()
+        assertNull(assertIs<NextStop.Meeting>(f.content { it.nextStop }).place)
     }
 
     @Test
@@ -243,6 +324,109 @@ class HomeViewModelTest {
         val f = Fixture(officer)
         val attention = f.content { it.attention }
         assertTrue(attention.allCaughtUp)
+    }
+
+    @Test
+    fun documentsMissingCountsTheOfficersClientsWithoutAnIdentifier() = runTest(dispatcher) {
+        val f = Fixture(
+            officer + "READ_DOCUMENT",
+            dashboard = FakeDashboardRepository(
+                user = DashboardUser(id = 32, staffId = 1),
+                missingKyc = listOf(DashboardClient(5, "Asha"), DashboardClient(6, "Kamla")),
+            ),
+        )
+        val attention = f.vm.stateFlow.first { (it.attention as? ScreenState.Content)?.data?.missingKyc != null }
+            .attention.let { (it as ScreenState.Content).data }
+        assertEquals(2, attention.missingKyc)
+        assertFalse(attention.allCaughtUp)
+        assertTrue("missingKyc:1:1" in f.dashboard.requested)
+    }
+
+    @Test
+    fun withoutReadDocumentThereIsNoDocumentsMissingRow() = runTest(dispatcher) {
+        val f = Fixture(officer, dashboard = FakeDashboardRepository(missingKyc = listOf(DashboardClient(5, "Asha"))))
+        val attention = f.content { it.attention }
+        assertNull(attention.missingKyc)
+        assertTrue(f.dashboard.requested.none { it.startsWith("missingKyc") })
+    }
+
+    @Test
+    fun approvalsNameTheLoanTheClientAndTheSavingsTheyAreAbout() = runTest(dispatcher) {
+        // The supervisor frame: "Business loan ₹30,000 / Lakshmi Devi · By Asha", "New client · Meena Kumari / KYC
+        // verified · By Asha", "Savings · Sunita Devi". The queue carries the client and the loan id; the loan's
+        // product and amount come from the submitted loans Home already reads.
+        val tasks = listOf(
+            CheckerTask(1, 1, "", "asha", "APPROVE", "LOAN", "7", clientName = "Lakshmi Devi", loanId = 7),
+            CheckerTask(2, 2, "", "asha", "ACTIVATE", "CLIENT", "9", clientId = 9, clientName = "Meena Kumari"),
+            CheckerTask(
+                3, 3, "", "vikram", "APPROVE", "SAVINGSACCOUNT", "4",
+                clientName = "Sunita Devi", savingsAccountNo = "000000026",
+            ),
+        )
+        val f = Fixture(
+            setOf(
+                "READ_LOAN",
+                "READ_CLIENT",
+                "READ_CLIENTIDENTIFIER",
+                "APPROVE_LOAN_CHECKER",
+                "ACTIVATE_CLIENT_CHECKER",
+            ),
+            dashboard = FakeDashboardRepository(
+                loansByStatus = mapOf(DashboardRepository.STATUS_SUBMITTED to listOf(loan(7)), 300 to emptyList()),
+            ),
+            inbox = FakeCheckerInboxRepository(tasks),
+            clients = FakeClientRepository(
+                identifiers = MutableStateFlow(ScreenState.Content(listOf(Identifier(id = 1, documentKey = "K1")))),
+            ),
+        )
+        val top = f.vm.stateFlow
+            .first { s ->
+                val top = (s.approvals as? ScreenState.Content)?.data?.top
+                top != null && (top[0].subject as? ApprovalSubject.Loan)?.product != null &&
+                    (top[1].subject as? ApprovalSubject.Client)?.kycVerified != null
+            }
+            .approvals.let { (it as ScreenState.Content).data.top }
+        assertEquals(ApprovalSubject.Loan("Business loan", Money(30000.0, "INR", "₹"), "Lakshmi Devi"), top[0].subject)
+        assertEquals(ApprovalSubject.Client("Meena Kumari", kycVerified = true), top[1].subject)
+        assertEquals(ApprovalSubject.Savings("Sunita Devi", "000000026"), top[2].subject)
+    }
+
+    @Test
+    fun eachSubmissionSaysHowManyDaysItHasWaited() = runTest(dispatcher) {
+        // The business date is 2026-10-26 (Fixture); waiting is counted from the submitted day to it.
+        val f = Fixture(
+            officer,
+            dashboard = FakeDashboardRepository(
+                user = DashboardUser(id = 32, staffId = 1),
+                loansByStatus = mapOf(
+                    100 to listOf(loan(7).copy(submittedOnDate = listOf(2026, 10, 24))),
+                    300 to emptyList(),
+                ),
+                clientsByStatus = mapOf(
+                    "pending" to listOf(DashboardClient(9, "Meena Kumari", submittedOnDate = listOf(2026, 10, 26))),
+                ),
+            ),
+        )
+        val list = f.content { it.submissions }
+        assertEquals(listOf(2, 0), list.map { it.waitedDays })
+    }
+
+    @Test
+    fun aProductNameTheServerKeepsInCapitalsIsShownInNameCase() = runTest(dispatcher) {
+        // Device-found 2026-12-10 (gateway): "CREDITO A LA PALABRA MX$50,0…" cut the amount on the second line.
+        val f = Fixture(
+            officer,
+            dashboard = FakeDashboardRepository(
+                user = DashboardUser(id = 32, staffId = 1),
+                loansByStatus = mapOf(
+                    100 to listOf(loan(7).copy(productName = "CREDITO A LA PALABRA")),
+                    300 to emptyList(),
+                ),
+                clientsByStatus = mapOf("pending" to emptyList()),
+            ),
+        )
+        val loan = f.content { it.submissions }.single() as Submission.Loan
+        assertEquals("Credito A La Palabra", loan.product)
     }
 
     @Test
@@ -353,5 +537,94 @@ class HomeViewModelTest {
         val f = Fixture(officer + "APPROVE_LOAN")
         val state = f.vm.stateFlow.first { it.branch != null && it.branch !is ScreenState.Loading }
         assertIs<ScreenState.Empty>(state.branch)
+    }
+
+    private val book = PortfolioBook("INR", "₹", 1000.0, 250.0, activeLoans = 4, clients = 3)
+
+    private fun withBook(staffId: Long?, loans: List<DashboardLoan> = listOf(loan(1))) = FakeDashboardRepository(
+        user = DashboardUser(id = 32, firstname = "IRVING", staffId = staffId),
+        loansByStatus = mapOf(100 to emptyList(), 300 to loans),
+        clientsByStatus = mapOf("pending" to emptyList()),
+        portfolio = listOf(book),
+    )
+
+    @Test
+    fun anOfficerWhoMayRunTheReportSeesTheirOwnBookInEachOfTheirCurrencies() = runTest(dispatcher) {
+        val f = Fixture(officer + "READ_Active Loans - Summary", dashboard = withBook(staffId = 1))
+        val portfolio = f.content { it.portfolio }
+        assertEquals(Portfolio(office = false, books = listOf(book), fromDevice = false), portfolio)
+        // Their staff id, and one run per currency their loans are in — the report names currencies by symbol only.
+        assertTrue("portfolio:1:1:INR" in f.dashboard.requested)
+    }
+
+    @Test
+    fun whoeverDecidesOnOthersWorkSeesTheOfficeBookNotTheirOwn() = runTest(dispatcher) {
+        val f = Fixture(officer + "READ_Active Loans - Summary" + "APPROVE_LOAN", dashboard = withBook(staffId = 1))
+        assertTrue(f.content { it.portfolio }.office)
+        assertTrue("portfolio:1:null:INR" in f.dashboard.requested)
+    }
+
+    @Test
+    fun withoutAStaffRecordTheBookIsTheOffices() = runTest(dispatcher) {
+        val f = Fixture(officer + "READ_Active Loans - Summary", dashboard = withBook(staffId = null))
+        assertTrue(f.content { it.portfolio }.office)
+        assertTrue("portfolio:1:null:INR" in f.dashboard.requested)
+    }
+
+    @Test
+    fun withoutTheReportTheBookIsWorkedOutFromTheDownloadedLoansAndNeverRequested() = runTest(dispatcher) {
+        val mine = loan(1, overdue = 250.0)
+        val theirs = loan(2).copy(loanOfficerId = 9)
+        val f = Fixture(officer, dashboard = withBook(staffId = 1, loans = listOf(mine, theirs)))
+        val portfolio = f.content { it.portfolio }
+        assertTrue(portfolio.fromDevice)
+        assertFalse(portfolio.office)
+        assertEquals(1, portfolio.activeLoans)
+        assertEquals(25.0, portfolio.books.single().atRiskPercent!!, 0.001)
+        assertTrue(f.dashboard.requested.none { it.startsWith("portfolio") })
+    }
+
+    @Test
+    fun withNeitherTheReportNorLoansThereIsNoPortfolioCard() = runTest(dispatcher) {
+        val f = Fixture(setOf("READ_CLIENT"))
+        f.settled()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertNull(f.vm.stateFlow.value.portfolio)
+        assertTrue(f.dashboard.requested.none { it.startsWith("portfolio") })
+    }
+
+    @Test
+    fun eachRealGatewayRoleSeesExactlyWhatItsPermissionsAllow() = runTest(dispatcher) {
+        // The mifos-bank-1 demo roles' real permission lists (GatewayRoles) against the Home spec's gates. Nobody on
+        // that tenant holds READ_COLLECTIONSHEET, REPAYMENT_LOAN or DEPOSIT_SAVINGSACCOUNT, and nobody holds a
+        // READ_<report> or REPORTING_SUPER_USER, so no role is offered Collect, Repayment, Deposit or any report.
+        val creator = listOf(
+            HomeQuickAction.NEW_CLIENT,
+            HomeQuickAction.LOAN_APPLICATION,
+            HomeQuickAction.ADD_NOTE,
+            HomeQuickAction.UPLOAD_DOCUMENT,
+        )
+        val expected = mapOf(
+            GatewayRoles.fieldofficer to creator,
+            GatewayRoles.capturist to creator.toMutableList().apply { add(2, HomeQuickAction.OPEN_SAVINGS) },
+            GatewayRoles.supervisor to listOf(HomeQuickAction.ACTIVATE_CLIENTS),
+            GatewayRoles.controlofficer to listOf(HomeQuickAction.APPROVE_LOANS),
+            GatewayRoles.treasurer to listOf(HomeQuickAction.DISBURSE),
+        )
+        expected.forEach { (perms, actions) ->
+            val f = Fixture(perms)
+            f.settled()
+            dispatcher.scheduler.advanceUntilIdle()
+            val home = f.vm.stateFlow.value
+            assertEquals(actions, home.actions)
+            assertEquals(actions.any { it in creator || it == HomeQuickAction.OPEN_SAVINGS }, home.canCreate)
+            // READ_CALENDAR + READ_CENTER, READ_LOAN, READ_DOCUMENT + READ_CLIENT and a *_CHECKER right: every role.
+            assertTrue(home.nextStop != null && home.attention != null && home.submissions != null)
+            assertTrue((home.attention as ScreenState.Content).data.missingKyc != null)
+            assertTrue(home.approvals != null && home.branch != null)
+            assertNull(home.reports)
+            // No role may run Active Loans - Summary, so every book comes from the loans on the device.
+            assertTrue((home.portfolio as ScreenState.Content).data.fromDevice)
+        }
     }
 }

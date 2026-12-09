@@ -63,7 +63,11 @@
 #
 # 20 -> 21 (2026-12-09): added `own_servers` — the officer's own Mifos X servers (D2a server configuration). An
 # address + tenant per row and NO credential column. Purely additive: a plain AutoMigration (no spec).
-version: 21
+#
+# 21 -> 22 (2026-12-10): `checker_tasks` gains clientId, clientName, loanId, savingsAccountNo — what the
+# maker-checker queue already returns about each task, so Home's Needs your approval rows can name the client and
+# the loan (D4 supervisor frame). Four nullable columns: a plain AutoMigration (no spec).
+version: 22
 
 # Units already folded into this fork's INITIAL schema. A fresh fork is created with the framework
 # tables in their current shape, so it needs no migration for them — it records them here instead.
@@ -86,3 +90,4 @@ migrations:
   - { unit: fork-recent-records, from: 18, to: 19 }
   - { unit: fork-offline-sync, from: 19, to: 20 }
   - { unit: fork-own-servers, from: 20, to: 21 }
+  - { unit: fork-checker-task-detail, from: 21, to: 22 }

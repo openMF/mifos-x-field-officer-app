@@ -19,6 +19,7 @@ import kpt.core.base.store.screen.asScreenStream
 import kpt.core.data.center.CenterRepository
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.objects.databaseobjects.CollectionSheet
 import kpt.core.model.objects.groups.CenterInfo
 import kpt.core.model.shared.Payload
@@ -40,6 +41,8 @@ internal class CenterRepositoryImpl(
     private val withMeetingStore: Store<Int, CenterWithAssociations>,
     @FromStore(AppStoreIds.ReportGetCenterSummaryInfo)
     private val summaryStore: Store<GetCenterSummaryInfoKey, List<CenterInfo>>,
+    @FromStore(AppStoreIds.CenterGetCentrePinpointLocations)
+    private val locationStore: Store<Int, List<CentreLocation>>,
 ) : CenterRepository {
 
     // NETWORK_WITH_CACHE, not the CACHE_FIRST_SWR default: SWR's read path is
@@ -74,6 +77,15 @@ internal class CenterRepositoryImpl(
     } catch (_: Exception) {
         null
     }
+
+    override fun centreLocationStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CentreLocation>> =
+        locationStore.asScreenStream(
+            key = centerId,
+            cacheKey = AppCacheKeys.CenterGetCentrePinpointLocations.forKey(centerId.toString()),
+            scope = scope,
+            fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+            ttl = AppStoreRegistry.Ttl.CENTER_GET_CENTRE_PINPOINT_LOCATIONS,
+        )
 
     override fun centerWithMeetingStream(
         centerId: Int,

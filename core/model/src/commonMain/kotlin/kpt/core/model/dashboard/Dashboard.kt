@@ -78,6 +78,8 @@ data class DashboardLoan(
     val clientId: Long? = null,
     /** Requested (or approved) principal — the amount a not-yet-disbursed loan is for. */
     val principal: Double = 0.0,
+    /** The day the loan was submitted, `[y, m, d]`. */
+    val submittedOnDate: List<Int>? = null,
 )
 
 /** One client in a work-queue list (pending activation): who they are and where they are. */
@@ -91,6 +93,8 @@ data class DashboardClient(
     val accountNo: String? = null,
     /** The office the client belongs to. */
     val officeName: String? = null,
+    /** The day the client was submitted, `[y, m, d]`. */
+    val submittedOnDate: List<Int>? = null,
 )
 
 /** One savings account's balance, for the portfolio total. */

@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">لا توجد قروض في هذه القائمة</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">ابحث عن العملاء والمجموعات والقروض</string>
-    <string name="feature_home_d4_search_hint_supervisor">ابحث عن الفرع والموظفين والقروض</string>
+    <string name="feature_home_d4_search_hint_branch">ابحث عن الفرع والموظفين والقروض</string>
     <string name="feature_home_d4_search_hint_viewer">ابحث عن العملاء والتقارير</string>
     <string name="feature_home_d4_due_amount">مستحق: %1$s</string>
     <string name="feature_home_d4_no_collections">لا تحصيلات مستحقة</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">كل شيء منجز</string>
     <string name="feature_home_d4_waiting_for_approval">بانتظار الموافقة</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">لدى مشرف الفرع</string>
+    <string name="feature_home_d4_submission_loan_meta">بانتظار الموافقة</string>
     <string name="feature_home_d4_submission_client">عميل جديد · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">بانتظار التفعيل · المشرف</string>
+    <string name="feature_home_d4_submission_client_meta">بانتظار التفعيل</string>
     <string name="feature_home_d4_chip_pending">قيد الانتظار</string>
     <string name="feature_home_d4_chip_activation">تفعيل</string>
     <string name="feature_home_d4_recent_clients">العملاء الأخيرون</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">تسجيل ملاحظة زيارة لعميل أو مركز</string>
     <string name="feature_home_d4_aa_upload_document">رفع مستند</string>
     <string name="feature_home_d4_aa_upload_document_d">مسح Aadhaar أو بطاقة الناخب أو نموذج موقّع</string>
-    <string name="feature_home_d4_aa_supervisor_note">الموافقة والتفعيل والصرف يقوم بها مشرفك.</string>
+    <string name="feature_home_d4_aa_permission_note">الموافقة والتفعيل والصرف تحتاج إلى صلاحيات ليست لديك.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="zero">%1$d اجتماع</item>
         <item quantity="one">%1$d اجتماع</item>
@@ -257,4 +257,48 @@
     <string name="feature_home_d5_retry">إعادة المحاولة</string>
     <string name="feature_home_d5_loading">جارٍ البحث</string>
     <string name="feature_home_d5_filter">تصفية نتائج البحث</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">اليوم</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">يحتاج إلى اتصال</string>
+    <string name="feature_home_d4_documents_missing">مستندات ناقصة</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · اعرف عميلك</string>
+    <string name="feature_home_d4_documents_missing_empty">لكل عميل مستند هوية</string>
+    <string name="feature_home_d4_directions">الاتجاهات</string>
+    <string name="feature_home_d4_distance_km">%1$s كم</string>
+    <string name="feature_home_d4_cd_directions">الاتجاهات إلى %1$s</string>
+    <string name="feature_home_d4_approval_savings">ادخار · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · بواسطة %2$s</string>
+    <string name="feature_home_d4_kyc_verified">تم التحقق من الهوية</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">محفظتك</string>
+    <string name="feature_home_d4_portfolio_branch">محفظة الفرع</string>
+    <string name="feature_home_d4_portfolio_outstanding">المستحق</string>
+    <string name="feature_home_d4_portfolio_at_risk">معرّض للخطر</string>
+    <string name="feature_home_d4_portfolio_no_loans">لا توجد قروض نشطة</string>
+    <string name="feature_home_d4_portfolio_from_device">من القروض المنزّلة</string>
+    <string name="feature_home_d4_portfolio_updated">تم التحديث %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="zero">لا قروض نشطة</item>
+        <item quantity="one">قرض نشط واحد</item>
+        <item quantity="two">قرضان نشطان</item>
+        <item quantity="few">%1$d قروض نشطة</item>
+        <item quantity="many">%1$d قرضًا نشطًا</item>
+        <item quantity="other">%1$d قرض نشط</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="zero">لا عملاء</item>
+        <item quantity="one">عميل واحد</item>
+        <item quantity="two">عميلان</item>
+        <item quantity="few">%1$d عملاء</item>
+        <item quantity="many">%1$d عميلًا</item>
+        <item quantity="other">%1$d عميل</item>
+    </plurals>
 </resources>

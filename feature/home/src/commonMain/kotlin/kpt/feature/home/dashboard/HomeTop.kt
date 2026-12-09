@@ -62,7 +62,7 @@ import kpt.feature.home.generated.resources.feature_home_d4_no_collections
 import kpt.feature.home.generated.resources.feature_home_d4_pending_approvals
 import kpt.feature.home.generated.resources.feature_home_d4_retry
 import kpt.feature.home.generated.resources.feature_home_d4_search_hint
-import kpt.feature.home.generated.resources.feature_home_d4_search_hint_supervisor
+import kpt.feature.home.generated.resources.feature_home_d4_search_hint_branch
 import kpt.feature.home.generated.resources.feature_home_d4_search_hint_viewer
 import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_failed
 import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_offline
@@ -138,7 +138,7 @@ private fun SearchHintText(hint: SearchHint, modifier: Modifier = Modifier) {
             text = stringResource(
                 when (hint) {
                     SearchHint.Records -> Res.string.feature_home_d4_search_hint
-                    SearchHint.Branch -> Res.string.feature_home_d4_search_hint_supervisor
+                    SearchHint.Branch -> Res.string.feature_home_d4_search_hint_branch
                     SearchHint.Reading -> Res.string.feature_home_d4_search_hint_viewer
                 },
             ),
@@ -271,7 +271,9 @@ private fun DayLine(greeting: HomeGreeting) {
         }
     }
     val due = greeting.dueToday.takeIf { it.isNotEmpty() }?.format()
-    val dueText = due?.let { stringResource(Res.string.feature_home_d4_due_amount, it) }
+    // The amount and its word stay on one line ("MX$4,480 due", never "MX$4,480 / due").
+    val dueText = due?.let { stringResource(Res.string.feature_home_d4_due_amount, it).replace(' ', '\u00A0') }
+        ?.let { text -> text.replace(due.replace(' ', '\u00A0'), due) }
     val none = stringResource(Res.string.feature_home_d4_no_collections)
     val dueColor = LocalFinanceColors.current.urgencyToday
     val titleMedium = MaterialTheme.typography.titleMedium

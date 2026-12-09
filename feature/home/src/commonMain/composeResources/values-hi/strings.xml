@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">इस सूची में कोई ऋण नहीं</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">ग्राहक, समूह, ऋण खोजें</string>
-    <string name="feature_home_d4_search_hint_supervisor">शाखा, अधिकारी, ऋण खोजें</string>
+    <string name="feature_home_d4_search_hint_branch">शाखा, अधिकारी, ऋण खोजें</string>
     <string name="feature_home_d4_search_hint_viewer">ग्राहक, रिपोर्ट खोजें</string>
     <string name="feature_home_d4_due_amount">%1$s बकाया</string>
     <string name="feature_home_d4_no_collections">आज कोई वसूली नहीं</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">सब पूरा है</string>
     <string name="feature_home_d4_waiting_for_approval">मंज़ूरी की प्रतीक्षा</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">शाखा पर्यवेक्षक के पास</string>
+    <string name="feature_home_d4_submission_loan_meta">मंज़ूरी बाकी</string>
     <string name="feature_home_d4_submission_client">नया ग्राहक · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">सक्रियण बाकी · पर्यवेक्षक</string>
+    <string name="feature_home_d4_submission_client_meta">सक्रियण बाकी</string>
     <string name="feature_home_d4_chip_pending">लंबित</string>
     <string name="feature_home_d4_chip_activation">सक्रियण</string>
     <string name="feature_home_d4_recent_clients">हाल के ग्राहक</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">ग्राहक या केंद्र की विज़िट का नोट लिखें</string>
     <string name="feature_home_d4_aa_upload_document">दस्तावेज़ अपलोड करें</string>
     <string name="feature_home_d4_aa_upload_document_d">आधार, मतदाता पहचान पत्र या हस्ताक्षरित फ़ॉर्म स्कैन करें</string>
-    <string name="feature_home_d4_aa_supervisor_note">मंज़ूरी, सक्रियण और वितरण आपके पर्यवेक्षक करते हैं।</string>
+    <string name="feature_home_d4_aa_permission_note">मंज़ूरी, सक्रियण और वितरण के लिए ऐसी अनुमतियाँ चाहिए जो आपके पास नहीं हैं।</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d बैठक</item>
         <item quantity="other">%1$d बैठकें</item>
@@ -237,4 +237,36 @@
     <string name="feature_home_d5_retry">फिर कोशिश करें</string>
     <string name="feature_home_d5_loading">खोज रहे हैं</string>
     <string name="feature_home_d5_filter">खोज परिणाम फ़िल्टर करें</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">आज</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">नेटवर्क चाहिए</string>
+    <string name="feature_home_d4_documents_missing">दस्तावेज़ बाकी</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">हर ग्राहक का पहचान दस्तावेज़ है</string>
+    <string name="feature_home_d4_directions">रास्ता</string>
+    <string name="feature_home_d4_distance_km">%1$s किमी</string>
+    <string name="feature_home_d4_cd_directions">%1$s का रास्ता</string>
+    <string name="feature_home_d4_approval_savings">बचत · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s द्वारा</string>
+    <string name="feature_home_d4_kyc_verified">KYC सत्यापित</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">आपका पोर्टफ़ोलियो</string>
+    <string name="feature_home_d4_portfolio_branch">शाखा पोर्टफ़ोलियो</string>
+    <string name="feature_home_d4_portfolio_outstanding">बकाया</string>
+    <string name="feature_home_d4_portfolio_at_risk">जोखिम में</string>
+    <string name="feature_home_d4_portfolio_no_loans">कोई सक्रिय ऋण नहीं</string>
+    <string name="feature_home_d4_portfolio_from_device">डाउनलोड किए गए ऋणों से</string>
+    <string name="feature_home_d4_portfolio_updated">अपडेट किया गया %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d सक्रिय ऋण</item>
+        <item quantity="other">%1$d सक्रिय ऋण</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d ग्राहक</item>
+        <item quantity="other">%1$d ग्राहक</item>
+    </plurals>
 </resources>

@@ -10,8 +10,14 @@
 package kpt.feature.home.dashboard
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,6 +28,8 @@ import kpt.core.base.designsystem.layout.AdaptivePreview
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.center.GeoPoint
+import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
 import kotlin.test.Test
@@ -133,6 +141,111 @@ class HomeScreenUiTest {
     }
 
     @Test
+    fun offlineEveryReportSaysItNeedsTheNetwork() = runComposeUiTest {
+        // Reports run on the server only, so none works offline; online the line is not drawn.
+        setContent(screen(officer.copy(sync = SyncStatus(online = false))))
+        onNodeWithText("Needs network").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun onlineTheReportsCarryNoNetworkLine() = runComposeUiTest {
+        setContent(screen(officer))
+        onAllNodesWithText("Needs network").assertCountEquals(0)
+    }
+
+    @Test
+    fun aSubmissionSaysHowLongItHasWaited() = runComposeUiTest {
+        setContent(
+            screen(
+                officer.copy(
+                    submissions = ScreenState.Content(
+                        listOf(
+                            Submission.Client(9, "Meena Kumari", waitedDays = 2),
+                            Submission.Client(10, "Asha", waitedDays = 0),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        onNodeWithText("2 days", substring = true).performScrollTo().assertIsDisplayed()
+        onNodeWithText("today", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun documentsMissingOpensTheClientsWithoutAnIdentifier() = runComposeUiTest {
+        setContent(screen(officer.copy(attention = ScreenState.Content(Attention(null, null, missingKyc = 2)))))
+        onNodeWithText("Documents missing").assertIsDisplayed()
+        onNodeWithText("2 clients · KYC").performClick()
+        assertEquals(listOf<HomeNavigation>(HomeNavigation.MissingKyc), targets)
+    }
+
+    @Test
+    fun aSavedPlaceGivesDistanceMapAndDirections() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        val place = GeoPoint(28.6129, 77.2295)
+        setContent {
+            KptTheme(darkTheme = false) {
+                CompositionLocalProvider(
+                    LocalUriHandler provides object : UriHandler {
+                        override fun openUri(uri: String) {
+                            opened += uri
+                        }
+                    },
+                ) {
+                    NextStopCard(
+                        stop = NextStop.Meeting(1, "Rampur Centre", "10:00", listOf(inr(24_000.0)), 12, place = place),
+                        onStart = {},
+                        // About 2.9 km east of the centre.
+                        here = GeoPoint(28.6129, 77.2595),
+                    )
+                }
+            }
+        }
+        onNodeWithText("2.9 km").assertIsDisplayed()
+        onNodeWithTag(HomeTags.MAP_THUMBNAIL).assertIsDisplayed()
+        onNodeWithTag(HomeTags.DIRECTIONS).performClick()
+        assertEquals(listOf(place.directionsUrl()), opened)
+    }
+
+    @Test
+    fun withoutASavedPlaceThereIsNoDistanceMapOrDirections() = runComposeUiTest {
+        setContent {
+            KptTheme(darkTheme = false) {
+                NextStopCard(
+                    stop = NextStop.Meeting(1, "Rampur Centre", "10:00", listOf(inr(24_000.0)), 12),
+                    onStart = {},
+                    here = GeoPoint(28.6, 77.2),
+                )
+            }
+        }
+        onAllNodesWithText("km", substring = true).assertCountEquals(0)
+        onNodeWithTag(HomeTags.MAP_THUMBNAIL).assertDoesNotExist()
+        onNodeWithTag(HomeTags.DIRECTIONS).assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutThePhonesPositionTheDirectionsStayButNoDistance() = runComposeUiTest {
+        setContent {
+            KptTheme(darkTheme = false) {
+                NextStopCard(
+                    stop = NextStop.Meeting(
+                        1,
+                        "Rampur Centre",
+                        "10:00",
+                        emptyList(),
+                        null,
+                        place = GeoPoint(28.6, 77.2),
+                    ),
+                    onStart = {},
+                    here = null,
+                )
+            }
+        }
+        onAllNodesWithText("km", substring = true).assertCountEquals(0)
+        onNodeWithTag(HomeTags.DIRECTIONS).assertIsDisplayed()
+    }
+
+    @Test
     fun syncFailedShowsTheAlertWhoseRetryRetriesTheChanges() = runComposeUiTest {
         setContent(screen(officer.copy(sync = SyncStatus(failed = 3))))
         onNodeWithText("3 changes couldn't sync").assertIsDisplayed()
@@ -220,5 +333,54 @@ class HomeScreenUiTest {
         // Device-found 2026-12-09: an administrator with nothing waiting read "Thu 5 Mar · 0 pending approvals".
         setContent(screen(officer.copy(greeting = officer.greeting.copy(pendingApprovals = 0, meetingsToday = null))))
         onNodeWithText("pending approval", substring = true).assertDoesNotExist()
+    }
+
+    private val twoCurrencies = Portfolio(
+        office = false,
+        books = listOf(
+            PortfolioBook("MXN", "$", 1_958_790.0, 1_025_510.0, activeLoans = 53, clients = 31),
+            PortfolioBook("USD", "$", 5_938.0, 3_387.0, activeLoans = 7, clients = 1),
+        ),
+        fromDevice = false,
+    )
+
+    @Test
+    fun thePortfolioShowsEachCurrencyApartAndOpensTheReport() = runComposeUiTest {
+        setContent(screen(officer.copy(portfolio = ScreenState.Content(twoCurrencies))))
+        onNodeWithText("Your portfolio").performScrollTo().assertIsDisplayed()
+        onAllNodesWithTag(HomeTags.PORTFOLIO_BOOK, useUnmergedTree = true).assertCountEquals(2)
+        onNodeWithText("52.4%", useUnmergedTree = true).assertExists()
+        onNodeWithText("57.0%", useUnmergedTree = true).assertExists()
+        onNodeWithText("60 active loans", substring = true, useUnmergedTree = true).assertExists()
+        onNodeWithTag(HomeTags.PORTFOLIO_CARD).performScrollTo().performClick()
+        assertEquals(listOf<HomeNavigation>(HomeNavigation.Report("Active Loans - Summary")), targets)
+    }
+
+    @Test
+    fun aBookFromTheDownloadedLoansSaysSoAndOpensNothing() = runComposeUiTest {
+        val office = twoCurrencies.copy(office = true, fromDevice = true)
+        setContent(screen(officer.copy(portfolio = ScreenState.Content(office))))
+        onNodeWithText("Branch portfolio").performScrollTo().assertIsDisplayed()
+        onNodeWithText("From downloaded loans", substring = true, useUnmergedTree = true).assertExists()
+        onNodeWithTag(HomeTags.PORTFOLIO_CARD).performScrollTo().performClick()
+        assertTrue(targets.isEmpty())
+    }
+
+    @Test
+    fun noActiveLoansIsOneLineNotAnEmptyCard() = runComposeUiTest {
+        val none = Portfolio(office = false, books = emptyList(), fromDevice = false)
+        setContent(screen(officer.copy(portfolio = ScreenState.Content(none))))
+        onNodeWithText("No active loans").performScrollTo().assertIsDisplayed()
+        onAllNodesWithTag(HomeTags.PORTFOLIO_BOOK, useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun aBranchFigureHomeCannotWorkOutIsLeftOutNotDrawnAsADash() = runComposeUiTest {
+        // Device-found 2026-12-10 (mifos-bank-2 administrator): nothing collected to compare drew "—" over Collected.
+        val branch = BranchToday(collectedPercent = null, par30 = 35.0)
+        setContent(screen(officer.copy(branch = ScreenState.Content(branch))))
+        onNodeWithText("35.0%").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Collected").assertDoesNotExist()
+        onNodeWithText("—").assertDoesNotExist()
     }
 }

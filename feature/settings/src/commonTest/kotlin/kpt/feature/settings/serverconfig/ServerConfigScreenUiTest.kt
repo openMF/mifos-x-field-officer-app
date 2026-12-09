@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
@@ -128,6 +129,21 @@ class ServerConfigScreenUiTest {
         onAllNodesWithTag(ServerConfigTestTags.DEMO_ROW).assertCountEquals(2)
         onNodeWithTag(ServerConfigTestTags.TRY_AS).performClick()
         assertEquals(listOf<ServerConfigAction>(ServerConfigAction.TryAs(demo2.id, "Field officer")), sent)
+    }
+
+    @Test
+    fun theDemoInUseStillOffersItsOtherLogins() = runComposeUiTest {
+        // User-found 2026-12-10: with the gateway In use, its demo logins were hidden, so trying it as another user
+        // meant switching servers away and back. The row keeps its In use mark AND its Try as chips.
+        val gatewayDemo = ServerInstance(
+            "demo-1",
+            "Mifos field officer gateway",
+            gateway,
+            demoAccounts = listOf(DemoCredentials("Supervisor", "", "")),
+        )
+        setContent(screen(content.copy(demoExpanded = true, demo = ScreenState.Content(listOf(gatewayDemo)))))
+        onNodeWithText("Try as Supervisor").performClick()
+        assertEquals(listOf<ServerConfigAction>(ServerConfigAction.TryAs("demo-1", "Supervisor")), sent)
     }
 
     @Test

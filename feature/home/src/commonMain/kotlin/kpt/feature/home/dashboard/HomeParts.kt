@@ -158,7 +158,15 @@ internal fun ListRow(
     ) {
         icon()
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            // Stitch "Home — Real data" (2026-12-10): a long title wraps at word boundaries to two lines at
+            // most, with an ellipsis only past line two — never squeezed, never broken mid-word.
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = TITLE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (meta != null) {
                 Text(
                     meta,
@@ -231,3 +239,6 @@ internal fun RoundAction(
         )
     }
 }
+
+/** Most lines a list title takes before it ellipsizes (Stitch "Home — Real data"). */
+internal const val TITLE_MAX_LINES = 2

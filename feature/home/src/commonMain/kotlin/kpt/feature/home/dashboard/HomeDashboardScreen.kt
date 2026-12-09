@@ -52,6 +52,7 @@ import kotlinx.datetime.toLocalDateTime
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.designsystem.layout.currentWindowWidth
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.model.dashboard.PORTFOLIO_REPORT
 import kpt.core.model.search.SearchScope
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_create
@@ -272,22 +273,39 @@ private fun ColumnScope.Start(
 @Composable
 private fun ColumnScope.End(state: HomeState, onNavigate: (HomeNavigation) -> Unit) {
     (state.attention as? ScreenState.Content)?.data?.let { attention ->
-        NeedsAttention(attention, onOpen = { onNavigate(HomeNavigation.CollectionSheet) })
+        NeedsAttention(
+            attention,
+            onOpen = { onNavigate(HomeNavigation.CollectionSheet) },
+            onOpenMissingKyc = { onNavigate(HomeNavigation.MissingKyc) },
+        )
     }
     (state.submissions as? ScreenState.Content)?.data?.takeIf { it.isNotEmpty() }?.let { items ->
         WaitingForApproval(items, onOpen = onNavigate)
     }
     (state.branch as? ScreenState.Content)?.data?.let { BranchTodayCard(it) }
+    // After the lists to act on, the size and health of the book (ui.yaml#portfolio).
+    (state.portfolio as? ScreenState.Content)?.let { p ->
+        PortfolioCard(
+            portfolio = p.data,
+            updatedAt = p.fetchedAt,
+            onOpen = { onNavigate(HomeNavigation.Report(PORTFOLIO_REPORT)) }.takeIf { !p.data.fromDevice },
+        )
+    }
     if (!state.readOnly && state.recent.isNotEmpty()) {
         RecentClients(state.recent, onOpen = { onNavigate(it.navigation) })
     }
-    Reports(state.reports, yourReportsTitle(), onNavigate)
+    Reports(state.reports, yourReportsTitle(), state.sync.online, onNavigate)
 }
 
 @Composable
-private fun Reports(reports: ScreenState<List<HomeReport>>?, title: String, onNavigate: (HomeNavigation) -> Unit) {
+private fun Reports(
+    reports: ScreenState<List<HomeReport>>?,
+    title: String,
+    online: Boolean,
+    onNavigate: (HomeNavigation) -> Unit,
+) {
     (reports as? ScreenState.Content)?.data?.takeIf { it.isNotEmpty() }?.let { list ->
-        YourReports(title, list, onOpen = { onNavigate(HomeNavigation.Report(it.name)) })
+        YourReports(title, list, onOpen = { onNavigate(HomeNavigation.Report(it.name)) }, online = online)
     }
 }
 

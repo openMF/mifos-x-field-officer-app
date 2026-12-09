@@ -25,6 +25,7 @@ import kpt.feature.applock.AppLockHost
 import kpt.feature.applock.securityDestination
 import kpt.feature.offlinesync.firstrun.FirstRunScreen
 import kpt.feature.settings.navigateToSyncAndDrafts
+import kpt.feature.settings.serverconfig.closeServerConfig
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.settings.serverconfig.serverConfigDestination
 import kpt.feature.signin.SignInRoute
@@ -107,6 +108,8 @@ object ForkAppShell {
         // registration inside `authenticatedGraph` would be a duplicate destination on one NavHost.
         serverConfigDestination(
             onBackClick = navController::popBackStack,
+            // Not popBackStack: a switch that signed the officer out has already routed the root to sign-in.
+            onReturnToSignIn = navController::closeServerConfig,
             onOpenSyncAndDrafts = navController::navigateToSyncAndDrafts,
         )
 

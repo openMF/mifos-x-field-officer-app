@@ -423,14 +423,14 @@ internal fun DemoRow(instance: ServerInstance, state: ServerConfigUiState, onAct
     // In use: one row, min-h-[60px] py-2 (the 60 includes the padding). Otherwise py-2.5 around a min-h-[60px] row
     // and the chips, gap-2.5.
     Column(
-        modifier = Modifier.padding(vertical = if (inUse) 0.dp else 10.dp).testTag(ServerConfigTestTags.DEMO_ROW),
+        // One spacing for every demo row: the in-use row has its logins too now, so it needs the same space below.
+        modifier = Modifier.padding(vertical = 10.dp).testTag(ServerConfigTestTags.DEMO_ROW),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 60.dp)
-                .padding(vertical = if (inUse) 8.dp else 0.dp),
+                .heightIn(min = 60.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -477,7 +477,8 @@ internal fun DemoRow(instance: ServerInstance, state: ServerConfigUiState, onAct
                 )
             }
         }
-        if (!inUse && instance.demoAccounts.isNotEmpty()) {
+        // The server in use keeps its logins too: trying it as another user is a change of user, not of server.
+        if (instance.demoAccounts.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.padding(start = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

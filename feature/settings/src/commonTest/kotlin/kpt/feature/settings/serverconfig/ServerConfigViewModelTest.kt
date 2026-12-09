@@ -190,6 +190,39 @@ class ServerConfigViewModelTest {
     }
 
     @Test
+    fun tryAsAnotherLoginOnTheServerInUseSignsOutAfterConfirmingThenOffersThatLogin() = runTest(dispatcher) {
+        // Same server, signed in: picking another of its demo logins is a change of user, not a no-op.
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        val repository = FakeServerConfigRepository(initial = demo.config)
+        val model = newModel(repository, signedIn = true)
+        val events = mutableListOf<ServerConfigEvent>()
+        val job = launch { model.eventFlow.collect { events += it } }
+        val login = demo.demoAccounts.last()
+
+        model.send(ServerConfigAction.TryAs(demo.id, login.role))
+        runCurrent()
+        assertEquals(ServerDialog.SwitchConfirm(demo.name), model.ui.value.dialog)
+        assertTrue(auth.signOuts.isEmpty(), "nothing happens until the officer confirms")
+
+        model.send(ServerConfigAction.ConfirmSwitch)
+        runCurrent()
+        assertEquals(listOf(false), auth.signOuts, "signed out, local data kept for that same server")
+        assertEquals(login, prefill.pending.value)
+        assertEquals(listOf<ServerConfigEvent>(ServerConfigEvent.ReturnToSignIn), events)
+        job.cancel()
+    }
+
+    @Test
+    fun useOnTheServerAlreadyInUseStillDoesNothing() = runTest(dispatcher) {
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        val model = newModel(FakeServerConfigRepository(initial = demo.config), signedIn = true)
+        model.send(ServerConfigAction.Use(demo.id))
+        runCurrent()
+        assertNull(model.ui.value.dialog)
+        assertTrue(auth.signOuts.isEmpty())
+    }
+
+    @Test
     fun tappingADemoInstanceOpensItsDetailsInTheAddFormToSaveAsYourOwn() = runTest(dispatcher) {
         val repository = FakeServerConfigRepository()
         val model = newModel(repository)

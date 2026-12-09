@@ -90,9 +90,10 @@ data class LoanSummaryRefDto(
  * Reference to a loan timeline embedded in another payload.
  *
  * @property submittedByUsername the username of whoever submitted the record
+ * @property submittedOnDate the day it was submitted, `[y, m, d]`
  */
 @Serializable
-data class LoanTimelineRefDto(val submittedByUsername: String? = null)
+data class LoanTimelineRefDto(val submittedByUsername: String? = null, val submittedOnDate: List<Int>? = null)
 
 /** Wire shape of a loan list item. */
 @Serializable

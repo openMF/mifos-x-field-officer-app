@@ -10,6 +10,8 @@
 package kpt.feature.home.dashboard
 
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.model.center.GeoPoint
+import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
 
@@ -61,6 +63,8 @@ sealed interface NextStop {
      * @property time `HH:mm` when the calendar carries one
      * @property due what is still to collect today, per currency
      * @property clients clients with something due today; null when unknown
+     * @property place the centre's saved meeting place (`centre_pinpoint_location`); null when none is saved — then
+     *   no distance, map or Directions
      */
     data class Meeting(
         val centerId: Int,
@@ -68,6 +72,7 @@ sealed interface NextStop {
         val time: String?,
         val due: List<Money>,
         val clients: Int?,
+        val place: GeoPoint? = null,
     ) : NextStop
 
     /**
@@ -93,13 +98,22 @@ data class CountAmount(val count: Int, val amounts: List<Money>)
  * @property overdue active loans in arrears and what is overdue on them
  * @property dueToday clients with an installment due today and what is still to collect
  */
-data class Attention(val overdue: CountAmount?, val dueToday: CountAmount?) {
+/**
+ * @property overdue overdue loans to follow up; null without READ_LOAN
+ * @property dueToday clients with a repayment due today; null when unknown
+ * @property missingKyc the officer's downloaded clients without an identifier; null without READ_DOCUMENT
+ */
+data class Attention(val overdue: CountAmount?, val dueToday: CountAmount?, val missingKyc: Int? = null) {
     /** Permitted, and nothing to follow up. */
-    val allCaughtUp: Boolean get() = listOfNotNull(overdue, dueToday).all { it.count == 0 }
+    val allCaughtUp: Boolean
+        get() = listOfNotNull(overdue, dueToday).all { it.count == 0 } && (missingKyc ?: 0) == 0
 }
 
 /** Something this user submitted that someone else must approve (Waiting for approval). */
 sealed interface Submission {
+    /** Days since it was submitted, up to the business date; null when the server gave no date. */
+    val waitedDays: Int?
+
     /**
      * A loan application waiting for approval.
      *
@@ -108,7 +122,13 @@ sealed interface Submission {
      * @property principal the amount applied for
      * @property client who the loan is for
      */
-    data class Loan(val loanId: Long, val product: String, val principal: Money, val client: String) : Submission
+    data class Loan(
+        val loanId: Long,
+        val product: String,
+        val principal: Money,
+        val client: String,
+        override val waitedDays: Int? = null,
+    ) : Submission
 
     /**
      * A client waiting for activation.
@@ -116,7 +136,7 @@ sealed interface Submission {
      * @property clientId the client, to open them
      * @property name the client's name
      */
-    data class Client(val clientId: Long, val name: String) : Submission
+    data class Client(val clientId: Long, val name: String, override val waitedDays: Int? = null) : Submission
 }
 
 /**
@@ -126,8 +146,47 @@ sealed interface Submission {
  * @property action what was done (`CREATE`, `APPROVE` …), as Fineract names it
  * @property entity what it was done to (`LOAN`, `CLIENT` …)
  * @property maker who did it
+ * @property subject the loan, client or savings account it is about, when the queue names one
+ * @property clientId the client it is about, to read whether they have an identifier
+ * @property loanId the loan it is about, to read its product and amount
  */
-data class Approval(val auditId: Int, val action: String, val entity: String, val maker: String)
+data class Approval(
+    val auditId: Int,
+    val action: String,
+    val entity: String,
+    val maker: String,
+    val subject: ApprovalSubject? = null,
+    val clientId: Long? = null,
+    val loanId: Long? = null,
+)
+
+/** What an [Approval] is about, as the supervisor frame names it on the row. */
+sealed interface ApprovalSubject {
+    /**
+     * A loan: "Business loan ₹30,000", "Lakshmi Devi · By Asha".
+     *
+     * @property product the loan product; null until the submitted loan is read
+     * @property principal the amount applied for; null until then
+     * @property client who the loan is for
+     */
+    data class Loan(val product: String?, val principal: Money?, val client: String) : ApprovalSubject
+
+    /**
+     * A client: "New client · Meena Kumari", "KYC verified · By Asha".
+     *
+     * @property name the client's name
+     * @property kycVerified true when the client has an identifier on file; null when unknown or not permitted
+     */
+    data class Client(val name: String, val kycVerified: Boolean? = null) : ApprovalSubject
+
+    /**
+     * A savings account: "Savings · Sunita Devi", "000000026 · By Vikram".
+     *
+     * @property client whose account it is
+     * @property accountNo the account number
+     */
+    data class Savings(val client: String, val accountNo: String?) : ApprovalSubject
+}
 
 /**
  * Needs your approval: the first few and how many there are in all.
@@ -147,8 +206,25 @@ data class Approvals(val top: List<Approval>, val total: Int)
 data class BranchToday(val collectedPercent: Double?, val par30: Double?)
 
 /**
- * A report the user can run. Fineract has no "works offline" flag or pins yet, so Home lists the first three
- * runnable reports without the offline label (gap 5).
+ * A loan book (ui.yaml#portfolio): its size and health per currency, never added across currencies.
+ *
+ * @property office true for the office's whole book — the user decides on others' work, or has no staff record of
+ *   their own — false for the loans they look after themselves
+ * @property books one per currency, largest outstanding first; empty when nothing is active
+ * @property fromDevice true when worked out from the loans already on the device, because the user may not run the
+ *   Active Loans - Summary report
+ */
+data class Portfolio(val office: Boolean, val books: List<PortfolioBook>, val fromDevice: Boolean) {
+    /** Active loans across currencies — a count, so it adds up. */
+    val activeLoans: Int get() = books.sumOf { it.activeLoans }
+
+    /** Clients across currencies; one with loans in two currencies counts in each. */
+    val clients: Int get() = books.sumOf { it.clients }
+}
+
+/**
+ * A report the user can run. Fineract has no pins, so Home lists the first three runnable reports; reports run on
+ * the server only, so offline each says it needs the network.
  *
  * @property name the report's name — also what runs it
  */
@@ -286,6 +362,8 @@ data class HomeState(
     val submissions: ScreenState<List<Submission>>? = null,
     val approvals: ScreenState<Approvals>? = null,
     val branch: ScreenState<BranchToday>? = null,
+    /** The loan book — the user's own, or the office's; null without the report or READ_LOAN. */
+    val portfolio: ScreenState<Portfolio>? = null,
     val reports: ScreenState<List<HomeReport>>? = null,
     val recent: List<RecentRecord> = emptyList(),
     val actions: List<HomeQuickAction> = emptyList(),
@@ -299,7 +377,7 @@ data class HomeState(
     val confirming: Approval? = null,
 ) {
     private val modules: List<ScreenState<*>>
-        get() = listOfNotNull(nextStop, attention, submissions, approvals, branch, reports)
+        get() = listOfNotNull(nextStop, attention, submissions, approvals, branch, portfolio, reports)
 
     /** First open with nothing cached: Home-shaped shimmer (NFR-PROG-02). */
     val isLoading: Boolean get() = !ready || modules.isNotEmpty() && modules.all { it is ScreenState.Loading }
@@ -390,6 +468,9 @@ sealed interface HomeNavigation {
 
     /** Clients created and not yet activated. */
     data object PendingClients : HomeNavigation
+
+    /** The officer's downloaded clients with no identifier (Documents missing). */
+    data object MissingKyc : HomeNavigation
 
     /**
      * One report.

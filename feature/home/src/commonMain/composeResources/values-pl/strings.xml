@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">Brak pożyczek w tej kolejce</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Szukaj klientów, grup, pożyczek</string>
-    <string name="feature_home_d4_search_hint_supervisor">Szukaj oddziału, doradców, pożyczek</string>
+    <string name="feature_home_d4_search_hint_branch">Szukaj oddziału, doradców, pożyczek</string>
     <string name="feature_home_d4_search_hint_viewer">Szukaj klientów, raportów</string>
     <string name="feature_home_d4_due_amount">%1$s do pobrania</string>
     <string name="feature_home_d4_no_collections">Brak należności na dziś</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Wszystko załatwione</string>
     <string name="feature_home_d4_waiting_for_approval">Czeka na zatwierdzenie</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">U kierownika oddziału</string>
+    <string name="feature_home_d4_submission_loan_meta">Oczekuje na zatwierdzenie</string>
     <string name="feature_home_d4_submission_client">Nowy klient · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Oczekuje aktywacji · kierownik</string>
+    <string name="feature_home_d4_submission_client_meta">Oczekuje na aktywację</string>
     <string name="feature_home_d4_chip_pending">Oczekuje</string>
     <string name="feature_home_d4_chip_activation">Aktywacja</string>
     <string name="feature_home_d4_recent_clients">Ostatni klienci</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Zapisz notatkę z wizyty u klienta lub w centrum</string>
     <string name="feature_home_d4_aa_upload_document">Prześlij dokument</string>
     <string name="feature_home_d4_aa_upload_document_d">Zeskanuj Aadhaar, legitymację wyborcy lub podpisany formularz</string>
-    <string name="feature_home_d4_aa_supervisor_note">Zatwierdzanie, aktywację i wypłaty wykonuje Twój kierownik.</string>
+    <string name="feature_home_d4_aa_permission_note">Zatwierdzanie, aktywacja i wypłata wymagają uprawnień, których nie masz.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d spotkanie</item>
         <item quantity="few">%1$d spotkania</item>
@@ -247,4 +247,42 @@
     <string name="feature_home_d5_retry">Spróbuj ponownie</string>
     <string name="feature_home_d5_loading">Wyszukiwanie</string>
     <string name="feature_home_d5_filter">Filtruj wyniki wyszukiwania</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">dzisiaj</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Wymaga sieci</string>
+    <string name="feature_home_d4_documents_missing">Brakujące dokumenty</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Każdy klient ma dokument tożsamości</string>
+    <string name="feature_home_d4_directions">Trasa</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Trasa do %1$s</string>
+    <string name="feature_home_d4_approval_savings">Oszczędności · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · przez %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC zweryfikowane</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Twój portfel</string>
+    <string name="feature_home_d4_portfolio_branch">Portfel oddziału</string>
+    <string name="feature_home_d4_portfolio_outstanding">Do spłaty</string>
+    <string name="feature_home_d4_portfolio_at_risk">zagrożone</string>
+    <string name="feature_home_d4_portfolio_no_loans">Brak aktywnych pożyczek</string>
+    <string name="feature_home_d4_portfolio_from_device">Z pobranych pożyczek</string>
+    <string name="feature_home_d4_portfolio_updated">Zaktualizowano %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d aktywna pożyczka</item>
+        <item quantity="few">%1$d aktywne pożyczki</item>
+        <item quantity="many">%1$d aktywnych pożyczek</item>
+        <item quantity="other">%1$d aktywnej pożyczki</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d klient</item>
+        <item quantity="few">%1$d klientów</item>
+        <item quantity="many">%1$d klientów</item>
+        <item quantity="other">%1$d klienta</item>
+    </plurals>
 </resources>

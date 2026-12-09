@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">ไม่มีสินเชื่อในคิวนี้</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">ค้นหาลูกค้า กลุ่ม สินเชื่อ</string>
-    <string name="feature_home_d4_search_hint_supervisor">ค้นหาสาขา เจ้าหน้าที่ สินเชื่อ</string>
+    <string name="feature_home_d4_search_hint_branch">ค้นหาสาขา เจ้าหน้าที่ สินเชื่อ</string>
     <string name="feature_home_d4_search_hint_viewer">ค้นหาลูกค้า รายงาน</string>
     <string name="feature_home_d4_due_amount">ต้องเก็บ %1$s</string>
     <string name="feature_home_d4_no_collections">วันนี้ไม่มียอดต้องเก็บ</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">เรียบร้อยทั้งหมด</string>
     <string name="feature_home_d4_waiting_for_approval">รอการอนุมัติ</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">อยู่ที่หัวหน้าสาขา</string>
+    <string name="feature_home_d4_submission_loan_meta">รออนุมัติ</string>
     <string name="feature_home_d4_submission_client">ลูกค้าใหม่ · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">รอเปิดใช้งาน · หัวหน้า</string>
+    <string name="feature_home_d4_submission_client_meta">รอเปิดใช้งาน</string>
     <string name="feature_home_d4_chip_pending">รอดำเนินการ</string>
     <string name="feature_home_d4_chip_activation">เปิดใช้งาน</string>
     <string name="feature_home_d4_recent_clients">ลูกค้าล่าสุด</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">บันทึกการเยี่ยมลูกค้าหรือศูนย์</string>
     <string name="feature_home_d4_aa_upload_document">อัปโหลดเอกสาร</string>
     <string name="feature_home_d4_aa_upload_document_d">สแกน Aadhaar บัตรผู้มีสิทธิเลือกตั้ง หรือแบบฟอร์มที่ลงนาม</string>
-    <string name="feature_home_d4_aa_supervisor_note">การอนุมัติ เปิดใช้งาน และเบิกจ่ายทำโดยหัวหน้าของคุณ</string>
+    <string name="feature_home_d4_aa_permission_note">การอนุมัติ เปิดใช้งาน และเบิกจ่าย ต้องใช้สิทธิ์ที่คุณไม่มี</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="other">%1$d การประชุม</item>
     </plurals>
@@ -232,4 +232,33 @@
     <string name="feature_home_d5_retry">ลองอีกครั้ง</string>
     <string name="feature_home_d5_loading">กำลังค้นหา</string>
     <string name="feature_home_d5_filter">กรองผลการค้นหา</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">วันนี้</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d วัน</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">ต้องใช้เครือข่าย</string>
+    <string name="feature_home_d4_documents_missing">เอกสารขาด</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">ลูกค้าทุกคนมีเอกสารยืนยันตัวตน</string>
+    <string name="feature_home_d4_directions">เส้นทาง</string>
+    <string name="feature_home_d4_distance_km">%1$s กม.</string>
+    <string name="feature_home_d4_cd_directions">เส้นทางไป %1$s</string>
+    <string name="feature_home_d4_approval_savings">เงินออม · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · โดย %2$s</string>
+    <string name="feature_home_d4_kyc_verified">ยืนยัน KYC แล้ว</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">พอร์ตของคุณ</string>
+    <string name="feature_home_d4_portfolio_branch">พอร์ตของสาขา</string>
+    <string name="feature_home_d4_portfolio_outstanding">ยอดคงค้าง</string>
+    <string name="feature_home_d4_portfolio_at_risk">มีความเสี่ยง</string>
+    <string name="feature_home_d4_portfolio_no_loans">ไม่มีสินเชื่อที่ใช้งานอยู่</string>
+    <string name="feature_home_d4_portfolio_from_device">จากสินเชื่อที่ดาวน์โหลด</string>
+    <string name="feature_home_d4_portfolio_updated">อัปเดต %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">สินเชื่อที่ใช้งานอยู่ %1$d รายการ</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">ลูกค้า %1$d ราย</item>
+    </plurals>
 </resources>

@@ -31,7 +31,9 @@ import kpt.feature.home.dashboard.AllActionsOverlay
 import kpt.feature.home.dashboard.HomeDashboardScreen
 import kpt.feature.home.dashboard.HomeNavigation
 import kpt.feature.home.dashboard.loanQueueDestination
+import kpt.feature.home.dashboard.missingKycDestination
 import kpt.feature.home.dashboard.navigateToLoanQueue
+import kpt.feature.home.dashboard.navigateToMissingKyc
 import kpt.feature.home.dashboard.navigateToPendingClients
 import kpt.feature.home.dashboard.pendingClientsDestination
 import kpt.feature.loan.navigation.navigateToLoanProfile
@@ -215,6 +217,11 @@ object ForkBackboneRegistry {
                 navController.navigateToActivateClient(clientId.toInt())
             },
         )
+        // Documents missing: a row opens the client, where the identifier is added.
+        missingKycDestination(
+            onBack = { navController.popBackStackSafely() },
+            onClientClick = { clientId -> navController.navigateToClientProfile(clientId.toInt()) },
+        )
     }
 }
 
@@ -228,6 +235,7 @@ internal fun NavController.navigateHome(target: HomeNavigation) {
         HomeNavigation.CheckerInbox -> navigateToCheckerInbox()
         is HomeNavigation.LoanQueue -> navigateToLoanQueue(target.status)
         HomeNavigation.PendingClients -> navigateToPendingClients()
+        HomeNavigation.MissingKyc -> navigateToMissingKyc()
         is HomeNavigation.Report -> navigateToReport(target.name)
         HomeNavigation.Reports -> navigateToReports()
         is HomeNavigation.Record -> navigateToRecent(target.kind, target.id)

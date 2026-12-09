@@ -13,9 +13,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kpt.core.base.store.error.ErrorCategory
 import kpt.core.base.store.error.categorize
+import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -89,6 +92,10 @@ class SearchViewModel(
                 request.value = null
                 update { copy(query = "", searched = null) }
             }
+            SearchAction.Close -> {
+                request.value = null
+                update { copy(query = "", searched = null, chip = null) }
+            }
             is SearchAction.SelectChip -> selectChip(action.type)
             is SearchAction.SeeAll -> selectChip(action.type)
             SearchAction.SearchAllTypes -> selectChip(null)
@@ -128,28 +135,30 @@ class SearchViewModel(
         update { copy(searched = r.query, hits = null, serverState = ServerState.Waiting) }
         val stream = search.searchStream(GlobalSearchKey(r.query, r.types), viewModelScope)
         current = stream
-        stream.state.collect { found -> update { resolve(found) } }
+        // A failed fetch with rows on screen is not on the Content — DecisionEngine keeps network state off it and
+        // reports it on the sibling freshness flow (device-found 2026-12-09: no offline line in airplane mode).
+        combine(stream.state, stream.freshness.onStart { emit(FreshnessSignal.initial()) }) { found, signal ->
+            found to signal.lastError
+        }.collect { (found, error) -> update { resolve(found, error) } }
     }
 
     /** The stream's state as the screen's: rows so far, and where the server's answer stands. */
-    private fun SearchState.resolve(found: ScreenState<List<SearchHit>>): SearchState = when (found) {
-        is ScreenState.Content -> {
-            val signal = found.freshnessSignal
-            copy(
+    private fun SearchState.resolve(found: ScreenState<List<SearchHit>>, error: Throwable?): SearchState =
+        when (found) {
+            is ScreenState.Content -> copy(
                 hits = found.data,
                 serverState = when {
-                    signal.isRefreshing -> ServerState.Waiting
-                    signal.lastError != null -> signal.lastError!!.serverState()
+                    found.freshnessSignal.isRefreshing -> ServerState.Waiting
+                    error != null -> error.serverState()
                     else -> ServerState.Done
                 },
             )
+            ScreenState.Empty -> copy(hits = emptyList(), serverState = ServerState.Done)
+            ScreenState.Loading -> copy(serverState = ServerState.Waiting)
+            is ScreenState.NoNetwork -> copy(hits = hits.orEmpty(), serverState = ServerState.Offline)
+            is ScreenState.Error -> copy(hits = hits.orEmpty(), serverState = found.error.serverState())
+            ScreenState.Unauthenticated -> copy(hits = hits.orEmpty(), serverState = ServerState.Failed)
         }
-        ScreenState.Empty -> copy(hits = emptyList(), serverState = ServerState.Done)
-        ScreenState.Loading -> copy(serverState = ServerState.Waiting)
-        is ScreenState.NoNetwork -> copy(hits = hits.orEmpty(), serverState = ServerState.Offline)
-        is ScreenState.Error -> copy(hits = hits.orEmpty(), serverState = found.error.serverState())
-        ScreenState.Unauthenticated -> copy(hits = hits.orEmpty(), serverState = ServerState.Failed)
-    }
 
     /** Saves [query] to Recent searches — when a result is opened or the Search key pressed. */
     private fun remember(query: String) {
@@ -288,6 +297,9 @@ sealed interface SearchAction {
 
     /** The field's clear (×): back to the recents. */
     data object Clear : SearchAction
+
+    /** The overlay closed: the next open starts fresh, on All. */
+    data object Close : SearchAction
 
     /**
      * A type chip; null is All.

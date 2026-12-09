@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">Tidak ada pinjaman di antrean ini</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Cari nasabah, kelompok, pinjaman</string>
-    <string name="feature_home_d4_search_hint_supervisor">Cari cabang, petugas, pinjaman</string>
+    <string name="feature_home_d4_search_hint_branch">Cari cabang, petugas, pinjaman</string>
     <string name="feature_home_d4_search_hint_viewer">Cari nasabah, laporan</string>
     <string name="feature_home_d4_due_amount">%1$s jatuh tempo</string>
     <string name="feature_home_d4_no_collections">Tidak ada tagihan hari ini</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Semua beres</string>
     <string name="feature_home_d4_waiting_for_approval">Menunggu persetujuan</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">Di penyelia cabang</string>
+    <string name="feature_home_d4_submission_loan_meta">Menunggu persetujuan</string>
     <string name="feature_home_d4_submission_client">Nasabah baru · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Menunggu aktivasi · penyelia</string>
+    <string name="feature_home_d4_submission_client_meta">Menunggu aktivasi</string>
     <string name="feature_home_d4_chip_pending">Menunggu</string>
     <string name="feature_home_d4_chip_activation">Aktivasi</string>
     <string name="feature_home_d4_recent_clients">Nasabah terbaru</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Catat kunjungan ke nasabah atau sentra</string>
     <string name="feature_home_d4_aa_upload_document">Unggah dokumen</string>
     <string name="feature_home_d4_aa_upload_document_d">Pindai Aadhaar, kartu pemilih, atau formulir bertanda tangan</string>
-    <string name="feature_home_d4_aa_supervisor_note">Persetujuan, aktivasi, dan pencairan dilakukan penyelia Anda.</string>
+    <string name="feature_home_d4_aa_permission_note">Menyetujui, mengaktifkan, dan mencairkan memerlukan izin yang tidak Anda miliki.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="other">%1$d pertemuan</item>
     </plurals>
@@ -232,4 +232,33 @@
     <string name="feature_home_d5_retry">Coba lagi</string>
     <string name="feature_home_d5_loading">Mencari</string>
     <string name="feature_home_d5_filter">Saring hasil pencarian</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">hari ini</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Perlu jaringan</string>
+    <string name="feature_home_d4_documents_missing">Dokumen belum lengkap</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Semua nasabah punya dokumen identitas</string>
+    <string name="feature_home_d4_directions">Petunjuk arah</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Petunjuk arah ke %1$s</string>
+    <string name="feature_home_d4_approval_savings">Tabungan · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · oleh %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC terverifikasi</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Portofolio Anda</string>
+    <string name="feature_home_d4_portfolio_branch">Portofolio cabang</string>
+    <string name="feature_home_d4_portfolio_outstanding">Terutang</string>
+    <string name="feature_home_d4_portfolio_at_risk">berisiko</string>
+    <string name="feature_home_d4_portfolio_no_loans">Tidak ada pinjaman aktif</string>
+    <string name="feature_home_d4_portfolio_from_device">Dari pinjaman yang diunduh</string>
+    <string name="feature_home_d4_portfolio_updated">Diperbarui %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">%1$d pinjaman aktif</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">%1$d nasabah</item>
+    </plurals>
 </resources>

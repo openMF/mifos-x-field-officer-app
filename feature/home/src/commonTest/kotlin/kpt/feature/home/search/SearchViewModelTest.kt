@@ -213,6 +213,32 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun noSignalWithDeviceRowsShowsTheOfflineLine() = runTest(dispatcher) {
+        // Device-found 2026-12-09: airplane mode showed the device's rows but no offline line — a fetch failure with
+        // data on screen arrives on the freshness flow, not on the Content.
+        val model = model()
+        type(model, "Laks")
+        search.fail(key("Laks"), UnknownHostException("Unable to resolve host \"sandbox.mifos.community\""), lakshmi)
+        runCurrent()
+        assertEquals(ServerState.Offline, model.now.serverState)
+        assertEquals(listOf(lakshmi), model.now.hits)
+    }
+
+    @Test
+    fun closingTheOverlayStartsTheNextSearchOnAll() = runTest(dispatcher) {
+        val model = model()
+        model.trySendAction(SearchAction.SelectChip(SearchType.CLIENT))
+        type(model, "Laks")
+        model.trySendAction(SearchAction.Clear)
+        runCurrent()
+        assertEquals(SearchType.CLIENT, model.now.chip, "the field's × keeps the chip")
+        model.trySendAction(SearchAction.Close)
+        runCurrent()
+        assertNull(model.now.chip)
+        assertEquals("", model.now.query)
+    }
+
+    @Test
     fun theSearchKeySearchesAtOnceAndIsRememberedInItsScope() = runTest(dispatcher) {
         val model = model()
         model.trySendAction(SearchAction.QueryChanged("Sitapur"))
@@ -266,3 +292,6 @@ class SearchViewModelTest {
         assertEquals(SearchView.NoRecents, model.now.view)
     }
 }
+
+/** What airplane mode raises on Android; categorize() reads the class name. */
+private class UnknownHostException(message: String) : Exception(message)

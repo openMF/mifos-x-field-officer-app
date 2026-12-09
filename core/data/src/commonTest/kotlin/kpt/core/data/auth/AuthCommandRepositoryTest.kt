@@ -16,6 +16,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.base.network.AccessPoint
+import kpt.core.base.network.AccessPointKind
+import kpt.core.base.network.AccessPointRegistry
+import kpt.core.base.network.HeaderSpec
+import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.store.infra.StoreCacheManager
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.auth.impl.AuthCommandRepositoryImpl
@@ -111,9 +116,58 @@ class AuthCommandRepositoryTest {
         online: Boolean = true,
         cacheManager: StoreCacheManager = cache,
     ) =
-        AuthCommandRepositoryImpl(api(authenticated), testMutationGateway(isOnline = online), preferences, cacheManager)
+        AuthCommandRepositoryImpl(
+            api(authenticated),
+            testMutationGateway(isOnline = online),
+            preferences,
+            cacheManager,
+            servers,
+        )
+
+    // The server the app talks to: one main access point, switched with `servers.update(...)`.
+    private val servers = NetworkConfigRepository(
+        AccessPointRegistry(
+            listOf(
+                AccessPoint(
+                    id = "mifos",
+                    kind = AccessPointKind.REST,
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
+                    headers = listOf(HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1")),
+                    isMain = true,
+                ),
+            ),
+        ),
+    )
 
     private val request = PostAuthenticationRequest(username = "officer", password = "s3cret!")
+
+    @Test
+    fun signingInAsSomeoneElseClearsTheDataThePreviousOfficerLeftOnTheDevice() = runTest {
+        // A rejected session signs out but KEEPS local data (same officer, unsynced work). The next sign-in
+        // decides: the same officer on the same server keeps it; anyone else must never see it.
+        repository().authenticate(request)
+        assertEquals(0, cache.cleared, "the first sign-in on a clean device has nothing to clear")
+        repository().authenticate(request)
+        assertEquals(0, cache.cleared, "the same officer on the same server keeps their data")
+        repository().authenticate(request.copy(username = "supervisor"))
+        assertEquals(1, cache.cleared, "a different user must not see the previous officer's clients")
+    }
+
+    @Test
+    fun theSameUsernameOnAnotherServerIsSomeoneElse() = runTest {
+        repository().authenticate(request)
+        servers.update("mifos", baseUrl = "https://sandbox.mifos.community/")
+        repository().authenticate(request)
+        assertEquals(1, cache.cleared, "another server's records never mix with this one's")
+    }
+
+    @Test
+    fun aRefusedSignInClearsNothing() = runTest {
+        repository().authenticate(request)
+        repository(authenticated = false).authenticate(request.copy(username = "intruder"))
+        assertEquals(0, cache.cleared)
+    }
 
     @Test
     fun aGrantedSignInIsPersistedWhenTheCommandReturns() = runTest {

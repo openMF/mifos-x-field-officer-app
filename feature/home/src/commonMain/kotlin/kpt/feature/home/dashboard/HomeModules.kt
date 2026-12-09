@@ -9,6 +9,7 @@
  */
 package kpt.feature.home.dashboard
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudOff
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,17 +55,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.theme.LocalFinanceColors
+import kpt.core.model.center.GeoPoint
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
+import kpt.core.ui.util.rememberLastKnownLocation
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_act_activate_clients
 import kpt.feature.home.generated.resources.feature_home_d4_act_add_note
@@ -77,15 +90,22 @@ import kpt.feature.home.generated.resources.feature_home_d4_act_repayment
 import kpt.feature.home.generated.resources.feature_home_d4_act_reports
 import kpt.feature.home.generated.resources.feature_home_d4_act_upload_document
 import kpt.feature.home.generated.resources.feature_home_d4_all_caught_up
+import kpt.feature.home.generated.resources.feature_home_d4_cd_directions
 import kpt.feature.home.generated.resources.feature_home_d4_chip_activation
 import kpt.feature.home.generated.resources.feature_home_d4_chip_pending
 import kpt.feature.home.generated.resources.feature_home_d4_clients
+import kpt.feature.home.generated.resources.feature_home_d4_days_waited
+import kpt.feature.home.generated.resources.feature_home_d4_directions
+import kpt.feature.home.generated.resources.feature_home_d4_distance_km
+import kpt.feature.home.generated.resources.feature_home_d4_documents_missing
+import kpt.feature.home.generated.resources.feature_home_d4_documents_missing_meta
 import kpt.feature.home.generated.resources.feature_home_d4_error_body
 import kpt.feature.home.generated.resources.feature_home_d4_error_title
 import kpt.feature.home.generated.resources.feature_home_d4_find_a_client
 import kpt.feature.home.generated.resources.feature_home_d4_loans
 import kpt.feature.home.generated.resources.feature_home_d4_more
 import kpt.feature.home.generated.resources.feature_home_d4_needs_attention
+import kpt.feature.home.generated.resources.feature_home_d4_needs_network
 import kpt.feature.home.generated.resources.feature_home_d4_next_stop
 import kpt.feature.home.generated.resources.feature_home_d4_next_stop_title
 import kpt.feature.home.generated.resources.feature_home_d4_no_meetings
@@ -99,12 +119,15 @@ import kpt.feature.home.generated.resources.feature_home_d4_submission_client
 import kpt.feature.home.generated.resources.feature_home_d4_submission_client_meta
 import kpt.feature.home.generated.resources.feature_home_d4_submission_loan
 import kpt.feature.home.generated.resources.feature_home_d4_submission_loan_meta
+import kpt.feature.home.generated.resources.feature_home_d4_waited
+import kpt.feature.home.generated.resources.feature_home_d4_waited_today
 import kpt.feature.home.generated.resources.feature_home_d4_waiting_for_approval
 import kpt.feature.home.generated.resources.feature_home_d4_your_actions
 import kpt.feature.home.generated.resources.feature_home_d4_your_reports
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 /** Your actions shows at most this many; More opens the rest (ui.yaml#your_actions.max_items). */
 private const val MAX_ACTIONS = 8
@@ -121,8 +144,17 @@ internal const val LOAN_APPROVED = 200
  * Distance, travel time, the map and Directions need a location source and are hidden without one (gap 2).
  */
 @Composable
-internal fun NextStopCard(stop: NextStop.Meeting, onStart: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun NextStopCard(
+    stop: NextStop.Meeting,
+    onStart: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    here: GeoPoint? = rememberLastKnownLocation(),
+) {
     val colors = MaterialTheme.colorScheme
+    val uriHandler = LocalUriHandler.current
+    val directions: (() -> Unit)? = stop.place?.let { place ->
+        { runCatching { uriHandler.openUri(place.directionsUrl()) } }
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -132,34 +164,142 @@ internal fun NextStopCard(stop: NextStop.Meeting, onStart: (() -> Unit)?, modifi
             .testTag(HomeTags.NEXT_STOP),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                stringResource(Res.string.feature_home_d4_next_stop),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.primary,
-            )
-            Text(
-                text = stop.time?.let { stringResource(Res.string.feature_home_d4_next_stop_title, stop.name, it) }
-                    ?: stop.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.onSurface,
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(Res.string.feature_home_d4_next_stop),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.primary,
+                )
+                Text(
+                    text = stop.time?.let { stringResource(Res.string.feature_home_d4_next_stop_title, stop.name, it) }
+                        ?: stop.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onSurface,
+                )
+                // Straight-line distance from the phone's last fix; no travel time without a routing service.
+                val km = stop.place?.let { place -> here?.distanceKmTo(place) }
+                if (km != null) {
+                    Text(
+                        stringResource(Res.string.feature_home_d4_distance_km, km.oneDecimal()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+            if (directions != null) RouteThumbnail(stop.name, directions)
         }
         if (stop.due.isNotEmpty()) DueLine(stop.due, stop.clients)
-        if (onStart != null) {
-            Button(
-                onClick = onStart,
-                modifier = Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp)
-                    .testTag(HomeTags.START_COLLECTION),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
-            ) {
-                Text(
-                    stringResource(Res.string.feature_home_d4_start_collection),
-                    style = MaterialTheme.typography.labelLarge,
-                )
+        if (onStart != null || directions != null) {
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (onStart != null) {
+                    Button(
+                        onClick = onStart,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(HomeTags.START_COLLECTION),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary,
+                        ),
+                    ) {
+                        Text(
+                            stringResource(Res.string.feature_home_d4_start_collection),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+                if (directions != null) {
+                    FilledTonalButton(
+                        onClick = directions,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag(HomeTags.DIRECTIONS)
+                            .then(if (onStart == null) Modifier.weight(1f) else Modifier),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer,
+                        ),
+                    ) {
+                        Text(
+                            stringResource(Res.string.feature_home_d4_directions),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+/**
+ * The frame's small route thumbnail (`w-20 h-20 rounded-md`): a drawn street plan with the route and the centre's
+ * pin — an illustration, not a map tile, so it needs no map service. Opens Directions, like the button.
+ */
+@Composable
+private fun RouteThumbnail(centre: String, onClick: () -> Unit) {
+    val route = MaterialTheme.colorScheme.primary
+    val pin = LocalFinanceColors.current.urgencyToday
+    val label = stringResource(Res.string.feature_home_d4_cd_directions, centre)
+    Canvas(
+        Modifier
+            .size(80.dp)
+            .clip(RoundedMd)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag(HomeTags.MAP_THUMBNAIL),
+    ) {
+        // The SVG's 120×120 viewBox, scaled to the tile.
+        val u = size.width / 120f
+        fun p(x: Float, y: Float) = Offset(x * u, y * u)
+        drawRect(Color(0xFFEFECE4))
+        drawPath(
+            Path().apply {
+                moveTo(0f, 0f)
+                lineTo(48 * u, 0f)
+                lineTo(40 * u, 44 * u)
+                lineTo(0f, 38 * u)
+                close()
+            },
+            Color(0xFFE1EAD8),
+        )
+        drawPath(
+            Path().apply {
+                moveTo(74 * u, 64 * u)
+                lineTo(120 * u, 56 * u)
+                lineTo(120 * u, 120 * u)
+                lineTo(68 * u, 120 * u)
+                close()
+            },
+            Color(0xFFE1EAD8),
+        )
+        drawLine(Color(0xFFFAF8F5), p(0f, 62f), p(120f, 42f), strokeWidth = 5 * u)
+        drawLine(Color(0xFFFAF8F5), p(48f, 0f), p(62f, 120f), strokeWidth = 4 * u)
+        val casing = Path().apply {
+            moveTo(12 * u, 110 * u)
+            quadraticTo(48 * u, 74 * u, 86 * u, 28 * u)
+        }
+        drawPath(casing, Color.White, style = Stroke(width = 8 * u, cap = StrokeCap.Round))
+        val line = Path().apply {
+            moveTo(22 * u, 98 * u)
+            quadraticTo(52 * u, 70 * u, 80 * u, 34 * u)
+        }
+        drawPath(line, route, style = Stroke(width = 4 * u, cap = StrokeCap.Round))
+        drawCircle(route, radius = 5 * u, center = p(22f, 98f))
+        drawCircle(Color.White, radius = 2.5f * u, center = p(22f, 98f))
+        val marker = Path().apply {
+            moveTo(80 * u, 14 * u)
+            cubicTo(72.8f * u, 14 * u, 67 * u, 19.8f * u, 67 * u, 27 * u)
+            cubicTo(67 * u, 36.5f * u, 80 * u, 48 * u, 80 * u, 48 * u)
+            cubicTo(80 * u, 48 * u, 93 * u, 36.5f * u, 93 * u, 27 * u)
+            cubicTo(93 * u, 19.8f * u, 87.2f * u, 14 * u, 80 * u, 14 * u)
+            close()
+        }
+        drawPath(marker, pin)
+        drawCircle(Color.White, radius = 4.5f * u, center = p(80f, 26.5f))
+    }
+}
+
+/** 2.94 → "2.9"; never scientific, never locale-grouped. */
+internal fun Double.oneDecimal(): String {
+    val tenths = (this * 10).roundToInt()
+    return "${tenths / 10}.${tenths % 10}"
 }
 
 @Composable
@@ -289,7 +429,12 @@ internal val HomeQuickAction.target: HomeNavigation
  * repayments due today (due container, amount in the due colour); every row zero is the one line "All caught up".
  */
 @Composable
-internal fun NeedsAttention(attention: Attention, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NeedsAttention(
+    attention: Attention,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenMissingKyc: () -> Unit = {},
+) {
     val finance = LocalFinanceColors.current
     Column(modifier.testTag(HomeTags.NEEDS_ATTENTION), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(Res.string.feature_home_d4_needs_attention))
@@ -322,6 +467,21 @@ internal fun NeedsAttention(attention: Attention, onOpen: () -> Unit, modifier: 
                     onClick = onOpen,
                 )
             }
+            attention.missingKyc?.takeIf { it > 0 }?.let { n ->
+                AttentionRow(
+                    icon = Icons.Outlined.Badge,
+                    container = MaterialTheme.colorScheme.surfaceContainer,
+                    content = MaterialTheme.colorScheme.onSurfaceVariant,
+                    title = stringResource(Res.string.feature_home_d4_documents_missing),
+                    meta = stringResource(
+                        Res.string.feature_home_d4_documents_missing_meta,
+                        pluralStringResource(Res.plurals.feature_home_d4_clients, n, n),
+                    ),
+                    amount = emptyList(),
+                    amountColor = MaterialTheme.colorScheme.onSurface,
+                    onClick = onOpenMissingKyc,
+                )
+            }
         }
     }
 }
@@ -344,7 +504,10 @@ private fun AttentionRow(
         onClick = onClick,
     ) {
         if (amount.isNotEmpty()) {
-            Text(amount.format(), style = MaterialTheme.typography.titleMedium, color = amountColor)
+            // One currency per line, end-aligned: two currencies side by side squeezed the title to a few letters.
+            Column(horizontalAlignment = Alignment.End) {
+                amount.forEach { Text(it.format(), style = MaterialTheme.typography.titleMedium, color = amountColor) }
+            }
         } else {
             Chevron()
         }
@@ -396,7 +559,7 @@ internal fun WaitingForApproval(
                             item.principal.format(),
                             item.client,
                         ),
-                        meta = stringResource(Res.string.feature_home_d4_submission_loan_meta),
+                        meta = waited(stringResource(Res.string.feature_home_d4_submission_loan_meta), item.waitedDays),
                         onClick = { onOpen(HomeNavigation.Record(RecentKind.LOAN, item.loanId)) },
                     ) {
                         StatusChip(
@@ -408,7 +571,10 @@ internal fun WaitingForApproval(
                     is Submission.Client -> ListRow(
                         icon = { IconTile(Icons.Outlined.HowToReg, colors.surfaceContainer, colors.onSurfaceVariant) },
                         title = stringResource(Res.string.feature_home_d4_submission_client, item.name),
-                        meta = stringResource(Res.string.feature_home_d4_submission_client_meta),
+                        meta = waited(
+                            stringResource(Res.string.feature_home_d4_submission_client_meta),
+                            item.waitedDays,
+                        ),
                         onClick = { onOpen(HomeNavigation.Record(RecentKind.CLIENT, item.clientId)) },
                     ) {
                         StatusChip(
@@ -478,8 +644,8 @@ internal fun String.initials(): String =
     split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
 
 /**
- * Your reports (ui.yaml#your_reports): up to three reports as rows. Fineract has no offline flag or pins, so no
- * "Works offline / Needs network" line yet (gap 5).
+ * Your reports (ui.yaml#your_reports): up to three reports as rows. A report runs on the server only, so while
+ * [online] is false every row says "Needs network"; none is ever marked "Works offline".
  */
 @Composable
 internal fun YourReports(
@@ -487,6 +653,7 @@ internal fun YourReports(
     reports: List<HomeReport>,
     onOpen: (HomeReport) -> Unit,
     modifier: Modifier = Modifier,
+    online: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.testTag(HomeTags.YOUR_REPORTS), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -496,7 +663,7 @@ internal fun YourReports(
                 ListRow(
                     icon = { IconTile(Icons.Outlined.Summarize, colors.surfaceContainer, colors.onSurfaceVariant) },
                     title = report.name,
-                    meta = null,
+                    meta = if (online) null else stringResource(Res.string.feature_home_d4_needs_network),
                     onClick = { onOpen(report) },
                 ) { Chevron() }
             }
@@ -571,3 +738,19 @@ internal fun ColumnScope.HomeError(onRetry: () -> Unit) {
 /** Your reports' default title. */
 @Composable
 internal fun yourReportsTitle(): String = stringResource(Res.string.feature_home_d4_your_reports)
+
+/** "[meta] · N days" — how long it has waited; just [meta] when the server gave no date. */
+@Composable
+private fun waited(meta: String, days: Int?): String = when (days) {
+    null -> meta
+    0 -> stringResource(
+        Res.string.feature_home_d4_waited,
+        meta,
+        stringResource(Res.string.feature_home_d4_waited_today),
+    )
+    else -> stringResource(
+        Res.string.feature_home_d4_waited,
+        meta,
+        pluralStringResource(Res.plurals.feature_home_d4_days_waited, days, days),
+    )
+}

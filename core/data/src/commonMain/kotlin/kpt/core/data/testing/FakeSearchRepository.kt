@@ -56,7 +56,12 @@ class FakeSearchRepository : SearchRepository {
 
     override fun searchStream(key: GlobalSearchKey, scope: CoroutineScope): ScreenDataStream<List<SearchHit>> {
         requested += key
-        return screenDataStreamForTesting(stateFor(key), refreshTrigger = refreshes, forceFreshTrigger = forced)
+        return screenDataStreamForTesting(
+            stateFor(key),
+            refreshTrigger = refreshes,
+            forceFreshTrigger = forced,
+            freshness = freshnessFor(key),
+        )
     }
 
     /** The device's rows for [key], with the server still asked. */
@@ -69,15 +74,21 @@ class FakeSearchRepository : SearchRepository {
         stateFor(key).value = ScreenState.Content(hits.toList(), freshnessSignal = refreshing(false))
     }
 
-    /** The server failed with [error]; the device's [hits] stay. */
+    /**
+     * The server failed with [error]; the device's [hits] stay. As the real stream does, the failure is NOT on the
+     * Content (DecisionEngine keeps network state off it) — it arrives on the sibling freshness flow.
+     */
     fun fail(key: GlobalSearchKey, error: Throwable, vararg hits: SearchHit) {
-        stateFor(key).value = ScreenState.Content(
-            hits.toList(),
-            freshnessSignal = refreshing(false).copy(lastError = error),
-        )
+        stateFor(key).value = ScreenState.Content(hits.toList(), freshnessSignal = refreshing(false))
+        freshnessFor(key).value = FreshnessSignal.initial().copy(lastError = error)
     }
 
     private fun refreshing(on: Boolean) = FreshnessSignal.initial().copy(isRefreshing = on)
+
+    private val freshness = mutableMapOf<GlobalSearchKey, MutableStateFlow<FreshnessSignal>>()
+
+    private fun freshnessFor(key: GlobalSearchKey) =
+        freshness.getOrPut(key) { MutableStateFlow(FreshnessSignal.initial()) }
 
     private fun stateFor(key: GlobalSearchKey) =
         states.getOrPut(key) { MutableStateFlow(ScreenState.Loading) }

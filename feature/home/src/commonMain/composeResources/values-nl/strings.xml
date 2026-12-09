@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">Geen leningen in deze lijst</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Klanten, groepen, leningen zoeken</string>
-    <string name="feature_home_d4_search_hint_supervisor">Filiaal, medewerkers, leningen zoeken</string>
+    <string name="feature_home_d4_search_hint_branch">Filiaal, medewerkers, leningen zoeken</string>
     <string name="feature_home_d4_search_hint_viewer">Klanten, rapporten zoeken</string>
     <string name="feature_home_d4_due_amount">%1$s te innen</string>
     <string name="feature_home_d4_no_collections">Geen inningen gepland</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Alles bijgewerkt</string>
     <string name="feature_home_d4_waiting_for_approval">Wacht op goedkeuring</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">Bij de filiaalleiding</string>
+    <string name="feature_home_d4_submission_loan_meta">Wacht op goedkeuring</string>
     <string name="feature_home_d4_submission_client">Nieuwe klant · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Activering in behandeling · leiding</string>
+    <string name="feature_home_d4_submission_client_meta">Wacht op activering</string>
     <string name="feature_home_d4_chip_pending">In behandeling</string>
     <string name="feature_home_d4_chip_activation">Activering</string>
     <string name="feature_home_d4_recent_clients">Recente klanten</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Een bezoeknotitie bij klant of centrum vastleggen</string>
     <string name="feature_home_d4_aa_upload_document">Document uploaden</string>
     <string name="feature_home_d4_aa_upload_document_d">Aadhaar, kiezerspas of ondertekend formulier scannen</string>
-    <string name="feature_home_d4_aa_supervisor_note">Goedkeuren, activeren en uitbetalen doet uw filiaalleiding.</string>
+    <string name="feature_home_d4_aa_permission_note">Goedkeuren, activeren en uitbetalen vragen rechten die je niet hebt.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d bijeenkomst</item>
         <item quantity="other">%1$d bijeenkomsten</item>
@@ -237,4 +237,36 @@
     <string name="feature_home_d5_retry">Opnieuw proberen</string>
     <string name="feature_home_d5_loading">Zoeken</string>
     <string name="feature_home_d5_filter">Zoekresultaten filteren</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">vandaag</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Netwerk nodig</string>
+    <string name="feature_home_d4_documents_missing">Ontbrekende documenten</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Elke klant heeft een identiteitsdocument</string>
+    <string name="feature_home_d4_directions">Route</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Route naar %1$s</string>
+    <string name="feature_home_d4_approval_savings">Sparen · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · door %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC gecontroleerd</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Je portefeuille</string>
+    <string name="feature_home_d4_portfolio_branch">Portefeuille van het kantoor</string>
+    <string name="feature_home_d4_portfolio_outstanding">Uitstaand</string>
+    <string name="feature_home_d4_portfolio_at_risk">risico</string>
+    <string name="feature_home_d4_portfolio_no_loans">Geen actieve leningen</string>
+    <string name="feature_home_d4_portfolio_from_device">Uit gedownloade leningen</string>
+    <string name="feature_home_d4_portfolio_updated">Bijgewerkt %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d actieve lening</item>
+        <item quantity="other">%1$d actieve leningen</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d klant</item>
+        <item quantity="other">%1$d klanten</item>
+    </plurals>
 </resources>

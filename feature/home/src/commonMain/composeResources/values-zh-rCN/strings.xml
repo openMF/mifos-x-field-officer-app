@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">此队列中没有贷款</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">搜索客户、小组、贷款</string>
-    <string name="feature_home_d4_search_hint_supervisor">搜索分行、信贷员、贷款</string>
+    <string name="feature_home_d4_search_hint_branch">搜索分行、信贷员、贷款</string>
     <string name="feature_home_d4_search_hint_viewer">搜索客户、报表</string>
     <string name="feature_home_d4_due_amount">待收 %1$s</string>
     <string name="feature_home_d4_no_collections">今日无待收款</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">全部处理完毕</string>
     <string name="feature_home_d4_waiting_for_approval">等待审批</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">分行主管处理中</string>
+    <string name="feature_home_d4_submission_loan_meta">待审批</string>
     <string name="feature_home_d4_submission_client">新客户 · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">待激活 · 主管</string>
+    <string name="feature_home_d4_submission_client_meta">待激活</string>
     <string name="feature_home_d4_chip_pending">待处理</string>
     <string name="feature_home_d4_chip_activation">激活</string>
     <string name="feature_home_d4_recent_clients">最近的客户</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">记录对客户或中心的走访</string>
     <string name="feature_home_d4_aa_upload_document">上传文件</string>
     <string name="feature_home_d4_aa_upload_document_d">扫描 Aadhaar、选民证或已签名表格</string>
-    <string name="feature_home_d4_aa_supervisor_note">审批、激活和放款由你的主管完成。</string>
+    <string name="feature_home_d4_aa_permission_note">审批、激活和放款需要您没有的权限。</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="other">%1$d 场会议</item>
     </plurals>
@@ -232,4 +232,33 @@
     <string name="feature_home_d5_retry">重试</string>
     <string name="feature_home_d5_loading">正在搜索</string>
     <string name="feature_home_d5_filter">筛选搜索结果</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">今天</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">需要网络</string>
+    <string name="feature_home_d4_documents_missing">缺少证件</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">所有客户都有身份证件</string>
+    <string name="feature_home_d4_directions">路线</string>
+    <string name="feature_home_d4_distance_km">%1$s 公里</string>
+    <string name="feature_home_d4_cd_directions">前往%1$s的路线</string>
+    <string name="feature_home_d4_approval_savings">储蓄 · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">已完成身份核验</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">你的贷款组合</string>
+    <string name="feature_home_d4_portfolio_branch">网点贷款组合</string>
+    <string name="feature_home_d4_portfolio_outstanding">未偿余额</string>
+    <string name="feature_home_d4_portfolio_at_risk">有风险</string>
+    <string name="feature_home_d4_portfolio_no_loans">没有有效贷款</string>
+    <string name="feature_home_d4_portfolio_from_device">来自已下载的贷款</string>
+    <string name="feature_home_d4_portfolio_updated">更新于 %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">%1$d 笔有效贷款</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">%1$d 位客户</item>
+    </plurals>
 </resources>

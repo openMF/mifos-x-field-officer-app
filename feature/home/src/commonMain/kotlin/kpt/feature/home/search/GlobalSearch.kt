@@ -82,7 +82,7 @@ fun GlobalSearchOverlay(
     val coroutines = rememberCoroutineScope()
     val close: () -> Unit = { coroutines.launch { state.animateToCollapsed() } }
     LaunchedEffect(state.currentValue) {
-        if (state.currentValue == SearchBarValue.Collapsed) viewModel.trySendAction(SearchAction.Clear)
+        if (state.currentValue == SearchBarValue.Collapsed) viewModel.trySendAction(SearchAction.Close)
     }
     EventsEffect(viewModel.eventFlow) { event ->
         state.snapTo(0f)

@@ -44,6 +44,12 @@ object HomeTags {
     /** Next stop's Start collection. */
     const val START_COLLECTION = "home_start_collection"
 
+    /** Next stop's Directions (the centre's saved place). */
+    const val DIRECTIONS = "home_directions"
+
+    /** Next stop's route thumbnail; opens Directions too. */
+    const val MAP_THUMBNAIL = "home_map_thumbnail"
+
     /** The no-meetings line in place of Next stop. */
     const val NO_MEETINGS = "home_no_meetings"
 
@@ -85,6 +91,15 @@ object HomeTags {
 
     /** Branch today. */
     const val BRANCH_TODAY = "home_branch_today"
+
+    /** Your portfolio / Branch portfolio. */
+    const val PORTFOLIO = "home_portfolio"
+
+    /** The portfolio card's surface — opens the report when the user may run it. */
+    const val PORTFOLIO_CARD = "home_portfolio_card"
+
+    /** One currency's block in the portfolio card. */
+    const val PORTFOLIO_BOOK = "home_portfolio_book"
 
     /** The read-only viewer's Find a client. */
     const val FIND_A_CLIENT = "home_find_a_client"

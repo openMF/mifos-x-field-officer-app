@@ -96,11 +96,11 @@ import kpt.feature.home.generated.resources.feature_home_d4_aa_open_recurring_de
 import kpt.feature.home.generated.resources.feature_home_d4_aa_open_recurring_deposit_d
 import kpt.feature.home.generated.resources.feature_home_d4_aa_open_savings_account
 import kpt.feature.home.generated.resources.feature_home_d4_aa_open_savings_account_d
+import kpt.feature.home.generated.resources.feature_home_d4_aa_permission_note
 import kpt.feature.home.generated.resources.feature_home_d4_aa_request_re_age
 import kpt.feature.home.generated.resources.feature_home_d4_aa_request_re_age_d
 import kpt.feature.home.generated.resources.feature_home_d4_aa_savings_deposit
 import kpt.feature.home.generated.resources.feature_home_d4_aa_savings_deposit_d
-import kpt.feature.home.generated.resources.feature_home_d4_aa_supervisor_note
 import kpt.feature.home.generated.resources.feature_home_d4_aa_upload_document
 import kpt.feature.home.generated.resources.feature_home_d4_aa_upload_document_d
 import kpt.feature.home.generated.resources.feature_home_d4_act_activate_clients
@@ -339,7 +339,7 @@ private fun SupervisorNote() {
     ) {
         Icon(Icons.Outlined.Info, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Text(
-            stringResource(Res.string.feature_home_d4_aa_supervisor_note),
+            stringResource(Res.string.feature_home_d4_aa_permission_note),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
         )

@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">У цій черзі немає позик</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Пошук клієнтів, груп, позик</string>
-    <string name="feature_home_d4_search_hint_supervisor">Пошук відділення, працівників, позик</string>
+    <string name="feature_home_d4_search_hint_branch">Пошук відділення, працівників, позик</string>
     <string name="feature_home_d4_search_hint_viewer">Пошук клієнтів, звітів</string>
     <string name="feature_home_d4_due_amount">До збору: %1$s</string>
     <string name="feature_home_d4_no_collections">Зборів на сьогодні немає</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Усе гаразд</string>
     <string name="feature_home_d4_waiting_for_approval">Очікує схвалення</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">У керівника відділення</string>
+    <string name="feature_home_d4_submission_loan_meta">Очікує схвалення</string>
     <string name="feature_home_d4_submission_client">Новий клієнт · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Очікує активації · керівник</string>
+    <string name="feature_home_d4_submission_client_meta">Очікує активації</string>
     <string name="feature_home_d4_chip_pending">Очікує</string>
     <string name="feature_home_d4_chip_activation">Активація</string>
     <string name="feature_home_d4_recent_clients">Нещодавні клієнти</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Записати нотатку про візит до клієнта чи центру</string>
     <string name="feature_home_d4_aa_upload_document">Завантажити документ</string>
     <string name="feature_home_d4_aa_upload_document_d">Відсканувати Aadhaar, посвідчення виборця або підписану форму</string>
-    <string name="feature_home_d4_aa_supervisor_note">Схвалення, активацію та видачу виконує ваш керівник.</string>
+    <string name="feature_home_d4_aa_permission_note">Для схвалення, активації та видачі потрібні права, яких у вас немає.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d зустріч</item>
         <item quantity="few">%1$d зустрічі</item>
@@ -247,4 +247,42 @@
     <string name="feature_home_d5_retry">Повторити</string>
     <string name="feature_home_d5_loading">Пошук</string>
     <string name="feature_home_d5_filter">Фільтр результатів пошуку</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">сьогодні</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Потрібна мережа</string>
+    <string name="feature_home_d4_documents_missing">Бракує документів</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">У всіх клієнтів є документ</string>
+    <string name="feature_home_d4_directions">Маршрут</string>
+    <string name="feature_home_d4_distance_km">%1$s км</string>
+    <string name="feature_home_d4_cd_directions">Маршрут до %1$s</string>
+    <string name="feature_home_d4_approval_savings">Заощадження · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC перевірено</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Ваш портфель</string>
+    <string name="feature_home_d4_portfolio_branch">Портфель відділення</string>
+    <string name="feature_home_d4_portfolio_outstanding">Залишок боргу</string>
+    <string name="feature_home_d4_portfolio_at_risk">під ризиком</string>
+    <string name="feature_home_d4_portfolio_no_loans">Немає активних позик</string>
+    <string name="feature_home_d4_portfolio_from_device">За завантаженими позиками</string>
+    <string name="feature_home_d4_portfolio_updated">Оновлено %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d активна позика</item>
+        <item quantity="few">%1$d активні позики</item>
+        <item quantity="many">%1$d активних позик</item>
+        <item quantity="other">%1$d активної позики</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d клієнт</item>
+        <item quantity="few">%1$d клієнти</item>
+        <item quantity="many">%1$d клієнтів</item>
+        <item quantity="other">%1$d клієнта</item>
+    </plurals>
 </resources>

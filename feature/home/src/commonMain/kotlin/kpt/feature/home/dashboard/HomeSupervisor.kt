@@ -34,15 +34,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.theme.LocalFinanceColors
 import kpt.feature.home.generated.resources.Res
+import kpt.feature.home.generated.resources.feature_home_d4_approval_detail
 import kpt.feature.home.generated.resources.feature_home_d4_approval_meta
+import kpt.feature.home.generated.resources.feature_home_d4_approval_savings
 import kpt.feature.home.generated.resources.feature_home_d4_approve
 import kpt.feature.home.generated.resources.feature_home_d4_branch_collected
 import kpt.feature.home.generated.resources.feature_home_d4_branch_par30
 import kpt.feature.home.generated.resources.feature_home_d4_branch_today
+import kpt.feature.home.generated.resources.feature_home_d4_kyc_verified
 import kpt.feature.home.generated.resources.feature_home_d4_needs_your_action
+import kpt.feature.home.generated.resources.feature_home_d4_submission_client
 import kpt.feature.home.generated.resources.feature_home_d4_view_all_count
 import org.jetbrains.compose.resources.stringResource
 
@@ -89,12 +94,14 @@ private fun ApprovalCard(approval: Approval, primary: Boolean, onApprove: (Appro
         IconTile(icon, tint.first, tint.second)
         Column(Modifier.weight(1f)) {
             Text(
-                approval.title(),
+                approval.headline(),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.onSurface,
+                maxLines = TITLE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
-                stringResource(Res.string.feature_home_d4_approval_meta, approval.maker),
+                approval.detail(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -150,27 +157,32 @@ internal fun BranchTodayCard(branch: BranchToday, modifier: Modifier = Modifier)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Figure(
-                value = branch.collectedPercent?.percent(),
-                label = stringResource(Res.string.feature_home_d4_branch_collected),
-                color = finance.moneyPositive,
-                modifier = Modifier.weight(1f),
-            )
-            Figure(
-                value = branch.par30?.percent(decimals = 1),
-                label = stringResource(Res.string.feature_home_d4_branch_par30),
-                color = finance.urgencyToday,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.weight(1f))
+            // A figure Home cannot work out is left out, never drawn as "—" (device-found 2026-12-10, bank 2).
+            branch.collectedPercent?.let {
+                Figure(
+                    value = it.percent(),
+                    label = stringResource(Res.string.feature_home_d4_branch_collected),
+                    color = finance.moneyPositive,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            branch.par30?.let {
+                Figure(
+                    value = it.percent(decimals = 1),
+                    label = stringResource(Res.string.feature_home_d4_branch_par30),
+                    color = finance.urgencyToday,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.weight(if (branch.collectedPercent == null || branch.par30 == null) 2f else 1f))
         }
     }
 }
 
 @Composable
-private fun Figure(value: String?, label: String, color: Color, modifier: Modifier = Modifier) {
+private fun Figure(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(value ?: "—", style = MaterialTheme.typography.headlineSmall, color = color)
+        Text(value, style = MaterialTheme.typography.headlineSmall, color = color)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -191,4 +203,31 @@ private const val TEN = 10.0
 internal fun Approval.title(): String {
     val what = entity.lowercase().replace("savingsaccount", "savings account").replace('_', ' ')
     return "${action.toNameCase()} $what"
+}
+
+/** The row's title, as the frame words it: the loan's product and amount, the new client, the savings holder. */
+@Composable
+private fun Approval.headline(): String = when (val s = subject) {
+    is ApprovalSubject.Loan ->
+        if (s.product != null && s.principal != null) "${s.product} ${listOf(s.principal).format()}" else s.client
+    is ApprovalSubject.Client -> stringResource(Res.string.feature_home_d4_submission_client, s.name)
+    is ApprovalSubject.Savings -> stringResource(Res.string.feature_home_d4_approval_savings, s.client)
+    null -> title()
+}
+
+/** The row's second line: what it is about, then who made it ("Lakshmi Devi · By Asha"). */
+@Composable
+private fun Approval.detail(): String {
+    val about = when (val s = subject) {
+        is ApprovalSubject.Loan -> s.client.takeIf { s.product != null }
+        is ApprovalSubject.Client ->
+            stringResource(Res.string.feature_home_d4_kyc_verified).takeIf { s.kycVerified == true }
+        is ApprovalSubject.Savings -> s.accountNo
+        null -> null
+    }
+    return if (about == null) {
+        stringResource(Res.string.feature_home_d4_approval_meta, maker)
+    } else {
+        stringResource(Res.string.feature_home_d4_approval_detail, about, maker)
+    }
 }

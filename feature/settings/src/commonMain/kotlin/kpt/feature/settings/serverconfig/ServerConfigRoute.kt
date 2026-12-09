@@ -55,3 +55,12 @@ fun NavGraphBuilder.serverConfigDestination(
         )
     }
 }
+
+/**
+ * Closes the server screen if it is still on the back stack, and does nothing otherwise. After a switch that signed
+ * the officer out, the root has usually already routed to sign-in and cleared the stack — a plain `popBackStack()`
+ * then popped sign-in itself and left a blank screen (found on device 2026-12-10).
+ */
+fun NavController.closeServerConfig() {
+    popBackStack<ServerConfigRoute>(inclusive = true)
+}

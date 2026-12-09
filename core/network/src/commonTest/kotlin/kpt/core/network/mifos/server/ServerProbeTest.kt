@@ -41,12 +41,15 @@ class ServerProbeTest {
         port = "443",
         tenant = "default",
     )
-    private val gateway = fineract.copy(endPoint = "apis.mifos.community", apiPath = "/1.0/field/v1/", tenant = "mifos-bank-1")
+    private val gateway =
+        fineract.copy(endPoint = "apis.mifos.community", apiPath = "/1.0/field/v1/", tenant = "mifos-bank-1")
 
     private val json = headersOf(HttpHeaders.ContentType, "application/json")
     private val text = headersOf(HttpHeaders.ContentType, "text/plain")
 
-    private fun probe(handler: suspend MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData) =
+    private fun probe(
+        handler: suspend MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData,
+    ) =
         ServerProbe(HttpClient(MockEngine(handler)))
 
     private fun springError(status: Int, path: String) =
@@ -56,9 +59,10 @@ class ServerProbeTest {
     fun fineractWithAKnownTenantPasses() = runTest {
         val result = probe { request ->
             when {
-                request.url.encodedPath.endsWith("/actuator/health") -> respond("""{"status":"UP"}""", HttpStatusCode.OK, json)
+                request.url.encodedPath.endsWith("/actuator/health") ->
+                    respond("""{"status":"UP"}""", HttpStatusCode.OK, json)
                 request.url.encodedPath.endsWith("/authentication") ->
-                    respond(springError(401, "/fineract-provider/api/v1/authentication"), HttpStatusCode.Unauthorized, json)
+                    respond(springError(401, AUTH_PATH), HttpStatusCode.Unauthorized, json)
                 else -> respond("", HttpStatusCode.NotFound, text)
             }
         }.test(fineract)
@@ -72,7 +76,7 @@ class ServerProbeTest {
                 request.url.encodedPath.endsWith("/actuator/health") ->
                     respond("No context-path matches the request URI.", HttpStatusCode.NotFound, text)
                 request.url.encodedPath.endsWith("/authentication") ->
-                    respond(springError(401, "/fineract-provider/api/v1/authentication"), HttpStatusCode.Unauthorized, json)
+                    respond(springError(401, AUTH_PATH), HttpStatusCode.Unauthorized, json)
                 request.url.encodedPath == "/1.0/field/v1/" ->
                     respond(springError(400, "/fineract-provider/api/v1/"), HttpStatusCode.BadRequest, json)
                 else -> respond("", HttpStatusCode.NotFound, text)
@@ -85,9 +89,10 @@ class ServerProbeTest {
     fun anUnknownTenantIsNamed() = runTest {
         val result = probe { request ->
             when {
-                request.url.encodedPath.endsWith("/actuator/health") -> respond("""{"status":"UP"}""", HttpStatusCode.OK, json)
+                request.url.encodedPath.endsWith("/actuator/health") ->
+                    respond("""{"status":"UP"}""", HttpStatusCode.OK, json)
                 request.url.encodedPath.endsWith("/authentication") ->
-                    respond(springError(400, "/fineract-provider/api/v1/authentication"), HttpStatusCode.BadRequest, json)
+                    respond(springError(400, AUTH_PATH), HttpStatusCode.BadRequest, json)
                 else -> respond("", HttpStatusCode.NotFound, text)
             }
         }.test(fineract.copy(tenant = "arin"))
@@ -96,14 +101,17 @@ class ServerProbeTest {
 
     @Test
     fun aServerThatIsNotMifosIsNamed() = runTest {
-        val result = probe { _ -> respond("<html>Welcome</html>", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html")) }
+        val result = probe { _ ->
+            respond("<html>Welcome</html>", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html"))
+        }
             .test(fineract)
         assertEquals(ConnectionTestResult.NotMifos, result)
     }
 
     @Test
     fun aRefusedConnectionIsUnreachable() = runTest {
-        val result = probe { _ -> throw RuntimeException("java.net.ConnectException: Connection refused") }.test(fineract)
+        val result = probe { _ -> throw ConnectException("Connection refused") }
+            .test(fineract)
         assertEquals(ConnectionTestResult.Unreachable, result)
     }
 
@@ -124,8 +132,9 @@ class ServerProbeTest {
         probe { request ->
             seen += request
             when {
-                request.url.encodedPath.endsWith("/actuator/health") -> respond("""{"status":"UP"}""", HttpStatusCode.OK, json)
-                else -> respond(springError(401, "/fineract-provider/api/v1/authentication"), HttpStatusCode.Unauthorized, json)
+                request.url.encodedPath.endsWith("/actuator/health") ->
+                    respond("""{"status":"UP"}""", HttpStatusCode.OK, json)
+                else -> respond(springError(401, AUTH_PATH), HttpStatusCode.Unauthorized, json)
             }
         }.test(fineract)
         val auth = seen.single { it.url.encodedPath.endsWith("/authentication") }
@@ -134,3 +143,8 @@ class ServerProbeTest {
         assertTrue(seen.none { it.headers[HttpHeaders.Authorization] != null })
     }
 }
+
+private const val AUTH_PATH = "/fineract-provider/api/v1/authentication"
+
+/** What a refused TCP connection throws on the JVM, named the same so the probe sees a real network failure. */
+private class ConnectException(message: String) : Exception(message)

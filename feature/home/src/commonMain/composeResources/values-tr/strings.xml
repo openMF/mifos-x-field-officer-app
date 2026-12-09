@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">Bu kuyrukta kredi yok</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Müşteri, grup, kredi ara</string>
-    <string name="feature_home_d4_search_hint_supervisor">Şube, görevli, kredi ara</string>
+    <string name="feature_home_d4_search_hint_branch">Şube, görevli, kredi ara</string>
     <string name="feature_home_d4_search_hint_viewer">Müşteri, rapor ara</string>
     <string name="feature_home_d4_due_amount">%1$s tahsil edilecek</string>
     <string name="feature_home_d4_no_collections">Bugün tahsilat yok</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Her şey yolunda</string>
     <string name="feature_home_d4_waiting_for_approval">Onay bekliyor</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">Şube sorumlusunda</string>
+    <string name="feature_home_d4_submission_loan_meta">Onay bekliyor</string>
     <string name="feature_home_d4_submission_client">Yeni müşteri · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Etkinleştirme bekliyor · sorumlu</string>
+    <string name="feature_home_d4_submission_client_meta">Etkinleştirme bekliyor</string>
     <string name="feature_home_d4_chip_pending">Bekliyor</string>
     <string name="feature_home_d4_chip_activation">Etkinleştirme</string>
     <string name="feature_home_d4_recent_clients">Son müşteriler</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Müşteri veya merkez için ziyaret notu kaydedin</string>
     <string name="feature_home_d4_aa_upload_document">Belge yükle</string>
     <string name="feature_home_d4_aa_upload_document_d">Aadhaar, seçmen kimliği veya imzalı formu tarayın</string>
-    <string name="feature_home_d4_aa_supervisor_note">Onaylama, etkinleştirme ve ödeme sorumlunuz tarafından yapılır.</string>
+    <string name="feature_home_d4_aa_permission_note">Onaylama, etkinleştirme ve ödeme, sizde olmayan yetkiler gerektirir.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d toplantı</item>
         <item quantity="other">%1$d toplantı</item>
@@ -237,4 +237,36 @@
     <string name="feature_home_d5_retry">Yeniden dene</string>
     <string name="feature_home_d5_loading">Aranıyor</string>
     <string name="feature_home_d5_filter">Arama sonuçlarını filtrele</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">bugün</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Ağ gerekli</string>
+    <string name="feature_home_d4_documents_missing">Eksik belgeler</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Her müşterinin kimlik belgesi var</string>
+    <string name="feature_home_d4_directions">Yol tarifi</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">%1$s için yol tarifi</string>
+    <string name="feature_home_d4_approval_savings">Birikim · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC doğrulandı</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Portföyünüz</string>
+    <string name="feature_home_d4_portfolio_branch">Şube portföyü</string>
+    <string name="feature_home_d4_portfolio_outstanding">Kalan</string>
+    <string name="feature_home_d4_portfolio_at_risk">risk altında</string>
+    <string name="feature_home_d4_portfolio_no_loans">Etkin kredi yok</string>
+    <string name="feature_home_d4_portfolio_from_device">İndirilen kredilerden</string>
+    <string name="feature_home_d4_portfolio_updated">Güncellendi %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d etkin kredi</item>
+        <item quantity="other">%1$d etkin kredi</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d müşteri</item>
+        <item quantity="other">%1$d müşteri</item>
+    </plurals>
 </resources>

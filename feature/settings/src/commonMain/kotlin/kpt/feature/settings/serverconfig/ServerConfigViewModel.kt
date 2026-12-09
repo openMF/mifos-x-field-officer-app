@@ -185,7 +185,8 @@ class ServerConfigViewModel(
         if (!online.value) return
         val inUse = stored.value
         when {
-            inUse != null && inUse.sameServerAs(server.config) && signedInAs.value != null -> Unit
+            // Use on the server already in use changes nothing; a demo login on it (offerAfter) is a change of user.
+            inUse != null && inUse.sameServerAs(server.config) && signedInAs.value != null && offerAfter == null -> Unit
             signedInAs.value == null -> apply(server, offerAfter, signOut = false)
             waiting.value > 0 -> update { copy(dialog = ServerDialog.SwitchBlocked(waiting.value)) }
             else -> update {

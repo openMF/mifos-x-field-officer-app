@@ -37,8 +37,11 @@ import androidx.navigation.NavGraphBuilder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
 import kpt.core.base.designsystem.theme.KptTheme
@@ -55,6 +58,8 @@ import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.objects.users.User
 import kpt.core.ui.access.ifAllowed
 import kpt.feature.home.generated.resources.Res
+import kpt.feature.home.generated.resources.feature_home_d4_documents_missing
+import kpt.feature.home.generated.resources.feature_home_d4_documents_missing_empty
 import kpt.feature.home.generated.resources.feature_home_dashboard_pending_clients_activate
 import kpt.feature.home.generated.resources.feature_home_dashboard_pending_clients_empty
 import kpt.feature.home.generated.resources.feature_home_dashboard_queue_pending_clients
@@ -81,6 +86,74 @@ fun NavGraphBuilder.pendingClientsDestination(
     composableWithPushTransitions<PendingClientsRoute> {
         PendingClientsScreen(onBack = onBack, onClientClick = onClientClick, onActivate = activate.ifAllowed())
     }
+}
+
+/** Home's "Documents missing": the officer's downloaded clients with no identifier. */
+@Serializable
+data object MissingKycRoute
+
+/** Opens the documents-missing list. */
+fun NavController.navigateToMissingKyc() = navigate(MissingKycRoute)
+
+/** The documents-missing list; a row opens the client, where the identifier is added. */
+fun NavGraphBuilder.missingKycDestination(onBack: () -> Unit, onClientClick: (Long) -> Unit) {
+    composableWithPushTransitions<MissingKycRoute> {
+        MissingKycScreen(onBack = onBack, onClientClick = onClientClick)
+    }
+}
+
+/**
+ * The officer's active clients without an identifier — the list behind Home's count, from the same device-only
+ * read (the officer's book, or the office's for a user who is no loan officer).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class MissingKycViewModel(
+    sessionRepository: SessionRepository,
+    dashboardRepository: DashboardRepository,
+) : ViewModel() {
+    private var clients: ScreenDataStream<List<DashboardClient>>? = null
+
+    /** The clients, or empty when every one has an identifier. */
+    val state: StateFlow<ScreenState<List<DashboardClient>>> =
+        sessionRepository.sessionStream(viewModelScope).state
+            .filterIsInstance<ScreenState.Content<User>>()
+            .flatMapLatest { session ->
+                val user = session.data
+                dashboardRepository.userStream(user.userId, viewModelScope).state
+                    .filter { it !is ScreenState.Loading }
+                    .map { (it as? ScreenState.Content)?.data?.staffId }
+                    .distinctUntilChanged()
+                    .flatMapLatest { staffId ->
+                        dashboardRepository.missingKycStream(user.officeId, staffId, viewModelScope)
+                            .also { clients = it }
+                            .state
+                    }
+            }
+            .emptyIfContent { it.isEmpty() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), ScreenState.Loading)
+
+    /** Re-reads the device after coming back from a client — an identifier added there takes them off. */
+    fun refresh() {
+        clients?.refresh(forceFresh = false)
+    }
+}
+
+@Composable
+internal fun MissingKycScreen(
+    onBack: () -> Unit,
+    onClientClick: (Long) -> Unit,
+    viewModel: MissingKycViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    PendingClientsContent(
+        state = state,
+        onBack = onBack,
+        onRefresh = viewModel::refresh,
+        onClientClick = onClientClick,
+        title = stringResource(Res.string.feature_home_d4_documents_missing),
+        emptyText = stringResource(Res.string.feature_home_d4_documents_missing_empty),
+    )
 }
 
 /** The office's pending clients — the list behind the Home count, from the same query. */
@@ -140,9 +213,11 @@ internal fun PendingClientsContent(
     onClientClick: (Long) -> Unit,
     /** Opens the activation form; null for a role without ACTIVATE_CLIENT — no button then. */
     onActivate: ((Long) -> Unit)? = null,
+    title: String = stringResource(Res.string.feature_home_dashboard_queue_pending_clients),
+    emptyText: String = stringResource(Res.string.feature_home_dashboard_pending_clients_empty),
 ) {
     AppScaffold(
-        title = stringResource(Res.string.feature_home_dashboard_queue_pending_clients),
+        title = title,
         onBackPressed = onBack,
     ) { padding ->
         RefreshableScreenContent(
@@ -151,7 +226,7 @@ internal fun PendingClientsContent(
             modifier = Modifier.fillMaxSize().padding(padding).testTag(TestTags.Home.PENDING_CLIENTS),
             empty = {
                 Text(
-                    stringResource(Res.string.feature_home_dashboard_pending_clients_empty),
+                    emptyText,
                     modifier = Modifier.fillMaxWidth().padding(KptTheme.spacing.lg),
                     color = KptTheme.colorScheme.onSurfaceVariant,
                 )

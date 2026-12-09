@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
  * weights could not reach any screen.
  */
 @OptIn(ExperimentalTestApi::class)
-class KptThemeTypographyTest {
+class ForkThemeTypographyTest {
 
     @Test
     fun theThemeUsesTheForksTypeScale() = runComposeUiTest {

@@ -319,6 +319,7 @@ internal class CenterCommandRepositoryImpl(
 - `suspend fun getCenterWithGroupMembersAndCollectionMeetingCalendar(` — Reads a centre with its groups and its collection-meeting calendar.
 - `suspend fun getAllCentersInOffice(` — Reads the centres of one office.
 - `suspend fun getAllGroupsForCenter(@Path("centerId") centerId: Int): CenterWithAssociations` — Reads a centre with its groups.
+- `suspend fun getCentrePinpointLocations(@Path("centerId") centerId: Int): List<CentreLocation>` — Reads the centre's saved meeting place from the `centre_pinpoint_location` datatable (apptable `m_center`, multi-row; columns `place_id`, `place_address`, `latitude`, `longitude`; link column `center_id`). A tenant without the table answers 404 and Home hides distance, thumbnail and Directions. Registration payload: `server-layer/endpoints/datatables.md#centre_pinpoint_location` in the workspace.
 - `suspend fun getCollectionSheet(` — Generates the centre's collection sheet for a meeting.
 - `suspend fun saveCollectionSheet(` — Saves a centre's collection sheet.
 - `suspend fun saveCollectionSheetAsync(` — Saves a centre's collection sheet and returns the raw response.

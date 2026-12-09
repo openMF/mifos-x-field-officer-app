@@ -148,7 +148,7 @@ fun provideDashboardClientsStore(
     map = { response ->
         response.pageItems.orEmpty().mapNotNull { c ->
             c.id?.let { id ->
-                DashboardClient(id, c.displayName.orEmpty(), c.accountNo, c.officeName)
+                DashboardClient(id, c.displayName.orEmpty(), c.accountNo, c.officeName, c.timeline?.submittedOnDate)
             }
         }
     },
@@ -255,4 +255,5 @@ private fun LoanListItemDto.toDashboardLoan() = DashboardLoan(
     productName = loanProductName,
     clientId = clientId,
     principal = principal,
+    submittedOnDate = timeline?.submittedOnDate,
 )

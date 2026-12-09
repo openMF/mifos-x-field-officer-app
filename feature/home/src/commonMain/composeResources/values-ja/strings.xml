@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">このキューに融資はありません</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">顧客・グループ・融資を検索</string>
-    <string name="feature_home_d4_search_hint_supervisor">支店・担当者・融資を検索</string>
+    <string name="feature_home_d4_search_hint_branch">支店・担当者・融資を検索</string>
     <string name="feature_home_d4_search_hint_viewer">顧客・レポートを検索</string>
     <string name="feature_home_d4_due_amount">%1$s 回収予定</string>
     <string name="feature_home_d4_no_collections">本日の回収予定なし</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">対応済み</string>
     <string name="feature_home_d4_waiting_for_approval">承認待ち</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">支店責任者が確認中</string>
+    <string name="feature_home_d4_submission_loan_meta">承認待ち</string>
     <string name="feature_home_d4_submission_client">新規顧客 · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">有効化待ち · 責任者</string>
+    <string name="feature_home_d4_submission_client_meta">有効化待ち</string>
     <string name="feature_home_d4_chip_pending">保留中</string>
     <string name="feature_home_d4_chip_activation">有効化</string>
     <string name="feature_home_d4_recent_clients">最近の顧客</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">顧客またはセンター訪問のメモを記録</string>
     <string name="feature_home_d4_aa_upload_document">書類をアップロード</string>
     <string name="feature_home_d4_aa_upload_document_d">Aadhaar、有権者証、署名済みの書類をスキャン</string>
-    <string name="feature_home_d4_aa_supervisor_note">承認・有効化・実行は責任者が行います。</string>
+    <string name="feature_home_d4_aa_permission_note">承認・有効化・支払には、お持ちでない権限が必要です。</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="other">%1$d 件の集会</item>
     </plurals>
@@ -232,4 +232,33 @@
     <string name="feature_home_d5_retry">再試行</string>
     <string name="feature_home_d5_loading">検索中</string>
     <string name="feature_home_d5_filter">検索結果を絞り込む</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">今日</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d日</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">ネットワークが必要</string>
+    <string name="feature_home_d4_documents_missing">書類不足</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · 本人確認</string>
+    <string name="feature_home_d4_documents_missing_empty">すべての顧客に本人確認書類があります</string>
+    <string name="feature_home_d4_directions">経路</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">%1$sへの経路</string>
+    <string name="feature_home_d4_approval_savings">貯蓄 · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">本人確認済み</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">あなたのポートフォリオ</string>
+    <string name="feature_home_d4_portfolio_branch">支店のポートフォリオ</string>
+    <string name="feature_home_d4_portfolio_outstanding">残高</string>
+    <string name="feature_home_d4_portfolio_at_risk">リスクあり</string>
+    <string name="feature_home_d4_portfolio_no_loans">有効なローンはありません</string>
+    <string name="feature_home_d4_portfolio_from_device">ダウンロード済みのローンより</string>
+    <string name="feature_home_d4_portfolio_updated">更新 %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">有効なローン %1$d 件</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">顧客 %1$d 人</item>
+    </plurals>
 </resources>

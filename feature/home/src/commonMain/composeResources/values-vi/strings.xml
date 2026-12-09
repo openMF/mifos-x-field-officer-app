@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">Không có khoản vay trong hàng đợi này</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Tìm khách hàng, nhóm, khoản vay</string>
-    <string name="feature_home_d4_search_hint_supervisor">Tìm chi nhánh, cán bộ, khoản vay</string>
+    <string name="feature_home_d4_search_hint_branch">Tìm chi nhánh, cán bộ, khoản vay</string>
     <string name="feature_home_d4_search_hint_viewer">Tìm khách hàng, báo cáo</string>
     <string name="feature_home_d4_due_amount">Cần thu %1$s</string>
     <string name="feature_home_d4_no_collections">Hôm nay không có khoản thu</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Mọi việc đã xong</string>
     <string name="feature_home_d4_waiting_for_approval">Chờ phê duyệt</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">Ở giám sát chi nhánh</string>
+    <string name="feature_home_d4_submission_loan_meta">Chờ duyệt</string>
     <string name="feature_home_d4_submission_client">Khách hàng mới · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Chờ kích hoạt · giám sát</string>
+    <string name="feature_home_d4_submission_client_meta">Chờ kích hoạt</string>
     <string name="feature_home_d4_chip_pending">Đang chờ</string>
     <string name="feature_home_d4_chip_activation">Kích hoạt</string>
     <string name="feature_home_d4_recent_clients">Khách hàng gần đây</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Ghi chú chuyến thăm khách hàng hoặc trung tâm</string>
     <string name="feature_home_d4_aa_upload_document">Tải lên tài liệu</string>
     <string name="feature_home_d4_aa_upload_document_d">Quét Aadhaar, thẻ cử tri hoặc biểu mẫu đã ký</string>
-    <string name="feature_home_d4_aa_supervisor_note">Phê duyệt, kích hoạt và giải ngân do giám sát của bạn thực hiện.</string>
+    <string name="feature_home_d4_aa_permission_note">Phê duyệt, kích hoạt và giải ngân cần quyền mà bạn không có.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="other">%1$d buổi họp</item>
     </plurals>
@@ -232,4 +232,33 @@
     <string name="feature_home_d5_retry">Thử lại</string>
     <string name="feature_home_d5_loading">Đang tìm</string>
     <string name="feature_home_d5_filter">Lọc kết quả tìm kiếm</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">hôm nay</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Cần mạng</string>
+    <string name="feature_home_d4_documents_missing">Thiếu giấy tờ</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Mọi khách hàng đều có giấy tờ tùy thân</string>
+    <string name="feature_home_d4_directions">Chỉ đường</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Chỉ đường đến %1$s</string>
+    <string name="feature_home_d4_approval_savings">Tiết kiệm · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · bởi %2$s</string>
+    <string name="feature_home_d4_kyc_verified">Đã xác minh KYC</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Danh mục của bạn</string>
+    <string name="feature_home_d4_portfolio_branch">Danh mục chi nhánh</string>
+    <string name="feature_home_d4_portfolio_outstanding">Dư nợ</string>
+    <string name="feature_home_d4_portfolio_at_risk">có rủi ro</string>
+    <string name="feature_home_d4_portfolio_no_loans">Không có khoản vay đang hoạt động</string>
+    <string name="feature_home_d4_portfolio_from_device">Từ các khoản vay đã tải xuống</string>
+    <string name="feature_home_d4_portfolio_updated">Cập nhật %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">%1$d khoản vay đang hoạt động</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">%1$d khách hàng</item>
+    </plurals>
 </resources>

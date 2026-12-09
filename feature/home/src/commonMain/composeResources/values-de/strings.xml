@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">Keine Kredite in dieser Liste</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">Kunden, Gruppen, Kredite suchen</string>
-    <string name="feature_home_d4_search_hint_supervisor">Filiale, Mitarbeiter, Kredite suchen</string>
+    <string name="feature_home_d4_search_hint_branch">Filiale, Mitarbeiter, Kredite suchen</string>
     <string name="feature_home_d4_search_hint_viewer">Kunden, Berichte suchen</string>
     <string name="feature_home_d4_due_amount">%1$s fällig</string>
     <string name="feature_home_d4_no_collections">Keine Einzahlungen fällig</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">Alles erledigt</string>
     <string name="feature_home_d4_waiting_for_approval">Wartet auf Genehmigung</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">Bei der Filialleitung</string>
+    <string name="feature_home_d4_submission_loan_meta">Wartet auf Genehmigung</string>
     <string name="feature_home_d4_submission_client">Neuer Kunde · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">Aktivierung ausstehend · Filialleitung</string>
+    <string name="feature_home_d4_submission_client_meta">Wartet auf Aktivierung</string>
     <string name="feature_home_d4_chip_pending">Ausstehend</string>
     <string name="feature_home_d4_chip_activation">Aktivierung</string>
     <string name="feature_home_d4_recent_clients">Letzte Kunden</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">Eine Besuchsnotiz zu Kunde oder Zentrum erfassen</string>
     <string name="feature_home_d4_aa_upload_document">Dokument hochladen</string>
     <string name="feature_home_d4_aa_upload_document_d">Aadhaar, Wählerausweis oder unterschriebenes Formular scannen</string>
-    <string name="feature_home_d4_aa_supervisor_note">Genehmigen, Aktivieren und Auszahlen übernimmt Ihre Filialleitung.</string>
+    <string name="feature_home_d4_aa_permission_note">Genehmigen, Aktivieren und Auszahlen erfordern Berechtigungen, die Sie nicht haben.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="one">%1$d Treffen</item>
         <item quantity="other">%1$d Treffen</item>
@@ -237,4 +237,36 @@
     <string name="feature_home_d5_retry">Erneut versuchen</string>
     <string name="feature_home_d5_loading">Suche läuft</string>
     <string name="feature_home_d5_filter">Suchergebnisse filtern</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">heute</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Braucht Netz</string>
+    <string name="feature_home_d4_documents_missing">Fehlende Dokumente</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Alle Kunden haben ein Ausweisdokument</string>
+    <string name="feature_home_d4_directions">Route</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Route zu %1$s</string>
+    <string name="feature_home_d4_approval_savings">Sparkonto · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · von %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC geprüft</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Ihr Portfolio</string>
+    <string name="feature_home_d4_portfolio_branch">Filialportfolio</string>
+    <string name="feature_home_d4_portfolio_outstanding">Ausstehend</string>
+    <string name="feature_home_d4_portfolio_at_risk">gefährdet</string>
+    <string name="feature_home_d4_portfolio_no_loans">Keine aktiven Kredite</string>
+    <string name="feature_home_d4_portfolio_from_device">Aus heruntergeladenen Krediten</string>
+    <string name="feature_home_d4_portfolio_updated">Aktualisiert %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d aktiver Kredit</item>
+        <item quantity="other">%1$d aktive Kredite</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d Kunde</item>
+        <item quantity="other">%1$d Kunden</item>
+    </plurals>
 </resources>

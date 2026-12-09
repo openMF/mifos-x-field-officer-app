@@ -52,7 +52,7 @@ import kpt.core.model.search.SearchType
 import kpt.feature.home.dashboard.SearchHint
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_search_hint
-import kpt.feature.home.generated.resources.feature_home_d4_search_hint_supervisor
+import kpt.feature.home.generated.resources.feature_home_d4_search_hint_branch
 import kpt.feature.home.generated.resources.feature_home_d4_search_hint_viewer
 import kpt.feature.home.generated.resources.feature_home_d5_back
 import kpt.feature.home.generated.resources.feature_home_d5_chip_all
@@ -146,7 +146,7 @@ internal fun SearchField(
 
 private fun SearchHint.text(): StringResource = when (this) {
     SearchHint.Records -> Res.string.feature_home_d4_search_hint
-    SearchHint.Branch -> Res.string.feature_home_d4_search_hint_supervisor
+    SearchHint.Branch -> Res.string.feature_home_d4_search_hint_branch
     SearchHint.Reading -> Res.string.feature_home_d4_search_hint_viewer
 }
 

@@ -14,6 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.center.GeoPoint
+import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
 
@@ -43,17 +45,20 @@ private val recent = listOf("Lakshmi Devi", "Meena Kumari", "Sunita Devi", "Rame
 private val officer = HomeState(
     ready = true,
     greeting = asha,
-    nextStop = ScreenState.Content(NextStop.Meeting(1, "Rampur Centre", "10:00", listOf(inr(24_000.0)), 12)),
+    nextStop = ScreenState.Content(
+        NextStop.Meeting(1, "Rampur Centre", "10:00", listOf(inr(24_000.0)), 12, place = GeoPoint(27.57, 80.68)),
+    ),
     attention = ScreenState.Content(
         Attention(
             overdue = CountAmount(7, listOf(inr(38_200.0))),
             dueToday = CountAmount(5, listOf(inr(11_500.0))),
+            missingKyc = 2,
         ),
     ),
     submissions = ScreenState.Content(
         listOf(
-            Submission.Loan(1, "Business loan", inr(30_000.0), "Lakshmi Devi"),
-            Submission.Client(2, "Meena Kumari"),
+            Submission.Loan(1, "Business loan", inr(30_000.0), "Lakshmi Devi", waitedDays = 2),
+            Submission.Client(2, "Meena Kumari", waitedDays = 1),
         ),
     ),
     reports = ScreenState.Content(listOf(HomeReport("Collection sheet summary"), HomeReport("Overdue by centre"))),
@@ -76,9 +81,15 @@ private val supervisor = HomeState(
     approvals = ScreenState.Content(
         Approvals(
             top = listOf(
-                Approval(1, "CREATE", "LOAN", "Asha"),
-                Approval(2, "CREATE", "CLIENT", "Asha"),
-                Approval(3, "CREATE", "SAVINGSACCOUNT", "Vikram"),
+                Approval(
+                    1,
+                    "CREATE",
+                    "LOAN",
+                    "Asha",
+                    ApprovalSubject.Loan("Business loan", inr(30_000.0), "Lakshmi Devi"),
+                ),
+                Approval(2, "ACTIVATE", "CLIENT", "Asha", ApprovalSubject.Client("Meena Kumari", kycVerified = true)),
+                Approval(3, "APPROVE", "SAVINGSACCOUNT", "Vikram", ApprovalSubject.Savings("Sunita Devi", "000000026")),
             ),
             total = 12,
         ),
@@ -114,6 +125,57 @@ internal fun HomeContentWidePreview() = Frame(officer, WindowWidth.Expanded)
 @Preview(widthDp = 412, heightDp = 1024)
 @Composable
 internal fun HomeSupervisorPreview() = Frame(supervisor)
+
+/**
+ * Stitch "Supervisor Home — Real data" (2026-12-10): the mifos-bank-1 gateway's own data — long names,
+ * two currencies, the due amount kept with its word. Pins the long-text rules: titles wrap to two lines.
+ */
+@Preview(widthDp = 412, heightDp = 1700)
+@Composable
+internal fun HomeRealDataPreview() = Frame(
+    supervisor.copy(
+        greeting = supervisor.greeting.copy(
+            firstName = "Israel",
+            initials = "IM",
+            officeName = "CENTRAL",
+            businessDate = "2026-03-05",
+            pendingApprovals = 8,
+            dueToday = listOf(Money(4_480.0, "MXN", "MX$")),
+        ),
+        approvals = ScreenState.Content(
+            Approvals(
+                top = List(3) {
+                    Approval(it, "ACTIVATE", "CLIENT", "supervisor", ApprovalSubject.Client("Fernando Juarez Robles"))
+                },
+                total = 8,
+            ),
+        ),
+        attention = ScreenState.Content(
+            Attention(
+                overdue = CountAmount(59, listOf(Money(1_107_729.0, "MXN", "MX$"), Money(4_295.0, "USD", "US$"))),
+                dueToday = CountAmount(1, listOf(Money(4_480.0, "MXN", "MX$"))),
+                missingKyc = 94,
+            ),
+        ),
+        submissions = ScreenState.Content(
+            listOf(
+                Submission.Client(1, "Geralt Of Rivia", waitedDays = 0),
+                Submission.Client(2, "Fernando Juarez Robles", waitedDays = 0),
+            ),
+        ),
+        // Active Loans - Summary for CENTRAL, run per currency (2026-12-10); the server prints "$" for both.
+        portfolio = ScreenState.Content(
+            Portfolio(
+                office = true,
+                books = listOf(
+                    PortfolioBook("MXN", "$", 1_958_790.06, 1_025_509.94, activeLoans = 53, clients = 31),
+                    PortfolioBook("USD", "$", 5_938.33, 3_386.98, activeLoans = 7, clients = 1),
+                ),
+                fromDevice = false,
+            ),
+        ),
+    ),
+)
 
 /** "Home — Report viewer": Find a client and Your reports, no Create. */
 @Preview(widthDp = 412, heightDp = 884)

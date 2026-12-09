@@ -66,7 +66,7 @@
     <string name="feature_home_dashboard_loan_queue_empty">이 대기열에 대출이 없습니다</string>
     <!-- D4 Home (MIFOSAC-860). -->
     <string name="feature_home_d4_search_hint">고객, 그룹, 대출 검색</string>
-    <string name="feature_home_d4_search_hint_supervisor">지점, 담당자, 대출 검색</string>
+    <string name="feature_home_d4_search_hint_branch">지점, 담당자, 대출 검색</string>
     <string name="feature_home_d4_search_hint_viewer">고객, 보고서 검색</string>
     <string name="feature_home_d4_due_amount">%1$s 수금 예정</string>
     <string name="feature_home_d4_no_collections">오늘 수금할 금액 없음</string>
@@ -91,9 +91,9 @@
     <string name="feature_home_d4_all_caught_up">모두 처리됨</string>
     <string name="feature_home_d4_waiting_for_approval">승인 대기</string>
     <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
-    <string name="feature_home_d4_submission_loan_meta">지점 관리자 검토 중</string>
+    <string name="feature_home_d4_submission_loan_meta">승인 대기</string>
     <string name="feature_home_d4_submission_client">신규 고객 · %1$s</string>
-    <string name="feature_home_d4_submission_client_meta">활성화 대기 · 관리자</string>
+    <string name="feature_home_d4_submission_client_meta">활성화 대기</string>
     <string name="feature_home_d4_chip_pending">대기 중</string>
     <string name="feature_home_d4_chip_activation">활성화</string>
     <string name="feature_home_d4_recent_clients">최근 고객</string>
@@ -163,7 +163,7 @@
     <string name="feature_home_d4_aa_add_note_d">고객 또는 센터 방문 메모 기록</string>
     <string name="feature_home_d4_aa_upload_document">문서 업로드</string>
     <string name="feature_home_d4_aa_upload_document_d">Aadhaar, 유권자 카드 또는 서명된 양식 스캔</string>
-    <string name="feature_home_d4_aa_supervisor_note">승인, 활성화, 지급은 관리자가 처리합니다.</string>
+    <string name="feature_home_d4_aa_permission_note">승인, 활성화, 지급에는 보유하지 않은 권한이 필요합니다.</string>
     <plurals name="feature_home_d4_meetings">
         <item quantity="other">모임 %1$d건</item>
     </plurals>
@@ -232,4 +232,33 @@
     <string name="feature_home_d5_retry">다시 시도</string>
     <string name="feature_home_d5_loading">검색 중</string>
     <string name="feature_home_d5_filter">검색 결과 필터</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">오늘</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">네트워크 필요</string>
+    <string name="feature_home_d4_documents_missing">서류 누락</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">모든 고객에게 신분 서류가 있습니다</string>
+    <string name="feature_home_d4_directions">길찾기</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">%1$s 길찾기</string>
+    <string name="feature_home_d4_approval_savings">저축 · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC 확인됨</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">내 포트폴리오</string>
+    <string name="feature_home_d4_portfolio_branch">지점 포트폴리오</string>
+    <string name="feature_home_d4_portfolio_outstanding">미상환</string>
+    <string name="feature_home_d4_portfolio_at_risk">위험</string>
+    <string name="feature_home_d4_portfolio_no_loans">활성 대출 없음</string>
+    <string name="feature_home_d4_portfolio_from_device">다운로드한 대출 기준</string>
+    <string name="feature_home_d4_portfolio_updated">업데이트 %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">활성 대출 %1$d건</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">고객 %1$d명</item>
+    </plurals>
 </resources>

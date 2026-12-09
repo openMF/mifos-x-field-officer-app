@@ -133,7 +133,7 @@ internal const val DEFAULT_INSTANCES_CONFIG = """
         { "role": "Control officer", "username": "controlofficer", "password": "password" },
         { "role": "Council member", "username": "councilmember", "password": "Councilmember2026#" },
         { "role": "Treasurer", "username": "treasurer", "password": "password" },
-        { "role": "Teller", "username": "teller", "password": "password" }
+        { "role": "Teller", "username": "teller", "password": "Cashier2026#" }
       ]
     },
     {
