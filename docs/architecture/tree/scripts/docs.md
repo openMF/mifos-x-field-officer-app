@@ -1,13 +1,12 @@
 # `scripts/docs/`
 
 > Part of [`scripts/`](../scripts.md)  
-> **Measured:** 19 tracked files — 13× `.sh`, 4× `.awk`, 1× `.kt`, 1× `.tsv`
+> **Measured:** 18 tracked files — 12× `.sh`, 4× `.awk`, 1× `.kt`, 1× `.tsv`
 
 ### Scripts
 
 | Script | Purpose |
 |---|---|
-| `_deferred.sh` | Copyright 2026 Mifos Initiative |
 | `_kdoc-lib.sh` | the ONE upward walk from a declaration to the line that closes its KDoc. |
 | `api-docs-gen.sh` | scan-bounded: pure bash + grep/find/sed over one template module tree (RULE-CI-001). Never idea-layer. |
 | `api-index-gen.sh` | scan-bounded: reads only the GENERATED api-docs blocks under docs/ (RULE-CI-001). Never idea-layer. |

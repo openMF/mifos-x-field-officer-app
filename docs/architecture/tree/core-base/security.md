@@ -2,11 +2,11 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_SECURITY.md`
-> **Measured:** 43 Kotlin files, 7 test files
+> **Measured:** 44 Kotlin files, 7 test files
 
 ## Principal types
 
-`BiometricAuthenticator`, `BiometricResult`, `CertificatePinConfig`, `DeepLinkValidator`, `FailedAttemptTracker`, `FailureAction`, `SecureAuthManager`, `SecureNavHandler`, `SecureWiper`, `SecurityConfig`, `SecurityPolicy`, `SecurityState`, `SensitiveString`, `SessionManager`  …and 1 more
+`BiometricAuthenticator`, `BiometricResult`, `CertificatePinConfig`, `DeepLinkValidator`, `FailedAttemptTracker`, `FailureAction`, `ForegroundActivity`, `SecureAuthManager`, `SecureNavHandler`, `SecureWiper`, `SecurityConfig`, `SecurityPolicy`, `SecurityState`, `SensitiveString`  …and 2 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/security sha=8984236171d796e28cd9e5638a7b190a12719798 -->
+<!-- api-docs:begin module=core-base/security sha=6d909728c3010f6f06456dfaef4f4a5b0cc505b9 -->
 ## API reference
 
-_Generated from `core-base/security` at tree `8984236171d7` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/security` at tree `6d909728c301` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -32,16 +32,15 @@ expect class BiometricAuthenticator()
 ```
 Platform-agnostic biometric authentication interface.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/BiometricUnlock.kt:67</code></summary>
 
 ```kotlin
-    private val session: SessionRepository,
-    private val serverConfig: ServerConfigRepository,
-    private val biometrics: BiometricAuthenticator,
-) : BaseViewModel<SignInState, SignInEvent, SignInAction>(SignInState()) {
 
-    init {
-        // Biometric unlock is offered ONLY when there is a stored session to unlock INTO and the
+/** [BiometricUnlock] over core-base/security's [BiometricAuthenticator]. */
+class DeviceBiometricUnlock(private val authenticator: BiometricAuthenticator) : BiometricUnlock {
+    override val method: BiometricMethod = platformBiometricMethod
+
+    override fun isAvailable(): Boolean = authenticator.isAvailable()
 ```
 
 </details>
@@ -51,16 +50,16 @@ sealed class BiometricResult
 ```
 The outcome of one biometric prompt.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:176</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/BiometricUnlock.kt:73</code></summary>
 
 ```kotlin
-        viewModelScope.launch {
-            when (biometrics.authenticate(BIOMETRIC_REASON)) {
-                is BiometricResult.Success -> {
-                    // Re-affirming `isAuthenticated` is what also sets `isUnlocked` downstream.
-                    // Without it the root state machine sends an authenticated-but-locked user
-                    // straight back here, which is the bounce observed on device 2026-10-02.
-                    auth.resumeStoredSession()
+
+    override suspend fun authenticate(reason: String): BiometricOutcome = when (authenticator.authenticate(reason)) {
+        BiometricResult.Success -> BiometricOutcome.Success
+        is BiometricResult.Failure -> BiometricOutcome.Rejected
+        BiometricResult.Cancelled -> BiometricOutcome.Cancelled
+        BiometricResult.Unavailable -> BiometricOutcome.Unavailable
+    }
 ```
 
 </details>
@@ -411,7 +410,7 @@ val SecurityModule = module
 ```
 Zero-config security Koin module. Auto-detects build type via platform-specific `kpt.core.base.security.isReleaseBuild` and registers all security components with sensible defaults.
 
-<details><summary>Used in the template — <code>core-base/security/src/androidMain/kotlin/kpt/core/base/security/di/SecurityModule.android.kt:20</code></summary>
+<details><summary>Used in the template — <code>core-base/security/src/androidMain/kotlin/kpt/core/base/security/di/SecurityModule.android.kt:22</code></summary>
 
 ```kotlin
 
