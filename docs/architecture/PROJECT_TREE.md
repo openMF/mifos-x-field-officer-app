@@ -38,7 +38,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `app-profile/` | 212 | [`app-profile/`](tree/app-profile.md) |
+| `app-profile/` | 213 | [`app-profile/`](tree/app-profile.md) |
 | `gradle/` | 5 | [`gradle/`](tree/gradle.md) |
 | `secrets/` | 56 | [`secrets/`](tree/secrets.md) |
 
@@ -56,7 +56,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `scripts/` | 570 | [`scripts/`](tree/scripts.md) |
+| `scripts/` | 571 | [`scripts/`](tree/scripts.md) |
 | `sync/` | 16 | [`sync/`](tree/sync.md) |
 | `tests/` | 30 | [`tests/`](tree/tests.md) |
 
