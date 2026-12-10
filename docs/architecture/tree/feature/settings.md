@@ -1,9 +1,9 @@
 # `feature/settings/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 85 tracked files — 40× `.kt`, 20× `.xml`, 20× `.png`, 2× `.md`, 1× `.gitignore`
+> **Measured:** 108 tracked files — 47× `.kt`, 36× `.png`, 20× `.xml`, 2× `.md`, 1× `.gitignore`
 
-**40 Kotlin files** — 4 screen(s), 5 ViewModel(s).
+**47 Kotlin files** — 4 screen(s), 5 ViewModel(s).
 
 Screens: `NotificationScreen`, `ServerConfigScreen`, `SettingsScreen`, `SyncAndDraftsScreen`
 
@@ -37,10 +37,10 @@ optional (`SettingsBody#onLicensesClick`). The whole flow, including the committ
 `UserEditableSettings` is deliberately narrower than `UserData`, so a settings screen cannot write a
 session or lock field it has no business touching.
 
-<!-- api-docs:begin module=feature/settings sha=d08b4950fe19bd775780134baa29d206f4018ea0 -->
+<!-- api-docs:begin module=feature/settings sha=aaf12a31260c1ef5d7e0f62e7f78fadc2be954a0 -->
 ## API reference
 
-_Generated from `feature/settings` at tree `d08b4950fe19` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/settings` at tree `aaf12a31260c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -107,7 +107,7 @@ fun LanguageDialog(onDismiss: () -> Unit, viewModel: SettingsViewModel = koinVie
 ```
 The language picker, wired to `SettingsViewModel`.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:70</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:71</code></summary>
 
 ```kotlin
 ) {
@@ -126,7 +126,7 @@ fun LanguageDialog(
 ```
 The stateless language picker: the current `settings`, and `onChangeLanguage` for a pick.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:70</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:71</code></summary>
 
 ```kotlin
 ) {
@@ -183,7 +183,7 @@ fun PrivacySheet(onDismiss: () -> Unit, viewModel: SettingsViewModel = koinViewM
 ```
 Settings → Privacy, as a bottom sheet: the user's consent to usage analytics and crash reporting, each one switch, plus the link to the hosted privacy policy.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:71</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:72</code></summary>
 
 ```kotlin
     var showThemeDialog by rememberSaveable { mutableStateOf(false) }
@@ -202,7 +202,7 @@ fun PrivacySheet(
 ```
 Privacy sheet over explicit state — the testable overload.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:71</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:72</code></summary>
 
 ```kotlin
     var showThemeDialog by rememberSaveable { mutableStateOf(false) }
@@ -230,7 +230,7 @@ fun SettingsDialog(onDismiss: () -> Unit, viewModel: SettingsViewModel = koinVie
 ```
 The theme settings dialog, wired to `SettingsViewModel`.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:89</code></summary>
 
 ```kotlin
 
@@ -249,7 +249,7 @@ fun SettingsDialog(
 ```
 The stateless theme settings dialog: brand, dark mode and dynamic colour.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:89</code></summary>
 
 ```kotlin
 
@@ -449,6 +449,7 @@ Append-only test-tag registry for the settings feature. Consumed by Compose UI t
 
 - `const val ABOUT_ROW: String = "settings_about_row"` — The settings row that opens About.
 - `const val OFFLINE_SYNC_ROW: String = "settings_offline_sync_row"` — The settings row that opens offline sync.
+- `const val SECURITY_ROW: String = "settings_security_row"` — Settings › Security (feature appLock, security mode).
 - `const val PRIVACY_ROW: String = "settings_privacy_row"` — The Privacy row that opens `PrivacySheet`.
 - `const val SCREEN: String = "settings_screen"` — Root scaffold — always rendered regardless of dialog state.
 - `const val SHEET: String = "privacy_sheet"` — The bottom sheet root.
@@ -474,61 +475,99 @@ data object ServerConfigRoute
 ```
 The server-config screen.
 
+<details><summary>Used in the template — <code>feature/settings/src/commonTest/kotlin/kpt/feature/settings/serverconfig/CloseServerConfigUiTest.kt:44</code></summary>
+
+```kotlin
+                composable<TestHomeRoute> {}
+                composable<TestSignInRoute> {}
+                composable<ServerConfigRoute> {}
+            }
+        }
+        runOnIdle {
+            nav.navigate(ServerConfigRoute)
+```
+
+</details>
+
 ```kotlin
 fun NavController.navigateToServerConfig(navOptions: NavOptions? = null) =
 ```
 Opens the server-config screen.
 
 ```kotlin
-fun NavGraphBuilder.serverConfigDestination(onBackClick: () -> Unit)
+fun NavGraphBuilder.serverConfigDestination(
 ```
 Server-config destination, installed on the **ROOT** graph — deliberately NOT annotated `@FeatureDestination`.
+
+```kotlin
+fun NavController.closeServerConfig()
+```
+Closes the server screen if it is still on the back stack, and does nothing otherwise.
 
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt`
 
 ```kotlin
 fun ServerConfigScreen(
 ```
-Edits the Fineract server configuration — protocol, host, API path, port, tenant. Ported from `6b66e8a43:feature/settings/.../updateServer/UpdateServerConfigScreen.kt`.
+Server configuration — the approved D2a design (MIFOSAC-877).
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigRoute.kt:44</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigRoute.kt:51</code></summary>
 
 ```kotlin
-fun NavGraphBuilder.serverConfigDestination(onBackClick: () -> Unit) {
+) {
     composableWithPushTransitions<ServerConfigRoute> {
-        ServerConfigScreen(onBackClick = onBackClick)
-    }
-}
+        ServerConfigScreen(
+            onBackClick = onBackClick,
+            onReturnToSignIn = onReturnToSignIn,
+            onOpenSyncAndDrafts = onOpenSyncAndDrafts,
+        )
 ```
 
 </details>
 
+### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigTestTags.kt`
+
 ```kotlin
 object ServerConfigTestTags
 ```
-Stable handles for the server-config screen — asserted by UI tests, never shown to a user.
+Test tags of the server configuration screen (ui.yaml#components testTag), shared by previews, UI tests and Maestro.
 
-- `const val SCREEN = "server-config:screen"` — The server-config screen's root.
-- `const val LIVE = "server-config:live"` — The card describing the server the session is signed in to.
-- `const val LIVE_BADGE = "server-config:live-badge"` — The "Live" badge on a published instance.
-- `const val BACK = "server-config:back"` — The back button.
-- `const val PROTOCOL = "server-config:protocol"` — The protocol field.
-- `const val ENDPOINT = "server-config:endpoint"` — The end-point (host) field.
-- `const val API_PATH = "server-config:api-path"` — The API-path field.
-- `const val PORT = "server-config:port"` — The port field.
-- `const val TENANT = "server-config:tenant"` — The tenant field.
-- `const val INSTANCE_PREFIX = "server-config:instance:"` — Prefix of each named instance's tag; the instance id follows it.
-- `const val DEMO_HINT = "server-config:demo-hint"` — The hint explaining the demo servers.
-- `const val INSTANCES = "server-config:instances"` — The list of named instances.
-- `const val SWITCH_CONFIRM = "server-config:switch-confirm"` — The dialog confirming a sign-out to switch server.
-- `const val SAVE = "server-config:save"` — The save button.
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigList.kt:102</code></summary>
+
+```kotlin
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(16.dp)
+            .testTag(ServerConfigTestTags.IN_USE),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        IconTile(
+            AppIcons.CloudQueue,
+```
+
+</details>
+
+- `const val TOP_BAR = "server_config_top_bar"` — The top app bar.
+- `const val LOADING = "server_config_loading"` — The list-shaped shimmer while the first data loads.
+- `const val OFFLINE = "server_config_offline"` — "You're offline…" banner.
+- `const val IN_USE = "server_config_in_use"` — The server in use.
+- `const val OWN_ROW = "server_config_own_row"` — One of the officer's own servers.
+- `const val OWN_MENU = "server_config_own_menu"` — An own server's ⋮ menu.
+- `const val OWN_EMPTY = "server_config_own_empty"` — "No servers of your own yet".
+- `const val ADD = "server_config_add"` — Add server.
+- `const val USE = "server_config_use"` — Use on a row.
+- `const val DEMO_HEADER = "server_config_demo_header"` — The Try a demo header (collapsed or open).
+- `const val DEMO_UPDATED = "server_config_demo_updated"` — "Updated …".
+- `const val DEMO_ROW = "server_config_demo_row"` — One demo instance.
+- `const val DEMO_DETAILS = "server_config_demo_details"` — A demo instance's name and address: tap to see its details.
+- `const val FROM_DEMO_NOTICE = "server_config_from_demo_notice"` — The Add form's line saying its details came from a shared demo instance.
+  _…more members; read the file._
 
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt`
 
 ```kotlin
 class ServerConfigViewModel(
 ```
-Editor for the Fineract server configuration. Ported from `6b66e8a43:feature/settings/.../updateServer/UpdateServerConfigViewModel.kt`.
+Server configuration (D2a, MIFOSAC-877): the server in use, the officer's own servers, and the published demo instances with "Try as {role}".
 
 <details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/di/SettingsModule.kt:27</code></summary>
 
@@ -543,39 +582,87 @@ Editor for the Fineract server configuration. Ported from `6b66e8a43:feature/set
 </details>
 
 ```kotlin
-enum class ServerConfigField
+data class ServerConfigEdits(
 ```
-The five editable fields, so failures can be attributed to one.
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:210</code></summary>
+What the officer has changed on this screen; the rest of `ServerConfigUiState` comes from the repositories.
 
 ```kotlin
-                onChange = { viewModel.actionChannel.trySend(ServerConfigAction.ProtocolChanged(it)) },
-                label = stringResource(Res.string.feature_settings_server_protocol),
-                failure = state.failures[ServerConfigField.Protocol],
-                tag = ServerConfigTestTags.PROTOCOL,
-            )
-            Field(
-                value = state.config.endPoint,
+data class PendingSwitch(val serverId: String, val offerRole: String?)
+```
+A switch waiting for confirmation.
+
+```kotlin
+data class ServerConfigUiState(
+```
+Everything the server configuration screen renders.
+
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigList.kt:94</code></summary>
+
+```kotlin
+/** rounded-md surface-container-low p-4 gap-3: cloud tile, name + "In use" chip, host, tenant, signed in as. */
+@Composable
+internal fun InUseCard(state: ServerConfigUiState) {
+    val inUse = state.inUse ?: return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
 ```
 
 </details>
 
 ```kotlin
-data class ServerConfigState(
+data class ServerFormState(
 ```
-What the server-config screen shows: the fields, their validation, the named servers and the live session.
+The Add / Edit server form (full screen on phones, a dialog from 600dp).
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:277</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreenPreview.kt:70</code></summary>
 
 ```kotlin
- */
+)
+
+private val arinForm = ServerFormState(
+    name = arin.name,
+    address = "https://fineract.bancoarin.mx",
+    tenant = "arin",
+    advanced = true,
+```
+
+</details>
+
+```kotlin
+enum class ServerFormField
+```
+The form's fields, so a failure can be shown on its own field.
+
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerFormContent.kt:387</code></summary>
+
+```kotlin
+        label = Res.string.feature_settings_server_name,
+        error = Res.string.feature_settings_server_error_name.takeIf {
+            form.name.isNotEmpty() && ServerFormField.Name in failures
+        },
+        tag = ServerConfigTestTags.NAME,
+        capitalization = KeyboardCapitalization.Sentences,
+    )
+```
+
+</details>
+
+```kotlin
+sealed interface ServerDialog
+```
+The dialogs this screen shows.
+
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:423</code></summary>
+
+```kotlin
+/** Scrim on-surface/40 + a 342dp rounded-sheet surface-container-high card: headline-sm, body-md, text buttons. */
 @Composable
-private fun InstancePicker(state: ServerConfigState, onSelect: (String) -> Unit) {
-    val selected = state.selectedInstance
-    Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.instances.forEach { instance ->
-            InstanceRow(
+private fun ServerDialogs(dialog: ServerDialog, onAction: (ServerConfigAction) -> Unit) {
+    when (dialog) {
+        is ServerDialog.SwitchConfirm -> DialogCard(
+            title = stringResource(Res.string.feature_settings_server_switch_title, dialog.target),
+            body = stringResource(Res.string.feature_settings_server_switch_body, dialog.target),
 ```
 
 </details>
@@ -583,18 +670,18 @@ private fun InstancePicker(state: ServerConfigState, onSelect: (String) -> Unit)
 ```kotlin
 sealed interface ServerConfigAction
 ```
-What the officer did on the server-config screen.
+What the officer did on the server configuration screen.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:145</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigList.kt:158</code></summary>
 
 ```kotlin
-            Surface(tonalElevation = 3.dp, shadowElevation = 3.dp) {
-                Button(
-                    onClick = { viewModel.actionChannel.trySend(ServerConfigAction.Submit) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .imePadding()
+/** "Your servers": title-sm label, rows (or the empty illustration), the tonal Add server pill. */
+@Composable
+internal fun YourServers(state: ServerConfigUiState, onAction: (ServerConfigAction) -> Unit, wide: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(stringResource(Res.string.feature_settings_server_your_servers))
+        if (state.own.isEmpty()) {
+            Column(
 ```
 
 </details>
@@ -602,18 +689,18 @@ What the officer did on the server-config screen.
 ```kotlin
 sealed interface ServerConfigEvent
 ```
-One-off effects of the server-config screen, for the screen to act on.
+One-off effects of the server configuration screen.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:127</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:120</code></summary>
 
 ```kotlin
-                // Confirm, then leave — the original popped back with no confirmation, so a user
-                // could not tell a successful save from a dismissed screen.
-                ServerConfigEvent.Saved -> {
-                    snackbarHostState.showSnackbar(savedMessage)
-                    onBackClick()
+        viewModel.eventFlow.collect { event ->
+            when (event) {
+                ServerConfigEvent.ReturnToSignIn -> onReturnToSignIn()
+                ServerConfigEvent.OpenSyncAndDrafts -> onOpenSyncAndDrafts()
+                is ServerConfigEvent.NowUsing -> scope.launch {
+                    snackbar.showSnackbar(nowUsing.replace("%s", event.name))
                 }
-                ServerConfigEvent.Invalid -> snackbarHostState.showSnackbar(invalidMessage)
 ```
 
 </details>
@@ -625,7 +712,7 @@ fun SignOutDialog(state: SignOutState, onAction: (SignOutAction) -> Unit)
 ```
 The sign-out choice, shown while `SignOutState.confirming`. Stateless — `SignOutViewModel` owns it.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:97</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:99</code></summary>
 
 ```kotlin
     val signOut by signOutViewModel.stateFlow.collectAsStateWithLifecycle()
@@ -644,7 +731,7 @@ object SignOutTestTags
 ```
 Tags for the sign-out row and its confirm sheet.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsScreen.kt:160</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsScreen.kt:175</code></summary>
 
 ```kotlin
                     accentColor = MaterialTheme.colorScheme.error,
@@ -671,11 +758,11 @@ class SignOutViewModel(
 ```
 Sign-out, at the bottom of Settings (moved from the Profile tab, 2026-10-25). Local only, so it works offline — a field officer who cannot sign out without signal is stranded.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:68</code></summary>
 
 ```kotlin
-    onAboutClick: (() -> Unit)? = null,
     onOfflineSyncClick: (() -> Unit)? = null,
+    onSecurityClick: (() -> Unit)? = null,
     signOutViewModel: SignOutViewModel = koinViewModel(),
 ) {
     var showThemeDialog by rememberSaveable { mutableStateOf(false) }
@@ -728,10 +815,10 @@ sealed interface SignOutAction
 ```
 What the officer did in the sign-out flow.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:82</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsBody.kt:84</code></summary>
 
 ```kotlin
-        onOfflineSyncClick = onOfflineSyncClick,
+        onSecurityClick = onSecurityClick,
         onPrivacyClick = { showPrivacySheet = true },
         onSignOutClick = { signOutViewModel.trySendAction(SignOutAction.Requested) },
         modifier = modifier,
@@ -763,5 +850,5 @@ One-off effects of the sign-out flow, for the screen to act on.
 
 ---
 
-_29 type(s), 53 function(s)/property(ies); 82 carry KDoc at source; 0 authored example(s); 28 live call site(s)._
+_33 type(s), 55 function(s)/property(ies); 88 carry KDoc at source; 0 authored example(s); 32 live call site(s)._
 <!-- api-docs:end -->

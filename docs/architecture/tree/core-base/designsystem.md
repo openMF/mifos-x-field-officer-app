@@ -71,7 +71,7 @@ KptMaterialTheme {
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:62</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:61</code></summary>
 
 ```kotlin
     val financeColors = if (darkTheme) darkFinanceColors() else lightFinanceColors()
@@ -101,7 +101,7 @@ KptMaterialTheme(
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:62</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:61</code></summary>
 
 ```kotlin
     val financeColors = if (darkTheme) darkFinanceColors() else lightFinanceColors()
@@ -130,7 +130,7 @@ KptMaterialTheme(themeBuilder = { isDark ->
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:62</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:61</code></summary>
 
 ```kotlin
     val financeColors = if (darkTheme) darkFinanceColors() else lightFinanceColors()
@@ -623,16 +623,16 @@ fun KptShimmerLoadingBox(
 ```
 Animated shimmer placeholder box. **Future migration:** new call sites should prefer `KptProgress(KptProgress.Shimmer(...))` from `kpt.core.base.designsystem.component.progress` — the unified progress family.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardSkeleton.kt:140</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeSkeleton.kt:50</code></summary>
 
 ```kotlin
-            Bar(24.tw, 3.5f.tw, KptTheme.shapes.extraSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(2.tw)) {
-                repeat(4) { KptShimmerLoadingBox(Modifier.weight(1f).height(9.tw), shape = KptTheme.shapes.small) }
-            }
-        }
-        // recently opened: header bars, two bordered rows with a round avatar
-        Column(Modifier.padding(bottom = 2.tw), verticalArrangement = Arrangement.spacedBy(2.5f.tw)) {
+@Composable
+private fun Bar(width: Float, height: Dp, modifier: Modifier = Modifier, shape: Shape = RoundedMd) {
+    KptShimmerLoadingBox(
+        modifier = modifier.fillMaxWidth(width).height(height),
+        shape = shape,
+        shimmerColor = MaterialTheme.colorScheme.surfaceContainer,
+        highlightColor = MaterialTheme.colorScheme.surfaceContainerLow,
 ```
 
 </details>
@@ -1143,6 +1143,20 @@ interface Animatable
 ```
 Mixed into components with a tunable transition. See `theme/Motion.kt` for the shared durations; overriding per component is what makes an app's motion feel inconsistent.
 
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/PasscodePad.kt:55</code></summary>
+
+```kotlin
+@Composable
+internal fun PasscodeDots(entered: Int, length: Int, error: Boolean, shake: Int, modifier: Modifier = Modifier) {
+    val offset = remember { Animatable(0f) }
+    LaunchedEffect(shake) {
+        if (shake > 0) {
+            offset.animateTo(
+                targetValue = 0f,
+```
+
+</details>
+
 - `val animationDuration: Long` — Transition length in milliseconds. Prefer the shared values in `theme/Motion.kt`; a per-component number is what makes motion feel uneven.
 - `val animationEasing: androidx.compose.animation.core.Easing?` — Easing curve, or null for the theme's default.
 
@@ -1185,16 +1199,15 @@ interface KptColorScheme
 ```
 The full Material 3 color role set. Roles, not literal colors — a component asks for `onSurfaceVariant`, never a hex value, so light and dark themes and a fork's palette all work without touching the component.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:50</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:48</code></summary>
 
 ```kotlin
         androidTheme -> if (darkTheme) darkColorScheme() else lightColorScheme()
         else -> if (darkTheme) darkScheme else lightScheme
     }.toKptColorScheme()
 
-    val mifosTypography = Typography().toKptTypography(fontFamily)
-
-    val themeProvider = KptThemeProviderImpl(
+    // The type scale is the fork's (`Type.kt#appTypography`), as the colour schemes are (`ForkTheme.kt`).
+    val mifosTypography = appTypography
 ```
 
 </details>
@@ -1220,16 +1233,16 @@ interface KptTypography
 ```
 The Material 3 type scale — display through label, each in three sizes.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/Theme.kt:37</code></summary>
 
 ```kotlin
     }.toKptColorScheme()
 
-    val mifosTypography = Typography().toKptTypography(fontFamily)
+    val typography = mifosTypography().toKptTypography()
 
-    val themeProvider = KptThemeProviderImpl(
+    val theme = KptThemeProviderImpl(
         colors = colorScheme,
-        typography = mifosTypography,
+        typography = typography,
 ```
 
 </details>
@@ -1992,10 +2005,10 @@ data class KptThemeProviderImpl(
 ```
 Default `KptThemeProvider`, composing the five default scales into one design language.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:54</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:53</code></summary>
 
 ```kotlin
-    val mifosTypography = Typography().toKptTypography(fontFamily)
+    val mifosTypography = appTypography
 
     val themeProvider = KptThemeProviderImpl(
         colors = colorScheme,
@@ -2194,7 +2207,7 @@ val LocalMotion = staticCompositionLocalOf { Motion() }
 ```
 CompositionLocal carrying the app's motion scale — the shared durations and easings. Read this rather than hardcoding a duration: symmetric enter/exit timings are what make transitions feel like one system instead of per-screen choices.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:75</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:74</code></summary>
 
 ```kotlin
         CompositionLocalProvider(
@@ -2234,5 +2247,5 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithSlideTransitions(
 
 ---
 
-_66 type(s), 185 function(s)/property(ies); 241 carry KDoc at source; 21 authored example(s); 65 live call site(s)._
+_66 type(s), 185 function(s)/property(ies); 241 carry KDoc at source; 21 authored example(s); 66 live call site(s)._
 <!-- api-docs:end -->

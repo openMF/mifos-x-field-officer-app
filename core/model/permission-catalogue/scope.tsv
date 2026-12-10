@@ -34,7 +34,6 @@ CENTER	ASSOCIATEGROUPS	backlog
 CENTER	CLOSE	backlog	
 CENTER	DELETE	backlog	
 CENTER	DISASSOCIATEGROUPS	backlog	
-CENTER	SAVECOLLECTIONSHEET	backlog	
 CENTER	UPDATE	backlog	
 CHARGE	CREATE	not-in-app	organisation setup — web back office
 CHARGE	DELETE	not-in-app	organisation setup — web back office
@@ -191,7 +190,6 @@ GROUP	ASSOCIATECLIENTS	backlog
 GROUP	CLOSE	backlog	
 GROUP	DELETE	backlog	
 GROUP	DISASSOCIATECLIENTS	backlog	
-GROUP	SAVECOLLECTIONSHEET	backlog	
 GROUP	TRANSFERCLIENTS	backlog	
 GROUP	UNASSIGNROLE	backlog	
 GROUP	UNASSIGNSTAFF	backlog	
@@ -323,7 +321,6 @@ LOOKUPTABLE	READ	not-in-app	Survey setup (web back office)
 MEETING	CREATE	backlog	
 MEETING	DELETE	backlog	
 MEETING	READ	backlog	
-MEETING	SAVEORUPDATEATTENDANCE	backlog	
 MEETING	UPDATE	backlog	
 OFFICE	CREATE	not-in-app	organisation setup — web back office
 OFFICE	READ	not-in-app	read only through other screens' templates; no screen of its own

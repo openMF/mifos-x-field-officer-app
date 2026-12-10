@@ -135,16 +135,16 @@ enum class AccessPointKind
 ```
 Transport kind of a declared network access point.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:39</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:133</code></summary>
 
 ```kotlin
-        AccessPoint(
-            id = "mifos",
-            kind = AccessPointKind.REST,
-            baseUrl = "https://apis.mifos.community/",
-            basePath = "1.0/field/v1/",
-            loggableHost = "apis.mifos.community",
-            auth = AuthScheme.BASIC,
+                AccessPoint(
+                    id = "mifos",
+                    kind = AccessPointKind.REST,
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
+                    headers = listOf(HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1")),
+                    isMain = true,
 ```
 
 </details>
@@ -154,16 +154,16 @@ data class AccessPoint(
 ```
 One declared network access point — a named endpoint the app talks to.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:131</code></summary>
 
 ```kotlin
-    // `type` defaults to UrlType(id.uppercase()) — value-class-equal to the AppUrlTypes.* constants.
-    /** This project's declared access points, in app-profile order. */
-    val points: List<AccessPoint> = listOf(
-        AccessPoint(
-            id = "mifos",
-            kind = AccessPointKind.REST,
-            baseUrl = "https://apis.mifos.community/",
+        AccessPointRegistry(
+            listOf(
+                AccessPoint(
+                    id = "mifos",
+                    kind = AccessPointKind.REST,
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
 ```
 
 </details>
@@ -441,16 +441,16 @@ data class HeaderSpec(
 ```
 A header an access point sends on every request, declared in `app-profile/app.yaml#network.access_points[].headers[]`. Two kinds, because they have different lifetimes: - **static** (`value` set) — known at build time.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:46</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:136</code></summary>
 
 ```kotlin
-            isMain = true,
-            headers = listOf(
-                HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1"),
-                HeaderSpec(name = "Authorization", runtimeKey = "mifos.auth"),
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
+                    headers = listOf(HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1")),
+                    isMain = true,
+                ),
             ),
         ),
-        AccessPoint(
 ```
 
 </details>
@@ -612,16 +612,16 @@ class NetworkConfigRepository(
 ```
 The app's network configs at runtime: every access point app-profile declares, changeable, plus any added at runtime — with one of them MAIN. **Main.** App-profile marks one access point `main: true`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:44</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:42</code></summary>
 
 ```kotlin
-    // server-config screen's five fields. One persisted source for the screen and the HTTP client.
-    single<ServerConfigSource> {
-        val networkConfigs = get<NetworkConfigRepository>()
-        ServerConfigSource {
-            networkConfigs.configs.map {
-                requireNotNull(networkConfigs.mainConfig()) { "app-profile marks no main access point" }
-                    .toServerConfig()
+    private val preferences: ForkPreferencesRepository,
+    private val storeCacheManager: StoreCacheManager,
+    private val networkConfigs: NetworkConfigRepository,
+) : AuthCommandRepository {
+
+    override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
+        gateway.command(
 ```
 
 </details>

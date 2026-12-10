@@ -12,20 +12,20 @@
 | `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
 | `cmp-web/` | 25 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
-| `cmp-navigation/` | 68 | [`cmp-navigation/`](tree/cmp-navigation.md) |
+| `cmp-navigation/` | 71 | [`cmp-navigation/`](tree/cmp-navigation.md) |
 
 ## Features
 
 | Area | Files | Page |
 |---|---:|---|
-| `feature/` | 1017 | [`feature/`](tree/feature.md) |
+| `feature/` | 1165 | [`feature/`](tree/feature.md) |
 
 ## Core layers
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1398 | [`core/`](tree/core.md) |
-| `core-base/` | 515 | [`core-base/`](tree/core-base.md) |
+| `core/` | 1460 | [`core/`](tree/core.md) |
+| `core-base/` | 516 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
 
@@ -78,6 +78,6 @@ oversight. A directory missing from a map reads the same as one nobody looked at
 | `.swiftpm-locks/` | 51 | generated SwiftPM resolution locks |
 | `META-INF/` | 1 | one service-registration file |
 | `config/` | 1 | the detekt config — documented where detekt is configured |
-| `docs/` | 153 | this documentation tree |
+| `docs/` | 154 | this documentation tree |
 | `kotlin-js-store/` | 2 | generated yarn.lock for Kotlin/JS |
 | `spotless/` | 1 | the license-header template applied by Spotless |

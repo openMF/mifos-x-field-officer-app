@@ -223,15 +223,16 @@ data class DashboardProgressState(
 ```
 Aggregate progress snapshot for a multi-card dashboard.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:79</code></summary>
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/dashboard/DashboardLoadingProgress.kt:45</code></summary>
 
 ```kotlin
-) {
-    val states = state.cards.map { it.state }
-    val progress = states.toDashboardProgressState()
-    val allLoading = states.isNotEmpty() && states.all { it == ScreenState.Loading }
-    val allFailed = states.isNotEmpty() && states.all { it is ScreenState.Error || it is ScreenState.NoNetwork }
-    val offline = states.any { it is ScreenState.NoNetwork }
+ * ```
+ */
+fun Flow<List<ScreenState<*>>>.aggregateDashboardProgress(): Flow<DashboardProgressState> =
+    map { states -> states.toDashboardProgressState() }
+
+/**
+ * Pure conversion from a list of per-card states to a single [DashboardProgressState].
 ```
 
 </details>
@@ -242,20 +243,6 @@ Aggregate progress snapshot for a multi-card dashboard.
 fun <T> IndependentCardLayout(
 ```
 Renders a vertical stack of cards where each card carries its OWN `ScreenState` — so a slow card can still spin while a fast one shows content, and a single failed fetch only ruins one card instead of blanking the whole dashboard.
-
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:174</code></summary>
-
-```kotlin
-    if (indices.isEmpty()) return
-    val slots = indices.map { state.cards[it] }
-    IndependentCardLayout(
-        states = indices.map { states[it] },
-        onRetry = { i -> onRetry(slots[i].id) },
-        cardChrome = { i, card ->
-            Section(
-```
-
-</details>
 
 ```kotlin
 fun <T> IndependentCardLayout(
@@ -268,20 +255,6 @@ Direct `ScreenDataStream` overload of `IndependentCardLayout` — one Store5 rea
 IndependentCardLayout(
     streams = listOf(viewModel.loansStream, viewModel.billsStream, viewModel.ratesStream),
 ) { index, data, _ -> DashboardCard(index, data) }
-```
-
-</details>
-
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:174</code></summary>
-
-```kotlin
-    if (indices.isEmpty()) return
-    val slots = indices.map { state.cards[it] }
-    IndependentCardLayout(
-        states = indices.map { states[it] },
-        onRetry = { i -> onRetry(slots[i].id) },
-        cardChrome = { i, card ->
-            Section(
 ```
 
 </details>
@@ -1010,7 +983,7 @@ fun KptTheme(content: @Composable () -> Unit) {
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:59</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:58</code></summary>
 
 ```kotlin
     )
@@ -1161,7 +1134,7 @@ CompositionLocalProvider(LocalScreenStateDefaults provides myDefaults) { App() }
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:78</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:77</code></summary>
 
 ```kotlin
             LocalSpacing provides Spacing(),
@@ -2023,5 +1996,5 @@ How a `BaseMutationViewModel` handles its submit — the single knob that replac
 
 ---
 
-_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 63 live call site(s)._
+_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 61 live call site(s)._
 <!-- api-docs:end -->

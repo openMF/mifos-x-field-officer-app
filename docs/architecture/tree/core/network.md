@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 113 Kotlin files, 20 test files
+> **Measured:** 115 Kotlin files, 21 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 118 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 121 more
 
 <!-- scaffold:end -->
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=0d8da730141c9d5ad942772f6d019d39b4adc32e -->
+<!-- api-docs:begin module=core/network sha=05cff52d1c5ff5d8b6a91097b84bfd40887f3636 -->
 ## API reference
 
-_Generated from `core/network` at tree `0d8da730141c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `05cff52d1c5f` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -274,7 +274,7 @@ interface AuthApi
 ```
 Fineract authentication.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:38</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = AuthCommandRepository::class)
@@ -283,7 +283,7 @@ internal class AuthCommandRepositoryImpl(
     private val gateway: MutationGateway,
     private val preferences: ForkPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
-) : AuthCommandRepository {
+    private val networkConfigs: NetworkConfigRepository,
 ```
 
 </details>
@@ -319,7 +319,7 @@ internal class CenterCommandRepositoryImpl(
 - `suspend fun getCenterWithGroupMembersAndCollectionMeetingCalendar(` — Reads a centre with its groups and its collection-meeting calendar.
 - `suspend fun getAllCentersInOffice(` — Reads the centres of one office.
 - `suspend fun getAllGroupsForCenter(@Path("centerId") centerId: Int): CenterWithAssociations` — Reads a centre with its groups.
-- `suspend fun getCentrePinpointLocations(@Path("centerId") centerId: Int): List<CentreLocation>` — Reads the centre's saved meeting place from the `centre_pinpoint_location` datatable (apptable `m_center`, multi-row; columns `place_id`, `place_address`, `latitude`, `longitude`; link column `center_id`). A tenant without the table answers 404 and Home hides distance, thumbnail and Directions. Registration payload: `server-layer/endpoints/datatables.md#centre_pinpoint_location` in the workspace.
+- `suspend fun getCentrePinpointLocations(@Path("centerId") centerId: Int): List<CentreLocation>` — Reads the centre's saved meeting place: the `centre_pinpoint_location` datatable (apptable `m_center`, multi-row), the centre's twin of `client_pinpoint_location`.
 - `suspend fun getCollectionSheet(` — Generates the centre's collection sheet for a meeting.
 - `suspend fun saveCollectionSheet(` — Saves a centre's collection sheet.
 - `suspend fun saveCollectionSheetAsync(` — Saves a centre's collection sheet and returns the raw response.
@@ -355,7 +355,7 @@ data class GetCentersResponse(
 ```
 GetCentersResponse
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/center/api/CenterApi.kt:78</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/center/api/CenterApi.kt:79</code></summary>
 
 ```kotlin
         @Query("dateFormat") dateFormat: String? = null,
@@ -618,6 +618,8 @@ A client classification offered by the client template.
     /** The client's classification. */
     val clientClassification: GetClientClassificationOptions? = null,
 
+    /** When the client was submitted (`timeline.submittedOnDate`). */
+    val timeline: GetClientTimelineRef? = null,
 )
 ```
 
@@ -780,6 +782,11 @@ _No KDoc at source._
 ```
 
 </details>
+
+```kotlin
+data class GetClientTimelineRef(val submittedOnDate: List<Int>? = null)
+```
+The part of a client's timeline the client list carries.
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/client/dto/GetClientsResponse.kt`
 
@@ -946,7 +953,7 @@ interface CollectionSheetApi
 ```
 Created by Tarun on 06-07-2017.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:65</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = CollectionSheetCommandRepository::class)
@@ -976,7 +983,7 @@ interface DashboardApi
 ```
 Reads behind the home dashboard that no other feature needed. Every figure is computed from these, never from a report.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:67</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:72</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "dashboardUser:{key}", params = ["key:String"])
@@ -991,7 +998,8 @@ fun provideDashboardUserStore(
 </details>
 
 - `suspend fun getUser(@Path("userId") userId: Long): AppUserDto` — A user may always read their own record — it carries the staff link that scopes the dashboard.
-- `suspend fun getBusinessDate(): BusinessDateDto` — The date every "today" on the dashboard means — never the device clock.
+- `suspend fun getBusinessDate(): BusinessDateDto` — The stored business date — what "today" means while the tenant has business dates switched on.
+- `suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto` — One global setting by name; Home reads `enable-business-date` to know whether the business date is in force.
 - `suspend fun getLoans(` — Loans by status (100 pending approval, 200 approved, 300 active). No officer filter exists on this endpoint.
 - `suspend fun batch(` — Fineract's batch API: many reads in ONE round-trip, each answered independently (`enclosingTransaction=false`).
 - `suspend fun getSavingsAccounts(` — Reads one page of savings accounts.
@@ -1003,14 +1011,14 @@ data class AppUserDto(
 ```
 `GET users/{userId}` — the signed-in user's own record; `staff` is the link that scopes their book.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:34</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:35</code></summary>
 
 ```kotlin
     /** A user may always read their own record — it carries the staff link that scopes the dashboard. */
     @GET("users/{userId}")
     suspend fun getUser(@Path("userId") userId: Long): AppUserDto
 
-    /** The date every "today" on the dashboard means — never the device clock. */
+    /** The stored business date — what "today" means while the tenant has business dates switched on. */
     @GET("businessdate/BUSINESS_DATE")
     suspend fun getBusinessDate(): BusinessDateDto
 ```
@@ -1032,12 +1040,31 @@ data class BusinessDateDto(val type: String? = null, val date: List<Int> = empty
 ```
 `GET businessdate/BUSINESS_DATE` — `date` is Fineract's `[year, month, day]` array.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:39</code></summary>
 
 ```kotlin
-    /** The date every "today" on the dashboard means — never the device clock. */
+    /** The stored business date — what "today" means while the tenant has business dates switched on. */
     @GET("businessdate/BUSINESS_DATE")
     suspend fun getBusinessDate(): BusinessDateDto
+
+    /** One global setting by name; Home reads `enable-business-date` to know whether the business date is in force. */
+    @GET("configurations/name/{name}")
+    suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto
+```
+
+</details>
+
+```kotlin
+data class GlobalConfigurationDto(val name: String? = null, val enabled: Boolean = false)
+```
+One Fineract global setting.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:43</code></summary>
+
+```kotlin
+    /** One global setting by name; Home reads `enable-business-date` to know whether the business date is in force. */
+    @GET("configurations/name/{name}")
+    suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto
 
     /** Loans by status (100 pending approval, 200 approved, 300 active). No officer filter exists on this endpoint. */
     @GET("loans")
@@ -1047,7 +1074,7 @@ data class BusinessDateDto(val type: String? = null, val date: List<Int> = empty
 </details>
 
 ```kotlin
-data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null)
+data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null, val inMultiplesOf: Int? = null)
 ```
 Reference to a currency embedded in another payload.
 
@@ -1071,7 +1098,7 @@ data class LoanSummaryRefDto(
 Reference to a loan summary embedded in another payload.
 
 ```kotlin
-data class LoanTimelineRefDto(val submittedByUsername: String? = null)
+data class LoanTimelineRefDto(val submittedByUsername: String? = null, val submittedOnDate: List<Int>? = null)
 ```
 Reference to a loan timeline embedded in another payload.
 
@@ -1080,7 +1107,7 @@ data class LoanListItemDto(
 ```
 Wire shape of a loan list item.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:118</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:138</code></summary>
 
 ```kotlin
             do {
@@ -1104,7 +1131,7 @@ data class LoanListPageDto(val totalFilteredRecords: Int = 0, val pageItems: Lis
 ```
 One page of loan list results.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:53</code></summary>
 
 ```kotlin
         @Query("orderBy") orderBy: String = "id",
@@ -1133,7 +1160,7 @@ data class SavingsListPageDto(val totalFilteredRecords: Int = 0, val pageItems: 
 ```
 One page of savings list results.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:67</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:72</code></summary>
 
 ```kotlin
         @Query("offset") offset: Int,
@@ -1149,7 +1176,7 @@ data class LoanScheduleDto(
 ```
 `GET loans/{id}?associations=repaymentSchedule` — only what Today's collections reads.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:189</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:209</code></summary>
 
 ```kotlin
             error("Client request(POST batches) invalid: ${first.statusCode}. Text: \"${first.body.orEmpty()}\"")
@@ -1206,7 +1233,7 @@ data class BatchRequestDto(
 ```
 One request inside `POST batches`; `relativeUrl` is relative to the API root (`loans/7?…`).
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:58</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:63</code></summary>
 
 ```kotlin
     @POST("batches")
@@ -1225,7 +1252,7 @@ data class BatchResponseDto(val requestId: Long = 0, val statusCode: Int = 0, va
 ```
 Its answer: `body` is the JSON the single request would have returned, as a string.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:60</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:65</code></summary>
 
 ```kotlin
         @Body requests: List<BatchRequestDto>,
@@ -2229,16 +2256,16 @@ interface RunReportsApi
 ```
 Created by Rajan Maurya on 05/02/17.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/report/ReportKeyedReadStores.kt:84</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/PortfolioKey.kt:39</code></summary>
 
 ```kotlin
-@CacheKey(fn = "forKey", key = "reportGetReportFullParameterList:{key}", params = ["key:String"])
-fun provideGetReportFullParameterListStore(
+@CacheKey(fn = "forKey", key = "dashboardPortfolio:{key}", params = ["key:String"])
+fun provideDashboardPortfolioStore(
     runReportsApi: RunReportsApi,
     cache: ApiResponseCacheDao,
-): Store<GetReportFullParameterListKey, FullParameterListResponse> = cachedRead(
+): Store<PortfolioKey, List<PortfolioBook>> = cachedRead(
     dao = cache,
-    keyOf = { key -> AppCacheKeys.ReportGetReportFullParameterList.forKey("${key.reportName}:${key.parameterType}") },
+    keyOf = { key -> AppCacheKeys.DashboardPortfolio.forKey(key.cacheId()) },
 ```
 
 </details>
@@ -2399,16 +2426,16 @@ interface SearchApi
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/search/SearchKeyedReadStores.kt:30</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/search/GlobalSearchStore.kt:56</code></summary>
 
 ```kotlin
-@CacheKey(fn = "forKey", key = "searchSearchResources:{key}", params = ["key:String"])
-fun provideSearchResourcesStore(
+@CacheKey(fn = "forKey", key = "globalSearch:{key}", params = ["key:String"])
+fun provideGlobalSearchStore(
     searchApi: SearchApi,
     cache: ApiResponseCacheDao,
-): Store<SearchResourcesKey, List<SearchedEntity>> = cachedRead(
-    dao = cache,
-    keyOf = { key -> AppCacheKeys.SearchSearchResources.forKey("${key.query}:${key.resource}:${key.exactMatch}") },
+    centres: CenterDao,
+): Store<GlobalSearchKey, List<SearchHit>> = globalSearchStore(
+    fetch = { key ->
 ```
 
 </details>
@@ -2422,7 +2449,7 @@ object AppServerConfig
 ```
 The server the app ships pointed at, as the server-config SCREEN describes one — DERIVED from the generated `mifos` access point, never written a second time.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:46</code></summary>
 
 ```kotlin
 ) : ServerConfigRepository {
@@ -2483,6 +2510,26 @@ The list that ships in the app — also the fallback a remote loader must use.
             bundled,
             provideServerInstancesStore(
                 FakeServerInstanceApi(remoteRows, isConfigured = false),
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/server/ServerProbe.kt`
+
+```kotlin
+class ServerProbe(private val client: HttpClient)
+```
+Test connection (D2a, api.yaml#testConnection): does a Mifos X server answer at this address, and does it know this tenant?
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:43</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.ServerInstances) private val instancesStore: Store<Unit, List<ServerInstance>>,
+    private val ownServerDao: OwnServerDao,
+    private val probe: ServerProbe,
+) : ServerConfigRepository {
+
+    override val defaultConfig: ServerConfig = AppServerConfig.DEFAULT
 ```
 
 </details>
@@ -2554,5 +2601,5 @@ Created by Nasim Banu on 28,January,2016.
 
 ---
 
-_129 type(s), 200 function(s)/property(ies); 307 carry KDoc at source; 2 authored example(s); 97 live call site(s)._
+_132 type(s), 202 function(s)/property(ies); 312 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
 <!-- api-docs:end -->

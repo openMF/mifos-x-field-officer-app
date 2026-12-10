@@ -1,7 +1,7 @@
 # `feature/signin/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 21 tracked files — 9× `.kt`, 7× `.png`, 2× `.md`, 2× `.xml`, 1× `.kts`
+> **Measured:** 28 tracked files — 14× `.png`, 9× `.kt`, 2× `.md`, 2× `.xml`, 1× `.kts`
 
 **9 Kotlin files** — 1 screen(s), 1 ViewModel(s).
 
@@ -9,7 +9,7 @@ Screens: `SignInScreen`
 
 ViewModels: `SignInViewModel`
 
-**Consumes:** `core/store/auth`, `core/store/serverconfig`, `core/store/session`, `core/store/testing`
+**Consumes:** `core/store/applock`, `core/store/auth`, `core/store/serverconfig`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `SignInViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/signin sha=3bc0150b34c12088b12c2b3beb23ddc753a76c48 -->
+<!-- api-docs:begin module=feature/signin sha=87d03d7401f1dec863c575ed3a44304ab125f9ad -->
 ## API reference
 
-_Generated from `feature/signin` at tree `3bc0150b34c1` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/signin` at tree `87d03d7401f1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -37,14 +37,28 @@ rather than re-declaring what they already own.
 ### `feature/signin/src/commonMain/kotlin/kpt/feature/signin/SignInRoute.kt`
 
 ```kotlin
-data object SignInRoute
+data class SignInRoute(val reason: String? = null)
 ```
 The sign-in screen.
 
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:58</code></summary>
+
 ```kotlin
-fun NavController.navigateToSignIn(navOptions: NavOptions? = null) = navigate(SignInRoute, navOptions)
+        // opens this screen by itself when the session ends — and a route argument still works.
+        showSignedOutNotice = signOutNotice.take() ||
+            savedStateHandle.get<String>(SignInRoute.REASON_KEY) == SignInRoute.REASON_APP_LOCK_ATTEMPTS,
+    ),
+) {
+
+    init {
 ```
-Opens the sign-in screen.
+
+</details>
+
+```kotlin
+fun NavController.navigateToSignIn(navOptions: NavOptions? = null, reason: String? = null) =
+```
+Opens the sign-in screen; `reason` explains a sign-out the officer did not choose.
 
 ```kotlin
 fun NavGraphBuilder.signInDestination(
@@ -63,9 +77,9 @@ Koin bindings for the sign-in feature's view model.
 ```kotlin
 fun SignInScreen(
 ```
-Sign-in screen. **UI source: the stitch renders under `idea-layer/mockups/signin/stitch/`** — the highest design tier on disk, so per RULE-UI-SOURCE-001 US9 this file is converted from them, not from `ui.yaml`.
+Sign-in screen — the approved D2 design (MIFOSAC-858, variant C).
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/SignInRoute.kt:38</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/SignInRoute.kt:53</code></summary>
 
 ```kotlin
 ) {
@@ -86,16 +100,16 @@ object SignInTestTags
 ```
 Stable handles for the login screen — asserted by UI tests, never shown to a user.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:213</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:192</code></summary>
 
 ```kotlin
-                    .adaptiveContentWidth(ContentWidth.Form)
-                    .padding(horizontal = 24.dp)
-                    .testTag(SignInTestTags.SCREEN),
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                // ui.yaml#components.instance_chip — REPLACES v1's blind "Update Server
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .testTag(SignInTestTags.SCREEN),
+    ) {
+        val windowWidth = maxWidth
+        val windowHeight = maxHeight
+        val form: @Composable (Modifier) -> Unit = { contentModifier ->
 ```
 
 </details>
@@ -103,17 +117,17 @@ Stable handles for the login screen — asserted by UI tests, never shown to a u
 - `const val SCREEN = "signin:screen"` — The sign-in screen's root.
 - `const val USERNAME = "signin:username"` — The username field.
 - `const val PASSWORD = "signin:password"` — The password field.
-- `const val DEMO_CREDENTIALS = "signin:demo-credentials"` — The demo-account chooser.
 - `const val SUBMIT = "signin:submit"` — The sign-in button.
 - `const val ERROR = "signin:error"` — The error message under the form.
 - `const val PROGRESS = "signin:progress"` — The progress shown while signing in.
-- `const val LOGO = "signin:logo"` — Restored in S1 T3 — absent from the authored replacement.
+- `const val LOGO = BRAND_LOGO_TAG` — Restored in S1 T3 — absent from the authored replacement.
 - `const val TITLE = "signin:title"` — The headline + prompt block. The stitch mockup renders TWO lines here (app name, then the prompt); the pre-migration screen rendered only the prompt.
 - `const val PROGRESS_OVERLAY = "signin:progress-overlay"` — The modal submit overlay (`ui.yaml#components.progress_overlay`, RE-EXTRACT D4). Distinct from `PROGRESS`: the port replaced the login button with an inline spinner, which is what PROGRESS tagged.
 - `const val PASSWORD_TOGGLE = "signin:password-toggle"` — The password visibility toggle. It renders only while the password field has NO error — on error the slot becomes a non-interactive error icon (ui.yaml#password_field.trailing_slot).
 - `const val INSTANCE_CHIP = "signin:instance-chip"` — The instance chip: which Fineract host/tenant this sign-in targets. Replaces v1's blind full-width server-config button, whose tag is retired in v2.
 - `const val CONSENT = "signin:consent"` — The legal consent line, pinned at the bottom. Absent in v1.
-- `const val BIOMETRIC = "signin:biometric"` — Biometric unlock. Present ONLY when there is a stored session AND the device can perform it, so a test asserting its absence is asserting a real product rule, not a layout accident.
+- `const val LOCKOUT_NOTICE = "signin:lockout-notice"` — Warn-before-lock and locked banners. Absent in v1, which had no throttle at all.
+- `const val USERNAME_ERROR_ICON = "signin:username-error-icon"` — Trailing error icons, shown per field when that field's rule failed (D2 / D3).
   _…more members; read the file._
 
 ### `feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt`
@@ -137,9 +151,9 @@ val SignInModule = module {
 ```kotlin
 data class SignInState(
 ```
-What the sign-in screen shows: the typed credentials, the server, lockout progress and the biometric shortcut.
+What the sign-in screen shows: the typed credentials, the server, lockout progress and the standing notices.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:170</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:176</code></summary>
 
 ```kotlin
 @Composable
@@ -158,16 +172,16 @@ enum class SignInError
 ```
 Distinct causes, because the officer's next step differs for each.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:340</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:367</code></summary>
 
 ```kotlin
-        // the server rejected it with a message the user could do nothing about.
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-        isError = state.error == SignInError.UsernameTooShort,
-        errorText = (state.error == SignInError.UsernameTooShort)
-            .takeIf { it }
-            ?.let { stringResource(Res.string.feature_signin_error_username_length) },
-        // D2 — v1 renders a trailing error icon on this field when its rule failed.
+        // form gap-4.
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val usernameInvalid = state.error == SignInError.UsernameTooShort
+            SignInTextField(
+                value = state.username,
+                onValueChange = { onAction(SignInAction.UsernameChanged(it)) },
+                label = stringResource(Res.string.feature_signin_username),
 ```
 
 </details>
@@ -177,7 +191,7 @@ sealed interface SignInAction
 ```
 What the officer did on the sign-in screen.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:171</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:177</code></summary>
 
 ```kotlin
 internal fun SignInContent(
@@ -196,7 +210,7 @@ sealed interface SignInEvent
 ```
 One-off effects of the sign-in screen, for the screen to act on.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:151</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:157</code></summary>
 
 ```kotlin
         viewModel.eventFlow.collect { event ->
@@ -211,5 +225,5 @@ One-off effects of the sign-in screen, for the screen to act on.
 
 ---
 
-_7 type(s), 18 function(s)/property(ies); 25 carry KDoc at source; 0 authored example(s); 7 live call site(s)._
+_7 type(s), 18 function(s)/property(ies); 25 carry KDoc at source; 0 authored example(s); 8 live call site(s)._
 <!-- api-docs:end -->

@@ -57,10 +57,16 @@ val fontFamily: FontFamily
  */
 val appTypography: KptTypography
     @Composable get() {
+        /** The app's font family, read once for every style. */
         val family = fontFamily
-        // From Material's own style, not a bare TextStyle(): that keeps M3's platform style and line-height alignment,
-        // so a 36sp line is a 36dp box as in the frames rather than a trimmed one.
+
+        /**
+         * From Material's own style, not a bare TextStyle(): that keeps M3's platform style and line-height alignment,
+         * so a 36sp line is a 36dp box as in the frames rather than a trimmed one.
+         */
         val base = Typography().bodyLarge
+
+        /** One D1 style: [base] in [family] at the frame's size, line height, tracking and weight. */
         fun d1(size: Int, lineHeight: Int, tracking: TextUnit, weight: FontWeight) = base.copy(
             fontFamily = family,
             fontWeight = weight,

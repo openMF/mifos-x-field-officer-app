@@ -5,10 +5,10 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 157 | offered, behind its permission check |
+| Implemented | 160 | offered, behind its permission check |
 | Built, not gated | 0 | offered, but the permission check is not wired yet |
 | Planned | 19 | scheduled (ticket or PR) |
-| Backlog | 220 | belongs in the field app, not scheduled |
+| Backlog | 217 | belongs in the field app, not scheduled |
 | Not in this app | 340 | belongs in the web back office |
 | **Total** | **736** | |
 
@@ -19,16 +19,16 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | CLIENT | 9 | 0 | 0 | 12 | 0 | 21 |
 | SAVINGSACCOUNT | 6 | 0 | 0 | 10 | 15 | 31 |
 | LOAN | 5 | 0 | 13 | 21 | 21 | 60 |
+| CENTER | 4 | 0 | 0 | 5 | 0 | 9 |
 | CLIENTNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
 | DOCUMENT | 4 | 0 | 0 | 0 | 0 | 4 |
+| GROUP | 4 | 0 | 0 | 11 | 0 | 15 |
 | GROUPNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
 | LOANNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
 | RESCHEDULELOAN | 4 | 0 | 0 | 0 | 0 | 4 |
 | SAVINGSACCOUNTCHARGE | 4 | 0 | 0 | 2 | 1 | 7 |
-| CENTER | 3 | 0 | 0 | 6 | 0 | 9 |
 | CLIENTCHARGE | 3 | 0 | 0 | 2 | 1 | 6 |
 | CLIENTIDENTIFIER | 3 | 0 | 0 | 1 | 0 | 4 |
-| GROUP | 3 | 0 | 0 | 12 | 0 | 15 |
 | LOANCHARGE | 3 | 0 | 0 | 2 | 2 | 7 |
 | ADDRESS | 2 | 0 | 0 | 2 | 0 | 4 |
 | CLIENTIMAGE | 2 | 0 | 0 | 2 | 0 | 4 |
@@ -107,6 +107,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Loans Pending Approval | 1 | 0 | 0 | 0 | 0 | 1 |
 | Loans disbursed to clients - Email | 1 | 0 | 0 | 0 | 0 | 1 |
 | Loans in arrears - Email | 1 | 0 | 0 | 0 | 0 | 1 |
+| MEETING | 1 | 0 | 0 | 4 | 0 | 5 |
 | Obligation Met Loans Details | 1 | 0 | 0 | 0 | 0 | 1 |
 | Obligation Met Loans Summary | 1 | 0 | 0 | 0 | 0 | 1 |
 | Portfolio at Risk | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -181,7 +182,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | LOAN_COLLATERAL_PRODUCT | 0 | 0 | 0 | 0 | 1 | 1 |
 | LOAN_ORIGINATOR | 0 | 0 | 1 | 5 | 0 | 6 |
 | LOOKUPTABLE | 0 | 0 | 0 | 0 | 2 | 2 |
-| MEETING | 0 | 0 | 0 | 5 | 0 | 5 |
 | OFFICE | 0 | 0 | 0 | 0 | 3 | 3 |
 | OFFICETRANSACTION | 0 | 0 | 0 | 0 | 3 | 3 |
 | ORGANISATIONCREDITBUREAU | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -239,7 +239,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | 0 | 0 | 0 | 2 | 0 | 2 |
 | likelihood | 0 | 0 | 0 | 0 | 1 | 1 |
 
-## Implemented (157)
+## Implemented (160)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -268,6 +268,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | CENTER | ACTIVATE | `ACTIVATE_CENTER` |  |
 | CENTER | CREATE | `CREATE_CENTER` |  |
 | CENTER | READ | `READ_CENTER` |  |
+| CENTER | SAVECOLLECTIONSHEET | `SAVECOLLECTIONSHEET_CENTER` |  |
 | CLIENT | ACTIVATE | `ACTIVATE_CLIENT` |  |
 | CLIENT | ASSIGNSTAFF | `ASSIGNSTAFF_CLIENT` |  |
 | CLIENT | CLOSE | `CLOSE_CLIENT` |  |
@@ -325,6 +326,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | GROUP | ACTIVATE | `ACTIVATE_GROUP` |  |
 | GROUP | CREATE | `CREATE_GROUP` |  |
 | GROUP | READ | `READ_GROUP` |  |
+| GROUP | SAVECOLLECTIONSHEET | `SAVECOLLECTIONSHEET_GROUP` |  |
 | GROUPNOTE | CREATE | `CREATE_GROUPNOTE` |  |
 | GROUPNOTE | DELETE | `DELETE_GROUPNOTE` |  |
 | GROUPNOTE | READ | `READ_GROUPNOTE` |  |
@@ -368,6 +370,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Loans Pending Approval | READ | `READ_Loans Pending Approval` |  |
 | Loans disbursed to clients - Email | READ | `READ_Loans disbursed to clients - Email` |  |
 | Loans in arrears - Email | READ | `READ_Loans in arrears - Email` |  |
+| MEETING | SAVEORUPDATEATTENDANCE | `SAVEORUPDATEATTENDANCE_MEETING` |  |
 | Obligation Met Loans Details | READ | `READ_Obligation Met Loans Details` |  |
 | Obligation Met Loans Summary | READ | `READ_Obligation Met Loans Summary` |  |
 | Portfolio at Risk | READ | `READ_Portfolio at Risk` |  |
@@ -425,7 +428,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | STANDINGINSTRUCTION | CREATE | `CREATE_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 | STANDINGINSTRUCTION | READ | `READ_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 
-## Backlog (220)
+## Backlog (217)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -440,7 +443,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | CENTER | CLOSE | `CLOSE_CENTER` |  |
 | CENTER | DELETE | `DELETE_CENTER` |  |
 | CENTER | DISASSOCIATEGROUPS | `DISASSOCIATEGROUPS_CENTER` |  |
-| CENTER | SAVECOLLECTIONSHEET | `SAVECOLLECTIONSHEET_CENTER` |  |
 | CENTER | UPDATE | `UPDATE_CENTER` |  |
 | CLIENT | ACCEPTTRANSFER | `ACCEPTTRANSFER_CLIENT` |  |
 | CLIENT | DELETE | `DELETE_CLIENT` |  |
@@ -494,7 +496,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | GROUP | CLOSE | `CLOSE_GROUP` |  |
 | GROUP | DELETE | `DELETE_GROUP` |  |
 | GROUP | DISASSOCIATECLIENTS | `DISASSOCIATECLIENTS_GROUP` |  |
-| GROUP | SAVECOLLECTIONSHEET | `SAVECOLLECTIONSHEET_GROUP` |  |
 | GROUP | TRANSFERCLIENTS | `TRANSFERCLIENTS_GROUP` |  |
 | GROUP | UNASSIGNROLE | `UNASSIGNROLE_GROUP` |  |
 | GROUP | UNASSIGNSTAFF | `UNASSIGNSTAFF_GROUP` |  |
@@ -548,7 +549,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | MEETING | CREATE | `CREATE_MEETING` |  |
 | MEETING | DELETE | `DELETE_MEETING` |  |
 | MEETING | READ | `READ_MEETING` |  |
-| MEETING | SAVEORUPDATEATTENDANCE | `SAVEORUPDATEATTENDANCE_MEETING` |  |
 | MEETING | UPDATE | `UPDATE_MEETING` |  |
 | RECURRINGDEPOSITACCOUNT | ACTIVATE | `ACTIVATE_RECURRINGDEPOSITACCOUNT` |  |
 | RECURRINGDEPOSITACCOUNT | APPROVALUNDO | `APPROVALUNDO_RECURRINGDEPOSITACCOUNT` |  |

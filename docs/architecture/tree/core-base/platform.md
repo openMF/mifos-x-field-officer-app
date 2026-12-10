@@ -81,6 +81,20 @@ val LocalPdfManager: ProvidableCompositionLocal<PdfManager> =
 ```
 Generates PDFs — statements, receipts, invoices. Provided by `LocalManagerProvider`.
 
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunScreen.kt:145</code></summary>
+
+```kotlin
+    val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+    // The receipt PDF is made here, where the app's PdfManager is provided; previews and tests pass their own.
+    val pdf = LocalPdfManager.current
+    val scope = rememberCoroutineScope()
+    CollectionRunContent(state, viewModel::trySendAction, onBack, onOpenDrafts, modifier) { share ->
+        scope.launch {
+            // The brand mark a fork replaces in core/ui (app-profile branding) is the receipt's logo.
+```
+
+</details>
+
 ### `core-base/platform/src/commonMain/kotlin/kpt/core/base/platform/context/AppContext.kt`
 
 ```kotlin
@@ -475,5 +489,5 @@ The one `UrlLauncher`, for every target. `cmp-open-url` carries the per-target `
 
 ---
 
-_15 type(s), 32 function(s)/property(ies); 47 carry KDoc at source; 0 authored example(s); 18 live call site(s)._
+_15 type(s), 32 function(s)/property(ies); 47 carry KDoc at source; 0 authored example(s); 19 live call site(s)._
 <!-- api-docs:end -->

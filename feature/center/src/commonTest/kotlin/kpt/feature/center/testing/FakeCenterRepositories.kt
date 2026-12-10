@@ -21,6 +21,7 @@ import kpt.core.data.center.CenterRepository
 import kpt.core.data.group.GroupRepository
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.client.ClientStatus
 import kpt.core.model.group.Group
 import kpt.core.model.group.GroupAccounts
@@ -65,6 +66,11 @@ internal class FakeCenterRepository(
 
     override fun centerSummaryStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CenterInfo>> =
         screenDataStreamForTesting(summaryState)
+
+    val locationState = MutableStateFlow<ScreenState<List<CentreLocation>>>(ScreenState.Content(emptyList()))
+
+    override fun centreLocationStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CentreLocation>> =
+        screenDataStreamForTesting(locationState)
 }
 
 internal class FakeGroupRepository(

@@ -28,7 +28,7 @@ internal data object TestSignInRoute
 internal data object TestHomeRoute
 
 @OptIn(ExperimentalTestApi::class)
-class CloseServerConfigTest {
+class CloseServerConfigUiTest {
 
     @Test
     fun aSwitchThatSignedOutLandsOnSignInNotABlankScreen() = runComposeUiTest {
