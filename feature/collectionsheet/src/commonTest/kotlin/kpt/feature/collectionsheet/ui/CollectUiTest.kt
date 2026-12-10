@@ -84,7 +84,8 @@ class CollectUiTest {
             }
         }
         onNodeWithTag(CollectTags.TODAY_DUE).assertIsDisplayed()
-        onNodeWithText("MX\$1,040 · US\$20 due", substring = true).assertIsDisplayed()
+        // Through the app's formatter: a runner's locale writes USD as "$20" or "US$20".
+        onNodeWithText("${mx(1040.0)} · ${us(20.0)} due", substring = true).assertIsDisplayed()
         onNodeWithTag(CollectTags.START_PREFIX + 2).performClick()
         assertEquals(listOf(2), started)
         onNodeWithTag(CollectTags.PERSON_PREFIX + 7).performScrollTo().performClick()
@@ -131,7 +132,7 @@ class CollectUiTest {
     @Test
     fun theFooterTotalsPerCurrency() = runComposeUiTest {
         setContent { KptTheme { CollectionRunContent(run.copy(marks = mapOf(5 to Mark.Paid)), {}, {}, {}) } }
-        onNodeWithText("1 of 2 collected · MX\$500 · US\$20").assertIsDisplayed()
+        onNodeWithText("1 of 2 collected · ${mx(500.0)} · ${us(20.0)}").assertIsDisplayed()
         onNodeWithTag(CollectTags.REVIEW).assertIsEnabled()
     }
 
@@ -205,3 +206,9 @@ class CollectUiTest {
         onNodeWithTag(CollectTags.FOOTER).assertDoesNotExist()
     }
 }
+
+/** [amount] in pesos as the app writes it on this machine's locale. */
+private fun mx(amount: Double) = Amount(amount, "MXN").formatted()
+
+/** [amount] in dollars as the app writes it on this machine's locale. */
+private fun us(amount: Double) = Amount(amount, "USD").formatted()

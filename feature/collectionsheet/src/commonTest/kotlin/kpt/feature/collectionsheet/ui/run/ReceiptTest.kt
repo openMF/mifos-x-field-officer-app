@@ -11,6 +11,7 @@ package kpt.feature.collectionsheet.ui.run
 
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.model.collectionsheet.RunKind
+import kpt.feature.collectionsheet.ui.today.Amount
 import kpt.feature.collectionsheet.ui.today.LoanDue
 import kpt.feature.collectionsheet.ui.today.PersonDue
 import kotlin.test.Test
@@ -45,14 +46,17 @@ class ReceiptTest {
 
         assertEquals(issuer, receipt.issuer)
         assertEquals("K7Q2", receipt.reference)
+        // Through the app's formatter: a runner's locale writes USD as "$100" or "US$100".
+        val pesos = Amount(3000.0, "MXN").formatted()
+        val dollars = Amount(100.0, "USD").formatted()
         assertEquals(
             listOf(
-                ReceiptLine("Lakshmi Devi", "Business loan #000004518", "Cash", "MX\$3,000"),
-                ReceiptLine("Meena Kumari", "Business loan #000004520", "Transfer #R-17", "US\$100"),
+                ReceiptLine("Lakshmi Devi", "Business loan #000004518", "Cash", pesos),
+                ReceiptLine("Meena Kumari", "Business loan #000004520", "Transfer #R-17", dollars),
             ),
             receipt.lines,
         )
-        assertEquals(listOf("MX\$3,000", "US\$100"), receipt.totals, "currencies are never added")
+        assertEquals(listOf(pesos, dollars), receipt.totals, "currencies are never added")
         assertEquals(listOf("Asha Singh"), receipt.notPaid)
     }
 }

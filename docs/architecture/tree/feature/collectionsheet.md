@@ -23,10 +23,10 @@ ViewModels: `CollectTodayViewModel`, `CollectionRunViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/collectionsheet sha=14933369ce0be022646d6885350adee153fb0c77 -->
+<!-- api-docs:begin module=feature/collectionsheet sha=8e200b0d36ad74d0951d3e73a9a12ff3060ef99d -->
 ## API reference
 
-_Generated from `feature/collectionsheet` at tree `14933369ce0b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/collectionsheet` at tree `8e200b0d36ad` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
