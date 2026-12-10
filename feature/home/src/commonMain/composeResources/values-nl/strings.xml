@@ -60,109 +60,213 @@
     <string name="feature_home_dashboard_greeting_morning">Goedemorgen, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">Goedemiddag, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">Goedenavond, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">Mijn portefeuille</string>
-    <string name="feature_home_dashboard_scope_office">Kantoor: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">Inningen van vandaag</string>
-    <string name="feature_home_dashboard_collections_due_clients">Klanten met betaling vandaag</string>
-    <string name="feature_home_dashboard_collections_due_amount">Vandaag verschuldigd</string>
-    <string name="feature_home_dashboard_collections_empty">Vandaag geen inningen</string>
-    <string name="feature_home_dashboard_collections_open">Inningsblad openen</string>
-    <string name="feature_home_dashboard_queue_title">Werklijst</string>
-    <string name="feature_home_dashboard_queue_checker">Controletaken</string>
     <string name="feature_home_dashboard_queue_approval">Leningen ter goedkeuring</string>
     <string name="feature_home_dashboard_queue_disbursal">Goedgekeurd, wacht op uitbetaling</string>
     <string name="feature_home_dashboard_queue_pending_clients">Klanten ter activering</string>
-    <string name="feature_home_dashboard_queue_reschedules">Openstaande herschikkingen</string>
-    <string name="feature_home_dashboard_queue_drafts">Mijn niet-gesynchroniseerde concepten</string>
-    <string name="feature_home_dashboard_meetings_title">Bijeenkomsten vandaag</string>
-    <string name="feature_home_dashboard_meetings_empty">Vandaag niets gepland</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d groepen</string>
-    <string name="feature_home_dashboard_portfolio_title">Portefeuille in één oogopslag</string>
-    <string name="feature_home_dashboard_tile_active_clients">Actieve klanten</string>
-    <string name="feature_home_dashboard_tile_active_loans">Actieve leningen</string>
-    <string name="feature_home_dashboard_tile_outstanding">Uitstaand</string>
-    <string name="feature_home_dashboard_tile_overdue">Achterstallig</string>
-    <string name="feature_home_dashboard_tile_in_arrears">Leningen met achterstand</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">Spaarsaldo</string>
-    <string name="feature_home_dashboard_tile_groups">Groepen</string>
-    <string name="feature_home_dashboard_tile_centers">Centra</string>
-    <string name="feature_home_dashboard_quick_actions_title">Snelle acties</string>
-    <string name="feature_home_dashboard_qa_new_client">Nieuwe klant</string>
-    <string name="feature_home_dashboard_qa_new_group">Nieuwe groep</string>
-    <string name="feature_home_dashboard_qa_new_center">Nieuw centrum</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">Inningsblad</string>
-    <string name="feature_home_dashboard_qa_run_reports">Rapporten uitvoeren</string>
-    <string name="feature_home_dashboard_qa_search">Zoeken</string>
-    <string name="feature_home_dashboard_qa_path_tracker">Routetracker</string>
-    <string name="feature_home_dashboard_settings">Instellingen</string>
-    <string name="feature_home_dashboard_profile">Profiel</string>
     <string name="feature_home_dashboard_loan_queue_empty">Geen leningen in deze lijst</string>
-    <string name="feature_home_dashboard_queue_pending_badge">%1$d openstaand</string>
-    <string name="feature_home_dashboard_meetings_summary">%1$d gepland · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">%1$d actieve klanten</string>
-    <string name="feature_home_dashboard_summary_active_loans">%1$d actieve leningen</string>
-    <string name="feature_home_dashboard_summary_outstanding">%1$s uitstaand</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">Totale uitstaande portefeuille</string>
-    <string name="feature_home_dashboard_card_error">Deze kaart kon niet worden geladen</string>
-    <string name="feature_home_dashboard_retry">Opnieuw proberen</string>
-    <string name="feature_home_dashboard_error_title">Je dag kon niet worden geladen</string>
-    <string name="feature_home_dashboard_error_body">Controleer je verbinding en probeer het opnieuw. Snelle acties werken nog.</string>
-    <string name="feature_home_dashboard_card_error_body">Deze sectie is niet ververst. De andere kaarten zijn niet getroffen.</string>
-    <string name="feature_home_dashboard_retry_sync">Opnieuw synchroniseren</string>
-    <string name="feature_home_dashboard_offline_label">Offline</string>
-    <string name="feature_home_dashboard_offline_body">Controleer je verbinding en probeer het opnieuw. Snelle acties en op dit apparaat opgeslagen gegevens werken offline.</string>
-    <string name="feature_home_dashboard_offline_banner_title">Offline werken</string>
-    <string name="feature_home_dashboard_offline_banner_body">Nieuwe invoer blijft op dit apparaat en wordt automatisch gesynchroniseerd zodra je weer online bent.</string>
-    <string name="feature_home_dashboard_offline_enabled">Offline beschikbaar</string>
-    <string name="feature_home_dashboard_collections_loans_due">Leningen vandaag verschuldigd</string>
-    <string name="feature_home_dashboard_collections_loans_value">%1$d leningen</string>
-    <string name="feature_home_dashboard_collections_hero_meta">%1$d klanten · %2$d leningen</string>
-    <string name="feature_home_dashboard_recent_title">Recent geopend</string>
-    <string name="feature_home_dashboard_recent_kind_client">Klant</string>
-    <string name="feature_home_dashboard_recent_kind_group">Groep</string>
-    <string name="feature_home_dashboard_recent_kind_center">Centrum</string>
-    <string name="feature_home_dashboard_recent_kind_loan">Lening</string>
-    <string name="feature_home_dashboard_time_just_now">Zojuist</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d min geleden</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d u geleden</string>
-    <string name="feature_home_dashboard_time_yesterday">Gisteren</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d d geleden</string>
-    <string name="feature_home_dashboard_collections_collected_today">Vandaag geïnd</string>
-    <string name="feature_home_dashboard_collections_goal">Doel: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">Resterend: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s van doel</string>
-    <string name="feature_home_dashboard_collections_percent_collected">%1$s geïnd</string>
-    <string name="feature_home_dashboard_collections_collected">Geïnd</string>
-    <string name="feature_home_dashboard_collections_overdue">Achterstallige klanten</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">achterstallig</string>
-    <string name="feature_home_dashboard_summary_collected">%1$s geïnd</string>
-    <string name="feature_home_dashboard_summary_overdue">%1$d achterstallig</string>
-    <string name="feature_home_dashboard_queue_view_all">Alles bekijken</string>
-    <string name="feature_home_dashboard_meeting_center_groups">Centrum · %1$d groepen</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">Op schema</string>
-    <string name="feature_home_dashboard_meeting_upcoming">Gepland</string>
-    <string name="feature_home_dashboard_meeting_today">Vandaag</string>
-    <string name="feature_home_dashboard_tile_par_target">doel &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">In cache: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">Offline opgeslagen · %1$d records</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d beschikbaar</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">Toegang geweigerd</string>
-    <string name="feature_home_dashboard_error_kind_not_found">Niet gevonden</string>
-    <string name="feature_home_dashboard_error_kind_rejected">Verzoek geweigerd</string>
-    <string name="feature_home_dashboard_error_kind_server">Serverfout</string>
-    <string name="feature_home_dashboard_error_kind_offline">Geen verbinding</string>
-    <string name="feature_home_dashboard_error_kind_timeout">Time-out</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">Afgemeld</string>
-    <string name="feature_home_dashboard_error_kind_busy">Te veel verzoeken</string>
-    <string name="feature_home_dashboard_error_kind_failed">Synchronisatie mislukt</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">Klanten, groepen, leningen zoeken</string>
+    <string name="feature_home_d4_search_hint_branch">Filiaal, medewerkers, leningen zoeken</string>
+    <string name="feature_home_d4_search_hint_viewer">Klanten, rapporten zoeken</string>
+    <string name="feature_home_d4_due_amount">%1$s te innen</string>
+    <string name="feature_home_d4_no_collections">Geen inningen gepland</string>
+    <string name="feature_home_d4_next_stop">Volgende stop</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">Inning starten</string>
+    <string name="feature_home_d4_no_meetings">Vandaag geen bijeenkomsten · volgende op %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">Vandaag geen bijeenkomsten</string>
+    <string name="feature_home_d4_your_actions">Uw acties</string>
+    <string name="feature_home_d4_more">Meer</string>
+    <string name="feature_home_d4_act_collect">Innen</string>
+    <string name="feature_home_d4_act_repayment">Aflossing</string>
+    <string name="feature_home_d4_act_deposit">Storting</string>
+    <string name="feature_home_d4_act_new_client">Nieuwe klant</string>
+    <string name="feature_home_d4_act_loan_application">Leningaanvraag</string>
+    <string name="feature_home_d4_act_open_savings">Spaarrekening openen</string>
+    <string name="feature_home_d4_act_add_note">Notitie toevoegen</string>
+    <string name="feature_home_d4_act_upload_document">Document uploaden</string>
+    <string name="feature_home_d4_needs_attention">Vraagt aandacht</string>
+    <string name="feature_home_d4_overdue_followups">Achterstallige opvolging</string>
+    <string name="feature_home_d4_repayments_due_today">Aflossingen die vandaag vervallen</string>
+    <string name="feature_home_d4_all_caught_up">Alles bijgewerkt</string>
+    <string name="feature_home_d4_waiting_for_approval">Wacht op goedkeuring</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">Wacht op goedkeuring</string>
+    <string name="feature_home_d4_submission_client">Nieuwe klant · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">Wacht op activering</string>
+    <string name="feature_home_d4_chip_pending">In behandeling</string>
+    <string name="feature_home_d4_chip_activation">Activering</string>
+    <string name="feature_home_d4_recent_clients">Recente klanten</string>
+    <string name="feature_home_d4_your_reports">Uw rapporten</string>
+    <string name="feature_home_d4_create">Maken</string>
+    <string name="feature_home_d4_needs_your_action">Wacht op uw goedkeuring</string>
+    <string name="feature_home_d4_view_all_count">Alle %1$d bekijken</string>
+    <string name="feature_home_d4_approve">Goedkeuren</string>
+    <string name="feature_home_d4_approval_meta">Door %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">Goedkeuren?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, gedaan door %2$s.</string>
+    <string name="feature_home_d4_cancel">Annuleren</string>
+    <string name="feature_home_d4_act_approve_loans">Leningen goedkeuren</string>
+    <string name="feature_home_d4_act_activate_clients">Klanten activeren</string>
+    <string name="feature_home_d4_act_disburse">Uitbetalen</string>
+    <string name="feature_home_d4_act_reports">Filiaalrapporten</string>
+    <string name="feature_home_d4_branch_today">Filiaal vandaag</string>
+    <string name="feature_home_d4_branch_collected">Geïnd</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">Klant zoeken</string>
+    <string name="feature_home_d4_first_sync">Uw gegevens worden klaargezet · %1$d van %2$d klanten</string>
+    <string name="feature_home_d4_sync_failed">%1$d wijzigingen konden niet worden gesynchroniseerd</string>
+    <string name="feature_home_d4_retry">Opnieuw proberen</string>
+    <string name="feature_home_d4_error_title">Uw dag kon niet worden geladen</string>
+    <string name="feature_home_d4_error_body">Controleer uw verbinding en probeer het opnieuw. Snelle acties werken nog.</string>
+    <string name="feature_home_d4_menu_profile">Profiel</string>
+    <string name="feature_home_d4_menu_settings">Instellingen</string>
+    <string name="feature_home_d4_menu_offline_sync">Offline en synchronisatie</string>
+    <string name="feature_home_d4_menu_path_tracking">Routeregistratie</string>
+    <string name="feature_home_d4_menu_help">Help</string>
+    <string name="feature_home_d4_menu_sign_out">Afmelden</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, accountmenu</string>
+    <string name="feature_home_d4_sync_cd_synced">Alles gesynchroniseerd</string>
+    <string name="feature_home_d4_sync_cd_offline">Offline</string>
+    <string name="feature_home_d4_sync_cd_failed">Synchronisatie mislukt</string>
+    <string name="feature_home_d4_loading_cd">Uw dag wordt geladen</string>
+    <string name="feature_home_d4_all_actions">Alle acties</string>
+    <string name="feature_home_d4_close">Sluiten</string>
+    <string name="feature_home_d4_section_collect_money">Geld innen</string>
+    <string name="feature_home_d4_section_clients">Klanten</string>
+    <string name="feature_home_d4_section_loans">Leningen</string>
+    <string name="feature_home_d4_section_savings">Sparen</string>
+    <string name="feature_home_d4_section_records">Dossiers</string>
+    <string name="feature_home_d4_aa_collection_sheet">Inningslijst</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">Aflossingen en aanwezigheid van de centrumbijeenkomst vastleggen</string>
+    <string name="feature_home_d4_aa_loan_repayment">Leningaflossing</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">Een losse betaling contant of via UPI boeken</string>
+    <string name="feature_home_d4_aa_savings_deposit">Spaarstorting</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">Een vrijwillige of verplichte storting vastleggen</string>
+    <string name="feature_home_d4_aa_new_client">Nieuwe klant</string>
+    <string name="feature_home_d4_aa_new_client_d">Een lid inschrijven en indienen voor activering</string>
+    <string name="feature_home_d4_aa_edit_client">Klant bewerken</string>
+    <string name="feature_home_d4_aa_edit_client_d">Telefoon, adres of groep wijzigen</string>
+    <string name="feature_home_d4_aa_add_photo">Foto toevoegen</string>
+    <string name="feature_home_d4_aa_add_photo_d">Profiel- of bedrijfsfoto maken</string>
+    <string name="feature_home_d4_aa_close_client">Klant sluiten</string>
+    <string name="feature_home_d4_aa_close_client_d">Sluiting aanvragen als alle rekeningen zijn afgewikkeld</string>
+    <string name="feature_home_d4_aa_new_loan_application">Nieuwe leningaanvraag</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">Leningvoorwaarden opstellen en indienen voor goedkeuring</string>
+    <string name="feature_home_d4_aa_request_re_age">Herschikking aanvragen</string>
+    <string name="feature_home_d4_aa_request_re_age_d">Een herschikking van achterstallige termijnen voorstellen</string>
+    <string name="feature_home_d4_aa_open_savings_account">Spaarrekening openen</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">Een gewone of groepsspaarrekening aanmaken</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">Periodiek sparen openen</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">Een vast maandelijks spaarplan instellen</string>
+    <string name="feature_home_d4_aa_add_note">Notitie toevoegen</string>
+    <string name="feature_home_d4_aa_add_note_d">Een bezoeknotitie bij klant of centrum vastleggen</string>
+    <string name="feature_home_d4_aa_upload_document">Document uploaden</string>
+    <string name="feature_home_d4_aa_upload_document_d">Aadhaar, kiezerspas of ondertekend formulier scannen</string>
+    <string name="feature_home_d4_aa_permission_note">Goedkeuren, activeren en uitbetalen vragen rechten die je niet hebt.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="one">%1$d bijeenkomst</item>
+        <item quantity="other">%1$d bijeenkomsten</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="one">%1$d klant</item>
         <item quantity="other">%1$d klanten</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="one">%1$d klant te innen · %2$s verschuldigd</item>
-        <item quantity="other">%1$d klanten te innen · %2$s verschuldigd</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="one">%1$d lening</item>
+        <item quantity="other">%1$d leningen</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="one">%1$d goedkeuring in behandeling</item>
+        <item quantity="other">%1$d goedkeuringen in behandeling</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="one">%1$d wijziging wacht op synchronisatie</item>
+        <item quantity="other">%1$d wijzigingen wachten op synchronisatie</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>ma</item>
+        <item>di</item>
+        <item>wo</item>
+        <item>do</item>
+        <item>vr</item>
+        <item>za</item>
+        <item>zo</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>jan</item>
+        <item>feb</item>
+        <item>mrt</item>
+        <item>apr</item>
+        <item>mei</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>aug</item>
+        <item>sep</item>
+        <item>okt</item>
+        <item>nov</item>
+        <item>dec</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">Goedkeuren en uitbetalen</string>
+    <string name="feature_home_d4_aa_approve_loans_d">Ingediende leningen beoordelen en goedkeuren</string>
+    <string name="feature_home_d4_aa_activate_clients_d">Klanten activeren die op activering wachten</string>
+    <string name="feature_home_d4_aa_disburse_d">Goedgekeurde leningen uitbetalen</string>
+    <string name="feature_home_d5_back">Terug</string>
+    <string name="feature_home_d5_clear_query">Zoekopdracht wissen</string>
+    <string name="feature_home_d5_recent_searches">Recente zoekopdrachten</string>
+    <string name="feature_home_d5_clear_all">Alles wissen</string>
+    <string name="feature_home_d5_remove_recent">%1$s verwijderen uit recente zoekopdrachten</string>
+    <string name="feature_home_d5_recently_opened">Onlangs geopend</string>
+    <string name="feature_home_d5_no_recents">Zoek op naam, rekeningnummer of telefoon.</string>
+    <string name="feature_home_d5_chip_all">Alle</string>
+    <string name="feature_home_d5_chip_clients">Klanten</string>
+    <string name="feature_home_d5_chip_groups">Groepen</string>
+    <string name="feature_home_d5_chip_centres">Centra</string>
+    <string name="feature_home_d5_chip_loans">Leningen</string>
+    <string name="feature_home_d5_chip_savings">Spaargeld</string>
+    <string name="feature_home_d5_group_header">%1$s · %2$d</string>
+    <string name="feature_home_d5_see_all">Alle %1$d bekijken</string>
+    <string name="feature_home_d5_status_active">Actief</string>
+    <string name="feature_home_d5_status_pending">In behandeling</string>
+    <string name="feature_home_d5_status_closed">Gesloten</string>
+    <string name="feature_home_d5_no_results">Geen resultaten voor '%1$s'</string>
+    <string name="feature_home_d5_no_results_hint">Controleer de spelling of probeer een naam of rekeningnummer.</string>
+    <string name="feature_home_d5_search_all_types">Alle typen doorzoeken</string>
+    <string name="feature_home_d5_offline">Offline · resultaten van dit apparaat</string>
+    <string name="feature_home_d5_server_error">Server niet bereikbaar · resultaten van dit apparaat</string>
+    <string name="feature_home_d5_retry">Opnieuw proberen</string>
+    <string name="feature_home_d5_loading">Zoeken</string>
+    <string name="feature_home_d5_filter">Zoekresultaten filteren</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">vandaag</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Netwerk nodig</string>
+    <string name="feature_home_d4_documents_missing">Ontbrekende documenten</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Elke klant heeft een identiteitsdocument</string>
+    <string name="feature_home_d4_directions">Route</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Route naar %1$s</string>
+    <string name="feature_home_d4_approval_savings">Sparen · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · door %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC gecontroleerd</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Je portefeuille</string>
+    <string name="feature_home_d4_portfolio_branch">Portefeuille van het kantoor</string>
+    <string name="feature_home_d4_portfolio_outstanding">Uitstaand</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
+    <string name="feature_home_d4_portfolio_no_loans">Geen actieve leningen</string>
+    <string name="feature_home_d4_portfolio_from_device">Uit gedownloade leningen</string>
+    <string name="feature_home_d4_portfolio_updated">Bijgewerkt %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d actieve lening</item>
+        <item quantity="other">%1$d actieve leningen</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d klant</item>
+        <item quantity="other">%1$d klanten</item>
     </plurals>
 </resources>

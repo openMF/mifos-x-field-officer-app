@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d 日前</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">オフラインの準備</string>
+    <string name="feature_offlinesync_first_run_body">電波のない村でも作業できるよう、今日必要なデータをダウンロードしましょう。</string>
+    <string name="feature_offlinesync_first_run_office">担当支店: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">ローン・貯蓄商品</string>
+    <string name="feature_offlinesync_first_run_permissions">あなたの権限</string>
+    <string name="feature_offlinesync_first_run_size">約 %1$s · Wi-Fi 推奨</string>
+    <string name="feature_offlinesync_first_run_download">今すぐダウンロード</string>
+    <string name="feature_offlinesync_first_run_later">後で</string>
+    <string name="feature_offlinesync_first_run_downloading">準備中…</string>
+    <string name="feature_offlinesync_first_run_progress">顧客 %2$d 件中 %1$d 件 · %4$s 中 %3$s</string>
+    <string name="feature_offlinesync_first_run_background">このまま進めます。バックグラウンドで完了します。</string>
+    <string name="feature_offlinesync_first_run_paused">ダウンロードを一時停止中</string>
+    <string name="feature_offlinesync_first_run_paused_line">接続がありません。オンラインに戻ると自動で再開します。</string>
+    <string name="feature_offlinesync_first_run_continue">続ける</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d 件の顧客</item>
+        <item quantity="other">%1$d 件の顧客</item>
+    </plurals>
 </resources>

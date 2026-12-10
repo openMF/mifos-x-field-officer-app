@@ -13,7 +13,7 @@ How this file is produced and kept current: `docs/architecture/cross-cutting/thi
 |---|---|
 | [](https://www.zetetic.net/sqlcipher/license/) | 1 |
 | [Android Software Development Kit License](https://developer.android.com/studio/terms.html) | 14 |
-| [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) | 352 |
+| [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) | 353 |
 | [Bouncy Castle Licence](https://www.bouncycastle.org/licence.html) | 1 |
 | [BSD 3-Clause "New" or "Revised" License](https://spdx.org/licenses/BSD-3-Clause.html) | 2 |
 | [GNU Lesser General Public License v2.1 or later](https://spdx.org/licenses/LGPL-2.1-or-later.html) | 2 |
@@ -22,7 +22,7 @@ How this file is produced and kept current: `docs/architecture/cross-cutting/thi
 
 A library listed under two licences is offered under either.
 
-## Libraries (391)
+## Libraries (392)
 
 | Library | Artifact | Licence |
 |---|---|---|
@@ -36,6 +36,7 @@ A library listed under two licences is offered under either.
 | Android Arch-Common | `androidx.arch.core:core-common` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Android Arch-Runtime | `androidx.arch.core:core-runtime` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | AndroidX Autofill | `androidx.autofill:autofill` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
+| Biometric | `androidx.biometric:biometric` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Browser | `androidx.browser:browser` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | Support CardView v7 | `androidx.cardview:cardview` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | collections | `androidx.collection:collection-jvm` | [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html) |

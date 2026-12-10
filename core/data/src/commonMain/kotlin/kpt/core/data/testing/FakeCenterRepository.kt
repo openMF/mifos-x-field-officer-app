@@ -18,6 +18,7 @@ import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.center.CenterRepository
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.objects.databaseobjects.CollectionSheet
 import kpt.core.model.objects.groups.CenterInfo
 import kpt.core.model.shared.Payload
@@ -27,6 +28,7 @@ import kpt.core.model.shared.Payload
 class FakeCenterRepository(
     centers: List<Center> = emptyList(),
     withMeeting: Map<Int, CenterWithAssociations> = emptyMap(),
+    private val locations: Map<Int, List<CentreLocation>> = emptyMap(),
 ) : CenterRepository {
 
     /** The centres the stream emits. */
@@ -40,6 +42,11 @@ class FakeCenterRepository(
             MutableStateFlow<ScreenState<CenterWithAssociations>>(
                 ScreenState.Content(withMeeting[centerId] ?: CenterWithAssociations(id = centerId)),
             ),
+        )
+
+    override fun centreLocationStream(centerId: Int, scope: CoroutineScope) =
+        screenDataStreamForTesting(
+            MutableStateFlow<ScreenState<List<CentreLocation>>>(ScreenState.Content(locations[centerId].orEmpty())),
         )
 
     override fun centerSummaryStream(centerId: Int, scope: CoroutineScope) =

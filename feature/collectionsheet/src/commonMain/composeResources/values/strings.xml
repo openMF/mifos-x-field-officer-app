@@ -9,44 +9,126 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
-    <!-- Ported from 6b66e8a43:feature/collectionSheet (individual flow). -->
-    <string name="feature_collection_sheet_individual_collection_sheet">Individual Collection Sheet</string>
-    <string name="feature_collection_sheet_generate_new">Generate New</string>
-    <string name="feature_collection_sheet_fill_collection_sheet_message">Please fill in appropriate details to find the collection sheet to generate.</string>
-    <string name="feature_collection_sheet_office">Office</string>
-    <string name="feature_collection_sheet_repayment_date">Repayment Date</string>
-    <string name="feature_collection_sheet_staff">Staff</string>
-    <string name="feature_collection_sheet_staff_optional">Staff (optional)</string>
-    <string name="feature_collection_sheet_generate">Generate</string>
-    <string name="feature_collection_sheet_clear">Clear</string>
-    <string name="feature_collection_sheet_select">Select</string>
-    <string name="feature_collection_sheet_cancel">Cancel</string>
-    <string name="feature_collection_sheet_individual_collection_details">Collection Details</string>
-    <string name="feature_collection_sheet_date">Date:</string>
-    <string name="feature_collection_sheet_member">Member:</string>
-    <string name="feature_collection_sheet_total_due">Total due</string>
-    <string name="feature_collection_sheet_total_charges">Total Charges</string>
-    <string name="feature_collection_sheet_add_payment_detail">Add Payment Detail</string>
-    <string name="feature_collection_sheet_no_payment_added">No Payment Added</string>
-    <string name="feature_collection_sheet_payment_type">Payment Type</string>
-    <string name="feature_collection_sheet_account_number">Account Number</string>
-    <string name="feature_collection_sheet_cheque_number">Cheque Number</string>
-    <string name="feature_collection_sheet_routing_code">Routing Code</string>
-    <string name="feature_collection_sheet_receipt_number">Receipt Number</string>
-    <string name="feature_collection_sheet_bank_number">Bank Number</string>
-    <string name="feature_collection_sheet_save">Save</string>
-    <string name="feature_collection_sheet_failed_to_save_collection_sheet">Failed to Save Collection Sheet</string>
-    <string name="feature_collection_sheet_save_collection_sheet_success">Collection Sheet Saved Successfully</string>
 
     <!-- New in the port. -->
-    <string name="feature_collection_sheet_amount">Amount collected</string>
-    <string name="feature_collection_sheet_amount_invalid">Enter an amount of 0 or more</string>
-    <string name="feature_collection_sheet_collecting">Collecting %1$s</string>
-    <string name="feature_collection_sheet_payment_added">Payment detail added</string>
-    <string name="feature_collection_sheet_loan_account">%1$s (#%2$s)</string>
-    <string name="feature_collection_sheet_submit">Submit collection sheet</string>
-    <string name="feature_collection_sheet_summary">%1$d loans · %2$d members · total %3$s</string>
-    <string name="feature_collection_sheet_nothing_due">No repayments are due for this office, staff and date.</string>
-    <string name="feature_collection_sheet_offline">You are offline. Connect to submit the collection sheet.</string>
-    <string name="feature_collection_sheet_ok">OK</string>
+    <!-- D4 shell (MIFOSAC-860): the navigation tab label. -->
+    <string name="feature_collectionsheet_tab">Collect</string>
+    <!-- D12/D13 (MIFOSAC-868/869): the Collect redesign. -->
+    <string name="feature_collect_title">Collect</string>
+    <string name="feature_collect_filter">Filter collections</string>
+    <string name="feature_collect_due">%1$s due</string>
+    <string name="feature_collect_offline">Offline · from this phone</string>
+    <string name="feature_collect_filter_all">All</string>
+    <string name="feature_collect_filter_not_yet">Not yet</string>
+    <string name="feature_collect_filter_overdue">Overdue</string>
+    <string name="feature_collect_meetings_today">Meetings today</string>
+    <string name="feature_collect_members">%1$d members</string>
+    <string name="feature_collect_start">Start</string>
+    <string name="feature_collect_individual_due">Individual clients due · %1$d</string>
+    <string name="feature_collect_collect_all">Collect from everyone</string>
+    <string name="feature_collect_loans_one">1 loan</string>
+    <string name="feature_collect_loans_many">%1$d loans</string>
+    <string name="feature_collect_days_late">%1$d days late</string>
+    <string name="feature_collect_status_not_yet">Not yet</string>
+    <string name="feature_collect_nothing_title">Nothing to collect today</string>
+    <string name="feature_collect_nothing_body">No meetings and no clients due on this day.</string>
+    <string name="feature_collect_change_scope">Change office or date</string>
+    <string name="feature_collect_sheet_error">The collection sheet could not be loaded.</string>
+    <string name="feature_collect_retry">Try again</string>
+    <string name="feature_collect_scope_title">Whose collections</string>
+    <string name="feature_collect_scope_apply">Show</string>
+    <string name="feature_collect_individual_place">Individual clients</string>
+    <string name="feature_collect_present">Present</string>
+    <string name="feature_collect_absent">Absent</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s due</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s due incl. late</string>
+    <string name="feature_collect_collected_amount">%1$s collected</string>
+    <string name="feature_collect_part_of">%1$s of %2$s</string>
+    <string name="feature_collect_paid_in_full">Paid in full</string>
+    <string name="feature_collect_part">Part…</string>
+    <string name="feature_collect_not_paid">Not paid</string>
+    <string name="feature_collect_chip_part">Part</string>
+    <string name="feature_collect_chip_paid">Paid</string>
+    <string name="feature_collect_mark_all">Mark all paid</string>
+    <string name="feature_collect_footer">%1$d of %2$d collected · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d of %2$d collected</string>
+    <string name="feature_collect_review">Review</string>
+    <string name="feature_collect_mark_all_title">Mark %1$d people as paid in full?</string>
+    <string name="feature_collect_mark_all_body">%1$s will be recorded as collected in cash. You can still change anyone before saving.</string>
+    <string name="feature_collect_cancel">Cancel</string>
+    <string name="feature_collect_done">Done</string>
+    <string name="feature_collect_collected">Collected</string>
+    <string name="feature_collect_payment_type">Payment type</string>
+    <string name="feature_collect_receipt">Receipt number (optional)</string>
+    <string name="feature_collect_amount_error">Enter an amount up to what is due.</string>
+    <string name="feature_collect_amount_step">This loan takes amounts in steps of %1$s.</string>
+    <string name="feature_collect_nothing_entered">Enter an amount for at least one loan.</string>
+    <string name="feature_collect_review_title">Review collection</string>
+    <string name="feature_collect_loans_repaid">%1$d loans repaid</string>
+    <string name="feature_collect_loans_repaid_one">1 loan repaid</string>
+    <string name="feature_collect_not_collected">Not collected · %1$d people</string>
+    <string name="feature_collect_not_collected_one">Not collected · 1 person</string>
+    <string name="feature_collect_short_payments">Short payments</string>
+    <string name="feature_collect_cash_in_hand">Cash in hand · %1$s</string>
+    <string name="feature_collect_save_hint">If there is no network, this is saved on your phone and sent later.</string>
+    <string name="feature_collect_save">Save collection</string>
+    <string name="feature_collect_no_permission">You can see this collection, but saving it needs permission to save collection sheets.</string>
+    <string name="feature_collect_rejected">The server did not accept this collection: %1$s</string>
+    <string name="feature_collect_saved_title">Saved on this phone</string>
+    <string name="feature_collect_saved_body">No network right now. Your collection is safe and will send automatically when you’re back online.</string>
+    <string name="feature_collect_waiting">Waiting to send</string>
+    <string name="feature_collect_open_drafts">Open Sync &amp; drafts</string>
+    <string name="feature_collect_back_to_today">Back to today</string>
+    <string name="feature_collect_sent_title">Collection sent</string>
+    <string name="feature_collect_sent_body">%1$d repayments recorded.</string>
+    <string name="feature_collect_sent_dropped">%1$d were already paid and were left out.</string>
+    <string name="feature_collect_sent">Sent</string>
+    <string name="feature_collect_people">%1$s · %2$d people</string>
+    <string name="feature_collect_people_one">%1$s · 1 person</string>
+    <string name="feature_collect_back">Back</string>
+    <string name="feature_collect_office">Office</string>
+    <string name="feature_collect_officer">Loan officer</string>
+    <string name="feature_collect_everyone">Everyone in the office</string>
+    <string name="feature_collect_day">Day</string>
+    <string name="feature_collect_previous_day">Previous day</string>
+    <string name="feature_collect_next_day">Next day</string>
+    <string name="feature_collect_share_receipt">Share receipt</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d repayments recorded.</string>
+    <string name="feature_collect_search">Search collections</string>
+    <string name="feature_collect_search_hint">Search by name</string>
+    <string name="feature_collect_close_search">Close search</string>
+    <string name="feature_collect_account_number">Account number</string>
+    <string name="feature_collect_cheque_number">Cheque number</string>
+    <string name="feature_collect_routing_code">Routing code</string>
+    <string name="feature_collect_bank_number">Bank number</string>
+    <string name="feature_collect_sent_body_one">1 repayment recorded.</string>
+    <string name="feature_collect_visited">%1$d of %2$d visited</string>
+    <string name="feature_collect_filter_partly">Partly</string>
+    <string name="feature_collect_status_collected">Collected</string>
+    <string name="feature_collect_status_partly">Partly</string>
+    <string name="feature_collect_count_of">%1$d of %2$d</string>
+    <string name="feature_collect_continue">Continue</string>
+    <string name="feature_collect_attendance">Attendance</string>
+    <string name="feature_collect_nothing_collected">Nothing collected yet</string>
+    <string name="feature_collect_sent_nothing">Visit recorded. Nothing to send.</string>
+    <string name="feature_collect_not_paid_count">%1$d not paid</string>
+    <string name="feature_collect_receipt_title">Collection receipt</string>
+    <string name="feature_collect_receipt_place">Place</string>
+    <string name="feature_collect_receipt_date">Date</string>
+    <string name="feature_collect_receipt_reference">Reference</string>
+    <string name="feature_collect_receipt_status">Status</string>
+    <string name="feature_collect_receipt_client">Client</string>
+    <string name="feature_collect_receipt_loan">Loan</string>
+    <string name="feature_collect_receipt_paid_by">Paid by</string>
+    <string name="feature_collect_receipt_amount">Amount</string>
+    <string name="feature_collect_receipt_total">Total</string>
+    <string-array name="feature_collect_weekdays">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
 </resources>

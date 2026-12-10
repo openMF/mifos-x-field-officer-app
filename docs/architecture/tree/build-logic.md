@@ -1,20 +1,20 @@
 # `build-logic/`
 
 > **Kind:** Gradle convention plugins (a separate build)  
-> **Measured:** 49 tracked files — 44× `.kt`, 2× `.kts`, 1× `.md`, 1× `.gitkeep`, 1× `.properties`
+> **Measured:** 50 tracked files — 45× `.kt`, 2× `.kts`, 1× `.md`, 1× `.gitkeep`, 1× `.properties`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `build-logic/convention/` | 46 |
+| `build-logic/convention/` | 47 |
 | (files at the root) | 3 |
 
 ## Subsections
 
 | Unit | Files | Page |
 |---|---:|---|
-| `build-logic/convention/` | 46 | [convention](build-logic/convention.md) |
+| `build-logic/convention/` | 47 | [convention](build-logic/convention.md) |
 
 ## Docs in the tree
 

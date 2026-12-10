@@ -19,6 +19,7 @@ import kpt.core.base.store.screen.ScreenState
 import kpt.core.data.testing.FakeDashboardRepository
 import kpt.core.data.testing.FakeSessionRepository
 import kpt.core.model.dashboard.DashboardClient
+import kpt.core.model.dashboard.DashboardUser
 import kpt.core.model.objects.users.User
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -54,5 +55,15 @@ class PendingClientsTest {
         val session = FakeSessionRepository(User(userId = 32, officeId = 1))
         val vm = PendingClientsViewModel(session, FakeDashboardRepository())
         assertEquals(ScreenState.Empty, vm.state.first { it !is ScreenState.Loading })
+    }
+
+    @Test
+    fun missingKycListsTheOfficersClientsWithoutAnIdentifier() = runTest(dispatcher) {
+        val dashboard = FakeDashboardRepository(user = DashboardUser(id = 32, staffId = 4), missingKyc = pending)
+        val vm = MissingKycViewModel(FakeSessionRepository(User(userId = 32, officeId = 1)), dashboard)
+        val state = vm.state.first { it is ScreenState.Content }
+        assertEquals(pending, (state as ScreenState.Content).data)
+        // The same book the Home count reads: this officer's clients in their office.
+        assertTrue("missingKyc:1:4" in dashboard.requested)
     }
 }

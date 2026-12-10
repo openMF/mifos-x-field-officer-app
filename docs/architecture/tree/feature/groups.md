@@ -1,9 +1,9 @@
 # `feature/groups/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 33 tracked files — 22× `.kt`, 7× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 32 tracked files — 21× `.kt`, 7× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**22 Kotlin files** — 3 screen(s), 3 ViewModel(s).
+**21 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
 Screens: `CreateGroupScreen`, `GroupsDetailScreen`, `GroupsListScreen`
 
@@ -23,10 +23,10 @@ ViewModels: `CreateGroupViewModel`, `GroupsDetailViewModel`, `GroupsListViewMode
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/groups sha=985c54376950424086f834c3edffe5f4cc6b49e3 -->
+<!-- api-docs:begin module=feature/groups sha=4d2a351549b9be786ff24d0973f28d68658fcefb -->
 ## API reference
 
-_Generated from `feature/groups` at tree `985c54376950` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/groups` at tree `4d2a351549b9` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -48,35 +48,10 @@ data object GroupsDestination
 ```
 The tab's graph. Mirrors `ClientDestination` — the tab points at the graph, not at a screen.
 
-<details><summary>Used in the template — <code>feature/groups/src/commonMain/kotlin/kpt/feature/groups/navigation/GroupsTab.kt:42</code></summary>
-
-```kotlin
-
-    /** The GRAPH, not the list screen — so the tab owns its own back stack. */
-    override val graphRoute: String get() = GroupsDestination.toObjectNavigationRoute()
-    override val startDestinationRoute: String get() = GroupsListRoute.toObjectNavigationRoute()
-    override val testTag: String get() = "GroupsTab"
-}
-```
-
-</details>
-
 ```kotlin
 data object GroupsListRoute
 ```
 The group list.
-
-<details><summary>Used in the template — <code>feature/groups/src/commonMain/kotlin/kpt/feature/groups/navigation/GroupsTab.kt:43</code></summary>
-
-```kotlin
-    /** The GRAPH, not the list screen — so the tab owns its own back stack. */
-    override val graphRoute: String get() = GroupsDestination.toObjectNavigationRoute()
-    override val startDestinationRoute: String get() = GroupsListRoute.toObjectNavigationRoute()
-    override val testTag: String get() = "GroupsTab"
-}
-```
-
-</details>
 
 ```kotlin
 data class GroupsDetailRoute(val groupId: Int)
@@ -118,19 +93,7 @@ fun NavGraphBuilder.groupsListDestination(navController: NavController, links: G
 ```
 The group list — a TOP-LEVEL destination on the authenticated graph. Not `@FeatureDestination`: the detail screen opens other features, so `ForkFeatureRegistry` registers it with `GroupLinks`.
 
-```kotlin
-fun NavGraphBuilder.groupsTabGraph(outerNav: NavController)
-```
-The group graph for the bottom-nav tab's INNER NavHost.
-
-### `feature/groups/src/commonMain/kotlin/kpt/feature/groups/navigation/GroupsTab.kt`
-
-```kotlin
-object GroupsTab : NavigationItem
-```
-The Groups bottom-nav tab. Declared here via `@FeatureTab` rather than in `cmp-navigation`, the same way `ClientTab` and `CenterTab` are.
-
 ---
 
-_6 type(s), 7 function(s)/property(ies); 13 carry KDoc at source; 0 authored example(s); 2 live call site(s)._
+_5 type(s), 6 function(s)/property(ies); 11 carry KDoc at source; 0 authored example(s); 0 live call site(s)._
 <!-- api-docs:end -->

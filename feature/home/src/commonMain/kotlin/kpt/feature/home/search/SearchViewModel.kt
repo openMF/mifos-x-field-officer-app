@@ -10,180 +10,363 @@
 package kpt.feature.home.search
 
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import kpt.core.base.store.error.ErrorCategory
+import kpt.core.base.store.error.categorize
+import kpt.core.base.store.freshness.FreshnessSignal
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
-import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.access.AccessControl
+import kpt.core.data.recent.RecentRecordsRepository
+import kpt.core.data.search.RecentSearchesRepository
 import kpt.core.data.search.SearchRepository
-import kpt.core.model.objects.SearchedEntity
-import kpt.core.model.search.SearchResourcesKey
+import kpt.core.model.access.Access
+import kpt.core.model.access.AppFeature
+import kpt.core.model.recent.RecentRecord
+import kpt.core.model.search.GlobalSearchKey
+import kpt.core.model.search.SearchHit
+import kpt.core.model.search.SearchScope
+import kpt.core.model.search.SearchType
+import kpt.feature.home.dashboard.SearchHint
+import kpt.feature.home.dashboard.searchHint
+
+/** The pause after the last keystroke before a search runs (search ui.yaml#rules.min_chars). */
+internal const val SEARCH_DEBOUNCE_MS = 300L
 
 /**
- * Fineract resource search — the Home tab's content.
+ * Global search (D5, MIFOSAC-861): search as you type over the records this user may read, in [scope] — everything
+ * from Home, a section's own kind from its search bar.
  *
- * Ported from `6b66e8a43:feature/search/.../SearchViewModel.kt`. The original app had no Home tab and
- * used Search as its de-facto dashboard; adopting the template backbone (spec §6) makes Search the
- * Home body, supplied through `ForkBackboneRegistry.homeBody`.
- *
- * The original's `DataState` fold — `onStart { Loading }` / `catch { Error }` / `onEach { … }` across
- * three branches — collapses into [ScreenState], which the substrate already produces with
- * Empty, NoNetwork and stale-while-revalidate the original could not express.
+ * One stream per search, from the `globalSearch` store (NETWORK_WITH_CACHE): the records downloaded on the device
+ * show at once and with no signal, `GET /search` is asked, and its rows join without moving the ones already shown.
+ * A newer query abandons the older one. Types the user cannot read are never asked for, drawn or offered as chips.
  */
 class SearchViewModel(
-    private val repository: SearchRepository,
+    private val scope: SearchScope,
+    private val search: SearchRepository,
+    private val recentSearches: RecentSearchesRepository,
+    recentRecords: RecentRecordsRepository,
+    accessControl: AccessControl,
 ) : BaseViewModel<SearchState, SearchEvent, SearchAction>(SearchState()) {
 
-    /**
-     * The query actually SUBMITTED, as opposed to the one being typed.
-     *
-     * Search is explicit here (a Search button, as in the original) rather than search-as-you-type,
-     * so typing must not fire requests. `null` means nothing has been submitted yet.
-     */
-    private val submitted = MutableStateFlow<SearchResourcesKey?>(null)
+    /** The search to run; null shows the recents. Each new value cancels the one before. */
+    private val request = MutableStateFlow<Request?>(null)
 
-    /**
-     * Results for the submitted query.
-     *
-     * `flatMapLatest` + `stateIn(… WhileSubscribed …)` replaces a hand-managed `searchJob` that was
-     * cancelled and relaunched on every submit, with each launch hand-lifting into
-     * `mutableStateFlow`. `flatMapLatest` IS that cancellation, declared rather than performed —
-     * a new key automatically abandons the previous stream, so an in-flight search can no longer
-     * deliver results for a query the user has already replaced.
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val results: StateFlow<ScreenState<List<SearchedEntity>>> = submitted
-        .flatMapLatest { key ->
-            if (key == null) {
-                flowOf(ScreenState.Empty)
-            } else {
-                // No hits is Empty — the stream reports it as an empty Content.
-                repository.searchStream(key, viewModelScope).state.emptyIfContent { it.isEmpty() }
+    /** The stream of the search on screen, for Retry. */
+    private var current: ScreenDataStream<List<SearchHit>>? = null
+
+    init {
+        viewModelScope.launch {
+            accessControl.access.collect { access ->
+                update { copy(types = access.searchTypes().filter { it in scope.types }, hint = access.searchHint()) }
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Empty)
+        viewModelScope.launch { recentSearches.recent(scope.id).collect { update { copy(recentSearches = it) } } }
+        viewModelScope.launch { recentRecords.recent.collect { update { copy(recentlyOpened = it.take(KEEP)) } } }
+        viewModelScope.launch {
+            request.collectLatest { r ->
+                if (r == null) return@collectLatest
+                if (!r.immediate) delay(SEARCH_DEBOUNCE_MS)
+                run(r)
+            }
+        }
+    }
 
     override fun handleAction(action: SearchAction) {
         when (action) {
-            is SearchAction.QueryChanged ->
-                mutableStateFlow.value = state.copy(query = action.value)
-
-            is SearchAction.FilterChanged -> {
-                mutableStateFlow.value = state.copy(filter = action.value)
-                search()
+            is SearchAction.QueryChanged -> {
+                update { copy(query = action.value) }
+                search(immediate = false)
             }
-
-            SearchAction.ExactMatchToggled -> {
-                mutableStateFlow.value = state.copy(exactMatch = !state.exactMatch)
-                search()
+            SearchAction.Submit -> {
+                search(immediate = true)
+                remember(state.query)
             }
-
             SearchAction.Clear -> {
-                // Clearing the submitted key is what cancels the in-flight search — `flatMapLatest`
-                // abandons the previous stream when the key changes.
-                submitted.value = null
-                mutableStateFlow.value = SearchState()
+                request.value = null
+                update { copy(query = "", searched = null) }
             }
-
-            SearchAction.Submit -> search()
+            SearchAction.Close -> {
+                request.value = null
+                update { copy(query = "", searched = null, chip = null) }
+            }
+            is SearchAction.SelectChip -> selectChip(action.type)
+            is SearchAction.SeeAll -> selectChip(action.type)
+            SearchAction.SearchAllTypes -> selectChip(null)
+            SearchAction.Retry -> current?.retry()
+            is SearchAction.RunRecent -> {
+                update { copy(query = action.query) }
+                search(immediate = true)
+            }
+            is SearchAction.RemoveRecent -> viewModelScope.launch { recentSearches.remove(scope.id, action.query) }
+            SearchAction.ClearRecents -> viewModelScope.launch { recentSearches.clear(scope.id) }
+            is SearchAction.OpenHit -> {
+                remember(state.query)
+                sendEvent(SearchEvent.Open(action.hit.type, action.hit.id))
+            }
+            is SearchAction.OpenRecent -> sendEvent(SearchEvent.OpenRecent(action.record))
         }
     }
 
-    /**
-     * Runs the search, or reports a blank query without touching the network.
-     *
-     * The Fineract `search` endpoint treats an empty `query` as unfiltered and would return the whole
-     * directory; the original guarded this with a `showEmptyError` flag, and the guard is preserved.
-     */
-    private fun search() {
+    private fun selectChip(type: SearchType?) {
+        update { copy(chip = type) }
+        search(immediate = true)
+    }
+
+    /** Runs the current query for the selected types, or shows the recents when it is under 2 characters. */
+    private fun search(immediate: Boolean) {
         val query = state.query.trim()
-        if (query.isEmpty()) {
-            submitted.value = null
-            mutableStateFlow.value = state.copy(blankQuery = true)
+        val types = state.searchTypes
+        if (query.length < MIN_CHARS || types.isEmpty()) {
+            request.value = null
+            update { copy(searched = null) }
             return
         }
-        mutableStateFlow.value = state.copy(blankQuery = false)
-
-        submitted.value = SearchResourcesKey(
-            query = query,
-            resource = state.filter?.apiValue,
-            exactMatch = state.exactMatch,
-        )
+        request.value = Request(query, types, immediate)
     }
+
+    private suspend fun run(r: Request) {
+        update { copy(searched = r.query, hits = null, serverState = ServerState.Waiting) }
+        val stream = search.searchStream(GlobalSearchKey(r.query, r.types), viewModelScope)
+        current = stream
+        // A failed fetch with rows on screen is not on the Content — DecisionEngine keeps network state off it and
+        // reports it on the sibling freshness flow (device-found 2026-12-09: no offline line in airplane mode).
+        combine(stream.state, stream.freshness.onStart { emit(FreshnessSignal.initial()) }) { found, signal ->
+            found to signal.lastError
+        }.collect { (found, error) -> update { resolve(found, error) } }
+    }
+
+    /** The stream's state as the screen's: rows so far, and where the server's answer stands. */
+    private fun SearchState.resolve(found: ScreenState<List<SearchHit>>, error: Throwable?): SearchState =
+        when (found) {
+            is ScreenState.Content -> copy(
+                hits = found.data,
+                serverState = when {
+                    found.freshnessSignal.isRefreshing -> ServerState.Waiting
+                    error != null -> error.serverState()
+                    else -> ServerState.Done
+                },
+            )
+            ScreenState.Empty -> copy(hits = emptyList(), serverState = ServerState.Done)
+            ScreenState.Loading -> copy(serverState = ServerState.Waiting)
+            is ScreenState.NoNetwork -> copy(hits = hits.orEmpty(), serverState = ServerState.Offline)
+            is ScreenState.Error -> copy(hits = hits.orEmpty(), serverState = found.error.serverState())
+            ScreenState.Unauthenticated -> copy(hits = hits.orEmpty(), serverState = ServerState.Failed)
+        }
+
+    /** Saves [query] to Recent searches — when a result is opened or the Search key pressed. */
+    private fun remember(query: String) {
+        viewModelScope.launch { recentSearches.save(scope.id, query) }
+    }
+
+    private fun update(change: SearchState.() -> SearchState) {
+        mutableStateFlow.value = state.change()
+    }
+
+    private data class Request(val query: String, val types: Set<SearchType>, val immediate: Boolean)
 
     private companion object {
-        /** Template default — long enough to survive a rotation or a brief tab switch. */
-        const val STATE_TIMEOUT_MS = 5_000L
+        const val MIN_CHARS = 2
+        const val KEEP = 5
     }
+}
+
+/** The record types this user may read, in the order their groups show — what search may ask for and draw. */
+internal fun Access.searchTypes(): List<SearchType> = SearchType.entries.filter { canView(it.feature) }
+
+private val SearchType.feature: AppFeature
+    get() = when (this) {
+        SearchType.CLIENT -> AppFeature.CLIENT
+        SearchType.GROUP -> AppFeature.GROUP
+        SearchType.CENTRE -> AppFeature.CENTER
+        SearchType.LOAN -> AppFeature.LOAN
+        SearchType.SAVINGS -> AppFeature.SAVINGSACCOUNT
+    }
+
+/** A failed `GET /search`: no connection reads as offline, anything else as a server error. */
+private fun Throwable.serverState(): ServerState = when (categorize(this)) {
+    ErrorCategory.Network, is ErrorCategory.Timeout -> ServerState.Offline
+    else -> ServerState.Failed
+}
+
+/** Where the server's answer stands. */
+enum class ServerState {
+    /** Not answered yet. */
+    Waiting,
+
+    /** Answered. */
+    Done,
+
+    /** No connection: the device's rows are all there is. */
+    Offline,
+
+    /** The server failed: the device's rows stay, with Retry. */
+    Failed,
+}
+
+/** What the screen shows under the field (search ui.yaml#states). */
+enum class SearchView {
+    /** idle_recents. */
+    Recents,
+
+    /** no_recents. */
+    NoRecents,
+
+    /** searching — result-shaped shimmer. */
+    Searching,
+
+    /** results_grouped (All) or results_single_type (a chip). */
+    Results,
+
+    /** no_results. */
+    NoResults,
 }
 
 /**
- * A search filter.
+ * One type's results.
  *
- * [apiValue] is a plain constant, NOT a string resource. The original declared it as
- * `valueRes: StringResource` alongside the label and sent `getString(valueRes)` to the server — so
- * translating `feature_search_filter_options_clients_value` into any other language would have
- * silently broken the query. Only [labelRes] is translatable; the wire value is not text the user
- * reads.
- *
- * @property apiValue the value sent to the search API
+ * @property type the kind of record
+ * @property hits its rows, device rows first
  */
-enum class SearchFilter(val apiValue: String) {
-    /** Clients only. */
-    Clients("clients"),
+data class SearchGroup(val type: SearchType, val hits: List<SearchHit>)
 
-    /** Groups only. */
-    Groups("groups"),
+/**
+ * The search screen's state.
+ *
+ * @property query the text in the field
+ * @property types the readable types, in group order
+ * @property chip the selected type, or null for All
+ * @property hint which placeholder the field shows (the same as Home's search bar)
+ * @property recentSearches the last queries, newest first
+ * @property recentlyOpened the last records opened anywhere in the app
+ * @property searched the query whose results are shown, or null for the recents
+ * @property hits the rows for [searched] — the device's first, the server's joining — or null before any arrive
+ * @property serverState where the server's answer stands
+ */
+data class SearchState(
+    val query: String = "",
+    val types: List<SearchType> = emptyList(),
+    val chip: SearchType? = null,
+    val hint: SearchHint = SearchHint.Records,
+    val recentSearches: List<String> = emptyList(),
+    val recentlyOpened: List<RecentRecord> = emptyList(),
+    val searched: String? = null,
+    val hits: List<SearchHit>? = null,
+    val serverState: ServerState = ServerState.Waiting,
+) {
+    /** Chips only when there is a choice: two or more readable types. */
+    val showsChips: Boolean get() = types.size >= 2
 
-    /** Loan accounts only. */
-    LoanAccounts("loans"),
+    /** The types a search asks for: the chip, or every readable type. */
+    val searchTypes: Set<SearchType> get() = chip?.let { setOf(it) } ?: types.toSet()
 
-    /** Savings accounts only. */
-    SavingsAccounts("savings"),
+    /** [hits] by type, in the order Clients · Groups · Centres · Loans · Savings. */
+    val groups: List<SearchGroup>
+        get() = hits.orEmpty().groupBy { it.type }.toList()
+            .sortedBy { (type, _) -> type.ordinal }
+            .map { (type, rows) -> SearchGroup(type, rows) }
+
+    /** Which of the screen's states this is. */
+    val view: SearchView
+        get() = when {
+            searched == null ->
+                if (recentSearches.isEmpty() && recentlyOpened.isEmpty()) SearchView.NoRecents else SearchView.Recents
+            !hits.isNullOrEmpty() -> SearchView.Results
+            hits == null || serverState == ServerState.Waiting -> SearchView.Searching
+            else -> SearchView.NoResults
+        }
 }
 
-/** What the search screen shows: the query, the filter and whether to match exactly. */
-data class SearchState(
-    /** The text typed so far. */
-    val query: String = "",
-    /** The record type to search; null searches every type. */
-    val filter: SearchFilter? = null,
-    /** True to ask the server for exact matches only. */
-    val exactMatch: Boolean = false,
-    /** True when Submit was pressed with nothing typed — the original's `showEmptyError`. */
-    val blankQuery: Boolean = false,
-)
-
-/** What the user did on the search screen. */
+/** What the user did on the search screen (search ui.yaml#components). */
 sealed interface SearchAction {
     /**
-     * The query text changed.
+     * The text in the field changed.
      *
      * @property value the new text
      */
     data class QueryChanged(val value: String) : SearchAction
 
-    /**
-     * A filter chip was picked.
-     *
-     * @property value the record type, or null for every type
-     */
-    data class FilterChanged(val value: SearchFilter?) : SearchAction
+    /** The keyboard Search key: search now and remember the query. */
+    data object Submit : SearchAction
 
-    /** The exact-match switch was flipped. */
-    data object ExactMatchToggled : SearchAction
-
-    /** The query was cleared. */
+    /** The field's clear (×): back to the recents. */
     data object Clear : SearchAction
 
-    /** Search was submitted. */
-    data object Submit : SearchAction
+    /** The overlay closed: the next open starts fresh, on All. */
+    data object Close : SearchAction
+
+    /**
+     * A type chip; null is All.
+     *
+     * @property type the type, or null for every readable type
+     */
+    data class SelectChip(val type: SearchType?) : SearchAction
+
+    /**
+     * A group's See all: selects that type's chip.
+     *
+     * @property type the group's type
+     */
+    data class SeeAll(val type: SearchType) : SearchAction
+
+    /** No results' Search all types. */
+    data object SearchAllTypes : SearchAction
+
+    /** The server error line's Retry. */
+    data object Retry : SearchAction
+
+    /**
+     * A recent search: back in the field and searched.
+     *
+     * @property query the saved query
+     */
+    data class RunRecent(val query: String) : SearchAction
+
+    /**
+     * A recent search's ×.
+     *
+     * @property query the saved query
+     */
+    data class RemoveRecent(val query: String) : SearchAction
+
+    /** Recent searches' Clear all. */
+    data object ClearRecents : SearchAction
+
+    /**
+     * A result row.
+     *
+     * @property hit the row
+     */
+    data class OpenHit(val hit: SearchHit) : SearchAction
+
+    /**
+     * A recently opened record.
+     *
+     * @property record the record
+     */
+    data class OpenRecent(val record: RecentRecord) : SearchAction
 }
 
-/** One-off effects of the search screen, for the screen to act on. */
-sealed interface SearchEvent
+/** One-off effects of the search screen. */
+sealed interface SearchEvent {
+    /**
+     * Open a found record.
+     *
+     * @property type its kind
+     * @property id its server id
+     */
+    data class Open(val type: SearchType, val id: Long) : SearchEvent
+
+    /**
+     * Open a recently opened record.
+     *
+     * @property record the record
+     */
+    data class OpenRecent(val record: RecentRecord) : SearchEvent
+}

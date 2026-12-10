@@ -12,33 +12,33 @@
 | `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
 | `cmp-web/` | 25 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
-| `cmp-navigation/` | 68 | [`cmp-navigation/`](tree/cmp-navigation.md) |
+| `cmp-navigation/` | 71 | [`cmp-navigation/`](tree/cmp-navigation.md) |
 
 ## Features
 
 | Area | Files | Page |
 |---|---:|---|
-| `feature/` | 1017 | [`feature/`](tree/feature.md) |
+| `feature/` | 1165 | [`feature/`](tree/feature.md) |
 
 ## Core layers
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1397 | [`core/`](tree/core.md) |
-| `core-base/` | 515 | [`core-base/`](tree/core-base.md) |
+| `core/` | 1460 | [`core/`](tree/core.md) |
+| `core-base/` | 516 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
 
 | Area | Files | Page |
 |---|---:|---|
 | `tools/` | 14 | [`tools/`](tree/tools.md) |
-| `build-logic/` | 49 | [`build-logic/`](tree/build-logic.md) |
+| `build-logic/` | 50 | [`build-logic/`](tree/build-logic.md) |
 
 ## Configuration
 
 | Area | Files | Page |
 |---|---:|---|
-| `app-profile/` | 212 | [`app-profile/`](tree/app-profile.md) |
+| `app-profile/` | 213 | [`app-profile/`](tree/app-profile.md) |
 | `gradle/` | 5 | [`gradle/`](tree/gradle.md) |
 | `secrets/` | 56 | [`secrets/`](tree/secrets.md) |
 
@@ -56,7 +56,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `scripts/` | 570 | [`scripts/`](tree/scripts.md) |
+| `scripts/` | 571 | [`scripts/`](tree/scripts.md) |
 | `sync/` | 16 | [`sync/`](tree/sync.md) |
 | `tests/` | 30 | [`tests/`](tree/tests.md) |
 
@@ -78,6 +78,6 @@ oversight. A directory missing from a map reads the same as one nobody looked at
 | `.swiftpm-locks/` | 51 | generated SwiftPM resolution locks |
 | `META-INF/` | 1 | one service-registration file |
 | `config/` | 1 | the detekt config — documented where detekt is configured |
-| `docs/` | 153 | this documentation tree |
+| `docs/` | 154 | this documentation tree |
 | `kotlin-js-store/` | 2 | generated yarn.lock for Kotlin/JS |
 | `spotless/` | 1 | the license-header template applied by Spotless |

@@ -22,6 +22,7 @@ import kpt.core.model.center.Center
 import kpt.core.model.center.CenterAccounts
 import kpt.core.model.center.CenterPayload
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.center.PostCentersCenterIdRequest
 import kpt.core.model.center.PostCentersCenterIdResponse
 import kpt.core.model.client.ClientStatus
@@ -59,6 +60,8 @@ class CenterRepositoryTest {
     private val records = mutableMapOf<Int, CenterWithAssociations>()
 
     private val api = object : CenterApi {
+        override suspend fun getCentrePinpointLocations(centerId: Int): List<CentreLocation> = emptyList()
+
         override suspend fun createCenter(centerPayload: CenterPayload?): SaveResponse {
             val id = nextServerId++
             records[id] = CenterWithAssociations(
@@ -173,7 +176,11 @@ class CenterRepositoryTest {
         emptyList<CenterInfo>()
     }
 
-    private val repository = CenterRepositoryImpl(listStore, sheetStore, recordStore, summaryStore)
+    private val locationStore = keyedReadStore(
+        MutableStateFlow<Map<Int, List<CentreLocation>>>(emptyMap()),
+    ) { _: Int -> emptyList<CentreLocation>() }
+
+    private val repository = CenterRepositoryImpl(listStore, sheetStore, recordStore, summaryStore, locationStore)
     private fun commands(isOnline: Boolean = true) =
         CenterCommandRepositoryImpl(api, testMutationGateway(isOnline), recordStore, itemStore, sheetStore)
 

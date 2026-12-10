@@ -23,6 +23,7 @@ import kpt.core.data.offline.impl.SyncSink
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterAccounts
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.client.Client
 import kpt.core.model.client.ClientAccounts
 import kpt.core.model.datatable.DataTable
@@ -95,6 +96,7 @@ class OfflineSyncEngineTest {
                 }
             },
             centreAccounts = store("centreAccounts") { _: Int -> CenterAccounts() },
+            centreLocation = store("centreLocation") { _: Int -> emptyList<CentreLocation>() },
             centreItem = StoreFactory.createOfflineMutableStore(
                 sourceOfTruth = SourceOfTruth.of(
                     reader = { id: Int -> centerRows.map { it[id] } },

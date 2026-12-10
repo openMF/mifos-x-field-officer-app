@@ -18,32 +18,40 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kpt.core.base.data.infra.NetworkMonitor
+import kpt.core.base.store.infra.DraftInventory
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.combineScreenStates
 import kpt.core.base.store.screen.mapContent
-import kpt.core.base.store.submit.draft.FormDraftRepository
+import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.access.AccessControl
 import kpt.core.data.center.CenterRepository
+import kpt.core.data.checkerinbox.CheckerInboxCommandRepository
 import kpt.core.data.checkerinbox.CheckerInboxRepository
+import kpt.core.data.client.ClientRepository
 import kpt.core.data.collectionsheet.CollectionSheetRepository
 import kpt.core.data.dashboard.DashboardRepository
-import kpt.core.data.group.GroupRepository
+import kpt.core.data.offline.OfflineSyncRepository
 import kpt.core.data.recent.RecentRecordsRepository
+import kpt.core.data.report.ReportRepository
 import kpt.core.data.serverconfig.ServerConfigRepository
 import kpt.core.data.session.SessionRepository
 import kpt.core.model.access.Access
@@ -51,54 +59,62 @@ import kpt.core.model.access.AppFeature
 import kpt.core.model.access.UserAction
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.collectionsheet.IndividualCollectionSheet
 import kpt.core.model.collectionsheet.RequestCollectionSheetPayload
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardScope
 import kpt.core.model.dashboard.DashboardUser
 import kpt.core.model.dashboard.DueTodayLoan
-import kpt.core.model.dashboard.LoanPortfolio
+import kpt.core.model.dashboard.PORTFOLIO_REPORT
 import kpt.core.model.dashboard.ownedBy
-import kpt.core.model.dashboard.portfolioOf
+import kpt.core.model.dashboard.portfolioBooks
+import kpt.core.model.dashboard.withPar30
+import kpt.core.model.objects.collectionsheets.CollectionSheetRequestPayload
 import kpt.core.model.objects.collectionsheets.LoanCollectionSheet
 import kpt.core.model.objects.users.User
+import kpt.core.model.offline.SyncJobStatus
 import kpt.core.model.recent.RecentKind
-import kpt.core.model.utils.matching
+import kpt.core.model.utils.ServerConfig
+import kpt.feature.home.search.searchTypes
 
 /**
- * The field officer's day — the dashboard fan-out shape (FEATURE_LAYER.md): one [ScreenState] slot per
- * card, each from its own repository stream, so one slow or failing source never blanks the others.
- * A card or quick action the user has no permission for is never subscribed and never shown.
+ * The D4 Home (MIFOSAC-860, home ui.yaml + data-flow.yaml): one Home per role, each module its own stream and its
+ * own [ScreenState], so one slow or failing source never blanks the others. A module whose permission is absent is
+ * never subscribed and never shown — no request, no 403 (IA rules 1 and 4).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val sessionRepository: SessionRepository,
     private val dashboardRepository: DashboardRepository,
     private val checkerInboxRepository: CheckerInboxRepository,
+    private val checkerInboxCommands: CheckerInboxCommandRepository,
     private val collectionSheetRepository: CollectionSheetRepository,
     private val centerRepository: CenterRepository,
-    private val groupRepository: GroupRepository,
-    private val formDraftRepository: FormDraftRepository,
+    private val reportRepository: ReportRepository,
+    private val draftInventory: DraftInventory,
+    private val offlineSyncRepository: OfflineSyncRepository,
+    private val networkMonitor: NetworkMonitor,
     private val serverConfigRepository: ServerConfigRepository,
     private val recentRecordsRepository: RecentRecordsRepository,
     private val accessControl: AccessControl,
-) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
+    private val clientRepository: ClientRepository,
+) : BaseViewModel<HomeState, Nothing, HomeAction>(HomeState()) {
 
-    /** What the signed-in user may see — every card and quick action asks this, never the raw list. */
     private val access: Access get() = accessControl.access.value
 
-    /** The live streams behind each card, by source — what that card's retry re-requests. */
-    private val cardStreams = HomeCardId.entries.associateWith { mutableMapOf<String, ScreenDataStream<*>>() }
+    /** Every remote stream behind a module — what Refresh and Retry re-request. */
+    private val streams = mutableSetOf<ScreenDataStream<*>>()
+
+    private var approvalsStream: ScreenDataStream<*>? = null
 
     init {
-        // Local and always present — a plain count beside the cards, never a faked ScreenState slot.
-        formDraftRepository.observeAll()
-            .onEach { drafts -> updateState { copy(draftCount = drafts.size) } }
-            .launchIn(viewModelScope)
-        // Local and per user, like drafts — a plain list, never a ScreenState slot.
+        syncStatus()
+        // Local and per user: recently opened clients the role can still read.
         recentRecordsRepository.recent
-            // A record the role can no longer read (its permissions changed) is not offered.
-            .combine(accessControl.access) { recent, access -> recent.filter { access.canView(it.kind.feature) } }
+            .combine(accessControl.access) { recent, access ->
+                recent.filter { it.kind == RecentKind.CLIENT && access.canView(AppFeature.CLIENT) }.take(MAX_RECENT)
+            }
             .onEach { recent -> updateState { copy(recent = recent) } }
             .launchIn(viewModelScope)
         viewModelScope.launch {
@@ -112,35 +128,69 @@ class HomeViewModel(
 
     override fun handleAction(action: HomeAction) {
         when (action) {
-            is HomeAction.Retry -> cardStreams.getValue(action.card).values.forEach { it.retry() }
-            HomeAction.Refresh -> cardStreams.values.flatMap { it.values }.distinct().forEach { it.retry() }
+            HomeAction.Refresh -> streams.forEach { it.retry() }
+            HomeAction.RetrySync -> viewModelScope.launch {
+                draftInventory.observeAll().first()
+                    .filter { it.status == SubmitOutboxStatus.FAILED }
+                    .forEach { draftInventory.retry(it.id) }
+            }
+            is HomeAction.AvatarMenu -> updateState { copy(avatarMenuOpen = action.open) }
+            is HomeAction.AllActions -> updateState { copy(allActionsOpen = action.open) }
+            is HomeAction.Approve -> updateState { copy(confirming = action.approval) }
+            HomeAction.CancelApprove -> updateState { copy(confirming = null) }
+            HomeAction.ConfirmApprove -> approve()
         }
     }
 
-    /** Reloads the streams behind one card after it failed. */
-    fun onRetry(card: HomeCardId) = trySendAction(HomeAction.Retry(card))
+    private fun approve() {
+        val approval = state.confirming ?: return
+        updateState { copy(confirming = null) }
+        viewModelScope.launch {
+            checkerInboxCommands.approveCheckerEntry(approval.auditId)
+            // The row leaves the list once the inbox reloads; a failure leaves it there to try again.
+            approvalsStream?.retry()
+        }
+    }
 
-    /** Reloads every card's streams (pull-to-refresh). */
-    fun onRefresh() = trySendAction(HomeAction.Refresh)
+    // ───────────────────────────────────────────── local ─────────────────────────────────────────────
 
-    private fun <S : ScreenDataStream<*>> S.on(vararg cards: HomeCardId, key: String): S = on(cards.asList(), key)
+    private fun syncStatus() {
+        combine(
+            draftInventory.observeAll(),
+            networkMonitor.isOnline,
+            offlineSyncRepository.latestJob,
+        ) { drafts, online, job ->
+            SyncStatus(
+                waiting = drafts.count {
+                    it.status == SubmitOutboxStatus.PENDING || it.status == SubmitOutboxStatus.RETRYING
+                },
+                failed = drafts.count { it.status == SubmitOutboxStatus.FAILED },
+                online = online,
+                firstSync = job?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { Progress(it.done, it.total) },
+            )
+        }.onEach { sync -> updateState { copy(sync = sync) } }.launchIn(viewModelScope)
+    }
 
-    private fun <S : ScreenDataStream<*>> S.on(cards: Iterable<HomeCardId>, key: String): S =
-        also { stream -> cards.forEach { cardStreams.getValue(it)[key] = stream } }
+    // ───────────────────────────────────────────── start ─────────────────────────────────────────────
+
+    private fun <S : ScreenDataStream<*>> S.tracked(): S = also { streams += it }
 
     private fun start(user: User) {
         updateState {
             copy(
-                header = header.copy(name = user.username.orEmpty(), officeName = user.officeName.orEmpty()),
-                quickActions = QuickAction.entries.filter { it.isAllowed(access) },
-                canOpenCollectionSheet = access.canView(AppFeature.COLLECTIONSHEET),
+                ready = true,
+                greeting = greeting.copy(
+                    username = user.username.orEmpty(),
+                    officeName = user.officeName.orEmpty(),
+                ),
+                actions = HomeQuickAction.entries.filter { it.isAllowed(access) },
+                canCreate = access.canCreateAnything(),
+                searchable = access.searchTypes().isNotEmpty(),
+                allActions = allowedActions(access),
             )
         }
 
-        val userStream = dashboardRepository.userStream(
-            user.userId,
-            viewModelScope,
-        ).on(HomeCardId.entries, key = "user")
+        val userStream = dashboardRepository.userStream(user.userId, viewModelScope).tracked()
         // The staff link scopes the book. Until it answers, wait; if it cannot be read, fall back to the office.
         val scope: Flow<DashboardScope> = userStream.state.mapNotNull { state ->
             when (state) {
@@ -149,83 +199,393 @@ class HomeViewModel(
                 else -> DashboardScope(user.officeId, null, user.username.orEmpty())
             }
         }.distinctUntilChanged()
+        val businessDate = dashboardRepository.businessDateStream(viewModelScope).tracked()
+        greeting(user, userStream)
 
-        val businessDate = dashboardRepository.businessDateStream(viewModelScope)
-            .on(HomeCardId.COLLECTIONS, HomeCardId.MEETINGS, key = "businessDate")
-
-        header(user, userStream, businessDate)
-
-        val centers by lazy { centerRepository.centersStream(viewModelScope) }
-        val cards = buildList {
-            // Today's collections leads the home — from the collection sheet, or computed from the officer's
-            // loans. A role that can read neither does not see the card (and the server is never asked).
+        val today: Flow<ScreenState<Today>>? =
             if (access.canView(AppFeature.COLLECTIONSHEET) || access.canView(AppFeature.LOAN)) {
-                add(HomeCardId.COLLECTIONS to collectionsCard(businessDate, scope))
+                todayStream(businessDate, scope)
+            } else {
+                null
             }
-            workQueueCard(user, scope)?.let { add(HomeCardId.WORK_QUEUE to it) }
-            if (access.canView(AppFeature.CALENDAR) && access.canView(AppFeature.CENTER)) {
-                add(
-                    HomeCardId.MEETINGS to meetingsCard(businessDate, scope, centers),
+        today?.onEach { t ->
+            val data = (t as? ScreenState.Content)?.data
+            updateState { copy(greeting = greeting.copy(dueToday = data?.due.orEmpty())) }
+        }?.launchIn(viewModelScope)
+        businessDate.state.onEach { d ->
+            updateState { copy(greeting = greeting.copy(businessDate = (d as? ScreenState.Content)?.data)) }
+        }.launchIn(viewModelScope)
+
+        // Every module asks for its own permission; nothing here is decided by a role name.
+        fieldWork(user, businessDate, scope, today)
+        val day = businessDay(businessDate)
+        approvals(today, day)
+        portfolio(scope, day)
+        reports()
+    }
+
+    private fun greeting(user: User, userStream: ScreenDataStream<DashboardUser>) {
+        combine(userStream.state, serverConfigRepository.serverConfigStream(viewModelScope).state) { me, config ->
+            val self = (me as? ScreenState.Content)?.data
+            val first = self?.firstname?.trim().orEmpty().ifEmpty { user.username.orEmpty() }.toNameCase()
+            val last = self?.lastname?.trim().orEmpty()
+            val tenant = (config as? ScreenState.Content<ServerConfig>)?.data?.tenant
+            Triple(first, (first.take(1) + last.take(1)).uppercase(), tenant)
+        }.onEach { (first, initials, tenant) ->
+            updateState {
+                copy(
+                    greeting = greeting.copy(
+                        firstName = first,
+                        initials = initials,
+                        tenant = tenant ?: greeting.tenant,
+                    ),
                 )
             }
-            portfolioCard(user, scope) { centers }?.let { add(HomeCardId.PORTFOLIO to it) }
+        }.launchIn(viewModelScope)
+    }
+
+    // ─────────────────────────────────── next stop, follow-ups, submissions ───────────────────────────────────
+
+    private fun fieldWork(
+        user: User,
+        businessDate: ScreenDataStream<String>,
+        scope: Flow<DashboardScope>,
+        today: Flow<ScreenState<Today>>?,
+    ) {
+        if (access.canView(AppFeature.CALENDAR) && access.canView(AppFeature.CENTER)) {
+            nextStopStream(businessDate, scope).withPlace().onEach { s ->
+                val meetings = ((s as? ScreenState.Content)?.data as? NextStop.Meeting)?.let { meetingsToday } ?: 0
+                updateState { copy(nextStop = s, greeting = greeting.copy(meetingsToday = meetings)) }
+            }.launchIn(viewModelScope)
         }
-        if (cards.isEmpty()) return
-        combine(cards.map { (id, flow) -> flow.map { HomeCardSlot(id, it) } }) { it.toList() }
-            .onEach { slots -> updateState { copy(cards = slots) } }
+        attentionStream(scope, today)?.onEach { s -> updateState { copy(attention = s) } }?.launchIn(viewModelScope)
+        submissionsStream(user, businessDate)
+            ?.onEach { s -> updateState { copy(submissions = s) } }
+            ?.launchIn(viewModelScope)
+    }
+
+    private var meetingsToday = 0
+
+    private fun nextStopStream(
+        businessDate: ScreenDataStream<String>,
+        scope: Flow<DashboardScope>,
+    ): Flow<ScreenState<NextStop>> {
+        val centers = centerRepository.centersStream(viewModelScope).tracked()
+        val meetings: Flow<ScreenState<NextStop>> = businessDate.state.then { date ->
+            val ymd = date.split('-').map { it.toInt() }
+            centers.state
+                .combineContent(scope) { list, sc, _ -> list.inScope(sc).mapNotNull { it.id }.take(MAX_CENTERS) }
+                .then { ids ->
+                    if (ids.isEmpty()) {
+                        flowOf(ScreenState.Content(NextStop.NoMeetings(null)))
+                    } else {
+                        combineScreenStates(
+                            ids.map { id ->
+                                centerRepository.centerWithMeetingStream(id, viewModelScope).tracked().state
+                            },
+                        ).mapContent { rows, _ -> nextStopOf(rows.filterIsInstance<CenterWithAssociations>(), ymd) }
+                    }
+                }
+        }
+        if (!access.canView(AppFeature.COLLECTIONSHEET)) return meetings
+        // The amount under Next stop is that centre's own: its collection sheet for the day (cached, so it shows
+        // offline once fetched). Until it answers, or when there is none, the card shows no amount.
+        return meetings.combine(businessDate.state) { stop, date -> stop to (date as? ScreenState.Content)?.data }
+            .flatMapLatest { (stop, date) ->
+                val meeting = (stop as? ScreenState.Content)?.data as? NextStop.Meeting
+                val calendarId = meeting?.let { meetingCalendars[it.centerId] }
+                if (meeting == null || date == null || calendarId == null) return@flatMapLatest flowOf(stop)
+                flow {
+                    emit(stop)
+                    val sheet = runCatching {
+                        collectionSheetRepository.productiveSheet(
+                            meeting.centerId,
+                            CollectionSheetRequestPayload(
+                                calendarId = calendarId,
+                                dateFormat = FINERACT_DATE_FORMAT,
+                                locale = "en",
+                                transactionDate = fineractDate(date),
+                            ),
+                        )
+                    }.getOrNull() ?: return@flow
+                    val clients = ArrayList(sheet.groups.flatMap { it.clients })
+                    val day = todayFrom(IndividualCollectionSheet(clients = clients))
+                    emit(ScreenState.Content(meeting.copy(due = day.due, clients = day.clients)))
+                }
+            }
+    }
+
+    /** Adds the meeting centre's saved place (cached; a tenant without the datatable leaves it unknown). */
+    private fun Flow<ScreenState<NextStop>>.withPlace(): Flow<ScreenState<NextStop>> = flatMapLatest { s ->
+        val meeting = (s as? ScreenState.Content)?.data as? NextStop.Meeting ?: return@flatMapLatest flowOf(s)
+        placeStreams.getOrPut(meeting.centerId) {
+            centerRepository.centreLocationStream(meeting.centerId, viewModelScope).tracked()
+        }.state
+            .map { p -> (p as? ScreenState.Content)?.data?.firstNotNullOfOrNull { it.point } }
+            .distinctUntilChanged()
+            .map { place -> if (place != null) ScreenState.Content(meeting.copy(place = place)) else s }
+            .onStart { emit(s) }
+    }
+
+    /** One place stream per centre, however often the next stop re-emits. */
+    private val placeStreams = mutableMapOf<Int, ScreenDataStream<List<CentreLocation>>>()
+
+    /** Each meeting centre's collection-meeting calendar, by centre id — for its collection sheet. */
+    private val meetingCalendars = mutableMapOf<Int, Int>()
+
+    private fun nextStopOf(centers: List<CenterWithAssociations>, today: List<Int>): NextStop {
+        val meetingToday = centers.filter { c -> c.collectionMeetingCalendar.nextTenRecurringDates.any { it == today } }
+        meetingsToday = meetingToday.size
+        meetingToday.forEach { c -> c.id?.let { meetingCalendars[it] = c.collectionMeetingCalendar.id } }
+        val next = meetingToday
+            .map { c -> c to c.collectionMeetingCalendar.meetingTime.toMeetingTime() }
+            .sortedWith(compareBy(nullsLast()) { it.second })
+            .firstOrNull()
+        if (next != null) {
+            return NextStop.Meeting(next.first.id ?: 0, next.first.name.orEmpty(), next.second, emptyList(), null)
+        }
+        val upcoming = centers.flatMap { it.collectionMeetingCalendar.nextTenRecurringDates }
+            .filter { it.size >= 3 && it.isAfter(today) }
+            .minWithOrNull(compareBy<List<Int>>({ it[0] }, { it[1] }, { it[2] }))
+        return NextStop.NoMeetings(upcoming?.let { (y, m, d) -> "$y-${m.pad()}-${d.pad()}" })
+    }
+
+    private fun attentionStream(
+        scope: Flow<DashboardScope>,
+        today: Flow<ScreenState<Today>>?,
+    ): Flow<ScreenState<Attention>>? {
+        val overdue: Flow<ScreenState<CountAmount?>> = if (access.canView(AppFeature.LOAN)) {
+            dashboardRepository.loansStream(DashboardRepository.STATUS_ACTIVE, viewModelScope).tracked().state
+                .combineContent(scope) { list, sc, _ ->
+                    val late = (if (sc.staffId != null) list.ownedBy(sc) else list).filter { it.inArrears }
+                    CountAmount(late.size, late.money { it.totalOverdue })
+                }
+        } else {
+            flowOf(ScreenState.Content(null))
+        }
+        val due: Flow<ScreenState<CountAmount?>> =
+            today?.mapContent { t, _ -> CountAmount(t.clients ?: 0, t.due) } ?: flowOf(ScreenState.Content(null))
+        // Documents missing: the officer's downloaded clients with no identifier — offline, from the device only.
+        val kyc = access.canView(AppFeature.DOCUMENT) && access.canView(AppFeature.CLIENT)
+        val missing: Flow<ScreenState<Int?>> = if (kyc) {
+            scope.flatMapLatest { sc ->
+                dashboardRepository.missingKycStream(sc.officeId, sc.staffId, viewModelScope).tracked().state
+            }.map { s -> if (s is ScreenState.Content) ScreenState.Content(s.data.size) else ScreenState.Content(null) }
+        } else {
+            flowOf(ScreenState.Content(null))
+        }
+        if (!access.canView(AppFeature.LOAN) && today == null && !kyc) return null
+        return combineScreenStates(overdue, due) { o, d -> Attention(o, d) }
+            .combine(missing) { a, m ->
+                val count = (m as? ScreenState.Content)?.data
+                if (a is ScreenState.Content) a.copy(data = a.data.copy(missingKyc = count)) else a
+            }
+    }
+
+    private fun submissionsStream(
+        user: User,
+        businessDate: ScreenDataStream<String>,
+    ): Flow<ScreenState<List<Submission>>>? {
+        val parts = buildList<Flow<ScreenState<List<Submission>>>> {
+            if (access.canView(AppFeature.LOAN)) {
+                add(
+                    dashboardRepository.loansStream(DashboardRepository.STATUS_SUBMITTED, viewModelScope).tracked()
+                        .state
+                        .mapContent { list, _ ->
+                            list.filter { it.submittedByUsername.equals(user.username, ignoreCase = true) }.map {
+                                Submission.Loan(
+                                    loanId = it.id,
+                                    product = it.productName.orEmpty().toNameCase(),
+                                    principal = Money(it.principal, it.currencyCode, it.currencySymbol),
+                                    client = it.clientName.toNameCase(),
+                                    waitedDays = it.submittedOnDate.toEpochDay(),
+                                )
+                            }
+                        },
+                )
+            }
+            if (access.canView(AppFeature.CLIENT)) {
+                add(
+                    dashboardRepository.clientsStream(user.officeId, "pending", viewModelScope).tracked().state
+                        .mapContent { list, _ ->
+                            list.map {
+                                Submission.Client(it.id, it.displayName.toNameCase(), it.submittedOnDate.toEpochDay())
+                            }
+                        },
+                )
+            }
+        }
+        if (parts.isEmpty()) return null
+        // waitedDays holds the submitted day (epoch days) until here, where the business date turns it into days.
+        return businessDate.state.then { date ->
+            val today = runCatching { LocalDate.parse(date).toEpochDays() }.getOrNull()
+            combineScreenStates(parts).mapContent { lists, _ ->
+                lists.filterIsInstance<List<*>>().flatten().filterIsInstance<Submission>().take(MAX_SUBMISSIONS)
+                    .map { it.waitedSince(today) }
+            }
+        }
+    }
+
+    // ──────────────────────────────────────── approvals and the branch ────────────────────────────────────────
+
+    /**
+     * Fills in what the queue does not carry, through the streams' own combinators: a loan's product and amount from
+     * the submitted loans (READ_LOAN), and whether a client has an identifier on file (READ_CLIENTIDENTIFIER).
+     */
+    private fun Flow<ScreenState<Approvals>>.withSubjectDetail(): Flow<ScreenState<Approvals>> {
+        val withLoans = if (access.canView(AppFeature.LOAN)) {
+            val submitted = dashboardRepository.loansStream(DashboardRepository.STATUS_SUBMITTED, viewModelScope)
+                .tracked().state
+            combineScreenStates(this, submitted) { approvals, loans -> approvals.withLoans(loans) }
+        } else {
+            this
+        }
+        if (!access.canView(AppFeature.CLIENTIDENTIFIER)) return withLoans
+        return withLoans.then { approvals ->
+            val ids = approvals.top.filter { it.subject is ApprovalSubject.Client }
+                .mapNotNull { it.clientId }
+                .distinct()
+            if (ids.isEmpty()) {
+                flowOf(ScreenState.Content(approvals))
+            } else {
+                combineScreenStates(
+                    ids.map { clientRepository.clientIdentifiersStream(it, viewModelScope).tracked().state },
+                ).mapContent { lists, _ ->
+                    approvals.withKyc(ids.zip(lists.map { (it as List<*>).isNotEmpty() }).toMap())
+                }
+            }
+        }
+    }
+
+    /** The business date as a day; null until it answers or when it cannot be read (PAR30 is then unknown). */
+    private fun businessDay(businessDate: ScreenDataStream<String>): Flow<LocalDate?> = businessDate.state
+        .map { s -> (s as? ScreenState.Content)?.data?.let { runCatching { LocalDate.parse(it) }.getOrNull() } }
+        .distinctUntilChanged()
+
+    private fun approvals(today: Flow<ScreenState<Today>>?, businessDay: Flow<LocalDate?>) {
+        if (access.hasAnyCheckerRight()) {
+            val tasks = checkerInboxRepository.checkerTasksStream(viewModelScope).tracked()
+            approvalsStream = tasks
+            tasks.state.mapContent { list, _ ->
+                val sorted = list.sortedBy { it.madeOnDate }
+                Approvals(top = sorted.take(MAX_APPROVALS).map { it.toApproval() }, total = list.size)
+            }.withSubjectDetail().onEach { s ->
+                val total = (s as? ScreenState.Content)?.data?.total
+                updateState { copy(approvals = s, greeting = greeting.copy(pendingApprovals = total)) }
+            }.launchIn(viewModelScope)
+        }
+        // Branch figures are for whoever approves, activates or checks — the branch's book, not their own.
+        if (access.canView(AppFeature.LOAN) && access.canDecide()) {
+            val active = dashboardRepository.loansStream(DashboardRepository.STATUS_ACTIVE, viewModelScope).tracked()
+            val day = today ?: flowOf(ScreenState.Content(null))
+            combine(active.state, day, businessDay) { loans, t, date ->
+                when (loans) {
+                    is ScreenState.Content -> {
+                        val branch = BranchToday(
+                            collectedPercent = (t as? ScreenState.Content)?.data?.collectedPercent(),
+                            par30 = loans.data.par30(date),
+                        )
+                        // Nothing to report is no card at all (IA rule 2), never "— —".
+                        if (branch.collectedPercent == null && branch.par30 == null) {
+                            ScreenState.Empty
+                        } else {
+                            ScreenState.Content(branch)
+                        }
+                    }
+                    else -> loans.mapNonContent()
+                }
+            }.onEach { s -> updateState { copy(branch = s) } }.launchIn(viewModelScope)
+        }
+    }
+
+    /**
+     * The loan book (ui.yaml#portfolio). Whose book follows the data: the office's for whoever decides on others'
+     * work or has no staff record, else the officer's own. Where it comes from follows the permissions: the Active
+     * Loans - Summary report (its own READ_ permission), else the active loans already on the device (READ_LOAN),
+     * else no card at all.
+     */
+    private fun portfolio(scope: Flow<DashboardScope>, businessDay: Flow<LocalDate?>) {
+        val report = access.canRunReport(PORTFOLIO_REPORT)
+        val loans = access.canView(AppFeature.LOAN)
+        if (!report && !loans) return
+        val branch = access.canDecide()
+        val active = if (loans) {
+            dashboardRepository.loansStream(DashboardRepository.STATUS_ACTIVE, viewModelScope).tracked()
+        } else {
+            null
+        }
+        // The report names a currency only by its symbol (MXN and USD both print "$"), so it runs once per currency
+        // code the user's loans are in. Until the loans answer, wait; if they cannot be read, run it once for all.
+        val codes: Flow<List<String>> = active?.state
+            ?.mapNotNull { s ->
+                when (s) {
+                    ScreenState.Loading -> null
+                    is ScreenState.Content -> s.data.map { it.currencyCode }.filter(String::isNotBlank).distinct()
+                    else -> emptyList()
+                }
+            }
+            ?.distinctUntilChanged()
+            ?: flowOf(emptyList())
+        scope.flatMapLatest { sc ->
+            val office = branch || sc.staffId == null
+            fun mine(list: List<DashboardLoan>) = if (office) list else list.ownedBy(sc)
+            if (report) {
+                // The report gives the totals but has no days-late threshold, so PAR30 comes from the same scope's
+                // loans; without READ_LOAN it stays unknown and the card shows no PAR.
+                val loansNow: Flow<List<DashboardLoan>?> =
+                    active?.state?.map { (it as? ScreenState.Content)?.data } ?: flowOf(null)
+                codes.flatMapLatest { currencies ->
+                    val staff = sc.staffId.takeUnless { office }
+                    val books = dashboardRepository.portfolioStream(sc.officeId, staff, currencies, viewModelScope)
+                        .tracked().state
+                    combine(books, loansNow, businessDay) { s, list, date ->
+                        s.mapData { Portfolio(office, if (list == null) it else it.withPar30(mine(list), date), false) }
+                    }
+                }
+            } else {
+                combine(requireNotNull(active).state, businessDay) { s, date ->
+                    s.mapData { list -> Portfolio(office, mine(list).portfolioBooks(date), fromDevice = true) }
+                }
+            }
+        }.onEach { s -> updateState { copy(portfolio = s) } }.launchIn(viewModelScope)
+    }
+
+    // ───────────────────────────────────────────── shared ─────────────────────────────────────────────
+
+    private fun reports() {
+        if (!access.canRunReports()) return
+        reportRepository.reportTypesStream(viewModelScope).tracked().state
+            .mapContent { list, _ ->
+                // Each report only with its own READ_<report> permission — as the report list itself checks.
+                list.mapNotNull { it.reportName?.takeIf(String::isNotBlank) }
+                    .filter { access.canRunReport(it) }
+                    .distinct()
+                    .take(MAX_REPORTS)
+                    .map(::HomeReport)
+            }
+            .onEach { s -> updateState { copy(reports = s) } }
             .launchIn(viewModelScope)
     }
 
-    private fun header(
-        user: User,
-        userStream: ScreenDataStream<DashboardUser>,
-        businessDate: ScreenDataStream<String>,
-    ) {
-        combine(
-            userStream.state,
-            businessDate.state,
-            serverConfigRepository.serverConfigStream(viewModelScope).state,
-            serverConfigRepository.instancesStream(viewModelScope).state,
-        ) { me, date, config, instances ->
-            val cfg = (config as? ScreenState.Content)?.data
-            val self = (me as? ScreenState.Content)?.data
-            HomeHeader(
-                name = self?.firstname?.takeIf { it.isNotBlank() } ?: user.username.orEmpty(),
-                initials = listOfNotNull(self?.firstname, self?.lastname).filter {
-                    it.isNotBlank()
-                }.joinToString("") { it.first().uppercase() }
-                    .ifEmpty { user.username.orEmpty().take(1).uppercase() },
-                officeName = user.officeName.orEmpty(),
-                businessDate = (date as? ScreenState.Content)?.data,
-                instanceName = cfg?.let { c ->
-                    (instances as? ScreenState.Content)?.data?.matching(c)?.name ?: c.endPoint
-                },
-                ownPortfolio = self?.staffId != null,
-            )
-        }.onEach { h -> updateState { copy(header = h) } }.launchIn(viewModelScope)
-    }
-
-    private fun collectionsCard(
+    /**
+     * Today's due and collected: from the collection sheet, or — without READ_COLLECTIONSHEET — computed from the
+     * officer's active loans' schedules for the business date.
+     */
+    private fun todayStream(
         businessDate: ScreenDataStream<String>,
         scope: Flow<DashboardScope>,
-    ): Flow<ScreenState<HomeCard>> {
-        // No collection sheet for this role, but its loans are readable: compute the day from them.
-        if (!access.canView(AppFeature.COLLECTIONSHEET) && access.canView(AppFeature.LOAN)) {
-            return collectionsFromLoans(businessDate, scope)
+    ): Flow<ScreenState<Today>> {
+        if (!access.canView(AppFeature.COLLECTIONSHEET)) {
+            val active = dashboardRepository.loansStream(DashboardRepository.STATUS_ACTIVE, viewModelScope).tracked()
+            return businessDate.state.then { date ->
+                active.state.combineContent(scope) { list, sc, _ -> if (sc.staffId != null) list.ownedBy(sc) else list }
+                    .then { owned ->
+                        dashboardRepository.dueTodayStream(date, owned.map { it.id }, viewModelScope).tracked()
+                            .state.mapContent { rows, _ -> todayFrom(rows) }
+                    }
+            }
         }
-        // Clients with an active loan in arrears — the "overdue" side of today's list. Absent without READ_LOAN.
-        val inArrears: Flow<Set<Long>?> = if (access.canView(AppFeature.LOAN)) {
-            dashboardRepository.loansStream(
-                DashboardRepository.STATUS_ACTIVE,
-                viewModelScope,
-            ).on(HomeCardId.COLLECTIONS, key = "arrears").state
-                .map { state ->
-                    (state as? ScreenState.Content)?.data?.filter { it.inArrears }?.mapNotNull { it.clientId }?.toSet()
-                }
-        } else {
-            flowOf(null)
-        }
-        return businessDate.state.thenCard { date ->
+        return businessDate.state.then { date ->
             scope.flatMapLatest { s ->
                 collectionSheetRepository.individualCollectionSheetStream(
                     RequestCollectionSheetPayload(
@@ -236,249 +596,9 @@ class HomeViewModel(
                         transactionDate = fineractDate(date),
                     ),
                     viewModelScope,
-                ).on(
-                    HomeCardId.COLLECTIONS,
-                    key = "sheet",
-                ).state.combineContent(inArrears) { sheet, arrears, _ -> collections(sheet, arrears) }
+                ).tracked().state.mapContent { sheet, _ -> todayFrom(sheet) }
             }
         }
-    }
-
-    private fun workQueueCard(user: User, scope: Flow<DashboardScope>): Flow<ScreenState<HomeCard>>? {
-        val q = HomeCardId.WORK_QUEUE
-        val parts = buildList<Flow<ScreenState<Pair<String, Int>>>> {
-            if (access.hasAnyCheckerRight()) {
-                add(
-                    checkerInboxRepository.checkerTasksStream(
-                        viewModelScope,
-                    ).on(q, key = CHECKER).state.mapContent { t, _ -> CHECKER to t.size },
-                )
-            }
-            if (access.canView(AppFeature.LOAN)) {
-                for (status in listOf(DashboardRepository.STATUS_SUBMITTED, DashboardRepository.STATUS_APPROVED)) {
-                    val loans = dashboardRepository.loansStream(status, viewModelScope).on(q, key = "loans:$status")
-                    add(loans.state.combineContent(scope) { list, sc, _ -> "loans:$status" to list.ownedBy(sc).size })
-                }
-            }
-            if (access.canView(AppFeature.CLIENT)) {
-                add(
-                    dashboardRepository.clientCountStream(
-                        user.officeId,
-                        "pending",
-                        viewModelScope,
-                    ).on(q, key = PENDING).state.mapContent { n, _ -> PENDING to n },
-                )
-            }
-            if (access.canView(AppFeature.RESCHEDULELOAN)) {
-                add(
-                    checkerInboxRepository.rescheduleRequestsStream(
-                        viewModelScope,
-                    ).on(q, key = RESCHEDULES).state.mapContent { r, _ -> RESCHEDULES to r.size },
-                )
-            }
-        }
-        if (parts.isEmpty()) return null
-        return combineScreenStates(parts).mapContent { values, _ ->
-            val byKey = values.asKeyed()
-            HomeCard.WorkQueue(
-                checkerTasks = byKey[CHECKER] as? Int,
-                awaitingApproval = byKey["loans:${DashboardRepository.STATUS_SUBMITTED}"] as? Int,
-                awaitingDisbursal = byKey["loans:${DashboardRepository.STATUS_APPROVED}"] as? Int,
-                pendingClients = byKey[PENDING] as? Int,
-                pendingReschedules = byKey[RESCHEDULES] as? Int,
-            )
-        }
-    }
-
-    private fun meetingsCard(
-        businessDate: ScreenDataStream<String>,
-        scope: Flow<DashboardScope>,
-        centers: ScreenDataStream<List<Center>>,
-    ): Flow<ScreenState<HomeCard>> {
-        val m = HomeCardId.MEETINGS
-        centers.on(m, key = "centers")
-        return businessDate.state.thenCard { date ->
-            val today = date.split('-').map { it.toInt() }
-            centers.state.combineContent(
-                scope,
-            ) { list, sc, _ -> list.inScope(sc).mapNotNull { it.id }.take(MAX_MEETING_CENTERS) }
-                .thenCard { ids ->
-                    if (ids.isEmpty()) {
-                        flowOf(ScreenState.Content(HomeCard.Meetings(emptyList())))
-                    } else {
-                        combineScreenStates(
-                            ids.map { id ->
-                                centerRepository.centerWithMeetingStream(
-                                    id,
-                                    viewModelScope,
-                                ).on(m, key = "center:$id").state
-                            },
-                        ).mapContent { rows, _ ->
-                            HomeCard.Meetings(
-                                rows.filterIsInstance<CenterWithAssociations>()
-                                    .filter { c ->
-                                        c.collectionMeetingCalendar.nextTenRecurringDates.any { it == today }
-                                    }
-                                    .map { c ->
-                                        MeetingToday(
-                                            centerId = c.id ?: 0,
-                                            name = c.name.orEmpty(),
-                                            groups = c.groupMembers.size,
-                                            time = c.collectionMeetingCalendar.meetingTime.toMeetingTime(),
-                                        )
-                                    },
-                            )
-                        }
-                    }
-                }
-        }
-    }
-
-    private fun portfolioCard(
-        user: User,
-        scope: Flow<DashboardScope>,
-        centers: () -> ScreenDataStream<List<Center>>,
-    ): Flow<ScreenState<HomeCard>>? {
-        val p = HomeCardId.PORTFOLIO
-        val parts = buildList<Flow<ScreenState<Pair<String, Any>>>> {
-            if (access.canView(AppFeature.LOAN)) {
-                val active = dashboardRepository.loansStream(
-                    DashboardRepository.STATUS_ACTIVE,
-                    viewModelScope,
-                ).on(p, key = "active")
-                add(
-                    active.state.combineContent(
-                        scope,
-                    ) { list, sc, _ -> LOANS to portfolioOf(if (sc.staffId != null) list.ownedBy(sc) else list) },
-                )
-            }
-            if (access.canView(AppFeature.CLIENT)) {
-                add(
-                    dashboardRepository.clientCountStream(
-                        user.officeId,
-                        "active",
-                        viewModelScope,
-                    ).on(p, key = "activeClients").state.mapContent { n, _ -> CLIENTS to n },
-                )
-            }
-            if (access.canView(AppFeature.SAVINGSACCOUNT)) {
-                val savings = dashboardRepository.savingsStream(viewModelScope).on(p, key = SAVINGS)
-                add(
-                    savings.state.combineContent(scope) { list, sc, _ ->
-                        val mine = if (sc.staffId != null) list.filter { it.fieldOfficerId == sc.staffId } else list
-                        SAVINGS to mine.groupBy {
-                            it.currencyCode
-                        }.map { (code, rows) -> Money(rows.sumOf { it.balance }, code, rows.first().currencySymbol) }
-                    },
-                )
-            }
-            if (access.canView(AppFeature.GROUP)) {
-                val groups = groupRepository.groupsStream(viewModelScope).on(p, key = GROUPS)
-                add(
-                    groups.state.combineContent(scope) { list, sc, _ ->
-                        GROUPS to list.count { g ->
-                            if (sc.staffId != null) {
-                                g.staffId?.toLong() == sc.staffId
-                            } else {
-                                g.officeId?.toLong() == sc.officeId
-                            }
-                        }
-                    },
-                )
-            }
-            if (access.canView(AppFeature.CENTER)) {
-                add(
-                    centers().on(
-                        p,
-                        key = CENTERS,
-                    ).state.combineContent(scope) { list, sc, _ -> CENTERS to list.inScope(sc).size },
-                )
-            }
-        }
-        if (parts.isEmpty()) return null
-        return combineScreenStates(parts).mapContent { values, _ ->
-            val byKey = values.asKeyed()
-            val loans = byKey[LOANS] as? LoanPortfolio
-            HomeCard.Portfolio(
-                activeClients = byKey[CLIENTS] as? Int,
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
-        }
-    }
-
-    /**
-     * Today's collections without READ_COLLECTIONSHEET: the officer's active loans (the portfolio's own
-     * scope — by staff link, else office-wide), then each one's repayment schedule for the business date.
-     */
-    private fun collectionsFromLoans(
-        businessDate: ScreenDataStream<String>,
-        scope: Flow<DashboardScope>,
-    ): Flow<ScreenState<HomeCard>> {
-        val active = dashboardRepository.loansStream(
-            DashboardRepository.STATUS_ACTIVE,
-            viewModelScope,
-        ).on(HomeCardId.COLLECTIONS, key = "arrears")
-        return businessDate.state.thenCard { date ->
-            active.state.combineContent(
-                scope,
-            ) { list, sc, _ -> if (sc.staffId != null) list.ownedBy(sc) else list }.thenCard { owned ->
-                dashboardRepository.dueTodayStream(
-                    date,
-                    owned.map {
-                        it.id
-                    },
-                    viewModelScope,
-                ).on(HomeCardId.COLLECTIONS, key = "dueToday")
-                    .state.mapContent { rows, _ -> collectionsFrom(rows, owned) }
-            }
-        }
-    }
-
-    private fun collectionsFrom(rows: List<DueTodayLoan>, owned: List<DashboardLoan>): HomeCard {
-        val dueRows = rows.filter { it.due > 0.0 }
-        val dueClients = dueRows.mapNotNull { it.clientId }.toSet()
-        val inArrears = owned.filter { it.inArrears }.mapNotNull { it.clientId }.toSet()
-        fun money(list: List<DueTodayLoan>, amount: (DueTodayLoan) -> Double) =
-            list.groupBy { it.currencyCode }.map { (code, group) ->
-                Money(
-                    group.sumOf(amount),
-                    code,
-                    group.first().currencySymbol,
-                )
-            }
-        return HomeCard.Collections(
-            clientsDue = dueClients.size,
-            loansDue = dueRows.size,
-            dueByCurrency = money(dueRows) { it.due },
-            collectedByCurrency = money(rows) { it.paid }.filter { it.amount > 0.0 },
-            overdueClients = dueClients.count { it in inArrears },
-        )
-    }
-
-    private fun collections(sheet: IndividualCollectionSheet, inArrears: Set<Long>?): HomeCard {
-        val clients = sheet.clients.orEmpty()
-        val allLoans = clients.flatMap { it.loans.orEmpty() }
-        val dueLoans = allLoans.filter { it.totalDue > 0.0 }
-        val dueClients = clients.filter { c -> c.loans.orEmpty().any { it.totalDue > 0.0 } }
-        fun money(rows: List<LoanCollectionSheet>, amount: (LoanCollectionSheet) -> Double) =
-            rows.groupBy { it.currency?.code.orEmpty() }.map { (code, group) ->
-                Money(group.sumOf(amount), code, group.first().currency?.displaySymbol.orEmpty())
-            }
-        return HomeCard.Collections(
-            clientsDue = dueClients.size,
-            loansDue = dueLoans.size,
-            dueByCurrency = money(dueLoans) { it.totalDue },
-            collectedByCurrency = money(
-                allLoans,
-            ) { (it.principalPaid ?: 0.0) + (it.interestPaid ?: 0.0) + (it.feePaid ?: 0.0) }
-                .filter { it.amount > 0.0 },
-            overdueClients = inArrears?.let { ids -> dueClients.count { it.clientId.toLong() in ids } },
-        )
     }
 
     private fun List<Center>.inScope(scope: DashboardScope): List<Center> =
@@ -488,91 +608,164 @@ class HomeViewModel(
 
     private companion object {
         const val FINERACT_DATE_FORMAT = "dd MMMM yyyy"
-
-        // ponytail: one calendar read per centre — fine for one officer's centres; a server-side
-        // "meetings on date" read would replace this if Fineract's meetingDate filter ever works.
-        const val MAX_MEETING_CENTERS = 20
-
-        const val CHECKER = "checker"
-        const val PENDING = "pendingClients"
-        const val RESCHEDULES = "reschedules"
-        const val LOANS = "loans"
-        const val CLIENTS = "clients"
-        const val SAVINGS = "savings"
-        const val GROUPS = "groups"
-        const val CENTERS = "centers"
+        const val MAX_CENTERS = 20
+        const val MAX_RECENT = 5
+        const val MAX_SUBMISSIONS = 3
+        const val MAX_APPROVALS = 3
+        const val MAX_REPORTS = 3
     }
 }
 
-private val MONTHS =
-    listOf(
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December",
+/**
+ * The day's collection figures.
+ *
+ * @property clients clients with something due today
+ * @property due what is still to collect, per currency
+ * @property collected what was already collected, per currency
+ */
+internal data class Today(val clients: Int?, val due: List<Money>, val collected: List<Money>) {
+    /** Collected over due + collected, in the currency with the most due; null when nothing is due or collected. */
+    fun collectedPercent(): Double? {
+        val code = (due + collected).maxByOrNull { it.amount }?.currencyCode ?: return null
+        val got = collected.filter { it.currencyCode == code }.sumOf { it.amount }
+        val goal = got + due.filter { it.currencyCode == code }.sumOf { it.amount }
+        return if (goal > 0.0) got / goal * PERCENT else null
+    }
+}
+
+private const val PERCENT = 100.0
+
+internal fun todayFrom(sheet: IndividualCollectionSheet): Today {
+    val clients = sheet.clients.orEmpty()
+    val allLoans = clients.flatMap { it.loans.orEmpty() }
+    fun money(rows: List<LoanCollectionSheet>, amount: (LoanCollectionSheet) -> Double) =
+        rows.groupBy { it.currency?.code.orEmpty() }
+            .map { (code, group) -> Money(group.sumOf(amount), code, group.first().currency?.displaySymbol.orEmpty()) }
+            .filter { it.amount > 0.0 }
+    return Today(
+        clients = clients.count { c -> c.loans.orEmpty().any { it.amountDue > 0.0 } },
+        due = money(allLoans.filter { it.amountDue > 0.0 }) { it.amountDue },
+        collected = money(allLoans) { (it.principalPaid ?: 0.0) + (it.interestPaid ?: 0.0) + (it.feePaid ?: 0.0) },
     )
+}
+
+internal fun todayFrom(rows: List<DueTodayLoan>): Today {
+    fun money(list: List<DueTodayLoan>, amount: (DueTodayLoan) -> Double) =
+        list.groupBy { it.currencyCode }
+            .map { (code, group) -> Money(group.sumOf(amount), code, group.first().currencySymbol) }
+            .filter { it.amount > 0.0 }
+    val dueRows = rows.filter { it.due > 0.0 }
+    return Today(dueRows.mapNotNull { it.clientId }.toSet().size, money(dueRows) { it.due }, money(rows) { it.paid })
+}
+
+/**
+ * PAR30 in the currency with the most outstanding: the whole outstanding principal of loans with an installment more
+ * than 30 days late, over all outstanding principal. Null without a business date or with nothing outstanding.
+ */
+internal fun List<DashboardLoan>.par30(today: LocalDate?): Double? = portfolioBooks(today).firstOrNull()?.par30Percent
+
+/** [this] content's data through [transform], keeping its fetch time and freshness; other states pass through. */
+private fun <T, R> ScreenState<T>.mapData(transform: (T) -> R): ScreenState<R> = when (this) {
+    is ScreenState.Content -> ScreenState.Content(transform(data), fetchedAt, freshnessSignal)
+    else -> mapNonContent()
+}
+
+private fun List<DashboardLoan>.money(amount: (DashboardLoan) -> Double): List<Money> =
+    groupBy { it.currencyCode }
+        .map { (code, group) -> Money(group.sumOf(amount), code, group.first().currencySymbol) }
+        .filter { it.amount > 0.0 }
+
+/** Whether [this] may decide on others' work: approve loans, activate clients, or any maker-checker right. */
+internal fun Access.canDecide(): Boolean =
+    hasAnyCheckerRight() ||
+        isAllowed(AppFeature.LOAN, UserAction.APPROVE) ||
+        isAllowed(AppFeature.CLIENT, UserAction.ACTIVATE)
+
+/** Whether [this] may create anything Create offers — Create is hidden otherwise (never disabled). */
+internal fun Access.canCreateAnything(): Boolean =
+    listOf(AppFeature.CLIENT, AppFeature.LOAN, AppFeature.SAVINGSACCOUNT, AppFeature.GROUP)
+        .any { isAllowed(it, UserAction.CREATE) }
+
+/** The search placeholder for what this user can do — Home's bar and the search field say the same. */
+internal fun Access.searchHint(): SearchHint {
+    val actions = HomeQuickAction.entries.filter { it.isAllowed(this) }
+    return when {
+        actions.any { !it.decides && it != HomeQuickAction.REPORTS } -> SearchHint.Records
+        actions.any { it.decides } || hasAnyCheckerRight() -> SearchHint.Branch
+        else -> SearchHint.Reading
+    }
+}
+
+private fun HomeQuickAction.isAllowed(access: Access): Boolean = when (this) {
+    HomeQuickAction.COLLECT -> access.canView(AppFeature.COLLECTIONSHEET)
+    HomeQuickAction.REPAYMENT -> access.isAllowed(AppFeature.LOAN, UserAction.REPAYMENT)
+    HomeQuickAction.DEPOSIT -> access.isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.DEPOSIT)
+    HomeQuickAction.NEW_CLIENT -> access.isAllowed(AppFeature.CLIENT, UserAction.CREATE)
+    HomeQuickAction.LOAN_APPLICATION -> access.isAllowed(AppFeature.LOAN, UserAction.CREATE)
+    HomeQuickAction.OPEN_SAVINGS -> access.isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.CREATE)
+    HomeQuickAction.ADD_NOTE -> access.isAllowed(AppFeature.CLIENTNOTE, UserAction.CREATE)
+    HomeQuickAction.UPLOAD_DOCUMENT -> access.isAllowed(AppFeature.DOCUMENT, UserAction.CREATE)
+    HomeQuickAction.APPROVE_LOANS -> access.isAllowed(AppFeature.LOAN, UserAction.APPROVE)
+    HomeQuickAction.ACTIVATE_CLIENTS -> access.isAllowed(AppFeature.CLIENT, UserAction.ACTIVATE)
+    HomeQuickAction.DISBURSE -> access.isAllowed(AppFeature.LOAN, UserAction.DISBURSE)
+    HomeQuickAction.REPORTS -> access.canRunReports()
+}
+
+/** Fineract often stores names upper-case ("IRVING"); the greeting reads them as a name ("Irving"). */
+internal fun String.toNameCase(): String = if (this == uppercase()) {
+    lowercase().split(' ').joinToString(" ") { it.replaceFirstChar(Char::uppercaseChar) }
+} else {
+    this
+}
+
+private val MONTHS = listOf(
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
 
 /** `2026-10-26` → `26 October 2026`, the `dd MMMM yyyy` form Fineract's collection sheet expects. */
 internal fun fineractDate(iso: String): String {
     val (y, m, d) = iso.split('-').map { it.toInt() }
-    return "${d.toString().padStart(2, '0')} ${MONTHS[m - 1]} $y"
+    return "${d.pad()} ${MONTHS[m - 1]} $y"
 }
+
+private fun Int.pad() = toString().padStart(2, '0')
+
+private fun List<Int>.isAfter(other: List<Int>): Boolean =
+    compareValuesBy(this, other, { it[0] }, { it[1] }, { it[2] }) > 0
 
 /** Fineract `meetingTime` → `HH:mm`: an `[h, m]` array or an `"HH:mm[:ss]"` string; anything else is unknown. */
 internal fun JsonElement?.toMeetingTime(): String? {
     val hm = when (this) {
         is JsonArray -> mapNotNull { it.jsonPrimitive.intOrNull }.takeIf { it.size >= 2 }?.let { it[0] to it[1] }
-        is JsonPrimitive -> contentOrNull?.toHourMinute()
+        is JsonPrimitive -> contentOrNull?.split(':')?.let { p ->
+            val h = p.getOrNull(0)?.toIntOrNull()
+            val m = p.getOrNull(1)?.toIntOrNull()
+            if (h != null && m != null) h to m else null
+        }
         else -> null
     }
-    return hm?.takeIf { (h, m) -> h in 0..23 && m in 0..59 }
-        ?.let { (h, m) -> "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}" }
+    return hm?.takeIf { (h, m) -> h in 0..23 && m in 0..59 }?.let { (h, m) -> "${h.pad()}:${m.pad()}" }
 }
 
-/** `"HH:mm[:ss]"` → hour to minute; null unless both of the first two parts are numbers. */
-private fun String.toHourMinute(): Pair<Int, Int>? {
-    val parts = split(':')
-    val h = parts.getOrNull(0)?.toIntOrNull()
-    val m = parts.getOrNull(1)?.toIntOrNull()
-    return if (h != null && m != null) h to m else null
-}
-
-/** `combineScreenStates` yields `List<Any?>`; each part is a `key to value` pair. */
-private fun List<Any?>.asKeyed(): Map<String, Any?> = filterIsInstance<Pair<*, *>>().associate {
-    it.first.toString() to it.second
+/** A non-Content state re-typed (its data is never read). */
+private fun <T, R> ScreenState<T>.mapNonContent(): ScreenState<R> = when (this) {
+    is ScreenState.Content -> error("unreachable: Content is handled by the caller")
+    ScreenState.Loading -> ScreenState.Loading
+    ScreenState.Empty -> ScreenState.Empty
+    is ScreenState.NoNetwork -> this
+    is ScreenState.Error -> this
+    ScreenState.Unauthenticated -> ScreenState.Unauthenticated
 }
 
 /**
- * Build a card from a dependency's VALUE. [inner] is rebuilt only when that value changes — a refresh
- * re-emits Content with a new fetch time, which must not tear down and re-create the card's streams.
- * Until the dependency is Content, its own state (loading / offline / error) is the card's state.
+ * Build a module from a dependency's VALUE. [inner] is rebuilt only when that value changes — a refresh re-emits
+ * Content with a new fetch time, which must not tear down and re-create the module's streams. Until the dependency
+ * is Content, its own state (loading / offline / error) is the module's state.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-private fun <T> Flow<ScreenState<T>>.thenCard(inner: (T) -> Flow<ScreenState<HomeCard>>): Flow<ScreenState<HomeCard>> =
+private fun <T, R> Flow<ScreenState<T>>.then(inner: (T) -> Flow<ScreenState<R>>): Flow<ScreenState<R>> =
     distinctUntilChangedBy { state -> if (state is ScreenState.Content) state.data else state::class }
         .flatMapLatest { state ->
-            if (state is ScreenState.Content) {
-                inner(state.data)
-            } else {
-                // mapContent re-types the non-Content state unchanged; its transform never runs here.
-                flowOf(state).mapContent<T, HomeCard> { _, _ -> error("unreachable: state is not Content") }
-            }
+            if (state is ScreenState.Content) inner(state.data) else flowOf(state.mapNonContent())
         }
-
-/** Whether the user may use [this] quick action: creates need CREATE, the rest need what they open. */
-private fun QuickAction.isAllowed(access: Access): Boolean = when (this) {
-    QuickAction.NEW_CLIENT -> access.isAllowed(AppFeature.CLIENT, UserAction.CREATE)
-    QuickAction.NEW_GROUP -> access.isAllowed(AppFeature.GROUP, UserAction.CREATE)
-    QuickAction.NEW_CENTER -> access.isAllowed(AppFeature.CENTER, UserAction.CREATE)
-    QuickAction.COLLECTION_SHEET -> access.canView(AppFeature.COLLECTIONSHEET)
-    QuickAction.RUN_REPORTS -> access.canRunReports()
-    // Searching and the path tracker read only what the user can already see.
-    QuickAction.SEARCH, QuickAction.PATH_TRACKER -> true
-}
-
-/** The catalogue feature a recent record belongs to. */
-private val RecentKind.feature: AppFeature
-    get() = when (this) {
-        RecentKind.CLIENT -> AppFeature.CLIENT
-        RecentKind.GROUP -> AppFeature.GROUP
-        RecentKind.CENTER -> AppFeature.CENTER
-        RecentKind.LOAN -> AppFeature.LOAN
-    }

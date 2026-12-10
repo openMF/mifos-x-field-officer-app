@@ -110,4 +110,6 @@ dependencies {
     "commonMainImplementation"(project(":feature:pathtracking"))
     // Settings → Offline sync (2026-10-27).
     "commonMainImplementation"(project(":feature:offlinesync"))
+    // D3 app lock (MIFOSAC-859): the lock over the whole app (ForkAppShell.root) and Settings › Security.
+    "commonMainImplementation"(project(":feature:applock"))
 }

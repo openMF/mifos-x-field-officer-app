@@ -50,6 +50,8 @@ import kpt.feature.settings.generated.resources.feature_settings_privacy
 import kpt.feature.settings.generated.resources.feature_settings_privacy_row_description
 import kpt.feature.settings.generated.resources.feature_settings_rate_app_row
 import kpt.feature.settings.generated.resources.feature_settings_rate_app_row_description
+import kpt.feature.settings.generated.resources.feature_settings_security_row
+import kpt.feature.settings.generated.resources.feature_settings_security_row_description
 import kpt.feature.settings.generated.resources.feature_settings_server_config_row
 import kpt.feature.settings.generated.resources.feature_settings_server_config_row_description
 import kpt.feature.settings.generated.resources.feature_settings_sign_out
@@ -85,6 +87,7 @@ internal fun SettingsScreenContent(
     onAboutClick: (() -> Unit)? = null,
     onOfflineSyncClick: (() -> Unit)? = null,
     onPrivacyClick: (() -> Unit)? = null,
+    onSecurityClick: (() -> Unit)? = null,
 ) {
     val sp = MaterialTheme.spacing
     KptScaffold(
@@ -120,6 +123,18 @@ internal fun SettingsScreenContent(
                     accentColor = MaterialTheme.colorScheme.secondary,
                     onClick = it,
                     modifier = Modifier.testTag(TestTags.Settings.OFFLINE_SYNC_ROW),
+                )
+            }
+            // D3 (MIFOSAC-859): the app lock's auto-lock timer, fingerprint / face and Change passcode. Null on a
+            // build without feature/applock.
+            onSecurityClick?.let {
+                SettingsRowCard(
+                    icon = AppIcons.LockOutlined,
+                    title = stringResource(Res.string.feature_settings_security_row),
+                    contentDescription = stringResource(Res.string.feature_settings_security_row_description),
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    onClick = it,
+                    modifier = Modifier.testTag(TestTags.Settings.SECURITY_ROW),
                 )
             }
             // The original's ENDPOINT (Instance URL) and SERVER_CONFIG rows edited the same server two

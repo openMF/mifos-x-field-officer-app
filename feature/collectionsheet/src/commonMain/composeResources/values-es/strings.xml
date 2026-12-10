@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Cobrar</string>
+    <string name="feature_collect_title">Cobrar</string>
+    <string name="feature_collect_filter">Filtrar cobros</string>
+    <string name="feature_collect_due">%1$s por cobrar</string>
+    <string name="feature_collect_offline">Sin conexión · desde este teléfono</string>
+    <string name="feature_collect_filter_all">Todos</string>
+    <string name="feature_collect_filter_not_yet">Pendientes</string>
+    <string name="feature_collect_filter_overdue">Atrasados</string>
+    <string name="feature_collect_meetings_today">Reuniones de hoy</string>
+    <string name="feature_collect_members">%1$d miembros</string>
+    <string name="feature_collect_start">Empezar</string>
+    <string name="feature_collect_individual_due">Clientes individuales por cobrar · %1$d</string>
+    <string name="feature_collect_collect_all">Cobrar a todos</string>
+    <string name="feature_collect_loans_one">1 préstamo</string>
+    <string name="feature_collect_loans_many">%1$d préstamos</string>
+    <string name="feature_collect_days_late">%1$d días de atraso</string>
+    <string name="feature_collect_status_not_yet">Pendiente</string>
+    <string name="feature_collect_nothing_title">Nada que cobrar hoy</string>
+    <string name="feature_collect_nothing_body">No hay reuniones ni clientes por cobrar este día.</string>
+    <string name="feature_collect_change_scope">Cambiar oficina o fecha</string>
+    <string name="feature_collect_sheet_error">No se pudo cargar la hoja de cobro.</string>
+    <string name="feature_collect_retry">Reintentar</string>
+    <string name="feature_collect_scope_title">De quién son los cobros</string>
+    <string name="feature_collect_scope_apply">Mostrar</string>
+    <string name="feature_collect_individual_place">Clientes individuales</string>
+    <string name="feature_collect_present">Presente</string>
+    <string name="feature_collect_absent">Ausente</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s por cobrar</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s por cobrar, con atraso</string>
+    <string name="feature_collect_collected_amount">%1$s cobrado</string>
+    <string name="feature_collect_part_of">%1$s de %2$s</string>
+    <string name="feature_collect_paid_in_full">Pagó todo</string>
+    <string name="feature_collect_part">Parcial…</string>
+    <string name="feature_collect_not_paid">No pagó</string>
+    <string name="feature_collect_chip_part">Parcial</string>
+    <string name="feature_collect_chip_paid">Pagado</string>
+    <string name="feature_collect_mark_all">Marcar todo como pagado</string>
+    <string name="feature_collect_footer">%1$d de %2$d cobrados · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d de %2$d cobrados</string>
+    <string name="feature_collect_review">Revisar</string>
+    <string name="feature_collect_mark_all_title">¿Marcar a %1$d personas como pagado completo?</string>
+    <string name="feature_collect_mark_all_body">Se registrará %1$s como cobrado en efectivo. Aún puedes cambiar a cualquiera antes de guardar.</string>
+    <string name="feature_collect_cancel">Cancelar</string>
+    <string name="feature_collect_done">Listo</string>
+    <string name="feature_collect_collected">Cobrado</string>
+    <string name="feature_collect_payment_type">Tipo de pago</string>
+    <string name="feature_collect_receipt">Número de recibo (opcional)</string>
+    <string name="feature_collect_amount_error">Ingresa un monto que no supere lo que se debe.</string>
+    <string name="feature_collect_amount_step">Este préstamo acepta montos en múltiplos de %1$s.</string>
+    <string name="feature_collect_nothing_entered">Ingresa un monto para al menos un préstamo.</string>
+    <string name="feature_collect_review_title">Revisar cobro</string>
+    <string name="feature_collect_loans_repaid">%1$d préstamos pagados</string>
+    <string name="feature_collect_loans_repaid_one">1 préstamo pagado</string>
+    <string name="feature_collect_not_collected">No cobrado · %1$d personas</string>
+    <string name="feature_collect_not_collected_one">No cobrado · 1 persona</string>
+    <string name="feature_collect_short_payments">Pagos incompletos</string>
+    <string name="feature_collect_cash_in_hand">Efectivo en mano · %1$s</string>
+    <string name="feature_collect_save_hint">Si no hay red, se guarda en tu teléfono y se envía después.</string>
+    <string name="feature_collect_save">Guardar cobro</string>
+    <string name="feature_collect_no_permission">Puedes ver este cobro, pero para guardarlo necesitas permiso para guardar hojas de cobro.</string>
+    <string name="feature_collect_rejected">El servidor no aceptó este cobro: %1$s</string>
+    <string name="feature_collect_saved_title">Guardado en este teléfono</string>
+    <string name="feature_collect_saved_body">No hay red ahora. Tu cobro está a salvo y se enviará solo cuando vuelvas a tener conexión.</string>
+    <string name="feature_collect_waiting">Pendiente de envío</string>
+    <string name="feature_collect_open_drafts">Abrir Sincronización y borradores</string>
+    <string name="feature_collect_back_to_today">Volver a hoy</string>
+    <string name="feature_collect_sent_title">Cobro enviado</string>
+    <string name="feature_collect_sent_body">%1$d pagos registrados.</string>
+    <string name="feature_collect_sent_body_one">1 pago registrado.</string>
+    <string name="feature_collect_sent_dropped">%1$d ya estaban pagados y se omitieron.</string>
+    <string name="feature_collect_sent">Enviado</string>
+    <string name="feature_collect_people">%1$s · %2$d personas</string>
+    <string name="feature_collect_people_one">%1$s · 1 persona</string>
+    <string name="feature_collect_back">Atrás</string>
+    <string name="feature_collect_office">Oficina</string>
+    <string name="feature_collect_officer">Oficial de crédito</string>
+    <string name="feature_collect_everyone">Todos en la oficina</string>
+    <string name="feature_collect_day">Día</string>
+    <string name="feature_collect_previous_day">Día anterior</string>
+    <string name="feature_collect_next_day">Día siguiente</string>
+    <string name="feature_collect_share_receipt">Compartir recibo</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d pagos registrados.</string>
+    <string name="feature_collect_search">Buscar cobros</string>
+    <string name="feature_collect_search_hint">Buscar por nombre</string>
+    <string name="feature_collect_close_search">Cerrar búsqueda</string>
+    <string name="feature_collect_account_number">Número de cuenta</string>
+    <string name="feature_collect_cheque_number">Número de cheque</string>
+    <string name="feature_collect_routing_code">Código de ruta</string>
+    <string name="feature_collect_bank_number">Número de banco</string>
+    <string name="feature_collect_visited">%1$d de %2$d visitados</string>
+    <string name="feature_collect_filter_partly">Parcial</string>
+    <string name="feature_collect_status_collected">Cobrado</string>
+    <string name="feature_collect_status_partly">Parcial</string>
+    <string name="feature_collect_count_of">%1$d de %2$d</string>
+    <string name="feature_collect_continue">Continuar</string>
+    <string name="feature_collect_attendance">Asistencia</string>
+    <string name="feature_collect_nothing_collected">Aún no se ha cobrado nada</string>
+    <string name="feature_collect_sent_nothing">Visita registrada. Nada que enviar.</string>
+    <string name="feature_collect_not_paid_count">%1$d sin pago</string>
+    <string name="feature_collect_receipt_title">Recibo de cobro</string>
+    <string name="feature_collect_receipt_place">Lugar</string>
+    <string name="feature_collect_receipt_date">Fecha</string>
+    <string name="feature_collect_receipt_reference">Referencia</string>
+    <string name="feature_collect_receipt_status">Estado</string>
+    <string name="feature_collect_receipt_client">Cliente</string>
+    <string name="feature_collect_receipt_loan">Préstamo</string>
+    <string name="feature_collect_receipt_paid_by">Pagado con</string>
+    <string name="feature_collect_receipt_amount">Monto</string>
+    <string name="feature_collect_receipt_total">Total</string>
+    <string-array name="feature_collect_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mié</item>
+        <item>jue</item>
+        <item>vie</item>
+        <item>sáb</item>
+        <item>dom</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>ene</item>
+        <item>feb</item>
+        <item>mar</item>
+        <item>abr</item>
+        <item>may</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>ago</item>
+        <item>sept</item>
+        <item>oct</item>
+        <item>nov</item>
+        <item>dic</item>
+    </string-array>
+</resources>

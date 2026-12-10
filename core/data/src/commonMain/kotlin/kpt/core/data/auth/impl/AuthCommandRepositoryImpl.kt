@@ -10,6 +10,7 @@
 package kpt.core.data.auth.impl
 
 import kpt.core.base.data.annotation.RepositoryBinding
+import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.store.infra.StoreCacheManager
 import kpt.core.base.store.mutation.CommandSpec
 import kpt.core.base.store.mutation.MutationGateway
@@ -38,6 +39,7 @@ internal class AuthCommandRepositoryImpl(
     private val gateway: MutationGateway,
     private val preferences: ForkPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
+    private val networkConfigs: NetworkConfigRepository,
 ) : AuthCommandRepository {
 
     override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
@@ -47,6 +49,7 @@ internal class AuthCommandRepositoryImpl(
                 endpoint = { authApi.authenticate(postAuthenticationRequest = it) },
                 localApply = { response ->
                     if (response?.authenticated == true) {
+                        claimLocalData(postAuthenticationRequest.username)
                         preferences.updateFineractUser(response.toSessionUser(postAuthenticationRequest.username))
                     }
                 },
@@ -54,6 +57,25 @@ internal class AuthCommandRepositoryImpl(
             // Credentials are checked by the server; there is nothing to apply offline.
             policy = MutationPolicy.OnlineRequired,
         )
+
+    /**
+     * A rejected session signs out KEEPING local data, so the same officer loses no unsynced work. The next
+     * sign-in decides who that data belongs to: the same username on the same server and tenant keeps it;
+     * anyone else — another user, or the same username on another server — gets a cleared device first, so
+     * one officer's (or one server's) clients never appear to another. Found on device 2026-12-10: the
+     * gateway's supervisor saw the sandbox user's 94 downloaded clients under Documents missing.
+     */
+    private suspend fun claimLocalData(username: String?) {
+        val main = networkConfigs.mainConfig()
+        val owner = listOf(
+            main?.baseUrl.orEmpty().trimEnd('/'),
+            main?.headers?.get(TENANT_HEADER).orEmpty(),
+            username.orEmpty().lowercase(),
+        ).joinToString("|")
+        val previous = preferences.localDataOwner
+        if (previous != null && previous != owner) storeCacheManager.clearAll()
+        preferences.setLocalDataOwner(owner)
+    }
 
     /**
      * Re-affirm the STORED session after a biometric unlock — a local write, so it goes through
@@ -75,7 +97,10 @@ internal class AuthCommandRepositoryImpl(
      */
     override suspend fun signOut(clearLocalData: Boolean) =
         gateway.localMutation(table = SESSION) {
-            if (clearLocalData) storeCacheManager.clearAll()
+            if (clearLocalData) {
+                storeCacheManager.clearAll()
+                preferences.setLocalDataOwner(null)
+            }
             preferences.clearFineractUser()
             // The framework's auth flags: `RootNavViewModel` gates on `isAuthenticated`, so clearing
             // only the Fineract user would leave the shell believing the officer is signed in.
@@ -151,3 +176,5 @@ internal fun PostAuthenticationResponse.toSessionUser(username: String?): User =
     roles = roles.orEmpty().map { Role(id = it.id?.toInt() ?: 0, name = it.name) },
     permissions = permissions.orEmpty(),
 )
+
+private const val TENANT_HEADER = "Fineract-Platform-TenantId"

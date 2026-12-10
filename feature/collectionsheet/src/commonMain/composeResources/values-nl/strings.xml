@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Innen</string>
+    <string name="feature_collect_title">Innen</string>
+    <string name="feature_collect_filter">Inningen filteren</string>
+    <string name="feature_collect_due">%1$s te innen</string>
+    <string name="feature_collect_offline">Offline · van deze telefoon</string>
+    <string name="feature_collect_filter_all">Alle</string>
+    <string name="feature_collect_filter_not_yet">Nog niet</string>
+    <string name="feature_collect_filter_overdue">Achterstallig</string>
+    <string name="feature_collect_meetings_today">Bijeenkomsten vandaag</string>
+    <string name="feature_collect_members">%1$d leden</string>
+    <string name="feature_collect_start">Starten</string>
+    <string name="feature_collect_individual_due">Individuele klanten te innen · %1$d</string>
+    <string name="feature_collect_collect_all">Bij iedereen innen</string>
+    <string name="feature_collect_loans_one">1 lening</string>
+    <string name="feature_collect_loans_many">%1$d leningen</string>
+    <string name="feature_collect_days_late">%1$d dagen achter</string>
+    <string name="feature_collect_status_not_yet">Nog niet</string>
+    <string name="feature_collect_nothing_title">Vandaag niets te innen</string>
+    <string name="feature_collect_nothing_body">Geen bijeenkomsten en geen klanten te innen op deze dag.</string>
+    <string name="feature_collect_change_scope">Kantoor of datum wijzigen</string>
+    <string name="feature_collect_sheet_error">Het inningsoverzicht kon niet worden geladen.</string>
+    <string name="feature_collect_retry">Opnieuw proberen</string>
+    <string name="feature_collect_scope_title">Wiens inningen</string>
+    <string name="feature_collect_scope_apply">Tonen</string>
+    <string name="feature_collect_individual_place">Individuele klanten</string>
+    <string name="feature_collect_present">Aanwezig</string>
+    <string name="feature_collect_absent">Afwezig</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s te innen</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s te innen incl. achterstand</string>
+    <string name="feature_collect_collected_amount">%1$s geïnd</string>
+    <string name="feature_collect_part_of">%1$s van %2$s</string>
+    <string name="feature_collect_paid_in_full">Volledig betaald</string>
+    <string name="feature_collect_part">Deels…</string>
+    <string name="feature_collect_not_paid">Niet betaald</string>
+    <string name="feature_collect_chip_part">Deels</string>
+    <string name="feature_collect_chip_paid">Betaald</string>
+    <string name="feature_collect_mark_all">Alles als betaald markeren</string>
+    <string name="feature_collect_footer">%1$d van %2$d geïnd · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d van %2$d geïnd</string>
+    <string name="feature_collect_review">Controleren</string>
+    <string name="feature_collect_mark_all_title">%1$d personen als volledig betaald markeren?</string>
+    <string name="feature_collect_mark_all_body">%1$s wordt vastgelegd als contant geïnd. Je kunt iedereen nog aanpassen voor het opslaan.</string>
+    <string name="feature_collect_cancel">Annuleren</string>
+    <string name="feature_collect_done">Klaar</string>
+    <string name="feature_collect_collected">Geïnd</string>
+    <string name="feature_collect_payment_type">Betaalwijze</string>
+    <string name="feature_collect_receipt">Bonnummer (optioneel)</string>
+    <string name="feature_collect_amount_error">Vul een bedrag in tot wat verschuldigd is.</string>
+    <string name="feature_collect_amount_step">Deze lening neemt bedragen in stappen van %1$s aan.</string>
+    <string name="feature_collect_nothing_entered">Vul voor minstens één lening een bedrag in.</string>
+    <string name="feature_collect_review_title">Inning controleren</string>
+    <string name="feature_collect_loans_repaid">%1$d leningen afgelost</string>
+    <string name="feature_collect_loans_repaid_one">1 lening afgelost</string>
+    <string name="feature_collect_not_collected">Niet geïnd · %1$d personen</string>
+    <string name="feature_collect_not_collected_one">Niet geïnd · 1 persoon</string>
+    <string name="feature_collect_short_payments">Deelbetalingen</string>
+    <string name="feature_collect_cash_in_hand">Contant in handen · %1$s</string>
+    <string name="feature_collect_save_hint">Zonder netwerk wordt dit op je telefoon bewaard en later verstuurd.</string>
+    <string name="feature_collect_save">Inning opslaan</string>
+    <string name="feature_collect_no_permission">Je kunt deze inning zien, maar opslaan vereist toestemming om inningsoverzichten op te slaan.</string>
+    <string name="feature_collect_rejected">De server heeft deze inning niet geaccepteerd: %1$s</string>
+    <string name="feature_collect_saved_title">Bewaard op deze telefoon</string>
+    <string name="feature_collect_saved_body">Nu geen netwerk. Je inning is veilig en wordt automatisch verstuurd zodra je weer online bent.</string>
+    <string name="feature_collect_waiting">Wacht op verzenden</string>
+    <string name="feature_collect_open_drafts">Synchronisatie en concepten openen</string>
+    <string name="feature_collect_back_to_today">Terug naar vandaag</string>
+    <string name="feature_collect_sent_title">Inning verstuurd</string>
+    <string name="feature_collect_sent_body">%1$d aflossingen vastgelegd.</string>
+    <string name="feature_collect_sent_body_one">1 aflossing geregistreerd.</string>
+    <string name="feature_collect_sent_dropped">%1$d waren al betaald en zijn weggelaten.</string>
+    <string name="feature_collect_sent">Verstuurd</string>
+    <string name="feature_collect_people">%1$s · %2$d personen</string>
+    <string name="feature_collect_people_one">%1$s · 1 persoon</string>
+    <string name="feature_collect_back">Terug</string>
+    <string name="feature_collect_office">Kantoor</string>
+    <string name="feature_collect_officer">Kredietadviseur</string>
+    <string name="feature_collect_everyone">Iedereen in het kantoor</string>
+    <string name="feature_collect_day">Dag</string>
+    <string name="feature_collect_previous_day">Vorige dag</string>
+    <string name="feature_collect_next_day">Volgende dag</string>
+    <string name="feature_collect_share_receipt">Bon delen</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d aflossingen vastgelegd.</string>
+    <string name="feature_collect_search">Inningen zoeken</string>
+    <string name="feature_collect_search_hint">Zoeken op naam</string>
+    <string name="feature_collect_close_search">Zoeken sluiten</string>
+    <string name="feature_collect_account_number">Rekeningnummer</string>
+    <string name="feature_collect_cheque_number">Chequenummer</string>
+    <string name="feature_collect_routing_code">Routeringscode</string>
+    <string name="feature_collect_bank_number">Banknummer</string>
+    <string name="feature_collect_visited">%1$d van %2$d bezocht</string>
+    <string name="feature_collect_filter_partly">Gedeeltelijk</string>
+    <string name="feature_collect_status_collected">Geïnd</string>
+    <string name="feature_collect_status_partly">Gedeeltelijk</string>
+    <string name="feature_collect_count_of">%1$d van %2$d</string>
+    <string name="feature_collect_continue">Doorgaan</string>
+    <string name="feature_collect_attendance">Aanwezigheid</string>
+    <string name="feature_collect_nothing_collected">Nog niets geïnd</string>
+    <string name="feature_collect_sent_nothing">Bezoek vastgelegd. Niets te verzenden.</string>
+    <string name="feature_collect_not_paid_count">%1$d niet betaald</string>
+    <string name="feature_collect_receipt_title">Ontvangstbewijs</string>
+    <string name="feature_collect_receipt_place">Plaats</string>
+    <string name="feature_collect_receipt_date">Datum</string>
+    <string name="feature_collect_receipt_reference">Referentie</string>
+    <string name="feature_collect_receipt_status">Status</string>
+    <string name="feature_collect_receipt_client">Klant</string>
+    <string name="feature_collect_receipt_loan">Lening</string>
+    <string name="feature_collect_receipt_paid_by">Betaald met</string>
+    <string name="feature_collect_receipt_amount">Bedrag</string>
+    <string name="feature_collect_receipt_total">Totaal</string>
+    <string-array name="feature_collect_weekdays">
+        <item>ma</item>
+        <item>di</item>
+        <item>wo</item>
+        <item>do</item>
+        <item>vr</item>
+        <item>za</item>
+        <item>zo</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>jan</item>
+        <item>feb</item>
+        <item>mrt</item>
+        <item>apr</item>
+        <item>mei</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>aug</item>
+        <item>sep</item>
+        <item>okt</item>
+        <item>nov</item>
+        <item>dec</item>
+    </string-array>
+</resources>

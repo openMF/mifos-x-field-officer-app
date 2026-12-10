@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Einziehen</string>
+    <string name="feature_collect_title">Einziehen</string>
+    <string name="feature_collect_filter">Einzüge filtern</string>
+    <string name="feature_collect_due">%1$s fällig</string>
+    <string name="feature_collect_offline">Offline · von diesem Telefon</string>
+    <string name="feature_collect_filter_all">Alle</string>
+    <string name="feature_collect_filter_not_yet">Noch nicht</string>
+    <string name="feature_collect_filter_overdue">Überfällig</string>
+    <string name="feature_collect_meetings_today">Treffen heute</string>
+    <string name="feature_collect_members">%1$d Mitglieder</string>
+    <string name="feature_collect_start">Starten</string>
+    <string name="feature_collect_individual_due">Einzelkunden fällig · %1$d</string>
+    <string name="feature_collect_collect_all">Bei allen einziehen</string>
+    <string name="feature_collect_loans_one">1 Kredit</string>
+    <string name="feature_collect_loans_many">%1$d Kredite</string>
+    <string name="feature_collect_days_late">%1$d Tage überfällig</string>
+    <string name="feature_collect_status_not_yet">Noch nicht</string>
+    <string name="feature_collect_nothing_title">Heute nichts einzuziehen</string>
+    <string name="feature_collect_nothing_body">An diesem Tag gibt es keine Treffen und keine fälligen Kunden.</string>
+    <string name="feature_collect_change_scope">Filiale oder Datum ändern</string>
+    <string name="feature_collect_sheet_error">Die Einzugsliste konnte nicht geladen werden.</string>
+    <string name="feature_collect_retry">Erneut versuchen</string>
+    <string name="feature_collect_scope_title">Wessen Einzüge</string>
+    <string name="feature_collect_scope_apply">Anzeigen</string>
+    <string name="feature_collect_individual_place">Einzelkunden</string>
+    <string name="feature_collect_present">Anwesend</string>
+    <string name="feature_collect_absent">Abwesend</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s fällig</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s fällig inkl. Rückstand</string>
+    <string name="feature_collect_collected_amount">%1$s eingezogen</string>
+    <string name="feature_collect_part_of">%1$s von %2$s</string>
+    <string name="feature_collect_paid_in_full">Voll bezahlt</string>
+    <string name="feature_collect_part">Teilweise…</string>
+    <string name="feature_collect_not_paid">Nicht bezahlt</string>
+    <string name="feature_collect_chip_part">Teilweise</string>
+    <string name="feature_collect_chip_paid">Bezahlt</string>
+    <string name="feature_collect_mark_all">Alle als bezahlt markieren</string>
+    <string name="feature_collect_footer">%1$d von %2$d eingezogen · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d von %2$d eingezogen</string>
+    <string name="feature_collect_review">Prüfen</string>
+    <string name="feature_collect_mark_all_title">%1$d Personen als voll bezahlt markieren?</string>
+    <string name="feature_collect_mark_all_body">%1$s wird als bar eingezogen erfasst. Du kannst vor dem Speichern noch jeden ändern.</string>
+    <string name="feature_collect_cancel">Abbrechen</string>
+    <string name="feature_collect_done">Fertig</string>
+    <string name="feature_collect_collected">Eingezogen</string>
+    <string name="feature_collect_payment_type">Zahlungsart</string>
+    <string name="feature_collect_receipt">Belegnummer (optional)</string>
+    <string name="feature_collect_amount_error">Gib einen Betrag bis zur Fälligkeit ein.</string>
+    <string name="feature_collect_amount_step">Dieser Kredit nimmt Beträge in Schritten von %1$s an.</string>
+    <string name="feature_collect_nothing_entered">Gib für mindestens einen Kredit einen Betrag ein.</string>
+    <string name="feature_collect_review_title">Einzug prüfen</string>
+    <string name="feature_collect_loans_repaid">%1$d Kredite getilgt</string>
+    <string name="feature_collect_loans_repaid_one">1 Kredit getilgt</string>
+    <string name="feature_collect_not_collected">Nicht eingezogen · %1$d Personen</string>
+    <string name="feature_collect_not_collected_one">Nicht eingezogen · 1 Person</string>
+    <string name="feature_collect_short_payments">Teilzahlungen</string>
+    <string name="feature_collect_cash_in_hand">Bargeld in der Hand · %1$s</string>
+    <string name="feature_collect_save_hint">Ohne Netz wird dies auf deinem Telefon gespeichert und später gesendet.</string>
+    <string name="feature_collect_save">Einzug speichern</string>
+    <string name="feature_collect_no_permission">Du kannst diesen Einzug sehen, zum Speichern brauchst du aber die Berechtigung, Einzugslisten zu speichern.</string>
+    <string name="feature_collect_rejected">Der Server hat diesen Einzug nicht angenommen: %1$s</string>
+    <string name="feature_collect_saved_title">Auf diesem Telefon gespeichert</string>
+    <string name="feature_collect_saved_body">Gerade kein Netz. Dein Einzug ist sicher und wird automatisch gesendet, sobald du wieder online bist.</string>
+    <string name="feature_collect_waiting">Wartet auf Senden</string>
+    <string name="feature_collect_open_drafts">Sync und Entwürfe öffnen</string>
+    <string name="feature_collect_back_to_today">Zurück zu heute</string>
+    <string name="feature_collect_sent_title">Einzug gesendet</string>
+    <string name="feature_collect_sent_body">%1$d Rückzahlungen erfasst.</string>
+    <string name="feature_collect_sent_body_one">1 Rückzahlung erfasst.</string>
+    <string name="feature_collect_sent_dropped">%1$d waren schon bezahlt und wurden ausgelassen.</string>
+    <string name="feature_collect_sent">Gesendet</string>
+    <string name="feature_collect_people">%1$s · %2$d Personen</string>
+    <string name="feature_collect_people_one">%1$s · 1 Person</string>
+    <string name="feature_collect_back">Zurück</string>
+    <string name="feature_collect_office">Filiale</string>
+    <string name="feature_collect_officer">Kreditberater</string>
+    <string name="feature_collect_everyone">Alle in der Filiale</string>
+    <string name="feature_collect_day">Tag</string>
+    <string name="feature_collect_previous_day">Vorheriger Tag</string>
+    <string name="feature_collect_next_day">Nächster Tag</string>
+    <string name="feature_collect_share_receipt">Beleg teilen</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d Rückzahlungen erfasst.</string>
+    <string name="feature_collect_search">Einzüge suchen</string>
+    <string name="feature_collect_search_hint">Nach Name suchen</string>
+    <string name="feature_collect_close_search">Suche schließen</string>
+    <string name="feature_collect_account_number">Kontonummer</string>
+    <string name="feature_collect_cheque_number">Schecknummer</string>
+    <string name="feature_collect_routing_code">Bankleitzahl</string>
+    <string name="feature_collect_bank_number">Banknummer</string>
+    <string name="feature_collect_visited">%1$d von %2$d besucht</string>
+    <string name="feature_collect_filter_partly">Teilweise</string>
+    <string name="feature_collect_status_collected">Eingezogen</string>
+    <string name="feature_collect_status_partly">Teilweise</string>
+    <string name="feature_collect_count_of">%1$d von %2$d</string>
+    <string name="feature_collect_continue">Weiter</string>
+    <string name="feature_collect_attendance">Anwesenheit</string>
+    <string name="feature_collect_nothing_collected">Noch nichts eingezogen</string>
+    <string name="feature_collect_sent_nothing">Besuch erfasst. Nichts zu senden.</string>
+    <string name="feature_collect_not_paid_count">%1$d nicht bezahlt</string>
+    <string name="feature_collect_receipt_title">Einzugsbeleg</string>
+    <string name="feature_collect_receipt_place">Ort</string>
+    <string name="feature_collect_receipt_date">Datum</string>
+    <string name="feature_collect_receipt_reference">Referenz</string>
+    <string name="feature_collect_receipt_status">Status</string>
+    <string name="feature_collect_receipt_client">Kunde</string>
+    <string name="feature_collect_receipt_loan">Kredit</string>
+    <string name="feature_collect_receipt_paid_by">Bezahlt per</string>
+    <string name="feature_collect_receipt_amount">Betrag</string>
+    <string name="feature_collect_receipt_total">Summe</string>
+    <string-array name="feature_collect_weekdays">
+        <item>Mo</item>
+        <item>Di</item>
+        <item>Mi</item>
+        <item>Do</item>
+        <item>Fr</item>
+        <item>Sa</item>
+        <item>So</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mär</item>
+        <item>Apr</item>
+        <item>Mai</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Okt</item>
+        <item>Nov</item>
+        <item>Dez</item>
+    </string-array>
+</resources>

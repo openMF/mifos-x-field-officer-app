@@ -11,6 +11,7 @@ package kpt.feature.home.di
 
 import kpt.feature.home.dashboard.HomeViewModel
 import kpt.feature.home.dashboard.LoanQueueViewModel
+import kpt.feature.home.dashboard.MissingKycViewModel
 import kpt.feature.home.dashboard.PendingClientsViewModel
 import kpt.feature.home.search.SearchViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -22,4 +23,5 @@ val HomeModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::LoanQueueViewModel)
     viewModelOf(::PendingClientsViewModel)
+    viewModelOf(::MissingKycViewModel)
 }

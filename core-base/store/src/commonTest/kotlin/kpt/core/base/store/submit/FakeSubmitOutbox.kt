@@ -131,6 +131,13 @@ class FakeSubmitOutbox<P> : SubmitOutbox<P> {
         }
     }
 
+    // Mirrors `DraftDao.requeue(resetAttempts = true)`: back to PENDING, the attempt not counted.
+    override suspend fun requeueNetworkFailure(id: Long, error: String?) {
+        _entries.value = _entries.value.map {
+            if (it.id == id) it.copy(status = SubmitOutboxStatus.PENDING, errorMessage = null, attemptCount = 0) else it
+        }
+    }
+
     /** Test seam — force an entry's attemptCount to simulate prior failed cycles. */
     fun seedAttemptCount(id: Long, attempts: Int) {
         _entries.value = _entries.value.map {

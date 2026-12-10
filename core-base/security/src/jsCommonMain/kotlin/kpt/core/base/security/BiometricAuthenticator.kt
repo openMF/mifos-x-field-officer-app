@@ -19,4 +19,10 @@ actual class BiometricAuthenticator actual constructor() {
     actual suspend fun authenticate(reason: String): BiometricResult {
         return BiometricResult.Unavailable
     }
+
+    /** Nothing to remember without a platform authenticator. */
+    actual fun rememberEnrollment() = Unit
+
+    /** The browser does not say. */
+    actual fun enrollmentChanged(): Boolean = false
 }

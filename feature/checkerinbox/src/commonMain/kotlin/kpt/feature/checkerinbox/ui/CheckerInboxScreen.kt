@@ -117,7 +117,8 @@ import kotlin.time.Instant
 /** See [CheckerInboxViewModel]. */
 @Composable
 internal fun CheckerInboxScreen(
-    onNavigateBack: () -> Unit,
+    /** Null when the screen is a navigation tab root: no back arrow. */
+    onNavigateBack: (() -> Unit)?,
     onOpenLoanReschedules: ((loanId: Int) -> Unit)?,
     startOnReschedules: Boolean = false,
     viewModel: CheckerInboxViewModel = koinViewModel(),
@@ -129,7 +130,7 @@ internal fun CheckerInboxScreen(
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
-            CheckerInboxEvent.NavigateBack -> onNavigateBack()
+            CheckerInboxEvent.NavigateBack -> onNavigateBack?.invoke()
             is CheckerInboxEvent.OpenLoanReschedules -> onOpenLoanReschedules?.invoke(event.loanId)
         }
     }
@@ -139,6 +140,7 @@ internal fun CheckerInboxScreen(
     }
 
     CheckerInboxContent(
+        canGoBack = onNavigateBack != null,
         state = state,
         inbox = inbox,
         reschedules = reschedules,
@@ -158,13 +160,14 @@ internal fun CheckerInboxContent(
     template: CheckerInboxSearchTemplate,
     onAction: (CheckerInboxAction) -> Unit,
     modifier: Modifier = Modifier,
+    canGoBack: Boolean = true,
     onRefresh: () -> Unit = {},
     /** Whether the user may approve, reject or delete a task (its `_CHECKER` code); previews allow all. */
     canDecide: (CheckerTask) -> Boolean = { true },
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_checkerinbox_title),
-        onBackPressed = { onAction(CheckerInboxAction.NavigateBack) },
+        onBackPressed = { onAction(CheckerInboxAction.NavigateBack) }.takeIf { canGoBack },
         modifier = modifier,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).testTag(CheckerInboxTestTags.SCREEN)) {

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">वसूली</string>
+    <string name="feature_collect_title">वसूली</string>
+    <string name="feature_collect_filter">वसूली फ़िल्टर करें</string>
+    <string name="feature_collect_due">%1$s बकाया</string>
+    <string name="feature_collect_offline">ऑफ़लाइन · इस फ़ोन से</string>
+    <string name="feature_collect_filter_all">सभी</string>
+    <string name="feature_collect_filter_not_yet">अभी नहीं</string>
+    <string name="feature_collect_filter_overdue">बकाया पार</string>
+    <string name="feature_collect_meetings_today">आज की बैठकें</string>
+    <string name="feature_collect_members">%1$d सदस्य</string>
+    <string name="feature_collect_start">शुरू करें</string>
+    <string name="feature_collect_individual_due">व्यक्तिगत ग्राहक बकाया · %1$d</string>
+    <string name="feature_collect_collect_all">सभी से वसूली करें</string>
+    <string name="feature_collect_loans_one">1 ऋण</string>
+    <string name="feature_collect_loans_many">%1$d ऋण</string>
+    <string name="feature_collect_days_late">%1$d दिन देरी</string>
+    <string name="feature_collect_status_not_yet">अभी नहीं</string>
+    <string name="feature_collect_nothing_title">आज कोई वसूली नहीं</string>
+    <string name="feature_collect_nothing_body">इस दिन कोई बैठक या बकाया ग्राहक नहीं है।</string>
+    <string name="feature_collect_change_scope">कार्यालय या तारीख बदलें</string>
+    <string name="feature_collect_sheet_error">वसूली शीट लोड नहीं हो सकी।</string>
+    <string name="feature_collect_retry">फिर से कोशिश करें</string>
+    <string name="feature_collect_scope_title">किसकी वसूली</string>
+    <string name="feature_collect_scope_apply">दिखाएँ</string>
+    <string name="feature_collect_individual_place">व्यक्तिगत ग्राहक</string>
+    <string name="feature_collect_present">उपस्थित</string>
+    <string name="feature_collect_absent">अनुपस्थित</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s बकाया</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s बकाया, देरी सहित</string>
+    <string name="feature_collect_collected_amount">%1$s वसूल हुआ</string>
+    <string name="feature_collect_part_of">%2$s में से %1$s</string>
+    <string name="feature_collect_paid_in_full">पूरा भुगतान</string>
+    <string name="feature_collect_part">आंशिक…</string>
+    <string name="feature_collect_not_paid">भुगतान नहीं</string>
+    <string name="feature_collect_chip_part">आंशिक</string>
+    <string name="feature_collect_chip_paid">भुगतान हुआ</string>
+    <string name="feature_collect_mark_all">सभी को भुगतान हुआ चिह्नित करें</string>
+    <string name="feature_collect_footer">%2$d में से %1$d वसूल · %3$s</string>
+    <string name="feature_collect_footer_none">%2$d में से %1$d वसूल</string>
+    <string name="feature_collect_review">समीक्षा</string>
+    <string name="feature_collect_mark_all_title">%1$d लोगों को पूरा भुगतान चिह्नित करें?</string>
+    <string name="feature_collect_mark_all_body">%1$s नकद वसूली के रूप में दर्ज होगा। सहेजने से पहले आप किसी को भी बदल सकते हैं।</string>
+    <string name="feature_collect_cancel">रद्द करें</string>
+    <string name="feature_collect_done">हो गया</string>
+    <string name="feature_collect_collected">वसूल हुआ</string>
+    <string name="feature_collect_payment_type">भुगतान का प्रकार</string>
+    <string name="feature_collect_receipt">रसीद संख्या (वैकल्पिक)</string>
+    <string name="feature_collect_amount_error">बकाया तक की राशि दर्ज करें।</string>
+    <string name="feature_collect_amount_step">यह ऋण %1$s के गुणकों में राशि लेता है।</string>
+    <string name="feature_collect_nothing_entered">कम से कम एक ऋण के लिए राशि दर्ज करें।</string>
+    <string name="feature_collect_review_title">वसूली की समीक्षा</string>
+    <string name="feature_collect_loans_repaid">%1$d ऋण चुकाए गए</string>
+    <string name="feature_collect_loans_repaid_one">1 ऋण चुकाया गया</string>
+    <string name="feature_collect_not_collected">वसूल नहीं · %1$d लोग</string>
+    <string name="feature_collect_not_collected_one">वसूल नहीं · 1 व्यक्ति</string>
+    <string name="feature_collect_short_payments">कम भुगतान</string>
+    <string name="feature_collect_cash_in_hand">हाथ में नकद · %1$s</string>
+    <string name="feature_collect_save_hint">नेटवर्क न होने पर यह आपके फ़ोन पर सहेजा जाता है और बाद में भेजा जाता है।</string>
+    <string name="feature_collect_save">वसूली सहेजें</string>
+    <string name="feature_collect_no_permission">आप यह वसूली देख सकते हैं, पर इसे सहेजने के लिए वसूली शीट सहेजने की अनुमति चाहिए।</string>
+    <string name="feature_collect_rejected">सर्वर ने यह वसूली स्वीकार नहीं की: %1$s</string>
+    <string name="feature_collect_saved_title">इस फ़ोन पर सहेजा गया</string>
+    <string name="feature_collect_saved_body">अभी नेटवर्क नहीं है। आपकी वसूली सुरक्षित है और ऑनलाइन होते ही अपने आप भेज दी जाएगी।</string>
+    <string name="feature_collect_waiting">भेजने की प्रतीक्षा में</string>
+    <string name="feature_collect_open_drafts">सिंक और ड्राफ़्ट खोलें</string>
+    <string name="feature_collect_back_to_today">आज पर वापस</string>
+    <string name="feature_collect_sent_title">वसूली भेजी गई</string>
+    <string name="feature_collect_sent_body">%1$d भुगतान दर्ज हुए।</string>
+    <string name="feature_collect_sent_body_one">1 भुगतान दर्ज किया गया।</string>
+    <string name="feature_collect_sent_dropped">%1$d पहले से भुगतान थे और छोड़ दिए गए।</string>
+    <string name="feature_collect_sent">भेजा गया</string>
+    <string name="feature_collect_people">%1$s · %2$d लोग</string>
+    <string name="feature_collect_people_one">%1$s · 1 व्यक्ति</string>
+    <string name="feature_collect_back">वापस</string>
+    <string name="feature_collect_office">कार्यालय</string>
+    <string name="feature_collect_officer">ऋण अधिकारी</string>
+    <string name="feature_collect_everyone">कार्यालय में सभी</string>
+    <string name="feature_collect_day">दिन</string>
+    <string name="feature_collect_previous_day">पिछला दिन</string>
+    <string name="feature_collect_next_day">अगला दिन</string>
+    <string name="feature_collect_share_receipt">रसीद साझा करें</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d भुगतान दर्ज हुए।</string>
+    <string name="feature_collect_search">वसूली खोजें</string>
+    <string name="feature_collect_search_hint">नाम से खोजें</string>
+    <string name="feature_collect_close_search">खोज बंद करें</string>
+    <string name="feature_collect_account_number">खाता संख्या</string>
+    <string name="feature_collect_cheque_number">चेक संख्या</string>
+    <string name="feature_collect_routing_code">रूटिंग कोड</string>
+    <string name="feature_collect_bank_number">बैंक संख्या</string>
+    <string name="feature_collect_visited">%2$d में से %1$d से मिले</string>
+    <string name="feature_collect_filter_partly">आंशिक</string>
+    <string name="feature_collect_status_collected">वसूल</string>
+    <string name="feature_collect_status_partly">आंशिक</string>
+    <string name="feature_collect_count_of">%2$d में से %1$d</string>
+    <string name="feature_collect_continue">जारी रखें</string>
+    <string name="feature_collect_attendance">उपस्थिति</string>
+    <string name="feature_collect_nothing_collected">अभी कुछ वसूल नहीं हुआ</string>
+    <string name="feature_collect_sent_nothing">मुलाक़ात दर्ज हुई। भेजने को कुछ नहीं।</string>
+    <string name="feature_collect_not_paid_count">%1$d ने भुगतान नहीं किया</string>
+    <string name="feature_collect_receipt_title">वसूली रसीद</string>
+    <string name="feature_collect_receipt_place">स्थान</string>
+    <string name="feature_collect_receipt_date">तारीख़</string>
+    <string name="feature_collect_receipt_reference">संदर्भ</string>
+    <string name="feature_collect_receipt_status">स्थिति</string>
+    <string name="feature_collect_receipt_client">ग्राहक</string>
+    <string name="feature_collect_receipt_loan">ऋण</string>
+    <string name="feature_collect_receipt_paid_by">भुगतान माध्यम</string>
+    <string name="feature_collect_receipt_amount">राशि</string>
+    <string name="feature_collect_receipt_total">कुल</string>
+    <string-array name="feature_collect_weekdays">
+        <item>सोम</item>
+        <item>मंगल</item>
+        <item>बुध</item>
+        <item>गुरु</item>
+        <item>शुक्र</item>
+        <item>शनि</item>
+        <item>रवि</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>जन॰</item>
+        <item>फ़र॰</item>
+        <item>मार्च</item>
+        <item>अप्रैल</item>
+        <item>मई</item>
+        <item>जून</item>
+        <item>जुल॰</item>
+        <item>अग॰</item>
+        <item>सित॰</item>
+        <item>अक्तू॰</item>
+        <item>नव॰</item>
+        <item>दिस॰</item>
+    </string-array>
+</resources>

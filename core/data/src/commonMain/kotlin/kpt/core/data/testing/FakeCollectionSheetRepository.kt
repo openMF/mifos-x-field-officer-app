@@ -30,7 +30,11 @@ import kpt.core.model.objects.collectionsheets.CollectionSheetRequestPayload
 @ExperimentalDataTestingApi
 class FakeCollectionSheetRepository(
     initial: ScreenState<IndividualCollectionSheet> = ScreenState.Loading,
+    private val centreSheets: Map<Int, CollectionSheetResponse> = emptyMap(),
 ) : CollectionSheetRepository {
+
+    /** The centres whose productive sheet was asked for, in order. */
+    val productiveRequested = mutableListOf<Pair<Int, CollectionSheetRequestPayload>>()
 
     /** The collection sheet the stream emits. */
     val sheet = MutableStateFlow(initial)
@@ -51,7 +55,10 @@ class FakeCollectionSheetRepository(
     override suspend fun productiveSheet(
         centerId: Int,
         request: CollectionSheetRequestPayload,
-    ): CollectionSheetResponse? = null
+    ): CollectionSheetResponse? {
+        productiveRequested += centerId to request
+        return centreSheets[centerId]
+    }
 
     override suspend fun groupCollectionSheet(
         groupId: Int,

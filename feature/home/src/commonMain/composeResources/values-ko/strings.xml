@@ -60,107 +60,205 @@
     <string name="feature_home_dashboard_greeting_morning">좋은 아침입니다, %1$s님</string>
     <string name="feature_home_dashboard_greeting_afternoon">좋은 오후입니다, %1$s님</string>
     <string name="feature_home_dashboard_greeting_evening">좋은 저녁입니다, %1$s님</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">내 포트폴리오</string>
-    <string name="feature_home_dashboard_scope_office">지점: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">오늘의 수금</string>
-    <string name="feature_home_dashboard_collections_due_clients">오늘 납부 예정 고객</string>
-    <string name="feature_home_dashboard_collections_due_amount">오늘 납부액</string>
-    <string name="feature_home_dashboard_collections_empty">오늘 수금 없음</string>
-    <string name="feature_home_dashboard_collections_open">수금표 열기</string>
-    <string name="feature_home_dashboard_queue_title">작업 대기열</string>
-    <string name="feature_home_dashboard_queue_checker">검토 대기 작업</string>
     <string name="feature_home_dashboard_queue_approval">승인 대기 대출</string>
     <string name="feature_home_dashboard_queue_disbursal">승인됨, 지급 대기</string>
     <string name="feature_home_dashboard_queue_pending_clients">활성화 대기 고객</string>
-    <string name="feature_home_dashboard_queue_reschedules">대기 중인 재조정 요청</string>
-    <string name="feature_home_dashboard_queue_drafts">동기화되지 않은 내 임시 저장</string>
-    <string name="feature_home_dashboard_meetings_title">오늘의 모임</string>
-    <string name="feature_home_dashboard_meetings_empty">오늘 예정된 일정 없음</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d개 그룹</string>
-    <string name="feature_home_dashboard_portfolio_title">포트폴리오 한눈에 보기</string>
-    <string name="feature_home_dashboard_tile_active_clients">활성 고객</string>
-    <string name="feature_home_dashboard_tile_active_loans">활성 대출</string>
-    <string name="feature_home_dashboard_tile_outstanding">미상환 잔액</string>
-    <string name="feature_home_dashboard_tile_overdue">연체</string>
-    <string name="feature_home_dashboard_tile_in_arrears">연체 대출</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">저축 잔액</string>
-    <string name="feature_home_dashboard_tile_groups">그룹</string>
-    <string name="feature_home_dashboard_tile_centers">센터</string>
-    <string name="feature_home_dashboard_quick_actions_title">빠른 작업</string>
-    <string name="feature_home_dashboard_qa_new_client">새 고객</string>
-    <string name="feature_home_dashboard_qa_new_group">새 그룹</string>
-    <string name="feature_home_dashboard_qa_new_center">새 센터</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">수금표</string>
-    <string name="feature_home_dashboard_qa_run_reports">보고서 실행</string>
-    <string name="feature_home_dashboard_qa_search">검색</string>
-    <string name="feature_home_dashboard_qa_path_tracker">경로 추적</string>
-    <string name="feature_home_dashboard_settings">설정</string>
-    <string name="feature_home_dashboard_profile">프로필</string>
     <string name="feature_home_dashboard_loan_queue_empty">이 대기열에 대출이 없습니다</string>
-    <string name="feature_home_dashboard_queue_pending_badge">대기 중 %1$d건</string>
-    <string name="feature_home_dashboard_meetings_summary">예정 %1$d건 · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">활성 고객 %1$d명</string>
-    <string name="feature_home_dashboard_summary_active_loans">활성 대출 %1$d건</string>
-    <string name="feature_home_dashboard_summary_outstanding">미상환 %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">전체 미상환 포트폴리오</string>
-    <string name="feature_home_dashboard_card_error">이 카드를 불러오지 못했습니다</string>
-    <string name="feature_home_dashboard_retry">다시 시도</string>
-    <string name="feature_home_dashboard_error_title">오늘의 정보를 불러오지 못했습니다</string>
-    <string name="feature_home_dashboard_error_body">연결을 확인하고 다시 시도하세요. 빠른 작업은 계속 사용할 수 있습니다.</string>
-    <string name="feature_home_dashboard_card_error_body">이 섹션을 새로 고치지 못했습니다. 다른 카드는 영향을 받지 않습니다.</string>
-    <string name="feature_home_dashboard_retry_sync">다시 동기화</string>
-    <string name="feature_home_dashboard_offline_label">오프라인</string>
-    <string name="feature_home_dashboard_offline_body">연결을 확인하고 다시 시도하세요. 빠른 작업과 이 기기에 저장된 기록은 오프라인에서도 사용할 수 있습니다.</string>
-    <string name="feature_home_dashboard_offline_banner_title">오프라인 작업 중</string>
-    <string name="feature_home_dashboard_offline_banner_body">새 입력은 이 기기에 보관되며 다시 연결되면 자동으로 동기화됩니다.</string>
-    <string name="feature_home_dashboard_offline_enabled">오프라인 사용 가능</string>
-    <string name="feature_home_dashboard_collections_loans_due">오늘 납부 예정 대출</string>
-    <string name="feature_home_dashboard_collections_loans_value">대출 %1$d건</string>
-    <string name="feature_home_dashboard_collections_hero_meta">고객 %1$d명 · 대출 %2$d건</string>
-    <string name="feature_home_dashboard_recent_title">최근에 연 항목</string>
-    <string name="feature_home_dashboard_recent_kind_client">고객</string>
-    <string name="feature_home_dashboard_recent_kind_group">그룹</string>
-    <string name="feature_home_dashboard_recent_kind_center">센터</string>
-    <string name="feature_home_dashboard_recent_kind_loan">대출</string>
-    <string name="feature_home_dashboard_time_just_now">방금</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d분 전</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d시간 전</string>
-    <string name="feature_home_dashboard_time_yesterday">어제</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d일 전</string>
-    <string name="feature_home_dashboard_collections_collected_today">오늘 수금액</string>
-    <string name="feature_home_dashboard_collections_goal">목표: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">남은 금액: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">목표의 %1$s</string>
-    <string name="feature_home_dashboard_collections_percent_collected">%1$s 수금</string>
-    <string name="feature_home_dashboard_collections_collected">수금액</string>
-    <string name="feature_home_dashboard_collections_overdue">연체 고객</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">연체</string>
-    <string name="feature_home_dashboard_summary_collected">%1$s 수금</string>
-    <string name="feature_home_dashboard_summary_overdue">연체 %1$d</string>
-    <string name="feature_home_dashboard_queue_view_all">모두 보기</string>
-    <string name="feature_home_dashboard_meeting_center_groups">센터 · %1$d개 그룹</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">예정대로</string>
-    <string name="feature_home_dashboard_meeting_upcoming">예정</string>
-    <string name="feature_home_dashboard_meeting_today">오늘</string>
-    <string name="feature_home_dashboard_tile_par_target">목표 &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">캐시: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">오프라인 캐시 · %1$d건</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d개 사용 가능</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">접근 거부</string>
-    <string name="feature_home_dashboard_error_kind_not_found">찾을 수 없음</string>
-    <string name="feature_home_dashboard_error_kind_rejected">요청 거부</string>
-    <string name="feature_home_dashboard_error_kind_server">서버 오류</string>
-    <string name="feature_home_dashboard_error_kind_offline">연결 없음</string>
-    <string name="feature_home_dashboard_error_kind_timeout">시간 초과</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">로그아웃됨</string>
-    <string name="feature_home_dashboard_error_kind_busy">요청이 너무 많음</string>
-    <string name="feature_home_dashboard_error_kind_failed">동기화 실패</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">고객, 그룹, 대출 검색</string>
+    <string name="feature_home_d4_search_hint_branch">지점, 담당자, 대출 검색</string>
+    <string name="feature_home_d4_search_hint_viewer">고객, 보고서 검색</string>
+    <string name="feature_home_d4_due_amount">%1$s 수금 예정</string>
+    <string name="feature_home_d4_no_collections">오늘 수금할 금액 없음</string>
+    <string name="feature_home_d4_next_stop">다음 방문지</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">수금 시작</string>
+    <string name="feature_home_d4_no_meetings">오늘 모임 없음 · 다음 모임 %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">오늘 모임 없음</string>
+    <string name="feature_home_d4_your_actions">내 작업</string>
+    <string name="feature_home_d4_more">더보기</string>
+    <string name="feature_home_d4_act_collect">수금</string>
+    <string name="feature_home_d4_act_repayment">상환</string>
+    <string name="feature_home_d4_act_deposit">입금</string>
+    <string name="feature_home_d4_act_new_client">신규 고객</string>
+    <string name="feature_home_d4_act_loan_application">대출 신청</string>
+    <string name="feature_home_d4_act_open_savings">저축 개설</string>
+    <string name="feature_home_d4_act_add_note">메모 추가</string>
+    <string name="feature_home_d4_act_upload_document">문서 업로드</string>
+    <string name="feature_home_d4_needs_attention">확인 필요</string>
+    <string name="feature_home_d4_overdue_followups">연체 후속 조치</string>
+    <string name="feature_home_d4_repayments_due_today">오늘 만기 상환</string>
+    <string name="feature_home_d4_all_caught_up">모두 처리됨</string>
+    <string name="feature_home_d4_waiting_for_approval">승인 대기</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">승인 대기</string>
+    <string name="feature_home_d4_submission_client">신규 고객 · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">활성화 대기</string>
+    <string name="feature_home_d4_chip_pending">대기 중</string>
+    <string name="feature_home_d4_chip_activation">활성화</string>
+    <string name="feature_home_d4_recent_clients">최근 고객</string>
+    <string name="feature_home_d4_your_reports">내 보고서</string>
+    <string name="feature_home_d4_create">만들기</string>
+    <string name="feature_home_d4_needs_your_action">내 승인 대기</string>
+    <string name="feature_home_d4_view_all_count">모두 보기 (%1$d)</string>
+    <string name="feature_home_d4_approve">승인</string>
+    <string name="feature_home_d4_approval_meta">작성자: %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">승인할까요?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, %2$s 님이 처리</string>
+    <string name="feature_home_d4_cancel">취소</string>
+    <string name="feature_home_d4_act_approve_loans">대출 승인</string>
+    <string name="feature_home_d4_act_activate_clients">고객 활성화</string>
+    <string name="feature_home_d4_act_disburse">지급</string>
+    <string name="feature_home_d4_act_reports">지점 보고서</string>
+    <string name="feature_home_d4_branch_today">오늘의 지점</string>
+    <string name="feature_home_d4_branch_collected">수금액</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">고객 찾기</string>
+    <string name="feature_home_d4_first_sync">데이터 준비 중 · %2$d명 중 %1$d명</string>
+    <string name="feature_home_d4_sync_failed">%1$d개 변경 사항을 동기화하지 못함</string>
+    <string name="feature_home_d4_retry">다시 시도</string>
+    <string name="feature_home_d4_error_title">오늘 정보를 불러오지 못함</string>
+    <string name="feature_home_d4_error_body">연결을 확인하고 다시 시도하세요. 빠른 작업은 계속 사용할 수 있습니다.</string>
+    <string name="feature_home_d4_menu_profile">프로필</string>
+    <string name="feature_home_d4_menu_settings">설정</string>
+    <string name="feature_home_d4_menu_offline_sync">오프라인 및 동기화</string>
+    <string name="feature_home_d4_menu_path_tracking">경로 추적</string>
+    <string name="feature_home_d4_menu_help">도움말</string>
+    <string name="feature_home_d4_menu_sign_out">로그아웃</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, 계정 메뉴</string>
+    <string name="feature_home_d4_sync_cd_synced">모두 동기화됨</string>
+    <string name="feature_home_d4_sync_cd_offline">오프라인</string>
+    <string name="feature_home_d4_sync_cd_failed">동기화 실패</string>
+    <string name="feature_home_d4_loading_cd">오늘 정보를 불러오는 중</string>
+    <string name="feature_home_d4_all_actions">모든 작업</string>
+    <string name="feature_home_d4_close">닫기</string>
+    <string name="feature_home_d4_section_collect_money">수금</string>
+    <string name="feature_home_d4_section_clients">고객</string>
+    <string name="feature_home_d4_section_loans">대출</string>
+    <string name="feature_home_d4_section_savings">저축</string>
+    <string name="feature_home_d4_section_records">기록</string>
+    <string name="feature_home_d4_aa_collection_sheet">수금 시트</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">센터 모임의 상환과 출석 기록</string>
+    <string name="feature_home_d4_aa_loan_repayment">대출 상환</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">현금 또는 UPI 개별 상환 기록</string>
+    <string name="feature_home_d4_aa_savings_deposit">저축 입금</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">자발적 또는 의무 입금 기록</string>
+    <string name="feature_home_d4_aa_new_client">신규 고객</string>
+    <string name="feature_home_d4_aa_new_client_d">회원을 등록하고 활성화 요청</string>
+    <string name="feature_home_d4_aa_edit_client">고객 편집</string>
+    <string name="feature_home_d4_aa_edit_client_d">전화, 주소 또는 그룹 수정</string>
+    <string name="feature_home_d4_aa_add_photo">사진 추가</string>
+    <string name="feature_home_d4_aa_add_photo_d">프로필 또는 사업장 사진 촬영</string>
+    <string name="feature_home_d4_aa_close_client">고객 해지</string>
+    <string name="feature_home_d4_aa_close_client_d">모든 계좌 정산 후 해지 요청</string>
+    <string name="feature_home_d4_aa_new_loan_application">신규 대출 신청</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">대출 조건 작성 후 승인 요청</string>
+    <string name="feature_home_d4_aa_request_re_age">재조정 요청</string>
+    <string name="feature_home_d4_aa_request_re_age_d">연체 회차의 새 일정 제안</string>
+    <string name="feature_home_d4_aa_open_savings_account">저축 계좌 개설</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">개인 또는 그룹 저축 계좌 만들기</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">정기 적금 개설</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">매월 고정 저축 계획 설정</string>
+    <string name="feature_home_d4_aa_add_note">메모 추가</string>
+    <string name="feature_home_d4_aa_add_note_d">고객 또는 센터 방문 메모 기록</string>
+    <string name="feature_home_d4_aa_upload_document">문서 업로드</string>
+    <string name="feature_home_d4_aa_upload_document_d">Aadhaar, 유권자 카드 또는 서명된 양식 스캔</string>
+    <string name="feature_home_d4_aa_permission_note">승인, 활성화, 지급에는 보유하지 않은 권한이 필요합니다.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="other">모임 %1$d건</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="other">고객 %1$d명</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="other">납부 예정 고객 %1$d명 · 납부액 %2$s</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="other">대출 %1$d건</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="other">승인 대기 %1$d건</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="other">동기화 대기 중인 변경 %1$d개</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+        <item>토</item>
+        <item>일</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>1월</item>
+        <item>2월</item>
+        <item>3월</item>
+        <item>4월</item>
+        <item>5월</item>
+        <item>6월</item>
+        <item>7월</item>
+        <item>8월</item>
+        <item>9월</item>
+        <item>10월</item>
+        <item>11월</item>
+        <item>12월</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">승인 및 지급</string>
+    <string name="feature_home_d4_aa_approve_loans_d">제출된 대출을 검토하고 승인</string>
+    <string name="feature_home_d4_aa_activate_clients_d">활성화 대기 중인 고객 활성화</string>
+    <string name="feature_home_d4_aa_disburse_d">승인된 대출 지급</string>
+    <string name="feature_home_d5_back">뒤로</string>
+    <string name="feature_home_d5_clear_query">검색어 지우기</string>
+    <string name="feature_home_d5_recent_searches">최근 검색</string>
+    <string name="feature_home_d5_clear_all">모두 지우기</string>
+    <string name="feature_home_d5_remove_recent">최근 검색에서 %1$s 삭제</string>
+    <string name="feature_home_d5_recently_opened">최근에 연 항목</string>
+    <string name="feature_home_d5_no_recents">이름, 계좌번호 또는 전화번호로 검색하세요.</string>
+    <string name="feature_home_d5_chip_all">전체</string>
+    <string name="feature_home_d5_chip_clients">고객</string>
+    <string name="feature_home_d5_chip_groups">그룹</string>
+    <string name="feature_home_d5_chip_centres">센터</string>
+    <string name="feature_home_d5_chip_loans">대출</string>
+    <string name="feature_home_d5_chip_savings">저축</string>
+    <string name="feature_home_d5_group_header">%1$s · %2$d</string>
+    <string name="feature_home_d5_see_all">%1$d개 모두 보기</string>
+    <string name="feature_home_d5_status_active">활성</string>
+    <string name="feature_home_d5_status_pending">대기 중</string>
+    <string name="feature_home_d5_status_closed">종료</string>
+    <string name="feature_home_d5_no_results">'%1$s'에 대한 결과 없음</string>
+    <string name="feature_home_d5_no_results_hint">철자를 확인하거나 이름 또는 계좌번호로 검색해 보세요.</string>
+    <string name="feature_home_d5_search_all_types">모든 유형 검색</string>
+    <string name="feature_home_d5_offline">오프라인 · 이 기기의 결과</string>
+    <string name="feature_home_d5_server_error">서버에 연결할 수 없음 · 이 기기의 결과 표시 중</string>
+    <string name="feature_home_d5_retry">다시 시도</string>
+    <string name="feature_home_d5_loading">검색 중</string>
+    <string name="feature_home_d5_filter">검색 결과 필터</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">오늘</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">네트워크 필요</string>
+    <string name="feature_home_d4_documents_missing">서류 누락</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">모든 고객에게 신분 서류가 있습니다</string>
+    <string name="feature_home_d4_directions">길찾기</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">%1$s 길찾기</string>
+    <string name="feature_home_d4_approval_savings">저축 · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC 확인됨</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">내 포트폴리오</string>
+    <string name="feature_home_d4_portfolio_branch">지점 포트폴리오</string>
+    <string name="feature_home_d4_portfolio_outstanding">미상환</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
+    <string name="feature_home_d4_portfolio_no_loans">활성 대출 없음</string>
+    <string name="feature_home_d4_portfolio_from_device">다운로드한 대출 기준</string>
+    <string name="feature_home_d4_portfolio_updated">업데이트 %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">활성 대출 %1$d건</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">고객 %1$d명</item>
     </plurals>
 </resources>

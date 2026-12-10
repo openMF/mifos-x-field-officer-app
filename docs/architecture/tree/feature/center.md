@@ -1,9 +1,9 @@
 # `feature/center/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 37 tracked files — 20× `.kt`, 13× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 36 tracked files — 19× `.kt`, 13× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**20 Kotlin files** — 3 screen(s), 3 ViewModel(s).
+**19 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
 Screens: `CenterDetailScreen`, `CenterListScreen`, `CreateCenterScreen`
 
@@ -23,10 +23,10 @@ ViewModels: `CenterDetailViewModel`, `CenterListViewModel`, `CreateCenterViewMod
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/center sha=8405d2616bff599fc03c879550e75d1ad9d09a10 -->
+<!-- api-docs:begin module=feature/center sha=08399c8a6183ed3b479af32b368775f7a3a62166 -->
 ## API reference
 
-_Generated from `feature/center` at tree `8405d2616bff` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/center` at tree `08399c8a6183` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -48,35 +48,10 @@ data object CenterDestination
 ```
 The tab's graph. Mirrors `ClientDestination` — the tab points at the graph, not at a screen.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt:43</code></summary>
-
-```kotlin
-
-    /** The GRAPH, not the list screen — so the tab owns its own back stack. */
-    override val graphRoute: String get() = CenterDestination.toObjectNavigationRoute()
-    override val startDestinationRoute: String get() = CenterListRoute.toObjectNavigationRoute()
-    override val testTag: String get() = "CentersTab"
-}
-```
-
-</details>
-
 ```kotlin
 data object CenterListRoute
 ```
 The centre list.
-
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt:44</code></summary>
-
-```kotlin
-    /** The GRAPH, not the list screen — so the tab owns its own back stack. */
-    override val graphRoute: String get() = CenterDestination.toObjectNavigationRoute()
-    override val startDestinationRoute: String get() = CenterListRoute.toObjectNavigationRoute()
-    override val testTag: String get() = "CentersTab"
-}
-```
-
-</details>
 
 ```kotlin
 data class CenterDetailRoute(val centerId: Int)
@@ -118,19 +93,7 @@ fun NavGraphBuilder.centerListDestination(navController: NavController, links: C
 ```
 The center list — a TOP-LEVEL destination on the authenticated graph. Not `@FeatureDestination`: the detail screen opens other features, so `ForkFeatureRegistry` registers it with `CenterLinks`.
 
-```kotlin
-fun NavGraphBuilder.centerTabGraph(outerNav: NavController)
-```
-The center graph for the bottom-nav tab's INNER NavHost.
-
-### `feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt`
-
-```kotlin
-object CenterTab : NavigationItem
-```
-The Centers bottom-nav tab. Declared here via `@FeatureTab` rather than in `cmp-navigation`'s `AuthenticatedNavBarTabItem`, the same way `ClientTab` is — a feature contributes its own tab without the fork editing a module it does not own.
-
 ---
 
-_6 type(s), 7 function(s)/property(ies); 13 carry KDoc at source; 0 authored example(s); 2 live call site(s)._
+_5 type(s), 6 function(s)/property(ies); 11 carry KDoc at source; 0 authored example(s); 0 live call site(s)._
 <!-- api-docs:end -->

@@ -9,32 +9,29 @@
  */
 package kpt.feature.signin.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import kpt.core.base.security.BiometricAuthenticator
-import kpt.core.base.security.BiometricResult
+import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.error.ErrorCategory
 import kpt.core.base.store.error.categorize
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.serverconfig.ServerConfigRepository
-import kpt.core.data.session.SessionRepository
+import kpt.core.data.serverconfig.SignInPrefill
 import kpt.core.domain.validation.CredentialRules
 import kpt.core.domain.validation.ValidationResult
 import kpt.core.model.auth.PostAuthenticationRequest
 import kpt.core.model.auth.PostAuthenticationResponse
-import kpt.core.model.objects.users.User
-import kpt.core.model.utils.DemoCredentials
 import kpt.core.model.utils.ServerConfig
-import kpt.core.model.utils.ServerInstance
-import kpt.core.model.utils.matching
+import kpt.feature.signin.SignInRoute
 
 /**
  * Sign-in against the configured Fineract instance.
@@ -47,52 +44,51 @@ import kpt.core.model.utils.matching
  */
 class SignInViewModel(
     private val auth: AuthCommandRepository,
-    private val session: SessionRepository,
     private val serverConfig: ServerConfigRepository,
-    private val biometrics: BiometricAuthenticator,
-) : BaseViewModel<SignInState, SignInEvent, SignInAction>(SignInState()) {
+    private val networkMonitor: NetworkMonitor,
+    private val prefill: SignInPrefill,
+    signOutNotice: SignOutNotice,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<SignInState, SignInEvent, SignInAction>(
+    SignInState(
+        // flow.yaml#signed_out_from_app_lock: the app lock signed the officer out after 5 wrong passcodes. Say why,
+        // until they try again (FR-LOCK-04). The lock hands the reason over in SignOutNotice — the root navigation
+        // opens this screen by itself when the session ends — and a route argument still works.
+        showSignedOutNotice = signOutNotice.take() ||
+            savedStateHandle.get<String>(SignInRoute.REASON_KEY) == SignInRoute.REASON_APP_LOCK_ATTEMPTS,
+    ),
+) {
 
     init {
-        // Biometric unlock is offered ONLY when there is a stored session to unlock INTO and the
-        // device can actually perform it. Both halves matter: offering it with no stored credential
-        // would dead-end, and offering it on hardware without enrolment is a button that cannot work.
-        //
-        // `isAvailable()` is queried once at composition rather than per-frame: enrolment does not
-        // change while a login screen is open, and polling it would hit the platform API on every
-        // recomposition.
+        // The Server row states WHERE this sign-in goes. Collected rather than read once: a user who leaves for the
+        // server-config screen and comes back must see the value they just saved, not the one captured when this
+        // screen was first composed. Read through the store-backed repository stream, never `core/datastore`.
         viewModelScope.launch {
-            session.sessionStream(viewModelScope).state
-                .filterIsInstance<ScreenState.Content<User>>()
+            serverConfig.serverConfigStream(viewModelScope).state
+                .filterIsInstance<ScreenState.Content<ServerConfig>>()
                 .collect { content ->
-                    val user = content.data
-                    val hasSession = !user.base64EncodedAuthenticationKey.isNullOrBlank()
                     mutableStateFlow.value = state.copy(
-                        hasStoredSession = hasSession,
-                        biometricAvailable = hasSession && runCatching { biometrics.isAvailable() }.getOrDefault(false),
+                        instanceHost = content.data.endPoint,
+                        instanceTenant = content.data.tenant,
                     )
                 }
         }
 
-        // The instance chip states WHERE this sign-in goes. Collected rather than read once: a user
-        // who leaves for the server-config screen and comes back must see the value they just
-        // saved, not the one captured when this screen was first composed. Read through the
-        // store-backed repository stream, never `core/datastore` directly.
-        // A PUBLIC demo instance's published sign-in rides along, so a tester sees what to type.
+        // ui.yaml#components.offline_notice: a first sign-in needs the server, so no connection is a standing
+        // condition shown on entry — not an error after a failed submit. A signed-in officer never sees this screen
+        // (the app lock works offline), so offline here always means "cannot sign in yet".
         viewModelScope.launch {
-            serverConfig.serverConfigStream(viewModelScope).state
-                .filterIsInstance<ScreenState.Content<ServerConfig>>()
-                .combine(
-                    serverConfig.instancesStream(viewModelScope).state.map {
-                        (it as? ScreenState.Content<List<ServerInstance>>)?.data.orEmpty()
-                    },
-                ) { content, instances -> content.data to instances.matching(content.data)?.demoAccounts.orEmpty() }
-                .collect { (config, demo) ->
-                    mutableStateFlow.value = state.copy(
-                        instanceHost = config.endPoint,
-                        instanceTenant = config.tenant,
-                        demoAccounts = demo,
-                    )
-                }
+            networkMonitor.isOnline.collect { online -> mutableStateFlow.value = state.copy(isOffline = !online) }
+        }
+
+        // D2a "Try as {role}": server configuration hands over a published demo sign-in. Observed, not read once —
+        // this ViewModel is already alive under server configuration on the back stack when the officer returns.
+        viewModelScope.launch {
+            prefill.pending.filterNotNull().collect {
+                val offered = prefill.take() ?: return@collect
+                mutableStateFlow.value =
+                    state.copy(username = offered.username, password = offered.password, error = null)
+            }
         }
     }
 
@@ -105,15 +101,6 @@ class SignInViewModel(
                 mutableStateFlow.value = state.copy(password = action.value, error = null)
 
             SignInAction.Submit -> submit()
-
-            is SignInAction.UseDemoAccount ->
-                mutableStateFlow.value = state.copy(
-                    username = action.account.username,
-                    password = action.account.password,
-                    error = null,
-                )
-
-            SignInAction.UnlockWithBiometrics -> unlockWithBiometrics()
         }
     }
 
@@ -130,7 +117,7 @@ class SignInViewModel(
             mutableStateFlow.value = state.copy(error = validation)
             return
         }
-        mutableStateFlow.value = state.copy(isSubmitting = true, error = null)
+        mutableStateFlow.value = state.copy(isSubmitting = true, error = null, showSignedOutNotice = false)
         viewModelScope.launch {
             when (val result = auth.authenticate(PostAuthenticationRequest(username = username, password = password))) {
                 is MutationResult.Applied -> onAuthenticated(result.value)
@@ -153,46 +140,6 @@ class SignInViewModel(
                     }
                 }
                 is MutationResult.Conflicted -> fail(SignInError.Rejected)
-            }
-        }
-    }
-
-    /**
-     * Unlock a STORED session with biometrics instead of retyping the credential.
-     *
-     * This is an ACCELERATOR, never a replacement. Every non-success result returns the user to the
-     * credential form rather than dead-ending, because a field officer may hand the device to a
-     * colleague whose biometrics are not enrolled on it.
-     *
-     * Note what this does NOT do: it does not re-authenticate against Fineract. The stored
-     * `base64EncodedAuthenticationKey` is what every subsequent call already uses, so unlocking
-     * re-affirms a session the server previously granted. It cannot mint one.
-     */
-    private fun unlockWithBiometrics() {
-        if (!state.biometricAvailable || state.isLockedOut) return
-        mutableStateFlow.value = state.copy(isSubmitting = true, error = null)
-        viewModelScope.launch {
-            when (biometrics.authenticate(BIOMETRIC_REASON)) {
-                is BiometricResult.Success -> {
-                    // Re-affirming `isAuthenticated` is what also sets `isUnlocked` downstream.
-                    // Without it the root state machine sends an authenticated-but-locked user
-                    // straight back here, which is the bounce observed on device 2026-10-02.
-                    auth.resumeStoredSession()
-                    mutableStateFlow.value = state.copy(isSubmitting = false, failedAttempts = 0, isLockedOut = false)
-                    sendEvent(SignInEvent.LoggedIn)
-                }
-                // A cancel is a CHOICE, not a failure. Surfacing an error for it would punish the
-                // user for changing their mind, and it must not count toward lockout.
-                is BiometricResult.Cancelled ->
-                    mutableStateFlow.value = state.copy(isSubmitting = false)
-
-                is BiometricResult.Failure ->
-                    fail(SignInError.BiometricFailed, countsTowardLockout = false)
-
-                // Hardware or enrolment went away since composition. Retract the affordance rather
-                // than leaving a control that cannot work.
-                is BiometricResult.Unavailable ->
-                    mutableStateFlow.value = state.copy(isSubmitting = false, biometricAvailable = false)
             }
         }
     }
@@ -249,9 +196,6 @@ class SignInViewModel(
          * becomes DI-injected this constant is the single place to replace.
          */
         const val LOCK_AFTER_ATTEMPTS = 5
-
-        /** Shown by the OS prompt. States WHY, because a bare biometric dialog is alarming. */
-        const val BIOMETRIC_REASON = "Unlock your field officer session"
     }
 
     private fun validate(username: String, password: String): SignInError? = when {
@@ -262,7 +206,7 @@ class SignInViewModel(
 }
 
 /**
- * What the sign-in screen shows: the typed credentials, the server, lockout progress and the biometric shortcut.
+ * What the sign-in screen shows: the typed credentials, the server, lockout progress and the standing notices.
  */
 data class SignInState(
     /** The username as typed. */
@@ -274,50 +218,34 @@ data class SignInState(
     /** Why the last attempt failed; null when it has not failed. */
     val error: SignInError? = null,
     /**
-     * The instance this sign-in will authenticate against, shown BEFORE the user types.
+     * The instance this sign-in will authenticate against, shown BEFORE the user types — the Server row's subtitle.
      *
-     * `ui.yaml#components.instance_chip`. Empty until the first `serverConfig` emission, which is
-     * why the chip renders only when [instanceHost] is non-blank rather than showing a placeholder
-     * that would briefly state the wrong target.
-     *
-     * This is the screen's answer to the 2026-10-01 incident: every call 404'd against a wrong base
-     * path, sign-in reported "Login failed. Check your credentials and try again", and diagnosing it
-     * needed a packet-level probe — precisely because the screen displayed nothing about where it
-     * was connecting.
+     * This is the screen's answer to the 2026-10-01 incident: every call 404'd against a wrong base path, sign-in
+     * reported a credential failure, and diagnosing it needed a packet-level probe — precisely because the screen
+     * displayed nothing about where it was connecting.
      */
     val instanceHost: String = "",
-    /** The tenant of the server being signed in to. */
+    /** The tenant of the server being signed in to — the Server row's title. */
     val instanceTenant: String = "",
 
     /**
      * Consecutive failed credential attempts, and whether sign-in is currently paused.
      *
-     * `ui.yaml#components.lockout_notice`. Counted here rather than through
-     * `core-base/security/FailedAttemptTracker` on purpose: that component bundles count + lock
-     * with a THIRD behaviour, an irreversible `SecureWiper` data wipe once failures reach
-     * `SecurityPolicy.wipeAfterFailedAttempts` (default 10). Throttling a login screen should not
-     * silently arm data destruction, so the threshold is taken from the shipped policy while the
-     * wipe path is deliberately not wired. Enabling it is a product decision, not an
-     * implementation detail.
+     * Counted here rather than through `core-base/security/FailedAttemptTracker` on purpose: that component bundles
+     * count + lock with an irreversible `SecureWiper` data wipe once failures reach
+     * `SecurityPolicy.wipeAfterFailedAttempts` (default 10). Throttling a login screen should not silently arm data
+     * destruction, so the threshold is taken from the shipped policy while the wipe path is deliberately not wired.
      */
     val failedAttempts: Int = 0,
     /** True once the failure limit is reached and sign-in is paused. */
     val isLockedOut: Boolean = false,
 
-    /**
-     * `ui.yaml#states.biometric_ready`. Backed by `core-base/security/BiometricAuthenticator`,
-     * which ships android/ios/desktop/js actuals and was never wired until now.
-     */
-    val hasStoredSession: Boolean = false,
-    /** The current server's published demo sign-ins, one per role — empty on a real server. */
-    val demoAccounts: List<DemoCredentials> = emptyList(),
-    /** True when the device can verify a fingerprint or face. */
-    val biometricAvailable: Boolean = false,
+    /** No connection: a first sign-in on this device cannot happen yet (`offline_notice`). */
+    val isOffline: Boolean = false,
+    /** Arrived from the app lock after 5 wrong passcodes; cleared by the next submit (`signed_out_notice`). */
+    val showSignedOutNotice: Boolean = false,
 ) {
-    /** The accelerator is offered only when it can actually succeed. */
-    val canUseBiometrics: Boolean get() = hasStoredSession && biometricAvailable && !isLockedOut
-
-    /** How many attempts remain before sign-in pauses. Drives the warn-before-lock banner. */
+    /** How many attempts remain before sign-in pauses. Drives the warn-before-lock line. */
     val attemptsRemaining: Int get() = (SignInViewModel.LOCK_AFTER_ATTEMPTS - failedAttempts).coerceAtLeast(0)
 
     /** Warn only as the limit approaches; a counter shown from attempt one is noise. */
@@ -343,9 +271,6 @@ enum class SignInError {
 
     /** Too many failed attempts; sign-in is paused. */
     LockedOut,
-
-    /** The biometric check failed or was cancelled. */
-    BiometricFailed,
 }
 
 /** What the officer did on the sign-in screen. */
@@ -366,16 +291,6 @@ sealed interface SignInAction {
 
     /** Sign in with the typed credentials. */
     data object Submit : SignInAction
-
-    /** Sign in with the stored session, after a biometric check. */
-    data object UnlockWithBiometrics : SignInAction
-
-    /**
-     * Fill the fields with one of [SignInState.demoAccounts].
-     *
-     * @property account the demo sign-in to fill in
-     */
-    data class UseDemoAccount(val account: DemoCredentials) : SignInAction
 }
 
 /** One-off effects of the sign-in screen, for the screen to act on. */

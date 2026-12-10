@@ -64,6 +64,7 @@ fun SettingsBody(
     onServerConfigClick: (() -> Unit)? = null,
     onAboutClick: (() -> Unit)? = null,
     onOfflineSyncClick: (() -> Unit)? = null,
+    onSecurityClick: (() -> Unit)? = null,
     signOutViewModel: SignOutViewModel = koinViewModel(),
 ) {
     var showThemeDialog by rememberSaveable { mutableStateOf(false) }
@@ -78,6 +79,7 @@ fun SettingsBody(
         onServerConfigClick = onServerConfigClick,
         onAboutClick = onAboutClick,
         onOfflineSyncClick = onOfflineSyncClick,
+        onSecurityClick = onSecurityClick,
         onPrivacyClick = { showPrivacySheet = true },
         onSignOutClick = { signOutViewModel.trySendAction(SignOutAction.Requested) },
         modifier = modifier,

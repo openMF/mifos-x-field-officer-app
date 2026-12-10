@@ -60,107 +60,205 @@
     <string name="feature_home_dashboard_greeting_morning">Selamat pagi, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">Selamat siang, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">Selamat malam, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">Portofolio saya</string>
-    <string name="feature_home_dashboard_scope_office">Kantor: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">Penagihan hari ini</string>
-    <string name="feature_home_dashboard_collections_due_clients">Nasabah jatuh tempo hari ini</string>
-    <string name="feature_home_dashboard_collections_due_amount">Jatuh tempo hari ini</string>
-    <string name="feature_home_dashboard_collections_empty">Tidak ada penagihan hari ini</string>
-    <string name="feature_home_dashboard_collections_open">Buka lembar penagihan</string>
-    <string name="feature_home_dashboard_queue_title">Antrean kerja</string>
-    <string name="feature_home_dashboard_queue_checker">Tugas pemeriksa</string>
     <string name="feature_home_dashboard_queue_approval">Pinjaman menunggu persetujuan</string>
     <string name="feature_home_dashboard_queue_disbursal">Disetujui, menunggu pencairan</string>
     <string name="feature_home_dashboard_queue_pending_clients">Nasabah menunggu aktivasi</string>
-    <string name="feature_home_dashboard_queue_reschedules">Permintaan penjadwalan ulang</string>
-    <string name="feature_home_dashboard_queue_drafts">Draf saya yang belum disinkronkan</string>
-    <string name="feature_home_dashboard_meetings_title">Pertemuan hari ini</string>
-    <string name="feature_home_dashboard_meetings_empty">Tidak ada jadwal hari ini</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d kelompok</string>
-    <string name="feature_home_dashboard_portfolio_title">Ringkasan portofolio</string>
-    <string name="feature_home_dashboard_tile_active_clients">Nasabah aktif</string>
-    <string name="feature_home_dashboard_tile_active_loans">Pinjaman aktif</string>
-    <string name="feature_home_dashboard_tile_outstanding">Saldo terutang</string>
-    <string name="feature_home_dashboard_tile_overdue">Tunggakan</string>
-    <string name="feature_home_dashboard_tile_in_arrears">Pinjaman menunggak</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">Saldo tabungan</string>
-    <string name="feature_home_dashboard_tile_groups">Kelompok</string>
-    <string name="feature_home_dashboard_tile_centers">Sentra</string>
-    <string name="feature_home_dashboard_quick_actions_title">Tindakan cepat</string>
-    <string name="feature_home_dashboard_qa_new_client">Nasabah baru</string>
-    <string name="feature_home_dashboard_qa_new_group">Kelompok baru</string>
-    <string name="feature_home_dashboard_qa_new_center">Sentra baru</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">Lembar penagihan</string>
-    <string name="feature_home_dashboard_qa_run_reports">Jalankan laporan</string>
-    <string name="feature_home_dashboard_qa_search">Cari</string>
-    <string name="feature_home_dashboard_qa_path_tracker">Pelacak Rute</string>
-    <string name="feature_home_dashboard_settings">Pengaturan</string>
-    <string name="feature_home_dashboard_profile">Profil</string>
     <string name="feature_home_dashboard_loan_queue_empty">Tidak ada pinjaman di antrean ini</string>
-    <string name="feature_home_dashboard_queue_pending_badge">%1$d tertunda</string>
-    <string name="feature_home_dashboard_meetings_summary">%1$d terjadwal · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">%1$d nasabah aktif</string>
-    <string name="feature_home_dashboard_summary_active_loans">%1$d pinjaman aktif</string>
-    <string name="feature_home_dashboard_summary_outstanding">%1$s terutang</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">Total portofolio terutang</string>
-    <string name="feature_home_dashboard_card_error">Kartu ini tidak dapat dimuat</string>
-    <string name="feature_home_dashboard_retry">Coba lagi</string>
-    <string name="feature_home_dashboard_error_title">Hari Anda tidak dapat dimuat</string>
-    <string name="feature_home_dashboard_error_body">Periksa koneksi Anda dan coba lagi. Tindakan cepat tetap berfungsi.</string>
-    <string name="feature_home_dashboard_card_error_body">Bagian ini tidak diperbarui. Kartu lainnya tidak terpengaruh.</string>
-    <string name="feature_home_dashboard_retry_sync">Coba sinkronkan lagi</string>
-    <string name="feature_home_dashboard_offline_label">Offline</string>
-    <string name="feature_home_dashboard_offline_body">Periksa koneksi Anda dan coba lagi. Tindakan cepat dan data di perangkat ini tetap bisa dipakai offline.</string>
-    <string name="feature_home_dashboard_offline_banner_title">Bekerja offline</string>
-    <string name="feature_home_dashboard_offline_banner_body">Entri baru disimpan di perangkat ini dan disinkronkan otomatis saat online kembali.</string>
-    <string name="feature_home_dashboard_offline_enabled">Offline aktif</string>
-    <string name="feature_home_dashboard_collections_loans_due">Pinjaman jatuh tempo hari ini</string>
-    <string name="feature_home_dashboard_collections_loans_value">%1$d pinjaman</string>
-    <string name="feature_home_dashboard_collections_hero_meta">%1$d nasabah · %2$d pinjaman</string>
-    <string name="feature_home_dashboard_recent_title">Baru dibuka</string>
-    <string name="feature_home_dashboard_recent_kind_client">Nasabah</string>
-    <string name="feature_home_dashboard_recent_kind_group">Kelompok</string>
-    <string name="feature_home_dashboard_recent_kind_center">Sentra</string>
-    <string name="feature_home_dashboard_recent_kind_loan">Pinjaman</string>
-    <string name="feature_home_dashboard_time_just_now">Baru saja</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d mnt lalu</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d j lalu</string>
-    <string name="feature_home_dashboard_time_yesterday">Kemarin</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d h lalu</string>
-    <string name="feature_home_dashboard_collections_collected_today">Tertagih hari ini</string>
-    <string name="feature_home_dashboard_collections_goal">Target: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">Sisa: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s dari target</string>
-    <string name="feature_home_dashboard_collections_percent_collected">%1$s tertagih</string>
-    <string name="feature_home_dashboard_collections_collected">Tertagih</string>
-    <string name="feature_home_dashboard_collections_overdue">Nasabah menunggak</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">menunggak</string>
-    <string name="feature_home_dashboard_summary_collected">%1$s tertagih</string>
-    <string name="feature_home_dashboard_summary_overdue">%1$d menunggak</string>
-    <string name="feature_home_dashboard_queue_view_all">Lihat semua</string>
-    <string name="feature_home_dashboard_meeting_center_groups">Sentra · %1$d kelompok</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">Sesuai jadwal</string>
-    <string name="feature_home_dashboard_meeting_upcoming">Mendatang</string>
-    <string name="feature_home_dashboard_meeting_today">Hari ini</string>
-    <string name="feature_home_dashboard_tile_par_target">target &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">Tersimpan: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">Tersimpan offline · %1$d catatan</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d tersedia</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">Akses ditolak</string>
-    <string name="feature_home_dashboard_error_kind_not_found">Tidak ditemukan</string>
-    <string name="feature_home_dashboard_error_kind_rejected">Permintaan ditolak</string>
-    <string name="feature_home_dashboard_error_kind_server">Kesalahan server</string>
-    <string name="feature_home_dashboard_error_kind_offline">Tidak ada koneksi</string>
-    <string name="feature_home_dashboard_error_kind_timeout">Waktu habis</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">Keluar</string>
-    <string name="feature_home_dashboard_error_kind_busy">Terlalu banyak permintaan</string>
-    <string name="feature_home_dashboard_error_kind_failed">Sinkronisasi gagal</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">Cari nasabah, kelompok, pinjaman</string>
+    <string name="feature_home_d4_search_hint_branch">Cari cabang, petugas, pinjaman</string>
+    <string name="feature_home_d4_search_hint_viewer">Cari nasabah, laporan</string>
+    <string name="feature_home_d4_due_amount">%1$s jatuh tempo</string>
+    <string name="feature_home_d4_no_collections">Tidak ada tagihan hari ini</string>
+    <string name="feature_home_d4_next_stop">Tujuan berikutnya</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">Mulai penagihan</string>
+    <string name="feature_home_d4_no_meetings">Tidak ada pertemuan hari ini · berikutnya %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">Tidak ada pertemuan hari ini</string>
+    <string name="feature_home_d4_your_actions">Tindakan Anda</string>
+    <string name="feature_home_d4_more">Lainnya</string>
+    <string name="feature_home_d4_act_collect">Tagih</string>
+    <string name="feature_home_d4_act_repayment">Pembayaran</string>
+    <string name="feature_home_d4_act_deposit">Setoran</string>
+    <string name="feature_home_d4_act_new_client">Nasabah baru</string>
+    <string name="feature_home_d4_act_loan_application">Pengajuan pinjaman</string>
+    <string name="feature_home_d4_act_open_savings">Buka tabungan</string>
+    <string name="feature_home_d4_act_add_note">Tambah catatan</string>
+    <string name="feature_home_d4_act_upload_document">Unggah dokumen</string>
+    <string name="feature_home_d4_needs_attention">Perlu perhatian</string>
+    <string name="feature_home_d4_overdue_followups">Tindak lanjut terlambat</string>
+    <string name="feature_home_d4_repayments_due_today">Pembayaran jatuh tempo hari ini</string>
+    <string name="feature_home_d4_all_caught_up">Semua beres</string>
+    <string name="feature_home_d4_waiting_for_approval">Menunggu persetujuan</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">Menunggu persetujuan</string>
+    <string name="feature_home_d4_submission_client">Nasabah baru · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">Menunggu aktivasi</string>
+    <string name="feature_home_d4_chip_pending">Menunggu</string>
+    <string name="feature_home_d4_chip_activation">Aktivasi</string>
+    <string name="feature_home_d4_recent_clients">Nasabah terbaru</string>
+    <string name="feature_home_d4_your_reports">Laporan Anda</string>
+    <string name="feature_home_d4_create">Buat</string>
+    <string name="feature_home_d4_needs_your_action">Menunggu persetujuan Anda</string>
+    <string name="feature_home_d4_view_all_count">Lihat semua %1$d</string>
+    <string name="feature_home_d4_approve">Setujui</string>
+    <string name="feature_home_d4_approval_meta">Oleh %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">Setujui ini?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, dibuat oleh %2$s.</string>
+    <string name="feature_home_d4_cancel">Batal</string>
+    <string name="feature_home_d4_act_approve_loans">Setujui pinjaman</string>
+    <string name="feature_home_d4_act_activate_clients">Aktifkan nasabah</string>
+    <string name="feature_home_d4_act_disburse">Cairkan</string>
+    <string name="feature_home_d4_act_reports">Laporan cabang</string>
+    <string name="feature_home_d4_branch_today">Cabang hari ini</string>
+    <string name="feature_home_d4_branch_collected">Tertagih</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">Cari nasabah</string>
+    <string name="feature_home_d4_first_sync">Menyiapkan data Anda · %1$d dari %2$d nasabah</string>
+    <string name="feature_home_d4_sync_failed">%1$d perubahan gagal disinkronkan</string>
+    <string name="feature_home_d4_retry">Coba lagi</string>
+    <string name="feature_home_d4_error_title">Hari Anda tidak dapat dimuat</string>
+    <string name="feature_home_d4_error_body">Periksa koneksi lalu coba lagi. Tindakan cepat tetap berfungsi.</string>
+    <string name="feature_home_d4_menu_profile">Profil</string>
+    <string name="feature_home_d4_menu_settings">Setelan</string>
+    <string name="feature_home_d4_menu_offline_sync">Offline &amp; sinkronisasi</string>
+    <string name="feature_home_d4_menu_path_tracking">Pelacakan rute</string>
+    <string name="feature_home_d4_menu_help">Bantuan</string>
+    <string name="feature_home_d4_menu_sign_out">Keluar</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, menu akun</string>
+    <string name="feature_home_d4_sync_cd_synced">Semua tersinkron</string>
+    <string name="feature_home_d4_sync_cd_offline">Offline</string>
+    <string name="feature_home_d4_sync_cd_failed">Sinkronisasi gagal</string>
+    <string name="feature_home_d4_loading_cd">Memuat hari Anda</string>
+    <string name="feature_home_d4_all_actions">Semua tindakan</string>
+    <string name="feature_home_d4_close">Tutup</string>
+    <string name="feature_home_d4_section_collect_money">Tagih uang</string>
+    <string name="feature_home_d4_section_clients">Nasabah</string>
+    <string name="feature_home_d4_section_loans">Pinjaman</string>
+    <string name="feature_home_d4_section_savings">Tabungan</string>
+    <string name="feature_home_d4_section_records">Catatan</string>
+    <string name="feature_home_d4_aa_collection_sheet">Lembar penagihan</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">Catat pembayaran dan kehadiran pertemuan sentra</string>
+    <string name="feature_home_d4_aa_loan_repayment">Pembayaran pinjaman</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">Catat satu pembayaran tunai atau UPI</string>
+    <string name="feature_home_d4_aa_savings_deposit">Setoran tabungan</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">Catat setoran sukarela atau wajib</string>
+    <string name="feature_home_d4_aa_new_client">Nasabah baru</string>
+    <string name="feature_home_d4_aa_new_client_d">Daftarkan anggota dan ajukan aktivasi</string>
+    <string name="feature_home_d4_aa_edit_client">Ubah nasabah</string>
+    <string name="feature_home_d4_aa_edit_client_d">Perbarui telepon, alamat, atau kelompok</string>
+    <string name="feature_home_d4_aa_add_photo">Tambah foto</string>
+    <string name="feature_home_d4_aa_add_photo_d">Ambil foto profil atau tempat usaha</string>
+    <string name="feature_home_d4_aa_close_client">Tutup nasabah</string>
+    <string name="feature_home_d4_aa_close_client_d">Ajukan penutupan setelah semua rekening lunas</string>
+    <string name="feature_home_d4_aa_new_loan_application">Pengajuan pinjaman baru</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">Susun ketentuan pinjaman dan ajukan persetujuan</string>
+    <string name="feature_home_d4_aa_request_re_age">Ajukan penjadwalan ulang</string>
+    <string name="feature_home_d4_aa_request_re_age_d">Usulkan jadwal baru untuk angsuran terlambat</string>
+    <string name="feature_home_d4_aa_open_savings_account">Buka rekening tabungan</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">Buat tabungan pribadi atau kelompok</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">Buka deposito berjangka</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">Atur rencana tabungan bulanan tetap</string>
+    <string name="feature_home_d4_aa_add_note">Tambah catatan</string>
+    <string name="feature_home_d4_aa_add_note_d">Catat kunjungan ke nasabah atau sentra</string>
+    <string name="feature_home_d4_aa_upload_document">Unggah dokumen</string>
+    <string name="feature_home_d4_aa_upload_document_d">Pindai Aadhaar, kartu pemilih, atau formulir bertanda tangan</string>
+    <string name="feature_home_d4_aa_permission_note">Menyetujui, mengaktifkan, dan mencairkan memerlukan izin yang tidak Anda miliki.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="other">%1$d pertemuan</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="other">%1$d nasabah</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="other">%1$d nasabah jatuh tempo · %2$s jatuh tempo</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="other">%1$d pinjaman</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="other">%1$d persetujuan tertunda</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="other">%1$d perubahan menunggu sinkronisasi</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Min</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>Mei</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Agu</item>
+        <item>Sep</item>
+        <item>Okt</item>
+        <item>Nov</item>
+        <item>Des</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">Persetujuan dan pencairan</string>
+    <string name="feature_home_d4_aa_approve_loans_d">Tinjau dan setujui pinjaman yang diajukan</string>
+    <string name="feature_home_d4_aa_activate_clients_d">Aktifkan nasabah yang menunggu aktivasi</string>
+    <string name="feature_home_d4_aa_disburse_d">Cairkan pinjaman yang disetujui</string>
+    <string name="feature_home_d5_back">Kembali</string>
+    <string name="feature_home_d5_clear_query">Hapus pencarian</string>
+    <string name="feature_home_d5_recent_searches">Pencarian terbaru</string>
+    <string name="feature_home_d5_clear_all">Hapus semua</string>
+    <string name="feature_home_d5_remove_recent">Hapus %1$s dari pencarian terbaru</string>
+    <string name="feature_home_d5_recently_opened">Baru dibuka</string>
+    <string name="feature_home_d5_no_recents">Cari berdasarkan nama, nomor rekening, atau telepon.</string>
+    <string name="feature_home_d5_chip_all">Semua</string>
+    <string name="feature_home_d5_chip_clients">Nasabah</string>
+    <string name="feature_home_d5_chip_groups">Kelompok</string>
+    <string name="feature_home_d5_chip_centres">Pusat</string>
+    <string name="feature_home_d5_chip_loans">Pinjaman</string>
+    <string name="feature_home_d5_chip_savings">Tabungan</string>
+    <string name="feature_home_d5_group_header">%1$s · %2$d</string>
+    <string name="feature_home_d5_see_all">Lihat semua %1$d</string>
+    <string name="feature_home_d5_status_active">Aktif</string>
+    <string name="feature_home_d5_status_pending">Tertunda</string>
+    <string name="feature_home_d5_status_closed">Ditutup</string>
+    <string name="feature_home_d5_no_results">Tidak ada hasil untuk '%1$s'</string>
+    <string name="feature_home_d5_no_results_hint">Periksa ejaan, atau coba nama atau nomor rekening.</string>
+    <string name="feature_home_d5_search_all_types">Cari semua jenis</string>
+    <string name="feature_home_d5_offline">Offline · hasil dari perangkat ini</string>
+    <string name="feature_home_d5_server_error">Tidak dapat menjangkau server · menampilkan hasil dari perangkat ini</string>
+    <string name="feature_home_d5_retry">Coba lagi</string>
+    <string name="feature_home_d5_loading">Mencari</string>
+    <string name="feature_home_d5_filter">Saring hasil pencarian</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">hari ini</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Perlu jaringan</string>
+    <string name="feature_home_d4_documents_missing">Dokumen belum lengkap</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">Semua nasabah punya dokumen identitas</string>
+    <string name="feature_home_d4_directions">Petunjuk arah</string>
+    <string name="feature_home_d4_distance_km">%1$s km</string>
+    <string name="feature_home_d4_cd_directions">Petunjuk arah ke %1$s</string>
+    <string name="feature_home_d4_approval_savings">Tabungan · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · oleh %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC terverifikasi</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Portofolio Anda</string>
+    <string name="feature_home_d4_portfolio_branch">Portofolio cabang</string>
+    <string name="feature_home_d4_portfolio_outstanding">Terutang</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
+    <string name="feature_home_d4_portfolio_no_loans">Tidak ada pinjaman aktif</string>
+    <string name="feature_home_d4_portfolio_from_device">Dari pinjaman yang diunduh</string>
+    <string name="feature_home_d4_portfolio_updated">Diperbarui %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">%1$d pinjaman aktif</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">%1$d nasabah</item>
     </plurals>
 </resources>

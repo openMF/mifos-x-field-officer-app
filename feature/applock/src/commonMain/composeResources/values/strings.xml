@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+  See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<!-- feature appLock (D3, MIFOSAC-859) — idea-layer/_strings/strings.yaml screens.appLock.* -->
+<resources>
+    <!-- Lock screen. %1$s = first name. -->
+    <string name="feature_applock_welcome">Welcome back, %1$s</string>
+    <!-- %1$s = username, %2$s = tenant. -->
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <!-- %1$s = one of feature_applock_method_*. -->
+    <string name="feature_applock_unlock_with">Unlock with %1$s</string>
+    <string name="feature_applock_method_fingerprint">fingerprint</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">your passkey</string>
+    <string name="feature_applock_use_passcode">Use passcode instead</string>
+    <!-- "Not Irving? Sign in with another account" — two parts: the second is the link. %1$s = first name. -->
+    <string name="feature_applock_not_you">Not %1$s?</string>
+    <string name="feature_applock_switch_account">Sign in with another account</string>
+
+    <!-- Passcode pad. -->
+    <string name="feature_applock_create_title">Create a passcode</string>
+    <string name="feature_applock_create_body">You'll use it to unlock the app on this device.</string>
+    <string name="feature_applock_confirm_title">Enter it again</string>
+    <string name="feature_applock_confirm_body">Enter the same %1$d digits to confirm.</string>
+    <string name="feature_applock_mismatch">Passcodes don't match. Try again.</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="one">Wrong passcode. %1$d attempt left.</item>
+        <item quantity="other">Wrong passcode. %1$d attempts left.</item>
+    </plurals>
+    <string name="feature_applock_forgot">Forgot passcode?</string>
+    <string name="feature_applock_keyboard_hint">You can also type the digits on your keyboard</string>
+    <string name="feature_applock_current_title">Enter your current passcode</string>
+    <string name="feature_applock_change_title">Change passcode</string>
+
+    <!-- Biometric. %1$s = one of feature_applock_method_*. -->
+    <string name="feature_applock_biometric_title">Unlock with %1$s?</string>
+    <string name="feature_applock_biometric_body">Faster than typing your passcode. The passcode still works, and you can turn this off in Settings.</string>
+    <string name="feature_applock_turn_on">Turn on</string>
+    <string name="feature_applock_not_now">Not now</string>
+    <string name="feature_applock_biometric_changed">Your device's fingerprint or face settings changed. Enter your passcode to continue.</string>
+    <!-- The system biometric prompt's title. %1$s = app name. -->
+    <string name="feature_applock_prompt_reason">Unlock %1$s</string>
+
+    <!-- Settings › Security. -->
+    <string name="feature_applock_security_title">Security</string>
+    <string name="feature_applock_autolock_header">Lock the app</string>
+    <string name="feature_applock_autolock_immediately">Immediately</string>
+    <string name="feature_applock_autolock_5s">After 5 seconds</string>
+    <string name="feature_applock_autolock_30s">After 30 seconds</string>
+    <string name="feature_applock_autolock_1m">After 1 minute</string>
+    <string name="feature_applock_autolock_5m">After 5 minutes</string>
+    <string name="feature_applock_policy_note">Your organization sets the longest time allowed, so longer options aren't available.</string>
+    <string name="feature_applock_biometric_switch">Unlock with fingerprint or face</string>
+    <string name="feature_applock_change_passcode">Change passcode</string>
+
+    <!-- a11y. -->
+    <string name="feature_applock_cd_back">Back</string>
+    <string name="feature_applock_cd_backspace">Backspace</string>
+    <!-- %1$d = digits typed. Announces how many, never which. -->
+    <string name="feature_applock_cd_dots">%1$d of %2$d digits entered</string>
+    <string name="feature_applock_length">%1$d digits</string>
+    <string name="feature_applock_cd_length">Passcode length</string>
+    <string name="feature_applock_cd_keypad">Passcode keypad</string>
+</resources>

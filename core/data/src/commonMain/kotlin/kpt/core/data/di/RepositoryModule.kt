@@ -57,7 +57,7 @@ val DataModule = module {
     // App-scoped CoroutineScope for cross-VM long-running coroutines (framework infra).
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get()) }
+    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get(), get()) }
 }
 
 /**

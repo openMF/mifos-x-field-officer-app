@@ -36,6 +36,7 @@ import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterAccounts
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.client.Client
 import kpt.core.model.client.ClientAccounts
 import kpt.core.model.group.Group
@@ -108,6 +109,7 @@ class OfflineSyncRepositoryTest {
                 )
             },
             centreAccounts = store { _: Int -> CenterAccounts() },
+            centreLocation = store { _: Int -> emptyList<CentreLocation>() },
             centreItem = mutableRows<Center>(),
             group = store { _: Int ->
                 GroupWithAssociations(

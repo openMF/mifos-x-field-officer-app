@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 101 Kotlin files, 3 test files
+> **Measured:** 109 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=03349d2fd0fd633bcd90d7244d619f280da79dc3 -->
+<!-- api-docs:begin module=core/ui sha=2e775da380dcdec6fee9a5d87f741ba48cf4848f -->
 ## API reference
 
-_Generated from `core/ui` at tree `03349d2fd0fd` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `2e775da380dc` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -602,7 +602,7 @@ fun AppEmptyCard(
 ```
 Card shown when a list is empty, with an optional action button.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:452</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:455</code></summary>
 
 ```kotlin
 @Composable
@@ -1225,15 +1225,14 @@ fun AppProgressIndicatorOverlay(
 ```
 Loading indicator over the content, blocking touches.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/form/ChargeFormScreen.kt:149</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:150</code></summary>
 
 ```kotlin
-    // The original's `MifosProgressIndicatorOverlay` while the write is in flight.
-    if (state.isSubmitting) {
-        AppProgressIndicatorOverlay(Modifier.fillMaxSize().testTag(TestTags.ChargeForm.SUBMITTING))
+        // signing_out: the app's one progress indicator (NFR-PROG-01) while the session is cleared.
+        if (state.signingOut) {
+            AppProgressIndicatorOverlay(modifier = Modifier.fillMaxSize().testTag(AppLockTestTags.PROGRESS))
+        }
     }
-
-    state.dialogState?.let { dialog -> StatusDialog(dialog, state.isEdit, onAction) }
 }
 ```
 
@@ -1716,6 +1715,51 @@ Signature image from image bytes, or `emptyMessage` when there is none.
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/BrandBand.kt`
+
+```kotlin
+fun BrandBand(width: WindowWidth, modifier: Modifier = Modifier, download: Boolean = false)
+```
+The indigo brand band at the top of sign-in and the app lock below the expanded size class (D2 + D3 frames, the same `aside`): bg primary-container, h-`240px` md:h-`280px`, px-4 md:px-6, the partner's brand at the start and the D1 field officer at the end. Runs to the top edge; its height sits below the status bar.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:135</code></summary>
+
+```kotlin
+            Column(Modifier.fillMaxSize()) {
+                if (band) {
+                    BrandBand(width = width, modifier = Modifier.testTag(AppLockTestTags.BRAND_BAND))
+                }
+                MainPane(
+                    state = state,
+                    width = width,
+```
+
+</details>
+
+```kotlin
+fun BrandPane(modifier: Modifier = Modifier, download: Boolean = false)
+```
+The same brand at the expanded size class: a 40% (max 560dp, sized by the caller) indigo start pane, px-8 py-7 — brand, the field officer at 70%, three fact rows.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:119</code></summary>
+
+```kotlin
+            // lg:flex-row — aside lg:w-[40%] lg:max-w-[560px], main flex-1.
+            Row(Modifier.fillMaxSize()) {
+                BrandPane(
+                    Modifier.fillMaxHeight().width(min(windowWidth * 0.4f, 560.dp)).testTag(AppLockTestTags.BRAND_BAND),
+                )
+                MainPane(
+                    state = state,
+```
+
+</details>
+
+```kotlin
+fun BrandMarkTile(tile: Dp, mark: Dp, modifier: Modifier = Modifier)
+```
+The partner's launcher-derived mark on its white rounded tile (FR-BRAND-01) — shared by the brand band and the wide navigation drawer's header. `p-1.5 rounded-md bg-light-surface-container-lowest`, the mark `rounded-sm`.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/DocumentKind.kt`
 
 ```kotlin
@@ -1830,6 +1874,27 @@ No-internet message with an optional retry.
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/PoweredByMifos.kt`
+
+```kotlin
+fun PoweredByMifos(modifier: Modifier = Modifier)
+```
+"Powered by Mifos Initiative" — the one piece of branding a partner build cannot change (FR-BRAND-02).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/LockColumns.kt:385</code></summary>
+
+```kotlin
+            }
+        }
+        PoweredByMifos(modifier = Modifier.testTag(AppLockTestTags.POWERED_BY))
+    }
+}
+
+/** avatar: a 64dp primary-container circle with the officer's initials in title-lg. */
+```
+
+</details>
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/PrintTextUtil.kt`
 
 ```kotlin
@@ -1858,16 +1923,16 @@ data class Step(
 ```
 One step of an `AppStepper`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionReview.kt:463</code></summary>
 
 ```kotlin
-    )
-
-    private fun onStep(step: LoanStep, schedule: RepaymentSchedule? = null) =
-        NewLoanApplicationState(
-            clientId = 77,
-            step = step,
-            template = template,
+                    isError = error,
+                    supportingText = if (error) {
+                        { Text(amountError(editor.offStep[l.loanId], l.code)) }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
 ```
 
 </details>
@@ -1940,16 +2005,16 @@ public annotation class FeatureTab
 ```
 Marks a `NavigationItem` object as a bottom-navigation tab contributed by a feature.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt:35</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/navigation/InboxTab.kt:39</code></summary>
 
 ```kotlin
- * tabs in the bar, one of them dead.
- */
+
+/** The Inbox navigation tab (checker rights, gated in ForkTabRegistry.tabAccess). */
 @FeatureTab
-object CenterTab : NavigationItem {
-    override val selectedIcon: ImageVector get() = Icons.Filled.Business
-    override val icon: ImageVector get() = Icons.Outlined.Business
-    override val labelRes: StringResource get() = Res.string.feature_center_tab
+object InboxTab : NavigationItem {
+    override val selectedIcon: ImageVector get() = AppIcons.InboxFilled
+    override val icon: ImageVector get() = AppIcons.InboxOutlined
+    override val labelRes: StringResource get() = Res.string.feature_checkerinbox_tab
 ```
 
 </details>
@@ -1961,16 +2026,16 @@ interface NavigationItem
 ```
 Represents a user-interactable item to navigate a user via the bottom app bar or navigation rail.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt:36</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/navigation/InboxTab.kt:40</code></summary>
 
 ```kotlin
- */
+/** The Inbox navigation tab (checker rights, gated in ForkTabRegistry.tabAccess). */
 @FeatureTab
-object CenterTab : NavigationItem {
-    override val selectedIcon: ImageVector get() = Icons.Filled.Business
-    override val icon: ImageVector get() = Icons.Outlined.Business
-    override val labelRes: StringResource get() = Res.string.feature_center_tab
-    override val contentDescriptionRes: StringResource get() = Res.string.feature_center_tab
+object InboxTab : NavigationItem {
+    override val selectedIcon: ImageVector get() = AppIcons.InboxFilled
+    override val icon: ImageVector get() = AppIcons.InboxOutlined
+    override val labelRes: StringResource get() = Res.string.feature_checkerinbox_tab
+    override val contentDescriptionRes: StringResource get() = Res.string.feature_checkerinbox_tab
 ```
 
 </details>
@@ -2026,6 +2091,20 @@ The card all three lists share: a leading tile, the name with its status pill, t
 fun StatusPill(status: RecordStatus, serverLabel: String?, modifier: Modifier = Modifier)
 ```
 Status as a word in a tinted pill — never colour alone. `serverLabel` names an `RecordStatus.Other` state.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectParts.kt:53</code></summary>
+
+```kotlin
+/** A status pill: `px-3 py-1 rounded-full label-md`. */
+@Composable
+internal fun StatusPill(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = content,
+```
+
+</details>
 
 ```kotlin
 fun statusLabel(status: RecordStatus, serverLabel: String?): String = when (status)
@@ -2730,6 +2809,13 @@ internal class AboutViewModel(
 - `val actionChannel: SendChannel<A> = internalActionChannel` — A `SendChannel` for sending actions to the ViewModel for processing.
 - `fun trySendAction(action: A)` — Convenience method for sending an action to the `actionChannel`.
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/util/DeviceLocation.kt`
+
+```kotlin
+expect fun rememberLastKnownLocation(): GeoPoint?
+```
+Where the phone last knew it was, without asking for a fix: null when location permission was not granted (it is asked during onboarding), when the platform has no reading yet, or on a platform without one. Never prompts.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/util/DevicePreview.kt`
 
 ```kotlin
@@ -3022,5 +3108,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_40 type(s), 231 function(s)/property(ies); 246 carry KDoc at source; 3 authored example(s); 128 live call site(s)._
+_40 type(s), 236 function(s)/property(ies); 251 carry KDoc at source; 3 authored example(s); 132 live call site(s)._
 <!-- api-docs:end -->

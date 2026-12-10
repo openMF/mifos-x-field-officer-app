@@ -82,8 +82,9 @@ internal class FakeDraftDao : DraftDao {
         it.copy(status = "SUBMITTED", updatedAtMs = nowMs)
     }
 
-    override suspend fun requeue(id: Long, nowMs: Long) = mutate(id) {
-        it.copy(status = "PENDING", updatedAtMs = nowMs, errorMessage = null)
+    override suspend fun requeue(id: Long, nowMs: Long, resetAttempts: Boolean) = mutate(id) {
+        val attempts = if (resetAttempts) 0 else it.attemptCount
+        it.copy(status = "PENDING", updatedAtMs = nowMs, errorMessage = null, attemptCount = attempts)
     }
 
     override suspend fun markFailed(id: Long, nowMs: Long, error: String?) = mutate(id) {

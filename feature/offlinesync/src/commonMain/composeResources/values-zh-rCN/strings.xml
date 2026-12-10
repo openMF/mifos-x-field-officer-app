@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d 天前</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">准备离线使用</string>
+    <string name="feature_offlinesync_first_run_body">下载今天需要的数据，在没有信号的村庄也能工作。</string>
+    <string name="feature_offlinesync_first_run_office">你的机构：%1$s</string>
+    <string name="feature_offlinesync_first_run_products">贷款和储蓄产品</string>
+    <string name="feature_offlinesync_first_run_permissions">你的权限</string>
+    <string name="feature_offlinesync_first_run_size">约 %1$s · 建议使用 Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">立即下载</string>
+    <string name="feature_offlinesync_first_run_later">稍后</string>
+    <string name="feature_offlinesync_first_run_downloading">正在准备…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d / %2$d 位客户 · %3$s / %4$s</string>
+    <string name="feature_offlinesync_first_run_background">你可以继续操作，下载会在后台完成。</string>
+    <string name="feature_offlinesync_first_run_paused">下载已暂停</string>
+    <string name="feature_offlinesync_first_run_paused_line">没有网络连接。恢复联网后会自动继续。</string>
+    <string name="feature_offlinesync_first_run_continue">继续</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d 位客户</item>
+        <item quantity="other">%1$d 位客户</item>
+    </plurals>
 </resources>

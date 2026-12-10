@@ -162,4 +162,24 @@
         <item quantity="many">منذ %1$d يوماً</item>
         <item quantity="other">منذ %1$d يوم</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">استعد للعمل دون اتصال</string>
+    <string name="feature_offlinesync_first_run_body">نزّل ما تحتاجه اليوم لتعمل في القرى دون إشارة.</string>
+    <string name="feature_offlinesync_first_run_office">مكاتبك: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">منتجات القروض والادخار</string>
+    <string name="feature_offlinesync_first_run_permissions">صلاحياتك</string>
+    <string name="feature_offlinesync_first_run_size">نحو %1$s · يُفضّل عبر Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">نزّل الآن</string>
+    <string name="feature_offlinesync_first_run_later">لاحقًا</string>
+    <string name="feature_offlinesync_first_run_downloading">جارٍ التجهيز…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d من %2$d عملاء · %3$s من %4$s</string>
+    <string name="feature_offlinesync_first_run_background">يمكنك المتابعة — سيكتمل في الخلفية.</string>
+    <string name="feature_offlinesync_first_run_paused">توقّف التنزيل مؤقتًا</string>
+    <string name="feature_offlinesync_first_run_paused_line">لا يوجد اتصال. سيستأنف تلقائيًا عند عودتك إلى الإنترنت.</string>
+    <string name="feature_offlinesync_first_run_continue">متابعة</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d عميل</item>
+        <item quantity="other">%1$d عملاء</item>
+    </plurals>
 </resources>

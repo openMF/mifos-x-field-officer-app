@@ -104,7 +104,17 @@ class ForkPreferencesRepositoryImpl(
         }
     }
 
+    override val localDataOwner: String?
+        get() = plainSettings.getStringOrNull(DATA_OWNER)
+
+    override suspend fun setLocalDataOwner(owner: String?) {
+        withContext(dispatcher.io) {
+            if (owner == null) plainSettings.remove(DATA_OWNER) else plainSettings.putString(DATA_OWNER, owner)
+        }
+    }
+
     private companion object {
         const val FINERACT_USER = "fineract.user"
+        const val DATA_OWNER = "fineract.data_owner"
     }
 }

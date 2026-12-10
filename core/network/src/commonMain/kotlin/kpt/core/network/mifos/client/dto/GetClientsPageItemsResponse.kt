@@ -83,4 +83,14 @@ data class GetClientsPageItemsResponse(
     /** The client's classification. */
     val clientClassification: GetClientClassificationOptions? = null,
 
+    /** When the client was submitted (`timeline.submittedOnDate`). */
+    val timeline: GetClientTimelineRef? = null,
 )
+
+/**
+ * The part of a client's timeline the client list carries.
+ *
+ * @property submittedOnDate the day the client was submitted, `[y, m, d]`
+ */
+@Serializable
+data class GetClientTimelineRef(val submittedOnDate: List<Int>? = null)

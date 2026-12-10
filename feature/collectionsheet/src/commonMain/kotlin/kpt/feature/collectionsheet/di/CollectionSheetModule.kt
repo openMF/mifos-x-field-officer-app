@@ -9,13 +9,38 @@
  */
 package kpt.feature.collectionsheet.di
 
-import kpt.feature.collectionsheet.ui.details.CollectionSheetDetailsViewModel
-import kpt.feature.collectionsheet.ui.newsheet.NewCollectionSheetViewModel
-import org.koin.core.module.dsl.viewModelOf
+import kpt.core.data.collectionsheet.COLLECTION_RUN_OUTBOX_QUALIFIER
+import kpt.feature.collectionsheet.ui.run.CollectionRunViewModel
+import kpt.feature.collectionsheet.ui.today.CollectTodayViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /** Collected by `:cmp-navigation:generateFeatureKoinBindings` — the `di` package is load-bearing. */
 val CollectionSheetModule = module {
-    viewModelOf(::NewCollectionSheetViewModel)
-    viewModelOf(::CollectionSheetDetailsViewModel)
+    // Explicit rather than `viewModelOf`: the collection outbox is QUALIFIER-scoped — an unqualified
+    // `get()` would hand these view models another form's outbox (see `OutboxQualifiers`).
+    viewModel {
+        CollectTodayViewModel(
+            sessionRepository = get(),
+            dashboardRepository = get(),
+            sheets = get(),
+            centers = get(),
+            accessControl = get(),
+            outbox = get(qualifier = named(COLLECTION_RUN_OUTBOX_QUALIFIER)),
+            offices = get(),
+            staff = get(),
+            commands = get(),
+        )
+    }
+    viewModel { params ->
+        CollectionRunViewModel(
+            args = params.get(),
+            sheets = get(),
+            commands = get(),
+            outbox = get(qualifier = named(COLLECTION_RUN_OUTBOX_QUALIFIER)),
+            accessControl = get(),
+            dashboard = get(),
+        )
+    }
 }

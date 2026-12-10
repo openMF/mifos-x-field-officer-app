@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">เก็บเงิน</string>
+    <string name="feature_collect_title">เก็บเงิน</string>
+    <string name="feature_collect_filter">กรองการเก็บเงิน</string>
+    <string name="feature_collect_due">ครบกำหนด %1$s</string>
+    <string name="feature_collect_offline">ออฟไลน์ · จากโทรศัพท์นี้</string>
+    <string name="feature_collect_filter_all">ทั้งหมด</string>
+    <string name="feature_collect_filter_not_yet">ยังไม่เก็บ</string>
+    <string name="feature_collect_filter_overdue">ค้างชำระ</string>
+    <string name="feature_collect_meetings_today">การประชุมวันนี้</string>
+    <string name="feature_collect_members">สมาชิก %1$d คน</string>
+    <string name="feature_collect_start">เริ่ม</string>
+    <string name="feature_collect_individual_due">ลูกค้ารายบุคคลที่ครบกำหนด · %1$d</string>
+    <string name="feature_collect_collect_all">เก็บจากทุกคน</string>
+    <string name="feature_collect_loans_one">สินเชื่อ 1 รายการ</string>
+    <string name="feature_collect_loans_many">สินเชื่อ %1$d รายการ</string>
+    <string name="feature_collect_days_late">ค้าง %1$d วัน</string>
+    <string name="feature_collect_status_not_yet">ยังไม่เก็บ</string>
+    <string name="feature_collect_nothing_title">วันนี้ไม่มีอะไรต้องเก็บ</string>
+    <string name="feature_collect_nothing_body">ไม่มีการประชุมและลูกค้าที่ครบกำหนดในวันนี้</string>
+    <string name="feature_collect_change_scope">เปลี่ยนสาขาหรือวันที่</string>
+    <string name="feature_collect_sheet_error">โหลดใบเก็บเงินไม่ได้</string>
+    <string name="feature_collect_retry">ลองอีกครั้ง</string>
+    <string name="feature_collect_scope_title">การเก็บเงินของใคร</string>
+    <string name="feature_collect_scope_apply">แสดง</string>
+    <string name="feature_collect_individual_place">ลูกค้ารายบุคคล</string>
+    <string name="feature_collect_present">มา</string>
+    <string name="feature_collect_absent">ไม่มา</string>
+    <string name="feature_collect_loan_due">%1$s · ครบกำหนด %2$s</string>
+    <string name="feature_collect_loan_due_late">%1$s · ครบกำหนด %2$s รวมค้างชำระ</string>
+    <string name="feature_collect_collected_amount">เก็บแล้ว %1$s</string>
+    <string name="feature_collect_part_of">%1$s จาก %2$s</string>
+    <string name="feature_collect_paid_in_full">ชำระครบ</string>
+    <string name="feature_collect_part">บางส่วน…</string>
+    <string name="feature_collect_not_paid">ไม่ชำระ</string>
+    <string name="feature_collect_chip_part">บางส่วน</string>
+    <string name="feature_collect_chip_paid">ชำระแล้ว</string>
+    <string name="feature_collect_mark_all">ทำเครื่องหมายชำระทั้งหมด</string>
+    <string name="feature_collect_footer">เก็บแล้ว %1$d จาก %2$d · %3$s</string>
+    <string name="feature_collect_footer_none">เก็บแล้ว %1$d จาก %2$d</string>
+    <string name="feature_collect_review">ตรวจสอบ</string>
+    <string name="feature_collect_mark_all_title">ทำเครื่องหมายว่า %1$d คนชำระครบ?</string>
+    <string name="feature_collect_mark_all_body">%1$s จะถูกบันทึกเป็นเงินสดที่เก็บได้ คุณยังเปลี่ยนแปลงใครก็ได้ก่อนบันทึก</string>
+    <string name="feature_collect_cancel">ยกเลิก</string>
+    <string name="feature_collect_done">เสร็จ</string>
+    <string name="feature_collect_collected">เก็บแล้ว</string>
+    <string name="feature_collect_payment_type">ประเภทการชำระ</string>
+    <string name="feature_collect_receipt">เลขที่ใบเสร็จ (ไม่บังคับ)</string>
+    <string name="feature_collect_amount_error">ใส่จำนวนไม่เกินยอดที่ครบกำหนด</string>
+    <string name="feature_collect_amount_step">สินเชื่อนี้รับจำนวนเงินเป็นทวีคูณของ %1$s</string>
+    <string name="feature_collect_nothing_entered">ใส่จำนวนอย่างน้อยหนึ่งสินเชื่อ</string>
+    <string name="feature_collect_review_title">ตรวจสอบการเก็บเงิน</string>
+    <string name="feature_collect_loans_repaid">ชำระสินเชื่อ %1$d รายการ</string>
+    <string name="feature_collect_loans_repaid_one">ชำระสินเชื่อ 1 รายการ</string>
+    <string name="feature_collect_not_collected">ยังไม่เก็บ · %1$d คน</string>
+    <string name="feature_collect_not_collected_one">ยังไม่เก็บ · 1 คน</string>
+    <string name="feature_collect_short_payments">ชำระไม่ครบ</string>
+    <string name="feature_collect_cash_in_hand">เงินสดในมือ · %1$s</string>
+    <string name="feature_collect_save_hint">หากไม่มีเครือข่าย จะบันทึกไว้ในโทรศัพท์และส่งภายหลัง</string>
+    <string name="feature_collect_save">บันทึกการเก็บเงิน</string>
+    <string name="feature_collect_no_permission">คุณดูการเก็บเงินนี้ได้ แต่การบันทึกต้องมีสิทธิ์บันทึกใบเก็บเงิน</string>
+    <string name="feature_collect_rejected">เซิร์ฟเวอร์ไม่รับการเก็บเงินนี้: %1$s</string>
+    <string name="feature_collect_saved_title">บันทึกในโทรศัพท์นี้แล้ว</string>
+    <string name="feature_collect_saved_body">ตอนนี้ไม่มีเครือข่าย การเก็บเงินของคุณปลอดภัยและจะส่งอัตโนมัติเมื่อกลับมาออนไลน์</string>
+    <string name="feature_collect_waiting">รอส่ง</string>
+    <string name="feature_collect_open_drafts">เปิดการซิงค์และฉบับร่าง</string>
+    <string name="feature_collect_back_to_today">กลับไปวันนี้</string>
+    <string name="feature_collect_sent_title">ส่งการเก็บเงินแล้ว</string>
+    <string name="feature_collect_sent_body">บันทึกการชำระ %1$d รายการ</string>
+    <string name="feature_collect_sent_body_one">บันทึกการชำระ 1 รายการแล้ว</string>
+    <string name="feature_collect_sent_dropped">%1$d รายการชำระแล้วจึงถูกข้ามไป</string>
+    <string name="feature_collect_sent">ส่งแล้ว</string>
+    <string name="feature_collect_people">%1$s · %2$d คน</string>
+    <string name="feature_collect_people_one">%1$s · 1 คน</string>
+    <string name="feature_collect_back">กลับ</string>
+    <string name="feature_collect_office">สาขา</string>
+    <string name="feature_collect_officer">เจ้าหน้าที่สินเชื่อ</string>
+    <string name="feature_collect_everyone">ทุกคนในสาขา</string>
+    <string name="feature_collect_day">วัน</string>
+    <string name="feature_collect_previous_day">วันก่อนหน้า</string>
+    <string name="feature_collect_next_day">วันถัดไป</string>
+    <string name="feature_collect_share_receipt">แชร์ใบเสร็จ</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+บันทึกการชำระ %4$d รายการ</string>
+    <string name="feature_collect_search">ค้นหาการเก็บเงิน</string>
+    <string name="feature_collect_search_hint">ค้นหาตามชื่อ</string>
+    <string name="feature_collect_close_search">ปิดการค้นหา</string>
+    <string name="feature_collect_account_number">เลขที่บัญชี</string>
+    <string name="feature_collect_cheque_number">เลขที่เช็ค</string>
+    <string name="feature_collect_routing_code">รหัสเส้นทาง</string>
+    <string name="feature_collect_bank_number">หมายเลขธนาคาร</string>
+    <string name="feature_collect_visited">เยี่ยมแล้ว %1$d จาก %2$d</string>
+    <string name="feature_collect_filter_partly">บางส่วน</string>
+    <string name="feature_collect_status_collected">เก็บแล้ว</string>
+    <string name="feature_collect_status_partly">บางส่วน</string>
+    <string name="feature_collect_count_of">%1$d จาก %2$d</string>
+    <string name="feature_collect_continue">ดำเนินการต่อ</string>
+    <string name="feature_collect_attendance">การเข้าร่วม</string>
+    <string name="feature_collect_nothing_collected">ยังไม่ได้เก็บเงิน</string>
+    <string name="feature_collect_sent_nothing">บันทึกการเยี่ยมแล้ว ไม่มีอะไรต้องส่ง</string>
+    <string name="feature_collect_not_paid_count">ไม่ได้ชำระ %1$d ราย</string>
+    <string name="feature_collect_receipt_title">ใบเสร็จการเก็บเงิน</string>
+    <string name="feature_collect_receipt_place">สถานที่</string>
+    <string name="feature_collect_receipt_date">วันที่</string>
+    <string name="feature_collect_receipt_reference">เลขอ้างอิง</string>
+    <string name="feature_collect_receipt_status">สถานะ</string>
+    <string name="feature_collect_receipt_client">ลูกค้า</string>
+    <string name="feature_collect_receipt_loan">สินเชื่อ</string>
+    <string name="feature_collect_receipt_paid_by">ชำระโดย</string>
+    <string name="feature_collect_receipt_amount">จำนวนเงิน</string>
+    <string name="feature_collect_receipt_total">รวม</string>
+    <string-array name="feature_collect_weekdays">
+        <item>จ.</item>
+        <item>อ.</item>
+        <item>พ.</item>
+        <item>พฤ.</item>
+        <item>ศ.</item>
+        <item>ส.</item>
+        <item>อา.</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>ม.ค.</item>
+        <item>ก.พ.</item>
+        <item>มี.ค.</item>
+        <item>เม.ย.</item>
+        <item>พ.ค.</item>
+        <item>มิ.ย.</item>
+        <item>ก.ค.</item>
+        <item>ส.ค.</item>
+        <item>ก.ย.</item>
+        <item>ต.ค.</item>
+        <item>พ.ย.</item>
+        <item>ธ.ค.</item>
+    </string-array>
+</resources>

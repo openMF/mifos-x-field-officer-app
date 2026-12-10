@@ -67,6 +67,8 @@ class FieldOfficerDatabaseTest {
         // 18: `Note.resourceType` (default 'clients') — notes for any owner. Additive AutoMigration.
         // 19: added `recent_records` (Home's recently opened). Additive AutoMigration.
         // 20: added `offline_records` + `sync_jobs` (Offline sync). Additive AutoMigration.
-        assertEquals(20, AppDatabase.VERSION)
+        // 21: added `own_servers` (the officer's own servers, D2a). Additive AutoMigration.
+        // 22: `checker_tasks` + clientId / clientName / loanId / savingsAccountNo. Additive AutoMigration.
+        assertEquals(22, AppDatabase.VERSION)
     }
 }

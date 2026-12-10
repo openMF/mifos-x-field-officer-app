@@ -45,3 +45,6 @@ fun NavGraphBuilder.reportDestinations(navController: NavController) {
 
 /** Opens the report list. */
 fun NavController.navigateToReports() = navigate(ReportListRoute)
+
+/** Opens one report's parameter form and result (Home's Your reports). */
+fun NavController.navigateToReport(reportName: String) = navigate(ReportRunRoute(reportName))

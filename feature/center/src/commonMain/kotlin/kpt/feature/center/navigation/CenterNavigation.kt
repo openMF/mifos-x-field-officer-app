@@ -114,27 +114,3 @@ fun NavGraphBuilder.centerListDestination(navController: NavController, links: C
         )
     }
 }
-
-/**
- * The center graph for the bottom-nav tab's INNER NavHost.
- *
- * Same two-NavHost split as `clientTabGraph`: the list is the tab's start destination so the bottom
- * bar persists and the tab keeps its own back stack, while detail pushes on the OUTER controller and
- * covers the bar.
- *
- * Not annotated — `@FeatureDestination` collects entries for the outer graph, and registering the
- * same routes twice is a duplicate-destination crash at NavHost build.
- */
-fun NavGraphBuilder.centerTabGraph(outerNav: NavController) {
-    navigation<CenterDestination>(startDestination = CenterListRoute) {
-        composableWithStayTransitions<CenterListRoute> {
-            val canCreate = isAllowed(AppFeature.CENTER, UserAction.CREATE)
-            CenterListScreen(
-                onCenterClick = outerNav::navigateToCenterDetail,
-                // The TAB copy of the list — the one officers actually use. Wiring only the other
-                // registration would ship a FAB on one entry path and not on the one people take.
-                onCreateCenter = { outerNav.navigateToCreateCenter() }.takeIf { canCreate },
-            )
-        }
-    }
-}

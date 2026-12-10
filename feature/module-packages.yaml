@@ -104,3 +104,5 @@ fork:
   - { id: loan, status: exists }
   - { id: savings, status: exists }
   - { id: signin, status: exists }
+  # D3 app lock (MIFOSAC-859, 2026-12-09): set passcode, unlock over the app, Settings › Security.
+  - { id: applock, status: exists }

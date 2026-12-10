@@ -93,6 +93,12 @@ interface SubmitOutbox<P> {
      */
     suspend fun requeue(id: Long, error: String?) = markFailed(id, error)
 
+    /**
+     * Put the entry back to PENDING after the CONNECTION failed (no route, DNS not up yet): the attempt does not count
+     * toward the retry cap — the payload was never refused. Default = [requeue], which keeps the count.
+     */
+    suspend fun requeueNetworkFailure(id: Long, error: String?) = requeue(id, error)
+
     /** Delete all drafts for [formKey] (e.g. on screen close or after successful submit). */
     suspend fun deleteByFormKey(formKey: String)
 

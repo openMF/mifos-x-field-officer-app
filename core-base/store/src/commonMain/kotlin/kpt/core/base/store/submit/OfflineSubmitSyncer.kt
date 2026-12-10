@@ -16,6 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -26,6 +27,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kpt.core.base.observability.CrashReporter
 import kpt.core.base.observability.CrashSeverity
+import kpt.core.base.store.error.ErrorCategory
+import kpt.core.base.store.error.categorize
 
 /**
  * Retries all PENDING outbox entries whenever the device regains connectivity.
@@ -95,7 +98,7 @@ class OfflineSubmitSyncer<P, R>(
             outbox.observePendingIds().distinctUntilChanged().filter { it.isNotEmpty() }.map { },
         )
             .conflate()
-            .collect { if (online.value) sweepUntilSettled() }
+            .collect { if (online.value) sweepUntilSettled(online) }
     }
 
     /**
@@ -106,13 +109,36 @@ class OfflineSubmitSyncer<P, R>(
      * while the app was starting, device 2026-10-26) — and [retryPolicy] never got to retry it.
      * Each later round still waits its entry's backoff first, so this cannot spin.
      */
-    private suspend fun sweepUntilSettled() {
-        while (retryAll()) { // each round waits its own backoff (see above)
+    private suspend fun sweepUntilSettled(online: StateFlow<Boolean>) {
+        var networkWait = NETWORK_RETRY_FIRST_MS
+        while (online.value) {
+            when (retryAll()) {
+                Sweep.Settled -> return
+                Sweep.Again -> Unit // each round waits its own backoff (see above)
+                // The connection failed while the phone reports online — just after airplane mode, DNS not up yet
+                // (device 2026-12-10: three attempts in seconds, the run FAILED). Wait and try again while online;
+                // nothing was spent from the retry cap.
+                Sweep.NetworkDown -> {
+                    delay(networkWait)
+                    networkWait = (networkWait * 2).coerceAtMost(NETWORK_RETRY_MAX_MS)
+                }
+            }
         }
     }
 
-    /** @return true when an entry was requeued and the sweep should run again. */
-    private suspend fun retryAll(): Boolean {
+    /** How a sweep ended. */
+    private enum class Sweep {
+        /** Nothing left to retry. */
+        Settled,
+
+        /** An entry was put back for another attempt. */
+        Again,
+
+        /** The connection failed: everything left waits for the network. */
+        NetworkDown,
+    }
+
+    private suspend fun retryAll(): Sweep {
         var requeued = false
         val pending = outbox.getAllPending()
         for (entry in pending) {
@@ -141,6 +167,12 @@ class OfflineSubmitSyncer<P, R>(
                 withContext(NonCancellable) { outbox.requeue(entry.id, null) }
                 throw e
             } catch (e: Exception) {
+                if (categorize(e) == ErrorCategory.Network) {
+                    // The connection failed, not the payload: back to PENDING without spending an attempt. The
+                    // entries after it would fail the same way, so stop here.
+                    outbox.requeueNetworkFailure(entry.id, e.message)
+                    return Sweep.NetworkDown
+                }
                 // attemptCount is the attempts made BEFORE this one (markRetrying bumped the row).
                 if (entry.attemptCount + 1 < retryPolicy.maxAttempts) {
                     outbox.requeue(entry.id, e.message)
@@ -157,7 +189,7 @@ class OfflineSubmitSyncer<P, R>(
                 )
             }
         }
-        return requeued
+        return if (requeued) Sweep.Again else Sweep.Settled
     }
 }
 
@@ -197,3 +229,7 @@ fun <P, R> CoroutineScope.offlineSubmitSyncer(
  * call-site to depend on `core-base:observability` directly.
  */
 typealias OfflineSubmitSyncerCrashSeverity = CrashSeverity
+
+/** First wait after a sweep the network failed, doubled per failed sweep up to [NETWORK_RETRY_MAX_MS]. */
+private const val NETWORK_RETRY_FIRST_MS = 5_000L
+private const val NETWORK_RETRY_MAX_MS = 60_000L

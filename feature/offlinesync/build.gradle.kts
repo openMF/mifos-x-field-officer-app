@@ -17,6 +17,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.data)
             implementation(projects.core.model)
+            // The first-run screen's brand band (BrandBand / BrandPane, shared with sign-in and the app lock).
+            implementation(projects.core.ui)
             implementation(libs.koin.compose.navigation)
             implementation(libs.jb.compose.ui)
             implementation(libs.jb.compose.foundation)

@@ -1,0 +1,3 @@
+# Generated pages `scripts/docs/refresh.sh --check` keeps at their committed copy (see scripts/docs/_deferred.sh).
+# One per line: <path><TAB><why, and the PR or ticket that brings it in step>. Remove the line when that lands.
+docs/architecture/tree/core-base/security.md	regenerated in its own PR after MIFOSAC-831: the app lock (MIFOSAC-859) moved biometric unlock out of sign-in

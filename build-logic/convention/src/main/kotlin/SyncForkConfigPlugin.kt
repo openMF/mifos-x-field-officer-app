@@ -54,6 +54,23 @@ internal fun firstRunOnboarding(security: Map<*, *>?): Boolean =
 internal fun unknownBuildConfigFieldKeys(row: Map<*, *>): List<String> =
     row.keys.map { it.toString() } - setOf("name", "from_env", "secret_alias", "required_in_release", "required_prefix")
 
+internal const val APP_ORG_BEGIN = "// syncForkConfig:app-org:begin"
+internal const val APP_ORG_END = "// syncForkConfig:app-org:end"
+
+/**
+ * The generated body of `AppOrg` from `app-profile/app.yaml#org.name` — the organisation a brand line shows next
+ * to the app name ("{app} · {organisation}"). Absent or blank is `""`, never a placeholder: callers drop the
+ * separator, so a fork that names no organisation shows the app name alone.
+ */
+internal fun appOrgBlock(appProfile: Map<String, Any?>): String {
+    val name = ((appProfile["org"] as? Map<*, *>)?.get("name")?.toString()?.trim()).orEmpty()
+    val lit = "\"" + name.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\""
+    return "$APP_ORG_BEGIN — GENERATED from app-profile/app.yaml#org.name. Do not hand-edit.\n" +
+        "    /** `org.name` — the organisation shown beside the app name; empty when the profile names none. */\n" +
+        "    const val NAME: String = $lit\n" +
+        "    $APP_ORG_END"
+}
+
 /**
  * Makes [target]'s parent dir exist when its platform's `metadata/` root does, and reports whether it
  * may be written. Every `deployment/.../metadata` tree is gitignored and the template tracks only some of its
@@ -451,6 +468,7 @@ abstract class SyncForkConfigTask : DefaultTask() {
             regenerateAppSecurityConfig(root, appProfile)
             regenerateAppPrivacyConfig(root, appProfile)
             regenerateAppOrgLinks(root, appProfile)
+            regenerateAppOrg(root, appProfile)
             reconcileMigrationLedger(root, appProfile)
             // BEFORE the buildkonfig pass: it reads LAYOUT's `kind: value` rows to decide which fields
             // get a readSecretValue() read, and the fork rows written here are among them.
@@ -1370,6 +1388,15 @@ abstract class SyncForkConfigTask : DefaultTask() {
 
         if (patchSentinel(file, "// syncForkConfig:org-links:begin", "// syncForkConfig:org-links:end", sb.toString())) {
             logger.lifecycle("syncForkConfig: regenerated AppOrgLinks (${links.size} link(s))")
+        }
+    }
+
+    /** Regenerate `AppOrg` from `app-profile/app.yaml#org.name` (see [appOrgBlock]). */
+    private fun regenerateAppOrg(root: File, appProfile: Map<String, Any?>) {
+        if (appProfile.isEmpty()) return
+        val file = File(root, "core/model/src/commonMain/kotlin/kpt/core/model/config/AppOrg.kt")
+        if (patchSentinel(file, APP_ORG_BEGIN, APP_ORG_END, appOrgBlock(appProfile))) {
+            logger.lifecycle("syncForkConfig: regenerated AppOrg")
         }
     }
 

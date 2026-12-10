@@ -60,113 +60,229 @@
     <string name="feature_home_dashboard_greeting_morning">Доброго ранку, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">Доброго дня, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">Доброго вечора, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">Мій портфель</string>
-    <string name="feature_home_dashboard_scope_office">Відділення: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">Збори на сьогодні</string>
-    <string name="feature_home_dashboard_collections_due_clients">Клієнти з платежем сьогодні</string>
-    <string name="feature_home_dashboard_collections_due_amount">До сплати сьогодні</string>
-    <string name="feature_home_dashboard_collections_empty">На сьогодні зборів немає</string>
-    <string name="feature_home_dashboard_collections_open">Відкрити відомість зборів</string>
-    <string name="feature_home_dashboard_queue_title">Черга завдань</string>
-    <string name="feature_home_dashboard_queue_checker">Завдання на перевірку</string>
     <string name="feature_home_dashboard_queue_approval">Позики на схваленні</string>
     <string name="feature_home_dashboard_queue_disbursal">Схвалені, очікують видачі</string>
     <string name="feature_home_dashboard_queue_pending_clients">Клієнти на активації</string>
-    <string name="feature_home_dashboard_queue_reschedules">Запити на реструктуризацію</string>
-    <string name="feature_home_dashboard_queue_drafts">Мої несинхронізовані чернетки</string>
-    <string name="feature_home_dashboard_meetings_title">Зустрічі сьогодні</string>
-    <string name="feature_home_dashboard_meetings_empty">На сьогодні нічого не заплановано</string>
-    <string name="feature_home_dashboard_meetings_groups">Груп: %1$d</string>
-    <string name="feature_home_dashboard_portfolio_title">Портфель коротко</string>
-    <string name="feature_home_dashboard_tile_active_clients">Активні клієнти</string>
-    <string name="feature_home_dashboard_tile_active_loans">Активні позики</string>
-    <string name="feature_home_dashboard_tile_outstanding">Залишок боргу</string>
-    <string name="feature_home_dashboard_tile_overdue">Прострочено</string>
-    <string name="feature_home_dashboard_tile_in_arrears">Позики з простроченням</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">Залишок заощаджень</string>
-    <string name="feature_home_dashboard_tile_groups">Групи</string>
-    <string name="feature_home_dashboard_tile_centers">Центри</string>
-    <string name="feature_home_dashboard_quick_actions_title">Швидкі дії</string>
-    <string name="feature_home_dashboard_qa_new_client">Новий клієнт</string>
-    <string name="feature_home_dashboard_qa_new_group">Нова група</string>
-    <string name="feature_home_dashboard_qa_new_center">Новий центр</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">Відомість зборів</string>
-    <string name="feature_home_dashboard_qa_run_reports">Запустити звіти</string>
-    <string name="feature_home_dashboard_qa_search">Пошук</string>
-    <string name="feature_home_dashboard_qa_path_tracker">Трекер маршруту</string>
-    <string name="feature_home_dashboard_settings">Налаштування</string>
-    <string name="feature_home_dashboard_profile">Профіль</string>
     <string name="feature_home_dashboard_loan_queue_empty">У цій черзі немає позик</string>
-    <string name="feature_home_dashboard_queue_pending_badge">Очікують: %1$d</string>
-    <string name="feature_home_dashboard_meetings_summary">Заплановано: %1$d · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">Активних клієнтів: %1$d</string>
-    <string name="feature_home_dashboard_summary_active_loans">Активних позик: %1$d</string>
-    <string name="feature_home_dashboard_summary_outstanding">Залишок: %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">Загальний залишок портфеля</string>
-    <string name="feature_home_dashboard_card_error">Не вдалося завантажити картку</string>
-    <string name="feature_home_dashboard_retry">Повторити</string>
-    <string name="feature_home_dashboard_error_title">Не вдалося завантажити ваш день</string>
-    <string name="feature_home_dashboard_error_body">Перевірте підключення та спробуйте ще раз. Швидкі дії й далі працюють.</string>
-    <string name="feature_home_dashboard_card_error_body">Цей розділ не оновився. Інші картки працюють.</string>
-    <string name="feature_home_dashboard_retry_sync">Повторити синхронізацію</string>
-    <string name="feature_home_dashboard_offline_label">Офлайн</string>
-    <string name="feature_home_dashboard_offline_body">Перевірте підключення та спробуйте ще раз. Швидкі дії та дані на цьому пристрої доступні офлайн.</string>
-    <string name="feature_home_dashboard_offline_banner_title">Робота офлайн</string>
-    <string name="feature_home_dashboard_offline_banner_body">Нові записи зберігаються на пристрої та синхронізуються автоматично після підключення.</string>
-    <string name="feature_home_dashboard_offline_enabled">Офлайн-режим доступний</string>
-    <string name="feature_home_dashboard_collections_loans_due">Позики до сплати сьогодні</string>
-    <string name="feature_home_dashboard_collections_loans_value">Позик: %1$d</string>
-    <string name="feature_home_dashboard_collections_hero_meta">Клієнтів: %1$d · позик: %2$d</string>
-    <string name="feature_home_dashboard_recent_title">Нещодавно відкриті</string>
-    <string name="feature_home_dashboard_recent_kind_client">Клієнт</string>
-    <string name="feature_home_dashboard_recent_kind_group">Група</string>
-    <string name="feature_home_dashboard_recent_kind_center">Центр</string>
-    <string name="feature_home_dashboard_recent_kind_loan">Позика</string>
-    <string name="feature_home_dashboard_time_just_now">Щойно</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d хв тому</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d год тому</string>
-    <string name="feature_home_dashboard_time_yesterday">Учора</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d дн тому</string>
-    <string name="feature_home_dashboard_collections_collected_today">Зібрано сьогодні</string>
-    <string name="feature_home_dashboard_collections_goal">Ціль: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">Залишилось: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">%1$s від цілі</string>
-    <string name="feature_home_dashboard_collections_percent_collected">Зібрано %1$s</string>
-    <string name="feature_home_dashboard_collections_collected">Зібрано</string>
-    <string name="feature_home_dashboard_collections_overdue">Клієнти з простроченням</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">прострочено</string>
-    <string name="feature_home_dashboard_summary_collected">зібрано %1$s</string>
-    <string name="feature_home_dashboard_summary_overdue">прострочено: %1$d</string>
-    <string name="feature_home_dashboard_queue_view_all">Показати все</string>
-    <string name="feature_home_dashboard_meeting_center_groups">Центр · груп: %1$d</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">За графіком</string>
-    <string name="feature_home_dashboard_meeting_upcoming">Очікується</string>
-    <string name="feature_home_dashboard_meeting_today">Сьогодні</string>
-    <string name="feature_home_dashboard_tile_par_target">ціль &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">З кешу: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">Збережено офлайн · записів: %1$d</string>
-    <string name="feature_home_dashboard_quick_actions_available">Доступно: %1$d</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">Доступ заборонено</string>
-    <string name="feature_home_dashboard_error_kind_not_found">Не знайдено</string>
-    <string name="feature_home_dashboard_error_kind_rejected">Запит відхилено</string>
-    <string name="feature_home_dashboard_error_kind_server">Помилка сервера</string>
-    <string name="feature_home_dashboard_error_kind_offline">Немає з'єднання</string>
-    <string name="feature_home_dashboard_error_kind_timeout">Час очікування вичерпано</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">Сеанс завершено</string>
-    <string name="feature_home_dashboard_error_kind_busy">Забагато запитів</string>
-    <string name="feature_home_dashboard_error_kind_failed">Збій синхронізації</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
-        <item quantity="one">Клієнтів: %1$d</item>
-        <item quantity="few">Клієнтів: %1$d</item>
-        <item quantity="many">Клієнтів: %1$d</item>
-        <item quantity="other">Клієнтів: %1$d</item>
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">Пошук клієнтів, груп, позик</string>
+    <string name="feature_home_d4_search_hint_branch">Пошук відділення, працівників, позик</string>
+    <string name="feature_home_d4_search_hint_viewer">Пошук клієнтів, звітів</string>
+    <string name="feature_home_d4_due_amount">До збору: %1$s</string>
+    <string name="feature_home_d4_no_collections">Зборів на сьогодні немає</string>
+    <string name="feature_home_d4_next_stop">Наступна зупинка</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">Почати збір</string>
+    <string name="feature_home_d4_no_meetings">Сьогодні зустрічей немає · наступна %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">Сьогодні зустрічей немає</string>
+    <string name="feature_home_d4_your_actions">Ваші дії</string>
+    <string name="feature_home_d4_more">Більше</string>
+    <string name="feature_home_d4_act_collect">Збір</string>
+    <string name="feature_home_d4_act_repayment">Погашення</string>
+    <string name="feature_home_d4_act_deposit">Внесок</string>
+    <string name="feature_home_d4_act_new_client">Новий клієнт</string>
+    <string name="feature_home_d4_act_loan_application">Заявка на позику</string>
+    <string name="feature_home_d4_act_open_savings">Відкрити заощадження</string>
+    <string name="feature_home_d4_act_add_note">Додати нотатку</string>
+    <string name="feature_home_d4_act_upload_document">Завантажити документ</string>
+    <string name="feature_home_d4_needs_attention">Потребує уваги</string>
+    <string name="feature_home_d4_overdue_followups">Прострочені нагадування</string>
+    <string name="feature_home_d4_repayments_due_today">Погашення на сьогодні</string>
+    <string name="feature_home_d4_all_caught_up">Усе гаразд</string>
+    <string name="feature_home_d4_waiting_for_approval">Очікує схвалення</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">Очікує схвалення</string>
+    <string name="feature_home_d4_submission_client">Новий клієнт · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">Очікує активації</string>
+    <string name="feature_home_d4_chip_pending">Очікує</string>
+    <string name="feature_home_d4_chip_activation">Активація</string>
+    <string name="feature_home_d4_recent_clients">Нещодавні клієнти</string>
+    <string name="feature_home_d4_your_reports">Ваші звіти</string>
+    <string name="feature_home_d4_create">Створити</string>
+    <string name="feature_home_d4_needs_your_action">Очікує вашого схвалення</string>
+    <string name="feature_home_d4_view_all_count">Усі (%1$d)</string>
+    <string name="feature_home_d4_approve">Схвалити</string>
+    <string name="feature_home_d4_approval_meta">Автор: %1$s</string>
+    <string name="feature_home_d4_approve_confirm_title">Схвалити?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, виконав(ла) %2$s.</string>
+    <string name="feature_home_d4_cancel">Скасувати</string>
+    <string name="feature_home_d4_act_approve_loans">Схвалити позики</string>
+    <string name="feature_home_d4_act_activate_clients">Активувати клієнтів</string>
+    <string name="feature_home_d4_act_disburse">Видати</string>
+    <string name="feature_home_d4_act_reports">Звіти відділення</string>
+    <string name="feature_home_d4_branch_today">Відділення сьогодні</string>
+    <string name="feature_home_d4_branch_collected">Зібрано</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">Знайти клієнта</string>
+    <string name="feature_home_d4_first_sync">Підготовка даних · %1$d з %2$d клієнтів</string>
+    <string name="feature_home_d4_sync_failed">Не вдалося синхронізувати змін: %1$d</string>
+    <string name="feature_home_d4_retry">Повторити</string>
+    <string name="feature_home_d4_error_title">Не вдалося завантажити ваш день</string>
+    <string name="feature_home_d4_error_body">Перевірте з'єднання й повторіть спробу. Швидкі дії все одно працюють.</string>
+    <string name="feature_home_d4_menu_profile">Профіль</string>
+    <string name="feature_home_d4_menu_settings">Налаштування</string>
+    <string name="feature_home_d4_menu_offline_sync">Офлайн і синхронізація</string>
+    <string name="feature_home_d4_menu_path_tracking">Відстеження маршруту</string>
+    <string name="feature_home_d4_menu_help">Довідка</string>
+    <string name="feature_home_d4_menu_sign_out">Вийти</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, меню облікового запису</string>
+    <string name="feature_home_d4_sync_cd_synced">Усе синхронізовано</string>
+    <string name="feature_home_d4_sync_cd_offline">Офлайн</string>
+    <string name="feature_home_d4_sync_cd_failed">Помилка синхронізації</string>
+    <string name="feature_home_d4_loading_cd">Завантаження вашого дня</string>
+    <string name="feature_home_d4_all_actions">Усі дії</string>
+    <string name="feature_home_d4_close">Закрити</string>
+    <string name="feature_home_d4_section_collect_money">Збір коштів</string>
+    <string name="feature_home_d4_section_clients">Клієнти</string>
+    <string name="feature_home_d4_section_loans">Позики</string>
+    <string name="feature_home_d4_section_savings">Заощадження</string>
+    <string name="feature_home_d4_section_records">Записи</string>
+    <string name="feature_home_d4_aa_collection_sheet">Відомість збору</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">Відмітити погашення та присутність на зустрічі центру</string>
+    <string name="feature_home_d4_aa_loan_repayment">Погашення позики</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">Провести разовий платіж готівкою або через UPI</string>
+    <string name="feature_home_d4_aa_savings_deposit">Ощадний внесок</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">Записати добровільний або обов'язковий внесок</string>
+    <string name="feature_home_d4_aa_new_client">Новий клієнт</string>
+    <string name="feature_home_d4_aa_new_client_d">Зареєструвати учасника та надіслати на активацію</string>
+    <string name="feature_home_d4_aa_edit_client">Змінити клієнта</string>
+    <string name="feature_home_d4_aa_edit_client_d">Змінити телефон, адресу або групу</string>
+    <string name="feature_home_d4_aa_add_photo">Додати фото</string>
+    <string name="feature_home_d4_aa_add_photo_d">Зробити фото профілю або місця роботи</string>
+    <string name="feature_home_d4_aa_close_client">Закрити клієнта</string>
+    <string name="feature_home_d4_aa_close_client_d">Запросити закриття, коли всі рахунки погашено</string>
+    <string name="feature_home_d4_aa_new_loan_application">Нова заявка на позику</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">Скласти умови позики й надіслати на схвалення</string>
+    <string name="feature_home_d4_aa_request_re_age">Запросити реструктуризацію</string>
+    <string name="feature_home_d4_aa_request_re_age_d">Запропонувати новий графік прострочених внесків</string>
+    <string name="feature_home_d4_aa_open_savings_account">Відкрити ощадний рахунок</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">Створити звичайний або груповий ощадний рахунок</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">Відкрити регулярний вклад</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">Налаштувати фіксований щомісячний план заощаджень</string>
+    <string name="feature_home_d4_aa_add_note">Додати нотатку</string>
+    <string name="feature_home_d4_aa_add_note_d">Записати нотатку про візит до клієнта чи центру</string>
+    <string name="feature_home_d4_aa_upload_document">Завантажити документ</string>
+    <string name="feature_home_d4_aa_upload_document_d">Відсканувати Aadhaar, посвідчення виборця або підписану форму</string>
+    <string name="feature_home_d4_aa_permission_note">Для схвалення, активації та видачі потрібні права, яких у вас немає.</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="one">%1$d зустріч</item>
+        <item quantity="few">%1$d зустрічі</item>
+        <item quantity="many">%1$d зустрічей</item>
+        <item quantity="other">%1$d зустрічі</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="one">Клієнтів до сплати: %1$d · до сплати %2$s</item>
-        <item quantity="few">Клієнтів до сплати: %1$d · до сплати %2$s</item>
-        <item quantity="many">Клієнтів до сплати: %1$d · до сплати %2$s</item>
-        <item quantity="other">Клієнтів до сплати: %1$d · до сплати %2$s</item>
+    <plurals name="feature_home_d4_clients">
+        <item quantity="one">%1$d клієнт</item>
+        <item quantity="few">%1$d клієнти</item>
+        <item quantity="many">%1$d клієнтів</item>
+        <item quantity="other">%1$d клієнта</item>
+    </plurals>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="one">%1$d позика</item>
+        <item quantity="few">%1$d позики</item>
+        <item quantity="many">%1$d позик</item>
+        <item quantity="other">%1$d позики</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="one">%1$d очікує схвалення</item>
+        <item quantity="few">%1$d очікують схвалення</item>
+        <item quantity="many">%1$d очікують схвалення</item>
+        <item quantity="other">%1$d очікує схвалення</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="one">%1$d зміна чекає синхронізації</item>
+        <item quantity="few">%1$d зміни чекають синхронізації</item>
+        <item quantity="many">%1$d змін чекають синхронізації</item>
+        <item quantity="other">%1$d зміни чекають синхронізації</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>нд</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>січ</item>
+        <item>лют</item>
+        <item>бер</item>
+        <item>кві</item>
+        <item>тра</item>
+        <item>чер</item>
+        <item>лип</item>
+        <item>сер</item>
+        <item>вер</item>
+        <item>жов</item>
+        <item>лис</item>
+        <item>гру</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">Схвалення та видача</string>
+    <string name="feature_home_d4_aa_approve_loans_d">Перевірити та схвалити подані позики</string>
+    <string name="feature_home_d4_aa_activate_clients_d">Активувати клієнтів, що очікують активації</string>
+    <string name="feature_home_d4_aa_disburse_d">Видати схвалені позики</string>
+    <string name="feature_home_d5_back">Назад</string>
+    <string name="feature_home_d5_clear_query">Очистити пошук</string>
+    <string name="feature_home_d5_recent_searches">Нещодавні запити</string>
+    <string name="feature_home_d5_clear_all">Очистити все</string>
+    <string name="feature_home_d5_remove_recent">Видалити «%1$s» з нещодавніх запитів</string>
+    <string name="feature_home_d5_recently_opened">Нещодавно відкриті</string>
+    <string name="feature_home_d5_no_recents">Шукайте за ім’ям, номером рахунку або телефоном.</string>
+    <string name="feature_home_d5_chip_all">Усі</string>
+    <string name="feature_home_d5_chip_clients">Клієнти</string>
+    <string name="feature_home_d5_chip_groups">Групи</string>
+    <string name="feature_home_d5_chip_centres">Центри</string>
+    <string name="feature_home_d5_chip_loans">Кредити</string>
+    <string name="feature_home_d5_chip_savings">Заощадження</string>
+    <string name="feature_home_d5_group_header">%1$s · %2$d</string>
+    <string name="feature_home_d5_see_all">Показати всі (%1$d)</string>
+    <string name="feature_home_d5_status_active">Активний</string>
+    <string name="feature_home_d5_status_pending">Очікує</string>
+    <string name="feature_home_d5_status_closed">Закритий</string>
+    <string name="feature_home_d5_no_results">Немає збігів для «%1$s»</string>
+    <string name="feature_home_d5_no_results_hint">Перевірте написання або спробуйте ім’я чи номер рахунку.</string>
+    <string name="feature_home_d5_search_all_types">Шукати в усіх типах</string>
+    <string name="feature_home_d5_offline">Офлайн · результати з цього пристрою</string>
+    <string name="feature_home_d5_server_error">Сервер недоступний · показано результати з цього пристрою</string>
+    <string name="feature_home_d5_retry">Повторити</string>
+    <string name="feature_home_d5_loading">Пошук</string>
+    <string name="feature_home_d5_filter">Фільтр результатів пошуку</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">сьогодні</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">Потрібна мережа</string>
+    <string name="feature_home_d4_documents_missing">Бракує документів</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">У всіх клієнтів є документ</string>
+    <string name="feature_home_d4_directions">Маршрут</string>
+    <string name="feature_home_d4_distance_km">%1$s км</string>
+    <string name="feature_home_d4_cd_directions">Маршрут до %1$s</string>
+    <string name="feature_home_d4_approval_savings">Заощадження · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">KYC перевірено</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">Ваш портфель</string>
+    <string name="feature_home_d4_portfolio_branch">Портфель відділення</string>
+    <string name="feature_home_d4_portfolio_outstanding">Залишок боргу</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
+    <string name="feature_home_d4_portfolio_no_loans">Немає активних позик</string>
+    <string name="feature_home_d4_portfolio_from_device">За завантаженими позиками</string>
+    <string name="feature_home_d4_portfolio_updated">Оновлено %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d активна позика</item>
+        <item quantity="few">%1$d активні позики</item>
+        <item quantity="many">%1$d активних позик</item>
+        <item quantity="other">%1$d активної позики</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d клієнт</item>
+        <item quantity="few">%1$d клієнти</item>
+        <item quantity="many">%1$d клієнтів</item>
+        <item quantity="other">%1$d клієнта</item>
     </plurals>
 </resources>

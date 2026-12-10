@@ -73,11 +73,14 @@ internal class FakeDraftDao : DraftDao {
 
     override suspend fun getAllPending(): List<DraftEntity> = current.filter { it.status == "PENDING" }
 
+    // Mirrors the real query, which also counts the attempt: without it a failing send retried for ever here.
     override suspend fun markRetrying(id: Long, nowMs: Long) =
-        updateRow(id) { it.copy(status = "RETRYING", updatedAtMs = nowMs) }
+        updateRow(id) { it.copy(status = "RETRYING", attemptCount = it.attemptCount + 1, updatedAtMs = nowMs) }
 
-    override suspend fun requeue(id: Long, nowMs: Long) =
-        updateRow(id) { it.copy(status = "PENDING", errorMessage = null, updatedAtMs = nowMs) }
+    override suspend fun requeue(id: Long, nowMs: Long, resetAttempts: Boolean) = updateRow(id) {
+        val attempts = if (resetAttempts) 0 else it.attemptCount
+        it.copy(status = "PENDING", errorMessage = null, attemptCount = attempts, updatedAtMs = nowMs)
+    }
 
     override suspend fun markSubmitted(id: Long, nowMs: Long) =
         updateRow(id) { it.copy(status = "SUBMITTED", updatedAtMs = nowMs) }

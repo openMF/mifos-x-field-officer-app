@@ -140,4 +140,12 @@
     <string name="core_ui_list_remove_filter">Quitar %1$s</string>
     <string name="core_ui_list_reset">Restablecer</string>
     <string name="core_ui_list_show">Mostrar %1$s</string>
+    <!-- FR-BRAND-02: the fixed credit. "Mifos Initiative" is a proper name and is never translated. -->
+    <string name="core_ui_powered_by">Con la tecnología de Mifos Initiative</string>
+    <string name="core_ui_brand_fact_offline">Funciona sin conexión</string>
+    <string name="core_ui_brand_fact_sync">Se sincroniza al conectarse</string>
+    <string name="core_ui_brand_fact_secure">Seguro en este dispositivo</string>
+    <string name="core_ui_brand_cd_hero">Oficial de campo con un sari índigo sosteniendo su teléfono</string>
+    <!-- D4 shell (MIFOSAC-860): the rail / drawer Create button. -->
+    <string name="core_ui_nav_create">Crear</string>
 </resources>

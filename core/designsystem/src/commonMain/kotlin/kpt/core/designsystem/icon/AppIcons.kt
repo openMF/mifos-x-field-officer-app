@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.rounded.Assignment
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.material.icons.filled.AssignmentTurnedIn
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Camera
 import androidx.compose.material.icons.filled.Check
@@ -46,9 +48,12 @@ import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -75,41 +80,57 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Camera
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.HomeWork
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.MobileFriendly
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Numbers
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Redo
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.RequestQuote
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Wallet
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -131,6 +152,7 @@ import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -417,6 +439,9 @@ object AppIcons {
     /** `PersonOutline` icon (Icons.Outlined.PersonOutline). */
     val PersonOutline = Icons.Outlined.PersonOutline
 
+    /** `PersonOff` icon (Icons.Outlined.PersonOff) — absent from a meeting. */
+    val PersonOff = Icons.Outlined.PersonOff
+
     /** `NavigationDrawer` icon (Icons.Default.Menu). */
     val NavigationDrawer = Icons.Default.Menu
 
@@ -608,4 +633,83 @@ object AppIcons {
 
     /** "Rate this app" affordance (settings). */
     val Star = Icons.Outlined.StarOutline
+
+    // ── Outlined set for the D1 Stitch frames (their Material Symbols Outlined names, from the Material Icons
+    //    library — operator choice 2026-12-09), 2026-12-09 ──
+    /** `person` — the username field. */
+    val PersonOutlined = Icons.Outlined.Person
+
+    /** `lock` — the password field, the lockout and signed-out notices. */
+    val LockOutlined = Icons.Outlined.Lock
+
+    /** `visibility` — password hidden, tap to show. */
+    val VisibilityOutlined = Icons.Outlined.Visibility
+
+    /** `visibility_off` — password shown, tap to hide. */
+    val VisibilityOffOutlined = Icons.Outlined.VisibilityOff
+
+    /** `cloud_queue` — a server / instance. */
+    val CloudQueue = Icons.Outlined.CloudQueue
+
+    /** `cloud_off` — no connection. */
+    val CloudOffOutlined = Icons.Outlined.CloudOff
+
+    /** `verified_user` — secure on this device. */
+    val VerifiedUserOutlined = Icons.Outlined.VerifiedUser
+
+    /** `sync` (outlined). */
+    val SyncOutlined = Icons.Outlined.Sync
+
+    /** `error`, outlined — a message about a failure; a field's own error icon is the filled [ErrorFilled]. */
+    val ErrorOutlined = Icons.Outlined.ErrorOutline
+
+    /** `error`, filled (FILL 1) — the trailing icon of an invalid field. */
+    val ErrorFilled = Icons.Filled.Error
+
+    /** Outlined warning triangle (Material Symbols `warning`) — the switch-blocked dialog's mark. */
+    val WarningOutlined = Icons.Outlined.WarningAmber
+
+    /** Material Symbols `fingerprint` — the app lock's Android / macOS unlock. */
+    val FingerprintOutlined = Icons.Outlined.Fingerprint
+
+    /** Material Symbols `face` — the app lock's Face ID / Windows Hello unlock. */
+    val FaceOutlined = Icons.Outlined.Face
+
+    /** Material Symbols `key` — the app lock's web passkey unlock. */
+    val KeyOutlined = Icons.Outlined.Key
+
+    /** Material Symbols `backspace` — the passcode pad's delete key. */
+    val BackspaceOutlined = Icons.AutoMirrored.Outlined.Backspace
+
+    /** `dns` — a server the officer added. */
+    val Dns = Icons.Outlined.Dns
+
+    /** `expand_more` — open a collapsed section. */
+    val ExpandMore = Icons.Filled.ExpandMore
+
+    /** `expand_less` — close an open section. */
+    val ExpandLess = Icons.Filled.ExpandLess
+
+    // ── D4 navigation (MIFOSAC-860): Collect uses Payments / MakeRepayment ──
+
+    /** `Inbox` icon (Icons.Filled.Inbox) — the selected Inbox tab. */
+    val InboxFilled = Icons.Filled.Inbox
+
+    /** `InboxOutlined` icon (Icons.Outlined.Inbox) — the Inbox tab. */
+    val InboxOutlined = Icons.Outlined.Inbox
+
+    /** `BarChart` icon (Icons.Filled.BarChart) — the selected Reports tab. */
+    val BarChartFilled = Icons.Filled.BarChart
+
+    /** `BarChartOutlined` icon (Icons.Outlined.BarChart) — the Reports tab. */
+    val BarChartOutlined = Icons.Outlined.BarChart
+
+    /** `History` icon (Icons.Rounded.History) — a recent search. */
+    val History = Icons.Rounded.History
+
+    /** `LocationCity` icon (Icons.Outlined.LocationCity) — a centre in search. */
+    val LocationCity = Icons.Outlined.LocationCity
+
+    /** `RequestQuote` icon (Icons.Outlined.RequestQuote) — a loan account in search. */
+    val RequestQuote = Icons.Outlined.RequestQuote
 }

@@ -47,4 +47,14 @@ interface ForkPreferencesRepository : UserPreferencesRepository {
 
     /** Sign out of Fineract, leaving device preferences (theme, language) intact. */
     suspend fun clearFineractUser()
+
+    /**
+     * Whose data the device holds — server, tenant and username — or null when it holds none. Unlike
+     * [fineractUser] it survives a sign-out that keeps local data, so the NEXT sign-in can tell whether it
+     * is the same officer (keep their cached and unsynced work) or someone else (clear it first).
+     */
+    val localDataOwner: String?
+
+    /** Records [localDataOwner]; null once the device's data is gone. */
+    suspend fun setLocalDataOwner(owner: String?)
 }

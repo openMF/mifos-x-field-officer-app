@@ -352,7 +352,7 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.CENTER,
         UserAction.SAVECOLLECTIONSHEET,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(
@@ -1642,7 +1642,7 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.GROUP,
         UserAction.SAVECOLLECTIONSHEET,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(
@@ -2692,7 +2692,7 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.MEETING,
         UserAction.SAVEORUPDATEATTENDANCE,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(

@@ -41,12 +41,6 @@ enum class AppFlow(
     /** The Clients tab. */
     CLIENTS_TAB(AppFeature.CLIENT),
 
-    /** The Centers tab. */
-    CENTERS_TAB(AppFeature.CENTER),
-
-    /** The Groups tab. */
-    GROUPS_TAB(AppFeature.GROUP),
-
     /** A client's profile. */
     OPEN_CLIENT(AppFeature.CLIENT),
 

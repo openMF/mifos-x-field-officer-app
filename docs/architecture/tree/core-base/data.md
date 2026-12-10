@@ -95,16 +95,16 @@ fun provideLoanOutbox(dao: DraftDao): SubmitOutbox<Loan> =
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:46</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:31</code></summary>
 
 ```kotlin
-
-/** The outbox holding the create forms' unsent submissions. */
-@DataProvider(qualifier = CREATE_OUTBOX_QUALIFIER)
-fun provideCreateDraftOutbox(dao: DraftDao): SubmitOutbox<FormDraft> =
-    RoomSubmitOutbox(dao = dao, serializer = FormDraft.serializer(), ownsFormKey = { it.startsWith(CreateForm.PREFIX) })
-
-/** The create forms' drafts — what each create form's `FormDraftSlot` and Sync & Drafts read. */
+ * when the phone is back online and signed in.
+ */
+@DataProvider(qualifier = COLLECTION_RUN_OUTBOX_QUALIFIER)
+fun provideCollectionRunOutbox(dao: DraftDao): SubmitOutbox<CollectionRunDraft> = RoomSubmitOutbox(
+    dao = dao,
+    serializer = CollectionRunDraft.serializer(),
+    ownsFormKey = { it == COLLECTION_RUN_FORM_KEY },
 ```
 
 </details>
@@ -114,16 +114,16 @@ annotation class FromQualifier(val name: String)
 ```
 Resolves this parameter from a NAMED qualifier rather than by bare type. The counterpart to `FromStore` for bindings the data layer itself qualifies — chiefly a `SubmitOutbox<T>`, whose erased type is shared by every outbox in the graph.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:74</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:50</code></summary>
 
 ```kotlin
-fun provideCreateDraftSyncer(
+fun provideCollectionRunSyncer(
     scope: CoroutineScope,
-    @FromQualifier(CREATE_OUTBOX_QUALIFIER) outbox: SubmitOutbox<FormDraft>,
+    @FromQualifier(COLLECTION_RUN_OUTBOX_QUALIFIER) outbox: SubmitOutbox<CollectionRunDraft>,
     networkMonitor: NetworkMonitor,
     userPreferences: UserPreferencesRepository,
-    submitter: CreateDraftSubmitter,
-): OfflineSubmitSyncer<FormDraft, Unit> = OfflineSubmitSyncer<FormDraft, Unit>(
+    commands: CollectionSheetCommandRepository,
+): OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult> =
 ```
 
 </details>

@@ -11,34 +11,41 @@ package kpt.feature.settings.serverconfig
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.infra.DraftInventory
+import kpt.core.base.store.infra.DraftRecord
+import kpt.core.base.store.submit.SubmitOutboxStatus
+import kpt.core.data.serverconfig.SignInPrefill
 import kpt.core.data.testing.ExperimentalDataTestingApi
 import kpt.core.data.testing.FakeAuthCommandRepository
+import kpt.core.data.testing.FakeNetworkMonitor
 import kpt.core.data.testing.FakeServerConfigRepository
 import kpt.core.data.testing.FakeSessionRepository
-import kpt.core.domain.validation.ValidationFailure
 import kpt.core.model.objects.users.User
+import kpt.core.model.utils.ConnectionTestResult
 import kpt.core.model.utils.ServerConfig
+import kpt.core.model.utils.ServerInstance
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Locks the server-config editor's validation and save behaviour.
- *
- * The screen it replaces (`6b66e8a43:.../updateServer/`) validated only reactively, per keystroke,
- * and had no combined view of validity — so nothing stopped `UpdateServerConfig` from writing while
- * a field was invalid. The submit-path tests below are the ones that would have caught that.
+ * Server configuration (D2a, MIFOSAC-877): the officer's own servers first, published demo instances second, a server
+ * saved only after its connection test passed, and switching that never loses a session or unsynced work silently.
  */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalDataTestingApi::class)
 class ServerConfigViewModelTest {
@@ -50,298 +57,343 @@ class ServerConfigViewModelTest {
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
     private val auth = FakeAuthCommandRepository()
+    private val prefill = SignInPrefill()
 
-    /** A model whose stored config has arrived. Read what the screen shows from [ServerConfigViewModel.form]. */
-    private fun kotlinx.coroutines.test.TestScope.newModel(
+    private class FakeDrafts(pending: Int = 0) : DraftInventory {
+        val rows = MutableStateFlow(
+            List(pending) { id ->
+                DraftRecord(
+                    id = id.toLong(),
+                    formKey = "repayment",
+                    uniqueKey = "u$id",
+                    status = SubmitOutboxStatus.PENDING,
+                    createdAtMs = 0L,
+                    updatedAtMs = 0L,
+                    errorMessage = null,
+                )
+            },
+        )
+
+        override fun observeAll(): Flow<List<DraftRecord>> = rows
+        override suspend fun discard(id: Long) = Unit
+        override suspend fun retry(id: Long) = Unit
+        override suspend fun pruneExpired() = Unit
+    }
+
+    private val bancoArin = ServerInstance(
+        id = "arin",
+        name = "Banco Arin (staging)",
+        config = ServerConfig("https://", "fineract.bancoarin.mx", "/fineract-provider/api/v1/", "443", "arin"),
+        testedAtMs = 1_000L,
+    )
+
+    private fun TestScope.newModel(
         repository: FakeServerConfigRepository = FakeServerConfigRepository(),
-        session: FakeSessionRepository = FakeSessionRepository(),
-    ) = ServerConfigViewModel(repository, auth, session).also { runCurrent() }
+        signedIn: Boolean = false,
+        pending: Int = 0,
+        online: Boolean = true,
+    ) = ServerConfigViewModel(
+        repository = repository,
+        auth = auth,
+        session = if (signedIn) {
+            FakeSessionRepository(User(username = "fieldofficer", isAuthenticated = true))
+        } else {
+            FakeSessionRepository()
+        },
+        drafts = FakeDrafts(pending),
+        networkMonitor = FakeNetworkMonitor(online = online),
+        prefill = prefill,
+    ).also { runCurrent() }
 
-    private val signedIn get() = FakeSessionRepository(User(username = "officer", isAuthenticated = true))
+    private fun ServerConfigViewModel.send(action: ServerConfigAction) {
+        actionChannel.trySend(action)
+    }
+
+    // ── the list ──────────────────────────────────────────────────────────────────────────────────
 
     @Test
-    fun theDefaultConfigIsValid() = runTest(dispatcher) {
+    fun theOfficersServersLeadAndTheDemoListCollapsesWhileTheyExist() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository)
+        assertEquals(listOf("Banco Arin (staging)"), model.ui.value.own.map { it.name })
+        assertFalse(model.ui.value.demoExpanded, "demo instances are secondary once the officer has a server")
+
+        model.send(ServerConfigAction.ToggleDemo)
+        runCurrent()
+        assertTrue(model.ui.value.demoExpanded)
+    }
+
+    @Test
+    fun withNoServersOfTheirOwnTheDemoListIsOpen() = runTest(dispatcher) {
         val model = newModel()
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("test"))
+        assertTrue(model.ui.value.own.isEmpty())
+        assertTrue(model.ui.value.demoExpanded, "the only way to try the app")
+    }
+
+    // ── switching ─────────────────────────────────────────────────────────────────────────────────
+
+    @Test
+    fun usingAServerWhileSignedOutAppliesAtOnce() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository)
+        model.send(ServerConfigAction.Use(bancoArin.id))
         runCurrent()
-        assertEquals(emptyMap(), model.form.value.failures, "the default must pass its own rules")
-        assertTrue(model.form.value.isValid)
+        assertEquals(bancoArin.config, repository.saved.value)
+        assertNull(model.ui.value.dialog)
+        assertTrue(auth.signOuts.isEmpty())
     }
 
     @Test
-    fun theLocalhostPresetIsAlsoValid() = runTest(dispatcher) {
+    fun usingAServerWhileSignedInAsksFirstThenSignsOutKeepingLocalData() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository, signedIn = true)
+        val before = repository.saved.value
+
+        model.send(ServerConfigAction.Use(bancoArin.id))
+        runCurrent()
+        assertEquals(ServerDialog.SwitchConfirm("Banco Arin (staging)"), model.ui.value.dialog)
+        assertEquals(before, repository.saved.value, "nothing changes until the officer confirms")
+
+        model.send(ServerConfigAction.ConfirmSwitch)
+        runCurrent()
+        assertEquals(listOf(false), auth.signOuts, "signed out, but local data and drafts are kept")
+        assertEquals(bancoArin.config, repository.saved.value)
+    }
+
+    @Test
+    fun waitingChangesBlockTheSwitch() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository, signedIn = true, pending = 3)
+        val before = repository.saved.value
+
+        model.send(ServerConfigAction.Use(bancoArin.id))
+        runCurrent()
+        assertEquals(ServerDialog.SwitchBlocked(waiting = 3), model.ui.value.dialog)
+        assertEquals(before, repository.saved.value)
+        assertTrue(auth.signOuts.isEmpty())
+    }
+
+    @Test
+    fun tryAsSelectsTheInstanceAndHandsItsDemoSignInToSignIn() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository()
+        val model = newModel(repository)
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        val events = mutableListOf<ServerConfigEvent>()
+        val job = launch { model.eventFlow.collect { events += it } }
+
+        model.send(ServerConfigAction.TryAs(demo.id, demo.demoAccounts.first().role))
+        runCurrent()
+        assertEquals(demo.config, repository.saved.value)
+        assertEquals(demo.demoAccounts.first(), prefill.pending.value)
+        assertEquals(listOf<ServerConfigEvent>(ServerConfigEvent.ReturnToSignIn), events)
+        job.cancel()
+    }
+
+    @Test
+    fun tryAsAnotherLoginOnTheServerInUseSignsOutAfterConfirmingThenOffersThatLogin() = runTest(dispatcher) {
+        // Same server, signed in: picking another of its demo logins is a change of user, not a no-op.
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        val repository = FakeServerConfigRepository(initial = demo.config)
+        val model = newModel(repository, signedIn = true)
+        val events = mutableListOf<ServerConfigEvent>()
+        val job = launch { model.eventFlow.collect { events += it } }
+        val login = demo.demoAccounts.last()
+
+        model.send(ServerConfigAction.TryAs(demo.id, login.role))
+        runCurrent()
+        assertEquals(ServerDialog.SwitchConfirm(demo.name), model.ui.value.dialog)
+        assertTrue(auth.signOuts.isEmpty(), "nothing happens until the officer confirms")
+
+        model.send(ServerConfigAction.ConfirmSwitch)
+        runCurrent()
+        assertEquals(listOf(false), auth.signOuts, "signed out, local data kept for that same server")
+        assertEquals(login, prefill.pending.value)
+        assertEquals(listOf<ServerConfigEvent>(ServerConfigEvent.ReturnToSignIn), events)
+        job.cancel()
+    }
+
+    @Test
+    fun useOnTheServerAlreadyInUseStillDoesNothing() = runTest(dispatcher) {
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        val model = newModel(FakeServerConfigRepository(initial = demo.config), signedIn = true)
+        model.send(ServerConfigAction.Use(demo.id))
+        runCurrent()
+        assertNull(model.ui.value.dialog)
+        assertTrue(auth.signOuts.isEmpty())
+    }
+
+    @Test
+    fun tappingADemoInstanceOpensItsDetailsInTheAddFormToSaveAsYourOwn() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository()
+        val model = newModel(repository)
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        val before = repository.saved.value
+
+        model.send(ServerConfigAction.ViewDemo(demo.id))
+        runCurrent()
+        val form = assertNotNull(model.stateFlow.value.form)
+        // A copy, never an edit of the shared instance: saving adds a server of the officer's own.
+        assertEquals(null, form.editingId)
+        assertEquals(demo.name, form.fromDemo)
+        assertEquals(demo.name, form.name)
+        assertEquals(demo.config.tenant, form.tenant)
+        assertEquals("${demo.config.protocol}${demo.config.endPoint}", form.address)
+        assertEquals(before, repository.saved.value, "seeing the details switches nothing")
+    }
+
+    @Test
+    fun aDemosOwnDetailsAreTestedAgainstTheServerNotCalledADuplicate() = runTest(dispatcher) {
+        // Device-found 2026-12-09: Test connection on an opened demo said "You've already saved this server" — the
+        // duplicate check counted the very demo the details came from, and the officer never saved it.
+        val model = newModel(FakeServerConfigRepository())
+        val demo = FakeServerConfigRepository.TEST_INSTANCES.first { it.isDemo }
+        model.send(ServerConfigAction.ViewDemo(demo.id))
+        runCurrent()
+        model.send(ServerConfigAction.TestConnection)
+        runCurrent()
+        assertEquals(ConnectionTestResult.Ok, model.stateFlow.value.form?.result)
+    }
+
+    // ── the add / edit form ───────────────────────────────────────────────────────────────────────
+
+    private fun ServerConfigViewModel.fillArin() {
+        send(ServerConfigAction.AddServer)
+        send(ServerConfigAction.FormName("Banco Arin (staging)"))
+        send(ServerConfigAction.FormAddress("https://fineract.bancoarin.mx"))
+        send(ServerConfigAction.FormTenant("arin"))
+    }
+
+    @Test
+    fun saveStaysDisabledUntilATestPassesForExactlyTheseValues() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository()
+        val model = newModel(repository)
+        model.fillArin()
+        runCurrent()
+        assertFalse(model.ui.value.form!!.canSave, "never saved untested")
+
+        model.send(ServerConfigAction.TestConnection)
+        runCurrent()
+        assertEquals(ConnectionTestResult.Ok, model.ui.value.form!!.result)
+        assertTrue(model.ui.value.form!!.canSave)
+
+        model.send(ServerConfigAction.FormTenant("arin2"))
+        runCurrent()
+        assertFalse(model.ui.value.form!!.canSave, "a change after the test needs a new test")
+    }
+
+    @Test
+    fun aFailedTestNamesTheReasonAndKeepsSaveDisabled() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { testResult = ConnectionTestResult.TenantNotFound }
+        val model = newModel(repository)
+        model.fillArin()
+        model.send(ServerConfigAction.TestConnection)
+        runCurrent()
+        assertEquals(ConnectionTestResult.TenantNotFound, model.ui.value.form!!.result)
+        assertFalse(model.ui.value.form!!.canSave)
+        assertEquals("arin", model.ui.value.form!!.tenant, "fields keep their values")
+    }
+
+    @Test
+    fun aServerAlreadySavedIsCaughtBeforeAnyCall() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository)
+        model.fillArin()
+        model.send(ServerConfigAction.TestConnection)
+        runCurrent()
+        assertEquals(ConnectionTestResult.Duplicate, model.ui.value.form!!.result)
+        assertTrue(repository.tested.isEmpty(), "a duplicate is a local check — the server is not called")
+    }
+
+    @Test
+    fun savingStoresTheTestedServerAndClosesTheForm() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository()
+        val model = newModel(repository)
+        model.fillArin()
+        model.send(ServerConfigAction.TestConnection)
+        runCurrent()
+        model.send(ServerConfigAction.SaveServer)
+        runCurrent()
+        val saved = repository.own.value.single()
+        assertEquals("Banco Arin (staging)", saved.name)
+        assertEquals(bancoArin.config, saved.config)
+        assertTrue(saved.testedAtMs != null)
+        assertNull(model.ui.value.form)
+    }
+
+    @Test
+    fun aPlainHttpAddressNeedsTheWarningAcknowledgedBeforeSaving() = runTest(dispatcher) {
         val model = newModel()
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
+        model.send(ServerConfigAction.AddServer)
+        model.send(ServerConfigAction.FormName("Local"))
+        model.send(ServerConfigAction.FormAddress("http://10.0.2.2"))
+        model.send(ServerConfigAction.FormPort("8080"))
+        model.send(ServerConfigAction.FormTenant("default"))
+        model.send(ServerConfigAction.TestConnection)
         runCurrent()
-        assertEquals(emptyMap(), model.form.value.failures, "ServerConfig.LOCALHOST must pass its own rules")
+        assertTrue(model.ui.value.form!!.showsHttpWarning)
+        assertFalse(model.ui.value.form!!.canSave)
+
+        model.send(ServerConfigAction.AcknowledgeHttp)
+        runCurrent()
+        assertTrue(model.ui.value.form!!.canSave)
     }
 
     @Test
-    fun aHostNameWithASchemeIsRejectedOnTheEndpointField() = runTest(dispatcher) {
-        val model = newModel()
-        model.actionChannel.trySend(ServerConfigAction.EndPointChanged("https://demo.mifos.org"))
+    fun editingOpensTheFormFilledAndUntested() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository)
+        model.send(ServerConfigAction.EditServer(bancoArin.id))
         runCurrent()
-        // The scheme belongs in the protocol field; attributing it to Endpoint is what tells the user where.
-        assertEquals(
-            ValidationFailure.MalformedHostname,
-            model.form.value.failures[ServerConfigField.EndPoint],
-        )
+        val form = model.ui.value.form!!
+        assertEquals("Banco Arin (staging)", form.name)
+        assertEquals("https://fineract.bancoarin.mx", form.address)
+        assertEquals(bancoArin.id, form.editingId)
+        assertFalse(form.canSave)
+    }
+
+    // ── delete ────────────────────────────────────────────────────────────────────────────────────
+
+    @Test
+    fun deletingAsksThenRemovesOnlyThatServer() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository)
+        model.send(ServerConfigAction.RequestDelete(bancoArin.id))
+        runCurrent()
+        assertEquals(ServerDialog.DeleteConfirm(bancoArin.id, "Banco Arin (staging)"), model.ui.value.dialog)
+
+        model.send(ServerConfigAction.ConfirmDelete)
+        runCurrent()
+        assertTrue(repository.own.value.isEmpty())
+        assertNull(model.ui.value.dialog)
     }
 
     @Test
-    fun anOutOfRangePortIsAttributedToThePortField() = runTest(dispatcher) {
-        val model = newModel()
-        model.actionChannel.trySend(ServerConfigAction.PortChanged("70000"))
+    fun theServerInUseCannotBeDeletedWhileSignedInToIt() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository(initial = bancoArin.config).apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository, signedIn = true)
+        assertFalse(model.ui.value.canDelete(bancoArin))
+        model.send(ServerConfigAction.RequestDelete(bancoArin.id))
         runCurrent()
-        val failure = model.form.value.failures[ServerConfigField.Port]
-        assertTrue(failure is ValidationFailure.PortOutOfRange, "expected PortOutOfRange, got $failure")
+        assertNull(model.ui.value.dialog)
+        assertEquals(listOf(bancoArin), repository.own.value)
     }
 
-    @Test
-    fun anApiPathMissingItsTrailingSlashIsDistinguishedFromAMissingLeadingSlash() = runTest(dispatcher) {
-        val model = newModel()
-
-        model.actionChannel.trySend(ServerConfigAction.ApiPathChanged("/fineract-provider/api/v1"))
-        runCurrent()
-        assertEquals(
-            ValidationFailure.ApiPathMissingTrailingSlash,
-            model.form.value.failures[ServerConfigField.ApiPath],
-        )
-
-        model.actionChannel.trySend(ServerConfigAction.ApiPathChanged("fineract-provider/api/v1/"))
-        runCurrent()
-        assertEquals(
-            ValidationFailure.ApiPathMissingLeadingSlash,
-            model.form.value.failures[ServerConfigField.ApiPath],
-        )
-    }
-
-    /**
-     * The test the original could not have had: submit must refuse while any field is invalid.
-     *
-     * The original computed five independent error flows and no aggregate, so `UpdateServerConfig`
-     * wrote whatever was in the fields regardless.
-     */
-    @Test
-    fun submitWithAnInvalidFieldDoesNotPersistAnything() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val before = prefs.saved.value
-        val model = newModel(prefs)
-
-        model.actionChannel.trySend(ServerConfigAction.TenantChanged("not valid!"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-
-        assertEquals(before, prefs.saved.value, "an invalid config must not be persisted")
-        assertEquals(
-            ValidationFailure.MalformedTenant,
-            model.form.value.failures[ServerConfigField.Tenant],
-        )
-    }
+    // ── offline ───────────────────────────────────────────────────────────────────────────────────
 
     @Test
-    fun submitWithAValidConfigPersistsIt() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val model = newModel(prefs)
+    fun offlineDisablesTestingAndSwitching() = runTest(dispatcher) {
+        val repository = FakeServerConfigRepository().apply { own.value = listOf(bancoArin) }
+        val model = newModel(repository, online = false)
+        assertTrue(model.ui.value.isOffline)
+        val before = repository.saved.value
 
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
+        model.send(ServerConfigAction.Use(bancoArin.id))
+        model.fillArin()
+        model.send(ServerConfigAction.TestConnection)
         runCurrent()
-
-        assertEquals(ServerConfig.LOCALHOST, prefs.saved.value)
-    }
-
-    /**
-     * Submitting without touching a field still surfaces why it refused.
-     *
-     * Validation is computed on edit, so a never-edited invalid config would otherwise submit with an
-     * empty `failures` map and fail silently.
-     */
-    @Test
-    fun submitRepublishesFailuresEvenWhenNoFieldWasEdited() = runTest(dispatcher) {
-        val model = newModel(
-            FakeServerConfigRepository(initial = FakeServerConfigRepository.TEST_DEFAULT.copy(port = "0")),
-        )
-        assertEquals(emptyMap(), model.form.value.failures, "nothing validated yet")
-
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-
-        assertTrue(
-            model.form.value.failures[ServerConfigField.Port] is ValidationFailure.PortOutOfRange,
-            "submit must publish the failure it refused on",
-        )
-    }
-
-    @Test
-    fun theFieldsAreSeededWithTheStoredConfig() = runTest(dispatcher) {
-        val stored = FakeServerConfigRepository.TEST_DEFAULT.copy(endPoint = "branch.example.org", tenant = "branch")
-        assertEquals(stored, newModel(FakeServerConfigRepository(initial = stored)).form.value.config)
-    }
-
-    @Test
-    fun aFailedSaveIsReportedNotClaimedAsSaved() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository().apply { failSaves = true }
-        val model = newModel(prefs)
-
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-
-        assertEquals(ServerConfigEvent.SaveFailed, model.eventFlow.first())
-        assertEquals(FakeServerConfigRepository.TEST_DEFAULT, prefs.saved.value)
-    }
-
-    /**
-     * A session belongs to the server that issued it. The original signed out before saving a new
-     * server (`prefManager.logOut()`); that is kept — with local data KEPT, so unsynced work survives.
-     */
-    @Test
-    fun savingADifferentServerSignsOutKeepingLocalData() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val model = newModel(prefs)
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-        assertEquals(listOf(false), auth.signOuts)
-        assertEquals(ServerConfigEvent.Saved, model.eventFlow.first())
-    }
-
-    @Test
-    fun resavingTheSameServerDoesNotSignOut() = runTest(dispatcher) {
-        val model = newModel()
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-        assertEquals(emptyList(), auth.signOuts)
-    }
-
-    @Test
-    fun anEditIsNotOverwrittenWhenTheStoredConfigReEmits() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val model = newModel(prefs)
-        model.actionChannel.trySend(ServerConfigAction.TenantChanged("branch"))
-        runCurrent()
-        prefs.saved.value = FakeServerConfigRepository.TEST_DEFAULT.copy(endPoint = "elsewhere.example.org")
-        runCurrent()
-        assertEquals("branch", model.form.value.config.tenant)
-    }
-
-    @Test
-    fun pickingAnInstanceFillsEveryFieldAndExposesItsDemoCredentials() = runTest(dispatcher) {
-        val model = newModel(FakeServerConfigRepository(initial = ServerConfig.LOCALHOST))
-        assertEquals("localhost", model.form.value.selectedInstance?.id)
-        assertEquals(false, model.form.value.selectedInstance?.isDemo, "localhost is not a demo instance")
-
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("test"))
-        runCurrent()
-        assertEquals(FakeServerConfigRepository.TEST_DEFAULT, model.form.value.config)
-        assertEquals(listOf("demo", "boss"), model.form.value.selectedInstance?.demoAccounts?.map { it.username })
-    }
-
-    @Test
-    fun editingAFieldAwayFromEveryInstanceIsACustomServer() = runTest(dispatcher) {
-        val model = newModel()
-        model.actionChannel.trySend(ServerConfigAction.TenantChanged("branch"))
-        runCurrent()
-        assertNull(model.form.value.selectedInstance)
-    }
-
-    @Test
-    fun signedInSwitchingServerAsksFirstAndSavesNothingUntilConfirmed() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val model = newModel(prefs, signedIn)
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-        assertTrue(model.form.value.confirmingSwitch)
-        assertEquals(FakeServerConfigRepository.TEST_DEFAULT, prefs.saved.value, "nothing saved before confirming")
-        assertEquals(emptyList(), auth.signOuts)
-
-        model.actionChannel.trySend(ServerConfigAction.SwitchConfirmed)
-        runCurrent()
-        assertEquals(ServerConfig.LOCALHOST, prefs.saved.value)
-        assertEquals(listOf(false), auth.signOuts)
-        assertFalse(model.form.value.confirmingSwitch)
-    }
-
-    @Test
-    fun cancellingTheSwitchKeepsTheServerAndTheSession() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val model = newModel(prefs, signedIn)
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        model.actionChannel.trySend(ServerConfigAction.SwitchCancelled)
-        runCurrent()
-        assertFalse(model.form.value.confirmingSwitch)
-        assertEquals(FakeServerConfigRepository.TEST_DEFAULT, prefs.saved.value)
-        assertEquals(emptyList(), auth.signOuts)
-    }
-
-    @Test
-    fun signedOutSavesWithoutAsking() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        val model = newModel(prefs)
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        model.actionChannel.trySend(ServerConfigAction.Submit)
-        runCurrent()
-        assertFalse(model.form.value.confirmingSwitch)
-        assertEquals(ServerConfig.LOCALHOST, prefs.saved.value)
-    }
-
-    @Test
-    fun thePickerShowsLoadingUntilTheListLandsAndTheFieldsStayUsable() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        prefs.instancesState.value = ScreenState.Loading
-        val model = newModel(prefs)
-        assertEquals(ScreenState.Loading, model.instances.value)
-        assertEquals(emptyList(), model.form.value.instances, "no instances to pick yet")
-        assertEquals(
-            FakeServerConfigRepository.TEST_DEFAULT,
-            model.form.value.config,
-            "the fields still show the server",
-        )
-
-        prefs.instancesState.value = ScreenState.Content(FakeServerConfigRepository.TEST_INSTANCES)
-        runCurrent()
-        assertEquals("test", model.form.value.selectedInstance?.id)
-    }
-
-    @Test
-    fun aFailedLoadCanBeRetried() = runTest(dispatcher) {
-        val prefs = FakeServerConfigRepository()
-        prefs.instancesState.value = ScreenState.Error(RuntimeException("offline"))
-        val model = newModel(prefs)
-        assertTrue(model.instances.value is ScreenState.Error)
-        model.actionChannel.trySend(ServerConfigAction.RetryInstances)
-        prefs.instancesState.value = ScreenState.Content(FakeServerConfigRepository.TEST_INSTANCES)
-        runCurrent()
-        assertTrue(model.instances.value is ScreenState.Content)
-    }
-
-    @Test
-    fun aSignedInSessionShowsTheLiveServerAndWhoIsSignedIn() = runTest(dispatcher) {
-        val model = newModel(session = signedIn)
-        val live = model.form.value.live
-
-        assertEquals(model.form.value.config, live, "live is the SAVED config")
-        assertEquals("officer", model.form.value.liveUsername)
-    }
-
-    @Test
-    fun editingTheFieldsNeverMovesTheLiveServer() = runTest(dispatcher) {
-        // Live is what the session runs on — a draft is not live until the switch is confirmed.
-        val model = newModel(session = signedIn)
-        val live = model.form.value.live
-
-        model.actionChannel.trySend(ServerConfigAction.InstanceSelected("localhost"))
-        runCurrent()
-
-        assertEquals(live, model.form.value.live)
-        assertTrue(model.form.value.config != live, "the draft moved")
-    }
-
-    @Test
-    fun signInsCopyOfTheScreenHasNoLiveServer() = runTest(dispatcher) {
-        assertEquals(null, newModel().form.value.live)
+        assertEquals(before, repository.saved.value)
+        assertTrue(repository.tested.isEmpty())
+        assertIs<ServerFormState>(model.ui.value.form)
+        assertFalse(model.ui.value.form!!.canTest)
     }
 }

@@ -37,4 +37,12 @@ data class CheckerTaskEntity(
     val entityName: String? = null,
     /** The server id of the resource the request created or changed. */
     val resourceId: String? = null,
+    /** The client the task is about, when it is about one. */
+    val clientId: Long? = null,
+    /** That client's display name. */
+    val clientName: String? = null,
+    /** The loan the task is about, when it is about one. */
+    val loanId: Long? = null,
+    /** The savings account number the task is about, when it is about one. */
+    val savingsAccountNo: String? = null,
 )

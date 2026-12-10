@@ -74,16 +74,16 @@ expect class SecureRandom
 ```
 Platform-specific cryptographically secure random number generator.
 
-<details><summary>Used in the template — <code>core/database/src/androidMain/kotlin/kpt/core/database/encryption/EncryptedDatabaseModule.android.kt:61</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:69</code></summary>
 
 ```kotlin
-            databaseKeyHex(
-                stored = get<Settings>(named("secure")).getStringOrNull(DB_KEY_PREF),
-                randomBytes = { n -> ByteArray(n).also(SecureRandom()::nextBytes) },
-                persist = { get<Settings>(named("secure")).putString(DB_KEY_PREF, it) },
-            ),
-        )
-        SQLCipherLoader.load()
+    // App lock (feature appLock): the passcode + settings, and the gate the shell draws over the app.
+    single {
+        val random = get<SecureRandom>()
+        AppLockRepository(store = get<AppLockStore>(), hasher = PasscodeHasher(randomBytes = random::nextBytes))
+    }
+    single<BiometricUnlock> { DeviceBiometricUnlock(get<BiometricAuthenticator>()) }
+    single { SignOutNotice() }
 ```
 
 </details>

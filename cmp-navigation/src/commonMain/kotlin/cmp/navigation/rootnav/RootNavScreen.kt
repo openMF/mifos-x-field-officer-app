@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -91,7 +92,10 @@ fun RootNavScreen(
     // against the stripe without double-padding. This covers ALL authenticated routes
     // (including Settings, Loans, etc.) without per-screen wiring.
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        KptConnectivityBanner()
+        // Sign-in shows its own offline notice (the D2 frame's `offline_notice`); the app-wide stripe there would say
+        // the same thing twice. Hidden, the stripe also stops claiming the status bar, so sign-in pads it itself.
+        val rootEntry by navController.currentBackStackEntryAsState()
+        KptConnectivityBanner(showBanner = rootEntry?.destination?.hasRoute<SignInRoute>() != true)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -173,7 +177,7 @@ fun RootNavScreen(
         //
         // Re-entry re-runs a LaunchedEffect regardless of its key, so the guard has to be a condition
         // the effect evaluates, never a reason to remove the effect from the tree.
-        val currentRoute = navController.currentDestination?.rootLevelRoute()
+        val currentRoute = routeName(navController.currentDestination?.rootLevelRoute())
         if (currentRoute == targetRoute.toObjectNavigationRoute() &&
             previousStateReference.load() == state
         ) {
@@ -195,6 +199,14 @@ fun RootNavScreen(
         }
     }
 }
+
+/**
+ * A destination's route without its argument template. A route class with arguments registers as
+ * `kpt.feature.signin.SignInRoute?reason={reason}`, while [toObjectNavigationRoute] gives the bare serial name;
+ * comparing the two unstripped made the already-at-target guard above never match for such a route, which re-runs
+ * the navigation on every re-entry — the push-then-pop it exists to prevent.
+ */
+internal fun routeName(route: String?): String? = route?.substringBefore('?')?.substringBefore('/')
 
 private fun NavDestination?.rootLevelRoute(): String? = when {
     this == null -> null
@@ -256,5 +268,5 @@ internal fun rootTargetRoute(state: RootNavState): Any = when (state) {
     RootNavState.ShowOnboarding -> OnboardingRoute
     RootNavState.Auth,
     RootNavState.UserLocked,
-    -> SignInRoute
+    -> SignInRoute()
 }

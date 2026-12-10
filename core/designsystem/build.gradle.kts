@@ -68,3 +68,12 @@ compose.resources {
 // Guarded like feature-deps: a fork that adopted the template BEFORE this seam existed may not have
 // the file yet, and an unconditional apply would fail the whole configuration.
 project.file("module-deps.gradle.kts").takeIf { it.exists() }?.let { apply(from = it) }
+
+// commonTest gets the multiplatform `runComposeUiTest` API and the desktop target the JUnit4 runner that executes
+// it — the same three lines `core-base/ui` declares. Needed to prove KptTheme applies the fork's type scale.
+dependencies {
+    val composeVersion = libs.versions.compose.plugin.get()
+    add("commonTestImplementation", "org.jetbrains.compose.ui:ui-test:$composeVersion")
+    add("desktopTestImplementation", "org.jetbrains.compose.ui:ui-test-junit4:$composeVersion")
+    add("desktopTestImplementation", libs.jb.compose.desktop)
+}

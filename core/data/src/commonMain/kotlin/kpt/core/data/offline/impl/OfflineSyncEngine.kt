@@ -26,6 +26,7 @@ import kpt.core.data.center.impl.toCenter
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterAccounts
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.charge.Charges
 import kpt.core.model.client.Client
 import kpt.core.model.client.ClientAccounts
@@ -105,6 +106,7 @@ internal class EntityStores(
     val centre: Store<Int, CenterWithAssociations>,
     @FromStore(AppStoreIds.CenterGetCenterAccounts) val centreAccounts: Store<Int, CenterAccounts>,
     @FromStore(AppStoreIds.CenterItem) val centreItem: MutableStore<Int, Center>,
+    @FromStore(AppStoreIds.CenterGetCentrePinpointLocations) val centreLocation: Store<Int, List<CentreLocation>>,
     @FromStore(AppStoreIds.GroupGetGroupWithAssociations) val group: Store<Int, GroupWithAssociations>,
     @FromStore(AppStoreIds.GroupGetGroup) val groupRow: Store<Int, Group>,
     @FromStore(AppStoreIds.GroupGetGroupAccounts) val groupAccounts: Store<Int, GroupAccounts>,
@@ -145,7 +147,7 @@ internal class AccountStores(
 
 /**
  * The download walk of Settings → Offline sync, grown out of the original `OfflineDownloadRepository`:
- *  - a centre → its record + accounts → every group,
+ *  - a centre → its record + accounts + meeting place → every group,
  *  - a group → its record + accounts + notes + documents → every client,
  *  - a client → record, accounts, addresses, identifiers, pinpoints, collateral, image, notes,
  *    documents (WITH file contents) and datatable rows → every loan and savings account,
@@ -191,6 +193,9 @@ internal class OfflineSyncEngine(
         val sink = walk.sink
         val run = walk.run
         val centre = walk.fetch("centre") { entities.centre.fresh(target.id) }
+        // The meeting place behind Home's distance and Directions. A tenant without the datatable answers 404 —
+        // that is "no place saved", not a failure.
+        walk.optional { entities.centreLocation.fresh(target.id) }
         val own = walk.fetch("centre accounts") { entities.centreAccounts.fresh(target.id) }
             ?.let { walk.accounts(it.loanAccounts + it.memberLoanAccounts, it.savingsAccounts) } ?: Counts()
         val parent = Parent(RecordKind.CENTRE, target.id, centre?.name ?: target.name)

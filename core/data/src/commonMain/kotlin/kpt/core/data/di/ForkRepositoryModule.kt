@@ -10,13 +10,25 @@
 package kpt.core.data.di
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.crypto.SecureRandom
 import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.network.UnauthorizedHandler
+import kpt.core.base.security.BiometricAuthenticator
+import kpt.core.data.applock.AppLockGate
+import kpt.core.data.applock.AppLockRepository
+import kpt.core.data.applock.BiometricUnlock
+import kpt.core.data.applock.DeviceBiometricUnlock
+import kpt.core.data.applock.PasscodeHasher
+import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.auth.impl.SignOutOnRejectedSession
 import kpt.core.data.offline.OfflineSyncScheduler
 import kpt.core.data.offline.work.WorkManagerOfflineSyncScheduler
+import kpt.core.data.serverconfig.SignInPrefill
+import kpt.core.datastore.applock.AppLockStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.network.mifos.server.toServerConfig
 import kpt.core.store.serverconfig.ServerConfigSource
@@ -36,6 +48,8 @@ import org.koin.dsl.module
  * ```
  */
 val ForkRepositoryModule = module {
+    // "Try as {role}" — server configuration hands a published demo sign-in to sign-in, in memory and once.
+    single { SignInPrefill() }
     // The read PORT `core/store`'s server-config store declares (it cannot depend on
     // core/datastore) — supplied here, as `DataModule` supplies `UserDataSource`.
     // The server is the MAIN runtime network config (core-base NetworkConfigRepository), as the
@@ -50,6 +64,23 @@ val ForkRepositoryModule = module {
         }
     }
     single<SessionSource> { SessionSource { get<ForkPreferencesRepository>().fineractUser } }
+    // App lock (feature appLock): the passcode + settings, and the gate the shell draws over the app.
+    single {
+        val random = get<SecureRandom>()
+        AppLockRepository(store = get<AppLockStore>(), hasher = PasscodeHasher(randomBytes = random::nextBytes))
+    }
+    single<BiometricUnlock> { DeviceBiometricUnlock(get<BiometricAuthenticator>()) }
+    single { SignOutNotice() }
+    single {
+        val scope = get<CoroutineScope>()
+        val user = get<ForkPreferencesRepository>().fineractUser
+        AppLockGate(
+            repository = get(),
+            signedIn = user.map { it.isAuthenticated }
+                .stateIn(scope, SharingStarted.Eagerly, user.value.isAuthenticated),
+            scope = scope,
+        )
+    }
     // RecentRecordsRepositoryImpl, OfflineSyncRepositoryImpl and its OfflineSyncEngine are @RepositoryBinding:
     // each engine store is the SAME qualified store the record's screen reads (its @FromStore), which is
     // what makes "synced" mean "opens offline".

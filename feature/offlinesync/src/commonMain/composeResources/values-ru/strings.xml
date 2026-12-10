@@ -140,4 +140,24 @@
         <item quantity="many">%1$d дней назад</item>
         <item quantity="other">%1$d дня назад</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">Подготовка к работе офлайн</string>
+    <string name="feature_offlinesync_first_run_body">Скачайте всё нужное на сегодня, чтобы работать в сёлах без связи.</string>
+    <string name="feature_offlinesync_first_run_office">Ваши отделения: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">Кредитные и сберегательные продукты</string>
+    <string name="feature_offlinesync_first_run_permissions">Ваши разрешения</string>
+    <string name="feature_offlinesync_first_run_size">Около %1$s · лучше по Wi-Fi</string>
+    <string name="feature_offlinesync_first_run_download">Скачать сейчас</string>
+    <string name="feature_offlinesync_first_run_later">Позже</string>
+    <string name="feature_offlinesync_first_run_downloading">Подготовка…</string>
+    <string name="feature_offlinesync_first_run_progress">%1$d из %2$d клиентов · %3$s из %4$s</string>
+    <string name="feature_offlinesync_first_run_background">Можно продолжать — загрузка завершится в фоне.</string>
+    <string name="feature_offlinesync_first_run_paused">Загрузка приостановлена</string>
+    <string name="feature_offlinesync_first_run_paused_line">Нет соединения. Загрузка продолжится сама, когда вы снова будете в сети.</string>
+    <string name="feature_offlinesync_first_run_continue">Продолжить</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d клиент</item>
+        <item quantity="other">%1$d клиентов</item>
+    </plurals>
 </resources>

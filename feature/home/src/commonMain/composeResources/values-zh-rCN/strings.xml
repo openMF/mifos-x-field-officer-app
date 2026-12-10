@@ -60,107 +60,205 @@
     <string name="feature_home_dashboard_greeting_morning">早上好，%1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">下午好，%1$s</string>
     <string name="feature_home_dashboard_greeting_evening">晚上好，%1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">我的客户组合</string>
-    <string name="feature_home_dashboard_scope_office">网点：%1$s</string>
-    <string name="feature_home_dashboard_collections_title">今日收款</string>
-    <string name="feature_home_dashboard_collections_due_clients">今日到期客户</string>
-    <string name="feature_home_dashboard_collections_due_amount">今日到期</string>
-    <string name="feature_home_dashboard_collections_empty">今日无收款</string>
-    <string name="feature_home_dashboard_collections_open">打开收款表</string>
-    <string name="feature_home_dashboard_queue_title">工作队列</string>
-    <string name="feature_home_dashboard_queue_checker">待复核任务</string>
     <string name="feature_home_dashboard_queue_approval">待审批贷款</string>
     <string name="feature_home_dashboard_queue_disbursal">已审批，待放款</string>
     <string name="feature_home_dashboard_queue_pending_clients">待激活客户</string>
-    <string name="feature_home_dashboard_queue_reschedules">待处理的重新安排申请</string>
-    <string name="feature_home_dashboard_queue_drafts">我的未同步草稿</string>
-    <string name="feature_home_dashboard_meetings_title">今日会议</string>
-    <string name="feature_home_dashboard_meetings_empty">今日无安排</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d 个小组</string>
-    <string name="feature_home_dashboard_portfolio_title">客户组合概览</string>
-    <string name="feature_home_dashboard_tile_active_clients">活跃客户</string>
-    <string name="feature_home_dashboard_tile_active_loans">活跃贷款</string>
-    <string name="feature_home_dashboard_tile_outstanding">未偿余额</string>
-    <string name="feature_home_dashboard_tile_overdue">逾期</string>
-    <string name="feature_home_dashboard_tile_in_arrears">拖欠贷款</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">储蓄余额</string>
-    <string name="feature_home_dashboard_tile_groups">小组</string>
-    <string name="feature_home_dashboard_tile_centers">中心</string>
-    <string name="feature_home_dashboard_quick_actions_title">快捷操作</string>
-    <string name="feature_home_dashboard_qa_new_client">新建客户</string>
-    <string name="feature_home_dashboard_qa_new_group">新建小组</string>
-    <string name="feature_home_dashboard_qa_new_center">新建中心</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">收款表</string>
-    <string name="feature_home_dashboard_qa_run_reports">运行报表</string>
-    <string name="feature_home_dashboard_qa_search">搜索</string>
-    <string name="feature_home_dashboard_qa_path_tracker">路径追踪</string>
-    <string name="feature_home_dashboard_settings">设置</string>
-    <string name="feature_home_dashboard_profile">个人资料</string>
     <string name="feature_home_dashboard_loan_queue_empty">此队列中没有贷款</string>
-    <string name="feature_home_dashboard_queue_pending_badge">%1$d 项待处理</string>
-    <string name="feature_home_dashboard_meetings_summary">已安排 %1$d 项 · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">%1$d 位活跃客户</string>
-    <string name="feature_home_dashboard_summary_active_loans">%1$d 笔活跃贷款</string>
-    <string name="feature_home_dashboard_summary_outstanding">未偿 %1$s</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">客户组合未偿总额</string>
-    <string name="feature_home_dashboard_card_error">无法加载此卡片</string>
-    <string name="feature_home_dashboard_retry">重试</string>
-    <string name="feature_home_dashboard_error_title">无法加载今日信息</string>
-    <string name="feature_home_dashboard_error_body">请检查网络连接后重试。快捷操作仍可使用。</string>
-    <string name="feature_home_dashboard_card_error_body">此部分未能刷新，其他卡片不受影响。</string>
-    <string name="feature_home_dashboard_retry_sync">重新同步</string>
-    <string name="feature_home_dashboard_offline_label">离线</string>
-    <string name="feature_home_dashboard_offline_body">请检查网络连接后重试。快捷操作和本设备上保存的记录可离线使用。</string>
-    <string name="feature_home_dashboard_offline_banner_title">离线工作中</string>
-    <string name="feature_home_dashboard_offline_banner_body">新录入会保存在本设备上，恢复联网后自动同步。</string>
-    <string name="feature_home_dashboard_offline_enabled">支持离线</string>
-    <string name="feature_home_dashboard_collections_loans_due">今日到期贷款</string>
-    <string name="feature_home_dashboard_collections_loans_value">%1$d 笔贷款</string>
-    <string name="feature_home_dashboard_collections_hero_meta">%1$d 位客户 · %2$d 笔贷款</string>
-    <string name="feature_home_dashboard_recent_title">最近打开</string>
-    <string name="feature_home_dashboard_recent_kind_client">客户</string>
-    <string name="feature_home_dashboard_recent_kind_group">小组</string>
-    <string name="feature_home_dashboard_recent_kind_center">中心</string>
-    <string name="feature_home_dashboard_recent_kind_loan">贷款</string>
-    <string name="feature_home_dashboard_time_just_now">刚刚</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d 分钟前</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d 小时前</string>
-    <string name="feature_home_dashboard_time_yesterday">昨天</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d 天前</string>
-    <string name="feature_home_dashboard_collections_collected_today">今日已收</string>
-    <string name="feature_home_dashboard_collections_goal">目标：%1$s</string>
-    <string name="feature_home_dashboard_collections_remains">剩余：%1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">完成目标 %1$s</string>
-    <string name="feature_home_dashboard_collections_percent_collected">已收 %1$s</string>
-    <string name="feature_home_dashboard_collections_collected">已收</string>
-    <string name="feature_home_dashboard_collections_overdue">逾期客户</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">逾期</string>
-    <string name="feature_home_dashboard_summary_collected">已收 %1$s</string>
-    <string name="feature_home_dashboard_summary_overdue">逾期 %1$d</string>
-    <string name="feature_home_dashboard_queue_view_all">查看全部</string>
-    <string name="feature_home_dashboard_meeting_center_groups">中心 · %1$d 个小组</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">按计划</string>
-    <string name="feature_home_dashboard_meeting_upcoming">即将开始</string>
-    <string name="feature_home_dashboard_meeting_today">今天</string>
-    <string name="feature_home_dashboard_tile_par_target">目标 &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">缓存：%1$s</string>
-    <string name="feature_home_dashboard_recent_cached">离线缓存 · %1$d 条记录</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d 项可用</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">拒绝访问</string>
-    <string name="feature_home_dashboard_error_kind_not_found">未找到</string>
-    <string name="feature_home_dashboard_error_kind_rejected">请求被拒绝</string>
-    <string name="feature_home_dashboard_error_kind_server">服务器错误</string>
-    <string name="feature_home_dashboard_error_kind_offline">无网络连接</string>
-    <string name="feature_home_dashboard_error_kind_timeout">超时</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">已退出登录</string>
-    <string name="feature_home_dashboard_error_kind_busy">请求过多</string>
-    <string name="feature_home_dashboard_error_kind_failed">同步失败</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">搜索客户、小组、贷款</string>
+    <string name="feature_home_d4_search_hint_branch">搜索分行、信贷员、贷款</string>
+    <string name="feature_home_d4_search_hint_viewer">搜索客户、报表</string>
+    <string name="feature_home_d4_due_amount">待收 %1$s</string>
+    <string name="feature_home_d4_no_collections">今日无待收款</string>
+    <string name="feature_home_d4_next_stop">下一站</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">开始收款</string>
+    <string name="feature_home_d4_no_meetings">今日无会议 · 下次 %1$s</string>
+    <string name="feature_home_d4_no_meetings_soon">今日无会议</string>
+    <string name="feature_home_d4_your_actions">你的操作</string>
+    <string name="feature_home_d4_more">更多</string>
+    <string name="feature_home_d4_act_collect">收款</string>
+    <string name="feature_home_d4_act_repayment">还款</string>
+    <string name="feature_home_d4_act_deposit">存款</string>
+    <string name="feature_home_d4_act_new_client">新客户</string>
+    <string name="feature_home_d4_act_loan_application">贷款申请</string>
+    <string name="feature_home_d4_act_open_savings">开立储蓄</string>
+    <string name="feature_home_d4_act_add_note">添加备注</string>
+    <string name="feature_home_d4_act_upload_document">上传文件</string>
+    <string name="feature_home_d4_needs_attention">需要关注</string>
+    <string name="feature_home_d4_overdue_followups">逾期跟进</string>
+    <string name="feature_home_d4_repayments_due_today">今日到期还款</string>
+    <string name="feature_home_d4_all_caught_up">全部处理完毕</string>
+    <string name="feature_home_d4_waiting_for_approval">等待审批</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">待审批</string>
+    <string name="feature_home_d4_submission_client">新客户 · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">待激活</string>
+    <string name="feature_home_d4_chip_pending">待处理</string>
+    <string name="feature_home_d4_chip_activation">激活</string>
+    <string name="feature_home_d4_recent_clients">最近的客户</string>
+    <string name="feature_home_d4_your_reports">你的报表</string>
+    <string name="feature_home_d4_create">创建</string>
+    <string name="feature_home_d4_needs_your_action">等待你审批</string>
+    <string name="feature_home_d4_view_all_count">查看全部 %1$d 项</string>
+    <string name="feature_home_d4_approve">批准</string>
+    <string name="feature_home_d4_approval_meta">由 %1$s 提交</string>
+    <string name="feature_home_d4_approve_confirm_title">批准此项？</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s，由 %2$s 提交。</string>
+    <string name="feature_home_d4_cancel">取消</string>
+    <string name="feature_home_d4_act_approve_loans">审批贷款</string>
+    <string name="feature_home_d4_act_activate_clients">激活客户</string>
+    <string name="feature_home_d4_act_disburse">放款</string>
+    <string name="feature_home_d4_act_reports">分行报表</string>
+    <string name="feature_home_d4_branch_today">今日分行</string>
+    <string name="feature_home_d4_branch_collected">已收款</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">查找客户</string>
+    <string name="feature_home_d4_first_sync">正在准备数据 · %1$d / %2$d 位客户</string>
+    <string name="feature_home_d4_sync_failed">%1$d 项更改无法同步</string>
+    <string name="feature_home_d4_retry">重试</string>
+    <string name="feature_home_d4_error_title">无法加载今日内容</string>
+    <string name="feature_home_d4_error_body">请检查网络连接后重试。快捷操作仍可使用。</string>
+    <string name="feature_home_d4_menu_profile">个人资料</string>
+    <string name="feature_home_d4_menu_settings">设置</string>
+    <string name="feature_home_d4_menu_offline_sync">离线与同步</string>
+    <string name="feature_home_d4_menu_path_tracking">路线追踪</string>
+    <string name="feature_home_d4_menu_help">帮助</string>
+    <string name="feature_home_d4_menu_sign_out">退出登录</string>
+    <string name="feature_home_d4_avatar_cd">%1$s，账户菜单</string>
+    <string name="feature_home_d4_sync_cd_synced">已全部同步</string>
+    <string name="feature_home_d4_sync_cd_offline">离线</string>
+    <string name="feature_home_d4_sync_cd_failed">同步失败</string>
+    <string name="feature_home_d4_loading_cd">正在加载今日内容</string>
+    <string name="feature_home_d4_all_actions">全部操作</string>
+    <string name="feature_home_d4_close">关闭</string>
+    <string name="feature_home_d4_section_collect_money">收款</string>
+    <string name="feature_home_d4_section_clients">客户</string>
+    <string name="feature_home_d4_section_loans">贷款</string>
+    <string name="feature_home_d4_section_savings">储蓄</string>
+    <string name="feature_home_d4_section_records">记录</string>
+    <string name="feature_home_d4_aa_collection_sheet">收款表</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">记录中心会议的还款和出席</string>
+    <string name="feature_home_d4_aa_loan_repayment">贷款还款</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">记录一笔现金或 UPI 还款</string>
+    <string name="feature_home_d4_aa_savings_deposit">储蓄存款</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">记录自愿或强制存款</string>
+    <string name="feature_home_d4_aa_new_client">新客户</string>
+    <string name="feature_home_d4_aa_new_client_d">登记成员并提交激活</string>
+    <string name="feature_home_d4_aa_edit_client">编辑客户</string>
+    <string name="feature_home_d4_aa_edit_client_d">更新电话、地址或小组</string>
+    <string name="feature_home_d4_aa_add_photo">添加照片</string>
+    <string name="feature_home_d4_aa_add_photo_d">拍摄头像或经营场所照片</string>
+    <string name="feature_home_d4_aa_close_client">注销客户</string>
+    <string name="feature_home_d4_aa_close_client_d">所有账户结清后申请注销</string>
+    <string name="feature_home_d4_aa_new_loan_application">新贷款申请</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">拟定贷款条件并提交审批</string>
+    <string name="feature_home_d4_aa_request_re_age">申请重新安排</string>
+    <string name="feature_home_d4_aa_request_re_age_d">为逾期分期提出新的还款计划</string>
+    <string name="feature_home_d4_aa_open_savings_account">开立储蓄账户</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">创建个人或小组储蓄账户</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">开立定期存款</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">设置固定的每月储蓄计划</string>
+    <string name="feature_home_d4_aa_add_note">添加备注</string>
+    <string name="feature_home_d4_aa_add_note_d">记录对客户或中心的走访</string>
+    <string name="feature_home_d4_aa_upload_document">上传文件</string>
+    <string name="feature_home_d4_aa_upload_document_d">扫描 Aadhaar、选民证或已签名表格</string>
+    <string name="feature_home_d4_aa_permission_note">审批、激活和放款需要您没有的权限。</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="other">%1$d 场会议</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="other">%1$d 位客户</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="other">%1$d 位客户到期 · 到期 %2$s</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="other">%1$d 笔贷款</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="other">%1$d 项待审批</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="other">%1$d 项更改等待同步</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>周一</item>
+        <item>周二</item>
+        <item>周三</item>
+        <item>周四</item>
+        <item>周五</item>
+        <item>周六</item>
+        <item>周日</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">审批与放款</string>
+    <string name="feature_home_d4_aa_approve_loans_d">审核并批准已提交的贷款</string>
+    <string name="feature_home_d4_aa_activate_clients_d">激活等待激活的客户</string>
+    <string name="feature_home_d4_aa_disburse_d">发放已批准的贷款</string>
+    <string name="feature_home_d5_back">返回</string>
+    <string name="feature_home_d5_clear_query">清除搜索</string>
+    <string name="feature_home_d5_recent_searches">最近搜索</string>
+    <string name="feature_home_d5_clear_all">全部清除</string>
+    <string name="feature_home_d5_remove_recent">从最近搜索中移除 %1$s</string>
+    <string name="feature_home_d5_recently_opened">最近打开</string>
+    <string name="feature_home_d5_no_recents">按姓名、账号或电话搜索。</string>
+    <string name="feature_home_d5_chip_all">全部</string>
+    <string name="feature_home_d5_chip_clients">客户</string>
+    <string name="feature_home_d5_chip_groups">小组</string>
+    <string name="feature_home_d5_chip_centres">中心</string>
+    <string name="feature_home_d5_chip_loans">贷款</string>
+    <string name="feature_home_d5_chip_savings">储蓄</string>
+    <string name="feature_home_d5_group_header">%1$s · %2$d</string>
+    <string name="feature_home_d5_see_all">查看全部 %1$d 项</string>
+    <string name="feature_home_d5_status_active">有效</string>
+    <string name="feature_home_d5_status_pending">待处理</string>
+    <string name="feature_home_d5_status_closed">已关闭</string>
+    <string name="feature_home_d5_no_results">没有与“%1$s”匹配的结果</string>
+    <string name="feature_home_d5_no_results_hint">请检查拼写，或尝试姓名或账号。</string>
+    <string name="feature_home_d5_search_all_types">搜索所有类型</string>
+    <string name="feature_home_d5_offline">离线 · 本设备上的结果</string>
+    <string name="feature_home_d5_server_error">无法连接服务器 · 正在显示本设备上的结果</string>
+    <string name="feature_home_d5_retry">重试</string>
+    <string name="feature_home_d5_loading">正在搜索</string>
+    <string name="feature_home_d5_filter">筛选搜索结果</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">今天</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">需要网络</string>
+    <string name="feature_home_d4_documents_missing">缺少证件</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">所有客户都有身份证件</string>
+    <string name="feature_home_d4_directions">路线</string>
+    <string name="feature_home_d4_distance_km">%1$s 公里</string>
+    <string name="feature_home_d4_cd_directions">前往%1$s的路线</string>
+    <string name="feature_home_d4_approval_savings">储蓄 · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s</string>
+    <string name="feature_home_d4_kyc_verified">已完成身份核验</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">你的贷款组合</string>
+    <string name="feature_home_d4_portfolio_branch">网点贷款组合</string>
+    <string name="feature_home_d4_portfolio_outstanding">未偿余额</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
+    <string name="feature_home_d4_portfolio_no_loans">没有有效贷款</string>
+    <string name="feature_home_d4_portfolio_from_device">来自已下载的贷款</string>
+    <string name="feature_home_d4_portfolio_updated">更新于 %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="other">%1$d 笔有效贷款</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="other">%1$d 位客户</item>
     </plurals>
 </resources>

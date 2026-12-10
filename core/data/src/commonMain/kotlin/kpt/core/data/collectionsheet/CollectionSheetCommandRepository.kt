@@ -9,11 +9,15 @@
  */
 package kpt.core.data.collectionsheet
 
+import kotlinx.coroutines.flow.Flow
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.model.collectionsheet.CollectionRunDraft
+import kpt.core.model.collectionsheet.CollectionRunResult
 import kpt.core.model.collectionsheet.CollectionSheetPayload
 import kpt.core.model.collectionsheet.IndividualCollectionSheetPayload
 import kpt.core.model.collectionsheet.ProductiveCollectionSheetPayload
 import kpt.core.model.collectionsheet.RequestCollectionSheetPayload
+import kpt.core.model.collectionsheet.RunRepayment
 import kpt.core.model.shared.GenericResponse
 
 /**
@@ -49,4 +53,21 @@ interface CollectionSheetCommandRepository {
 
     /** Submits a group's collection sheet. */
     suspend fun submitCollectionSheet(groupId: Int, payload: CollectionSheetPayload?): MutationResult<GenericResponse>
+
+    /**
+     * Sends a collection run through the sheet it belongs to — the same call for a live Save and for a late send from
+     * the outbox. It first reads the server's sheet for the run's date and leaves out any repayment the server no
+     * longer owes (collected elsewhere since), so a late send never posts twice.
+     *
+     * THROWS rather than returning a failure, because the outbox marks a draft sent when its block returns:
+     * [CollectionRunException.Offline] when there is no connection (the run is kept and sent later),
+     * [CollectionRunException.Rejected] when the server refuses it (shown, never queued).
+     */
+    suspend fun submitRun(draft: CollectionRunDraft): CollectionRunResult
+
+    /**
+     * What this phone has sent for [date] (`yyyy-MM-dd`): one entry per loan — what was posted, and amount 0 for
+     * people marked Not paid. Emits again after every send, so the Today list shows Collected / Partly at once.
+     */
+    fun visitsOn(date: String): Flow<List<RunRepayment>>
 }

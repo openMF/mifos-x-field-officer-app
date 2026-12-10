@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Сбор</string>
+    <string name="feature_collect_title">Сбор</string>
+    <string name="feature_collect_filter">Фильтр сборов</string>
+    <string name="feature_collect_due">К оплате: %1$s</string>
+    <string name="feature_collect_offline">Офлайн · с этого телефона</string>
+    <string name="feature_collect_filter_all">Все</string>
+    <string name="feature_collect_filter_not_yet">Ещё нет</string>
+    <string name="feature_collect_filter_overdue">Просрочено</string>
+    <string name="feature_collect_meetings_today">Встречи сегодня</string>
+    <string name="feature_collect_members">Участников: %1$d</string>
+    <string name="feature_collect_start">Начать</string>
+    <string name="feature_collect_individual_due">Индивидуальные клиенты к оплате · %1$d</string>
+    <string name="feature_collect_collect_all">Собрать со всех</string>
+    <string name="feature_collect_loans_one">1 заём</string>
+    <string name="feature_collect_loans_many">Займов: %1$d</string>
+    <string name="feature_collect_days_late">Дней просрочки: %1$d</string>
+    <string name="feature_collect_status_not_yet">Ещё нет</string>
+    <string name="feature_collect_nothing_title">Сегодня собирать нечего</string>
+    <string name="feature_collect_nothing_body">В этот день нет встреч и клиентов к оплате.</string>
+    <string name="feature_collect_change_scope">Сменить отделение или дату</string>
+    <string name="feature_collect_sheet_error">Не удалось загрузить лист сбора.</string>
+    <string name="feature_collect_retry">Повторить</string>
+    <string name="feature_collect_scope_title">Чьи сборы</string>
+    <string name="feature_collect_scope_apply">Показать</string>
+    <string name="feature_collect_individual_place">Индивидуальные клиенты</string>
+    <string name="feature_collect_present">Присутствует</string>
+    <string name="feature_collect_absent">Отсутствует</string>
+    <string name="feature_collect_loan_due">%1$s · к оплате %2$s</string>
+    <string name="feature_collect_loan_due_late">%1$s · к оплате %2$s с просрочкой</string>
+    <string name="feature_collect_collected_amount">Собрано %1$s</string>
+    <string name="feature_collect_part_of">%1$s из %2$s</string>
+    <string name="feature_collect_paid_in_full">Оплачено полностью</string>
+    <string name="feature_collect_part">Частично…</string>
+    <string name="feature_collect_not_paid">Не оплачено</string>
+    <string name="feature_collect_chip_part">Частично</string>
+    <string name="feature_collect_chip_paid">Оплачено</string>
+    <string name="feature_collect_mark_all">Отметить всех как оплативших</string>
+    <string name="feature_collect_footer">Собрано %1$d из %2$d · %3$s</string>
+    <string name="feature_collect_footer_none">Собрано %1$d из %2$d</string>
+    <string name="feature_collect_review">Проверить</string>
+    <string name="feature_collect_mark_all_title">Отметить людей (%1$d) как оплативших полностью?</string>
+    <string name="feature_collect_mark_all_body">%1$s будет записано как собранное наличными. До сохранения можно изменить любого.</string>
+    <string name="feature_collect_cancel">Отмена</string>
+    <string name="feature_collect_done">Готово</string>
+    <string name="feature_collect_collected">Собрано</string>
+    <string name="feature_collect_payment_type">Способ оплаты</string>
+    <string name="feature_collect_receipt">Номер квитанции (необязательно)</string>
+    <string name="feature_collect_amount_error">Введите сумму не больше задолженности.</string>
+    <string name="feature_collect_amount_step">Этот кредит принимает суммы кратные %1$s.</string>
+    <string name="feature_collect_nothing_entered">Введите сумму хотя бы для одного займа.</string>
+    <string name="feature_collect_review_title">Проверка сбора</string>
+    <string name="feature_collect_loans_repaid">Погашено займов: %1$d</string>
+    <string name="feature_collect_loans_repaid_one">Погашен 1 заём</string>
+    <string name="feature_collect_not_collected">Не собрано · людей: %1$d</string>
+    <string name="feature_collect_not_collected_one">Не собрано · 1 человек</string>
+    <string name="feature_collect_short_payments">Неполные платежи</string>
+    <string name="feature_collect_cash_in_hand">Наличные на руках · %1$s</string>
+    <string name="feature_collect_save_hint">Без сети сбор сохранится на телефоне и отправится позже.</string>
+    <string name="feature_collect_save">Сохранить сбор</string>
+    <string name="feature_collect_no_permission">Вы видите этот сбор, но для сохранения нужно разрешение на сохранение листов сбора.</string>
+    <string name="feature_collect_rejected">Сервер не принял этот сбор: %1$s</string>
+    <string name="feature_collect_saved_title">Сохранено на этом телефоне</string>
+    <string name="feature_collect_saved_body">Сейчас нет сети. Ваш сбор в безопасности и отправится автоматически, когда вы снова будете в сети.</string>
+    <string name="feature_collect_waiting">Ожидает отправки</string>
+    <string name="feature_collect_open_drafts">Открыть синхронизацию и черновики</string>
+    <string name="feature_collect_back_to_today">Назад к сегодня</string>
+    <string name="feature_collect_sent_title">Сбор отправлен</string>
+    <string name="feature_collect_sent_body">Записано платежей: %1$d.</string>
+    <string name="feature_collect_sent_body_one">Записан 1 платёж.</string>
+    <string name="feature_collect_sent_dropped">Уже оплачены и пропущены: %1$d.</string>
+    <string name="feature_collect_sent">Отправлено</string>
+    <string name="feature_collect_people">%1$s · людей: %2$d</string>
+    <string name="feature_collect_people_one">%1$s · 1 человек</string>
+    <string name="feature_collect_back">Назад</string>
+    <string name="feature_collect_office">Отделение</string>
+    <string name="feature_collect_officer">Кредитный специалист</string>
+    <string name="feature_collect_everyone">Все в отделении</string>
+    <string name="feature_collect_day">День</string>
+    <string name="feature_collect_previous_day">Предыдущий день</string>
+    <string name="feature_collect_next_day">Следующий день</string>
+    <string name="feature_collect_share_receipt">Поделиться квитанцией</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+Записано платежей: %4$d.</string>
+    <string name="feature_collect_search">Поиск сборов</string>
+    <string name="feature_collect_search_hint">Поиск по имени</string>
+    <string name="feature_collect_close_search">Закрыть поиск</string>
+    <string name="feature_collect_account_number">Номер счёта</string>
+    <string name="feature_collect_cheque_number">Номер чека</string>
+    <string name="feature_collect_routing_code">Код маршрутизации</string>
+    <string name="feature_collect_bank_number">Номер банка</string>
+    <string name="feature_collect_visited">Посещено %1$d из %2$d</string>
+    <string name="feature_collect_filter_partly">Частично</string>
+    <string name="feature_collect_status_collected">Собрано</string>
+    <string name="feature_collect_status_partly">Частично</string>
+    <string name="feature_collect_count_of">%1$d из %2$d</string>
+    <string name="feature_collect_continue">Продолжить</string>
+    <string name="feature_collect_attendance">Посещаемость</string>
+    <string name="feature_collect_nothing_collected">Пока ничего не собрано</string>
+    <string name="feature_collect_sent_nothing">Визит записан. Отправлять нечего.</string>
+    <string name="feature_collect_not_paid_count">Не оплатили: %1$d</string>
+    <string name="feature_collect_receipt_title">Квитанция о сборе</string>
+    <string name="feature_collect_receipt_place">Место</string>
+    <string name="feature_collect_receipt_date">Дата</string>
+    <string name="feature_collect_receipt_reference">Номер</string>
+    <string name="feature_collect_receipt_status">Статус</string>
+    <string name="feature_collect_receipt_client">Клиент</string>
+    <string name="feature_collect_receipt_loan">Кредит</string>
+    <string name="feature_collect_receipt_paid_by">Способ оплаты</string>
+    <string name="feature_collect_receipt_amount">Сумма</string>
+    <string name="feature_collect_receipt_total">Итого</string>
+    <string-array name="feature_collect_weekdays">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>вс</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>янв</item>
+        <item>фев</item>
+        <item>мар</item>
+        <item>апр</item>
+        <item>мая</item>
+        <item>июн</item>
+        <item>июл</item>
+        <item>авг</item>
+        <item>сен</item>
+        <item>окт</item>
+        <item>ноя</item>
+        <item>дек</item>
+    </string-array>
+</resources>

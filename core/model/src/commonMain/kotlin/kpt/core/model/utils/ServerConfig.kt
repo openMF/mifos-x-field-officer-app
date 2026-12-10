@@ -94,6 +94,8 @@ data class ServerInstance(
     val config: ServerConfig,
     /** The published demo sign-ins; empty for a real server. */
     val demoAccounts: List<DemoCredentials> = emptyList(),
+    /** For a server the officer added: when its last connection test passed (epoch ms). Null for a published one. */
+    val testedAtMs: Long? = null,
 ) {
     /** True for a published demo server. */
     val isDemo: Boolean get() = demoAccounts.isNotEmpty()

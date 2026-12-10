@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Tahsilat</string>
+    <string name="feature_collect_title">Tahsilat</string>
+    <string name="feature_collect_filter">Tahsilatları filtrele</string>
+    <string name="feature_collect_due">%1$s ödenecek</string>
+    <string name="feature_collect_offline">Çevrimdışı · bu telefondan</string>
+    <string name="feature_collect_filter_all">Tümü</string>
+    <string name="feature_collect_filter_not_yet">Henüz değil</string>
+    <string name="feature_collect_filter_overdue">Gecikmiş</string>
+    <string name="feature_collect_meetings_today">Bugünkü toplantılar</string>
+    <string name="feature_collect_members">%1$d üye</string>
+    <string name="feature_collect_start">Başla</string>
+    <string name="feature_collect_individual_due">Bireysel müşteriler ödenecek · %1$d</string>
+    <string name="feature_collect_collect_all">Herkesten tahsil et</string>
+    <string name="feature_collect_loans_one">1 kredi</string>
+    <string name="feature_collect_loans_many">%1$d kredi</string>
+    <string name="feature_collect_days_late">%1$d gün gecikme</string>
+    <string name="feature_collect_status_not_yet">Henüz değil</string>
+    <string name="feature_collect_nothing_title">Bugün tahsil edilecek bir şey yok</string>
+    <string name="feature_collect_nothing_body">Bu günde toplantı ya da ödemesi olan müşteri yok.</string>
+    <string name="feature_collect_change_scope">Şubeyi veya tarihi değiştir</string>
+    <string name="feature_collect_sheet_error">Tahsilat listesi yüklenemedi.</string>
+    <string name="feature_collect_retry">Tekrar dene</string>
+    <string name="feature_collect_scope_title">Kimin tahsilatları</string>
+    <string name="feature_collect_scope_apply">Göster</string>
+    <string name="feature_collect_individual_place">Bireysel müşteriler</string>
+    <string name="feature_collect_present">Var</string>
+    <string name="feature_collect_absent">Yok</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s ödenecek</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s ödenecek, gecikme dahil</string>
+    <string name="feature_collect_collected_amount">%1$s tahsil edildi</string>
+    <string name="feature_collect_part_of">%1$s / %2$s</string>
+    <string name="feature_collect_paid_in_full">Tamamı ödendi</string>
+    <string name="feature_collect_part">Kısmi…</string>
+    <string name="feature_collect_not_paid">Ödenmedi</string>
+    <string name="feature_collect_chip_part">Kısmi</string>
+    <string name="feature_collect_chip_paid">Ödendi</string>
+    <string name="feature_collect_mark_all">Hepsini ödendi olarak işaretle</string>
+    <string name="feature_collect_footer">%1$d / %2$d tahsil edildi · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d / %2$d tahsil edildi</string>
+    <string name="feature_collect_review">Gözden geçir</string>
+    <string name="feature_collect_mark_all_title">%1$d kişi tamamen ödedi olarak işaretlensin mi?</string>
+    <string name="feature_collect_mark_all_body">%1$s nakit tahsil edildi olarak kaydedilecek. Kaydetmeden önce herkesi yine değiştirebilirsiniz.</string>
+    <string name="feature_collect_cancel">İptal</string>
+    <string name="feature_collect_done">Tamam</string>
+    <string name="feature_collect_collected">Tahsil edildi</string>
+    <string name="feature_collect_payment_type">Ödeme türü</string>
+    <string name="feature_collect_receipt">Makbuz numarası (isteğe bağlı)</string>
+    <string name="feature_collect_amount_error">Borçtan fazla olmayan bir tutar girin.</string>
+    <string name="feature_collect_amount_step">Bu kredi tutarları %1$s katları halinde kabul eder.</string>
+    <string name="feature_collect_nothing_entered">En az bir kredi için tutar girin.</string>
+    <string name="feature_collect_review_title">Tahsilatı gözden geçir</string>
+    <string name="feature_collect_loans_repaid">%1$d kredi ödendi</string>
+    <string name="feature_collect_loans_repaid_one">1 kredi ödendi</string>
+    <string name="feature_collect_not_collected">Tahsil edilmedi · %1$d kişi</string>
+    <string name="feature_collect_not_collected_one">Tahsil edilmedi · 1 kişi</string>
+    <string name="feature_collect_short_payments">Eksik ödemeler</string>
+    <string name="feature_collect_cash_in_hand">Eldeki nakit · %1$s</string>
+    <string name="feature_collect_save_hint">Ağ yoksa telefonunuza kaydedilir ve sonra gönderilir.</string>
+    <string name="feature_collect_save">Tahsilatı kaydet</string>
+    <string name="feature_collect_no_permission">Bu tahsilatı görebilirsiniz, ancak kaydetmek için tahsilat listesi kaydetme izni gerekir.</string>
+    <string name="feature_collect_rejected">Sunucu bu tahsilatı kabul etmedi: %1$s</string>
+    <string name="feature_collect_saved_title">Bu telefona kaydedildi</string>
+    <string name="feature_collect_saved_body">Şu an ağ yok. Tahsilatınız güvende ve yeniden çevrimiçi olduğunuzda otomatik gönderilecek.</string>
+    <string name="feature_collect_waiting">Gönderilmeyi bekliyor</string>
+    <string name="feature_collect_open_drafts">Senkronizasyon ve taslakları aç</string>
+    <string name="feature_collect_back_to_today">Bugüne dön</string>
+    <string name="feature_collect_sent_title">Tahsilat gönderildi</string>
+    <string name="feature_collect_sent_body">%1$d ödeme kaydedildi.</string>
+    <string name="feature_collect_sent_body_one">1 geri ödeme kaydedildi.</string>
+    <string name="feature_collect_sent_dropped">%1$d tanesi zaten ödenmişti ve çıkarıldı.</string>
+    <string name="feature_collect_sent">Gönderildi</string>
+    <string name="feature_collect_people">%1$s · %2$d kişi</string>
+    <string name="feature_collect_people_one">%1$s · 1 kişi</string>
+    <string name="feature_collect_back">Geri</string>
+    <string name="feature_collect_office">Şube</string>
+    <string name="feature_collect_officer">Kredi sorumlusu</string>
+    <string name="feature_collect_everyone">Şubedeki herkes</string>
+    <string name="feature_collect_day">Gün</string>
+    <string name="feature_collect_previous_day">Önceki gün</string>
+    <string name="feature_collect_next_day">Sonraki gün</string>
+    <string name="feature_collect_share_receipt">Makbuzu paylaş</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d ödeme kaydedildi.</string>
+    <string name="feature_collect_search">Tahsilat ara</string>
+    <string name="feature_collect_search_hint">Ada göre ara</string>
+    <string name="feature_collect_close_search">Aramayı kapat</string>
+    <string name="feature_collect_account_number">Hesap numarası</string>
+    <string name="feature_collect_cheque_number">Çek numarası</string>
+    <string name="feature_collect_routing_code">Yönlendirme kodu</string>
+    <string name="feature_collect_bank_number">Banka numarası</string>
+    <string name="feature_collect_visited">%2$d kişiden %1$d ziyaret edildi</string>
+    <string name="feature_collect_filter_partly">Kısmen</string>
+    <string name="feature_collect_status_collected">Tahsil edildi</string>
+    <string name="feature_collect_status_partly">Kısmen</string>
+    <string name="feature_collect_count_of">%1$d / %2$d</string>
+    <string name="feature_collect_continue">Devam et</string>
+    <string name="feature_collect_attendance">Katılım</string>
+    <string name="feature_collect_nothing_collected">Henüz tahsilat yok</string>
+    <string name="feature_collect_sent_nothing">Ziyaret kaydedildi. Gönderilecek bir şey yok.</string>
+    <string name="feature_collect_not_paid_count">%1$d ödemedi</string>
+    <string name="feature_collect_receipt_title">Tahsilat makbuzu</string>
+    <string name="feature_collect_receipt_place">Yer</string>
+    <string name="feature_collect_receipt_date">Tarih</string>
+    <string name="feature_collect_receipt_reference">Referans</string>
+    <string name="feature_collect_receipt_status">Durum</string>
+    <string name="feature_collect_receipt_client">Müşteri</string>
+    <string name="feature_collect_receipt_loan">Kredi</string>
+    <string name="feature_collect_receipt_paid_by">Ödeme şekli</string>
+    <string name="feature_collect_receipt_amount">Tutar</string>
+    <string name="feature_collect_receipt_total">Toplam</string>
+    <string-array name="feature_collect_weekdays">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>Oca</item>
+        <item>Şub</item>
+        <item>Mar</item>
+        <item>Nis</item>
+        <item>May</item>
+        <item>Haz</item>
+        <item>Tem</item>
+        <item>Ağu</item>
+        <item>Eyl</item>
+        <item>Eki</item>
+        <item>Kas</item>
+        <item>Ara</item>
+    </string-array>
+</resources>

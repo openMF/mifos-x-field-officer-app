@@ -10,7 +10,9 @@
 package kpt.core.base.security
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSData
 import platform.Foundation.NSError
+import platform.Foundation.NSUserDefaults
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthenticationWithBiometrics
 import kotlin.coroutines.resume
@@ -47,5 +49,27 @@ actual class BiometricAuthenticator actual constructor() {
                 continuation.resume(result)
             }
         }
+    }
+
+    /** Saves the device's `evaluatedPolicyDomainState` — an opaque value Apple changes when Face/Touch ID changes. */
+    actual fun rememberEnrollment() {
+        NSUserDefaults.standardUserDefaults.setObject(domainState(), forKey = ENROLLMENT_KEY)
+    }
+
+    /** True when the saved domain state no longer matches the device's. */
+    actual fun enrollmentChanged(): Boolean {
+        val saved = NSUserDefaults.standardUserDefaults.dataForKey(ENROLLMENT_KEY)
+        val current = domainState()
+        return saved != null && current != null && !saved.isEqual(current)
+    }
+
+    private fun domainState(): NSData? {
+        val context = LAContext()
+        context.canEvaluatePolicy(LAPolicyDeviceOwnerAuthenticationWithBiometrics, error = null)
+        return context.evaluatedPolicyDomainState
+    }
+
+    private companion object {
+        const val ENROLLMENT_KEY = "kpt.biometric.enrollment"
     }
 }

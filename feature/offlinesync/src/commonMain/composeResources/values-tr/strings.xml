@@ -107,4 +107,24 @@
     <plurals name="feature_offlinesync_time_days">
         <item quantity="other">%1$d gün önce</item>
     </plurals>
+
+    <!-- First run: "Get ready for offline" after a first sign-in (D2, FR-OFF-09/10). -->
+    <string name="feature_offlinesync_first_run_title">Çevrimdışına hazırlanın</string>
+    <string name="feature_offlinesync_first_run_body">Çekmeyen köylerde çalışabilmek için bugün gerekenleri indirin.</string>
+    <string name="feature_offlinesync_first_run_office">Şubeleriniz: %1$s</string>
+    <string name="feature_offlinesync_first_run_products">Kredi ve tasarruf ürünleri</string>
+    <string name="feature_offlinesync_first_run_permissions">İzinleriniz</string>
+    <string name="feature_offlinesync_first_run_size">Yaklaşık %1$s · Wi-Fi önerilir</string>
+    <string name="feature_offlinesync_first_run_download">Şimdi indir</string>
+    <string name="feature_offlinesync_first_run_later">Sonra</string>
+    <string name="feature_offlinesync_first_run_downloading">Hazırlanıyor…</string>
+    <string name="feature_offlinesync_first_run_progress">%2$d müşteriden %1$d · %4$s içinden %3$s</string>
+    <string name="feature_offlinesync_first_run_background">Devam edebilirsiniz; arka planda tamamlanır.</string>
+    <string name="feature_offlinesync_first_run_paused">İndirme duraklatıldı</string>
+    <string name="feature_offlinesync_first_run_paused_line">Bağlantı yok. Tekrar çevrimiçi olduğunuzda kendiliğinden devam eder.</string>
+    <string name="feature_offlinesync_first_run_continue">Devam</string>
+    <plurals name="feature_offlinesync_first_run_clients">
+        <item quantity="one">%1$d müşteri</item>
+        <item quantity="other">%1$d müşteri</item>
+    </plurals>
 </resources>

@@ -60,109 +60,213 @@
     <string name="feature_home_dashboard_greeting_morning">सुप्रभात, %1$s</string>
     <string name="feature_home_dashboard_greeting_afternoon">नमस्कार, %1$s</string>
     <string name="feature_home_dashboard_greeting_evening">शुभ संध्या, %1$s</string>
-    <string name="feature_home_dashboard_scope_my_portfolio">मेरा पोर्टफोलियो</string>
-    <string name="feature_home_dashboard_scope_office">कार्यालय: %1$s</string>
-    <string name="feature_home_dashboard_collections_title">आज की वसूली</string>
-    <string name="feature_home_dashboard_collections_due_clients">आज देय ग्राहक</string>
-    <string name="feature_home_dashboard_collections_due_amount">आज देय</string>
-    <string name="feature_home_dashboard_collections_empty">आज कोई वसूली नहीं</string>
-    <string name="feature_home_dashboard_collections_open">वसूली शीट खोलें</string>
-    <string name="feature_home_dashboard_queue_title">कार्य सूची</string>
-    <string name="feature_home_dashboard_queue_checker">चेकर इनबॉक्स कार्य</string>
     <string name="feature_home_dashboard_queue_approval">स्वीकृति हेतु ऋण</string>
     <string name="feature_home_dashboard_queue_disbursal">स्वीकृत, वितरण बाकी</string>
     <string name="feature_home_dashboard_queue_pending_clients">सक्रियण हेतु ग्राहक</string>
-    <string name="feature_home_dashboard_queue_reschedules">लंबित पुनर्निर्धारण अनुरोध</string>
-    <string name="feature_home_dashboard_queue_drafts">मेरे असिंक ड्राफ्ट</string>
-    <string name="feature_home_dashboard_meetings_title">आज की बैठकें</string>
-    <string name="feature_home_dashboard_meetings_empty">आज कुछ निर्धारित नहीं</string>
-    <string name="feature_home_dashboard_meetings_groups">%1$d समूह</string>
-    <string name="feature_home_dashboard_portfolio_title">पोर्टफोलियो एक नज़र में</string>
-    <string name="feature_home_dashboard_tile_active_clients">सक्रिय ग्राहक</string>
-    <string name="feature_home_dashboard_tile_active_loans">सक्रिय ऋण</string>
-    <string name="feature_home_dashboard_tile_outstanding">बकाया</string>
-    <string name="feature_home_dashboard_tile_overdue">अतिदेय</string>
-    <string name="feature_home_dashboard_tile_in_arrears">बकाया वाले ऋण</string>
-    <string name="feature_home_dashboard_tile_par">PAR</string>
-    <string name="feature_home_dashboard_tile_savings">बचत शेष</string>
-    <string name="feature_home_dashboard_tile_groups">समूह</string>
-    <string name="feature_home_dashboard_tile_centers">केंद्र</string>
-    <string name="feature_home_dashboard_quick_actions_title">त्वरित कार्य</string>
-    <string name="feature_home_dashboard_qa_new_client">नया ग्राहक</string>
-    <string name="feature_home_dashboard_qa_new_group">नया समूह</string>
-    <string name="feature_home_dashboard_qa_new_center">नया केंद्र</string>
-    <string name="feature_home_dashboard_qa_collection_sheet">वसूली शीट</string>
-    <string name="feature_home_dashboard_qa_run_reports">रिपोर्ट चलाएँ</string>
-    <string name="feature_home_dashboard_qa_search">खोजें</string>
-    <string name="feature_home_dashboard_qa_path_tracker">पथ ट्रैकर</string>
-    <string name="feature_home_dashboard_settings">सेटिंग्स</string>
-    <string name="feature_home_dashboard_profile">प्रोफ़ाइल</string>
     <string name="feature_home_dashboard_loan_queue_empty">इस सूची में कोई ऋण नहीं</string>
-    <string name="feature_home_dashboard_queue_pending_badge">%1$d लंबित</string>
-    <string name="feature_home_dashboard_meetings_summary">%1$d निर्धारित · %2$s</string>
-    <string name="feature_home_dashboard_summary_active_clients">%1$d सक्रिय ग्राहक</string>
-    <string name="feature_home_dashboard_summary_active_loans">%1$d सक्रिय ऋण</string>
-    <string name="feature_home_dashboard_summary_outstanding">%1$s बकाया</string>
-    <string name="feature_home_dashboard_summary_par">PAR %1$s</string>
-    <string name="feature_home_dashboard_portfolio_total_outstanding">कुल बकाया पोर्टफोलियो</string>
-    <string name="feature_home_dashboard_card_error">यह कार्ड लोड नहीं हो सका</string>
-    <string name="feature_home_dashboard_retry">फिर से प्रयास करें</string>
-    <string name="feature_home_dashboard_error_title">आपका दिन लोड नहीं हो सका</string>
-    <string name="feature_home_dashboard_error_body">अपना कनेक्शन जाँचें और फिर से प्रयास करें। त्वरित कार्य अब भी काम करते हैं।</string>
-    <string name="feature_home_dashboard_card_error_body">यह भाग रीफ़्रेश नहीं हुआ। बाकी कार्ड प्रभावित नहीं हैं।</string>
-    <string name="feature_home_dashboard_retry_sync">फिर से सिंक करें</string>
-    <string name="feature_home_dashboard_offline_label">ऑफ़लाइन</string>
-    <string name="feature_home_dashboard_offline_body">अपना कनेक्शन जाँचें और फिर से प्रयास करें। त्वरित कार्य और इस डिवाइस पर सहेजे रिकॉर्ड ऑफ़लाइन उपलब्ध हैं।</string>
-    <string name="feature_home_dashboard_offline_banner_title">ऑफ़लाइन काम</string>
-    <string name="feature_home_dashboard_offline_banner_body">नई प्रविष्टियाँ इस डिवाइस पर रहती हैं और कनेक्शन लौटने पर अपने-आप सिंक होती हैं।</string>
-    <string name="feature_home_dashboard_offline_enabled">ऑफ़लाइन सक्षम</string>
-    <string name="feature_home_dashboard_collections_loans_due">आज देय ऋण</string>
-    <string name="feature_home_dashboard_collections_loans_value">%1$d ऋण</string>
-    <string name="feature_home_dashboard_collections_hero_meta">%1$d ग्राहक · %2$d ऋण</string>
-    <string name="feature_home_dashboard_recent_title">हाल में खोले गए</string>
-    <string name="feature_home_dashboard_recent_kind_client">ग्राहक</string>
-    <string name="feature_home_dashboard_recent_kind_group">समूह</string>
-    <string name="feature_home_dashboard_recent_kind_center">केंद्र</string>
-    <string name="feature_home_dashboard_recent_kind_loan">ऋण</string>
-    <string name="feature_home_dashboard_time_just_now">अभी</string>
-    <string name="feature_home_dashboard_time_minutes_ago">%1$d मि पहले</string>
-    <string name="feature_home_dashboard_time_hours_ago">%1$d घं पहले</string>
-    <string name="feature_home_dashboard_time_yesterday">कल</string>
-    <string name="feature_home_dashboard_time_days_ago">%1$d दिन पहले</string>
-    <string name="feature_home_dashboard_collections_collected_today">आज वसूला गया</string>
-    <string name="feature_home_dashboard_collections_goal">लक्ष्य: %1$s</string>
-    <string name="feature_home_dashboard_collections_remains">शेष: %1$s</string>
-    <string name="feature_home_dashboard_collections_of_goal">लक्ष्य का %1$s</string>
-    <string name="feature_home_dashboard_collections_percent_collected">%1$s वसूला गया</string>
-    <string name="feature_home_dashboard_collections_collected">वसूला गया</string>
-    <string name="feature_home_dashboard_collections_overdue">अतिदेय ग्राहक</string>
-    <string name="feature_home_dashboard_collections_overdue_chip">अतिदेय</string>
-    <string name="feature_home_dashboard_summary_collected">%1$s वसूला</string>
-    <string name="feature_home_dashboard_summary_overdue">%1$d अतिदेय</string>
-    <string name="feature_home_dashboard_queue_view_all">सभी देखें</string>
-    <string name="feature_home_dashboard_meeting_center_groups">केंद्र · %1$d समूह</string>
-    <string name="feature_home_dashboard_meeting_on_schedule">समय पर</string>
-    <string name="feature_home_dashboard_meeting_upcoming">आगामी</string>
-    <string name="feature_home_dashboard_meeting_today">आज</string>
-    <string name="feature_home_dashboard_tile_par_target">लक्ष्य &lt; %1$s</string>
-    <string name="feature_home_dashboard_card_cached">कैश: %1$s</string>
-    <string name="feature_home_dashboard_recent_cached">ऑफ़लाइन सहेजे गए · %1$d रिकॉर्ड</string>
-    <string name="feature_home_dashboard_quick_actions_available">%1$d उपलब्ध</string>
-    <string name="feature_home_dashboard_error_kind_forbidden">पहुँच अस्वीकृत</string>
-    <string name="feature_home_dashboard_error_kind_not_found">नहीं मिला</string>
-    <string name="feature_home_dashboard_error_kind_rejected">अनुरोध अस्वीकृत</string>
-    <string name="feature_home_dashboard_error_kind_server">सर्वर त्रुटि</string>
-    <string name="feature_home_dashboard_error_kind_offline">कोई कनेक्शन नहीं</string>
-    <string name="feature_home_dashboard_error_kind_timeout">समय समाप्त</string>
-    <string name="feature_home_dashboard_error_kind_signed_out">साइन आउट</string>
-    <string name="feature_home_dashboard_error_kind_busy">बहुत अधिक अनुरोध</string>
-    <string name="feature_home_dashboard_error_kind_failed">सिंक विफल</string>
-    <plurals name="feature_home_dashboard_collections_clients_value">
+    <!-- D4 Home (MIFOSAC-860). -->
+    <string name="feature_home_d4_search_hint">ग्राहक, समूह, ऋण खोजें</string>
+    <string name="feature_home_d4_search_hint_branch">शाखा, अधिकारी, ऋण खोजें</string>
+    <string name="feature_home_d4_search_hint_viewer">ग्राहक, रिपोर्ट खोजें</string>
+    <string name="feature_home_d4_due_amount">%1$s बकाया</string>
+    <string name="feature_home_d4_no_collections">आज कोई वसूली नहीं</string>
+    <string name="feature_home_d4_next_stop">अगला पड़ाव</string>
+    <string name="feature_home_d4_next_stop_title">%1$s · %2$s</string>
+    <string name="feature_home_d4_start_collection">वसूली शुरू करें</string>
+    <string name="feature_home_d4_no_meetings">आज कोई बैठक नहीं · अगली %1$s को</string>
+    <string name="feature_home_d4_no_meetings_soon">आज कोई बैठक नहीं</string>
+    <string name="feature_home_d4_your_actions">आपके काम</string>
+    <string name="feature_home_d4_more">और</string>
+    <string name="feature_home_d4_act_collect">वसूली</string>
+    <string name="feature_home_d4_act_repayment">भुगतान</string>
+    <string name="feature_home_d4_act_deposit">जमा</string>
+    <string name="feature_home_d4_act_new_client">नया ग्राहक</string>
+    <string name="feature_home_d4_act_loan_application">ऋण आवेदन</string>
+    <string name="feature_home_d4_act_open_savings">बचत खोलें</string>
+    <string name="feature_home_d4_act_add_note">नोट जोड़ें</string>
+    <string name="feature_home_d4_act_upload_document">दस्तावेज़ अपलोड करें</string>
+    <string name="feature_home_d4_needs_attention">ध्यान दें</string>
+    <string name="feature_home_d4_overdue_followups">बकाया फ़ॉलो-अप</string>
+    <string name="feature_home_d4_repayments_due_today">आज देय भुगतान</string>
+    <string name="feature_home_d4_all_caught_up">सब पूरा है</string>
+    <string name="feature_home_d4_waiting_for_approval">मंज़ूरी की प्रतीक्षा</string>
+    <string name="feature_home_d4_submission_loan">%1$s %2$s · %3$s</string>
+    <string name="feature_home_d4_submission_loan_meta">मंज़ूरी बाकी</string>
+    <string name="feature_home_d4_submission_client">नया ग्राहक · %1$s</string>
+    <string name="feature_home_d4_submission_client_meta">सक्रियण बाकी</string>
+    <string name="feature_home_d4_chip_pending">लंबित</string>
+    <string name="feature_home_d4_chip_activation">सक्रियण</string>
+    <string name="feature_home_d4_recent_clients">हाल के ग्राहक</string>
+    <string name="feature_home_d4_your_reports">आपकी रिपोर्ट</string>
+    <string name="feature_home_d4_create">बनाएँ</string>
+    <string name="feature_home_d4_needs_your_action">आपकी मंज़ूरी चाहिए</string>
+    <string name="feature_home_d4_view_all_count">सभी %1$d देखें</string>
+    <string name="feature_home_d4_approve">मंज़ूर करें</string>
+    <string name="feature_home_d4_approval_meta">%1$s द्वारा</string>
+    <string name="feature_home_d4_approve_confirm_title">इसे मंज़ूर करें?</string>
+    <string name="feature_home_d4_approve_confirm_body">%1$s, %2$s द्वारा।</string>
+    <string name="feature_home_d4_cancel">रद्द करें</string>
+    <string name="feature_home_d4_act_approve_loans">ऋण मंज़ूर करें</string>
+    <string name="feature_home_d4_act_activate_clients">ग्राहक सक्रिय करें</string>
+    <string name="feature_home_d4_act_disburse">वितरित करें</string>
+    <string name="feature_home_d4_act_reports">शाखा रिपोर्ट</string>
+    <string name="feature_home_d4_branch_today">आज शाखा</string>
+    <string name="feature_home_d4_branch_collected">वसूला गया</string>
+    <string name="feature_home_d4_branch_par30">PAR30</string>
+    <string name="feature_home_d4_find_a_client">ग्राहक ढूँढें</string>
+    <string name="feature_home_d4_first_sync">आपका डेटा तैयार हो रहा है · %2$d में से %1$d ग्राहक</string>
+    <string name="feature_home_d4_sync_failed">%1$d बदलाव सिंक नहीं हो सके</string>
+    <string name="feature_home_d4_retry">फिर से कोशिश करें</string>
+    <string name="feature_home_d4_error_title">आपका दिन लोड नहीं हो सका</string>
+    <string name="feature_home_d4_error_body">अपना कनेक्शन जाँचें और फिर से कोशिश करें। त्वरित काम अब भी चलते हैं।</string>
+    <string name="feature_home_d4_menu_profile">प्रोफ़ाइल</string>
+    <string name="feature_home_d4_menu_settings">सेटिंग</string>
+    <string name="feature_home_d4_menu_offline_sync">ऑफ़लाइन और सिंक</string>
+    <string name="feature_home_d4_menu_path_tracking">रास्ता ट्रैकिंग</string>
+    <string name="feature_home_d4_menu_help">सहायता</string>
+    <string name="feature_home_d4_menu_sign_out">साइन आउट</string>
+    <string name="feature_home_d4_avatar_cd">%1$s, खाता मेनू</string>
+    <string name="feature_home_d4_sync_cd_synced">सब सिंक हो गया</string>
+    <string name="feature_home_d4_sync_cd_offline">ऑफ़लाइन</string>
+    <string name="feature_home_d4_sync_cd_failed">सिंक विफल</string>
+    <string name="feature_home_d4_loading_cd">आपका दिन लोड हो रहा है</string>
+    <string name="feature_home_d4_all_actions">सभी काम</string>
+    <string name="feature_home_d4_close">बंद करें</string>
+    <string name="feature_home_d4_section_collect_money">पैसा वसूलें</string>
+    <string name="feature_home_d4_section_clients">ग्राहक</string>
+    <string name="feature_home_d4_section_loans">ऋण</string>
+    <string name="feature_home_d4_section_savings">बचत</string>
+    <string name="feature_home_d4_section_records">रिकॉर्ड</string>
+    <string name="feature_home_d4_aa_collection_sheet">वसूली पत्रक</string>
+    <string name="feature_home_d4_aa_collection_sheet_d">केंद्र बैठक के भुगतान और उपस्थिति दर्ज करें</string>
+    <string name="feature_home_d4_aa_loan_repayment">ऋण भुगतान</string>
+    <string name="feature_home_d4_aa_loan_repayment_d">एकल नकद या UPI ऋण भुगतान दर्ज करें</string>
+    <string name="feature_home_d4_aa_savings_deposit">बचत जमा</string>
+    <string name="feature_home_d4_aa_savings_deposit_d">स्वैच्छिक या अनिवार्य जमा दर्ज करें</string>
+    <string name="feature_home_d4_aa_new_client">नया ग्राहक</string>
+    <string name="feature_home_d4_aa_new_client_d">सदस्य जोड़ें और सक्रियण के लिए भेजें</string>
+    <string name="feature_home_d4_aa_edit_client">ग्राहक संपादित करें</string>
+    <string name="feature_home_d4_aa_edit_client_d">फ़ोन, पता या समूह बदलें</string>
+    <string name="feature_home_d4_aa_add_photo">फ़ोटो जोड़ें</string>
+    <string name="feature_home_d4_aa_add_photo_d">प्रोफ़ाइल या कारोबार की फ़ोटो लें</string>
+    <string name="feature_home_d4_aa_close_client">ग्राहक बंद करें</string>
+    <string name="feature_home_d4_aa_close_client_d">सभी खाते चुकता होने पर बंद करने का अनुरोध करें</string>
+    <string name="feature_home_d4_aa_new_loan_application">नया ऋण आवेदन</string>
+    <string name="feature_home_d4_aa_new_loan_application_d">ऋण शर्तें तैयार करें और मंज़ूरी के लिए भेजें</string>
+    <string name="feature_home_d4_aa_request_re_age">पुनर्निर्धारण का अनुरोध</string>
+    <string name="feature_home_d4_aa_request_re_age_d">बकाया किस्तों के लिए नई समय-सारणी सुझाएँ</string>
+    <string name="feature_home_d4_aa_open_savings_account">बचत खाता खोलें</string>
+    <string name="feature_home_d4_aa_open_savings_account_d">सामान्य या समूह बचत खाता बनाएँ</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit">आवर्ती जमा खोलें</string>
+    <string name="feature_home_d4_aa_open_recurring_deposit_d">तय मासिक बचत योजना बनाएँ</string>
+    <string name="feature_home_d4_aa_add_note">नोट जोड़ें</string>
+    <string name="feature_home_d4_aa_add_note_d">ग्राहक या केंद्र की विज़िट का नोट लिखें</string>
+    <string name="feature_home_d4_aa_upload_document">दस्तावेज़ अपलोड करें</string>
+    <string name="feature_home_d4_aa_upload_document_d">आधार, मतदाता पहचान पत्र या हस्ताक्षरित फ़ॉर्म स्कैन करें</string>
+    <string name="feature_home_d4_aa_permission_note">मंज़ूरी, सक्रियण और वितरण के लिए ऐसी अनुमतियाँ चाहिए जो आपके पास नहीं हैं।</string>
+    <plurals name="feature_home_d4_meetings">
+        <item quantity="one">%1$d बैठक</item>
+        <item quantity="other">%1$d बैठकें</item>
+    </plurals>
+    <plurals name="feature_home_d4_clients">
         <item quantity="one">%1$d ग्राहक</item>
         <item quantity="other">%1$d ग्राहक</item>
     </plurals>
-    <plurals name="feature_home_dashboard_collections_summary">
-        <item quantity="one">%1$d ग्राहक देय · %2$s देय</item>
-        <item quantity="other">%1$d ग्राहक देय · %2$s देय</item>
+    <plurals name="feature_home_d4_loans">
+        <item quantity="one">%1$d ऋण</item>
+        <item quantity="other">%1$d ऋण</item>
+    </plurals>
+    <plurals name="feature_home_d4_pending_approvals">
+        <item quantity="one">%1$d लंबित मंज़ूरी</item>
+        <item quantity="other">%1$d लंबित मंज़ूरियाँ</item>
+    </plurals>
+    <plurals name="feature_home_d4_sync_cd_waiting">
+        <item quantity="one">%1$d बदलाव सिंक की प्रतीक्षा में</item>
+        <item quantity="other">%1$d बदलाव सिंक की प्रतीक्षा में</item>
+    </plurals>
+    <string-array name="feature_home_d4_weekdays">
+        <item>सोम</item>
+        <item>मंगल</item>
+        <item>बुध</item>
+        <item>गुरु</item>
+        <item>शुक्र</item>
+        <item>शनि</item>
+        <item>रवि</item>
+    </string-array>
+    <string-array name="feature_home_d4_months">
+        <item>जन॰</item>
+        <item>फ़र॰</item>
+        <item>मार्च</item>
+        <item>अप्रैल</item>
+        <item>मई</item>
+        <item>जून</item>
+        <item>जुल॰</item>
+        <item>अग॰</item>
+        <item>सित॰</item>
+        <item>अक्तू॰</item>
+        <item>नव॰</item>
+        <item>दिस॰</item>
+    </string-array>
+    <string name="feature_home_d4_section_decide">मंज़ूरी और वितरण</string>
+    <string name="feature_home_d4_aa_approve_loans_d">जमा ऋण जाँचें और मंज़ूर करें</string>
+    <string name="feature_home_d4_aa_activate_clients_d">सक्रियण की प्रतीक्षा वाले ग्राहक सक्रिय करें</string>
+    <string name="feature_home_d4_aa_disburse_d">मंज़ूर ऋण वितरित करें</string>
+    <string name="feature_home_d5_back">वापस</string>
+    <string name="feature_home_d5_clear_query">खोज साफ़ करें</string>
+    <string name="feature_home_d5_recent_searches">हाल की खोजें</string>
+    <string name="feature_home_d5_clear_all">सब साफ़ करें</string>
+    <string name="feature_home_d5_remove_recent">%1$s को हाल की खोजों से हटाएँ</string>
+    <string name="feature_home_d5_recently_opened">हाल ही में खोले गए</string>
+    <string name="feature_home_d5_no_recents">नाम, खाता संख्या या फ़ोन से खोजें।</string>
+    <string name="feature_home_d5_chip_all">सभी</string>
+    <string name="feature_home_d5_chip_clients">ग्राहक</string>
+    <string name="feature_home_d5_chip_groups">समूह</string>
+    <string name="feature_home_d5_chip_centres">केंद्र</string>
+    <string name="feature_home_d5_chip_loans">ऋण</string>
+    <string name="feature_home_d5_chip_savings">बचत</string>
+    <string name="feature_home_d5_group_header">%1$s · %2$d</string>
+    <string name="feature_home_d5_see_all">सभी %1$d देखें</string>
+    <string name="feature_home_d5_status_active">सक्रिय</string>
+    <string name="feature_home_d5_status_pending">लंबित</string>
+    <string name="feature_home_d5_status_closed">बंद</string>
+    <string name="feature_home_d5_no_results">'%1$s' के लिए कोई मिलान नहीं</string>
+    <string name="feature_home_d5_no_results_hint">वर्तनी जाँचें, या कोई नाम या खाता संख्या आज़माएँ।</string>
+    <string name="feature_home_d5_search_all_types">सभी प्रकारों में खोजें</string>
+    <string name="feature_home_d5_offline">ऑफ़लाइन · इस डिवाइस के परिणाम</string>
+    <string name="feature_home_d5_server_error">सर्वर तक नहीं पहुँच सके · इस डिवाइस के परिणाम दिखाए जा रहे हैं</string>
+    <string name="feature_home_d5_retry">फिर कोशिश करें</string>
+    <string name="feature_home_d5_loading">खोज रहे हैं</string>
+    <string name="feature_home_d5_filter">खोज परिणाम फ़िल्टर करें</string>
+    <string name="feature_home_d4_waited">%1$s · %2$s</string>
+    <string name="feature_home_d4_waited_today">आज</string>
+    <plurals name="feature_home_d4_days_waited">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <string name="feature_home_d4_needs_network">नेटवर्क चाहिए</string>
+    <string name="feature_home_d4_documents_missing">दस्तावेज़ बाकी</string>
+    <string name="feature_home_d4_documents_missing_meta">%1$s · KYC</string>
+    <string name="feature_home_d4_documents_missing_empty">हर ग्राहक का पहचान दस्तावेज़ है</string>
+    <string name="feature_home_d4_directions">रास्ता</string>
+    <string name="feature_home_d4_distance_km">%1$s किमी</string>
+    <string name="feature_home_d4_cd_directions">%1$s का रास्ता</string>
+    <string name="feature_home_d4_approval_savings">बचत · %1$s</string>
+    <string name="feature_home_d4_approval_detail">%1$s · %2$s द्वारा</string>
+    <string name="feature_home_d4_kyc_verified">KYC सत्यापित</string>
+    <!-- Portfolio (ui.yaml#portfolio) -->
+    <string name="feature_home_d4_portfolio_own">आपका पोर्टफ़ोलियो</string>
+    <string name="feature_home_d4_portfolio_branch">शाखा पोर्टफ़ोलियो</string>
+    <string name="feature_home_d4_portfolio_outstanding">बकाया</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
+    <string name="feature_home_d4_portfolio_no_loans">कोई सक्रिय ऋण नहीं</string>
+    <string name="feature_home_d4_portfolio_from_device">डाउनलोड किए गए ऋणों से</string>
+    <string name="feature_home_d4_portfolio_updated">अपडेट किया गया %1$s</string>
+    <plurals name="feature_home_d4_portfolio_active_loans">
+        <item quantity="one">%1$d सक्रिय ऋण</item>
+        <item quantity="other">%1$d सक्रिय ऋण</item>
+    </plurals>
+    <plurals name="feature_home_d4_portfolio_clients">
+        <item quantity="one">%1$d ग्राहक</item>
+        <item quantity="other">%1$d ग्राहक</item>
     </plurals>
 </resources>
