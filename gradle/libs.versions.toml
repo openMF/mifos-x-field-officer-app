@@ -113,7 +113,10 @@ koinAnnotationsVersion = "4.2.2"
 #         (the same `web` entry as js) and needs applicationId/apiKey/projectId/authDomain populated.
 #         Also: cmp-share direct-to-app share (ShareOptions.targetPackage) + file:// → FileProvider
 #         content:// resolution; cmp-remote-config min/max app-version gate.
-kmptoolkit = "3.5.41"
+# 3.5.43: cmp-remote-config modules retired (moved to kmp-remote-config 5.0.0); nothing else changed since 3.5.41.
+# 3.5.44: cmp-pdf-generator works on Android with no app setup — the generator gets the app Context and shares
+#         through the library's own FileProvider (MobileByteLabs/KmpToolkit#209); native tables keep their styles.
+kmptoolkit = "3.5.44"
 
 # CMP Libraries
 compose-plugin = "1.13.0"

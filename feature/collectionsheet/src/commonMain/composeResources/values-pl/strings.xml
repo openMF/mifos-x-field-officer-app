@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Pobierz</string>
+    <string name="feature_collect_title">Pobierz</string>
+    <string name="feature_collect_filter">Filtruj pobrania</string>
+    <string name="feature_collect_due">Do zapłaty: %1$s</string>
+    <string name="feature_collect_offline">Offline · z tego telefonu</string>
+    <string name="feature_collect_filter_all">Wszystkie</string>
+    <string name="feature_collect_filter_not_yet">Jeszcze nie</string>
+    <string name="feature_collect_filter_overdue">Zaległe</string>
+    <string name="feature_collect_meetings_today">Dzisiejsze spotkania</string>
+    <string name="feature_collect_members">Członkowie: %1$d</string>
+    <string name="feature_collect_start">Rozpocznij</string>
+    <string name="feature_collect_individual_due">Klienci indywidualni do pobrania · %1$d</string>
+    <string name="feature_collect_collect_all">Pobierz od wszystkich</string>
+    <string name="feature_collect_loans_one">1 pożyczka</string>
+    <string name="feature_collect_loans_many">Pożyczki: %1$d</string>
+    <string name="feature_collect_days_late">Dni opóźnienia: %1$d</string>
+    <string name="feature_collect_status_not_yet">Jeszcze nie</string>
+    <string name="feature_collect_nothing_title">Dziś nic do pobrania</string>
+    <string name="feature_collect_nothing_body">Brak spotkań i klientów do pobrania w tym dniu.</string>
+    <string name="feature_collect_change_scope">Zmień oddział lub datę</string>
+    <string name="feature_collect_sheet_error">Nie udało się wczytać arkusza pobrań.</string>
+    <string name="feature_collect_retry">Spróbuj ponownie</string>
+    <string name="feature_collect_scope_title">Czyje pobrania</string>
+    <string name="feature_collect_scope_apply">Pokaż</string>
+    <string name="feature_collect_individual_place">Klienci indywidualni</string>
+    <string name="feature_collect_present">Obecny</string>
+    <string name="feature_collect_absent">Nieobecny</string>
+    <string name="feature_collect_loan_due">%1$s · do zapłaty %2$s</string>
+    <string name="feature_collect_loan_due_late">%1$s · do zapłaty %2$s z zaległościami</string>
+    <string name="feature_collect_collected_amount">Pobrano %1$s</string>
+    <string name="feature_collect_part_of">%1$s z %2$s</string>
+    <string name="feature_collect_paid_in_full">Zapłacono w całości</string>
+    <string name="feature_collect_part">Częściowo…</string>
+    <string name="feature_collect_not_paid">Nie zapłacono</string>
+    <string name="feature_collect_chip_part">Częściowo</string>
+    <string name="feature_collect_chip_paid">Zapłacono</string>
+    <string name="feature_collect_mark_all">Oznacz wszystkich jako zapłacone</string>
+    <string name="feature_collect_footer">Pobrano %1$d z %2$d · %3$s</string>
+    <string name="feature_collect_footer_none">Pobrano %1$d z %2$d</string>
+    <string name="feature_collect_review">Przejrzyj</string>
+    <string name="feature_collect_mark_all_title">Oznaczyć osoby (%1$d) jako zapłacone w całości?</string>
+    <string name="feature_collect_mark_all_body">%1$s zostanie zapisane jako pobrane gotówką. Przed zapisaniem nadal możesz zmienić każdą osobę.</string>
+    <string name="feature_collect_cancel">Anuluj</string>
+    <string name="feature_collect_done">Gotowe</string>
+    <string name="feature_collect_collected">Pobrano</string>
+    <string name="feature_collect_payment_type">Rodzaj płatności</string>
+    <string name="feature_collect_receipt">Numer pokwitowania (opcjonalnie)</string>
+    <string name="feature_collect_amount_error">Wpisz kwotę nie większą niż należność.</string>
+    <string name="feature_collect_amount_step">Ta pożyczka przyjmuje kwoty w wielokrotnościach %1$s.</string>
+    <string name="feature_collect_nothing_entered">Wpisz kwotę dla co najmniej jednej pożyczki.</string>
+    <string name="feature_collect_review_title">Przejrzyj pobranie</string>
+    <string name="feature_collect_loans_repaid">Spłacone pożyczki: %1$d</string>
+    <string name="feature_collect_loans_repaid_one">1 spłacona pożyczka</string>
+    <string name="feature_collect_not_collected">Niepobrane · osoby: %1$d</string>
+    <string name="feature_collect_not_collected_one">Niepobrane · 1 osoba</string>
+    <string name="feature_collect_short_payments">Płatności częściowe</string>
+    <string name="feature_collect_cash_in_hand">Gotówka w ręku · %1$s</string>
+    <string name="feature_collect_save_hint">Bez sieci zostanie to zapisane na telefonie i wysłane później.</string>
+    <string name="feature_collect_save">Zapisz pobranie</string>
+    <string name="feature_collect_no_permission">Widzisz to pobranie, ale do zapisania potrzebujesz uprawnienia do zapisywania arkuszy pobrań.</string>
+    <string name="feature_collect_rejected">Serwer nie przyjął tego pobrania: %1$s</string>
+    <string name="feature_collect_saved_title">Zapisano na tym telefonie</string>
+    <string name="feature_collect_saved_body">Teraz brak sieci. Twoje pobranie jest bezpieczne i zostanie wysłane automatycznie, gdy wrócisz do sieci.</string>
+    <string name="feature_collect_waiting">Czeka na wysłanie</string>
+    <string name="feature_collect_open_drafts">Otwórz Synchronizację i wersje robocze</string>
+    <string name="feature_collect_back_to_today">Wróć do dzisiaj</string>
+    <string name="feature_collect_sent_title">Pobranie wysłane</string>
+    <string name="feature_collect_sent_body">Zapisane spłaty: %1$d.</string>
+    <string name="feature_collect_sent_body_one">Zarejestrowano 1 spłatę.</string>
+    <string name="feature_collect_sent_dropped">Już zapłacone i pominięte: %1$d.</string>
+    <string name="feature_collect_sent">Wysłano</string>
+    <string name="feature_collect_people">%1$s · osoby: %2$d</string>
+    <string name="feature_collect_people_one">%1$s · 1 osoba</string>
+    <string name="feature_collect_back">Wstecz</string>
+    <string name="feature_collect_office">Oddział</string>
+    <string name="feature_collect_officer">Doradca kredytowy</string>
+    <string name="feature_collect_everyone">Wszyscy w oddziale</string>
+    <string name="feature_collect_day">Dzień</string>
+    <string name="feature_collect_previous_day">Poprzedni dzień</string>
+    <string name="feature_collect_next_day">Następny dzień</string>
+    <string name="feature_collect_share_receipt">Udostępnij pokwitowanie</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+Zapisane spłaty: %4$d.</string>
+    <string name="feature_collect_search">Szukaj pobrań</string>
+    <string name="feature_collect_search_hint">Szukaj po nazwisku</string>
+    <string name="feature_collect_close_search">Zamknij wyszukiwanie</string>
+    <string name="feature_collect_account_number">Numer konta</string>
+    <string name="feature_collect_cheque_number">Numer czeku</string>
+    <string name="feature_collect_routing_code">Kod rozliczeniowy</string>
+    <string name="feature_collect_bank_number">Numer banku</string>
+    <string name="feature_collect_visited">Odwiedzono %1$d z %2$d</string>
+    <string name="feature_collect_filter_partly">Częściowo</string>
+    <string name="feature_collect_status_collected">Pobrano</string>
+    <string name="feature_collect_status_partly">Częściowo</string>
+    <string name="feature_collect_count_of">%1$d z %2$d</string>
+    <string name="feature_collect_continue">Kontynuuj</string>
+    <string name="feature_collect_attendance">Obecność</string>
+    <string name="feature_collect_nothing_collected">Jeszcze nic nie pobrano</string>
+    <string name="feature_collect_sent_nothing">Wizyta zapisana. Nic do wysłania.</string>
+    <string name="feature_collect_not_paid_count">%1$d bez wpłaty</string>
+    <string name="feature_collect_receipt_title">Potwierdzenie wpłaty</string>
+    <string name="feature_collect_receipt_place">Miejsce</string>
+    <string name="feature_collect_receipt_date">Data</string>
+    <string name="feature_collect_receipt_reference">Numer referencyjny</string>
+    <string name="feature_collect_receipt_status">Status</string>
+    <string name="feature_collect_receipt_client">Klient</string>
+    <string name="feature_collect_receipt_loan">Pożyczka</string>
+    <string name="feature_collect_receipt_paid_by">Zapłacono przez</string>
+    <string name="feature_collect_receipt_amount">Kwota</string>
+    <string name="feature_collect_receipt_total">Razem</string>
+    <string-array name="feature_collect_weekdays">
+        <item>pon</item>
+        <item>wt</item>
+        <item>śr</item>
+        <item>czw</item>
+        <item>pt</item>
+        <item>sob</item>
+        <item>niedz</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>sty</item>
+        <item>lut</item>
+        <item>mar</item>
+        <item>kwi</item>
+        <item>maj</item>
+        <item>cze</item>
+        <item>lip</item>
+        <item>sie</item>
+        <item>wrz</item>
+        <item>paź</item>
+        <item>lis</item>
+        <item>gru</item>
+    </string-array>
+</resources>

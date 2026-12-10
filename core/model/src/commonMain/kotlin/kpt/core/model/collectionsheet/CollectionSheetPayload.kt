@@ -9,6 +9,8 @@
  */
 package kpt.core.model.collectionsheet
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kpt.core.model.client.ClientsAttendance
 import kpt.core.model.objects.collectionsheets.BulkSavingsDueTransaction
@@ -18,6 +20,9 @@ import kpt.core.model.utils.ApiDateFormatter
 /**
  * Created by Tarun on 31-07-17.
  */
+// dateFormat/locale are always sent: the client Json has no encodeDefaults, and Fineract refuses a date
+// without its format ("transactionDate requires a dateFormat").
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CollectionSheetPayload(
     /** The date the loan was actually disbursed. */
@@ -29,16 +34,16 @@ data class CollectionSheetPayload(
     var bulkSavingsDueTransactions: MutableList<BulkSavingsDueTransaction> = ArrayList(),
 
     /** The server id of the meeting calendar. */
-    var calendarId: Int? = 0,
+    var calendarId: Int? = null,
 
     /** The attendance recorded for each client. */
     var clientsAttendance: MutableList<ClientsAttendance> = ArrayList(),
 
     /** The pattern Fineract parses this request's dates with (e.g. `dd MMMM yyyy`). */
-    var dateFormat: String = ApiDateFormatter.DATE_FORMAT,
+    @EncodeDefault var dateFormat: String = ApiDateFormatter.DATE_FORMAT,
 
     /** The locale Fineract parses the dates and numbers in this request with (e.g. `en`). */
-    var locale: String = ApiDateFormatter.LOCALE,
+    @EncodeDefault var locale: String = ApiDateFormatter.LOCALE,
 
     /** The date of the transaction. */
     var transactionDate: String? = null,

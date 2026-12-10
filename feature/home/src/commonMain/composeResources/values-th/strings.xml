@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">พอร์ตของคุณ</string>
     <string name="feature_home_d4_portfolio_branch">พอร์ตของสาขา</string>
     <string name="feature_home_d4_portfolio_outstanding">ยอดคงค้าง</string>
-    <string name="feature_home_d4_portfolio_at_risk">มีความเสี่ยง</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">ไม่มีสินเชื่อที่ใช้งานอยู่</string>
     <string name="feature_home_d4_portfolio_from_device">จากสินเชื่อที่ดาวน์โหลด</string>
     <string name="feature_home_d4_portfolio_updated">อัปเดต %1$s</string>

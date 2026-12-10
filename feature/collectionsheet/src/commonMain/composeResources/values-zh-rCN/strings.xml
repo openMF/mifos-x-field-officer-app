@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">收款</string>
+    <string name="feature_collect_title">收款</string>
+    <string name="feature_collect_filter">筛选收款</string>
+    <string name="feature_collect_due">应收 %1$s</string>
+    <string name="feature_collect_offline">离线 · 来自本机</string>
+    <string name="feature_collect_filter_all">全部</string>
+    <string name="feature_collect_filter_not_yet">未收</string>
+    <string name="feature_collect_filter_overdue">逾期</string>
+    <string name="feature_collect_meetings_today">今日会议</string>
+    <string name="feature_collect_members">%1$d 名成员</string>
+    <string name="feature_collect_start">开始</string>
+    <string name="feature_collect_individual_due">个人客户应收 · %1$d</string>
+    <string name="feature_collect_collect_all">向所有人收款</string>
+    <string name="feature_collect_loans_one">1 笔贷款</string>
+    <string name="feature_collect_loans_many">%1$d 笔贷款</string>
+    <string name="feature_collect_days_late">逾期 %1$d 天</string>
+    <string name="feature_collect_status_not_yet">未收</string>
+    <string name="feature_collect_nothing_title">今天没有需要收款的</string>
+    <string name="feature_collect_nothing_body">这一天没有会议，也没有应收客户。</string>
+    <string name="feature_collect_change_scope">更改网点或日期</string>
+    <string name="feature_collect_sheet_error">无法加载收款表。</string>
+    <string name="feature_collect_retry">重试</string>
+    <string name="feature_collect_scope_title">谁的收款</string>
+    <string name="feature_collect_scope_apply">显示</string>
+    <string name="feature_collect_individual_place">个人客户</string>
+    <string name="feature_collect_present">出席</string>
+    <string name="feature_collect_absent">缺席</string>
+    <string name="feature_collect_loan_due">%1$s · 应收 %2$s</string>
+    <string name="feature_collect_loan_due_late">%1$s · 应收 %2$s（含逾期）</string>
+    <string name="feature_collect_collected_amount">已收 %1$s</string>
+    <string name="feature_collect_part_of">%1$s / %2$s</string>
+    <string name="feature_collect_paid_in_full">全额付清</string>
+    <string name="feature_collect_part">部分…</string>
+    <string name="feature_collect_not_paid">未付</string>
+    <string name="feature_collect_chip_part">部分</string>
+    <string name="feature_collect_chip_paid">已付</string>
+    <string name="feature_collect_mark_all">全部标为已付</string>
+    <string name="feature_collect_footer">已收 %1$d / %2$d · %3$s</string>
+    <string name="feature_collect_footer_none">已收 %1$d / %2$d</string>
+    <string name="feature_collect_review">核对</string>
+    <string name="feature_collect_mark_all_title">将 %1$d 人标为全额付清？</string>
+    <string name="feature_collect_mark_all_body">%1$s 将记为现金收款。保存前仍可修改任何人。</string>
+    <string name="feature_collect_cancel">取消</string>
+    <string name="feature_collect_done">完成</string>
+    <string name="feature_collect_collected">已收</string>
+    <string name="feature_collect_payment_type">付款方式</string>
+    <string name="feature_collect_receipt">收据号（可选）</string>
+    <string name="feature_collect_amount_error">请输入不超过应收的金额。</string>
+    <string name="feature_collect_amount_step">此贷款的金额须为 %1$s 的倍数。</string>
+    <string name="feature_collect_nothing_entered">请至少为一笔贷款输入金额。</string>
+    <string name="feature_collect_review_title">核对收款</string>
+    <string name="feature_collect_loans_repaid">已还款贷款 %1$d 笔</string>
+    <string name="feature_collect_loans_repaid_one">已还款贷款 1 笔</string>
+    <string name="feature_collect_not_collected">未收 · %1$d 人</string>
+    <string name="feature_collect_not_collected_one">未收 · 1 人</string>
+    <string name="feature_collect_short_payments">部分付款</string>
+    <string name="feature_collect_cash_in_hand">手头现金 · %1$s</string>
+    <string name="feature_collect_save_hint">没有网络时会保存在手机上，稍后发送。</string>
+    <string name="feature_collect_save">保存收款</string>
+    <string name="feature_collect_no_permission">你可以查看这次收款，但保存需要保存收款表的权限。</string>
+    <string name="feature_collect_rejected">服务器未接受这次收款：%1$s</string>
+    <string name="feature_collect_saved_title">已保存在本机</string>
+    <string name="feature_collect_saved_body">当前没有网络。你的收款已安全保存，恢复联网后会自动发送。</string>
+    <string name="feature_collect_waiting">等待发送</string>
+    <string name="feature_collect_open_drafts">打开同步与草稿</string>
+    <string name="feature_collect_back_to_today">返回今天</string>
+    <string name="feature_collect_sent_title">收款已发送</string>
+    <string name="feature_collect_sent_body">已记录 %1$d 笔还款。</string>
+    <string name="feature_collect_sent_body_one">已记录 1 笔还款。</string>
+    <string name="feature_collect_sent_dropped">%1$d 笔已付清，已略过。</string>
+    <string name="feature_collect_sent">已发送</string>
+    <string name="feature_collect_people">%1$s · %2$d 人</string>
+    <string name="feature_collect_people_one">%1$s · 1 人</string>
+    <string name="feature_collect_back">返回</string>
+    <string name="feature_collect_office">网点</string>
+    <string name="feature_collect_officer">信贷员</string>
+    <string name="feature_collect_everyone">网点所有人</string>
+    <string name="feature_collect_day">日期</string>
+    <string name="feature_collect_previous_day">前一天</string>
+    <string name="feature_collect_next_day">后一天</string>
+    <string name="feature_collect_share_receipt">分享收据</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+已记录 %4$d 笔还款。</string>
+    <string name="feature_collect_search">搜索收款</string>
+    <string name="feature_collect_search_hint">按姓名搜索</string>
+    <string name="feature_collect_close_search">关闭搜索</string>
+    <string name="feature_collect_account_number">账号</string>
+    <string name="feature_collect_cheque_number">支票号</string>
+    <string name="feature_collect_routing_code">路由代码</string>
+    <string name="feature_collect_bank_number">银行编号</string>
+    <string name="feature_collect_visited">已拜访 %1$d/%2$d</string>
+    <string name="feature_collect_filter_partly">部分</string>
+    <string name="feature_collect_status_collected">已收</string>
+    <string name="feature_collect_status_partly">部分</string>
+    <string name="feature_collect_count_of">%1$d/%2$d</string>
+    <string name="feature_collect_continue">继续</string>
+    <string name="feature_collect_attendance">出勤</string>
+    <string name="feature_collect_nothing_collected">尚未收款</string>
+    <string name="feature_collect_sent_nothing">已记录拜访，无需发送。</string>
+    <string name="feature_collect_not_paid_count">%1$d 人未付款</string>
+    <string name="feature_collect_receipt_title">收款回执</string>
+    <string name="feature_collect_receipt_place">地点</string>
+    <string name="feature_collect_receipt_date">日期</string>
+    <string name="feature_collect_receipt_reference">参考号</string>
+    <string name="feature_collect_receipt_status">状态</string>
+    <string name="feature_collect_receipt_client">客户</string>
+    <string name="feature_collect_receipt_loan">贷款</string>
+    <string name="feature_collect_receipt_paid_by">付款方式</string>
+    <string name="feature_collect_receipt_amount">金额</string>
+    <string name="feature_collect_receipt_total">合计</string>
+    <string-array name="feature_collect_weekdays">
+        <item>周一</item>
+        <item>周二</item>
+        <item>周三</item>
+        <item>周四</item>
+        <item>周五</item>
+        <item>周六</item>
+        <item>周日</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+</resources>

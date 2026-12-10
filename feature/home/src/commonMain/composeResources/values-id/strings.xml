@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">Portofolio Anda</string>
     <string name="feature_home_d4_portfolio_branch">Portofolio cabang</string>
     <string name="feature_home_d4_portfolio_outstanding">Terutang</string>
-    <string name="feature_home_d4_portfolio_at_risk">berisiko</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Tidak ada pinjaman aktif</string>
     <string name="feature_home_d4_portfolio_from_device">Dari pinjaman yang diunduh</string>
     <string name="feature_home_d4_portfolio_updated">Diperbarui %1$s</string>

@@ -257,7 +257,7 @@
     <string name="feature_home_d4_portfolio_own">Je portefeuille</string>
     <string name="feature_home_d4_portfolio_branch">Portefeuille van het kantoor</string>
     <string name="feature_home_d4_portfolio_outstanding">Uitstaand</string>
-    <string name="feature_home_d4_portfolio_at_risk">risico</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Geen actieve leningen</string>
     <string name="feature_home_d4_portfolio_from_device">Uit gedownloade leningen</string>
     <string name="feature_home_d4_portfolio_updated">Bijgewerkt %1$s</string>

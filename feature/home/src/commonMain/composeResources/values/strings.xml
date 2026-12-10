@@ -278,7 +278,7 @@
     <string name="feature_home_d4_portfolio_own">Your portfolio</string>
     <string name="feature_home_d4_portfolio_branch">Branch portfolio</string>
     <string name="feature_home_d4_portfolio_outstanding">Outstanding</string>
-    <string name="feature_home_d4_portfolio_at_risk">at risk</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">No active loans</string>
     <string name="feature_home_d4_portfolio_from_device">From downloaded loans</string>
     <string name="feature_home_d4_portfolio_updated">Updated %1$s</string>

@@ -748,9 +748,10 @@ private fun waited(meta: String, days: Int?): String = when (days) {
         meta,
         stringResource(Res.string.feature_home_d4_waited_today),
     )
+    // "45 days" stays on one line (device-found 2026-12-10: "45" ended a line and "days" began the next).
     else -> stringResource(
         Res.string.feature_home_d4_waited,
         meta,
-        pluralStringResource(Res.plurals.feature_home_d4_days_waited, days, days),
+        pluralStringResource(Res.plurals.feature_home_d4_days_waited, days, days).replace(' ', ' '),
     )
 }

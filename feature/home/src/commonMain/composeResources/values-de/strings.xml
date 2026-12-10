@@ -257,7 +257,7 @@
     <string name="feature_home_d4_portfolio_own">Ihr Portfolio</string>
     <string name="feature_home_d4_portfolio_branch">Filialportfolio</string>
     <string name="feature_home_d4_portfolio_outstanding">Ausstehend</string>
-    <string name="feature_home_d4_portfolio_at_risk">gefährdet</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Keine aktiven Kredite</string>
     <string name="feature_home_d4_portfolio_from_device">Aus heruntergeladenen Krediten</string>
     <string name="feature_home_d4_portfolio_updated">Aktualisiert %1$s</string>

@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">Danh mục của bạn</string>
     <string name="feature_home_d4_portfolio_branch">Danh mục chi nhánh</string>
     <string name="feature_home_d4_portfolio_outstanding">Dư nợ</string>
-    <string name="feature_home_d4_portfolio_at_risk">có rủi ro</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Không có khoản vay đang hoạt động</string>
     <string name="feature_home_d4_portfolio_from_device">Từ các khoản vay đã tải xuống</string>
     <string name="feature_home_d4_portfolio_updated">Cập nhật %1$s</string>

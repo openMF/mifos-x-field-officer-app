@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">수금</string>
+    <string name="feature_collect_title">수금</string>
+    <string name="feature_collect_filter">수금 필터</string>
+    <string name="feature_collect_due">%1$s 납부 예정</string>
+    <string name="feature_collect_offline">오프라인 · 이 휴대폰에서</string>
+    <string name="feature_collect_filter_all">전체</string>
+    <string name="feature_collect_filter_not_yet">아직</string>
+    <string name="feature_collect_filter_overdue">연체</string>
+    <string name="feature_collect_meetings_today">오늘의 모임</string>
+    <string name="feature_collect_members">회원 %1$d명</string>
+    <string name="feature_collect_start">시작</string>
+    <string name="feature_collect_individual_due">개인 고객 납부 예정 · %1$d</string>
+    <string name="feature_collect_collect_all">모두에게 수금</string>
+    <string name="feature_collect_loans_one">대출 1건</string>
+    <string name="feature_collect_loans_many">대출 %1$d건</string>
+    <string name="feature_collect_days_late">%1$d일 연체</string>
+    <string name="feature_collect_status_not_yet">아직</string>
+    <string name="feature_collect_nothing_title">오늘은 수금할 것이 없습니다</string>
+    <string name="feature_collect_nothing_body">이날은 모임도 납부 예정 고객도 없습니다.</string>
+    <string name="feature_collect_change_scope">지점 또는 날짜 변경</string>
+    <string name="feature_collect_sheet_error">수금표를 불러오지 못했습니다.</string>
+    <string name="feature_collect_retry">다시 시도</string>
+    <string name="feature_collect_scope_title">누구의 수금</string>
+    <string name="feature_collect_scope_apply">표시</string>
+    <string name="feature_collect_individual_place">개인 고객</string>
+    <string name="feature_collect_present">출석</string>
+    <string name="feature_collect_absent">결석</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s 납부 예정</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s 납부 예정(연체 포함)</string>
+    <string name="feature_collect_collected_amount">%1$s 수금함</string>
+    <string name="feature_collect_part_of">%2$s 중 %1$s</string>
+    <string name="feature_collect_paid_in_full">전액 납부</string>
+    <string name="feature_collect_part">일부…</string>
+    <string name="feature_collect_not_paid">미납</string>
+    <string name="feature_collect_chip_part">일부</string>
+    <string name="feature_collect_chip_paid">납부함</string>
+    <string name="feature_collect_mark_all">모두 납부로 표시</string>
+    <string name="feature_collect_footer">%2$d명 중 %1$d명 수금 · %3$s</string>
+    <string name="feature_collect_footer_none">%2$d명 중 %1$d명 수금</string>
+    <string name="feature_collect_review">검토</string>
+    <string name="feature_collect_mark_all_title">%1$d명을 전액 납부로 표시할까요?</string>
+    <string name="feature_collect_mark_all_body">%1$s이(가) 현금으로 수금된 것으로 기록됩니다. 저장하기 전에 누구든 변경할 수 있습니다.</string>
+    <string name="feature_collect_cancel">취소</string>
+    <string name="feature_collect_done">완료</string>
+    <string name="feature_collect_collected">수금함</string>
+    <string name="feature_collect_payment_type">결제 방법</string>
+    <string name="feature_collect_receipt">영수증 번호(선택)</string>
+    <string name="feature_collect_amount_error">납부 예정 금액 이하로 입력하세요.</string>
+    <string name="feature_collect_amount_step">이 대출은 %1$s 단위의 금액만 받습니다.</string>
+    <string name="feature_collect_nothing_entered">대출 하나 이상에 금액을 입력하세요.</string>
+    <string name="feature_collect_review_title">수금 검토</string>
+    <string name="feature_collect_loans_repaid">대출 %1$d건 상환</string>
+    <string name="feature_collect_loans_repaid_one">대출 1건 상환</string>
+    <string name="feature_collect_not_collected">미수금 · %1$d명</string>
+    <string name="feature_collect_not_collected_one">미수금 · 1명</string>
+    <string name="feature_collect_short_payments">부족한 납부</string>
+    <string name="feature_collect_cash_in_hand">보유 현금 · %1$s</string>
+    <string name="feature_collect_save_hint">네트워크가 없으면 휴대폰에 저장했다가 나중에 보냅니다.</string>
+    <string name="feature_collect_save">수금 저장</string>
+    <string name="feature_collect_no_permission">이 수금을 볼 수 있지만 저장하려면 수금표 저장 권한이 필요합니다.</string>
+    <string name="feature_collect_rejected">서버가 이 수금을 받지 않았습니다: %1$s</string>
+    <string name="feature_collect_saved_title">이 휴대폰에 저장됨</string>
+    <string name="feature_collect_saved_body">지금은 네트워크가 없습니다. 수금은 안전하며 다시 온라인이 되면 자동으로 전송됩니다.</string>
+    <string name="feature_collect_waiting">전송 대기 중</string>
+    <string name="feature_collect_open_drafts">동기화 및 임시 저장 열기</string>
+    <string name="feature_collect_back_to_today">오늘로 돌아가기</string>
+    <string name="feature_collect_sent_title">수금 전송됨</string>
+    <string name="feature_collect_sent_body">상환 %1$d건이 기록되었습니다.</string>
+    <string name="feature_collect_sent_body_one">상환 1건이 기록되었습니다.</string>
+    <string name="feature_collect_sent_dropped">%1$d건은 이미 납부되어 제외했습니다.</string>
+    <string name="feature_collect_sent">전송됨</string>
+    <string name="feature_collect_people">%1$s · %2$d명</string>
+    <string name="feature_collect_people_one">%1$s · 1명</string>
+    <string name="feature_collect_back">뒤로</string>
+    <string name="feature_collect_office">지점</string>
+    <string name="feature_collect_officer">대출 담당자</string>
+    <string name="feature_collect_everyone">지점 전체</string>
+    <string name="feature_collect_day">날짜</string>
+    <string name="feature_collect_previous_day">이전 날</string>
+    <string name="feature_collect_next_day">다음 날</string>
+    <string name="feature_collect_share_receipt">영수증 공유</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+상환 %4$d건이 기록되었습니다.</string>
+    <string name="feature_collect_search">수금 검색</string>
+    <string name="feature_collect_search_hint">이름으로 검색</string>
+    <string name="feature_collect_close_search">검색 닫기</string>
+    <string name="feature_collect_account_number">계좌 번호</string>
+    <string name="feature_collect_cheque_number">수표 번호</string>
+    <string name="feature_collect_routing_code">라우팅 코드</string>
+    <string name="feature_collect_bank_number">은행 번호</string>
+    <string name="feature_collect_visited">%2$d명 중 %1$d명 방문</string>
+    <string name="feature_collect_filter_partly">일부</string>
+    <string name="feature_collect_status_collected">수금 완료</string>
+    <string name="feature_collect_status_partly">일부</string>
+    <string name="feature_collect_count_of">%2$d 중 %1$d</string>
+    <string name="feature_collect_continue">계속</string>
+    <string name="feature_collect_attendance">출석</string>
+    <string name="feature_collect_nothing_collected">아직 수금한 금액이 없습니다</string>
+    <string name="feature_collect_sent_nothing">방문이 기록되었습니다. 보낼 내용이 없습니다.</string>
+    <string name="feature_collect_not_paid_count">미납 %1$d명</string>
+    <string name="feature_collect_receipt_title">수금 영수증</string>
+    <string name="feature_collect_receipt_place">장소</string>
+    <string name="feature_collect_receipt_date">날짜</string>
+    <string name="feature_collect_receipt_reference">참조 번호</string>
+    <string name="feature_collect_receipt_status">상태</string>
+    <string name="feature_collect_receipt_client">고객</string>
+    <string name="feature_collect_receipt_loan">대출</string>
+    <string name="feature_collect_receipt_paid_by">결제 수단</string>
+    <string name="feature_collect_receipt_amount">금액</string>
+    <string name="feature_collect_receipt_total">합계</string>
+    <string-array name="feature_collect_weekdays">
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+        <item>토</item>
+        <item>일</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>1월</item>
+        <item>2월</item>
+        <item>3월</item>
+        <item>4월</item>
+        <item>5월</item>
+        <item>6월</item>
+        <item>7월</item>
+        <item>8월</item>
+        <item>9월</item>
+        <item>10월</item>
+        <item>11월</item>
+        <item>12월</item>
+    </string-array>
+</resources>

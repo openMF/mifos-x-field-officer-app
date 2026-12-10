@@ -69,6 +69,7 @@ import kpt.core.model.dashboard.DueTodayLoan
 import kpt.core.model.dashboard.PORTFOLIO_REPORT
 import kpt.core.model.dashboard.ownedBy
 import kpt.core.model.dashboard.portfolioBooks
+import kpt.core.model.dashboard.withPar30
 import kpt.core.model.objects.collectionsheets.CollectionSheetRequestPayload
 import kpt.core.model.objects.collectionsheets.LoanCollectionSheet
 import kpt.core.model.objects.users.User
@@ -217,8 +218,9 @@ class HomeViewModel(
 
         // Every module asks for its own permission; nothing here is decided by a role name.
         fieldWork(user, businessDate, scope, today)
-        approvals(today)
-        portfolio(scope)
+        val day = businessDay(businessDate)
+        approvals(today, day)
+        portfolio(scope, day)
         reports()
     }
 
@@ -455,7 +457,12 @@ class HomeViewModel(
         }
     }
 
-    private fun approvals(today: Flow<ScreenState<Today>>?) {
+    /** The business date as a day; null until it answers or when it cannot be read (PAR30 is then unknown). */
+    private fun businessDay(businessDate: ScreenDataStream<String>): Flow<LocalDate?> = businessDate.state
+        .map { s -> (s as? ScreenState.Content)?.data?.let { runCatching { LocalDate.parse(it) }.getOrNull() } }
+        .distinctUntilChanged()
+
+    private fun approvals(today: Flow<ScreenState<Today>>?, businessDay: Flow<LocalDate?>) {
         if (access.hasAnyCheckerRight()) {
             val tasks = checkerInboxRepository.checkerTasksStream(viewModelScope).tracked()
             approvalsStream = tasks
@@ -471,12 +478,12 @@ class HomeViewModel(
         if (access.canView(AppFeature.LOAN) && access.canDecide()) {
             val active = dashboardRepository.loansStream(DashboardRepository.STATUS_ACTIVE, viewModelScope).tracked()
             val day = today ?: flowOf(ScreenState.Content(null))
-            active.state.combine(day) { loans, t ->
+            combine(active.state, day, businessDay) { loans, t, date ->
                 when (loans) {
                     is ScreenState.Content -> {
                         val branch = BranchToday(
                             collectedPercent = (t as? ScreenState.Content)?.data?.collectedPercent(),
-                            par30 = loans.data.par(),
+                            par30 = loans.data.par30(date),
                         )
                         // Nothing to report is no card at all (IA rule 2), never "— —".
                         if (branch.collectedPercent == null && branch.par30 == null) {
@@ -497,7 +504,7 @@ class HomeViewModel(
      * Loans - Summary report (its own READ_ permission), else the active loans already on the device (READ_LOAN),
      * else no card at all.
      */
-    private fun portfolio(scope: Flow<DashboardScope>) {
+    private fun portfolio(scope: Flow<DashboardScope>, businessDay: Flow<LocalDate?>) {
         val report = access.canRunReport(PORTFOLIO_REPORT)
         val loans = access.canView(AppFeature.LOAN)
         if (!report && !loans) return
@@ -521,16 +528,23 @@ class HomeViewModel(
             ?: flowOf(emptyList())
         scope.flatMapLatest { sc ->
             val office = branch || sc.staffId == null
+            fun mine(list: List<DashboardLoan>) = if (office) list else list.ownedBy(sc)
             if (report) {
+                // The report gives the totals but has no days-late threshold, so PAR30 comes from the same scope's
+                // loans; without READ_LOAN it stays unknown and the card shows no PAR.
+                val loansNow: Flow<List<DashboardLoan>?> =
+                    active?.state?.map { (it as? ScreenState.Content)?.data } ?: flowOf(null)
                 codes.flatMapLatest { currencies ->
                     val staff = sc.staffId.takeUnless { office }
-                    dashboardRepository.portfolioStream(sc.officeId, staff, currencies, viewModelScope)
+                    val books = dashboardRepository.portfolioStream(sc.officeId, staff, currencies, viewModelScope)
                         .tracked().state
-                        .mapContent { books, _ -> Portfolio(office, books, fromDevice = false) }
+                    combine(books, loansNow, businessDay) { s, list, date ->
+                        s.mapData { Portfolio(office, if (list == null) it else it.withPar30(mine(list), date), false) }
+                    }
                 }
             } else {
-                requireNotNull(active).state.mapContent { list, _ ->
-                    Portfolio(office, (if (office) list else list.ownedBy(sc)).portfolioBooks(), fromDevice = true)
+                combine(requireNotNull(active).state, businessDay) { s, date ->
+                    s.mapData { list -> Portfolio(office, mine(list).portfolioBooks(date), fromDevice = true) }
                 }
             }
         }.onEach { s -> updateState { copy(portfolio = s) } }.launchIn(viewModelScope)
@@ -629,8 +643,8 @@ internal fun todayFrom(sheet: IndividualCollectionSheet): Today {
             .map { (code, group) -> Money(group.sumOf(amount), code, group.first().currency?.displaySymbol.orEmpty()) }
             .filter { it.amount > 0.0 }
     return Today(
-        clients = clients.count { c -> c.loans.orEmpty().any { it.totalDue > 0.0 } },
-        due = money(allLoans.filter { it.totalDue > 0.0 }) { it.totalDue },
+        clients = clients.count { c -> c.loans.orEmpty().any { it.amountDue > 0.0 } },
+        due = money(allLoans.filter { it.amountDue > 0.0 }) { it.amountDue },
         collected = money(allLoans) { (it.principalPaid ?: 0.0) + (it.interestPaid ?: 0.0) + (it.feePaid ?: 0.0) },
     )
 }
@@ -644,14 +658,16 @@ internal fun todayFrom(rows: List<DueTodayLoan>): Today {
     return Today(dueRows.mapNotNull { it.clientId }.toSet().size, money(dueRows) { it.due }, money(rows) { it.paid })
 }
 
-/** Portfolio at risk (overdue principal over outstanding principal) in the currency with the most outstanding. */
-internal fun List<DashboardLoan>.par(): Double? {
-    val code = groupBy { it.currencyCode }
-        .maxByOrNull { (_, g) -> g.sumOf { it.principalOutstanding } }
-        ?.key ?: return null
-    val book = filter { it.currencyCode == code }
-    val outstanding = book.sumOf { it.principalOutstanding }
-    return if (outstanding > 0.0) book.sumOf { it.principalOverdue } / outstanding * PERCENT else null
+/**
+ * PAR30 in the currency with the most outstanding: the whole outstanding principal of loans with an installment more
+ * than 30 days late, over all outstanding principal. Null without a business date or with nothing outstanding.
+ */
+internal fun List<DashboardLoan>.par30(today: LocalDate?): Double? = portfolioBooks(today).firstOrNull()?.par30Percent
+
+/** [this] content's data through [transform], keeping its fetch time and freshness; other states pass through. */
+private fun <T, R> ScreenState<T>.mapData(transform: (T) -> R): ScreenState<R> = when (this) {
+    is ScreenState.Content -> ScreenState.Content(transform(data), fetchedAt, freshnessSignal)
+    else -> mapNonContent()
 }
 
 private fun List<DashboardLoan>.money(amount: (DashboardLoan) -> Double): List<Money> =

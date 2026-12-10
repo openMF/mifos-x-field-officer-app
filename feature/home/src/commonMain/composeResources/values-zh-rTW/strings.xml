@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">你的貸款組合</string>
     <string name="feature_home_d4_portfolio_branch">分行貸款組合</string>
     <string name="feature_home_d4_portfolio_outstanding">未償餘額</string>
-    <string name="feature_home_d4_portfolio_at_risk">有風險</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">沒有有效貸款</string>
     <string name="feature_home_d4_portfolio_from_device">來自已下載的貸款</string>
     <string name="feature_home_d4_portfolio_updated">更新於 %1$s</string>

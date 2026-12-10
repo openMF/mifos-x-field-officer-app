@@ -269,7 +269,7 @@
     <string name="feature_home_d4_portfolio_own">Ваш портфель</string>
     <string name="feature_home_d4_portfolio_branch">Портфель отделения</string>
     <string name="feature_home_d4_portfolio_outstanding">Остаток долга</string>
-    <string name="feature_home_d4_portfolio_at_risk">под риском</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Нет активных займов</string>
     <string name="feature_home_d4_portfolio_from_device">По загруженным займам</string>
     <string name="feature_home_d4_portfolio_updated">Обновлено %1$s</string>

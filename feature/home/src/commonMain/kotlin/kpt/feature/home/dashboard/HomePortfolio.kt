@@ -96,7 +96,7 @@ internal fun PortfolioCard(
 @Composable
 private fun BookRow(book: PortfolioBook, labelled: Boolean, chevron: Boolean?) {
     val colors = MaterialTheme.colorScheme
-    val risk = book.atRiskPercent
+    val risk = book.par30Percent
     Column(Modifier.testTag(HomeTags.PORTFOLIO_BOOK), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
@@ -121,8 +121,9 @@ private fun BookRow(book: PortfolioBook, labelled: Boolean, chevron: Boolean?) {
                 null -> Unit
             }
         }
-        RiskBar(onTime = 1f - ((risk ?: 0.0) / HUNDRED).toFloat())
-        if (labelled) {
+        // Without PAR30 (the report alone has no days-late threshold) there is nothing to split: no bar, no label.
+        if (risk != null) RiskBar(onTime = 1f - (risk / HUNDRED).toFloat())
+        if (labelled && risk != null) {
             Row(Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(Res.string.feature_home_d4_portfolio_outstanding),

@@ -74,12 +74,19 @@ data class DashboardLoan(
     val currencySymbol: String,
     /** The name of the product. */
     val productName: String? = null,
+    /**
+     * The step this loan's currency takes amounts in (e.g. 10), 0 = none. Fineract rounds a repayment DOWN to it
+     * without saying so: MX$3 on a step-10 loan posts as MX$0 (device, 2026-12-10).
+     */
+    val currencyMultiple: Int = 0,
     /** The server id of the client. */
     val clientId: Long? = null,
     /** Requested (or approved) principal — the amount a not-yet-disbursed loan is for. */
     val principal: Double = 0.0,
     /** The day the loan was submitted, `[y, m, d]`. */
     val submittedOnDate: List<Int>? = null,
+    /** The day the oldest unpaid installment fell due, `[y, m, d]`; null when nothing is overdue. */
+    val overdueSinceDate: List<Int>? = null,
 )
 
 /** One client in a work-queue list (pending activation): who they are and where they are. */

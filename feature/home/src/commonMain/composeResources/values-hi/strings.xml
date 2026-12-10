@@ -257,7 +257,7 @@
     <string name="feature_home_d4_portfolio_own">आपका पोर्टफ़ोलियो</string>
     <string name="feature_home_d4_portfolio_branch">शाखा पोर्टफ़ोलियो</string>
     <string name="feature_home_d4_portfolio_outstanding">बकाया</string>
-    <string name="feature_home_d4_portfolio_at_risk">जोखिम में</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">कोई सक्रिय ऋण नहीं</string>
     <string name="feature_home_d4_portfolio_from_device">डाउनलोड किए गए ऋणों से</string>
     <string name="feature_home_d4_portfolio_updated">अपडेट किया गया %1$s</string>

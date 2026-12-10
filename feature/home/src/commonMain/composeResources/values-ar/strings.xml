@@ -281,7 +281,7 @@
     <string name="feature_home_d4_portfolio_own">محفظتك</string>
     <string name="feature_home_d4_portfolio_branch">محفظة الفرع</string>
     <string name="feature_home_d4_portfolio_outstanding">المستحق</string>
-    <string name="feature_home_d4_portfolio_at_risk">معرّض للخطر</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">لا توجد قروض نشطة</string>
     <string name="feature_home_d4_portfolio_from_device">من القروض المنزّلة</string>
     <string name="feature_home_d4_portfolio_updated">تم التحديث %1$s</string>

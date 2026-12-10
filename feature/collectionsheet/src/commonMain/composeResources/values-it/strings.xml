@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Incassa</string>
+    <string name="feature_collect_title">Incassa</string>
+    <string name="feature_collect_filter">Filtra incassi</string>
+    <string name="feature_collect_due">%1$s da incassare</string>
+    <string name="feature_collect_offline">Offline · da questo telefono</string>
+    <string name="feature_collect_filter_all">Tutti</string>
+    <string name="feature_collect_filter_not_yet">Non ancora</string>
+    <string name="feature_collect_filter_overdue">In ritardo</string>
+    <string name="feature_collect_meetings_today">Riunioni di oggi</string>
+    <string name="feature_collect_members">%1$d membri</string>
+    <string name="feature_collect_start">Inizia</string>
+    <string name="feature_collect_individual_due">Clienti individuali da incassare · %1$d</string>
+    <string name="feature_collect_collect_all">Incassa da tutti</string>
+    <string name="feature_collect_loans_one">1 prestito</string>
+    <string name="feature_collect_loans_many">%1$d prestiti</string>
+    <string name="feature_collect_days_late">%1$d giorni di ritardo</string>
+    <string name="feature_collect_status_not_yet">Non ancora</string>
+    <string name="feature_collect_nothing_title">Niente da incassare oggi</string>
+    <string name="feature_collect_nothing_body">Nessuna riunione e nessun cliente da incassare in questo giorno.</string>
+    <string name="feature_collect_change_scope">Cambia filiale o data</string>
+    <string name="feature_collect_sheet_error">Impossibile caricare il foglio incassi.</string>
+    <string name="feature_collect_retry">Riprova</string>
+    <string name="feature_collect_scope_title">Incassi di chi</string>
+    <string name="feature_collect_scope_apply">Mostra</string>
+    <string name="feature_collect_individual_place">Clienti individuali</string>
+    <string name="feature_collect_present">Presente</string>
+    <string name="feature_collect_absent">Assente</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s da incassare</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s da incassare, ritardo incluso</string>
+    <string name="feature_collect_collected_amount">%1$s incassato</string>
+    <string name="feature_collect_part_of">%1$s di %2$s</string>
+    <string name="feature_collect_paid_in_full">Pagato tutto</string>
+    <string name="feature_collect_part">Parziale…</string>
+    <string name="feature_collect_not_paid">Non pagato</string>
+    <string name="feature_collect_chip_part">Parziale</string>
+    <string name="feature_collect_chip_paid">Pagato</string>
+    <string name="feature_collect_mark_all">Segna tutti come pagati</string>
+    <string name="feature_collect_footer">%1$d di %2$d incassati · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d di %2$d incassati</string>
+    <string name="feature_collect_review">Rivedi</string>
+    <string name="feature_collect_mark_all_title">Segnare %1$d persone come pagate per intero?</string>
+    <string name="feature_collect_mark_all_body">%1$s verrà registrato come incassato in contanti. Puoi ancora modificare chiunque prima di salvare.</string>
+    <string name="feature_collect_cancel">Annulla</string>
+    <string name="feature_collect_done">Fatto</string>
+    <string name="feature_collect_collected">Incassato</string>
+    <string name="feature_collect_payment_type">Tipo di pagamento</string>
+    <string name="feature_collect_receipt">Numero ricevuta (facoltativo)</string>
+    <string name="feature_collect_amount_error">Inserisci un importo non superiore al dovuto.</string>
+    <string name="feature_collect_amount_step">Questo prestito accetta importi in multipli di %1$s.</string>
+    <string name="feature_collect_nothing_entered">Inserisci un importo per almeno un prestito.</string>
+    <string name="feature_collect_review_title">Rivedi incasso</string>
+    <string name="feature_collect_loans_repaid">%1$d prestiti rimborsati</string>
+    <string name="feature_collect_loans_repaid_one">1 prestito rimborsato</string>
+    <string name="feature_collect_not_collected">Non incassato · %1$d persone</string>
+    <string name="feature_collect_not_collected_one">Non incassato · 1 persona</string>
+    <string name="feature_collect_short_payments">Pagamenti parziali</string>
+    <string name="feature_collect_cash_in_hand">Contanti in mano · %1$s</string>
+    <string name="feature_collect_save_hint">Senza rete, viene salvato sul telefono e inviato più tardi.</string>
+    <string name="feature_collect_save">Salva incasso</string>
+    <string name="feature_collect_no_permission">Puoi vedere questo incasso, ma per salvarlo serve il permesso di salvare i fogli incassi.</string>
+    <string name="feature_collect_rejected">Il server non ha accettato questo incasso: %1$s</string>
+    <string name="feature_collect_saved_title">Salvato su questo telefono</string>
+    <string name="feature_collect_saved_body">Nessuna rete al momento. Il tuo incasso è al sicuro e verrà inviato automaticamente quando tornerai online.</string>
+    <string name="feature_collect_waiting">In attesa di invio</string>
+    <string name="feature_collect_open_drafts">Apri Sincronizzazione e bozze</string>
+    <string name="feature_collect_back_to_today">Torna a oggi</string>
+    <string name="feature_collect_sent_title">Incasso inviato</string>
+    <string name="feature_collect_sent_body">%1$d rimborsi registrati.</string>
+    <string name="feature_collect_sent_body_one">1 rimborso registrato.</string>
+    <string name="feature_collect_sent_dropped">%1$d erano già pagati e sono stati esclusi.</string>
+    <string name="feature_collect_sent">Inviato</string>
+    <string name="feature_collect_people">%1$s · %2$d persone</string>
+    <string name="feature_collect_people_one">%1$s · 1 persona</string>
+    <string name="feature_collect_back">Indietro</string>
+    <string name="feature_collect_office">Filiale</string>
+    <string name="feature_collect_officer">Funzionario crediti</string>
+    <string name="feature_collect_everyone">Tutti nella filiale</string>
+    <string name="feature_collect_day">Giorno</string>
+    <string name="feature_collect_previous_day">Giorno precedente</string>
+    <string name="feature_collect_next_day">Giorno successivo</string>
+    <string name="feature_collect_share_receipt">Condividi ricevuta</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d rimborsi registrati.</string>
+    <string name="feature_collect_search">Cerca incassi</string>
+    <string name="feature_collect_search_hint">Cerca per nome</string>
+    <string name="feature_collect_close_search">Chiudi ricerca</string>
+    <string name="feature_collect_account_number">Numero di conto</string>
+    <string name="feature_collect_cheque_number">Numero di assegno</string>
+    <string name="feature_collect_routing_code">Codice di instradamento</string>
+    <string name="feature_collect_bank_number">Numero banca</string>
+    <string name="feature_collect_visited">%1$d su %2$d visitati</string>
+    <string name="feature_collect_filter_partly">Parziale</string>
+    <string name="feature_collect_status_collected">Incassato</string>
+    <string name="feature_collect_status_partly">Parziale</string>
+    <string name="feature_collect_count_of">%1$d su %2$d</string>
+    <string name="feature_collect_continue">Continua</string>
+    <string name="feature_collect_attendance">Presenza</string>
+    <string name="feature_collect_nothing_collected">Ancora nulla incassato</string>
+    <string name="feature_collect_sent_nothing">Visita registrata. Niente da inviare.</string>
+    <string name="feature_collect_not_paid_count">%1$d non pagato</string>
+    <string name="feature_collect_receipt_title">Ricevuta di incasso</string>
+    <string name="feature_collect_receipt_place">Luogo</string>
+    <string name="feature_collect_receipt_date">Data</string>
+    <string name="feature_collect_receipt_reference">Riferimento</string>
+    <string name="feature_collect_receipt_status">Stato</string>
+    <string name="feature_collect_receipt_client">Cliente</string>
+    <string name="feature_collect_receipt_loan">Prestito</string>
+    <string name="feature_collect_receipt_paid_by">Pagato con</string>
+    <string name="feature_collect_receipt_amount">Importo</string>
+    <string name="feature_collect_receipt_total">Totale</string>
+    <string-array name="feature_collect_weekdays">
+        <item>lun</item>
+        <item>mar</item>
+        <item>mer</item>
+        <item>gio</item>
+        <item>ven</item>
+        <item>sab</item>
+        <item>dom</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>gen</item>
+        <item>feb</item>
+        <item>mar</item>
+        <item>apr</item>
+        <item>mag</item>
+        <item>giu</item>
+        <item>lug</item>
+        <item>ago</item>
+        <item>set</item>
+        <item>ott</item>
+        <item>nov</item>
+        <item>dic</item>
+    </string-array>
+</resources>

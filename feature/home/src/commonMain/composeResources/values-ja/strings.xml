@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">あなたのポートフォリオ</string>
     <string name="feature_home_d4_portfolio_branch">支店のポートフォリオ</string>
     <string name="feature_home_d4_portfolio_outstanding">残高</string>
-    <string name="feature_home_d4_portfolio_at_risk">リスクあり</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">有効なローンはありません</string>
     <string name="feature_home_d4_portfolio_from_device">ダウンロード済みのローンより</string>
     <string name="feature_home_d4_portfolio_updated">更新 %1$s</string>

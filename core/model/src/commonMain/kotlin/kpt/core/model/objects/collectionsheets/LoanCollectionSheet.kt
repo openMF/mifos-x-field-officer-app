@@ -34,10 +34,20 @@ data class LoanCollectionSheet(
     val principalDue: Double? = null,
     /** The server id of the product. */
     val productId: Double? = null,
-    /** The total due. */
+    /** The total due, as the centre and group (JLG) sheets send it; the individual sheet sends none. */
     val totalDue: Double = 0.0,
     /** The charges due. */
     val chargesDue: Double = 0.0,
+    /** The fees still owed, as the individual sheet names them. */
+    val feeDue: Double? = null,
     /** The product's short name. */
     val productShortName: String? = null,
-)
+) {
+    /**
+     * What is owed on this loan for the sheet's date, arrears included: [totalDue] when the sheet sends it, else
+     * principal + interest + fees still owed — the individual sheet carries no total (mifos-bank-1, 2026-12-10), and
+     * reading [totalDue] alone showed every loan at 0 and pre-filled 0 repayments.
+     */
+    val amountDue: Double
+        get() = if (totalDue > 0.0) totalDue else (principalDue ?: 0.0) + (interestDue ?: 0.0) + (feeDue ?: 0.0)
+}

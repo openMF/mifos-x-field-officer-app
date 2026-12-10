@@ -21,6 +21,7 @@ import kpt.core.data.user.LogoutEvent
 import kpt.core.data.user.LogoutReason
 import kpt.core.data.user.UserLogoutManager
 import kpt.core.data.util.bufferedMutableSharedFlow
+import kpt.core.datastore.collect.CollectionLogStore
 import kpt.core.datastore.prefs.UserPreferencesRepository
 
 /**
@@ -33,6 +34,7 @@ class UserLogoutManagerImpl(
     private val repository: UserPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
     dispatcherManager: DispatcherManager,
+    private val collectionLog: CollectionLogStore,
 ) : UserLogoutManager {
 
     private val scope = CoroutineScope(dispatcherManager.unconfined)
@@ -67,6 +69,8 @@ class UserLogoutManagerImpl(
         scope.launch {
             repository.clearUserData()
             storeCacheManager.clearAll()
+            // What this phone collected belongs to the officer who collected it.
+            collectionLog.clear()
         }
     }
 }

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Збір</string>
+    <string name="feature_collect_title">Збір</string>
+    <string name="feature_collect_filter">Фільтр зборів</string>
+    <string name="feature_collect_due">До сплати: %1$s</string>
+    <string name="feature_collect_offline">Офлайн · з цього телефона</string>
+    <string name="feature_collect_filter_all">Усі</string>
+    <string name="feature_collect_filter_not_yet">Ще ні</string>
+    <string name="feature_collect_filter_overdue">Прострочено</string>
+    <string name="feature_collect_meetings_today">Зустрічі сьогодні</string>
+    <string name="feature_collect_members">Учасників: %1$d</string>
+    <string name="feature_collect_start">Почати</string>
+    <string name="feature_collect_individual_due">Індивідуальні клієнти до сплати · %1$d</string>
+    <string name="feature_collect_collect_all">Зібрати з усіх</string>
+    <string name="feature_collect_loans_one">1 позика</string>
+    <string name="feature_collect_loans_many">Позик: %1$d</string>
+    <string name="feature_collect_days_late">Днів прострочення: %1$d</string>
+    <string name="feature_collect_status_not_yet">Ще ні</string>
+    <string name="feature_collect_nothing_title">Сьогодні нічого збирати</string>
+    <string name="feature_collect_nothing_body">Цього дня немає зустрічей і клієнтів до сплати.</string>
+    <string name="feature_collect_change_scope">Змінити відділення або дату</string>
+    <string name="feature_collect_sheet_error">Не вдалося завантажити аркуш збору.</string>
+    <string name="feature_collect_retry">Спробувати знову</string>
+    <string name="feature_collect_scope_title">Чиї збори</string>
+    <string name="feature_collect_scope_apply">Показати</string>
+    <string name="feature_collect_individual_place">Індивідуальні клієнти</string>
+    <string name="feature_collect_present">Присутній</string>
+    <string name="feature_collect_absent">Відсутній</string>
+    <string name="feature_collect_loan_due">%1$s · до сплати %2$s</string>
+    <string name="feature_collect_loan_due_late">%1$s · до сплати %2$s з простроченням</string>
+    <string name="feature_collect_collected_amount">Зібрано %1$s</string>
+    <string name="feature_collect_part_of">%1$s з %2$s</string>
+    <string name="feature_collect_paid_in_full">Сплачено повністю</string>
+    <string name="feature_collect_part">Частково…</string>
+    <string name="feature_collect_not_paid">Не сплачено</string>
+    <string name="feature_collect_chip_part">Частково</string>
+    <string name="feature_collect_chip_paid">Сплачено</string>
+    <string name="feature_collect_mark_all">Позначити всіх як сплачених</string>
+    <string name="feature_collect_footer">Зібрано %1$d з %2$d · %3$s</string>
+    <string name="feature_collect_footer_none">Зібрано %1$d з %2$d</string>
+    <string name="feature_collect_review">Переглянути</string>
+    <string name="feature_collect_mark_all_title">Позначити людей (%1$d) як таких, що сплатили повністю?</string>
+    <string name="feature_collect_mark_all_body">%1$s буде записано як зібране готівкою. До збереження можна змінити будь-кого.</string>
+    <string name="feature_collect_cancel">Скасувати</string>
+    <string name="feature_collect_done">Готово</string>
+    <string name="feature_collect_collected">Зібрано</string>
+    <string name="feature_collect_payment_type">Спосіб оплати</string>
+    <string name="feature_collect_receipt">Номер квитанції (необовʼязково)</string>
+    <string name="feature_collect_amount_error">Введіть суму, не більшу за заборгованість.</string>
+    <string name="feature_collect_amount_step">Цей кредит приймає суми, кратні %1$s.</string>
+    <string name="feature_collect_nothing_entered">Введіть суму хоча б для однієї позики.</string>
+    <string name="feature_collect_review_title">Перегляд збору</string>
+    <string name="feature_collect_loans_repaid">Погашено позик: %1$d</string>
+    <string name="feature_collect_loans_repaid_one">Погашено 1 позику</string>
+    <string name="feature_collect_not_collected">Не зібрано · людей: %1$d</string>
+    <string name="feature_collect_not_collected_one">Не зібрано · 1 особа</string>
+    <string name="feature_collect_short_payments">Неповні платежі</string>
+    <string name="feature_collect_cash_in_hand">Готівка на руках · %1$s</string>
+    <string name="feature_collect_save_hint">Без мережі збір збережеться на телефоні й надішлеться пізніше.</string>
+    <string name="feature_collect_save">Зберегти збір</string>
+    <string name="feature_collect_no_permission">Ви бачите цей збір, але для збереження потрібен дозвіл на збереження аркушів збору.</string>
+    <string name="feature_collect_rejected">Сервер не прийняв цей збір: %1$s</string>
+    <string name="feature_collect_saved_title">Збережено на цьому телефоні</string>
+    <string name="feature_collect_saved_body">Зараз немає мережі. Ваш збір у безпеці й надішлеться автоматично, щойно ви знову будете онлайн.</string>
+    <string name="feature_collect_waiting">Очікує надсилання</string>
+    <string name="feature_collect_open_drafts">Відкрити синхронізацію та чернетки</string>
+    <string name="feature_collect_back_to_today">Назад до сьогодні</string>
+    <string name="feature_collect_sent_title">Збір надіслано</string>
+    <string name="feature_collect_sent_body">Записано платежів: %1$d.</string>
+    <string name="feature_collect_sent_body_one">Записано 1 платіж.</string>
+    <string name="feature_collect_sent_dropped">Уже сплачені й пропущені: %1$d.</string>
+    <string name="feature_collect_sent">Надіслано</string>
+    <string name="feature_collect_people">%1$s · людей: %2$d</string>
+    <string name="feature_collect_people_one">%1$s · 1 особа</string>
+    <string name="feature_collect_back">Назад</string>
+    <string name="feature_collect_office">Відділення</string>
+    <string name="feature_collect_officer">Кредитний фахівець</string>
+    <string name="feature_collect_everyone">Усі у відділенні</string>
+    <string name="feature_collect_day">День</string>
+    <string name="feature_collect_previous_day">Попередній день</string>
+    <string name="feature_collect_next_day">Наступний день</string>
+    <string name="feature_collect_share_receipt">Поділитися квитанцією</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+Записано платежів: %4$d.</string>
+    <string name="feature_collect_search">Пошук зборів</string>
+    <string name="feature_collect_search_hint">Пошук за імʼям</string>
+    <string name="feature_collect_close_search">Закрити пошук</string>
+    <string name="feature_collect_account_number">Номер рахунку</string>
+    <string name="feature_collect_cheque_number">Номер чека</string>
+    <string name="feature_collect_routing_code">Код маршрутизації</string>
+    <string name="feature_collect_bank_number">Номер банку</string>
+    <string name="feature_collect_visited">Відвідано %1$d з %2$d</string>
+    <string name="feature_collect_filter_partly">Частково</string>
+    <string name="feature_collect_status_collected">Зібрано</string>
+    <string name="feature_collect_status_partly">Частково</string>
+    <string name="feature_collect_count_of">%1$d з %2$d</string>
+    <string name="feature_collect_continue">Продовжити</string>
+    <string name="feature_collect_attendance">Відвідуваність</string>
+    <string name="feature_collect_nothing_collected">Ще нічого не зібрано</string>
+    <string name="feature_collect_sent_nothing">Візит записано. Надсилати нічого.</string>
+    <string name="feature_collect_not_paid_count">Не сплатили: %1$d</string>
+    <string name="feature_collect_receipt_title">Квитанція про збір</string>
+    <string name="feature_collect_receipt_place">Місце</string>
+    <string name="feature_collect_receipt_date">Дата</string>
+    <string name="feature_collect_receipt_reference">Номер</string>
+    <string name="feature_collect_receipt_status">Статус</string>
+    <string name="feature_collect_receipt_client">Клієнт</string>
+    <string name="feature_collect_receipt_loan">Кредит</string>
+    <string name="feature_collect_receipt_paid_by">Спосіб оплати</string>
+    <string name="feature_collect_receipt_amount">Сума</string>
+    <string name="feature_collect_receipt_total">Разом</string>
+    <string-array name="feature_collect_weekdays">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>нд</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>січ</item>
+        <item>лют</item>
+        <item>бер</item>
+        <item>кві</item>
+        <item>тра</item>
+        <item>чер</item>
+        <item>лип</item>
+        <item>сер</item>
+        <item>вер</item>
+        <item>жов</item>
+        <item>лис</item>
+        <item>гру</item>
+    </string-array>
+</resources>

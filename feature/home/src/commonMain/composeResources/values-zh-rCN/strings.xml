@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">你的贷款组合</string>
     <string name="feature_home_d4_portfolio_branch">网点贷款组合</string>
     <string name="feature_home_d4_portfolio_outstanding">未偿余额</string>
-    <string name="feature_home_d4_portfolio_at_risk">有风险</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">没有有效贷款</string>
     <string name="feature_home_d4_portfolio_from_device">来自已下载的贷款</string>
     <string name="feature_home_d4_portfolio_updated">更新于 %1$s</string>

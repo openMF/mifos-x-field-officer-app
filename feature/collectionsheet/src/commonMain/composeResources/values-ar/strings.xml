@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">التحصيل</string>
+    <string name="feature_collect_title">التحصيل</string>
+    <string name="feature_collect_filter">تصفية التحصيلات</string>
+    <string name="feature_collect_due">المستحق %1$s</string>
+    <string name="feature_collect_offline">غير متصل · من هذا الهاتف</string>
+    <string name="feature_collect_filter_all">الكل</string>
+    <string name="feature_collect_filter_not_yet">ليس بعد</string>
+    <string name="feature_collect_filter_overdue">متأخر</string>
+    <string name="feature_collect_meetings_today">اجتماعات اليوم</string>
+    <string name="feature_collect_members">الأعضاء: %1$d</string>
+    <string name="feature_collect_start">ابدأ</string>
+    <string name="feature_collect_individual_due">العملاء الأفراد المستحقون · %1$d</string>
+    <string name="feature_collect_collect_all">التحصيل من الجميع</string>
+    <string name="feature_collect_loans_one">قرض واحد</string>
+    <string name="feature_collect_loans_many">القروض: %1$d</string>
+    <string name="feature_collect_days_late">أيام التأخير: %1$d</string>
+    <string name="feature_collect_status_not_yet">ليس بعد</string>
+    <string name="feature_collect_nothing_title">لا شيء للتحصيل اليوم</string>
+    <string name="feature_collect_nothing_body">لا توجد اجتماعات ولا عملاء مستحقون في هذا اليوم.</string>
+    <string name="feature_collect_change_scope">تغيير الفرع أو التاريخ</string>
+    <string name="feature_collect_sheet_error">تعذّر تحميل كشف التحصيل.</string>
+    <string name="feature_collect_retry">إعادة المحاولة</string>
+    <string name="feature_collect_scope_title">تحصيلات من</string>
+    <string name="feature_collect_scope_apply">عرض</string>
+    <string name="feature_collect_individual_place">العملاء الأفراد</string>
+    <string name="feature_collect_present">حاضر</string>
+    <string name="feature_collect_absent">غائب</string>
+    <string name="feature_collect_loan_due">%1$s · المستحق %2$s</string>
+    <string name="feature_collect_loan_due_late">%1$s · المستحق %2$s مع المتأخرات</string>
+    <string name="feature_collect_collected_amount">تم تحصيل %1$s</string>
+    <string name="feature_collect_part_of">%1$s من %2$s</string>
+    <string name="feature_collect_paid_in_full">مدفوع بالكامل</string>
+    <string name="feature_collect_part">جزئي…</string>
+    <string name="feature_collect_not_paid">لم يدفع</string>
+    <string name="feature_collect_chip_part">جزئي</string>
+    <string name="feature_collect_chip_paid">مدفوع</string>
+    <string name="feature_collect_mark_all">تحديد الكل كمدفوع</string>
+    <string name="feature_collect_footer">تم تحصيل %1$d من %2$d · %3$s</string>
+    <string name="feature_collect_footer_none">تم تحصيل %1$d من %2$d</string>
+    <string name="feature_collect_review">مراجعة</string>
+    <string name="feature_collect_mark_all_title">تحديد الأشخاص (%1$d) كمدفوعين بالكامل؟</string>
+    <string name="feature_collect_mark_all_body">سيُسجَّل %1$s كمبلغ محصَّل نقدًا. لا يزال بإمكانك تغيير أي شخص قبل الحفظ.</string>
+    <string name="feature_collect_cancel">إلغاء</string>
+    <string name="feature_collect_done">تم</string>
+    <string name="feature_collect_collected">تم التحصيل</string>
+    <string name="feature_collect_payment_type">نوع الدفع</string>
+    <string name="feature_collect_receipt">رقم الإيصال (اختياري)</string>
+    <string name="feature_collect_amount_error">أدخل مبلغًا لا يتجاوز المستحق.</string>
+    <string name="feature_collect_amount_step">يقبل هذا القرض المبالغ بمضاعفات %1$s.</string>
+    <string name="feature_collect_nothing_entered">أدخل مبلغًا لقرض واحد على الأقل.</string>
+    <string name="feature_collect_review_title">مراجعة التحصيل</string>
+    <string name="feature_collect_loans_repaid">القروض المسددة: %1$d</string>
+    <string name="feature_collect_loans_repaid_one">تم سداد قرض واحد</string>
+    <string name="feature_collect_not_collected">لم يُحصَّل · الأشخاص: %1$d</string>
+    <string name="feature_collect_not_collected_one">لم يُحصَّل · شخص واحد</string>
+    <string name="feature_collect_short_payments">دفعات ناقصة</string>
+    <string name="feature_collect_cash_in_hand">النقد في اليد · %1$s</string>
+    <string name="feature_collect_save_hint">إذا لم تتوفر شبكة، يُحفظ هذا على هاتفك ويُرسل لاحقًا.</string>
+    <string name="feature_collect_save">حفظ التحصيل</string>
+    <string name="feature_collect_no_permission">يمكنك رؤية هذا التحصيل، لكن حفظه يتطلب إذن حفظ كشوف التحصيل.</string>
+    <string name="feature_collect_rejected">لم يقبل الخادم هذا التحصيل: %1$s</string>
+    <string name="feature_collect_saved_title">حُفظ على هذا الهاتف</string>
+    <string name="feature_collect_saved_body">لا توجد شبكة الآن. تحصيلك آمن وسيُرسل تلقائيًا عند عودتك إلى الاتصال.</string>
+    <string name="feature_collect_waiting">بانتظار الإرسال</string>
+    <string name="feature_collect_open_drafts">فتح المزامنة والمسودات</string>
+    <string name="feature_collect_back_to_today">العودة إلى اليوم</string>
+    <string name="feature_collect_sent_title">تم إرسال التحصيل</string>
+    <string name="feature_collect_sent_body">الدفعات المسجلة: %1$d.</string>
+    <string name="feature_collect_sent_body_one">تم تسجيل دفعة واحدة.</string>
+    <string name="feature_collect_sent_dropped">مدفوعة مسبقًا وتم استبعادها: %1$d.</string>
+    <string name="feature_collect_sent">أُرسل</string>
+    <string name="feature_collect_people">%1$s · الأشخاص: %2$d</string>
+    <string name="feature_collect_people_one">%1$s · شخص واحد</string>
+    <string name="feature_collect_back">رجوع</string>
+    <string name="feature_collect_office">الفرع</string>
+    <string name="feature_collect_officer">موظف القروض</string>
+    <string name="feature_collect_everyone">كل من في الفرع</string>
+    <string name="feature_collect_day">اليوم</string>
+    <string name="feature_collect_previous_day">اليوم السابق</string>
+    <string name="feature_collect_next_day">اليوم التالي</string>
+    <string name="feature_collect_share_receipt">مشاركة الإيصال</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+الدفعات المسجلة: %4$d.</string>
+    <string name="feature_collect_search">البحث في التحصيلات</string>
+    <string name="feature_collect_search_hint">البحث بالاسم</string>
+    <string name="feature_collect_close_search">إغلاق البحث</string>
+    <string name="feature_collect_account_number">رقم الحساب</string>
+    <string name="feature_collect_cheque_number">رقم الشيك</string>
+    <string name="feature_collect_routing_code">رمز التوجيه</string>
+    <string name="feature_collect_bank_number">رقم البنك</string>
+    <string name="feature_collect_visited">تمت زيارة %1$d من %2$d</string>
+    <string name="feature_collect_filter_partly">جزئيًا</string>
+    <string name="feature_collect_status_collected">تم التحصيل</string>
+    <string name="feature_collect_status_partly">جزئيًا</string>
+    <string name="feature_collect_count_of">%1$d من %2$d</string>
+    <string name="feature_collect_continue">متابعة</string>
+    <string name="feature_collect_attendance">الحضور</string>
+    <string name="feature_collect_nothing_collected">لم يتم تحصيل شيء بعد</string>
+    <string name="feature_collect_sent_nothing">تم تسجيل الزيارة. لا شيء للإرسال.</string>
+    <string name="feature_collect_not_paid_count">%1$d لم يدفع</string>
+    <string name="feature_collect_receipt_title">إيصال التحصيل</string>
+    <string name="feature_collect_receipt_place">المكان</string>
+    <string name="feature_collect_receipt_date">التاريخ</string>
+    <string name="feature_collect_receipt_reference">المرجع</string>
+    <string name="feature_collect_receipt_status">الحالة</string>
+    <string name="feature_collect_receipt_client">العميل</string>
+    <string name="feature_collect_receipt_loan">القرض</string>
+    <string name="feature_collect_receipt_paid_by">طريقة الدفع</string>
+    <string name="feature_collect_receipt_amount">المبلغ</string>
+    <string name="feature_collect_receipt_total">الإجمالي</string>
+    <string-array name="feature_collect_weekdays">
+        <item>الاثنين</item>
+        <item>الثلاثاء</item>
+        <item>الأربعاء</item>
+        <item>الخميس</item>
+        <item>الجمعة</item>
+        <item>السبت</item>
+        <item>الأحد</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>يناير</item>
+        <item>فبراير</item>
+        <item>مارس</item>
+        <item>أبريل</item>
+        <item>مايو</item>
+        <item>يونيو</item>
+        <item>يوليو</item>
+        <item>أغسطس</item>
+        <item>سبتمبر</item>
+        <item>أكتوبر</item>
+        <item>نوفمبر</item>
+        <item>ديسمبر</item>
+    </string-array>
+</resources>

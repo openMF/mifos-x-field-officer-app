@@ -115,6 +115,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Numbers
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Redo
@@ -437,6 +438,9 @@ object AppIcons {
 
     /** `PersonOutline` icon (Icons.Outlined.PersonOutline). */
     val PersonOutline = Icons.Outlined.PersonOutline
+
+    /** `PersonOff` icon (Icons.Outlined.PersonOff) — absent from a meeting. */
+    val PersonOff = Icons.Outlined.PersonOff
 
     /** `NavigationDrawer` icon (Icons.Default.Menu). */
     val NavigationDrawer = Icons.Default.Menu

@@ -258,7 +258,7 @@
     <string name="feature_home_d4_portfolio_own">Il tuo portafoglio</string>
     <string name="feature_home_d4_portfolio_branch">Portafoglio della filiale</string>
     <string name="feature_home_d4_portfolio_outstanding">In essere</string>
-    <string name="feature_home_d4_portfolio_at_risk">a rischio</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Nessun prestito attivo</string>
     <string name="feature_home_d4_portfolio_from_device">Dai prestiti scaricati</string>
     <string name="feature_home_d4_portfolio_updated">Aggiornato %1$s</string>

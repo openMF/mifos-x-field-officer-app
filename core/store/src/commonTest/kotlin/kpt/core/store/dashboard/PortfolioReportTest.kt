@@ -9,12 +9,16 @@
  */
 package kpt.core.store.dashboard
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kpt.core.model.dashboard.DashboardLoan
+import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.model.dashboard.portfolioBooks
+import kpt.core.model.dashboard.withPar30
 import kpt.core.model.objects.runreport.FullParameterListResponse
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PortfolioReportTest {
@@ -47,7 +51,8 @@ class PortfolioReportTest {
         assertEquals(1025509.94, book.overdue, 0.001)
         assertEquals(59, book.activeLoans)
         assertEquals(35, book.clients)
-        assertEquals(52.09, book.atRiskPercent!!, 0.01)
+        // The report has no days-late threshold, so it alone never claims a PAR30.
+        assertNull(book.par30Percent)
     }
 
     @Test
@@ -57,23 +62,49 @@ class PortfolioReportTest {
         assertTrue(json.decodeFromString<FullParameterListResponse>(other).portfolioBooks("MXN").isEmpty())
     }
 
+    private fun loan(id: Long, code: String, out: Double, client: Long, lateSince: List<Int>? = null) = DashboardLoan(
+        id = id, accountNo = "$id", clientName = "", loanOfficerId = null, submittedByUsername = null,
+        inArrears = lateSince != null, principalOutstanding = out,
+        principalOverdue = if (lateSince != null) 100.0 else 0.0, totalOutstanding = out, totalOverdue = 0.0,
+        currencyCode = code, currencySymbol = "$", clientId = client,
+        overdueSinceDate = lateSince,
+    )
+
+    private val today = LocalDate(2026, 3, 5)
+
     @Test
-    fun downloadedLoansMakeOneBookPerCurrencyNeverAddedTogether() {
-        fun loan(id: Long, code: String, out: Double, due: Double, client: Long) = DashboardLoan(
-            id = id, accountNo = "$id", clientName = "", loanOfficerId = null, submittedByUsername = null,
-            inArrears = due > 0, principalOutstanding = out, principalOverdue = due, totalOutstanding = out,
-            totalOverdue = due, currencyCode = code, currencySymbol = "$", clientId = client,
-        )
+    fun par30CountsTheWholeBalanceOfLoansMoreThanThirtyDaysLateNeverAddingCurrencies() {
+        // 44 days late: its whole 1,000 counts. 13 days late: not in PAR30. Exactly 30 days: not yet.
         val books = listOf(
-            loan(1, "MXN", 1000.0, 500.0, 7),
-            loan(2, "MXN", 1000.0, 0.0, 7),
-            loan(3, "USD", 300.0, 300.0, 8),
-        ).portfolioBooks()
+            loan(1, "MXN", 1000.0, 7, lateSince = listOf(2026, 1, 20)),
+            loan(2, "MXN", 1000.0, 7, lateSince = listOf(2026, 2, 20)),
+            loan(3, "MXN", 2000.0, 8),
+            loan(4, "USD", 300.0, 9, lateSince = listOf(2026, 2, 3)),
+        ).portfolioBooks(today)
 
         assertEquals(listOf("MXN", "USD"), books.map { it.currencyCode })
-        assertEquals(25.0, books[0].atRiskPercent!!, 0.001)
-        assertEquals(1, books[0].clients)
-        assertEquals(2, books[0].activeLoans)
-        assertEquals(100.0, books[1].atRiskPercent!!, 0.001)
+        assertEquals(1000.0, books[0].atRisk30!!, 0.001)
+        assertEquals(25.0, books[0].par30Percent!!, 0.001) // 1,000 of 4,000 — not the 100 overdue
+        assertEquals(2, books[0].clients)
+        assertEquals(3, books[0].activeLoans)
+        assertEquals(0.0, books[1].par30Percent!!, 0.001)
+    }
+
+    @Test
+    fun withoutABusinessDatePar30IsUnknownNotZero() {
+        val late = loan(1, "MXN", 1000.0, 7, lateSince = listOf(2025, 1, 1))
+        assertNull(listOf(late).portfolioBooks(null)[0].par30Percent)
+    }
+
+    @Test
+    fun theReportsBooksTakePar30FromTheLoansOfTheSameCurrency() {
+        val report = listOf(
+            PortfolioBook("MXN", "$", 4000.0, 300.0, activeLoans = 3, clients = 2),
+            PortfolioBook("KES", "KSh", 500.0, 0.0, activeLoans = 1, clients = 1),
+        )
+        val loans = listOf(loan(1, "MXN", 1000.0, 7, lateSince = listOf(2026, 1, 20)))
+        val books = report.withPar30(loans, today)
+        assertEquals(25.0, books[0].par30Percent!!, 0.001)
+        assertNull(books[1].par30Percent) // no KES loan on the device: unknown, not 0%
     }
 }

@@ -258,7 +258,7 @@
     <string name="feature_home_d4_portfolio_own">Votre portefeuille</string>
     <string name="feature_home_d4_portfolio_branch">Portefeuille de l’agence</string>
     <string name="feature_home_d4_portfolio_outstanding">Encours</string>
-    <string name="feature_home_d4_portfolio_at_risk">à risque</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Aucun prêt actif</string>
     <string name="feature_home_d4_portfolio_from_device">D’après les prêts téléchargés</string>
     <string name="feature_home_d4_portfolio_updated">Mis à jour %1$s</string>

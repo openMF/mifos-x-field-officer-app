@@ -251,7 +251,7 @@
     <string name="feature_home_d4_portfolio_own">내 포트폴리오</string>
     <string name="feature_home_d4_portfolio_branch">지점 포트폴리오</string>
     <string name="feature_home_d4_portfolio_outstanding">미상환</string>
-    <string name="feature_home_d4_portfolio_at_risk">위험</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">활성 대출 없음</string>
     <string name="feature_home_d4_portfolio_from_device">다운로드한 대출 기준</string>
     <string name="feature_home_d4_portfolio_updated">업데이트 %1$s</string>

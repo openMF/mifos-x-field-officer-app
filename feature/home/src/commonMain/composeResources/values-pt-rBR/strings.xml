@@ -258,7 +258,7 @@
     <string name="feature_home_d4_portfolio_own">Sua carteira</string>
     <string name="feature_home_d4_portfolio_branch">Carteira da agência</string>
     <string name="feature_home_d4_portfolio_outstanding">Em aberto</string>
-    <string name="feature_home_d4_portfolio_at_risk">em risco</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Nenhum empréstimo ativo</string>
     <string name="feature_home_d4_portfolio_from_device">Dos empréstimos baixados</string>
     <string name="feature_home_d4_portfolio_updated">Atualizado %1$s</string>

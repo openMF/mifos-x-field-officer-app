@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Thu tiền</string>
+    <string name="feature_collect_title">Thu tiền</string>
+    <string name="feature_collect_filter">Lọc khoản thu</string>
+    <string name="feature_collect_due">%1$s đến hạn</string>
+    <string name="feature_collect_offline">Ngoại tuyến · từ điện thoại này</string>
+    <string name="feature_collect_filter_all">Tất cả</string>
+    <string name="feature_collect_filter_not_yet">Chưa thu</string>
+    <string name="feature_collect_filter_overdue">Quá hạn</string>
+    <string name="feature_collect_meetings_today">Cuộc họp hôm nay</string>
+    <string name="feature_collect_members">%1$d thành viên</string>
+    <string name="feature_collect_start">Bắt đầu</string>
+    <string name="feature_collect_individual_due">Khách hàng cá nhân đến hạn · %1$d</string>
+    <string name="feature_collect_collect_all">Thu của tất cả</string>
+    <string name="feature_collect_loans_one">1 khoản vay</string>
+    <string name="feature_collect_loans_many">%1$d khoản vay</string>
+    <string name="feature_collect_days_late">Trễ %1$d ngày</string>
+    <string name="feature_collect_status_not_yet">Chưa thu</string>
+    <string name="feature_collect_nothing_title">Hôm nay không có gì để thu</string>
+    <string name="feature_collect_nothing_body">Không có cuộc họp và khách hàng đến hạn vào ngày này.</string>
+    <string name="feature_collect_change_scope">Đổi văn phòng hoặc ngày</string>
+    <string name="feature_collect_sheet_error">Không thể tải bảng thu.</string>
+    <string name="feature_collect_retry">Thử lại</string>
+    <string name="feature_collect_scope_title">Khoản thu của ai</string>
+    <string name="feature_collect_scope_apply">Hiển thị</string>
+    <string name="feature_collect_individual_place">Khách hàng cá nhân</string>
+    <string name="feature_collect_present">Có mặt</string>
+    <string name="feature_collect_absent">Vắng</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s đến hạn</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s đến hạn, gồm quá hạn</string>
+    <string name="feature_collect_collected_amount">Đã thu %1$s</string>
+    <string name="feature_collect_part_of">%1$s trên %2$s</string>
+    <string name="feature_collect_paid_in_full">Trả đủ</string>
+    <string name="feature_collect_part">Một phần…</string>
+    <string name="feature_collect_not_paid">Chưa trả</string>
+    <string name="feature_collect_chip_part">Một phần</string>
+    <string name="feature_collect_chip_paid">Đã trả</string>
+    <string name="feature_collect_mark_all">Đánh dấu tất cả đã trả</string>
+    <string name="feature_collect_footer">Đã thu %1$d/%2$d · %3$s</string>
+    <string name="feature_collect_footer_none">Đã thu %1$d/%2$d</string>
+    <string name="feature_collect_review">Xem lại</string>
+    <string name="feature_collect_mark_all_title">Đánh dấu %1$d người đã trả đủ?</string>
+    <string name="feature_collect_mark_all_body">%1$s sẽ được ghi là thu bằng tiền mặt. Bạn vẫn có thể sửa bất kỳ ai trước khi lưu.</string>
+    <string name="feature_collect_cancel">Hủy</string>
+    <string name="feature_collect_done">Xong</string>
+    <string name="feature_collect_collected">Đã thu</string>
+    <string name="feature_collect_payment_type">Hình thức thanh toán</string>
+    <string name="feature_collect_receipt">Số biên nhận (không bắt buộc)</string>
+    <string name="feature_collect_amount_error">Nhập số tiền không vượt quá số đến hạn.</string>
+    <string name="feature_collect_amount_step">Khoản vay này nhận số tiền theo bội số của %1$s.</string>
+    <string name="feature_collect_nothing_entered">Nhập số tiền cho ít nhất một khoản vay.</string>
+    <string name="feature_collect_review_title">Xem lại khoản thu</string>
+    <string name="feature_collect_loans_repaid">Đã trả %1$d khoản vay</string>
+    <string name="feature_collect_loans_repaid_one">Đã trả 1 khoản vay</string>
+    <string name="feature_collect_not_collected">Chưa thu · %1$d người</string>
+    <string name="feature_collect_not_collected_one">Chưa thu · 1 người</string>
+    <string name="feature_collect_short_payments">Trả thiếu</string>
+    <string name="feature_collect_cash_in_hand">Tiền mặt trong tay · %1$s</string>
+    <string name="feature_collect_save_hint">Nếu không có mạng, khoản này được lưu trên điện thoại và gửi sau.</string>
+    <string name="feature_collect_save">Lưu khoản thu</string>
+    <string name="feature_collect_no_permission">Bạn có thể xem khoản thu này, nhưng cần quyền lưu bảng thu để lưu.</string>
+    <string name="feature_collect_rejected">Máy chủ không chấp nhận khoản thu này: %1$s</string>
+    <string name="feature_collect_saved_title">Đã lưu trên điện thoại này</string>
+    <string name="feature_collect_saved_body">Hiện không có mạng. Khoản thu của bạn an toàn và sẽ tự gửi khi bạn trực tuyến trở lại.</string>
+    <string name="feature_collect_waiting">Đang chờ gửi</string>
+    <string name="feature_collect_open_drafts">Mở Đồng bộ và bản nháp</string>
+    <string name="feature_collect_back_to_today">Về hôm nay</string>
+    <string name="feature_collect_sent_title">Đã gửi khoản thu</string>
+    <string name="feature_collect_sent_body">Đã ghi %1$d khoản trả.</string>
+    <string name="feature_collect_sent_body_one">Đã ghi nhận 1 khoản trả.</string>
+    <string name="feature_collect_sent_dropped">%1$d khoản đã được trả trước nên bị bỏ qua.</string>
+    <string name="feature_collect_sent">Đã gửi</string>
+    <string name="feature_collect_people">%1$s · %2$d người</string>
+    <string name="feature_collect_people_one">%1$s · 1 người</string>
+    <string name="feature_collect_back">Quay lại</string>
+    <string name="feature_collect_office">Văn phòng</string>
+    <string name="feature_collect_officer">Cán bộ tín dụng</string>
+    <string name="feature_collect_everyone">Mọi người trong văn phòng</string>
+    <string name="feature_collect_day">Ngày</string>
+    <string name="feature_collect_previous_day">Ngày trước</string>
+    <string name="feature_collect_next_day">Ngày sau</string>
+    <string name="feature_collect_share_receipt">Chia sẻ biên nhận</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+Đã ghi %4$d khoản trả.</string>
+    <string name="feature_collect_search">Tìm khoản thu</string>
+    <string name="feature_collect_search_hint">Tìm theo tên</string>
+    <string name="feature_collect_close_search">Đóng tìm kiếm</string>
+    <string name="feature_collect_account_number">Số tài khoản</string>
+    <string name="feature_collect_cheque_number">Số séc</string>
+    <string name="feature_collect_routing_code">Mã định tuyến</string>
+    <string name="feature_collect_bank_number">Số ngân hàng</string>
+    <string name="feature_collect_visited">Đã gặp %1$d/%2$d</string>
+    <string name="feature_collect_filter_partly">Một phần</string>
+    <string name="feature_collect_status_collected">Đã thu</string>
+    <string name="feature_collect_status_partly">Một phần</string>
+    <string name="feature_collect_count_of">%1$d/%2$d</string>
+    <string name="feature_collect_continue">Tiếp tục</string>
+    <string name="feature_collect_attendance">Điểm danh</string>
+    <string name="feature_collect_nothing_collected">Chưa thu được gì</string>
+    <string name="feature_collect_sent_nothing">Đã ghi nhận lần gặp. Không có gì để gửi.</string>
+    <string name="feature_collect_not_paid_count">%1$d người chưa trả</string>
+    <string name="feature_collect_receipt_title">Biên nhận thu tiền</string>
+    <string name="feature_collect_receipt_place">Địa điểm</string>
+    <string name="feature_collect_receipt_date">Ngày</string>
+    <string name="feature_collect_receipt_reference">Mã tham chiếu</string>
+    <string name="feature_collect_receipt_status">Trạng thái</string>
+    <string name="feature_collect_receipt_client">Khách hàng</string>
+    <string name="feature_collect_receipt_loan">Khoản vay</string>
+    <string name="feature_collect_receipt_paid_by">Hình thức trả</string>
+    <string name="feature_collect_receipt_amount">Số tiền</string>
+    <string name="feature_collect_receipt_total">Tổng</string>
+    <string-array name="feature_collect_weekdays">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>thg 1</item>
+        <item>thg 2</item>
+        <item>thg 3</item>
+        <item>thg 4</item>
+        <item>thg 5</item>
+        <item>thg 6</item>
+        <item>thg 7</item>
+        <item>thg 8</item>
+        <item>thg 9</item>
+        <item>thg 10</item>
+        <item>thg 11</item>
+        <item>thg 12</item>
+    </string-array>
+</resources>

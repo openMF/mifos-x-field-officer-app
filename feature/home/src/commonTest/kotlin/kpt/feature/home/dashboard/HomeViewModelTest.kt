@@ -552,7 +552,9 @@ class HomeViewModelTest {
     fun anOfficerWhoMayRunTheReportSeesTheirOwnBookInEachOfTheirCurrencies() = runTest(dispatcher) {
         val f = Fixture(officer + "READ_Active Loans - Summary", dashboard = withBook(staffId = 1))
         val portfolio = f.content { it.portfolio }
-        assertEquals(Portfolio(office = false, books = listOf(book), fromDevice = false), portfolio)
+        // The report's totals, with PAR30 from their own loans: loan 1 is not late, so 0%.
+        val expected = Portfolio(office = false, books = listOf(book.copy(atRisk30 = 0.0)), fromDevice = false)
+        assertEquals(expected, portfolio)
         // Their staff id, and one run per currency their loans are in — the report names currencies by symbol only.
         assertTrue("portfolio:1:1:INR" in f.dashboard.requested)
     }
@@ -573,15 +575,26 @@ class HomeViewModelTest {
 
     @Test
     fun withoutTheReportTheBookIsWorkedOutFromTheDownloadedLoansAndNeverRequested() = runTest(dispatcher) {
-        val mine = loan(1, overdue = 250.0)
-        val theirs = loan(2).copy(loanOfficerId = 9)
-        val f = Fixture(officer, dashboard = withBook(staffId = 1, loans = listOf(mine, theirs)))
+        // Business date 2026-10-26: 45 days late counts its whole 1,000; 6 days late does not count yet.
+        val lateLong = loan(1, overdue = 250.0).copy(overdueSinceDate = listOf(2026, 9, 11))
+        val lateShort = loan(3, overdue = 250.0).copy(overdueSinceDate = listOf(2026, 10, 20))
+        val theirs = loan(2).copy(loanOfficerId = 9, overdueSinceDate = listOf(2026, 1, 1))
+        val f = Fixture(officer, dashboard = withBook(staffId = 1, loans = listOf(lateLong, lateShort, theirs)))
         val portfolio = f.content { it.portfolio }
         assertTrue(portfolio.fromDevice)
         assertFalse(portfolio.office)
-        assertEquals(1, portfolio.activeLoans)
-        assertEquals(25.0, portfolio.books.single().atRiskPercent!!, 0.001)
+        assertEquals(2, portfolio.activeLoans)
+        assertEquals(50.0, portfolio.books.single().par30Percent!!, 0.001)
         assertTrue(f.dashboard.requested.none { it.startsWith("portfolio") })
+    }
+
+    @Test
+    fun branchPar30CountsTheWholeBalanceOfLoansMoreThanThirtyDaysLateNotTheMissedAmount() = runTest(dispatcher) {
+        // One of four equal loans is 45 days late with 250 missed: PAR30 is 25% (its whole 1,000 of 4,000), not 6.25%.
+        val late = loan(1, overdue = 250.0).copy(overdueSinceDate = listOf(2026, 9, 11))
+        val book = withBook(staffId = 1, loans = listOf(late) + (2L..4L).map { loan(it) })
+        val f = Fixture(officer + "APPROVE_LOAN", dashboard = book)
+        assertEquals(25.0, f.content { it.branch }.par30!!, 0.001)
     }
 
     @Test

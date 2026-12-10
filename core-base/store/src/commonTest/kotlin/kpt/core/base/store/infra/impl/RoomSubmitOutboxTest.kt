@@ -49,6 +49,22 @@ class RoomSubmitOutboxTest {
     }
 
     @Test
+    fun aNetworkFailureRequeuesWithoutSpendingAnAttempt() = runTest {
+        // The connection failed, not the payload: the retry cap must not count it, or a run kept offline goes FAILED
+        // within seconds of the network coming back (device 2026-12-10).
+        val ob = outbox()
+        val id = ob.save("collection", Payload(2))
+        ob.markRetrying(id)
+        ob.markRetrying(id)
+
+        ob.requeueNetworkFailure(id, "Unable to resolve host")
+
+        val entry = ob.getPending("collection")
+        assertEquals(SubmitOutboxStatus.PENDING, entry?.status)
+        assertEquals(0, entry?.attemptCount)
+    }
+
+    @Test
     fun resavingSameFormKeyUpdatesInPlaceAndNeverDuplicates() = runTest {
         // The idempotent-upsert contract. If this regressed, every keystroke-triggered autosave would
         // enqueue another row and the user's single edit would submit N times on reconnect.

@@ -168,8 +168,8 @@ internal fun HomeRealDataPreview() = Frame(
             Portfolio(
                 office = true,
                 books = listOf(
-                    PortfolioBook("MXN", "$", 1_958_790.06, 1_025_509.94, activeLoans = 53, clients = 31),
-                    PortfolioBook("USD", "$", 5_938.33, 3_386.98, activeLoans = 7, clients = 1),
+                    PortfolioBook("MXN", "$", 1_958_790.06, 1_025_509.94, 53, 31, atRisk30 = 1_404_000.0),
+                    PortfolioBook("USD", "$", 5_938.33, 3_386.98, 7, 1, atRisk30 = 5_938.33),
                 ),
                 fromDevice = false,
             ),

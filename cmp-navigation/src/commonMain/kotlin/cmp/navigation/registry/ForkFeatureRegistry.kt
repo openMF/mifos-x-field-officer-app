@@ -33,6 +33,8 @@ import kpt.feature.client.navigation.ClientLinks
 import kpt.feature.client.navigation.clientListDestination
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.client.navigation.openClientRecord
+import kpt.feature.collectionsheet.navigation.CollectLinks
+import kpt.feature.collectionsheet.navigation.collectDestinations
 import kpt.feature.collectionsheet.navigation.navigateToIndividualCollectionSheet
 import kpt.feature.datatable.navigation.navigateToDataTableList
 import kpt.feature.documents.navigation.navigateToDocumentList
@@ -190,6 +192,11 @@ object ForkFeatureRegistry {
                 openCenter = AppFlow.OPEN_CENTER.gate { navController.navigateToCenterDetail(it) },
                 openSavings = AppFlow.OPEN_SAVINGS.gate { navController.navigateToSavingsSummary(it) },
             ),
+        )
+        // Collect (D12/D13): Today pushed from Home, and the run. A run kept on this phone opens Sync & drafts.
+        collectDestinations(
+            navController = navController,
+            links = CollectLinks(openDrafts = { navController.navigateToSyncAndDrafts() }),
         )
         offlineSyncDestination(
             navController = navController,

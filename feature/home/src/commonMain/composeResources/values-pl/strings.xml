@@ -269,7 +269,7 @@
     <string name="feature_home_d4_portfolio_own">Twój portfel</string>
     <string name="feature_home_d4_portfolio_branch">Portfel oddziału</string>
     <string name="feature_home_d4_portfolio_outstanding">Do spłaty</string>
-    <string name="feature_home_d4_portfolio_at_risk">zagrożone</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Brak aktywnych pożyczek</string>
     <string name="feature_home_d4_portfolio_from_device">Z pobranych pożyczek</string>
     <string name="feature_home_d4_portfolio_updated">Zaktualizowano %1$s</string>

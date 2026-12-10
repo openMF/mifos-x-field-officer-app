@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_collectionsheet_tab">Tagih</string>
+    <string name="feature_collect_title">Tagih</string>
+    <string name="feature_collect_filter">Filter penagihan</string>
+    <string name="feature_collect_due">%1$s jatuh tempo</string>
+    <string name="feature_collect_offline">Offline · dari ponsel ini</string>
+    <string name="feature_collect_filter_all">Semua</string>
+    <string name="feature_collect_filter_not_yet">Belum</string>
+    <string name="feature_collect_filter_overdue">Terlambat</string>
+    <string name="feature_collect_meetings_today">Pertemuan hari ini</string>
+    <string name="feature_collect_members">%1$d anggota</string>
+    <string name="feature_collect_start">Mulai</string>
+    <string name="feature_collect_individual_due">Nasabah perorangan jatuh tempo · %1$d</string>
+    <string name="feature_collect_collect_all">Tagih semua</string>
+    <string name="feature_collect_loans_one">1 pinjaman</string>
+    <string name="feature_collect_loans_many">%1$d pinjaman</string>
+    <string name="feature_collect_days_late">Terlambat %1$d hari</string>
+    <string name="feature_collect_status_not_yet">Belum</string>
+    <string name="feature_collect_nothing_title">Tidak ada tagihan hari ini</string>
+    <string name="feature_collect_nothing_body">Tidak ada pertemuan dan nasabah jatuh tempo pada hari ini.</string>
+    <string name="feature_collect_change_scope">Ubah kantor atau tanggal</string>
+    <string name="feature_collect_sheet_error">Lembar penagihan tidak dapat dimuat.</string>
+    <string name="feature_collect_retry">Coba lagi</string>
+    <string name="feature_collect_scope_title">Penagihan milik siapa</string>
+    <string name="feature_collect_scope_apply">Tampilkan</string>
+    <string name="feature_collect_individual_place">Nasabah perorangan</string>
+    <string name="feature_collect_present">Hadir</string>
+    <string name="feature_collect_absent">Tidak hadir</string>
+    <string name="feature_collect_loan_due">%1$s · %2$s jatuh tempo</string>
+    <string name="feature_collect_loan_due_late">%1$s · %2$s jatuh tempo termasuk tunggakan</string>
+    <string name="feature_collect_collected_amount">%1$s tertagih</string>
+    <string name="feature_collect_part_of">%1$s dari %2$s</string>
+    <string name="feature_collect_paid_in_full">Lunas</string>
+    <string name="feature_collect_part">Sebagian…</string>
+    <string name="feature_collect_not_paid">Tidak bayar</string>
+    <string name="feature_collect_chip_part">Sebagian</string>
+    <string name="feature_collect_chip_paid">Lunas</string>
+    <string name="feature_collect_mark_all">Tandai semua lunas</string>
+    <string name="feature_collect_footer">%1$d dari %2$d tertagih · %3$s</string>
+    <string name="feature_collect_footer_none">%1$d dari %2$d tertagih</string>
+    <string name="feature_collect_review">Tinjau</string>
+    <string name="feature_collect_mark_all_title">Tandai %1$d orang lunas penuh?</string>
+    <string name="feature_collect_mark_all_body">%1$s akan dicatat sebagai tertagih tunai. Anda masih bisa mengubah siapa pun sebelum menyimpan.</string>
+    <string name="feature_collect_cancel">Batal</string>
+    <string name="feature_collect_done">Selesai</string>
+    <string name="feature_collect_collected">Tertagih</string>
+    <string name="feature_collect_payment_type">Jenis pembayaran</string>
+    <string name="feature_collect_receipt">Nomor kuitansi (opsional)</string>
+    <string name="feature_collect_amount_error">Masukkan jumlah hingga yang jatuh tempo.</string>
+    <string name="feature_collect_amount_step">Pinjaman ini menerima jumlah dalam kelipatan %1$s.</string>
+    <string name="feature_collect_nothing_entered">Masukkan jumlah untuk setidaknya satu pinjaman.</string>
+    <string name="feature_collect_review_title">Tinjau penagihan</string>
+    <string name="feature_collect_loans_repaid">%1$d pinjaman dibayar</string>
+    <string name="feature_collect_loans_repaid_one">1 pinjaman dibayar</string>
+    <string name="feature_collect_not_collected">Belum tertagih · %1$d orang</string>
+    <string name="feature_collect_not_collected_one">Belum tertagih · 1 orang</string>
+    <string name="feature_collect_short_payments">Pembayaran kurang</string>
+    <string name="feature_collect_cash_in_hand">Uang tunai di tangan · %1$s</string>
+    <string name="feature_collect_save_hint">Jika tidak ada jaringan, ini disimpan di ponsel dan dikirim nanti.</string>
+    <string name="feature_collect_save">Simpan penagihan</string>
+    <string name="feature_collect_no_permission">Anda dapat melihat penagihan ini, tetapi menyimpannya memerlukan izin menyimpan lembar penagihan.</string>
+    <string name="feature_collect_rejected">Server tidak menerima penagihan ini: %1$s</string>
+    <string name="feature_collect_saved_title">Disimpan di ponsel ini</string>
+    <string name="feature_collect_saved_body">Tidak ada jaringan saat ini. Penagihan Anda aman dan akan terkirim otomatis saat Anda kembali online.</string>
+    <string name="feature_collect_waiting">Menunggu dikirim</string>
+    <string name="feature_collect_open_drafts">Buka Sinkronisasi &amp; draf</string>
+    <string name="feature_collect_back_to_today">Kembali ke hari ini</string>
+    <string name="feature_collect_sent_title">Penagihan terkirim</string>
+    <string name="feature_collect_sent_body">%1$d pembayaran dicatat.</string>
+    <string name="feature_collect_sent_body_one">1 pembayaran tercatat.</string>
+    <string name="feature_collect_sent_dropped">%1$d sudah lunas dan dilewati.</string>
+    <string name="feature_collect_sent">Terkirim</string>
+    <string name="feature_collect_people">%1$s · %2$d orang</string>
+    <string name="feature_collect_people_one">%1$s · 1 orang</string>
+    <string name="feature_collect_back">Kembali</string>
+    <string name="feature_collect_office">Kantor</string>
+    <string name="feature_collect_officer">Petugas kredit</string>
+    <string name="feature_collect_everyone">Semua di kantor</string>
+    <string name="feature_collect_day">Hari</string>
+    <string name="feature_collect_previous_day">Hari sebelumnya</string>
+    <string name="feature_collect_next_day">Hari berikutnya</string>
+    <string name="feature_collect_share_receipt">Bagikan kuitansi</string>
+    <string name="feature_collect_receipt_text">%1$s · %2$s
+%3$s
+%4$d pembayaran dicatat.</string>
+    <string name="feature_collect_search">Cari penagihan</string>
+    <string name="feature_collect_search_hint">Cari berdasarkan nama</string>
+    <string name="feature_collect_close_search">Tutup pencarian</string>
+    <string name="feature_collect_account_number">Nomor rekening</string>
+    <string name="feature_collect_cheque_number">Nomor cek</string>
+    <string name="feature_collect_routing_code">Kode routing</string>
+    <string name="feature_collect_bank_number">Nomor bank</string>
+    <string name="feature_collect_visited">%1$d dari %2$d dikunjungi</string>
+    <string name="feature_collect_filter_partly">Sebagian</string>
+    <string name="feature_collect_status_collected">Tertagih</string>
+    <string name="feature_collect_status_partly">Sebagian</string>
+    <string name="feature_collect_count_of">%1$d dari %2$d</string>
+    <string name="feature_collect_continue">Lanjutkan</string>
+    <string name="feature_collect_attendance">Kehadiran</string>
+    <string name="feature_collect_nothing_collected">Belum ada yang ditagih</string>
+    <string name="feature_collect_sent_nothing">Kunjungan tercatat. Tidak ada yang dikirim.</string>
+    <string name="feature_collect_not_paid_count">%1$d tidak membayar</string>
+    <string name="feature_collect_receipt_title">Kuitansi penagihan</string>
+    <string name="feature_collect_receipt_place">Tempat</string>
+    <string name="feature_collect_receipt_date">Tanggal</string>
+    <string name="feature_collect_receipt_reference">Referensi</string>
+    <string name="feature_collect_receipt_status">Status</string>
+    <string name="feature_collect_receipt_client">Nasabah</string>
+    <string name="feature_collect_receipt_loan">Pinjaman</string>
+    <string name="feature_collect_receipt_paid_by">Dibayar dengan</string>
+    <string name="feature_collect_receipt_amount">Jumlah</string>
+    <string name="feature_collect_receipt_total">Total</string>
+    <string-array name="feature_collect_weekdays">
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+        <item>Min</item>
+    </string-array>
+    <string-array name="feature_collect_months">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>Mei</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Agu</item>
+        <item>Sep</item>
+        <item>Okt</item>
+        <item>Nov</item>
+        <item>Des</item>
+    </string-array>
+</resources>

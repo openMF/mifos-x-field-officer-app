@@ -9,6 +9,9 @@
  */
 package kpt.core.store.dashboard
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import kotlinx.serialization.json.Json
 import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
@@ -21,11 +24,13 @@ import kpt.core.model.dashboard.DueTodayLoan
 import kpt.core.network.mifos.client.api.ClientApi
 import kpt.core.network.mifos.dashboard.api.DashboardApi
 import kpt.core.network.mifos.dashboard.dto.BatchRequestDto
+import kpt.core.network.mifos.dashboard.dto.BusinessDateDto
 import kpt.core.network.mifos.dashboard.dto.LoanListItemDto
 import kpt.core.network.mifos.dashboard.dto.LoanScheduleDto
 import kpt.core.store.cache.cachedRead
 import kpt.core.store.config.AppCacheKeys
 import org.mobilenativefoundation.store.store5.Store
+import kotlin.time.Clock
 
 /**
  * Home dashboard reads. Each card is its own store so one slow or failing source never blanks the
@@ -94,12 +99,27 @@ fun provideDashboardBusinessDateStore(
 ): Store<Unit, String> = cachedRead(
     dao = cache,
     keyOf = { AppCacheKeys.DashboardBusinessDate.CURRENT },
-    fetch = { dashboardApi.getBusinessDate() },
-    map = { dto ->
-        val (y, m, d) = dto.date.takeIf { it.size >= 3 } ?: error("business date missing")
-        "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
+    fetch = {
+        // A user who may not read the setting keeps the old behaviour: the stored business date.
+        val enabled = runCatching { dashboardApi.getConfiguration(BUSINESS_DATE_SETTING).enabled }.getOrNull()
+        val stored = if (enabled == false) null else dashboardApi.getBusinessDate()
+        workingDay(enabled, stored, Clock.System.todayIn(TimeZone.currentSystemDefault()))
     },
 )
+
+/** The Fineract setting that says whether the stored business date is in force. */
+private const val BUSINESS_DATE_SETTING = "enable-business-date"
+
+/**
+ * The day every "today" on Home means, as `yyyy-MM-dd`: the stored business date while business dates are switched
+ * on, else the calendar [today] — with them off Fineract itself works from the calendar, and the stored date is a
+ * leftover (mifos-bank-1, 2026-12-10: setting off, stored 2026-03-05, loans overdue since June).
+ */
+internal fun workingDay(enabled: Boolean?, stored: BusinessDateDto?, today: LocalDate): String {
+    if (enabled == false || stored == null) return today.toString()
+    val (y, m, d) = stored.date.takeIf { it.size >= 3 } ?: error("business date missing")
+    return "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
+}
 
 /** Store reading the dashboard loans. */
 @StoreProvider(id = "dashboardLoans", ttl = "15m")
@@ -250,9 +270,11 @@ private fun LoanListItemDto.toDashboardLoan() = DashboardLoan(
     principalOverdue = summary?.principalOverdue ?: 0.0,
     totalOutstanding = summary?.totalOutstanding ?: 0.0,
     totalOverdue = summary?.totalOverdue ?: 0.0,
+    overdueSinceDate = summary?.overdueSinceDate,
     currencyCode = currency?.code.orEmpty(),
     currencySymbol = currency?.displaySymbol.orEmpty(),
     productName = loanProductName,
+    currencyMultiple = currency?.inMultiplesOf ?: 0,
     clientId = clientId,
     principal = principal,
     submittedOnDate = timeline?.submittedOnDate,

@@ -9,6 +9,8 @@
  */
 package kpt.core.model.collectionsheet
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kpt.core.model.shared.BulkRepaymentTransactions
 import kpt.core.model.utils.ApiDateFormatter
@@ -16,20 +18,25 @@ import kpt.core.model.utils.ApiDateFormatter
 /**
  * Created by Tarun on 25-07-2017.
  */
+// dateFormat/locale are always sent: the client Json has no encodeDefaults, and Fineract refuses a date
+// without its format ("transactionDate requires a dateFormat").
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ProductiveCollectionSheetPayload(
     /** The loan repayments collected at the meeting. */
     var bulkRepaymentTransactions: MutableList<BulkRepaymentTransactions> = ArrayList(),
 
     /** The server id of the meeting calendar. */
-    var calendarId: Int? = 0,
+    var calendarId: Int? = null,
 
     /** The pattern Fineract parses this request's dates with (e.g. `dd MMMM yyyy`). */
-    var dateFormat: String? = ApiDateFormatter.DATE_FORMAT,
+    @EncodeDefault var dateFormat: String? = ApiDateFormatter.DATE_FORMAT,
 
     /** The locale Fineract parses the dates and numbers in this request with (e.g. `en`). */
-    var locale: String? = ApiDateFormatter.LOCALE,
+    @EncodeDefault var locale: String? = ApiDateFormatter.LOCALE,
 
     /** The date of the transaction. */
     var transactionDate: String? = null,
+    /** Who came to the meeting — attendance is saved with the centre sheet. */
+    var clientsAttendance: MutableList<kpt.core.model.client.ClientsAttendance> = ArrayList(),
 )

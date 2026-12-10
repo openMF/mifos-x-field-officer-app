@@ -257,7 +257,7 @@
     <string name="feature_home_d4_portfolio_own">Portföyünüz</string>
     <string name="feature_home_d4_portfolio_branch">Şube portföyü</string>
     <string name="feature_home_d4_portfolio_outstanding">Kalan</string>
-    <string name="feature_home_d4_portfolio_at_risk">risk altında</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">Etkin kredi yok</string>
     <string name="feature_home_d4_portfolio_from_device">İndirilen kredilerden</string>
     <string name="feature_home_d4_portfolio_updated">Güncellendi %1$s</string>

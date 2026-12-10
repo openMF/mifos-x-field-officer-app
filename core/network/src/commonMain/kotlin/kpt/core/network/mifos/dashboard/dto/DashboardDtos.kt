@@ -64,14 +64,24 @@ data class StaffRefDto(val id: Long = 0, val displayName: String? = null)
 data class BusinessDateDto(val type: String? = null, val date: List<Int> = emptyList())
 
 /**
+ * One Fineract global setting.
+ *
+ * @property name the setting's name (`enable-business-date`)
+ * @property enabled whether it is switched on
+ */
+@Serializable
+data class GlobalConfigurationDto(val name: String? = null, val enabled: Boolean = false)
+
+/**
  * Reference to a currency embedded in another payload.
  *
  * @property code the Fineract code that identifies this value (an enum code such as `loanStatusType.active`, or an ISO
  *   currency code)
  * @property displaySymbol the currency symbol to display (e.g. `$`)
+ * @property inMultiplesOf the step every amount is rounded to (e.g. 10); 0 or null = none
  */
 @Serializable
-data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null)
+data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null, val inMultiplesOf: Int? = null)
 
 /** Reference to a loan summary embedded in another payload. */
 @Serializable
@@ -84,6 +94,8 @@ data class LoanSummaryRefDto(
     val totalOutstanding: Double = 0.0,
     /** The total amount overdue. */
     val totalOverdue: Double = 0.0,
+    /** The day the oldest unpaid installment fell due, `[y, m, d]`; absent when nothing is overdue. */
+    val overdueSinceDate: List<Int>? = null,
 )
 
 /**

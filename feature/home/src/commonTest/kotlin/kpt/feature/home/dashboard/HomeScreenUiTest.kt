@@ -167,7 +167,8 @@ class HomeScreenUiTest {
                 ),
             ),
         )
-        onNodeWithText("2 days", substring = true).performScrollTo().assertIsDisplayed()
+        // The count and its word never part across lines: a no-break space joins them.
+        onNodeWithText("2 days", substring = true).performScrollTo().assertIsDisplayed()
         onNodeWithText("today", substring = true).performScrollTo().assertIsDisplayed()
     }
 
@@ -338,8 +339,8 @@ class HomeScreenUiTest {
     private val twoCurrencies = Portfolio(
         office = false,
         books = listOf(
-            PortfolioBook("MXN", "$", 1_958_790.0, 1_025_510.0, activeLoans = 53, clients = 31),
-            PortfolioBook("USD", "$", 5_938.0, 3_387.0, activeLoans = 7, clients = 1),
+            PortfolioBook("MXN", "$", 1_958_790.0, 1_025_510.0, activeLoans = 53, clients = 31, atRisk30 = 1_025_510.0),
+            PortfolioBook("USD", "$", 5_938.0, 3_387.0, activeLoans = 7, clients = 1, atRisk30 = 3_387.0),
         ),
         fromDevice = false,
     )
@@ -364,6 +365,16 @@ class HomeScreenUiTest {
         onNodeWithText("From downloaded loans", substring = true, useUnmergedTree = true).assertExists()
         onNodeWithTag(HomeTags.PORTFOLIO_CARD).performScrollTo().performClick()
         assertTrue(targets.isEmpty())
+    }
+
+    @Test
+    fun withoutPar30TheCardShowsTheOutstandingAloneNoBar() = runComposeUiTest {
+        // The report alone (no READ_LOAN) has no days-late threshold: the amount stays, the PAR and its bar go.
+        val reportOnly = twoCurrencies.copy(books = twoCurrencies.books.map { it.copy(atRisk30 = null) })
+        setContent(screen(officer.copy(portfolio = ScreenState.Content(reportOnly))))
+        onNodeWithText("Your portfolio").performScrollTo().assertIsDisplayed()
+        onNodeWithText("52.4%", useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithText("PAR30", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

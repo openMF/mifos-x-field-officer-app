@@ -258,7 +258,7 @@
     <string name="feature_home_d4_portfolio_own">Tu cartera</string>
     <string name="feature_home_d4_portfolio_branch">Cartera de la sucursal</string>
     <string name="feature_home_d4_portfolio_outstanding">Pendiente</string>
-    <string name="feature_home_d4_portfolio_at_risk">en riesgo</string>
+    <string name="feature_home_d4_portfolio_at_risk">PAR30</string>
     <string name="feature_home_d4_portfolio_no_loans">No hay préstamos activos</string>
     <string name="feature_home_d4_portfolio_from_device">De los préstamos descargados</string>
     <string name="feature_home_d4_portfolio_updated">Actualizado %1$s</string>

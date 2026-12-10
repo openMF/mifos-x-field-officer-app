@@ -111,12 +111,18 @@ interface DraftDao {
      * which drains PENDING via [getAllPending] (RETRYING is excluded) — re-attempts it on the
      * next online transition. The MANUAL counterpart to the automatic reconnect retry, surfaced
      * by the template-level **Sync & Drafts** screen's per-row Retry action.
+     *
+     * [resetAttempts] is true only for the person's Retry: the attempt count starts over. The syncer's own requeue
+     * between attempts passes false so the retry cap holds; but a draft that had spent its attempts kept
+     * `attemptCount` at the cap on a manual Retry, so the syncer marked it FAILED again without sending and Retry
+     * did nothing (found on a device, 2026-12-10).
      */
     @Query(
         "UPDATE framework_submit_drafts SET status = 'PENDING', errorMessage = NULL, " +
+            "attemptCount = CASE WHEN :resetAttempts THEN 0 ELSE attemptCount END, " +
             "updatedAtMs = :nowMs WHERE id = :id",
     )
-    suspend fun requeue(id: Long, nowMs: Long)
+    suspend fun requeue(id: Long, nowMs: Long, resetAttempts: Boolean = false)
 
     @Query(
         "UPDATE framework_submit_drafts SET status = 'FAILED', " +

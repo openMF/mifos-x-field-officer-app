@@ -21,7 +21,7 @@ import kpt.core.ui.navigation.NavigationItem
 import kpt.core.ui.navigation.toObjectNavigationRoute
 import kpt.feature.collectionsheet.generated.resources.Res
 import kpt.feature.collectionsheet.generated.resources.feature_collectionsheet_tab
-import kpt.feature.collectionsheet.ui.newsheet.NewCollectionSheetScreen
+import kpt.feature.collectionsheet.ui.today.CollectTodayScreen
 import org.jetbrains.compose.resources.StringResource
 
 /** The Collect tab's graph — the tab lands here so it keeps its own back stack (D4 shell, MIFOSAC-860). */
@@ -36,7 +36,7 @@ object CollectTab : NavigationItem {
     override val labelRes: StringResource get() = Res.string.feature_collectionsheet_tab
     override val contentDescriptionRes: StringResource get() = Res.string.feature_collectionsheet_tab
     override val graphRoute: String get() = CollectDestination.toObjectNavigationRoute()
-    override val startDestinationRoute: String get() = IndividualCollectionSheetRoute.toObjectNavigationRoute()
+    override val startDestinationRoute: String get() = CollectTodayRoute.toObjectNavigationRoute()
     override val testTag: String get() = "CollectTab"
 }
 
@@ -45,13 +45,12 @@ object CollectTab : NavigationItem {
  * pushes on [outerNav] so a drill-down covers the navigation bar.
  */
 fun NavGraphBuilder.collectTabGraph(outerNav: NavController) {
-    navigation<CollectDestination>(startDestination = IndividualCollectionSheetRoute) {
-        composableWithStayTransitions<IndividualCollectionSheetRoute> {
-            NewCollectionSheetScreen(
-                onNavigateBack = null,
-                onOpenSheet = { officeId, staffId, date ->
-                    outerNav.navigate(CollectionSheetDetailsRoute(officeId, staffId, date))
-                },
+    navigation<CollectDestination>(startDestination = CollectTodayRoute) {
+        composableWithStayTransitions<CollectTodayRoute> {
+            // The run pushes on the outer graph so it covers the bar, like every drill-down.
+            CollectTodayScreen(
+                onBack = null,
+                onOpenRun = { outerNav.navigate(it.toRoute()) },
             )
         }
     }
