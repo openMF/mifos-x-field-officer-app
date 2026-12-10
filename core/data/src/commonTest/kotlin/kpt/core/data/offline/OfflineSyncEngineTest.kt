@@ -11,6 +11,7 @@ package kpt.core.data.offline
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kpt.core.base.store.infra.StoreFactory
@@ -60,13 +61,18 @@ import kotlin.test.assertTrue
 
 class OfflineSyncEngineTest {
 
-    /** Every network read — "what did the sync fetch". */
-    private val fetched = mutableListOf<String>()
+    /**
+     * Every network read — "what did the sync fetch". Appended atomically: a Store built without a scope runs
+     * its fetcher on its own dispatcher, so the engine's parallel client syncs record from several threads at
+     * once, and a plain list lost an entry now and then (CI, 2026-12-11: "expected 2 but was 1").
+     */
+    private val fetches = MutableStateFlow<List<String>>(emptyList())
+    private val fetched: List<String> get() = fetches.value
 
     /** A read-only store answering from [answer]; a null answer is a server error. */
     private fun <K : Any, V : Any> store(name: String, answer: (K) -> V?): Store<K, V> = StoreBuilder.from(
         fetcher = Fetcher.of { key: K ->
-            fetched += "$name:$key"
+            fetches.update { it + "$name:$key" }
             answer(key) ?: throw RuntimeException("$name $key not found")
         },
     ).build()
