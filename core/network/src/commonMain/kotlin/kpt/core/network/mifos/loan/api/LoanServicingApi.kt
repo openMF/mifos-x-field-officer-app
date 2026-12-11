@@ -26,6 +26,8 @@ import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRe
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
+import kpt.core.network.mifos.loan.dto.CreditBalanceRefundRequestDto
+import kpt.core.network.mifos.loan.dto.CreditBalanceRefundResponseDto
 import kpt.core.network.mifos.loan.dto.GuarantorAccountTemplateDto
 import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanChargeOffTemplateDto
@@ -39,6 +41,13 @@ import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
  * which extends it.
  */
 interface LoanServicingApi {
+
+    /** Records a refund against the loan's overpaid credit balance. */
+    @POST("loans/{loanId}/transactions?command=creditBalanceRefund")
+    suspend fun creditBalanceRefund(
+        @Path("loanId") loanId: Int,
+        @Body request: CreditBalanceRefundRequestDto,
+    ): CreditBalanceRefundResponseDto
 
     /** Reads the charge-off template of a loan. */
     @GET("loans/{loanId}/transactions/template?command=charge-off")

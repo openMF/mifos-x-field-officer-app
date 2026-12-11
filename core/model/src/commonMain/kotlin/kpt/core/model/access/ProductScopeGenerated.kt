@@ -2140,8 +2140,8 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.LOAN,
         UserAction.CREDITBALANCEREFUND,
-        ScopeStatus.PLANNED,
-        "MIFOSAC-678 · PR #2656",
+        ScopeStatus.IMPLEMENTED,
+        "",
     ),
     ScopeEntry(
         AppFeature.LOAN,

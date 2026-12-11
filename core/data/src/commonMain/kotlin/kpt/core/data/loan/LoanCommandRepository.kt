@@ -13,6 +13,8 @@ import kpt.core.base.store.mutation.MutationResult
 import kpt.core.model.loan.AssignLoanOfficerRequestDto
 import kpt.core.model.loan.AssignLoanOfficerResponseDto
 import kpt.core.model.loan.CreateGuarantorResponseDto
+import kpt.core.model.loan.CreditBalanceRefundInput
+import kpt.core.model.loan.CreditBalanceRefundReceipt
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.Loan
 import kpt.core.model.loan.LoanChargeOffRequestDto
@@ -79,6 +81,12 @@ interface LoanCommandRepository {
      * cannot name `LoanDisburseResponseDto` either.
      */
     suspend fun disburse(loanId: Int, request: LoanDisburseInput): MutationResult<Unit>
+
+    /** Records an online refund against the loan's overpaid balance. */
+    suspend fun creditBalanceRefund(
+        loanId: Int,
+        request: CreditBalanceRefundInput,
+    ): MutationResult<CreditBalanceRefundReceipt>
 
     /** Records a loan repayment. */
     suspend fun submitPayment(

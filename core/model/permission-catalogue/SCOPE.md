@@ -5,9 +5,9 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 160 | offered, behind its permission check |
+| Implemented | 161 | offered, behind its permission check |
 | Built, not gated | 0 | offered, but the permission check is not wired yet |
-| Planned | 19 | scheduled (ticket or PR) |
+| Planned | 18 | scheduled (ticket or PR) |
 | Backlog | 217 | belongs in the field app, not scheduled |
 | Not in this app | 340 | belongs in the web back office |
 | **Total** | **736** | |
@@ -17,8 +17,8 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Feature | Implemented | Built, not gated | Planned | Backlog | Not in this app | Total |
 |---|---:|---:|---:|---:|---:|---:|
 | CLIENT | 9 | 0 | 0 | 12 | 0 | 21 |
+| LOAN | 6 | 0 | 12 | 21 | 21 | 60 |
 | SAVINGSACCOUNT | 6 | 0 | 0 | 10 | 15 | 31 |
-| LOAN | 5 | 0 | 13 | 21 | 21 | 60 |
 | CENTER | 4 | 0 | 0 | 5 | 0 | 9 |
 | CLIENTNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
 | DOCUMENT | 4 | 0 | 0 | 0 | 0 | 4 |
@@ -239,7 +239,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | 0 | 0 | 0 | 2 | 0 | 2 |
 | likelihood | 0 | 0 | 0 | 0 | 1 | 1 |
 
-## Implemented (160)
+## Implemented (161)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -340,6 +340,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Income Statement | READ | `READ_Income Statement` |  |
 | LOAN | APPROVE | `APPROVE_LOAN` |  |
 | LOAN | CREATE | `CREATE_LOAN` |  |
+| LOAN | CREDITBALANCEREFUND | `CREDITBALANCEREFUND_LOAN` |  |
 | LOAN | DISBURSE | `DISBURSE_LOAN` |  |
 | LOAN | READ | `READ_LOAN` |  |
 | LOAN | REPAYMENT | `REPAYMENT_LOAN` |  |
@@ -404,7 +405,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | TxnRunningBalances | READ | `READ_TxnRunningBalances` |  |
 | Written-Off Loans | READ | `READ_Written-Off Loans` |  |
 
-## Planned (19)
+## Planned (18)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -415,7 +416,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | LOAN | CLOSE | `CLOSE_LOAN` | MIFOSAC-693 · PR #2670 |
 | LOAN | CLOSEASRESCHEDULED | `CLOSEASRESCHEDULED_LOAN` | MIFOSAC-696 |
 | LOAN | CONTRACT_TERMINATION | `CONTRACT_TERMINATION_LOAN` | MIFOSAC-699 |
-| LOAN | CREDITBALANCEREFUND | `CREDITBALANCEREFUND_LOAN` | MIFOSAC-678 · PR #2656 |
 | LOAN | DISBURSETOSAVINGS | `DISBURSETOSAVINGS_LOAN` | MIFOSAC-381 |
 | LOAN | FORECLOSURE | `FORECLOSURE_LOAN` | MIFOSAC-687 · PR #2680 |
 | LOAN | REAGE | `REAGE_LOAN` | MIFOSAC-691 |

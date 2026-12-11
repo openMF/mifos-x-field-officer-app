@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 115 Kotlin files, 21 test files
+> **Measured:** 116 Kotlin files, 21 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 121 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 123 more
 
 <!-- scaffold:end -->
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=05cff52d1c5ff5d8b6a91097b84bfd40887f3636 -->
+<!-- api-docs:begin module=core/network sha=89d921b5e35bdd99068dfbcdcf5d96dd27e76f0e -->
 ## API reference
 
-_Generated from `core/network` at tree `05cff52d1c5f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `89d921b5e35b` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -1484,7 +1484,7 @@ interface LoanApi : LoanServicingApi
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:61</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:74</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = LoanCommandRepository::class)
@@ -1535,6 +1535,7 @@ interface LoanApi : LoanServicingApi {
 
 </details>
 
+- `suspend fun creditBalanceRefund(` — Records a refund against the loan's overpaid credit balance.
 - `suspend fun getChargeOffTemplate(` — Reads the charge-off template of a loan.
 - `suspend fun chargeOff(` — Charges off a loan.
 - `suspend fun getGuarantorTemplate(@Path("loanId") loanId: Int): GuarantorTemplateDto` — Reads the guarantor template of a loan.
@@ -1548,7 +1549,47 @@ interface LoanApi : LoanServicingApi {
 - `suspend fun getLoanOfficerTemplate(` — Reads the loan-officer template of a loan.
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
 - `suspend fun getDisburseTemplate(` — Reads the disbursement template of a loan.
-- `suspend fun disburse(` — Disburses a loan.
+  _…more members; read the file._
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/CreditBalanceRefundDto.kt`
+
+```kotlin
+data class CreditBalanceRefundRequestDto(
+```
+Fineract's credit balance refund payload.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:103</code></summary>
+
+```kotlin
+        request: CreditBalanceRefundInput,
+    ): MutationResult<CreditBalanceRefundReceipt> = online(
+        CreditBalanceRefundRequestDto(
+            transactionDate = ApiDateFormatter.formatForApi(request.date),
+            transactionAmount = request.amount,
+            locale = ApiDateFormatter.LOCALE,
+            dateFormat = ApiDateFormatter.DATE_FORMAT,
+```
+
+</details>
+
+```kotlin
+data class CreditBalanceRefundResponseDto(
+```
+The references returned after Fineract accepts the refund command.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:170</code></summary>
+
+```kotlin
+            loanId: Int,
+            request: CreditBalanceRefundRequestDto,
+        ): CreditBalanceRefundResponseDto {
+            sent += "refund"
+            refundPayload = request
+            serverLoans[loanId] = serverLoans.getValue(loanId).copy(totalOverpaid = 25.0)
+            return CreditBalanceRefundResponseDto(resourceId = 9_002)
+```
+
+</details>
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/GuarantorTemplateDto.kt`
 
@@ -1557,7 +1598,7 @@ data class GuarantorTemplateDto(
 ```
 Server template for a guarantor: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:180</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:217</code></summary>
 
 ```kotlin
         override suspend fun getLoanRepaymentSchedule(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1581,7 +1622,7 @@ data class GuarantorAccountTemplateDto(
 ```
 Server template for a guarantor account: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:188</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:225</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1607,7 +1648,7 @@ data class LoanChargeOffTemplateDto(
 ```
 Server template for a loan charge off: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:172</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:209</code></summary>
 
 ```kotlin
         override suspend fun getLoanByIdWithAllAssociations(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1633,7 +1674,7 @@ data class LoanDisburseRequestDto(
 ```
 Request body for a loan disburse.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:226</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:284</code></summary>
 
 ```kotlin
 
@@ -1654,7 +1695,7 @@ data class LoanDisburseResponseDto(
 ```
 Server response to a loan disburse request.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:124</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:151</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1675,7 +1716,7 @@ data class LoanDisburseTemplateDto(
 ```
 Server template for a loan disburse: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:227</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:264</code></summary>
 
 ```kotlin
             request: AssignLoanOfficerRequestDto,
@@ -1695,7 +1736,7 @@ data class LoanOfficerOptionsTemplateDto(
 ```
 Server template for assigning a loan officer: the officers on offer.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:258</code></summary>
 
 ```kotlin
             staffInSelectedOfficeOnly: Boolean,
@@ -1721,7 +1762,7 @@ data class LoanWithAssociationsDto(
 ```
 Wire shape of a loan with associations.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:170</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:207</code></summary>
 
 ```kotlin
         }
@@ -1939,7 +1980,7 @@ data class LoansPayload(
 ```
 Created by nellyk on 2/20/2016.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:248</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:306</code></summary>
 
 ```kotlin
  * them, and the original's `addLoanAccountScreen` left its datatable callback commented out.
@@ -2601,5 +2642,5 @@ Created by Nasim Banu on 28,January,2016.
 
 ---
 
-_132 type(s), 202 function(s)/property(ies); 312 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
+_134 type(s), 202 function(s)/property(ies); 314 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
 <!-- api-docs:end -->

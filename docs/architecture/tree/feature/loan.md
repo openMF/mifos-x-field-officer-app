@@ -1,15 +1,15 @@
 # `feature/loan/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 93 tracked files — 66× `.kt`, 23× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 98 tracked files — 71× `.kt`, 23× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**66 Kotlin files** — 12 screen(s), 12 ViewModel(s).
+**71 Kotlin files** — 13 screen(s), 13 ViewModel(s).
 
-Screens: `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`, `NewLoanApplicationScreen`
+Screens: `CreditBalanceRefundScreen`, `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`, `NewLoanApplicationScreen`
 
-ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`, `NewLoanApplicationViewModel`
+ViewModels: `CreditBalanceRefundViewModel`, `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`, `NewLoanApplicationViewModel`
 
-**Consumes:** `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
+**Consumes:** `core/store/access`, `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbu
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/loan sha=2e81aba5e66a821eb1900a363eb951f8b8650c1f -->
+<!-- api-docs:begin module=feature/loan sha=0b3d9429b1381de232f2e6698216eb52c94c6605 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `2e81aba5e66a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `0b3d9429b138` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -150,7 +150,7 @@ sealed class LoanProfileActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/loan/loanAccountProfile/components/LoanAccountProfileActionItem.kt` — all thirteen items, same titles, subtitles and icons.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:300</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:315</code></summary>
 
 ```kotlin
 }

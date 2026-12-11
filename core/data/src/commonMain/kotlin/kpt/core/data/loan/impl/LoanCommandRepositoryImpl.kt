@@ -10,19 +10,27 @@
 package kpt.core.data.loan.impl
 
 import co.touchlab.kermit.Logger
+import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.number
 import kpt.core.base.data.annotation.FromStore
 import kpt.core.base.data.annotation.RepositoryBinding
 import kpt.core.base.store.mutation.CommandSpec
 import kpt.core.base.store.mutation.MutationGateway
 import kpt.core.base.store.mutation.MutationPolicy
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.requireData
 import kpt.core.data.loan.LoanCommandRepository
 import kpt.core.model.loan.AssignLoanOfficerRequestDto
+import kpt.core.model.loan.CreditBalanceRefundInput
+import kpt.core.model.loan.CreditBalanceRefundReceipt
+import kpt.core.model.loan.CreditBalanceRefundRejected
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.Loan
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanRepaymentRequest
+import kpt.core.model.loan.LoanTransactionTemplate
 import kpt.core.model.loan.RejectLoanRequestDto
 import kpt.core.model.objects.account.loan.LoanApplicationInput
 import kpt.core.model.objects.account.loan.LoanApproval
@@ -35,11 +43,16 @@ import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.transfer.AccountTransferRequest
 import kpt.core.model.objects.payloads.GroupLoanPayload
+import kpt.core.model.utils.ApiDateFormatter
 import kpt.core.network.mifos.loan.api.LoanApi
+import kpt.core.network.mifos.loan.dto.CreditBalanceRefundRequestDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
 import kpt.core.store.config.AppStoreIds
+import kpt.core.store.loan.GetLoanTransactionTemplateKey
 import org.mobilenativefoundation.store.store5.Store
+import org.mobilenativefoundation.store.store5.StoreReadRequest
+import org.mobilenativefoundation.store.store5.StoreReadResponse
 import org.mobilenativefoundation.store.store5.impl.extensions.fresh
 
 /**
@@ -63,6 +76,8 @@ internal class LoanCommandRepositoryImpl(
     @FromStore(AppStoreIds.Loans) private val loanStore: Store<Int, LoanWithAssociations>,
     @FromStore(AppStoreIds.LoanGetLoanReschedules)
     private val reschedulesStore: Store<Int, List<LoanRescheduleResponse>>,
+    @FromStore(AppStoreIds.LoanGetLoanTransactionTemplate)
+    private val transactionTemplateStore: Store<GetLoanTransactionTemplateKey, LoanTransactionTemplate>,
 ) : LoanCommandRepository {
 
     override suspend fun approveLoanApplication(loanId: Int, approval: LoanApproval) =
@@ -80,6 +95,49 @@ internal class LoanCommandRepositoryImpl(
             api.disburse(loanId, it)
             Unit
         }) { ingestLoan(loanId) }
+
+    override suspend fun creditBalanceRefund(
+        loanId: Int,
+        request: CreditBalanceRefundInput,
+    ): MutationResult<CreditBalanceRefundReceipt> = online(
+        CreditBalanceRefundRequestDto(
+            transactionDate = ApiDateFormatter.formatForApi(request.date),
+            transactionAmount = request.amount,
+            locale = ApiDateFormatter.LOCALE,
+            dateFormat = ApiDateFormatter.DATE_FORMAT,
+            externalId = request.externalId,
+            note = request.note,
+        ),
+        endpoint = { payload ->
+            verifyRefundTemplate(loanId, request)
+            val response = try {
+                api.creditBalanceRefund(loanId, payload)
+            } catch (error: ClientRequestException) {
+                if (error.response.status.value in setOf(400, 401, 403, 404, 422)) throw CreditBalanceRefundRejected()
+                throw error
+            }
+            CreditBalanceRefundReceipt(response.resourceId, response.commandId)
+        },
+    ) { receipt -> if (receipt.transactionId != null) ingestLoan(loanId) }
+
+    private suspend fun verifyRefundTemplate(loanId: Int, request: CreditBalanceRefundInput) {
+        val current = try {
+            transactionTemplateStore
+                .stream(StoreReadRequest.fresh(creditBalanceRefundTemplateKey(loanId), fallBackToSourceOfTruth = false))
+                .first { it !is StoreReadResponse.Initial && it !is StoreReadResponse.Loading }
+                .requireData()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            null
+        }
+        val amount = current?.amount
+        val date = listOf(request.date.year, request.date.month.number, request.date.day)
+        val validAmount = amount != null && amount.isFinite() && request.amount > 0 && request.amount <= amount
+        if (current?.date != date || !validAmount) {
+            throw CreditBalanceRefundRejected()
+        }
+    }
 
     override suspend fun submitPayment(loanId: Int, request: LoanRepaymentRequest) =
         online(request, endpoint = { api.submitPayment(loanId, it) }) { ingestLoan(loanId) }

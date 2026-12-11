@@ -13,6 +13,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.loan.LoanCommandRepository
 import kpt.core.model.loan.AssignLoanOfficerRequestDto
+import kpt.core.model.loan.CreditBalanceRefundInput
+import kpt.core.model.loan.CreditBalanceRefundReceipt
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.Loan
 import kpt.core.model.loan.LoanChargeOffRequestDto
@@ -61,6 +63,8 @@ class FakeLoanCommandRepository(
         { MutationResult.Applied(Unit, synced = true) },
     private val scheduleResult: () -> MutationResult<RepaymentSchedule> =
         { MutationResult.Applied(RepaymentSchedule(), synced = true) },
+    private val refundResult: () -> MutationResult<CreditBalanceRefundReceipt> =
+        { MutationResult.Applied(CreditBalanceRefundReceipt(9_002, null), synced = true) },
 ) : LoanCommandRepository {
 
     /** Every approval sent, in order — a test asserts the PAYLOAD, not merely that one was sent. */
@@ -102,6 +106,18 @@ class FakeLoanCommandRepository(
     }
 
     override suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto) = unused()
+
+    /** Records refund attempts before the fake waits for completion. */
+    val refunds: MutableList<Pair<Int, CreditBalanceRefundInput>> = mutableListOf()
+
+    override suspend fun creditBalanceRefund(
+        loanId: Int,
+        request: CreditBalanceRefundInput,
+    ): MutationResult<CreditBalanceRefundReceipt> {
+        refunds += loanId to request
+        gate?.await()
+        return refundResult()
+    }
 
     override suspend fun assignLoanOfficer(loanId: Int, request: AssignLoanOfficerRequestDto) = unused()
 

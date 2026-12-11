@@ -2082,16 +2082,16 @@ data class LoanTransactionTemplate(
 ```
 Created by Rajan Maurya on 14/02/17.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:145</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
-        override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
-        override suspend fun getLoanTransactionTemplate(
-            loanId: Int,
-            command: String?,
-        ): LoanTransactionTemplate = unused()
-        override suspend fun getGroupLoansAccountTemplate(groupId: Int, productId: Int): GroupLoanTemplate = unused()
+private fun buildRefundDetails(
+    loan: LoanWithAssociations,
+    template: LoanTransactionTemplate,
+): ScreenState<RefundDetails> {
+    val maximum = template.amount?.takeIf { it.isFinite() && it > 0 }
+    if (loan.status?.overpaid != true || maximum == null) return ScreenState.Empty
+    val currency = loan.currency
 ```
 
 </details>

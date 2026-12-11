@@ -1027,12 +1027,26 @@ data class GetLoanTransactionTemplateKey(
 ```
 Addresses one `getLoanTransactionTemplate` read.
 
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:80</code></summary>
+
+```kotlin
+    private val reschedulesStore: Store<Int, List<LoanRescheduleResponse>>,
+    @FromStore(AppStoreIds.LoanGetLoanTransactionTemplate)
+    private val transactionTemplateStore: Store<GetLoanTransactionTemplateKey, LoanTransactionTemplate>,
+) : LoanCommandRepository {
+
+    override suspend fun approveLoanApplication(loanId: Int, approval: LoanApproval) =
+        online(approval, endpoint = { api.approveLoanApplication(loanId, it) }) { ingestLoan(loanId) }
+```
+
+</details>
+
 ```kotlin
 data class GetGroupLoansAccountTemplateKey(
 ```
 Addresses one `getGroupLoansAccountTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:60</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.LoanProducts) private val loanProductsStore: Store<Unit, List<LoanProducts>>,
@@ -1051,10 +1065,10 @@ data class GetAccountTransferTemplateKey(
 ```
 Addresses one `getAccountTransferTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:53</code></summary>
 
 ```kotlin
-    @FromStore(AppStoreIds.LoanDisburseTemplates) private val disburseTemplateStore: Store<Int, LoanDisburseTemplate>,
+    private val transactionTemplateStore: Store<GetLoanTransactionTemplateKey, LoanTransactionTemplate>,
     @FromStore(AppStoreIds.LoanGetAccountTransferTemplate)
     private val transferTemplateStore: Store<GetAccountTransferTemplateKey, AccountTransferTemplate>,
     @FromStore(AppStoreIds.LoanGetLoanReschedules)
@@ -1141,7 +1155,7 @@ data class LoanTemplateKey(val clientId: Int, val productId: Int?)
 ```
 A loan application template is only valid for one (client, product) pair.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:46</code></summary>
 
 ```kotlin
 internal class LoanRepositoryImpl(
@@ -1150,7 +1164,7 @@ internal class LoanRepositoryImpl(
     @FromStore(AppStoreIds.LoanRepaymentTemplates)
     private val repaymentTemplateStore: Store<Int, LoanRepaymentTemplate>,
     @FromStore(AppStoreIds.LoanDisburseTemplates) private val disburseTemplateStore: Store<Int, LoanDisburseTemplate>,
-    @FromStore(AppStoreIds.LoanGetAccountTransferTemplate)
+    @FromStore(AppStoreIds.LoanGetLoanTransactionTemplate)
 ```
 
 </details>
@@ -2574,5 +2588,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_52 type(s), 302 function(s)/property(ies); 328 carry KDoc at source; 4 authored example(s); 41 live call site(s)._
+_52 type(s), 302 function(s)/property(ies); 328 carry KDoc at source; 4 authored example(s); 42 live call site(s)._
 <!-- api-docs:end -->

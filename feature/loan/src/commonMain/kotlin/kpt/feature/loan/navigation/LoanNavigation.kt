@@ -24,6 +24,7 @@ import kpt.core.model.access.UserAction
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.ui.access.LocalAccess
 import kpt.feature.loan.approval.LoanApprovalScreen
+import kpt.feature.loan.creditbalancerefund.CreditBalanceRefundScreen
 import kpt.feature.loan.disbursement.LoanDisbursementScreen
 import kpt.feature.loan.grouploan.GroupLoanApplicationScreen
 import kpt.feature.loan.newloan.NewLoanApplicationScreen
@@ -48,6 +49,11 @@ import kpt.feature.loan.transfer.LoanTransferScreen
  */
 @Serializable
 data class LoanProfileRoute(val loanId: Int)
+
+@Serializable
+internal data class CreditBalanceRefundRoute(val loanId: Int)
+
+internal val creditBalanceRefundAccess = FlowEntry(AppFeature.LOAN, UserAction.CREDITBALANCEREFUND)
 
 /**
  * The repayment schedule and the transaction history.
@@ -232,6 +238,11 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
             // ...and of those, only the ones the signed-in user may open or do.
             availableDetails = remember(access) { PORTED_DETAILS.filter { access.isAllowed(it.entry(links)) } },
             onPrimaryAction = navController::navigateToProfilePrimaryAction,
+            onCreditBalanceRefund = if (access.isAllowed(creditBalanceRefundAccess)) {
+                { loanId -> navController.navigate(CreditBalanceRefundRoute(loanId)) { launchSingleTop = true } }
+            } else {
+                null
+            },
             availableActions = remember(access) {
                 PORTED_ACTIONS.filterTo(mutableSetOf()) { access.isAllowed(it.entry) }
             },
@@ -242,6 +253,10 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
 
     composableWithPushTransitions<LoanScheduleRoute> {
         LoanScheduleScreen(onBackPressed = navController::popBackStackSafely)
+    }
+
+    composableWithPushTransitions<CreditBalanceRefundRoute> {
+        CreditBalanceRefundScreen(onBackPressed = navController::popBackStackSafely)
     }
 
     composableWithPushTransitions<LoanTransactionsRoute> {
