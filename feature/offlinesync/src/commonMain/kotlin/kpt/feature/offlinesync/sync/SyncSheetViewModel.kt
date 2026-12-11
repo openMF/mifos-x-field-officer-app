@@ -185,7 +185,7 @@ internal data class SyncSheetState(
 
     /** The status block's headline. */
     val headline: SyncHeadline
-        get() = syncHeadline(failed, online, download != null, sending, waiting)
+        get() = syncHeadline(failed, online, sending, waiting)
 
     /** The rows the sheet previews: at most three. */
     val preview: List<DraftRecord> get() = rows.take(PREVIEW_ROWS)

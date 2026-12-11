@@ -60,9 +60,6 @@ enum class SyncHeadline {
     /** No connection. */
     OFFLINE,
 
-    /** A download for offline is running. */
-    DOWNLOADING,
-
     /** A change is being sent. */
     SENDING,
 
@@ -73,11 +70,14 @@ enum class SyncHeadline {
     ALL_SENT,
 }
 
-/** The headline for these counts (business_logic.rules.headline_priority). */
-fun syncHeadline(failed: Int, online: Boolean, downloading: Boolean, sending: Int, waiting: Int): SyncHeadline = when {
+/**
+ * The headline for these counts (business_logic.rules.headline_priority). The status block reflects the
+ * OUTBOX (upload) only — a running download is NOT a headline state (design: "Everything is sent" shows
+ * while a download runs); the download is shown solely in the offline-data card.
+ */
+fun syncHeadline(failed: Int, online: Boolean, sending: Int, waiting: Int): SyncHeadline = when {
     failed > 0 -> SyncHeadline.FAILED
     !online -> SyncHeadline.OFFLINE
-    downloading -> SyncHeadline.DOWNLOADING
     sending > 0 -> SyncHeadline.SENDING
     waiting > 0 -> SyncHeadline.WAITING
     else -> SyncHeadline.ALL_SENT

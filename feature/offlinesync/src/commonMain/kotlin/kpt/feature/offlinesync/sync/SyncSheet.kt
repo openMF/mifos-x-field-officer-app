@@ -32,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDone
-import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -83,7 +82,6 @@ import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_sendin
 import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_sheet_title
 import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_stale
 import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_status_all_sent
-import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_status_downloading
 import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_status_failed
 import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_status_offline
 import kpt.feature.offlinesync.generated.resources.feature_offlinesync_d6_status_offline_body
@@ -297,7 +295,6 @@ private fun statusIcon(headline: SyncHeadline): Triple<ImageVector, Color, Color
     return when (headline) {
         SyncHeadline.FAILED -> Triple(Icons.Outlined.ErrorOutline, c.errorContainer, c.onErrorContainer)
         SyncHeadline.OFFLINE -> Triple(Icons.Outlined.CloudOff, c.tertiaryContainer, c.onTertiaryContainer)
-        SyncHeadline.DOWNLOADING -> Triple(Icons.Outlined.CloudDownload, c.primaryContainer, c.onPrimaryContainer)
         SyncHeadline.SENDING, SyncHeadline.WAITING ->
             Triple(Icons.Outlined.CloudUpload, c.secondaryContainer, c.onSecondaryContainer)
         SyncHeadline.ALL_SENT -> Triple(Icons.Outlined.CloudDone, c.secondaryContainer, c.onSecondaryContainer)
@@ -309,7 +306,6 @@ private fun headlineText(state: SyncSheetState): String = when (state.headline) 
     SyncHeadline.FAILED ->
         pluralStringResource(Res.plurals.feature_offlinesync_d6_status_failed, state.failed, state.failed)
     SyncHeadline.OFFLINE -> stringResource(Res.string.feature_offlinesync_d6_status_offline)
-    SyncHeadline.DOWNLOADING -> stringResource(Res.string.feature_offlinesync_d6_status_downloading)
     SyncHeadline.SENDING -> stringResource(
         Res.string.feature_offlinesync_d6_status_sending,
         state.waiting - state.rows.count { it.status.toChangeStatus() == ChangeStatus.WAITING },
@@ -395,48 +391,50 @@ private fun OfflineDataCard(state: SyncSheetState, onAction: (SyncSheetAction) -
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surfaceContainer).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (summary.hasChosen) {
-                Text(
-                    stringResource(
-                        Res.string.feature_offlinesync_d6_ready_offline,
-                        summary.centres,
-                        summary.groups,
-                        summary.clients,
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                summary.lastDownloadMs?.let { last ->
-                    val line = if (summary.stale) {
-                        Res.string.feature_offlinesync_d6_stale
-                    } else {
-                        Res.string.feature_offlinesync_d6_last_download
-                    }
-                    Text(
-                        stringResource(line, relative(last, state.nowMs)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (summary.stale) colors.error else colors.onSurfaceVariant,
-                    )
-                }
-            } else {
-                Text(
-                    stringResource(Res.string.feature_offlinesync_d6_nothing_offline),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            // A running download OWNS the card (design: just the progress + Cancel, no summary or Choose);
+            // otherwise the card shows what is ready offline (or the empty note) plus Download now / Choose.
             val download = state.download
             if (download != null) {
                 DownloadProgressRow(download) { onAction(SyncSheetAction.CancelDownload) }
-            } else if (summary.hasChosen) {
-                FilledTonalButton(
-                    onClick = { onAction(SyncSheetAction.DownloadNow) },
-                    enabled = state.canDownload,
-                    modifier = Modifier.fillMaxWidth().testTag(SyncTestTags.DOWNLOAD_NOW),
-                ) { Text(stringResource(Res.string.feature_offlinesync_d6_download_now)) }
+            } else {
+                if (summary.hasChosen) {
+                    Text(
+                        stringResource(
+                            Res.string.feature_offlinesync_d6_ready_offline,
+                            summary.centres,
+                            summary.groups,
+                            summary.clients,
+                        ),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    summary.lastDownloadMs?.let { last ->
+                        val line = if (summary.stale) {
+                            Res.string.feature_offlinesync_d6_stale
+                        } else {
+                            Res.string.feature_offlinesync_d6_last_download
+                        }
+                        Text(
+                            stringResource(line, relative(last, state.nowMs)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (summary.stale) colors.error else colors.onSurfaceVariant,
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = { onAction(SyncSheetAction.DownloadNow) },
+                        enabled = state.canDownload,
+                        modifier = Modifier.fillMaxWidth().testTag(SyncTestTags.DOWNLOAD_NOW),
+                    ) { Text(stringResource(Res.string.feature_offlinesync_d6_download_now)) }
+                } else {
+                    Text(
+                        stringResource(Res.string.feature_offlinesync_d6_nothing_offline),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                TextButton(
+                    onClick = { onAction(SyncSheetAction.ChooseDownload) },
+                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag(SyncTestTags.CHOOSE),
+                ) { Text(stringResource(Res.string.feature_offlinesync_d6_choose)) }
             }
-            TextButton(
-                onClick = { onAction(SyncSheetAction.ChooseDownload) },
-                modifier = Modifier.align(Alignment.CenterHorizontally).testTag(SyncTestTags.CHOOSE),
-            ) { Text(stringResource(Res.string.feature_offlinesync_d6_choose)) }
         }
     }
 }

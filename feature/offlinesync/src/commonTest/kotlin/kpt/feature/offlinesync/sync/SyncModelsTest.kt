@@ -25,14 +25,14 @@ import kotlin.test.assertTrue
 class SyncModelsTest {
 
     @Test
-    fun headlineFollowsThePriorityFailedOfflineDownloadingSendingWaitingSent() {
-        // failed, online, downloading, sending, waiting
-        assertEquals(SyncHeadline.FAILED, syncHeadline(1, false, true, 1, 2))
-        assertEquals(SyncHeadline.OFFLINE, syncHeadline(0, false, true, 1, 2))
-        assertEquals(SyncHeadline.DOWNLOADING, syncHeadline(0, true, true, 1, 2))
-        assertEquals(SyncHeadline.SENDING, syncHeadline(0, true, false, 1, 2))
-        assertEquals(SyncHeadline.WAITING, syncHeadline(0, true, false, 0, 2))
-        assertEquals(SyncHeadline.ALL_SENT, syncHeadline(0, true, false, 0, 0))
+    fun headlineFollowsThePriorityFailedOfflineSendingWaitingSent() {
+        // failed, online, sending, waiting — a running download is NOT a headline state (design: the
+        // status stays "Everything is sent"; the download shows only in the offline-data card).
+        assertEquals(SyncHeadline.FAILED, syncHeadline(1, false, 1, 2))
+        assertEquals(SyncHeadline.OFFLINE, syncHeadline(0, false, 1, 2))
+        assertEquals(SyncHeadline.SENDING, syncHeadline(0, true, 1, 2))
+        assertEquals(SyncHeadline.WAITING, syncHeadline(0, true, 0, 2))
+        assertEquals(SyncHeadline.ALL_SENT, syncHeadline(0, true, 0, 0))
     }
 
     @Test

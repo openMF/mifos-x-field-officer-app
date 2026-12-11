@@ -169,7 +169,9 @@ class SyncSheetViewModelTest {
         val vm = vm(offline = offline)
         advanceUntilIdle()
 
-        assertEquals(SyncHeadline.DOWNLOADING, vm.stateFlow.value.headline)
+        // A running download does NOT change the status headline (design: it stays the outbox status —
+        // here "Everything is sent"); the progress is surfaced only through state.download / the card.
+        assertEquals(SyncHeadline.ALL_SENT, vm.stateFlow.value.headline)
         assertEquals(DownloadProgress(34, 120, null), vm.stateFlow.value.download)
 
         vm.trySendAction(SyncSheetAction.CancelDownload)
