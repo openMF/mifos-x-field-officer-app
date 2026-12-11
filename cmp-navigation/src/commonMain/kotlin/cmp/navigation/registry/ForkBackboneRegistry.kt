@@ -39,6 +39,8 @@ import kpt.feature.home.dashboard.pendingClientsDestination
 import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.notification.navigation.navigateToNotifications
 import kpt.feature.offlinesync.navigation.navigateToOfflineSync
+import kpt.feature.offlinesync.sync.navigateToSyncDrafts
+import kpt.feature.offlinesync.sync.navigateToSyncSheet
 import kpt.feature.pathtracking.navigation.navigateToPathTracking
 import kpt.feature.profile.identity.ProfileBody
 import kpt.feature.profile.navigateToProfile
@@ -47,7 +49,6 @@ import kpt.feature.report.navigation.navigateToReport
 import kpt.feature.report.navigation.navigateToReports
 import kpt.feature.settings.SettingsBody
 import kpt.feature.settings.navigateToSettings
-import kpt.feature.settings.navigateToSyncAndDrafts
 import kpt.feature.settings.notificationDestination
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.settings.settingsDestination
@@ -115,7 +116,7 @@ object ForkBackboneRegistry {
         // theme/language dialog state that the stateless, `internal` content composable cannot.
         SettingsBody(
             onBackClick = { navController.popBackStackSafely() },
-            onSyncAndDraftsClick = { navController.navigateToSyncAndDrafts() },
+            onSyncAndDraftsClick = { navController.navigateToSyncDrafts() },
             onServerConfigClick = { navController.navigateToServerConfig() },
             onAboutClick = { navController.navigateToAbout() },
             onOfflineSyncClick = { navController.navigateToOfflineSync() },
@@ -229,7 +230,6 @@ object ForkBackboneRegistry {
 internal fun NavController.navigateHome(target: HomeNavigation) {
     when (target) {
         HomeNavigation.Search -> navigateToSearch()
-        HomeNavigation.OfflineSync -> navigateToOfflineSync()
         HomeNavigation.CollectionSheet -> navigateToIndividualCollectionSheet()
         HomeNavigation.NewClient -> navigateToCreateNewClient()
         HomeNavigation.CheckerInbox -> navigateToCheckerInbox()
@@ -244,9 +244,11 @@ internal fun NavController.navigateHome(target: HomeNavigation) {
     }
 }
 
-/** The avatar menu's targets. */
+/** The avatar menu's targets, and the sync icon / first-sync row (D6: the icon opens the Sync & offline sheet). */
 private fun NavController.navigateFromAvatarMenu(target: HomeNavigation) {
     when (target) {
+        HomeNavigation.OfflineSync -> navigateToOfflineSync()
+        HomeNavigation.SyncSheet -> navigateToSyncSheet()
         HomeNavigation.Profile -> navigateToProfile()
         HomeNavigation.Settings -> navigateToSettings()
         HomeNavigation.PathTracking -> navigateToPathTracking()

@@ -23,6 +23,8 @@ kotlin {
             implementation(libs.jb.compose.ui)
             implementation(libs.jb.compose.foundation)
             implementation(libs.jb.compose.material3)
+            // D6 sync surfaces: cloud / sync / storage icons (as feature/home).
+            implementation(libs.jb.compose.materialIconsExtended)
             implementation(libs.jb.compose.componentsResources)
             implementation(libs.jb.compose.uiToolingPreview)
             implementation(libs.kotlinx.serialization.json)

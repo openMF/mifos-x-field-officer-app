@@ -11,6 +11,7 @@ package cmp.navigation.registry
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import kpt.core.base.store.infra.DraftRecord
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.data.di.ForkRepositoryModule
 import kpt.core.database.di.ForkDatabaseModule
@@ -55,6 +56,10 @@ import kpt.feature.notification.navigation.NotificationLinks
 import kpt.feature.notification.navigation.notificationsDestination
 import kpt.feature.offlinesync.navigation.OfflineSyncLinks
 import kpt.feature.offlinesync.navigation.offlineSyncDestination
+import kpt.feature.offlinesync.sync.ChangeRowExtras
+import kpt.feature.offlinesync.sync.SyncLinks
+import kpt.feature.offlinesync.sync.navigateToSyncDrafts
+import kpt.feature.offlinesync.sync.syncDestinations
 import kpt.feature.report.navigation.navigateToReports
 import kpt.feature.savings.navigation.SavingsLinks
 import kpt.feature.savings.navigation.navigateToRecurringDepositApplication
@@ -64,7 +69,6 @@ import kpt.feature.savings.navigation.navigateToSavingsSummary
 import kpt.feature.savings.navigation.savingsDestination
 import kpt.feature.searchrecord.navigation.navigateToSearchRecord
 import kpt.feature.searchrecord.navigation.searchRecordDestination
-import kpt.feature.settings.navigateToSyncAndDrafts
 import org.koin.core.module.Module
 
 /**
@@ -196,7 +200,7 @@ object ForkFeatureRegistry {
         // Collect (D12/D13): Today pushed from Home, and the run. A run kept on this phone opens Sync & drafts.
         collectDestinations(
             navController = navController,
-            links = CollectLinks(openDrafts = { navController.navigateToSyncAndDrafts() }),
+            links = CollectLinks(openDrafts = { navController.navigateToSyncDrafts() }),
         )
         offlineSyncDestination(
             navController = navController,
@@ -204,7 +208,22 @@ object ForkFeatureRegistry {
                 openCenter = AppFlow.OPEN_CENTER.gate { navController.navigateToCenterDetail(it) },
                 openGroup = AppFlow.OPEN_GROUP.gate { navController.navigateToGroupsDetail(it) },
                 openClient = AppFlow.OPEN_CLIENT.gate { navController.navigateToClientProfile(it) },
-                openDrafts = { navController.navigateToSyncAndDrafts() },
+                openDrafts = { navController.navigateToSyncDrafts() },
+            ),
+        )
+        // D6: the Sync & offline sheet (Home's sync icon), Sync & drafts and Conflict. Changes are named, and reopen
+        // their form, through the same create-draft routing the template's Sync & Drafts screen used.
+        syncDestinations(
+            navController = navController,
+            links = SyncLinks(
+                extras = {
+                    val named = rememberCreateDraftExtras(navController)
+                    val toRow: (DraftRecord) -> ChangeRowExtras? = { record ->
+                        named(record)?.let { ChangeRowExtras(it.title, it.subtitle, it.onOpen) }
+                    }
+                    toRow
+                },
+                openForm = { route -> navController.navigate(route) },
             ),
         )
         clientListDestination(

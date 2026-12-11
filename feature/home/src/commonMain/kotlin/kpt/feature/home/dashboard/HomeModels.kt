@@ -255,27 +255,38 @@ enum class SyncIcon {
 
     /** Some changes failed to send: cloud + red dot. */
     Failed,
+
+    /** A change is being sent right now: cloud-upload (D6). */
+    Sending,
+
+    /** A download for offline is running: cloud-download (D6). */
+    Downloading,
 }
 
 /**
  * What the device holds that the server does not have yet.
  *
- * @property waiting changes waiting to sync
+ * @property waiting changes waiting to sync, including the ones being sent
+ * @property sending changes being sent right now
  * @property failed changes that failed to sync
  * @property online whether the device has a connection
- * @property firstSync the first sign-in download's progress while it runs (state first_sync); null otherwise
+ * @property firstSync a running download's progress (the first sign-in download, state first_sync, or a later one);
+ *   null when no download runs
  */
 data class SyncStatus(
     val waiting: Int = 0,
+    val sending: Int = 0,
     val failed: Int = 0,
     val online: Boolean = true,
     val firstSync: Progress? = null,
 ) {
-    /** What the search bar's sync icon shows: failure beats offline beats waiting. */
+    /** What the search bar's sync icon shows (D6): failed › offline › downloading › sending › waiting › synced. */
     val icon: SyncIcon
         get() = when {
             failed > 0 -> SyncIcon.Failed
             !online -> SyncIcon.Offline
+            firstSync != null -> SyncIcon.Downloading
+            sending > 0 -> SyncIcon.Sending
             waiting > 0 -> SyncIcon.Waiting
             else -> SyncIcon.Synced
         }
@@ -447,8 +458,11 @@ sealed interface HomeNavigation {
      */
     data class SearchResult(val type: kpt.core.model.search.SearchType, val id: Long) : HomeNavigation
 
-    /** Offline sync (the sync icon, the first-sync row, the avatar menu). */
+    /** Download for offline (the first-sync row, the avatar menu). */
     data object OfflineSync : HomeNavigation
+
+    /** The Sync & offline sheet (the sync icon, D6). */
+    data object SyncSheet : HomeNavigation
 
     /** Today's collection sheet. */
     data object CollectionSheet : HomeNavigation

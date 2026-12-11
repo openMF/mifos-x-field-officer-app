@@ -127,4 +127,77 @@
         <item quantity="one">%1$d 件の顧客</item>
         <item quantity="other">%1$d 件の顧客</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">同期とオフライン</string>
+    <string name="feature_offlinesync_d6_close">閉じる</string>
+    <string name="feature_offlinesync_d6_status_all_sent">すべて送信済み</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d 件の変更が送信待ちです</item>
+        <item quantity="other">%1$d 件の変更が送信待ちです</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">%2$d 件中 %1$d 件を送信中…</string>
+    <string name="feature_offlinesync_d6_status_offline">オフラインです</string>
+    <string name="feature_offlinesync_d6_status_offline_body">変更はこの端末に保存され、オンラインに戻ると送信されます</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d 件の変更を送信できませんでした</item>
+        <item quantity="other">%1$d 件の変更を送信できませんでした</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">オフライン用にダウンロード中</string>
+    <string name="feature_offlinesync_d6_last_sent">最終送信 %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">オンラインの間は自動で送信されます</string>
+    <string name="feature_offlinesync_d6_sync_now">今すぐ同期</string>
+    <string name="feature_offlinesync_d6_sending_button">送信中…</string>
+    <string name="feature_offlinesync_d6_no_connection">接続なし</string>
+    <string name="feature_offlinesync_d6_waiting_header">送信待ち</string>
+    <string name="feature_offlinesync_d6_see_all">すべて表示（%1$d）</string>
+    <string name="feature_offlinesync_d6_chip_waiting">待機中</string>
+    <string name="feature_offlinesync_d6_chip_sending">送信中</string>
+    <string name="feature_offlinesync_d6_chip_failed">失敗</string>
+    <string name="feature_offlinesync_d6_retry">再試行</string>
+    <string name="feature_offlinesync_d6_open">開く</string>
+    <string name="feature_offlinesync_d6_discard">破棄…</string>
+    <string name="feature_offlinesync_d6_more">その他のオプション</string>
+    <string name="feature_offlinesync_d6_saved_at">保存 %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">保存した変更 · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d 件の変更はサーバーでも編集されました</item>
+        <item quantity="other">%1$d 件の変更はサーバーでも編集されました</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">確認</string>
+    <string name="feature_offlinesync_d6_offline_header">オフラインデータ</string>
+    <string name="feature_offlinesync_d6_ready_offline">オフライン準備完了：センター %1$d · グループ %2$d · 顧客 %3$d</string>
+    <string name="feature_offlinesync_d6_last_download">最終ダウンロード %1$s</string>
+    <string name="feature_offlinesync_d6_stale">最終ダウンロード %1$s — 出発前に再ダウンロードしてください</string>
+    <string name="feature_offlinesync_d6_nothing_offline">まだ何もダウンロードしていません — オフラインで使うセンターを選んでください</string>
+    <string name="feature_offlinesync_d6_download_now">今すぐダウンロード</string>
+    <string name="feature_offlinesync_d6_choose">ダウンロードする項目を選ぶ</string>
+    <string name="feature_offlinesync_d6_downloading">%2$d 件中 %1$d 件をダウンロード中…</string>
+    <string name="feature_offlinesync_d6_cancel">キャンセル</string>
+    <string name="feature_offlinesync_d6_low_storage">端末の空き容量が少なくなっています。ダウンロードに失敗する場合があります。空き容量を増やすか、センター数を減らしてください。</string>
+    <string name="feature_offlinesync_d6_drafts_title">同期と下書き</string>
+    <string name="feature_offlinesync_d6_back">戻る</string>
+    <string name="feature_offlinesync_d6_section_attention">要対応 · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">送信中 · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">この端末に保存 · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s はサーバーでも編集されました</string>
+    <string name="feature_offlinesync_d6_empty_title">待機中のものはありません</string>
+    <string name="feature_offlinesync_d6_empty_body">すべてサーバーにあります。</string>
+    <string name="feature_offlinesync_d6_prune">古い下書きを削除</string>
+    <string name="feature_offlinesync_d6_discard_title">この変更を破棄しますか？</string>
+    <string name="feature_offlinesync_d6_discard_body">一度も送信されておらず、復元できません。</string>
+    <string name="feature_offlinesync_d6_discard_confirm">破棄</string>
+    <string name="feature_offlinesync_d6_conflict_title">サーバーで変更されました</string>
+    <string name="feature_offlinesync_d6_conflict_edited">サーバーで編集 %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">異なる項目だけを表示しています。</string>
+    <string name="feature_offlinesync_d6_yours">自分の値</string>
+    <string name="feature_offlinesync_d6_on_server">サーバーの値</string>
+    <string name="feature_offlinesync_d6_your_change">自分の変更</string>
+    <string name="feature_offlinesync_d6_server_version">サーバー版</string>
+    <string name="feature_offlinesync_d6_keep_mine">自分の変更を残す</string>
+    <string name="feature_offlinesync_d6_use_server">サーバー版を使う</string>
+    <string name="feature_offlinesync_d6_open_form">フォームを開く</string>
+    <string name="feature_offlinesync_d6_use_server_title">サーバー版を使いますか？</string>
+    <string name="feature_offlinesync_d6_use_server_body">自分の変更は破棄されます。元に戻せません。</string>
+    <string name="feature_offlinesync_d6_conflict_gone">この競合はすでに解決されています。</string>
 </resources>

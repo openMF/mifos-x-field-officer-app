@@ -182,4 +182,77 @@
         <item quantity="one">%1$d عميل</item>
         <item quantity="other">%1$d عملاء</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">المزامنة ودون اتصال</string>
+    <string name="feature_offlinesync_d6_close">إغلاق</string>
+    <string name="feature_offlinesync_d6_status_all_sent">تم إرسال كل شيء</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d تغيير بانتظار الإرسال</item>
+        <item quantity="other">%1$d تغييرات بانتظار الإرسال</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">جارٍ إرسال %1$d من %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">أنت غير متصل</string>
+    <string name="feature_offlinesync_d6_status_offline_body">تبقى التغييرات على هذا الهاتف وتُرسل عند عودتك للاتصال</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">تعذّر إرسال %1$d تغيير</item>
+        <item quantity="other">تعذّر إرسال %1$d تغييرات</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">جارٍ التنزيل للعمل دون اتصال</string>
+    <string name="feature_offlinesync_d6_last_sent">آخر إرسال %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">تُرسل تلقائيًا ما دمت متصلًا</string>
+    <string name="feature_offlinesync_d6_sync_now">مزامنة الآن</string>
+    <string name="feature_offlinesync_d6_sending_button">جارٍ الإرسال…</string>
+    <string name="feature_offlinesync_d6_no_connection">لا يوجد اتصال</string>
+    <string name="feature_offlinesync_d6_waiting_header">بانتظار الإرسال</string>
+    <string name="feature_offlinesync_d6_see_all">عرض الكل (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">بانتظار</string>
+    <string name="feature_offlinesync_d6_chip_sending">جارٍ الإرسال</string>
+    <string name="feature_offlinesync_d6_chip_failed">فشل</string>
+    <string name="feature_offlinesync_d6_retry">إعادة المحاولة</string>
+    <string name="feature_offlinesync_d6_open">فتح</string>
+    <string name="feature_offlinesync_d6_discard">تجاهل…</string>
+    <string name="feature_offlinesync_d6_more">خيارات أخرى</string>
+    <string name="feature_offlinesync_d6_saved_at">حُفظ %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">تغيير محفوظ · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d تغيير عُدّل أيضًا على الخادم</item>
+        <item quantity="other">%1$d تغييرات عُدّلت أيضًا على الخادم</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">مراجعة</string>
+    <string name="feature_offlinesync_d6_offline_header">بيانات دون اتصال</string>
+    <string name="feature_offlinesync_d6_ready_offline">جاهز دون اتصال: %1$d مراكز · %2$d مجموعات · %3$d عملاء</string>
+    <string name="feature_offlinesync_d6_last_download">آخر تنزيل %1$s</string>
+    <string name="feature_offlinesync_d6_stale">آخر تنزيل %1$s — نزّل مجددًا قبل الخروج</string>
+    <string name="feature_offlinesync_d6_nothing_offline">لم يُنزَّل شيء بعد — اختر مراكز للعمل دون اتصال</string>
+    <string name="feature_offlinesync_d6_download_now">تنزيل الآن</string>
+    <string name="feature_offlinesync_d6_choose">اختيار ما يُنزَّل</string>
+    <string name="feature_offlinesync_d6_downloading">جارٍ تنزيل %1$d من %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">إلغاء</string>
+    <string name="feature_offlinesync_d6_low_storage">مساحة تخزين الهاتف منخفضة — قد تفشل التنزيلات. أفرغ مساحة أو نزّل مراكز أقل.</string>
+    <string name="feature_offlinesync_d6_drafts_title">المزامنة والمسودات</string>
+    <string name="feature_offlinesync_d6_back">رجوع</string>
+    <string name="feature_offlinesync_d6_section_attention">يحتاج إلى انتباه · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">جارٍ الإرسال · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">محفوظ على هذا الهاتف · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">عُدّل %1$s أيضًا على الخادم</string>
+    <string name="feature_offlinesync_d6_empty_title">لا شيء بالانتظار</string>
+    <string name="feature_offlinesync_d6_empty_body">كل شيء على الخادم.</string>
+    <string name="feature_offlinesync_d6_prune">مسح المسودات القديمة</string>
+    <string name="feature_offlinesync_d6_discard_title">تجاهل هذا التغيير؟</string>
+    <string name="feature_offlinesync_d6_discard_body">لم يُرسل قط ولا يمكن استعادته.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">تجاهل</string>
+    <string name="feature_offlinesync_d6_conflict_title">تغيّر على الخادم</string>
+    <string name="feature_offlinesync_d6_conflict_edited">عُدّل على الخادم %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">تظهر الحقول المختلفة فقط.</string>
+    <string name="feature_offlinesync_d6_yours">نسختك</string>
+    <string name="feature_offlinesync_d6_on_server">على الخادم</string>
+    <string name="feature_offlinesync_d6_your_change">تغييرك</string>
+    <string name="feature_offlinesync_d6_server_version">نسخة الخادم</string>
+    <string name="feature_offlinesync_d6_keep_mine">الاحتفاظ بنسختي</string>
+    <string name="feature_offlinesync_d6_use_server">استخدام نسخة الخادم</string>
+    <string name="feature_offlinesync_d6_open_form">فتح النموذج</string>
+    <string name="feature_offlinesync_d6_use_server_title">استخدام نسخة الخادم؟</string>
+    <string name="feature_offlinesync_d6_use_server_body">سيُتجاهل تغييرك. لا يمكن التراجع عن ذلك.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">تم حل هذا التعارض بالفعل.</string>
 </resources>

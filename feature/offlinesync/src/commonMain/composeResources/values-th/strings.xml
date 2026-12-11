@@ -127,4 +127,77 @@
         <item quantity="one">ลูกค้า %1$d ราย</item>
         <item quantity="other">ลูกค้า %1$d ราย</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">ซิงค์และออฟไลน์</string>
+    <string name="feature_offlinesync_d6_close">ปิด</string>
+    <string name="feature_offlinesync_d6_status_all_sent">ส่งครบแล้ว</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d รายการรอส่ง</item>
+        <item quantity="other">%1$d รายการรอส่ง</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">กำลังส่ง %1$d จาก %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">คุณออฟไลน์อยู่</string>
+    <string name="feature_offlinesync_d6_status_offline_body">การเปลี่ยนแปลงจะอยู่ในโทรศัพท์เครื่องนี้และส่งเมื่อคุณกลับมาออนไลน์</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">ส่งไม่สำเร็จ %1$d รายการ</item>
+        <item quantity="other">ส่งไม่สำเร็จ %1$d รายการ</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">กำลังดาวน์โหลดสำหรับออฟไลน์</string>
+    <string name="feature_offlinesync_d6_last_sent">ส่งล่าสุด %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">ส่งเองขณะที่คุณออนไลน์</string>
+    <string name="feature_offlinesync_d6_sync_now">ซิงค์ตอนนี้</string>
+    <string name="feature_offlinesync_d6_sending_button">กำลังส่ง…</string>
+    <string name="feature_offlinesync_d6_no_connection">ไม่มีการเชื่อมต่อ</string>
+    <string name="feature_offlinesync_d6_waiting_header">รอส่ง</string>
+    <string name="feature_offlinesync_d6_see_all">ดูทั้งหมด (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">รอ</string>
+    <string name="feature_offlinesync_d6_chip_sending">กำลังส่ง</string>
+    <string name="feature_offlinesync_d6_chip_failed">ล้มเหลว</string>
+    <string name="feature_offlinesync_d6_retry">ลองอีกครั้ง</string>
+    <string name="feature_offlinesync_d6_open">เปิด</string>
+    <string name="feature_offlinesync_d6_discard">ทิ้ง…</string>
+    <string name="feature_offlinesync_d6_more">ตัวเลือกเพิ่มเติม</string>
+    <string name="feature_offlinesync_d6_saved_at">บันทึก %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">การเปลี่ยนแปลงที่บันทึก · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d รายการถูกแก้ไขบนเซิร์ฟเวอร์ด้วย</item>
+        <item quantity="other">%1$d รายการถูกแก้ไขบนเซิร์ฟเวอร์ด้วย</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">ตรวจสอบ</string>
+    <string name="feature_offlinesync_d6_offline_header">ข้อมูลออฟไลน์</string>
+    <string name="feature_offlinesync_d6_ready_offline">พร้อมออฟไลน์: %1$d ศูนย์ · %2$d กลุ่ม · %3$d ลูกค้า</string>
+    <string name="feature_offlinesync_d6_last_download">ดาวน์โหลดล่าสุด %1$s</string>
+    <string name="feature_offlinesync_d6_stale">ดาวน์โหลดล่าสุด %1$s — ดาวน์โหลดใหม่ก่อนออกไป</string>
+    <string name="feature_offlinesync_d6_nothing_offline">ยังไม่ได้ดาวน์โหลด — เลือกศูนย์เพื่อทำงานออฟไลน์</string>
+    <string name="feature_offlinesync_d6_download_now">ดาวน์โหลดตอนนี้</string>
+    <string name="feature_offlinesync_d6_choose">เลือกสิ่งที่จะดาวน์โหลด</string>
+    <string name="feature_offlinesync_d6_downloading">กำลังดาวน์โหลด %1$d จาก %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">ยกเลิก</string>
+    <string name="feature_offlinesync_d6_low_storage">พื้นที่จัดเก็บในโทรศัพท์เหลือน้อย — การดาวน์โหลดอาจล้มเหลว ลบไฟล์หรือดาวน์โหลดศูนย์น้อยลง</string>
+    <string name="feature_offlinesync_d6_drafts_title">ซิงค์และฉบับร่าง</string>
+    <string name="feature_offlinesync_d6_back">กลับ</string>
+    <string name="feature_offlinesync_d6_section_attention">ต้องดูแล · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">กำลังส่ง · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">บันทึกในโทรศัพท์นี้ · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s ถูกแก้ไขบนเซิร์ฟเวอร์ด้วย</string>
+    <string name="feature_offlinesync_d6_empty_title">ไม่มีรายการรอ</string>
+    <string name="feature_offlinesync_d6_empty_body">ทุกอย่างอยู่บนเซิร์ฟเวอร์แล้ว</string>
+    <string name="feature_offlinesync_d6_prune">ล้างฉบับร่างเก่า</string>
+    <string name="feature_offlinesync_d6_discard_title">ทิ้งการเปลี่ยนแปลงนี้?</string>
+    <string name="feature_offlinesync_d6_discard_body">ยังไม่เคยส่งและกู้คืนไม่ได้</string>
+    <string name="feature_offlinesync_d6_discard_confirm">ทิ้ง</string>
+    <string name="feature_offlinesync_d6_conflict_title">เปลี่ยนบนเซิร์ฟเวอร์</string>
+    <string name="feature_offlinesync_d6_conflict_edited">แก้ไขบนเซิร์ฟเวอร์ %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">แสดงเฉพาะช่องที่ต่างกัน</string>
+    <string name="feature_offlinesync_d6_yours">ของคุณ</string>
+    <string name="feature_offlinesync_d6_on_server">บนเซิร์ฟเวอร์</string>
+    <string name="feature_offlinesync_d6_your_change">การเปลี่ยนแปลงของคุณ</string>
+    <string name="feature_offlinesync_d6_server_version">เวอร์ชันเซิร์ฟเวอร์</string>
+    <string name="feature_offlinesync_d6_keep_mine">เก็บของฉัน</string>
+    <string name="feature_offlinesync_d6_use_server">ใช้เวอร์ชันเซิร์ฟเวอร์</string>
+    <string name="feature_offlinesync_d6_open_form">เปิดแบบฟอร์ม</string>
+    <string name="feature_offlinesync_d6_use_server_title">ใช้เวอร์ชันเซิร์ฟเวอร์?</string>
+    <string name="feature_offlinesync_d6_use_server_body">การเปลี่ยนแปลงของคุณจะถูกทิ้ง ย้อนกลับไม่ได้</string>
+    <string name="feature_offlinesync_d6_conflict_gone">ความขัดแย้งนี้แก้ไขแล้ว</string>
 </resources>

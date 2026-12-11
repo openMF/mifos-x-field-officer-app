@@ -269,4 +269,6 @@
         <item quantity="one">%1$d Kunde</item>
         <item quantity="other">%1$d Kunden</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">Änderungen werden gesendet</string>
+    <string name="feature_home_d6_sync_cd_downloading">Download für offline</string>
 </resources>

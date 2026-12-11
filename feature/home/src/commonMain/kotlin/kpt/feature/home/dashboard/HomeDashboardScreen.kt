@@ -162,7 +162,7 @@ private fun ColumnScope.Top(
             initials = state.greeting.initials,
             firstName = state.greeting.firstName,
             onSearch = onSearch,
-            onSync = { onNavigate(HomeNavigation.OfflineSync) },
+            onSync = { onNavigate(HomeNavigation.SyncSheet) },
             onAvatar = { onAction(HomeAction.AvatarMenu(open = true)) },
         )
     }

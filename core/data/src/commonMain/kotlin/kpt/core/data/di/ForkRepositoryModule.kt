@@ -26,6 +26,7 @@ import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.auth.impl.SignOutOnRejectedSession
 import kpt.core.data.offline.OfflineSyncScheduler
+import kpt.core.data.offline.deviceStorageModule
 import kpt.core.data.offline.work.WorkManagerOfflineSyncScheduler
 import kpt.core.data.serverconfig.SignInPrefill
 import kpt.core.datastore.applock.AppLockStore
@@ -48,6 +49,8 @@ import org.koin.dsl.module
  * ```
  */
 val ForkRepositoryModule = module {
+    // Free space for the Sync & offline sheet's low-storage warning (D6), per platform.
+    includes(deviceStorageModule)
     // "Try as {role}" — server configuration hands a published demo sign-in to sign-in, in memory and once.
     single { SignInPrefill() }
     // The read PORT `core/store`'s server-config store declares (it cannot depend on

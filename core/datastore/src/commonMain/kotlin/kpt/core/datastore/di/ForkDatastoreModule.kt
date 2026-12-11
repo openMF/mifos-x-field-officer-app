@@ -17,7 +17,9 @@ import kpt.core.datastore.collect.CollectionLogStore
 import kpt.core.datastore.collect.SettingsCollectionLogStore
 import kpt.core.datastore.documents.DocumentListPreferencesStore
 import kpt.core.datastore.documents.SettingsDocumentListPreferencesStore
+import kpt.core.datastore.offline.LastSentStore
 import kpt.core.datastore.offline.OfflineSyncSettingsStore
+import kpt.core.datastore.offline.SettingsLastSentStore
 import kpt.core.datastore.offline.SettingsOfflineSyncSettingsStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
@@ -49,6 +51,7 @@ val ForkDatastoreModule = module {
         )
     }
     single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
+    single<LastSentStore> { SettingsLastSentStore(plainSettings = get<Settings>(named("plain"))) }
     single<AppLockStore> {
         SettingsAppLockStore(
             plainSettings = get<Settings>(named("plain")),
