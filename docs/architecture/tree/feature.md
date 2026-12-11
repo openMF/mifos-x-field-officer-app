@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1165 tracked files — 570× `.kt`, 277× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
+> **Measured:** 1170 tracked files — 575× `.kt`, 277× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
 
 ## Shape
 
@@ -9,7 +9,7 @@
 |---|---:|
 | `feature/client/` | 150 |
 | `feature/settings/` | 108 |
-| `feature/loan/` | 93 |
+| `feature/loan/` | 98 |
 | `feature/home/` | 92 |
 | `feature/onboarding/` | 92 |
 | `feature/collectionsheet/` | 64 |
@@ -51,7 +51,7 @@
 | `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
 | `feature:groups` | 21 Kotlin files — [guide](feature/groups.md) |
 | `feature:home` | 38 Kotlin files — [guide](feature/home.md) |
-| `feature:loan` | 66 Kotlin files — [guide](feature/loan.md) |
+| `feature:loan` | 71 Kotlin files — [guide](feature/loan.md) |
 | `feature:note` | 17 Kotlin files — [guide](feature/note.md) |
 | `feature:notification` | 7 Kotlin files — [guide](feature/notification.md) |
 | `feature:offlinesync` | 15 Kotlin files — [guide](feature/offlinesync.md) |
@@ -80,7 +80,7 @@
 | `feature/documents/` | 34 | [documents](feature/documents.md) |
 | `feature/groups/` | 32 | [groups](feature/groups.md) |
 | `feature/home/` | 92 | [home](feature/home.md) |
-| `feature/loan/` | 93 | [loan](feature/loan.md) |
+| `feature/loan/` | 98 | [loan](feature/loan.md) |
 | `feature/note/` | 30 | [note](feature/note.md) |
 | `feature/notification/` | 34 | [notification](feature/notification.md) |
 | `feature/offlinesync/` | 50 | [offlinesync](feature/offlinesync.md) |

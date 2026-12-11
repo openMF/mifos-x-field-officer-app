@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 447 Kotlin files, 10 test files
+> **Measured:** 448 Kotlin files, 10 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 390 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 393 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=6935cfe8609853e661aedc9513a7cd8893dbef2d -->
+<!-- api-docs:begin module=core/model sha=df2c8ea271da2893db82fc8c937963471388fb3e -->
 ## API reference
 
-_Generated from `core/model` at tree `6935cfe86098` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `df2c8ea271da` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -2175,7 +2175,7 @@ data class AssignLoanOfficerRequestDto(
 ```
 Request body for an assign loan officer.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:95</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:103</code></summary>
 
 ```kotlin
     suspend fun assignLoanOfficer(
@@ -2196,7 +2196,7 @@ data class AssignLoanOfficerResponseDto(
 ```
 Server response to an assign loan officer request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:96</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:104</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -2217,7 +2217,7 @@ data class CreateGuarantorResponseDto(
 ```
 Server response to a create guarantor request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:127</code></summary>
 
 ```kotlin
 
@@ -2231,6 +2231,65 @@ Server response to a create guarantor request.
 
 </details>
 
+### `core/model/src/commonMain/kotlin/kpt/core/model/loan/CreditBalanceRefund.kt`
+
+```kotlin
+data class CreditBalanceRefundInput(
+```
+A refund entered by the officer, before conversion to the Fineract request.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:101</code></summary>
+
+```kotlin
+    }
+
+    private fun refundInput(): CreditBalanceRefundInput? {
+        val refund = (details.value as? ScreenState.Content)?.data ?: return null
+        val signal = freshness.value
+        val fetchedAt = signal?.lastSyncedAt
+        val canUseTemplate = signal != null && fetchedAt != null && !signal.isRefreshing && signal.lastError == null &&
+```
+
+</details>
+
+```kotlin
+data class CreditBalanceRefundReceipt(
+```
+References returned by Fineract when it accepts a refund request.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:161</code></summary>
+
+```kotlin
+}
+
+private fun MutationResult<CreditBalanceRefundReceipt>.toOutcome(): RefundOutcome = when (this) {
+    is MutationResult.Applied -> when {
+        value.transactionId != null -> RefundOutcome.Applied(checkNotNull(value.transactionId))
+        value.commandId != null -> RefundOutcome.Submitted
+        else -> RefundOutcome.Unverified
+```
+
+</details>
+
+```kotlin
+class CreditBalanceRefundRejected : Exception()
+```
+The server explicitly declined the refund before it could be applied.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:168</code></summary>
+
+```kotlin
+    }
+    is MutationResult.Blocked -> if (reason == BlockReason.OFFLINE) RefundOutcome.Offline else RefundOutcome.Declined
+    is MutationResult.Failed -> if (cause is CreditBalanceRefundRejected) {
+        RefundOutcome.Declined
+    } else {
+        RefundOutcome.Unverified
+    }
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/loan/GuarantorRequestDto.kt`
 
 ```kotlin
@@ -2238,7 +2297,7 @@ data class GuarantorRequestDto(
 ```
 Request body for a guarantor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:127</code></summary>
 
 ```kotlin
 
@@ -2350,7 +2409,7 @@ data class LoanChargeOffRequestDto(
 ```
 Request body for a loan charge off.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:98</code></summary>
 
 ```kotlin
 
@@ -2371,7 +2430,7 @@ data class LoanChargeOffResponseDto(
 ```
 Server response to a loan charge off request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:98</code></summary>
 
 ```kotlin
 
@@ -2418,7 +2477,7 @@ data class LoanRepaymentResponse(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanRepaymentResponseEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:95</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -2522,16 +2581,16 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:145</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
-        override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
-        override suspend fun getLoanTransactionTemplate(
-            loanId: Int,
-            command: String?,
-        ): LoanTransactionTemplate = unused()
-        override suspend fun getGroupLoansAccountTemplate(groupId: Int, productId: Int): GroupLoanTemplate = unused()
+private fun buildRefundDetails(
+    loan: LoanWithAssociations,
+    template: LoanTransactionTemplate,
+): ScreenState<RefundDetails> {
+    val maximum = template.amount?.takeIf { it.isFinite() && it > 0 }
+    if (loan.status?.overpaid != true || maximum == null) return ScreenState.Empty
+    val currency = loan.currency
 ```
 
 </details>
@@ -2564,7 +2623,7 @@ data class RejectLoanRequestDto(
 ```
 Request body for a reject loan.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:73</code></summary>
 
 ```kotlin
 
@@ -2585,7 +2644,7 @@ data class RejectLoanResponseDto(
 ```
 Server response to a reject loan request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:73</code></summary>
 
 ```kotlin
 
@@ -2936,7 +2995,7 @@ data class LoanRepaymentResponse(
 ```
 Server response to a loan repayment request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:95</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -3081,7 +3140,7 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:302</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:317</code></summary>
 
 ```kotlin
 private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
@@ -3412,16 +3471,16 @@ data class LoanWithAssociations(
 ```
 A loan with associations.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:131</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:144</code></summary>
 
 ```kotlin
-@Composable
-internal fun LoanProfileContent(
-    loan: ScreenState<LoanWithAssociations>,
-    status: ScreenState<LoanProfileStatus>,
-    onAction: (LoanProfileAction) -> Unit,
-    modifier: Modifier = Modifier,
-    availableDetails: List<LoanProfileActionItem> = emptyList(),
+
+private fun buildRefundDetails(
+    loan: LoanWithAssociations,
+    template: LoanTransactionTemplate,
+): ScreenState<RefundDetails> {
+    val maximum = template.amount?.takeIf { it.isFinite() && it > 0 }
+    if (loan.status?.overpaid != true || maximum == null) return ScreenState.Empty
 ```
 
 </details>
@@ -10167,5 +10226,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_496 type(s), 66 function(s)/property(ies); 539 carry KDoc at source; 2 authored example(s); 483 live call site(s)._
+_499 type(s), 66 function(s)/property(ies); 542 carry KDoc at source; 2 authored example(s); 486 live call site(s)._
 <!-- api-docs:end -->

@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=d538f56b9028b91685560ff958bd3326aa7d23ef -->
+<!-- api-docs:begin module=core/data sha=a7b17603d7bf544f654f3b56e27f2bcc1c73ffc5 -->
 ## API reference
 
-_Generated from `core/data` at tree `d538f56b9028` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `a7b17603d7bf` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -951,6 +951,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun approveLoanApplication(loanId: Int, approval: LoanApproval): MutationResult<GenericResponse>` — Approves a loan application.
 - `suspend fun rejectLoan(loanId: Int, request: RejectLoanRequestDto): MutationResult<RejectLoanResponseDto>` — Rejects a loan application.
 - `suspend fun disburse(loanId: Int, request: LoanDisburseInput): MutationResult<Unit>` — Disburse an approved loan. Takes `LoanDisburseInput` — a `core/model` type — rather than the network DTO, because `feature/loan` must not depend on `core:network`.
+- `suspend fun creditBalanceRefund(` — Records an online refund against the loan's overpaid balance.
 - `suspend fun submitPayment(` — Records a loan repayment.
 - `suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>` — Charges off a loan.
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
@@ -961,7 +962,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun submitAccountTransfer(request: AccountTransferRequest): MutationResult<Unit>` — Move money between two accounts.
 - `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
 - `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
-- `suspend fun rejectLoanReschedule(` — REJECT a proposed reschedule.
+  _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt`
 
@@ -988,6 +989,7 @@ internal class LoanApprovalViewModel(
 - `fun loanTemplateStream(clientId: Int, productId: Int?, scope: CoroutineScope): ScreenDataStream<LoanTemplate>` — The loan-application template for a (client, product). Cached: the officer fills this form in the field, so it has to render with no signal — otherwise the offline capture queue has nothing to capture.
 - `fun repaymentTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanRepaymentTemplate>` — Payment-type options a repayment form needs, per loan.
 - `fun disburseTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanDisburseTemplate>` — Expected amounts, payment types and dates for a disbursement, per loan.
+- `fun creditBalanceRefundTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanTransactionTemplate>` — The server's refund limit and transaction date for this loan.
 - `suspend fun accountTransferTemplate(` — The account-transfer template: which offices, clients, account types and accounts the officer may transfer TO, given what they have chosen so far. ## A suspend one-shot, not a `ScreenDataStream` This is a cascading QUERY, not a subscription.
 - `fun loanProductsStream(scope: CoroutineScope): ScreenDataStream<List<LoanProducts>>` — The tenant's loan PRODUCTS — a catalog, shared across every loan, hence no key.
 - `suspend fun groupLoanTemplate(groupId: Int, productId: Int): GroupLoanTemplate?` — The group-loan template for one (group, product) pair. A suspend one-shot: the create screen asks again each time the officer picks a different product, which is the same cascading shape as `accountTransferTemplate`.
@@ -2505,5 +2507,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_104 type(s), 235 function(s)/property(ies); 339 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
+_104 type(s), 236 function(s)/property(ies); 340 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
 <!-- api-docs:end -->

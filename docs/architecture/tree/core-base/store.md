@@ -238,16 +238,16 @@ enum class FreshnessBand
 ```
 Pure time-relative staleness band for cached data — independent of network state. Computed by `FreshnessBands.bandFor` from `(now, lastSyncedAt, ttl, lastError)` alone.
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/freshness/FreshnessBands.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/creditbalancerefund/CreditBalanceRefundViewModel.kt:62</code></summary>
 
 ```kotlin
-        ttl: Duration,
-        lastError: Throwable?,
-    ): FreshnessBand = when {
-        lastError != null -> FreshnessBand.VeryStale
-        lastSyncedAt == null -> FreshnessBand.Initial
-        else -> {
-            val age = now - lastSyncedAt
+            online && signal?.lastError != null -> ScreenState.Error(checkNotNull(signal.lastError))
+            online && (signal == null || templateState.freshnessSignal.isRefreshing) -> ScreenState.Loading
+            online && signal?.band != FreshnessBand.Fresh ->
+                ScreenState.Error(IllegalStateException("Stale refund template"))
+            loanState is ScreenState.Content -> buildRefundDetails(loanState.data, templateState.data)
+            else -> loanState.withoutContent()
+        }
 ```
 
 </details>
