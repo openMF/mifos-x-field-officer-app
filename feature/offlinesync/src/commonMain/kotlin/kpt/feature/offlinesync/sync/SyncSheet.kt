@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,11 +39,13 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.SdCardAlert
 import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -256,13 +259,21 @@ private fun StatusBlock(state: SyncSheetState, onSyncNow: () -> Unit) {
                 }
             }
         }
-        val sending = state.headline == SyncHeadline.SENDING
+        val busy = state.headline == SyncHeadline.SENDING || state.syncing
         Button(
             onClick = onSyncNow,
-            enabled = state.online && !sending,
+            enabled = state.online && !busy,
             modifier = Modifier.fillMaxWidth().testTag(SyncTestTags.SYNC_NOW),
         ) {
-            val label = if (sending) {
+            if (busy) {
+                CircularProgressIndicator(
+                    Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = LocalContentColor.current,
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            val label = if (busy) {
                 Res.string.feature_offlinesync_d6_sending_button
             } else {
                 Res.string.feature_offlinesync_d6_sync_now

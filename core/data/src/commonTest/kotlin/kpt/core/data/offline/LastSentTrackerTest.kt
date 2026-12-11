@@ -9,10 +9,12 @@
  */
 package kpt.core.data.offline
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.store.infra.DraftInventory
@@ -69,7 +71,12 @@ class LastSentTrackerTest {
     fun theTrackerRecordsTheTimeOfASendOnly() = runTest {
         val inventory = Inventory()
         val store = Store()
-        val job = LastSentTracker(backgroundScope, inventory, store, nowMs = { 42 }).start()
+        // The tracker watches the outbox from a background coroutine; drive it on an
+        // UnconfinedTestDispatcher so each StateFlow emission is collected eagerly
+        // (a backgroundScope collector on the default StandardTestDispatcher is not
+        // run by advanceUntilIdle(), so the fold would never see the RETRYING→gone step).
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
+        val job = LastSentTracker(scope, inventory, store, nowMs = { 42 }).start()
         advanceUntilIdle()
 
         inventory.rows.value = listOf(row(1, SubmitOutboxStatus.PENDING))

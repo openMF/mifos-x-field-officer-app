@@ -14,9 +14,15 @@
 
 package kpt.sync.infra
 
+import io.github.mobilebytelabs.worker.Constraints
+import io.github.mobilebytelabs.worker.CoroutineWorker
 import io.github.mobilebytelabs.worker.ExistingPeriodicWorkPolicy
 import io.github.mobilebytelabs.worker.ExistingWorkPolicy
+import io.github.mobilebytelabs.worker.NetworkType
+import io.github.mobilebytelabs.worker.OneTimeWorkRequestBuilder
 import io.github.mobilebytelabs.worker.OutOfQuotaPolicy
+import io.github.mobilebytelabs.worker.PeriodicWorkRequestBuilder
+import io.github.mobilebytelabs.worker.WorkData
 import io.github.mobilebytelabs.worker.WorkInfo
 import io.github.mobilebytelabs.worker.WorkManager
 import io.github.mobilebytelabs.worker.oneTimeWorkRequest
@@ -27,8 +33,11 @@ import kotlinx.coroutines.flow.map
 import kpt.sync.DATA_SYNC_WORK_NAME
 import kpt.sync.NOTIFICATION_WORK_NAME_PREFIX
 import kpt.sync.NotificationContent
+import kpt.sync.UniqueWorkPolicy
+import kpt.sync.WorkConstraints
 import kpt.sync.WorkHandle
 import kpt.sync.WorkMode
+import kpt.sync.WorkNetwork
 import kpt.sync.WorkScheduler
 import kpt.sync.WorkStatus
 import kotlin.time.Duration
@@ -142,7 +151,73 @@ public class DefaultWorkScheduler(
     override suspend fun cancelWork(handle: WorkHandle) {
         workManager.cancelWorkById(handle.id)
     }
+
+    override suspend fun enqueueUniqueData(
+        workerClassName: String,
+        uniqueName: String,
+        constraints: WorkConstraints,
+        input: Map<String, Any?>,
+        policy: UniqueWorkPolicy,
+        tags: List<String>,
+    ): WorkHandle {
+        val request = OneTimeWorkRequestBuilder<CoroutineWorker>(workerClassName).apply {
+            setConstraints(constraints.toWorkerConstraints())
+            if (input.isNotEmpty()) setInputData(input.toWorkData())
+            addTag(uniqueName)
+            tags.forEach { addTag(it) }
+        }.build()
+        val id = workManager.enqueueUniqueWork(
+            uniqueWorkName = uniqueName,
+            existingWorkPolicy = when (policy) {
+                UniqueWorkPolicy.KEEP -> ExistingWorkPolicy.KEEP
+                UniqueWorkPolicy.REPLACE -> ExistingWorkPolicy.REPLACE
+            },
+            request = request,
+        )
+        return WorkHandle(id = id, uniqueName = uniqueName)
+    }
+
+    override suspend fun schedulePeriodicData(
+        workerClassName: String,
+        uniqueName: String,
+        interval: Duration,
+        constraints: WorkConstraints,
+        input: Map<String, Any?>,
+        tags: List<String>,
+    ): WorkHandle {
+        val request = PeriodicWorkRequestBuilder<CoroutineWorker>(workerClassName, interval).apply {
+            setConstraints(constraints.toWorkerConstraints())
+            if (input.isNotEmpty()) setInputData(input.toWorkData())
+            addTag(uniqueName)
+            tags.forEach { addTag(it) }
+        }.build()
+        // UPDATE keeps the running schedule and takes the new interval/constraints, so calling this
+        // on every app start neither resets the period nor stacks duplicates.
+        val id = workManager.enqueueUniquePeriodicWork(
+            uniqueWorkName = uniqueName,
+            existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.UPDATE,
+            request = request,
+        )
+        return WorkHandle(id = id, uniqueName = uniqueName)
+    }
 }
+
+private fun WorkConstraints.toWorkerConstraints(): Constraints = Constraints.Builder().apply {
+    setRequiredNetworkType(
+        when (network) {
+            WorkNetwork.ANY -> NetworkType.NOT_REQUIRED
+            WorkNetwork.CONNECTED -> NetworkType.CONNECTED
+            WorkNetwork.UNMETERED -> NetworkType.UNMETERED
+        },
+    )
+    setRequiresCharging(requiresCharging)
+}.build()
+
+// worker-kmp's workDataOf is vararg-only and WorkData is immutable (no incremental add), so building
+// it from a dynamic map requires a spread — hence this module's SpreadOperator exclude in detekt.yml,
+// the same carve-out the *-ksp processors get for adapting vararg APIs.
+private fun Map<String, Any?>.toWorkData(): WorkData =
+    workDataOf(*entries.map { it.key to it.value }.toTypedArray())
 
 private fun WorkInfo.State.toWorkStatus(): WorkStatus = when (this) {
     WorkInfo.State.ENQUEUED -> WorkStatus.Pending

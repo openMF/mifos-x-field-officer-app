@@ -10,6 +10,7 @@
 package kpt.feature.offlinesync.sync
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -109,12 +110,23 @@ internal class SyncSheetViewModel(
         }
     }
 
-    /** Sync now (business_logic sync_now): re-queue every failed change, then re-download the chosen records. */
+    /**
+     * Sync now (business_logic sync_now): re-queue every failed change, then re-download the chosen
+     * records. ALWAYS shows [SyncSheetState.syncing] feedback — even when everything is already sent
+     * and nothing is chosen there is nothing to do, so the tap must still be acknowledged (otherwise
+     * the button looks dead).
+     */
     private suspend fun syncNow() {
-        inventory.observeAll().first()
-            .filter { it.status == SubmitOutboxStatus.FAILED }
-            .forEach { inventory.retry(it.id) }
-        if (state.offline.hasChosen && state.download == null) offline.syncNow()
+        updateState { copy(syncing = true) }
+        try {
+            inventory.observeAll().first()
+                .filter { it.status == SubmitOutboxStatus.FAILED }
+                .forEach { inventory.retry(it.id) }
+            if (state.offline.hasChosen && state.download == null) offline.syncNow()
+            delay(SYNC_FEEDBACK_MS)
+        } finally {
+            updateState { copy(syncing = false) }
+        }
     }
 
     private fun launch(block: suspend () -> Unit) {
@@ -145,6 +157,7 @@ internal class SyncSheetViewModel(
  * @property lowStorage free space is under 200 MB
  * @property discardId the change whose discard is being confirmed
  * @property nowMs when the snapshot was taken, for relative times
+ * @property syncing a manual Sync now is running — brief feedback so the tap is always acknowledged
  */
 internal data class SyncSheetState(
     val loading: Boolean = true,
@@ -157,6 +170,7 @@ internal data class SyncSheetState(
     val lowStorage: Boolean = false,
     val discardId: Long? = null,
     val nowMs: Long = 0,
+    val syncing: Boolean = false,
 ) {
     private fun count(status: ChangeStatus) = rows.count { it.status.toChangeStatus() == status }
 
@@ -185,6 +199,9 @@ internal data class SyncSheetState(
 
 /** Rows the sheet previews before "See all". */
 internal const val PREVIEW_ROWS = 3
+
+/** Minimum visible duration of a manual Sync now, so the tap is acknowledged even with nothing to do. */
+private const val SYNC_FEEDBACK_MS = 600L
 
 /** What the sheet's user can do. */
 internal sealed interface SyncSheetAction {

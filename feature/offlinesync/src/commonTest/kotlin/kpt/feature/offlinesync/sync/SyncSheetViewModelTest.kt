@@ -14,8 +14,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.submit.SubmitOutboxStatus.FAILED
@@ -190,11 +192,33 @@ class SyncSheetViewModelTest {
         val vm = vm(inbox = FakeConflictInbox(listOf(conflict("newest"), conflict("oldest"))))
         advanceUntilIdle()
         val events = mutableListOf<SyncSheetEvent>()
-        backgroundScope.launch { vm.eventFlow.collect { events += it } }
+        // Collect on an UnconfinedTestDispatcher so the eventFlow collector is actually live: a
+        // backgroundScope collector on the StandardTestDispatcher is not driven by advanceUntilIdle(),
+        // so the buffered OpenConflict event would never be observed.
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.eventFlow.collect { events += it }
+        }
 
         vm.trySendAction(SyncSheetAction.ReviewConflict)
         advanceUntilIdle()
 
         assertEquals(listOf<SyncSheetEvent>(SyncSheetEvent.OpenConflict("oldest")), events)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun syncNowAcknowledgesTheTapWithFeedbackEvenWhenNothingIsPending() = runTest {
+        // Default fakes: everything sent, no failed rows, nothing chosen — syncNow has nothing to do,
+        // yet the tap must still be acknowledged (the bug: the button looked dead).
+        val vm = vm()
+        advanceUntilIdle()
+        assertFalse(vm.stateFlow.value.syncing)
+
+        vm.trySendAction(SyncSheetAction.SyncNow)
+        runCurrent()
+        assertTrue(vm.stateFlow.value.syncing, "Sync now shows a spinner so the tap is acknowledged")
+
+        advanceUntilIdle()
+        assertFalse(vm.stateFlow.value.syncing, "the feedback clears after the sync pass completes")
     }
 }

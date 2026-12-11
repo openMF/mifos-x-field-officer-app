@@ -1,13 +1,13 @@
 # `feature/offlinesync/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 50 tracked files — 20× `.xml`, 15× `.kt`, 12× `.png`, 2× `.md`, 1× `.kts`
+> **Measured:** 70 tracked files — 35× `.kt`, 20× `.xml`, 12× `.png`, 2× `.md`, 1× `.kts`
 
-**15 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**35 Kotlin files** — 4 screen(s), 5 ViewModel(s).
 
-Screens: `FirstRunScreen`, `OfflineSyncScreen`
+Screens: `ConflictScreen`, `FirstRunScreen`, `OfflineSyncScreen`, `SyncDraftsScreen`
 
-ViewModels: `FirstRunViewModel`, `OfflineSyncViewModel`
+ViewModels: `ConflictViewModel`, `FirstRunViewModel`, `OfflineSyncViewModel`, `SyncDraftsViewModel`, `SyncSheetViewModel`
 
 **Consumes:** `core/store/center`, `core/store/client`, `core/store/group`, `core/store/offline`, `core/store/session`, `core/store/testing`
 
@@ -23,10 +23,10 @@ ViewModels: `FirstRunViewModel`, `OfflineSyncViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/offlinesync sha=f7626e9a369ba5ea1d598f937fb0892d364f6065 -->
+<!-- api-docs:begin module=feature/offlinesync sha=730fa4c40418328de424cbf99ad759fd3b0244f6 -->
 ## API reference
 
-_Generated from `feature/offlinesync` at tree `f7626e9a369b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/offlinesync` at tree `730fa4c40418` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -164,13 +164,16 @@ class FirstRunViewModel(
 ```
 The first download is the officer's client roster — every client with what is shown on it — queued as ONE background job in the same offline sync the dashboard uses (`OfflineSyncRepository.download`), so it survives the app closing, resumes after a lost connection and shows in Settings › Offline sync afterwards.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/di/OfflineSyncModule.kt:29</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/di/OfflineSyncModule.kt:37</code></summary>
 
 ```kotlin
     }
     // First run "Get ready for offline" (D2): shown by the app lock's host after a first sign-in.
     viewModel { FirstRunViewModel(session = get(), clients = get(), offline = get(), network = get()) }
-}
+    // D6: the Sync & offline sheet, Sync & drafts and Conflict.
+    viewModel {
+        SyncSheetViewModel(
+            inventory = get(),
 ```
 
 </details>
@@ -197,7 +200,229 @@ fun NavController.navigateToOfflineSync() = navigate(OfflineSyncRoute)
 ```
 Opens the offline-sync screen.
 
+### `feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictDiff.kt`
+
+```kotlin
+sealed interface ConflictDiff
+```
+What the Conflict screen compares (ui.yaml#conflict_diff).
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictScreen.kt:199</code></summary>
+
+```kotlin
+/** Field cards for a field diff; two summaries otherwise (ui.yaml#conflict_diff). */
+@Composable
+private fun DiffBody(diff: ConflictDiff) {
+    Column(Modifier.testTag(SyncTestTags.CONFLICT_DIFF), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        when (diff) {
+            is ConflictDiff.Fields -> {
+                Text(
+```
+
+</details>
+
+```kotlin
+data class FieldDiff(val key: String, val mine: String, val server: String)
+```
+One differing field.
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonTest/kotlin/kpt/feature/offlinesync/sync/ConflictDiffTest.kt:29</code></summary>
+
+```kotlin
+        assertEquals(
+            listOf(
+                FieldDiff("mobileNo", "98765 43210", "91234 56780"),
+                FieldDiff("dateOfBirth", "12 Mar 1988", "21 Mar 1988"),
+            ),
+            diff.fields,
+        )
+```
+
+</details>
+
+```kotlin
+fun conflictDiff(localJson: String, serverJson: String): ConflictDiff
+```
+The differing top-level fields of `localJson` and `serverJson` (nested values compared as text), or summaries when either is not a JSON object. A field equal on both sides is never shown.
+
+### `feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt`
+
+```kotlin
+enum class ChangeStatus
+```
+A change kept on this phone, as the sheet and Sync & drafts show it (ui.yaml#change_row).
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncDraftsViewModel.kt:79</code></summary>
+
+```kotlin
+    val discardId: Long? = null,
+) {
+    private fun withStatus(status: ChangeStatus) = rows.filter { it.status.toChangeStatus() == status }
+
+    /** Needs attention · N: failed rows (conflicts are listed above them). */
+    val failed: List<DraftRecord> get() = withStatus(ChangeStatus.FAILED)
+```
+
+</details>
+
+```kotlin
+fun SubmitOutboxStatus.toChangeStatus(): ChangeStatus? = when (this)
+```
+The `ChangeStatus` of an outbox row; null for a SUBMITTED row, which is never listed.
+
+```kotlin
+fun List<DraftRecord>.inSyncOrder(): List<DraftRecord> =
+```
+Outbox rows in the order every D6 surface lists them: failed first, then sending, then waiting; newest first within each (business_logic.rules.preview_rows).
+
+```kotlin
+enum class SyncHeadline
+```
+What the sheet's status block says (ui.yaml#sheet_status), in priority order.
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncSheet.kt:259</code></summary>
+
+```kotlin
+            }
+        }
+        val sending = state.headline == SyncHeadline.SENDING
+        Button(
+            onClick = onSyncNow,
+            enabled = state.online && !sending,
+            modifier = Modifier.fillMaxWidth().testTag(SyncTestTags.SYNC_NOW),
+```
+
+</details>
+
+```kotlin
+fun syncHeadline(failed: Int, online: Boolean, downloading: Boolean, sending: Int, waiting: Int): SyncHeadline = when
+```
+The headline for these counts (business_logic.rules.headline_priority).
+
+```kotlin
+data class OfflineSummary(
+```
+What the phone holds for offline work (ui.yaml#sheet_offline_data).
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncPreviews.kt:61</code></summary>
+
+```kotlin
+    loading = false,
+    lastSentMs = NOW - 18 * MINUTE,
+    offline = OfflineSummary(centres = 12, groups = 48, clients = 310, lastDownloadMs = NOW - 150 * MINUTE),
+    nowMs = NOW,
+)
+
+@Composable
+```
+
+</details>
+
+```kotlin
+fun offlineSummary(records: List<OfflineRecord>, refresh: RefreshSettings, nowMs: Long): OfflineSummary
+```
+The offline summary of `records` at `nowMs` under `refresh` (business_logic.rules.stale_download).
+
+```kotlin
+data class DownloadProgress(val done: Int, val total: Int, val current: String?)
+```
+A running download (ui.yaml#download_progress).
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncPreviews.kt:104</code></summary>
+
+```kotlin
+@Composable
+internal fun SyncSheetDownloadingPreview() =
+    Sheet(sent.copy(download = DownloadProgress(34, 120, "Rampur Centre · clients")))
+
+@Preview(widthDp = PHONE_W, heightDp = PHONE_H)
+@Composable
+internal fun SyncSheetLowStoragePreview() = Sheet(sent.copy(lowStorage = true))
+```
+
+</details>
+
+```kotlin
+fun SyncJob?.runningDownload(): DownloadProgress? =
+```
+The running download in `job`; null when no download runs.
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncSheetViewModel.kt:128</code></summary>
+
+```kotlin
+        val conflicts: List<ConflictEntry>,
+        val records: List<OfflineRecord>,
+        val job: SyncJob?,
+        val refresh: RefreshSettings,
+        val online: Boolean,
+        val lastSentMs: Long?,
+    )
+```
+
+</details>
+
+```kotlin
+data class ChangeRowExtras(
+```
+What an app adds to one change row: a readable `title` in place of the raw form key, a `subtitle`, and `onOpen` — reopen the form the change came from. Supplied by the navigation registry; null fields keep the defaults.
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncDraftsScreen.kt:83</code></summary>
+
+```kotlin
+@Composable
+internal fun SyncDraftsScreen(
+    extras: (DraftRecord) -> ChangeRowExtras?,
+    onBack: () -> Unit,
+    onOpenConflict: (String) -> Unit,
+    viewModel: SyncDraftsViewModel = koinViewModel(),
+) {
+```
+
+</details>
+
+```kotlin
+fun DraftRecord.formName(): String = formKey.substringAfterLast('.').substringAfterLast('/')
+```
+The form name shown for a change without extras ("Saved change · <form>"): the form key, readable.
+
+### `feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncNavigation.kt`
+
+```kotlin
+data object SyncSheetRoute
+```
+Home's sync icon → the Sync & offline sheet (D6).
+
+```kotlin
+data object SyncDraftsRoute
+```
+Sync & drafts (D6) — the fork's screen; the template's Settings one is no longer reached.
+
+```kotlin
+data class ConflictRoute(val id: String)
+```
+Changed on the server (D6).
+
+```kotlin
+data class SyncLinks(
+```
+What the D6 surfaces need from outside the feature — filled by the navigation registry, since a feature never depends on another.
+
+```kotlin
+fun NavGraphBuilder.syncDestinations(navController: NavController, links: SyncLinks)
+```
+Registers the Sync & offline sheet (a dialog over the screen that opened it), Sync & drafts and Conflict.
+
+```kotlin
+fun NavController.navigateToSyncSheet() = navigate(SyncSheetRoute)
+```
+Opens the Sync & offline sheet.
+
+```kotlin
+fun NavController.navigateToSyncDrafts() = navigate(SyncDraftsRoute)
+```
+Opens Sync & drafts.
+
 ---
 
-_8 type(s), 15 function(s)/property(ies); 23 carry KDoc at source; 0 authored example(s); 6 live call site(s)._
+_19 type(s), 25 function(s)/property(ies); 44 carry KDoc at source; 0 authored example(s); 14 live call site(s)._
 <!-- api-docs:end -->

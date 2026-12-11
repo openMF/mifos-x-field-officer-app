@@ -73,12 +73,14 @@ class HomeScreenUiTest {
     }
 
     @Test
-    fun theSearchBarOpensSearchTheSyncIconOfflineSyncAndTheAvatarItsMenu() = runComposeUiTest {
+    fun theSearchBarOpensSearchTheSyncIconTheSyncSheetAndTheAvatarItsMenu() = runComposeUiTest {
         setContent(screen(officer))
         onNodeWithTag(HomeTags.SEARCH_BAR).performClick()
         onNodeWithTag(HomeTags.SYNC_ICON).performClick()
         onNodeWithTag(HomeTags.AVATAR).performClick()
-        assertEquals(listOf(HomeNavigation.Search, HomeNavigation.OfflineSync), targets)
+        // D6: the sync icon opens the Sync & offline sheet (HomeNavigation.SyncSheet), not the
+        // Download-for-offline screen (OfflineSync, reached from the first-sync row / avatar menu).
+        assertEquals(listOf(HomeNavigation.Search, HomeNavigation.SyncSheet), targets)
         assertEquals(listOf<HomeAction>(HomeAction.AvatarMenu(open = true)), actions)
     }
 

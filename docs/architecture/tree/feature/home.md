@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=f8e43141f4bf6b076b053b1e46f2c66442a61aa6 -->
+<!-- api-docs:begin module=feature/home sha=5b88cdfff40953ab94fa504c32f8201eba83324c -->
 ## API reference
 
-_Generated from `feature/home` at tree `f8e43141f4bf` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `5b88cdfff409` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -87,7 +87,7 @@ enum class AllAction(val section: AllActionSection, val feature: AppFeature, val
 ```
 Every action All actions can offer ("All actions" frame), each with the catalogue permission it needs — a user sees only the ones they hold (hide, never disable) AND the product scope list says the app implements (`ProductScope`, the permission SoT). The frame's Pay client charge, Add collateral and Add guarantor are backlog there, so they are not offered. Actions that act on a client ask which client first, through Search.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:370</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:381</code></summary>
 
 ```kotlin
     val recent: List<RecentRecord> = emptyList(),
@@ -348,7 +348,7 @@ enum class SearchHint
 ```
 Which hint the search bar shows — from what the user can do, never from a role name.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:90</code></summary>
 
 ```kotlin
 @Composable
@@ -367,16 +367,16 @@ enum class SyncIcon
 ```
 The sync icon's state (ui.yaml#search_bar.sync_icon).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:178</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:174</code></summary>
 
 ```kotlin
-    val finance = LocalFinanceColors.current
-    val description = when (sync.icon) {
-        SyncIcon.Synced -> stringResource(Res.string.feature_home_d4_sync_cd_synced)
-        SyncIcon.Waiting ->
-            pluralStringResource(Res.plurals.feature_home_d4_sync_cd_waiting, sync.waiting, sync.waiting)
-        SyncIcon.Offline -> stringResource(Res.string.feature_home_d4_sync_cd_offline)
-        SyncIcon.Failed -> stringResource(Res.string.feature_home_d4_sync_cd_failed)
+@Composable
+private fun syncIconDescription(sync: SyncStatus): String = when (sync.icon) {
+    SyncIcon.Synced -> stringResource(Res.string.feature_home_d4_sync_cd_synced)
+    SyncIcon.Waiting -> pluralStringResource(Res.plurals.feature_home_d4_sync_cd_waiting, sync.waiting, sync.waiting)
+    SyncIcon.Offline -> stringResource(Res.string.feature_home_d4_sync_cd_offline)
+    SyncIcon.Failed -> stringResource(Res.string.feature_home_d4_sync_cd_failed)
+    SyncIcon.Sending -> stringResource(Res.string.feature_home_d6_sync_cd_sending)
 ```
 
 </details>
