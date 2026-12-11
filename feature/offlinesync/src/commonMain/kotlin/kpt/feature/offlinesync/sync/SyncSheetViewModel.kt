@@ -10,7 +10,6 @@
 package kpt.feature.offlinesync.sync
 
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -82,7 +81,7 @@ internal class SyncSheetViewModel(
     /** Actions that change the outbox or the download. */
     private fun handleWork(action: SyncSheetAction) {
         when (action) {
-            SyncSheetAction.SyncNow -> if (state.online) launch { syncNow() }
+            SyncSheetAction.SyncNow -> if (state.online) syncNow()
             is SyncSheetAction.Retry -> if (state.online) launch { inventory.retry(action.id) }
             is SyncSheetAction.AskDiscard -> updateState { copy(discardId = action.id) }
             SyncSheetAction.CancelDiscard -> updateState { copy(discardId = null) }
@@ -111,22 +110,18 @@ internal class SyncSheetViewModel(
     }
 
     /**
-     * Sync now (business_logic sync_now): re-queue every failed change, then re-download the chosen
-     * records. ALWAYS shows [SyncSheetState.syncing] feedback — even when everything is already sent
-     * and nothing is chosen there is nothing to do, so the tap must still be acknowledged (otherwise
-     * the button looks dead).
+     * Sync now (business_logic sync_now): push the OUTBOX — re-queue every failed change so the submit
+     * syncer re-attempts it (PENDING changes already send on the online transition). It does NOT trigger
+     * an offline DOWNLOAD (that is "Download now"'s job). Then it leaves the sheet for the Sync & drafts
+     * screen, where sending is tracked — the sheet is a quick status, the screen is where you watch it.
      */
-    private suspend fun syncNow() {
-        updateState { copy(syncing = true) }
-        try {
+    private fun syncNow() {
+        launch {
             inventory.observeAll().first()
                 .filter { it.status == SubmitOutboxStatus.FAILED }
                 .forEach { inventory.retry(it.id) }
-            if (state.offline.hasChosen && state.download == null) offline.syncNow()
-            delay(SYNC_FEEDBACK_MS)
-        } finally {
-            updateState { copy(syncing = false) }
         }
+        sendEvent(SyncSheetEvent.OpenDrafts)
     }
 
     private fun launch(block: suspend () -> Unit) {
@@ -157,7 +152,6 @@ internal class SyncSheetViewModel(
  * @property lowStorage free space is under 200 MB
  * @property discardId the change whose discard is being confirmed
  * @property nowMs when the snapshot was taken, for relative times
- * @property syncing a manual Sync now is running — brief feedback so the tap is always acknowledged
  */
 internal data class SyncSheetState(
     val loading: Boolean = true,
@@ -170,7 +164,6 @@ internal data class SyncSheetState(
     val lowStorage: Boolean = false,
     val discardId: Long? = null,
     val nowMs: Long = 0,
-    val syncing: Boolean = false,
 ) {
     private fun count(status: ChangeStatus) = rows.count { it.status.toChangeStatus() == status }
 
@@ -193,15 +186,16 @@ internal data class SyncSheetState(
     /** What "See all (N)" counts: every change plus every conflict. */
     val total: Int get() = rows.size + conflicts.size
 
-    /** Download now is possible: online, records chosen, nothing downloading. */
-    val canDownload: Boolean get() = online && offline.hasChosen && download == null
+    /** Chosen data is downloaded and still fresh — there is nothing to re-fetch. */
+    val offlineUpToDate: Boolean
+        get() = offline.hasChosen && offline.lastDownloadMs != null && !offline.stale
+
+    /** Download now is offered: online, records chosen, nothing downloading, and NOT already up to date. */
+    val canDownload: Boolean get() = online && offline.hasChosen && download == null && !offlineUpToDate
 }
 
 /** Rows the sheet previews before "See all". */
 internal const val PREVIEW_ROWS = 3
-
-/** Minimum visible duration of a manual Sync now, so the tap is acknowledged even with nothing to do. */
-private const val SYNC_FEEDBACK_MS = 600L
 
 /** What the sheet's user can do. */
 internal sealed interface SyncSheetAction {

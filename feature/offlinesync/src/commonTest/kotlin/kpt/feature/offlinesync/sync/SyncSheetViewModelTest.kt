@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.submit.SubmitOutboxStatus.FAILED
@@ -103,18 +102,27 @@ class SyncSheetViewModelTest {
     }
 
     @Test
-    fun syncNowRequeuesEveryFailedChangeAndRedownloadsTheChosenRecords() = runTest {
+    fun syncNowPushesTheOutboxAndOpensSyncAndDrafts() = runTest {
         val inventory = FakeDraftInventory(listOf(change(1, FAILED), change(2, PENDING), change(3, FAILED)))
         val offline = FakeOfflineSyncRepository(listOf(centre))
         val vm = vm(inventory = inventory, offline = offline)
         advanceUntilIdle()
+        val events = mutableListOf<SyncSheetEvent>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.eventFlow.collect { events += it }
+        }
 
         vm.trySendAction(SyncSheetAction.SyncNow)
         advanceUntilIdle()
 
+        // Push the outbox: re-queue the failed rows (the syncer sends them + the pending one).
         assertEquals(listOf(1L, 3L), inventory.retried.sorted())
         assertTrue(inventory.discarded.isEmpty())
-        assertTrue("syncNow" in offline.calls)
+        // It does NOT trigger an offline download…
+        assertFalse("syncNow" in offline.calls)
+        // …it leaves the sheet for the Sync & drafts screen.
+        assertEquals(listOf<SyncSheetEvent>(SyncSheetEvent.OpenDrafts), events)
+        job.cancel()
     }
 
     @Test
@@ -209,18 +217,31 @@ class SyncSheetViewModelTest {
     }
 
     @Test
-    fun syncNowAcknowledgesTheTapWithFeedbackEvenWhenNothingIsPending() = runTest {
-        // Default fakes: everything sent, no failed rows, nothing chosen — syncNow has nothing to do,
-        // yet the tap must still be acknowledged (the bug: the button looked dead).
+    fun syncNowOpensSyncAndDraftsEvenWhenNothingIsPending() = runTest {
+        // Everything sent, nothing failed — Sync now still takes the user to Sync & drafts (the acknowledgment
+        // is the navigation, not a spinner), rather than looking dead.
         val vm = vm()
         advanceUntilIdle()
-        assertFalse(vm.stateFlow.value.syncing)
+        val events = mutableListOf<SyncSheetEvent>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.eventFlow.collect { events += it }
+        }
 
         vm.trySendAction(SyncSheetAction.SyncNow)
-        runCurrent()
-        assertTrue(vm.stateFlow.value.syncing, "Sync now shows a spinner so the tap is acknowledged")
-
         advanceUntilIdle()
-        assertFalse(vm.stateFlow.value.syncing, "the feedback clears after the sync pass completes")
+
+        assertEquals(listOf<SyncSheetEvent>(SyncSheetEvent.OpenDrafts), events)
+        job.cancel()
+    }
+
+    @Test
+    fun downloadNowIsDisabledWhenOfflineDataIsAlreadyFresh() = runTest {
+        // The default chosen centre was refreshed at 0 and now is 60s — fresh and downloaded, so it is up
+        // to date and Download now must NOT re-walk the tree (the "it redownloads again" bug).
+        val vm = vm()
+        advanceUntilIdle()
+
+        assertTrue(vm.stateFlow.value.offlineUpToDate)
+        assertFalse(vm.stateFlow.value.canDownload)
     }
 }

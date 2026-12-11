@@ -257,7 +257,7 @@ private fun StatusBlock(state: SyncSheetState, onSyncNow: () -> Unit) {
                 }
             }
         }
-        val busy = state.headline == SyncHeadline.SENDING || state.syncing
+        val busy = state.headline == SyncHeadline.SENDING
         Button(
             onClick = onSyncNow,
             enabled = state.online && !busy,
