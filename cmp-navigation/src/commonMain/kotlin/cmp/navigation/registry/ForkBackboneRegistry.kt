@@ -55,7 +55,6 @@ import kpt.feature.settings.settingsDestination
 import kpt.feature.settings.signout.SignOutAction
 import kpt.feature.settings.signout.SignOutDialog
 import kpt.feature.settings.signout.SignOutViewModel
-import kpt.feature.settings.syncAndDraftsDestination
 import org.koin.compose.viewmodel.koinViewModel
 import kpt.feature.home.dashboard.canCreate as homeCanCreate
 
@@ -186,11 +185,6 @@ object ForkBackboneRegistry {
      */
     val backboneDestinations: NavGraphBuilder.(NavController) -> Unit = { navController ->
         notificationDestination(onBackClick = { navController.popBackStackSafely() })
-        syncAndDraftsDestination(
-            onBackClick = { navController.popBackStackSafely() },
-            // Names each create draft and reopens its form (fork routing; template screen unchanged).
-            draftExtras = { rememberCreateDraftExtras(navController) },
-        )
         // Settings inner content flows through the fork-owned `settingsBody` seam (WS01 / AC7); the
         // template `settingsDestination` shell forwards this opaque body, carrying no demo wiring.
         settingsDestination(settingsBody = { ForkBackboneRegistry.settingsBody(navController) })

@@ -11,8 +11,10 @@ package kpt.core.data.note
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.infra.StoreFactory
 import kpt.core.base.store.mutation.MutationGateway
+import kpt.core.data.infra.onlineNetworkMonitor
 import kpt.core.data.infra.testMutationGateway
 import kpt.core.data.note.impl.NoteCommandRepositoryImpl
 import kpt.core.model.objects.note.Note
@@ -72,6 +74,9 @@ internal class NoteTestStores(api: NoteApi) {
         ),
     )
 
-    fun commands(api: NoteApi, gateway: MutationGateway = testMutationGateway()) =
-        NoteCommandRepositoryImpl(api, gateway, notesStore, itemStore)
+    fun commands(
+        api: NoteApi,
+        gateway: MutationGateway = testMutationGateway(),
+        networkMonitor: NetworkMonitor = onlineNetworkMonitor(),
+    ) = NoteCommandRepositoryImpl(api, gateway, networkMonitor, notesStore, itemStore)
 }

@@ -57,3 +57,13 @@ internal fun onlineNetworkMonitor(): NetworkMonitor = object : NetworkMonitor {
         MutableSharedFlow<NetworkChangeEvent>().asSharedFlow()
     override fun close() = Unit
 }
+
+/** Always-offline [NetworkMonitor] fake — the airplane-mode sibling of [onlineNetworkMonitor]. */
+internal fun offlineNetworkMonitor(): NetworkMonitor = object : NetworkMonitor {
+    override val networkStatus: StateFlow<NetworkStatus> =
+        MutableStateFlow<NetworkStatus>(NetworkStatus.Unavailable).asStateFlow()
+    override val isOnline: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
+    override val networkChanges: SharedFlow<NetworkChangeEvent> =
+        MutableSharedFlow<NetworkChangeEvent>().asSharedFlow()
+    override fun close() = Unit
+}

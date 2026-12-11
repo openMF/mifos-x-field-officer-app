@@ -112,7 +112,6 @@ import kpt.feature.client.generated.resources.feature_client_createnew_last_name
 import kpt.feature.client.generated.resources.feature_client_createnew_middle_name
 import kpt.feature.client.generated.resources.feature_client_createnew_no_staff
 import kpt.feature.client.generated.resources.feature_client_createnew_office
-import kpt.feature.client.generated.resources.feature_client_createnew_offline
 import kpt.feature.client.generated.resources.feature_client_createnew_phone_no
 import kpt.feature.client.generated.resources.feature_client_createnew_remove_photo
 import kpt.feature.client.generated.resources.feature_client_createnew_select_date
@@ -772,30 +771,27 @@ private fun CreatedDialog(dialog: CreateClientDialog.Created, onAction: (CreateN
 @Composable
 private fun FailedDialog(dialog: CreateClientDialog.Failed, onAction: (CreateNewClientAction) -> Unit) {
     AppStatusDialog(
-        status = ResultStatus.FAILURE,
+        // Offline is NOT a failure: the client is safely kept as a pending draft and syncs on
+        // reconnect. The red "Could not create client" alarm shown over "Saved as a draft" told an
+        // officer in a no-signal village their work was lost when it was not (device, 2026-12-12), so
+        // the offline case is presented as SUCCESS with the reassuring draft message.
+        status = if (dialog.offline) ResultStatus.SUCCESS else ResultStatus.FAILURE,
         // Dismiss, keeping the whole filled-in form behind it.
         onConfirm = { onAction(CreateNewClientAction.OnDismissDialog) },
         onDismissRequest = { onAction(CreateNewClientAction.OnDismissDialog) },
         btnText = stringResource(Res.string.feature_client_dialog_continue),
         successTitle = "",
-        successMessage = "",
+        successMessage = stringResource(BaseRes.string.draft_saved_offline),
         failureTitle = stringResource(Res.string.feature_client_createnew_failed_title),
-        failureMessage = when {
-            dialog.offline -> stringResource(Res.string.feature_client_createnew_offline)
-            else ->
-                dialog.message
-                    ?: stringResource(Res.string.feature_client_createnew_failed)
-        },
+        failureMessage = dialog.message ?: stringResource(Res.string.feature_client_createnew_failed),
         showAsDialog = true,
         modifier = Modifier.testTag(CreateNewClientTestTags.FAILED_DIALOG),
-        // Kept offline automatically; a refusal can be kept and resumed later.
-        secondaryBtnText = stringResource(BaseRes.string.draft_save).takeIf { !dialog.draftSaved },
+        // Only a genuine server refusal offers "Save as draft"; an offline create is already kept.
+        secondaryBtnText = stringResource(BaseRes.string.draft_save)
+            .takeIf { !dialog.offline && !dialog.draftSaved },
         onSecondary = { onAction(CreateNewClientAction.SaveDraft) },
-        note = when {
-            !dialog.draftSaved -> null
-            dialog.offline -> stringResource(BaseRes.string.draft_saved_offline)
-            else -> stringResource(BaseRes.string.draft_saved)
-        },
+        // The offline success message already states it; the note is only for a kept refusal.
+        note = stringResource(BaseRes.string.draft_saved).takeIf { !dialog.offline && dialog.draftSaved },
     )
 }
 

@@ -251,7 +251,7 @@ class HomeScreenUiTest {
     @Test
     fun syncFailedShowsTheAlertWhoseRetryRetriesTheChanges() = runComposeUiTest {
         setContent(screen(officer.copy(sync = SyncStatus(failed = 3))))
-        onNodeWithText("3 changes couldn't sync").assertIsDisplayed()
+        onNodeWithText("3 failed to sync").assertIsDisplayed()
         onNodeWithTag(HomeTags.RETRY_SYNC).performClick()
         assertEquals(listOf<HomeAction>(HomeAction.RetrySync), actions)
     }

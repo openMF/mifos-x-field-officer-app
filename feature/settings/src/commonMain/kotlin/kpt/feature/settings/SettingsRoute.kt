@@ -14,7 +14,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import kotlinx.serialization.Serializable
-import kpt.core.base.store.infra.DraftRecord
 import kpt.core.base.ui.nav.composableWithPushTransitions
 
 /** The settings screen. */
@@ -25,18 +24,11 @@ data object SettingsRoute
 @Serializable
 data object NotificationRoute
 
-/** The sync and drafts screen. */
-@Serializable
-data object SyncAndDraftsRoute
-
 /** Opens the settings screen. */
 fun NavController.navigateToSettings(navOptions: NavOptions? = null) = navigate(SettingsRoute, navOptions)
 
 /** Opens the notification settings. */
 fun NavController.navigateToNotification(navOptions: NavOptions? = null) = navigate(NotificationRoute, navOptions)
-
-/** Opens the sync and drafts screen. */
-fun NavController.navigateToSyncAndDrafts(navOptions: NavOptions? = null) = navigate(SyncAndDraftsRoute, navOptions)
 
 /**
  * The settings backbone destination. [settingsBody] is the fork-owned inner content (default supplied by
@@ -55,22 +47,6 @@ fun NavGraphBuilder.notificationDestination(onBackClick: () -> Unit) {
     composableWithPushTransitions<NotificationRoute> {
         NotificationScreen(
             onBackClick = onBackClick,
-        )
-    }
-}
-
-/**
- * [draftExtras] lets the app name its drafts and reopen their forms (`DraftRowExtras`): called once
- * per screen, it returns the per-row lookup. Default = the template's raw form-key rows.
- */
-fun NavGraphBuilder.syncAndDraftsDestination(
-    onBackClick: () -> Unit,
-    draftExtras: @Composable () -> (DraftRecord) -> DraftRowExtras? = { { null } },
-) {
-    composableWithPushTransitions<SyncAndDraftsRoute> {
-        SyncAndDraftsScreen(
-            onBackClick = onBackClick,
-            draftExtras = draftExtras,
         )
     }
 }

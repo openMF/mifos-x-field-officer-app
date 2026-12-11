@@ -37,7 +37,6 @@ import kpt.feature.onboarding.OnboardingRoute
 import kpt.feature.profile.ProfileRoute
 import kpt.feature.settings.NotificationRoute
 import kpt.feature.settings.SettingsRoute
-import kpt.feature.settings.SyncAndDraftsRoute
 import kpt.feature.signin.SignInRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,7 +87,6 @@ class NavigationGraphSmokeTest {
         ProfileRoute,
         SettingsRoute,
         NotificationRoute,
-        SyncAndDraftsRoute,
     )
 
     /**
@@ -146,7 +144,6 @@ class NavigationGraphSmokeTest {
         assertNotNull(serializer<ProfileRoute>())
         assertNotNull(serializer<SettingsRoute>())
         assertNotNull(serializer<NotificationRoute>())
-        assertNotNull(serializer<SyncAndDraftsRoute>())
     }
 
     /**
@@ -228,6 +225,6 @@ class NavigationGraphSmokeTest {
 
     private companion object {
         /** Route count at S1 (Phase 10). Bumped by each slice that adds destinations. */
-        const val EXPECTED_ROUTE_COUNT = 11
+        const val EXPECTED_ROUTE_COUNT = 10
     }
 }
