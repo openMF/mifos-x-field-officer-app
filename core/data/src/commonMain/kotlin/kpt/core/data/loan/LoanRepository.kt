@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
+import kpt.core.model.loan.LoanTransactionTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
@@ -39,6 +40,9 @@ interface LoanRepository {
 
     /** Expected amounts, payment types and dates for a disbursement, per loan. */
     fun disburseTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanDisburseTemplate>
+
+    /** The server's refund limit and transaction date for this loan. */
+    fun creditBalanceRefundTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanTransactionTemplate>
 
     /**
      * The account-transfer template: which offices, clients, account types and accounts the

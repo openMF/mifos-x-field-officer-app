@@ -43,6 +43,7 @@ import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociat
 import kpt.core.ui.components.AppRowCard
 import kpt.core.ui.util.TextUtil
 import kpt.feature.loan.generated.resources.Res
+import kpt.feature.loan.generated.resources.feature_loan_credit_balance_refund
 import kpt.feature.loan.generated.resources.feature_loan_profile_account
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_approve
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_repayment
@@ -91,6 +92,7 @@ internal fun LoanProfileScreen(
     modifier: Modifier = Modifier,
     onDetail: ((LoanProfileActionItem, Int) -> Unit)? = null,
     onPrimaryAction: ((LoanPrimaryAction, Int) -> Unit)? = null,
+    onCreditBalanceRefund: ((Int) -> Unit)? = null,
     onAccountDetails: ((Int) -> Unit)? = null,
     availableDetails: List<LoanProfileActionItem> = emptyList(),
     availableActions: Set<LoanPrimaryAction> = emptySet(),
@@ -105,6 +107,7 @@ internal fun LoanProfileScreen(
             is LoanProfileEvent.OpenDetail -> onDetail?.invoke(event.item, event.loanId)
             is LoanProfileEvent.OpenAction -> onPrimaryAction?.invoke(event.action, event.loanId)
             is LoanProfileEvent.OpenAccountDetails -> onAccountDetails?.invoke(event.loanId)
+            is LoanProfileEvent.OpenCreditBalanceRefund -> onCreditBalanceRefund?.invoke(event.loanId)
         }
     }
 
@@ -121,6 +124,7 @@ internal fun LoanProfileScreen(
             if (onPrimaryAction == null) emptySet() else availableActions
         },
         accountDetailsAvailable = onAccountDetails != null,
+        creditBalanceRefundAvailable = onCreditBalanceRefund != null,
         modifier = modifier,
     )
 }
@@ -135,6 +139,7 @@ internal fun LoanProfileContent(
     availableDetails: List<LoanProfileActionItem> = emptyList(),
     availableActions: Set<LoanPrimaryAction> = emptySet(),
     accountDetailsAvailable: Boolean = false,
+    creditBalanceRefundAvailable: Boolean = false,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_loan_profile_account),
@@ -197,6 +202,15 @@ internal fun LoanProfileContent(
                 )
 
                 Spacer(Modifier.height(DesignToken.padding.medium))
+
+                if (creditBalanceRefundAvailable && profileStatus == LoanProfileStatus.OVERPAID) {
+                    AppButton(
+                        onClick = { onAction(LoanProfileAction.OnCreditBalanceRefund) },
+                        modifier = Modifier.fillMaxWidth().testTag(LoanProfileTestTags.CREDIT_BALANCE_REFUND),
+                    ) {
+                        Text(stringResource(Res.string.feature_loan_credit_balance_refund))
+                    }
+                }
 
                 // Only the ported rows — see this file's header.
                 availableDetails.forEach { item ->
@@ -318,4 +332,5 @@ internal object LoanProfileTestTags {
     const val CARD = "loanProfile:card"
     const val STATUS = "loanProfile:status"
     const val PRIMARY_ACTION = "loanProfile:primaryAction"
+    const val CREDIT_BALANCE_REFUND = "loanProfile:creditBalanceRefund"
 }

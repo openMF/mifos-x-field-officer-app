@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
@@ -21,6 +23,7 @@ import kpt.core.model.objects.account.loan.loanWithAssociations.LoanStatus
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.feature.loan.profile.components.LoanProfileActionItem
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * The RENDERED proof of "absent, never inert" on this screen — the rule the whole port turns on,
@@ -33,6 +36,35 @@ class LoanProfileScreenUiTest {
     private val loan = ScreenState.Content(
         LoanWithAssociations(id = 7, clientName = "Asha", loanProductName = "Group Loan"),
     )
+
+    @Test
+    fun theRefundActionIsAvailableAlongsideTransferOnAnOverpaidLoan() = runComposeUiTest {
+        var action: LoanProfileAction? = null
+        setContent {
+            KptTheme {
+                LoanProfileContent(
+                    loan = loan,
+                    status = ScreenState.Content(LoanProfileStatus.OVERPAID),
+                    onAction = { action = it },
+                    availableActions = setOf(LoanPrimaryAction.Transfer),
+                    creditBalanceRefundAvailable = true,
+                )
+            }
+        }
+        onNodeWithTag(LoanProfileTestTags.PRIMARY_ACTION).assertIsEnabled()
+        onNodeWithTag(LoanProfileTestTags.CREDIT_BALANCE_REFUND).performScrollTo().performClick()
+        assertEquals(LoanProfileAction.OnCreditBalanceRefund, action)
+    }
+
+    @Test
+    fun theRefundActionIsHiddenWithoutPermission() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                LoanProfileContent(loan, ScreenState.Content(LoanProfileStatus.OVERPAID), onAction = {})
+            }
+        }
+        onNodeWithTag(LoanProfileTestTags.CREDIT_BALANCE_REFUND).assertDoesNotExist()
+    }
 
     @Test
     fun onlyThePortedDetailRowsAreDrawn() = runComposeUiTest {

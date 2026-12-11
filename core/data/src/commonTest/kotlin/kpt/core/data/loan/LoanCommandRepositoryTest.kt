@@ -13,6 +13,7 @@ import io.ktor.client.statement.HttpResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.fieldofficer.infra.OkHttpResponse
 import kpt.core.data.infra.testMutationGateway
@@ -21,6 +22,8 @@ import kpt.core.model.charge.Charges
 import kpt.core.model.loan.AssignLoanOfficerRequestDto
 import kpt.core.model.loan.AssignLoanOfficerResponseDto
 import kpt.core.model.loan.CreateGuarantorResponseDto
+import kpt.core.model.loan.CreditBalanceRefundInput
+import kpt.core.model.loan.CreditBalanceRefundReceipt
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
@@ -49,6 +52,8 @@ import kpt.core.model.objects.responses.SaveResponse
 import kpt.core.model.objects.template.loan.GroupLoanTemplate
 import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.loan.api.LoanApi
+import kpt.core.network.mifos.loan.dto.CreditBalanceRefundRequestDto
+import kpt.core.network.mifos.loan.dto.CreditBalanceRefundResponseDto
 import kpt.core.network.mifos.loan.dto.GuarantorAccountTemplateDto
 import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanChargeOffTemplateDto
@@ -58,6 +63,7 @@ import kpt.core.network.mifos.loan.dto.LoanDisburseTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanWithAssociationsDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
+import kpt.core.store.loan.GetLoanTransactionTemplateKey
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.SourceOfTruth
 import org.mobilenativefoundation.store.store5.StoreBuilder
@@ -80,6 +86,27 @@ class LoanCommandRepositoryTest {
     private val serverLoans = mutableMapOf(1 to loan(1, principal = 5_000.0), 2 to loan(2, principal = 800.0))
     private val serverReschedules = mutableMapOf(1 to listOf(LoanRescheduleResponse(id = 30, loanId = 1)))
     private val sent = mutableListOf<String>()
+    private var refundPayload: CreditBalanceRefundRequestDto? = null
+    private var refundTemplateAmount = 100.0
+    private var refundTemplateFetchFails = false
+    private val refundTemplateKey = GetLoanTransactionTemplateKey(1, "creditBalanceRefund")
+    private val refundTemplates = MutableStateFlow(
+        mapOf(refundTemplateKey to LoanTransactionTemplate(date = listOf(2026, 1, 1), amount = 100.0)),
+    )
+
+    private val transactionTemplateStore = StoreBuilder.from(
+        fetcher = Fetcher.of { key: GetLoanTransactionTemplateKey ->
+            check(!refundTemplateFetchFails)
+            check(key == refundTemplateKey)
+            LoanTransactionTemplate(date = listOf(2026, 1, 1), amount = refundTemplateAmount)
+        },
+        sourceOfTruth = SourceOfTruth.of(
+            reader = { key: GetLoanTransactionTemplateKey -> refundTemplates.map { it[key] } },
+            writer = { key: GetLoanTransactionTemplateKey, template: LoanTransactionTemplate ->
+                refundTemplates.value += key to template
+            },
+        ),
+    ).build()
 
     /** `LoanWithAssociations` and the reschedules cache row. */
     private val loans = MutableStateFlow<Map<Int, LoanWithAssociations>>(emptyMap())
@@ -135,6 +162,16 @@ class LoanCommandRepositoryTest {
             // Fineract computes the new outstanding; the request only carries what was paid.
             serverLoans[loanId] = serverLoans.getValue(loanId).copy(principal = 4_000.0)
             return LoanRepaymentResponse(loanId = loanId, resourceId = 9_001)
+        }
+
+        override suspend fun creditBalanceRefund(
+            loanId: Int,
+            request: CreditBalanceRefundRequestDto,
+        ): CreditBalanceRefundResponseDto {
+            sent += "refund"
+            refundPayload = request
+            serverLoans[loanId] = serverLoans.getValue(loanId).copy(totalOverpaid = 25.0)
+            return CreditBalanceRefundResponseDto(resourceId = 9_002)
         }
 
         override suspend fun createGroupLoansAccount(loansPayload: GroupLoanPayload?): SaveResponse {
@@ -230,7 +267,13 @@ class LoanCommandRepositoryTest {
     }
 
     private fun commands(isOnline: Boolean = true) =
-        LoanCommandRepositoryImpl(api, testMutationGateway(isOnline = isOnline), loanStore, reschedulesStore)
+        LoanCommandRepositoryImpl(
+            api,
+            testMutationGateway(isOnline = isOnline),
+            loanStore,
+            reschedulesStore,
+            transactionTemplateStore,
+        )
 
     // ---- each write lands in the table the read store observes ----
 
@@ -246,6 +289,32 @@ class LoanCommandRepositoryTest {
 
         assertEquals(9_001, assertIs<MutationResult.Applied<LoanRepaymentResponse>>(result).value.resourceId)
         assertEquals(4_000.0, loans.value.getValue(1).principal)
+    }
+
+    @Test
+    fun aRefundSendsTheApiDateAndIngestsTheRemainingCredit() = runTest {
+        val result = assertIs<MutationResult.Applied<CreditBalanceRefundReceipt>>(
+            commands().creditBalanceRefund(1, refund),
+        )
+        assertEquals(9_002L, result.value.transactionId)
+        assertEquals("01 January 2026", refundPayload?.transactionDate)
+        assertEquals("dd MMMM yyyy", refundPayload?.dateFormat)
+        assertEquals(75.0, refundPayload?.transactionAmount)
+        assertEquals(25.0, loans.value.getValue(1).totalOverpaid)
+    }
+
+    @Test
+    fun aRefundCannotUseTheCachedLimitWhenTheServerLimitIsLower() = runTest {
+        refundTemplateAmount = 50.0
+        assertIs<MutationResult.Failed>(commands().creditBalanceRefund(1, refund))
+        assertEquals(emptyList(), sent)
+    }
+
+    @Test
+    fun aRefundCannotUseTheCachedLimitWhenTheTemplateFetchFails() = runTest {
+        refundTemplateFetchFails = true
+        assertIs<MutationResult.Failed>(commands().creditBalanceRefund(1, refund))
+        assertEquals(emptyList(), sent)
     }
 
     @Test
@@ -294,6 +363,7 @@ class LoanCommandRepositoryTest {
         assertIs<MutationResult.Blocked>(offline.approveLoanApplication(1, approval))
         assertIs<MutationResult.Blocked>(offline.disburse(1, disbursement))
         assertIs<MutationResult.Blocked>(offline.submitPayment(1, LoanRepaymentRequest()))
+        assertIs<MutationResult.Blocked>(offline.creditBalanceRefund(1, refund))
 
         assertEquals(emptyList(), sent)
         assertEquals(emptyMap(), loans.value)
@@ -308,7 +378,16 @@ class LoanCommandRepositoryTest {
         assertNull(loans.value[1])
     }
 
+    @Test
+    fun aFailedIngestDoesNotTurnAnAcceptedRefundIntoFailure() = runTest {
+        ingestFails = true
+        assertIs<MutationResult.Applied<CreditBalanceRefundReceipt>>(commands().creditBalanceRefund(1, refund))
+        assertEquals(listOf("refund"), sent)
+    }
+
     private companion object {
+        val refund = CreditBalanceRefundInput(LocalDate(2026, 1, 1), 75.0, null, null)
+
         fun loan(id: Int, principal: Double) = LoanWithAssociations(id = id, principal = principal)
 
         val approval = LoanApproval(approvedOnDate = "1 Jan 2026", locale = "en", dateFormat = "dd MMMM yyyy")

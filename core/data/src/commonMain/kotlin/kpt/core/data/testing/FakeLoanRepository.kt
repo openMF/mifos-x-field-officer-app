@@ -12,14 +12,18 @@
 package kpt.core.data.testing
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.loan.LoanRepository
 import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
+import kpt.core.model.loan.LoanTransactionTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
@@ -68,6 +72,8 @@ class FakeLoanRepository(
      * one-shot is what the new-application wizard cascades through.
      */
     private val individualLoanTemplate: (productId: Int) -> LoanTemplate? = { null },
+    private val refundTemplate: MutableStateFlow<ScreenState<LoanTransactionTemplate>>? = null,
+    private val refundFreshness: Flow<FreshnessSignal> = emptyFlow(),
 ) : LoanRepository {
 
     private val triggers: MutableMap<String, MutableSharedFlow<Unit>> = mutableMapOf()
@@ -88,12 +94,13 @@ class FakeLoanRepository(
         name: String,
         key: Any?,
         flow: MutableStateFlow<ScreenState<T>>?,
+        freshness: Flow<FreshnessSignal> = emptyFlow(),
     ): ScreenDataStream<T> {
         val source = requireNotNull(flow) {
             "FakeLoanRepository: $name was read but no state flow was supplied for it"
         }
         if (key != null) requestedKeys.getOrPut(name) { mutableListOf() } += key
-        return screenDataStreamForTesting(source, refreshTrigger = refreshesFor(name))
+        return screenDataStreamForTesting(source, refreshTrigger = refreshesFor(name), freshness = freshness)
     }
 
     override fun loanStream(loanId: Int, scope: CoroutineScope) = stream("loan", loanId, loan)
@@ -106,6 +113,9 @@ class FakeLoanRepository(
 
     override fun disburseTemplateStream(loanId: Int, scope: CoroutineScope) =
         stream("disburseTemplate", loanId, disburseTemplate)
+
+    override fun creditBalanceRefundTemplateStream(loanId: Int, scope: CoroutineScope) =
+        stream("refundTemplate", loanId, refundTemplate, refundFreshness)
 
     override fun loanReschedulesStream(loanId: Int, scope: CoroutineScope) =
         stream("loanReschedules", loanId, loanReschedules)

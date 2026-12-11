@@ -356,4 +356,20 @@
     <string name="feature_loan_application_no_products">This office has no loan products set up yet, so there is nothing to apply for. An administrator has to add one first.</string>
     <string name="feature_loan_summary_requested_amount">Requested Amount</string>
     <string name="feature_loan_summary_approved_amount">Approved Amount</string>
+    <string name="feature_loan_credit_balance_refund">Credit Balance Refund</string>
+    <string name="feature_loan_refund_account">Loan account: %1$s</string>
+    <string name="feature_loan_refund_date">Transaction date: %1$s</string>
+    <string name="feature_loan_refund_maximum">Available to refund: %1$s</string>
+    <string name="feature_loan_refund_amount">Refund amount</string>
+    <string name="feature_loan_refund_external_id">External ID (optional)</string>
+    <string name="feature_loan_refund_note">Note (optional)</string>
+    <string name="feature_loan_refund_invalid_amount">Enter a positive amount within the available balance and currency precision.</string>
+    <string name="feature_loan_refund_unavailable">This loan has no credit balance available to refund.</string>
+    <string name="feature_loan_refund_load_failed">Could not load the refund details.</string>
+    <string name="feature_loan_refund_applied">Refund recorded. Transaction ID: %1$s</string>
+    <string name="feature_loan_refund_submitted">Refund request submitted. Check its approval status before trying again.</string>
+    <string name="feature_loan_refund_declined">The refund was declined. Review the loan and the refund details before submitting again.</string>
+    <string name="feature_loan_refund_offline">The refund was not sent. Reconnect to submit it.</string>
+    <string name="feature_loan_refund_reconnect">Reconnect to submit a refund.</string>
+    <string name="feature_loan_refund_unverified">The refund could not be confirmed. Check the loan transactions and pending approvals before trying again.</string>
 </resources>

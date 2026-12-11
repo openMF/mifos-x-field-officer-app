@@ -19,6 +19,7 @@ import kpt.core.data.loan.LoanRepository
 import kpt.core.data.util.freshOrCached
 import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
+import kpt.core.model.loan.LoanTransactionTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
@@ -31,8 +32,13 @@ import kpt.core.store.config.AppStoreIds
 import kpt.core.store.config.AppStoreRegistry
 import kpt.core.store.loan.GetAccountTransferTemplateKey
 import kpt.core.store.loan.GetGroupLoansAccountTemplateKey
+import kpt.core.store.loan.GetLoanTransactionTemplateKey
 import kpt.core.store.loan.LoanTemplateKey
 import org.mobilenativefoundation.store.store5.Store
+
+/** Cache key shared by the refund form and its pre-submit validation. */
+internal fun creditBalanceRefundTemplateKey(loanId: Int): GetLoanTransactionTemplateKey =
+    GetLoanTransactionTemplateKey(loanId, "creditBalanceRefund")
 
 @RepositoryBinding(binds = LoanRepository::class)
 internal class LoanRepositoryImpl(
@@ -41,6 +47,8 @@ internal class LoanRepositoryImpl(
     @FromStore(AppStoreIds.LoanRepaymentTemplates)
     private val repaymentTemplateStore: Store<Int, LoanRepaymentTemplate>,
     @FromStore(AppStoreIds.LoanDisburseTemplates) private val disburseTemplateStore: Store<Int, LoanDisburseTemplate>,
+    @FromStore(AppStoreIds.LoanGetLoanTransactionTemplate)
+    private val transactionTemplateStore: Store<GetLoanTransactionTemplateKey, LoanTransactionTemplate>,
     @FromStore(AppStoreIds.LoanGetAccountTransferTemplate)
     private val transferTemplateStore: Store<GetAccountTransferTemplateKey, AccountTransferTemplate>,
     @FromStore(AppStoreIds.LoanGetLoanReschedules)
@@ -102,6 +110,20 @@ internal class LoanRepositoryImpl(
             fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
             ttl = AppStoreRegistry.Ttl.LOAN_DISBURSE_TEMPLATES,
         )
+
+    override fun creditBalanceRefundTemplateStream(
+        loanId: Int,
+        scope: CoroutineScope,
+    ): ScreenDataStream<LoanTransactionTemplate> {
+        val key = creditBalanceRefundTemplateKey(loanId)
+        return transactionTemplateStore.asScreenStream(
+            key = key,
+            cacheKey = AppCacheKeys.LoanGetLoanTransactionTemplate.forKey("${key.loanId}:${key.command}"),
+            scope = scope,
+            fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+            ttl = AppStoreRegistry.Ttl.LOAN_GET_LOAN_TRANSACTION_TEMPLATE,
+        )
+    }
 
     override suspend fun accountTransferTemplate(
         fromClientId: Int,
