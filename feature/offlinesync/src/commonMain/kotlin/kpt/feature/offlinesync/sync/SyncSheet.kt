@@ -260,7 +260,8 @@ private fun StatusBlock(state: SyncSheetState, onSyncNow: () -> Unit) {
         val busy = state.headline == SyncHeadline.SENDING
         Button(
             onClick = onSyncNow,
-            enabled = state.online && !busy,
+            // Online AND something queued (state.canSync) — pushing an empty outbox does nothing.
+            enabled = state.canSync && !busy,
             modifier = Modifier.fillMaxWidth().testTag(SyncTestTags.SYNC_NOW),
         ) {
             if (busy) {

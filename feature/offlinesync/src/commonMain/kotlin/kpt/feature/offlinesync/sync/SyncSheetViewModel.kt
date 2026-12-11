@@ -192,6 +192,13 @@ internal data class SyncSheetState(
 
     /** Download now is offered: online, records chosen, nothing downloading, and NOT already up to date. */
     val canDownload: Boolean get() = online && offline.hasChosen && download == null && !offlineUpToDate
+
+    /**
+     * Sync now is actionable only online AND with at least one change queued to send — pushing an
+     * empty outbox does nothing, so the button is disabled when everything is already sent (conflicts
+     * are excluded: they need manual resolution, not a push).
+     */
+    val canSync: Boolean get() = online && rows.isNotEmpty()
 }
 
 /** Rows the sheet previews before "See all". */

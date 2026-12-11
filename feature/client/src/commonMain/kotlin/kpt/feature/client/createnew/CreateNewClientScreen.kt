@@ -769,7 +769,7 @@ private fun CreatedDialog(dialog: CreateClientDialog.Created, onAction: (CreateN
 }
 
 @Composable
-private fun FailedDialog(dialog: CreateClientDialog.Failed, onAction: (CreateNewClientAction) -> Unit) {
+internal fun FailedDialog(dialog: CreateClientDialog.Failed, onAction: (CreateNewClientAction) -> Unit) {
     AppStatusDialog(
         // Offline is NOT a failure: the client is safely kept as a pending draft and syncs on
         // reconnect. The red "Could not create client" alarm shown over "Saved as a draft" told an

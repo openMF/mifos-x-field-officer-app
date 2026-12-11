@@ -140,6 +140,35 @@ class SyncSheetViewModelTest {
         assertTrue(inventory.retried.isEmpty())
         assertTrue(offline.calls.isEmpty())
         assertFalse(vm.stateFlow.value.canDownload)
+        assertFalse(vm.stateFlow.value.canSync, "offline there is nothing to push")
+    }
+
+    @Test
+    fun syncNowIsEnabledOnlineWhenAChangeIsQueued() = runTest {
+        val vm = vm(inventory = FakeDraftInventory(listOf(change(1, PENDING))))
+        advanceUntilIdle()
+
+        assertTrue(vm.stateFlow.value.canSync)
+    }
+
+    @Test
+    fun syncNowIsDisabledWhenEverythingIsAlreadySent() = runTest {
+        val vm = vm() // empty inventory → ALL_SENT, no rows to push
+        advanceUntilIdle()
+
+        assertTrue(vm.stateFlow.value.rows.isEmpty())
+        assertFalse(vm.stateFlow.value.canSync, "pushing an empty outbox does nothing")
+    }
+
+    @Test
+    fun syncNowIsDisabledOfflineEvenWithAQueuedChange() = runTest {
+        val vm = vm(
+            inventory = FakeDraftInventory(listOf(change(1, PENDING))),
+            network = FakeNetworkMonitor(online = false),
+        )
+        advanceUntilIdle()
+
+        assertFalse(vm.stateFlow.value.canSync)
     }
 
     @Test
