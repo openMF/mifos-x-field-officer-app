@@ -3705,7 +3705,7 @@ data class ClientOption(
 ```
 One client choice offered by a template.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:216</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:215</code></summary>
 
 ```kotlin
     state: CreateNewClientState,
@@ -4840,7 +4840,7 @@ data class MeetingDate(
 ```
 A meeting date.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:250</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:252</code></summary>
 
 ```kotlin
                 .takeIf { HomeQuickAction.COLLECT in state.actions },
@@ -9366,15 +9366,15 @@ enum class SearchType(val resource: String, val entityType: String)
 ```
 The kinds of record global search finds (D5, search ui.yaml#type_chips), in the order their groups show.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:459</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/AllActions.kt:111</code></summary>
 
 ```kotlin
-     * @property id its server id
-     */
-    data class SearchResult(val type: kpt.core.model.search.SearchType, val id: Long) : HomeNavigation
-
-    /** Download for offline (the first-sync row, the avatar menu). */
-    data object OfflineSync : HomeNavigation
+            // Search-bound actions act on a client (the officer finds the borrower first), so they open
+            // pre-filtered to clients instead of all kinds.
+            REQUEST_RE_AGE -> HomeNavigation.Search(SearchType.LOAN)
+            else -> HomeNavigation.Search(SearchType.CLIENT)
+        }
+}
 ```
 
 </details>
@@ -9782,7 +9782,7 @@ data class Staff(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `StaffEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:915</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:911</code></summary>
 
 ```kotlin
     const val CLIENT_ACTIVE = "createNewClient:clientActive"

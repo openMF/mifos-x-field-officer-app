@@ -223,7 +223,7 @@ object ForkBackboneRegistry {
 /** Where each Home tap goes (D4). Actions that act on a client open Search to pick one. */
 internal fun NavController.navigateHome(target: HomeNavigation) {
     when (target) {
-        HomeNavigation.Search -> navigateToSearch()
+        is HomeNavigation.Search -> navigateToSearch(target.preselect)
         HomeNavigation.CollectionSheet -> navigateToIndividualCollectionSheet()
         HomeNavigation.NewClient -> navigateToCreateNewClient()
         HomeNavigation.CheckerInbox -> navigateToCheckerInbox()

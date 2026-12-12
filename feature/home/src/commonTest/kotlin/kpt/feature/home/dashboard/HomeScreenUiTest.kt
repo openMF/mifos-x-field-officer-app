@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -32,6 +34,7 @@ import kpt.core.model.center.GeoPoint
 import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
+import kpt.core.model.search.SearchType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -80,7 +83,7 @@ class HomeScreenUiTest {
         onNodeWithTag(HomeTags.AVATAR).performClick()
         // D6: the sync icon opens the Sync & offline sheet (HomeNavigation.SyncSheet), not the
         // Download-for-offline screen (OfflineSync, reached from the first-sync row / avatar menu).
-        assertEquals(listOf(HomeNavigation.Search, HomeNavigation.SyncSheet), targets)
+        assertEquals(listOf(HomeNavigation.Search(), HomeNavigation.SyncSheet), targets)
         assertEquals(listOf<HomeAction>(HomeAction.AvatarMenu(open = true)), actions)
     }
 
@@ -103,14 +106,36 @@ class HomeScreenUiTest {
     }
 
     @Test
+    fun needsAttentionRowOpensTheCollectionSheetForAUserWithCollect() = runComposeUiTest {
+        setContent(screen(officer))
+        onNodeWithText("Overdue follow-ups").assertHasClickAction().performClick()
+        assertEquals(listOf<HomeNavigation>(HomeNavigation.CollectionSheet), targets)
+    }
+
+    @Test
+    fun needsAttentionRowIsNotTappableWithoutCollectPermission() = runComposeUiTest {
+        // Permission SoT: the overdue count still shows, but the row does not open the collection
+        // sheet for a user who lacks COLLECT (it would otherwise be a dead-end into a sheet they
+        // cannot use).
+        val noCollect = officer.copy(actions = officer.actions.filterNot { it == HomeQuickAction.COLLECT })
+        setContent(screen(noCollect))
+        onNodeWithTag(HomeTags.NEEDS_ATTENTION).assertIsDisplayed()
+        onNodeWithText("Overdue follow-ups").assertIsDisplayed().assertHasNoClickAction()
+        assertEquals(emptyList(), targets)
+    }
+
+    @Test
     fun anActionOpensItsTargetAndMoreAndCreateOpenAllActions() = runComposeUiTest {
         setContent(screen(officer))
         onNodeWithTag(HomeTags.action(HomeQuickAction.NEW_CLIENT.name)).performClick()
         onNodeWithTag(HomeTags.action(HomeQuickAction.REPAYMENT.name)).performClick()
         onNodeWithTag(HomeTags.ACTIONS_MORE).performClick()
         onNodeWithTag(HomeTags.CREATE).performClick()
-        // Repayment acts on a client, so it asks which one through Search.
-        assertEquals(listOf<HomeNavigation>(HomeNavigation.NewClient, HomeNavigation.Search), targets)
+        // Repayment acts on a client, so it asks which one through Search, pre-filtered to clients.
+        assertEquals(
+            listOf<HomeNavigation>(HomeNavigation.NewClient, HomeNavigation.Search(SearchType.CLIENT)),
+            targets,
+        )
         assertEquals(List<HomeAction>(2) { HomeAction.AllActions(open = true) }, actions)
     }
 

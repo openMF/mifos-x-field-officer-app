@@ -111,7 +111,9 @@ internal fun HomeContent(
     // With the overlay, everything that asks for Search (the bar, an action that first picks a client) opens it.
     val coroutines = rememberCoroutineScope()
     val navigate: (HomeNavigation) -> Unit = { target ->
-        if (target == HomeNavigation.Search && search != null) {
+        if (target is HomeNavigation.Search && search != null) {
+            // The wide-window overlay opens on all kinds; the preselect (when an action set one) is
+            // honoured on the compact Search route via navigateToSearch below.
             coroutines.launch { search.animateToExpanded() }
         } else {
             onNavigate(target)
@@ -169,7 +171,7 @@ private fun ColumnScope.Top(
     if (search != null && state.searchable) {
         GlobalSearchBar(search) { open -> bar(open) }
     } else {
-        bar({ onNavigate(HomeNavigation.Search) }.takeIf { state.searchable })
+        bar({ onNavigate(HomeNavigation.Search()) }.takeIf { state.searchable })
     }
     Spacer(Modifier.height(8.dp))
     state.sync.firstSync?.let { progress ->
@@ -275,7 +277,11 @@ private fun ColumnScope.End(state: HomeState, onNavigate: (HomeNavigation) -> Un
     (state.attention as? ScreenState.Content)?.data?.let { attention ->
         NeedsAttention(
             attention,
-            onOpen = { onNavigate(HomeNavigation.CollectionSheet) },
+            // The overdue / due-today rows open the collection sheet, so they follow the same COLLECT
+            // gate as Next stop (permission SoT: Access + ProductScope) — a user without it sees the
+            // counts but the rows do not open the sheet.
+            onOpen = { onNavigate(HomeNavigation.CollectionSheet) }
+                .takeIf { HomeQuickAction.COLLECT in state.actions },
             onOpenMissingKyc = { onNavigate(HomeNavigation.MissingKyc) },
         )
     }

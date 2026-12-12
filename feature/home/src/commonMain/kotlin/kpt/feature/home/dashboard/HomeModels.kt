@@ -447,8 +447,14 @@ sealed interface HomeAction {
 
 /** Where a tap leaves Home; the nav graph owns the destinations. */
 sealed interface HomeNavigation {
-    /** Global search (the search bar; actions that need a client first pick one there). */
-    data object Search : HomeNavigation
+    /**
+     * Global search (the search bar; actions that need a client first pick one there).
+     *
+     * @property preselect the record kind to pre-filter the chip to when an action opens it (e.g. Add
+     *   note → CLIENT, Repayment → LOAN), so the officer searches the right kind straight away; null
+     *   for the search bar itself, which opens on all kinds.
+     */
+    data class Search(val preselect: kpt.core.model.search.SearchType? = null) : HomeNavigation
 
     /**
      * A record found by global search.

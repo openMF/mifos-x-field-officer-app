@@ -197,7 +197,7 @@ fun SectionHeader(
 ```
 Section header — title (+ optional supporting text) + optional trailing action button. Use to break dashboards into scannable groups (Loans, Bills, Rates, Currencies).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:358</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:359</code></summary>
 
 ```kotlin
 ) {
@@ -218,7 +218,7 @@ fun StatusChip(text: String, intent: StatusChipIntent, modifier: Modifier = Modi
 ```
 Compact colored pill used to convey state at a glance — bill status, loan stage, rate direction, sync state. Stays one line; no icons (use `UrgencyDot` when you want a leading accent).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:565</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:572</code></summary>
 
 ```kotlin
                         onClick = { onOpen(HomeNavigation.Record(RecentKind.LOAN, item.loanId)) },
@@ -540,7 +540,7 @@ fun AppBottomSheet(
 ```
 Modal bottom sheet around caller-supplied content.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:811</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:807</code></summary>
 
 ```kotlin
 @Composable
@@ -559,7 +559,7 @@ fun AppBottomSheetOptionItem(
 ```
 Bottom-sheet option: an icon on a tinted tile above its label.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:820</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:816</code></summary>
 
 ```kotlin
             horizontalArrangement = Arrangement.Start,
@@ -578,7 +578,7 @@ fun AppBottomSheetOptionItem(
 ```
 Bottom-sheet option: an icon on an elevated tile above its label.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:820</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:816</code></summary>
 
 ```kotlin
             horizontalArrangement = Arrangement.Start,
@@ -597,7 +597,7 @@ fun AppBottomSheetOptionItem(
 ```
 Bottom-sheet option: an icon beside its label, in one row.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:820</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:816</code></summary>
 
 ```kotlin
             horizontalArrangement = Arrangement.Start,
@@ -2109,7 +2109,7 @@ val LocalFinanceColors = staticCompositionLocalOf<FinanceColors>
 ```
 CompositionLocal for the active `FinanceColors`. Provided by `KptTheme`. Direct access discouraged — use `MaterialTheme.finance` extension instead.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:238</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:239</code></summary>
 
 ```kotlin
 private fun RouteThumbnail(centre: String, onClick: () -> Unit) {

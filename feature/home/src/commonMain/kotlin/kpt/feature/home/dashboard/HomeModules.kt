@@ -75,6 +75,7 @@ import kpt.core.designsystem.theme.LocalFinanceColors
 import kpt.core.model.center.GeoPoint
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
+import kpt.core.model.search.SearchType
 import kpt.core.ui.util.rememberLastKnownLocation
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_act_activate_clients
@@ -421,7 +422,10 @@ internal val HomeQuickAction.target: HomeNavigation
         HomeQuickAction.ACTIVATE_CLIENTS -> HomeNavigation.PendingClients
         HomeQuickAction.DISBURSE -> HomeNavigation.LoanQueue(LOAN_APPROVED)
         HomeQuickAction.REPORTS -> HomeNavigation.Reports
-        else -> HomeNavigation.Search
+        // The Search-bound quick actions (repayment, deposit, new application, open savings, note,
+        // document) all act on a client — the officer finds the borrower first — so Search opens
+        // pre-filtered to clients instead of all kinds.
+        else -> HomeNavigation.Search(SearchType.CLIENT)
     }
 
 /**
@@ -431,7 +435,10 @@ internal val HomeQuickAction.target: HomeNavigation
 @Composable
 internal fun NeedsAttention(
     attention: Attention,
-    onOpen: () -> Unit,
+    // Null when the user lacks COLLECT: the overdue / due-today rows then open nothing (they route to
+    // the collection sheet, which needs that permission — device 2026-12-12, a non-collect user was
+    // taken into the collection sheet). The counts still show; the rows are just not tappable.
+    onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onOpenMissingKyc: () -> Unit = {},
 ) {
@@ -495,7 +502,7 @@ private fun AttentionRow(
     meta: String,
     amount: List<Money>,
     amountColor: Color,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     ListRow(
         icon = { IconTile(icon, container, content) },

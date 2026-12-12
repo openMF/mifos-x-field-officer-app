@@ -26,6 +26,10 @@ import kotlin.test.Test
  * village their work was lost when it was not (device, 2026-12-12). These assert that the offline
  * case reads as a reassuring success and ONLY a genuine server refusal keeps the failure framing +
  * the "Save as draft" affordance.
+ *
+ * Desktop-only (not commonTest): it renders an AlertDialog, and the Android host unit test has no
+ * Robolectric, so the dialog window's `android.os.Build.FINGERPRINT` read NPEs there. Desktop renders
+ * the same Compose dialog with no Android `Build` dependency, so the behaviour is covered without it.
  */
 @OptIn(ExperimentalTestApi::class)
 class CreateNewClientFailedDialogTest {

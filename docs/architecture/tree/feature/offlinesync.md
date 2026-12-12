@@ -1,7 +1,7 @@
 # `feature/offlinesync/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 70 tracked files — 35× `.kt`, 20× `.xml`, 12× `.png`, 2× `.md`, 1× `.kts`
+> **Measured:** 84 tracked files — 35× `.kt`, 26× `.png`, 20× `.xml`, 2× `.md`, 1× `.kts`
 
 **35 Kotlin files** — 4 screen(s), 5 ViewModel(s).
 
@@ -23,10 +23,10 @@ ViewModels: `ConflictViewModel`, `FirstRunViewModel`, `OfflineSyncViewModel`, `S
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/offlinesync sha=730fa4c40418328de424cbf99ad759fd3b0244f6 -->
+<!-- api-docs:begin module=feature/offlinesync sha=6a537f727eebcf868a0391b1df5b07c1bb290bcb -->
 ## API reference
 
-_Generated from `feature/offlinesync` at tree `730fa4c40418` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/offlinesync` at tree `6a537f727eeb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -280,22 +280,22 @@ enum class SyncHeadline
 ```
 What the sheet's status block says (ui.yaml#sheet_status), in priority order.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncSheet.kt:259</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncSheet.kt:260</code></summary>
 
 ```kotlin
             }
         }
-        val sending = state.headline == SyncHeadline.SENDING
+        val busy = state.headline == SyncHeadline.SENDING
         Button(
             onClick = onSyncNow,
-            enabled = state.online && !sending,
-            modifier = Modifier.fillMaxWidth().testTag(SyncTestTags.SYNC_NOW),
+            // Online AND something queued (state.canSync) — pushing an empty outbox does nothing.
+            enabled = state.canSync && !busy,
 ```
 
 </details>
 
 ```kotlin
-fun syncHeadline(failed: Int, online: Boolean, downloading: Boolean, sending: Int, waiting: Int): SyncHeadline = when
+fun syncHeadline(failed: Int, online: Boolean, sending: Int, waiting: Int): SyncHeadline = when
 ```
 The headline for these counts (business_logic.rules.headline_priority).
 
@@ -347,7 +347,7 @@ fun SyncJob?.runningDownload(): DownloadProgress? =
 ```
 The running download in `job`; null when no download runs.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncSheetViewModel.kt:128</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncSheetViewModel.kt:135</code></summary>
 
 ```kotlin
         val conflicts: List<ConflictEntry>,

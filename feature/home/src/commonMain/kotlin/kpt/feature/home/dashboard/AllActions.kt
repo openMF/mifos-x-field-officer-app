@@ -14,6 +14,7 @@ import kpt.core.model.access.AppFeature
 import kpt.core.model.access.ProductScope
 import kpt.core.model.access.ScopeStatus
 import kpt.core.model.access.UserAction
+import kpt.core.model.search.SearchType
 
 /** The All actions sheet's sections, in the approved frame's order. */
 enum class AllActionSection {
@@ -104,7 +105,11 @@ enum class AllAction(val section: AllActionSection, val feature: AppFeature, val
             APPROVE_LOANS -> HomeNavigation.LoanQueue(LOAN_SUBMITTED)
             ACTIVATE_CLIENTS -> HomeNavigation.PendingClients
             DISBURSE -> HomeNavigation.LoanQueue(LOAN_APPROVED)
-            else -> HomeNavigation.Search
+            // Re-age acts on a specific loan account, so Search opens on loans; the rest of the
+            // Search-bound actions act on a client (the officer finds the borrower first), so they open
+            // pre-filtered to clients instead of all kinds.
+            REQUEST_RE_AGE -> HomeNavigation.Search(SearchType.LOAN)
+            else -> HomeNavigation.Search(SearchType.CLIENT)
         }
 }
 
