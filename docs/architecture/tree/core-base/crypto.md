@@ -74,7 +74,7 @@ expect class SecureRandom
 ```
 Platform-specific cryptographically secure random number generator.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:69</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:70</code></summary>
 
 ```kotlin
     // App lock (feature appLock): the passcode + settings, and the gate the shell draws over the app.

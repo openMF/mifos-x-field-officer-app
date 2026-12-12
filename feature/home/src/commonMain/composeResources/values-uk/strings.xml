@@ -285,4 +285,6 @@
         <item quantity="many">%1$d клієнтів</item>
         <item quantity="other">%1$d клієнта</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">Надсилання змін</string>
+    <string name="feature_home_d6_sync_cd_downloading">Завантаження для роботи офлайн</string>
 </resources>

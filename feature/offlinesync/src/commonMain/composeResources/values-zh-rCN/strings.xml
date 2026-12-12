@@ -127,4 +127,77 @@
         <item quantity="one">%1$d 位客户</item>
         <item quantity="other">%1$d 位客户</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">同步与离线</string>
+    <string name="feature_offlinesync_d6_close">关闭</string>
+    <string name="feature_offlinesync_d6_status_all_sent">全部已发送</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d 项更改等待发送</item>
+        <item quantity="other">%1$d 项更改等待发送</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">正在发送第 %1$d 项，共 %2$d 项…</string>
+    <string name="feature_offlinesync_d6_status_offline">您已离线</string>
+    <string name="feature_offlinesync_d6_status_offline_body">更改会保留在这部手机上，恢复联网后自动发送</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d 项更改未能发送</item>
+        <item quantity="other">%1$d 项更改未能发送</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">正在下载以供离线使用</string>
+    <string name="feature_offlinesync_d6_last_sent">上次发送 %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">联网时会自动发送</string>
+    <string name="feature_offlinesync_d6_sync_now">立即同步</string>
+    <string name="feature_offlinesync_d6_sending_button">正在发送…</string>
+    <string name="feature_offlinesync_d6_no_connection">无网络连接</string>
+    <string name="feature_offlinesync_d6_waiting_header">等待发送</string>
+    <string name="feature_offlinesync_d6_see_all">查看全部（%1$d）</string>
+    <string name="feature_offlinesync_d6_chip_waiting">等待中</string>
+    <string name="feature_offlinesync_d6_chip_sending">发送中</string>
+    <string name="feature_offlinesync_d6_chip_failed">失败</string>
+    <string name="feature_offlinesync_d6_retry">重试</string>
+    <string name="feature_offlinesync_d6_open">打开</string>
+    <string name="feature_offlinesync_d6_discard">舍弃…</string>
+    <string name="feature_offlinesync_d6_more">更多选项</string>
+    <string name="feature_offlinesync_d6_saved_at">已保存 %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">已保存的更改 · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d 项更改也在服务器上被编辑</item>
+        <item quantity="other">%1$d 项更改也在服务器上被编辑</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">查看</string>
+    <string name="feature_offlinesync_d6_offline_header">离线数据</string>
+    <string name="feature_offlinesync_d6_ready_offline">可离线使用：%1$d 个中心 · %2$d 个小组 · %3$d 位客户</string>
+    <string name="feature_offlinesync_d6_last_download">上次下载 %1$s</string>
+    <string name="feature_offlinesync_d6_stale">上次下载 %1$s — 出发前请重新下载</string>
+    <string name="feature_offlinesync_d6_nothing_offline">尚未下载任何内容 — 请选择要离线使用的中心</string>
+    <string name="feature_offlinesync_d6_download_now">立即下载</string>
+    <string name="feature_offlinesync_d6_choose">选择要下载的内容</string>
+    <string name="feature_offlinesync_d6_downloading">正在下载第 %1$d 项，共 %2$d 项…</string>
+    <string name="feature_offlinesync_d6_cancel">取消</string>
+    <string name="feature_offlinesync_d6_low_storage">手机存储空间不足，下载可能失败。请释放空间或减少下载的中心。</string>
+    <string name="feature_offlinesync_d6_drafts_title">同步与草稿</string>
+    <string name="feature_offlinesync_d6_back">返回</string>
+    <string name="feature_offlinesync_d6_section_attention">需要处理 · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">发送中 · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">已保存在这部手机上 · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s 也在服务器上被编辑</string>
+    <string name="feature_offlinesync_d6_empty_title">没有等待中的内容</string>
+    <string name="feature_offlinesync_d6_empty_body">所有内容都在服务器上。</string>
+    <string name="feature_offlinesync_d6_prune">清除旧草稿</string>
+    <string name="feature_offlinesync_d6_discard_title">舍弃此更改？</string>
+    <string name="feature_offlinesync_d6_discard_body">此更改从未发送，无法恢复。</string>
+    <string name="feature_offlinesync_d6_discard_confirm">舍弃</string>
+    <string name="feature_offlinesync_d6_conflict_title">已在服务器上更改</string>
+    <string name="feature_offlinesync_d6_conflict_edited">在服务器上编辑于 %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">仅显示不同的字段。</string>
+    <string name="feature_offlinesync_d6_yours">您的</string>
+    <string name="feature_offlinesync_d6_on_server">服务器上的</string>
+    <string name="feature_offlinesync_d6_your_change">您的更改</string>
+    <string name="feature_offlinesync_d6_server_version">服务器版本</string>
+    <string name="feature_offlinesync_d6_keep_mine">保留我的</string>
+    <string name="feature_offlinesync_d6_use_server">使用服务器版本</string>
+    <string name="feature_offlinesync_d6_open_form">打开表单</string>
+    <string name="feature_offlinesync_d6_use_server_title">使用服务器版本？</string>
+    <string name="feature_offlinesync_d6_use_server_body">您的更改将被舍弃，且无法撤销。</string>
+    <string name="feature_offlinesync_d6_conflict_gone">此冲突已解决。</string>
 </resources>

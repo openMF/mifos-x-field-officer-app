@@ -127,4 +127,77 @@
         <item quantity="one">%1$d khách hàng</item>
         <item quantity="other">%1$d khách hàng</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Đồng bộ &amp; ngoại tuyến</string>
+    <string name="feature_offlinesync_d6_close">Đóng</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Đã gửi tất cả</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d thay đổi đang chờ gửi</item>
+        <item quantity="other">%1$d thay đổi đang chờ gửi</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">Đang gửi %1$d/%2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">Bạn đang ngoại tuyến</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Thay đổi được giữ trên điện thoại này và sẽ gửi khi bạn có mạng lại</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d thay đổi không gửi được</item>
+        <item quantity="other">%1$d thay đổi không gửi được</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Đang tải xuống để dùng ngoại tuyến</string>
+    <string name="feature_offlinesync_d6_last_sent">Gửi lần cuối %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Tự gửi khi bạn có mạng</string>
+    <string name="feature_offlinesync_d6_sync_now">Đồng bộ ngay</string>
+    <string name="feature_offlinesync_d6_sending_button">Đang gửi…</string>
+    <string name="feature_offlinesync_d6_no_connection">Không có kết nối</string>
+    <string name="feature_offlinesync_d6_waiting_header">Đang chờ gửi</string>
+    <string name="feature_offlinesync_d6_see_all">Xem tất cả (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Đang chờ</string>
+    <string name="feature_offlinesync_d6_chip_sending">Đang gửi</string>
+    <string name="feature_offlinesync_d6_chip_failed">Thất bại</string>
+    <string name="feature_offlinesync_d6_retry">Thử lại</string>
+    <string name="feature_offlinesync_d6_open">Mở</string>
+    <string name="feature_offlinesync_d6_discard">Hủy bỏ…</string>
+    <string name="feature_offlinesync_d6_more">Tùy chọn khác</string>
+    <string name="feature_offlinesync_d6_saved_at">Đã lưu %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Thay đổi đã lưu · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d thay đổi cũng đã được sửa trên máy chủ</item>
+        <item quantity="other">%1$d thay đổi cũng đã được sửa trên máy chủ</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Xem lại</string>
+    <string name="feature_offlinesync_d6_offline_header">Dữ liệu ngoại tuyến</string>
+    <string name="feature_offlinesync_d6_ready_offline">Sẵn sàng ngoại tuyến: %1$d trung tâm · %2$d nhóm · %3$d khách hàng</string>
+    <string name="feature_offlinesync_d6_last_download">Tải xuống lần cuối %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Tải xuống lần cuối %1$s — hãy tải lại trước khi đi</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Chưa tải gì — chọn trung tâm để làm việc ngoại tuyến</string>
+    <string name="feature_offlinesync_d6_download_now">Tải xuống ngay</string>
+    <string name="feature_offlinesync_d6_choose">Chọn nội dung tải xuống</string>
+    <string name="feature_offlinesync_d6_downloading">Đang tải %1$d/%2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">Hủy</string>
+    <string name="feature_offlinesync_d6_low_storage">Bộ nhớ điện thoại sắp đầy — việc tải xuống có thể thất bại. Hãy giải phóng dung lượng hoặc tải ít trung tâm hơn.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Đồng bộ &amp; bản nháp</string>
+    <string name="feature_offlinesync_d6_back">Quay lại</string>
+    <string name="feature_offlinesync_d6_section_attention">Cần chú ý · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Đang gửi · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Đã lưu trên điện thoại này · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s cũng đã được sửa trên máy chủ</string>
+    <string name="feature_offlinesync_d6_empty_title">Không có gì đang chờ</string>
+    <string name="feature_offlinesync_d6_empty_body">Mọi thứ đã có trên máy chủ.</string>
+    <string name="feature_offlinesync_d6_prune">Xóa bản nháp cũ</string>
+    <string name="feature_offlinesync_d6_discard_title">Hủy bỏ thay đổi này?</string>
+    <string name="feature_offlinesync_d6_discard_body">Thay đổi chưa từng được gửi và không thể khôi phục.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Hủy bỏ</string>
+    <string name="feature_offlinesync_d6_conflict_title">Đã thay đổi trên máy chủ</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Đã sửa trên máy chủ %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Chỉ hiển thị các trường khác nhau.</string>
+    <string name="feature_offlinesync_d6_yours">Của bạn</string>
+    <string name="feature_offlinesync_d6_on_server">Trên máy chủ</string>
+    <string name="feature_offlinesync_d6_your_change">Thay đổi của bạn</string>
+    <string name="feature_offlinesync_d6_server_version">Phiên bản máy chủ</string>
+    <string name="feature_offlinesync_d6_keep_mine">Giữ của tôi</string>
+    <string name="feature_offlinesync_d6_use_server">Dùng phiên bản máy chủ</string>
+    <string name="feature_offlinesync_d6_open_form">Mở biểu mẫu</string>
+    <string name="feature_offlinesync_d6_use_server_title">Dùng phiên bản máy chủ?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Thay đổi của bạn sẽ bị hủy. Không thể hoàn tác.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Xung đột này đã được giải quyết.</string>
 </resources>

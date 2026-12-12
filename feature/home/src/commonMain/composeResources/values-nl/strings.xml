@@ -269,4 +269,6 @@
         <item quantity="one">%1$d klant</item>
         <item quantity="other">%1$d klanten</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">Wijzigingen verzenden</string>
+    <string name="feature_home_d6_sync_cd_downloading">Downloaden voor offline</string>
 </resources>

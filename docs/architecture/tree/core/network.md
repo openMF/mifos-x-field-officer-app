@@ -1908,16 +1908,16 @@ data class NoteDto(
 ```
 Wire shape of a note.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:42</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:47</code></summary>
 
 ```kotlin
-        var created: Int = 0
         var updated: Int = 0
+        var listReads: Int = 0
         val notes = existing.mapIndexed { i, t -> NoteDto(id = i.toLong(), note = t) }.toMutableList()
 
-        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long) = notes.toList()
-
-        override suspend fun addNewNote(
+        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long): List<NoteDto> {
+            listReads++
+            return notes.toList()
 ```
 
 </details>
@@ -2056,16 +2056,16 @@ interface NoteApi
 ```
 Fineract endpoints for note.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:55</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:56</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = NoteCommandRepository::class)
 internal class NoteCommandRepositoryImpl(
     private val noteApi: NoteApi,
     private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
-) : NoteCommandRepository {
 ```
 
 </details>
@@ -2083,16 +2083,16 @@ data class NoteDto(
 ```
 Data Transfer Object (DTO) representing a Note returned by the API. This model is used in the network layer to deserialize note-related responses. It may represent a single note or be part of a list of notes.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:42</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:47</code></summary>
 
 ```kotlin
-        var created: Int = 0
         var updated: Int = 0
+        var listReads: Int = 0
         val notes = existing.mapIndexed { i, t -> NoteDto(id = i.toLong(), note = t) }.toMutableList()
 
-        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long) = notes.toList()
-
-        override suspend fun addNewNote(
+        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long): List<NoteDto> {
+            listReads++
+            return notes.toList()
 ```
 
 </details>

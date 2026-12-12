@@ -138,4 +138,77 @@
         <item quantity="one">%1$d klant</item>
         <item quantity="other">%1$d klanten</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Synchronisatie en offline</string>
+    <string name="feature_offlinesync_d6_close">Sluiten</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Alles is verzonden</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d wijziging wacht op verzending</item>
+        <item quantity="other">%1$d wijzigingen wachten op verzending</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">%1$d van %2$d verzenden…</string>
+    <string name="feature_offlinesync_d6_status_offline">Je bent offline</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Wijzigingen blijven op deze telefoon en worden verzonden zodra je weer online bent</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d wijziging kon niet worden verzonden</item>
+        <item quantity="other">%1$d wijzigingen konden niet worden verzonden</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Downloaden voor offline</string>
+    <string name="feature_offlinesync_d6_last_sent">Laatst verzonden %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Ze worden vanzelf verzonden zolang je online bent</string>
+    <string name="feature_offlinesync_d6_sync_now">Nu synchroniseren</string>
+    <string name="feature_offlinesync_d6_sending_button">Verzenden…</string>
+    <string name="feature_offlinesync_d6_no_connection">Geen verbinding</string>
+    <string name="feature_offlinesync_d6_waiting_header">Wacht op verzending</string>
+    <string name="feature_offlinesync_d6_see_all">Alles bekijken (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Wacht</string>
+    <string name="feature_offlinesync_d6_chip_sending">Verzenden</string>
+    <string name="feature_offlinesync_d6_chip_failed">Mislukt</string>
+    <string name="feature_offlinesync_d6_retry">Opnieuw</string>
+    <string name="feature_offlinesync_d6_open">Openen</string>
+    <string name="feature_offlinesync_d6_discard">Verwijderen…</string>
+    <string name="feature_offlinesync_d6_more">Meer opties</string>
+    <string name="feature_offlinesync_d6_saved_at">Opgeslagen %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Opgeslagen wijziging · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d wijziging is ook op de server bewerkt</item>
+        <item quantity="other">%1$d wijzigingen zijn ook op de server bewerkt</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Bekijken</string>
+    <string name="feature_offlinesync_d6_offline_header">Offline gegevens</string>
+    <string name="feature_offlinesync_d6_ready_offline">Klaar voor offline: %1$d centra · %2$d groepen · %3$d klanten</string>
+    <string name="feature_offlinesync_d6_last_download">Laatste download %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Laatste download %1$s — download opnieuw voordat je vertrekt</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Nog niets gedownload — kies centra om offline te werken</string>
+    <string name="feature_offlinesync_d6_download_now">Nu downloaden</string>
+    <string name="feature_offlinesync_d6_choose">Kiezen wat je downloadt</string>
+    <string name="feature_offlinesync_d6_downloading">%1$d van %2$d downloaden…</string>
+    <string name="feature_offlinesync_d6_cancel">Annuleren</string>
+    <string name="feature_offlinesync_d6_low_storage">Telefoonopslag is bijna vol — downloads kunnen mislukken. Maak ruimte vrij of download minder centra.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Synchronisatie en concepten</string>
+    <string name="feature_offlinesync_d6_back">Terug</string>
+    <string name="feature_offlinesync_d6_section_attention">Aandacht nodig · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Verzenden · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Opgeslagen op deze telefoon · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s is ook op de server bewerkt</string>
+    <string name="feature_offlinesync_d6_empty_title">Niets in de wacht</string>
+    <string name="feature_offlinesync_d6_empty_body">Alles staat op de server.</string>
+    <string name="feature_offlinesync_d6_prune">Oude concepten wissen</string>
+    <string name="feature_offlinesync_d6_discard_title">Deze wijziging verwijderen?</string>
+    <string name="feature_offlinesync_d6_discard_body">Ze is nooit verzonden en kan niet worden hersteld.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Verwijderen</string>
+    <string name="feature_offlinesync_d6_conflict_title">Gewijzigd op de server</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Bewerkt op de server %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Alleen de velden die verschillen worden getoond.</string>
+    <string name="feature_offlinesync_d6_yours">Jouw versie</string>
+    <string name="feature_offlinesync_d6_on_server">Op de server</string>
+    <string name="feature_offlinesync_d6_your_change">Jouw wijziging</string>
+    <string name="feature_offlinesync_d6_server_version">Serverversie</string>
+    <string name="feature_offlinesync_d6_keep_mine">Mijn versie houden</string>
+    <string name="feature_offlinesync_d6_use_server">Serverversie gebruiken</string>
+    <string name="feature_offlinesync_d6_open_form">Formulier openen</string>
+    <string name="feature_offlinesync_d6_use_server_title">Serverversie gebruiken?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Je wijziging wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Dit conflict is al opgelost.</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,8 @@ import org.koin.core.parameter.parametersOf
  * @param onBack leaves search
  * @param onOpen opens a found record by kind and id
  * @param onOpenRecent opens a recently opened record
+ * @param preselect the record kind to pre-filter to on open (a Home action that acts on one kind), or
+ *   null to open on all kinds
  */
 @Composable
 fun SearchScreen(
@@ -51,9 +54,15 @@ fun SearchScreen(
     onOpen: (SearchType, Long) -> Unit,
     onOpenRecent: (RecentRecord) -> Unit,
     modifier: Modifier = Modifier,
+    preselect: SearchType? = null,
     viewModel: SearchViewModel = koinViewModel { parametersOf(SearchScope.Everything) },
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+    // An action opened Search for one kind (e.g. a client to add a note to) — select that chip so the
+    // results are already narrowed. The officer can still tap "All" or another chip to widen it.
+    LaunchedEffect(preselect) {
+        if (preselect != null) viewModel.trySendAction(SearchAction.SelectChip(preselect))
+    }
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
             is SearchEvent.Open -> onOpen(event.type, event.id)

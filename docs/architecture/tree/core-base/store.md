@@ -767,16 +767,16 @@ interface ConflictInbox
 ```
 Durable inbox of write conflicts surfaced to the user in Settings.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt:29</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictViewModel.kt:31</code></summary>
 
 ```kotlin
- */
-class ConflictInboxViewModel(
-    private val conflictInbox: ConflictInbox,
-) : BaseViewModel<ConflictInboxUiState, Nothing, ConflictInboxAction>(ConflictInboxUiState.Loading) {
+internal class ConflictViewModel(
+    private val conflictId: String,
+    private val inbox: ConflictInbox,
+    networkMonitor: NetworkMonitor,
+) : BaseViewModel<ConflictState, ConflictEvent, ConflictAction>(ConflictState()) {
 
     init {
-        conflictInbox.observePending()
 ```
 
 </details>
@@ -790,16 +790,16 @@ enum class ConflictResolution
 ```
 How the user chose to settle a `ConflictEntry`.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt:41</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictViewModel.kt:54</code></summary>
 
 ```kotlin
-        when (action) {
-            is ConflictInboxAction.AcceptServer ->
-                viewModelScope.launch { conflictInbox.resolve(action.id, ConflictResolution.ACCEPT_SERVER) }
-            is ConflictInboxAction.RetryLocal ->
-                viewModelScope.launch { conflictInbox.resolve(action.id, ConflictResolution.RETRY_LOCAL) }
+            ConflictAction.AskUseServer -> updateState { copy(confirmUseServer = true) }
+            ConflictAction.CancelUseServer -> updateState { copy(confirmUseServer = false) }
+            ConflictAction.ConfirmUseServer -> resolve(ConflictResolution.ACCEPT_SERVER)
+            ConflictAction.KeepMine -> if (state.online) resolve(ConflictResolution.RETRY_LOCAL)
+            ConflictAction.OpenForm -> state.entry?.formRoute?.let { sendEvent(ConflictEvent.OpenForm(it)) }
+            ConflictAction.Back -> sendEvent(ConflictEvent.Back)
         }
-    }
 ```
 
 </details>
@@ -825,16 +825,16 @@ data class ConflictEntry(
 ```
 A single recorded write conflict awaiting user resolution.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictViewModel.kt:81</code></summary>
 
 ```kotlin
-     * @property conflicts the sync conflicts waiting for a decision, newest first
-     */
-    data class Success(val conflicts: List<ConflictEntry>) : ConflictInboxUiState {
-        /** True when there are no pending conflicts — drives the empty state. */
-        val isEmpty: Boolean get() = conflicts.isEmpty()
-    }
-}
+internal data class ConflictState(
+    val loading: Boolean = true,
+    val entry: ConflictEntry? = null,
+    val diff: ConflictDiff? = null,
+    val online: Boolean = true,
+    val confirmUseServer: Boolean = false,
+)
 ```
 
 </details>

@@ -127,4 +127,77 @@
         <item quantity="one">%1$d müşteri</item>
         <item quantity="other">%1$d müşteri</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Eşitleme ve çevrimdışı</string>
+    <string name="feature_offlinesync_d6_close">Kapat</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Her şey gönderildi</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d değişiklik gönderilmeyi bekliyor</item>
+        <item quantity="other">%1$d değişiklik gönderilmeyi bekliyor</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">%1$d / %2$d gönderiliyor…</string>
+    <string name="feature_offlinesync_d6_status_offline">Çevrimdışısınız</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Değişiklikler bu telefonda kalır ve tekrar çevrimiçi olduğunuzda gönderilir</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d değişiklik gönderilemedi</item>
+        <item quantity="other">%1$d değişiklik gönderilemedi</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Çevrimdışı için indiriliyor</string>
+    <string name="feature_offlinesync_d6_last_sent">Son gönderim %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Çevrimiçiyken kendiliğinden gönderilir</string>
+    <string name="feature_offlinesync_d6_sync_now">Şimdi eşitle</string>
+    <string name="feature_offlinesync_d6_sending_button">Gönderiliyor…</string>
+    <string name="feature_offlinesync_d6_no_connection">Bağlantı yok</string>
+    <string name="feature_offlinesync_d6_waiting_header">Gönderilmeyi bekliyor</string>
+    <string name="feature_offlinesync_d6_see_all">Tümünü gör (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Bekliyor</string>
+    <string name="feature_offlinesync_d6_chip_sending">Gönderiliyor</string>
+    <string name="feature_offlinesync_d6_chip_failed">Başarısız</string>
+    <string name="feature_offlinesync_d6_retry">Yeniden dene</string>
+    <string name="feature_offlinesync_d6_open">Aç</string>
+    <string name="feature_offlinesync_d6_discard">Sil…</string>
+    <string name="feature_offlinesync_d6_more">Diğer seçenekler</string>
+    <string name="feature_offlinesync_d6_saved_at">Kaydedildi %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Kaydedilen değişiklik · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d değişiklik sunucuda da düzenlendi</item>
+        <item quantity="other">%1$d değişiklik sunucuda da düzenlendi</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">İncele</string>
+    <string name="feature_offlinesync_d6_offline_header">Çevrimdışı veriler</string>
+    <string name="feature_offlinesync_d6_ready_offline">Çevrimdışı hazır: %1$d merkez · %2$d grup · %3$d müşteri</string>
+    <string name="feature_offlinesync_d6_last_download">Son indirme %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Son indirme %1$s — çıkmadan önce yeniden indirin</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Henüz bir şey indirilmedi — çevrimdışı çalışmak için merkez seçin</string>
+    <string name="feature_offlinesync_d6_download_now">Şimdi indir</string>
+    <string name="feature_offlinesync_d6_choose">Neyin indirileceğini seç</string>
+    <string name="feature_offlinesync_d6_downloading">%1$d / %2$d indiriliyor…</string>
+    <string name="feature_offlinesync_d6_cancel">İptal</string>
+    <string name="feature_offlinesync_d6_low_storage">Telefon depolama alanı az — indirmeler başarısız olabilir. Yer açın veya daha az merkez indirin.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Eşitleme ve taslaklar</string>
+    <string name="feature_offlinesync_d6_back">Geri</string>
+    <string name="feature_offlinesync_d6_section_attention">İlgi gerekiyor · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Gönderiliyor · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Bu telefonda kayıtlı · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s sunucuda da düzenlendi</string>
+    <string name="feature_offlinesync_d6_empty_title">Bekleyen bir şey yok</string>
+    <string name="feature_offlinesync_d6_empty_body">Her şey sunucuda.</string>
+    <string name="feature_offlinesync_d6_prune">Eski taslakları temizle</string>
+    <string name="feature_offlinesync_d6_discard_title">Bu değişiklik silinsin mi?</string>
+    <string name="feature_offlinesync_d6_discard_body">Hiç gönderilmedi ve geri alınamaz.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Sil</string>
+    <string name="feature_offlinesync_d6_conflict_title">Sunucuda değiştirildi</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Sunucuda düzenlendi %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Yalnızca farklı alanlar gösterilir.</string>
+    <string name="feature_offlinesync_d6_yours">Sizinki</string>
+    <string name="feature_offlinesync_d6_on_server">Sunucuda</string>
+    <string name="feature_offlinesync_d6_your_change">Değişikliğiniz</string>
+    <string name="feature_offlinesync_d6_server_version">Sunucu sürümü</string>
+    <string name="feature_offlinesync_d6_keep_mine">Benimkini koru</string>
+    <string name="feature_offlinesync_d6_use_server">Sunucu sürümünü kullan</string>
+    <string name="feature_offlinesync_d6_open_form">Formu aç</string>
+    <string name="feature_offlinesync_d6_use_server_title">Sunucu sürümü kullanılsın mı?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Değişikliğiniz silinecek. Bu işlem geri alınamaz.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Bu çakışma zaten çözüldü.</string>
 </resources>

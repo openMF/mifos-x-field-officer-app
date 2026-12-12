@@ -786,7 +786,7 @@ fun AppImageCropperDialog(
 ```
 Dialog for cropping an image at `aspectRatio`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:715</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:714</code></summary>
 
 ```kotlin
             // uploaded whatever aspect the camera produced.
@@ -1248,7 +1248,7 @@ fun AppProgressIndicatorMini(
 ```
 Small loading indicator.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:278</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:277</code></summary>
 
 ```kotlin
                 // resources and is rendered here.
@@ -1508,6 +1508,20 @@ object AppStatusDialogTestTags
 ```
 Test tags of `AppStatusDialog`.
 
+<details><summary>Used in the template — <code>feature/client/src/desktopTest/kotlin/kpt/feature/client/createnew/CreateNewClientFailedDialogTest.kt:53</code></summary>
+
+```kotlin
+        onNodeWithText("Could not create client").assertDoesNotExist()
+        // Already kept offline → no "Save as draft" action to offer.
+        onNodeWithTag(AppStatusDialogTestTags.SECONDARY).assertDoesNotExist()
+    }
+
+    @Test
+    fun aGenuineServerRefusalKeepsTheFailureTitleAndOffersSaveAsDraft() = runComposeUiTest {
+```
+
+</details>
+
 - `const val SECONDARY = "status-dialog:secondary"` — The secondary action under the button.
 - `const val NOTE = "status-dialog:note"` — The note under the message.
 
@@ -1680,7 +1694,7 @@ fun AppUserImage(
 ```
 Round profile picture from image bytes, or a placeholder.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:331</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:330</code></summary>
 
 ```kotlin
 ) {
@@ -3108,5 +3122,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_40 type(s), 236 function(s)/property(ies); 251 carry KDoc at source; 3 authored example(s); 132 live call site(s)._
+_40 type(s), 236 function(s)/property(ies); 251 carry KDoc at source; 3 authored example(s); 133 live call site(s)._
 <!-- api-docs:end -->

@@ -269,4 +269,6 @@
         <item quantity="one">%1$d ग्राहक</item>
         <item quantity="other">%1$d ग्राहक</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">बदलाव भेजे जा रहे हैं</string>
+    <string name="feature_home_d6_sync_cd_downloading">ऑफ़लाइन के लिए डाउनलोड हो रहा है</string>
 </resources>

@@ -1717,7 +1717,7 @@ data class DashboardScope(val officeId: Long, val staffId: Long?, val username: 
 ```
 Whose book the dashboard shows. A user linked to a staff record sees their own portfolio; an unlinked user (the gateway demo user) sees their office, and "own" loans fall back to the ones they submitted.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:195</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:196</code></summary>
 
 ```kotlin
         val userStream = dashboardRepository.userStream(user.userId, viewModelScope).tracked()
@@ -1821,7 +1821,7 @@ data class DueTodayLoan(
 ```
 A loan's installment due on the business date, read from its repayment schedule: `due` is what is still outstanding on it, `paid` what has already been paid against it.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:652</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:653</code></summary>
 
 ```kotlin
 }
@@ -3705,7 +3705,7 @@ data class ClientOption(
 ```
 One client choice offered by a template.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:216</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:215</code></summary>
 
 ```kotlin
     state: CreateNewClientState,
@@ -4840,7 +4840,7 @@ data class MeetingDate(
 ```
 A meeting date.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:250</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:252</code></summary>
 
 ```kotlin
                 .takeIf { HomeQuickAction.COLLECT in state.actions },
@@ -8071,16 +8071,16 @@ data class DownloadProgress(
 ```
 Progress of an offline download — centers or groups the officer selected, walked down to every client and active account they hold, so those screens open with no connection.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/offline/OfflineSync.kt:158</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:126</code></summary>
 
 ```kotlin
+ * @property current what is downloading now, when the engine names it
+ */
+data class DownloadProgress(val done: Int, val total: Int, val current: String?)
 
-/** The job as the centre / group lists' progress dialog draws it (`core/ui` OfflineDownload). */
-fun SyncJob.toDownloadProgress(): DownloadProgress = DownloadProgress(
-    completed = done,
-    total = total,
-    current = currentLabel,
-    records = reads,
+/** The running download in [job]; null when no download runs. */
+fun SyncJob?.runningDownload(): DownloadProgress? =
+    this?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { DownloadProgress(it.done, it.total, it.currentLabel) }
 ```
 
 </details>
@@ -8173,16 +8173,16 @@ data class OfflineRecord(
 ```
 A record held on the device — chosen directly (`chosen`) or brought in through a parent (`parentKind`/`parentId`, "via Centro Arin"). Counts describe what came down under it.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPicker.kt:251</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:107</code></summary>
 
 ```kotlin
 
-@Composable
-internal fun RemoveDialog(record: OfflineRecord, onAction: (OfflineSyncAction) -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onAction(OfflineSyncAction.DismissRemove) },
-        text = { Text(stringResource(Res.string.feature_offlinesync_remove_confirm, record.name)) },
-        confirmButton = {
+/** The offline summary of [records] at [nowMs] under [refresh] (business_logic.rules.stale_download). */
+fun offlineSummary(records: List<OfflineRecord>, refresh: RefreshSettings, nowMs: Long): OfflineSummary {
+    val chosen = records.filter { it.chosen }
+    val last = chosen.mapNotNull { it.refreshedAtMs }.maxOrNull()
+    return OfflineSummary(
+        centres = chosen.count { it.kind == RecordKind.CENTRE },
 ```
 
 </details>
@@ -8192,7 +8192,7 @@ enum class SyncJobStatus
 ```
 Lifecycle status of a sync job.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:169</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:170</code></summary>
 
 ```kotlin
                 failed = drafts.count { it.status == SubmitOutboxStatus.FAILED },
@@ -8210,16 +8210,16 @@ data class SyncJob(
 ```
 One background download. `done`/`total` count the chosen records; `reads` every server read so far (the job discovers a record's tree as it walks it, so a read total is not known up front).
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:153</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:129</code></summary>
 
 ```kotlin
-    base.copy(
-        records = inventory.map { if (it.id == 18) it.copy(status = RecordSyncStatus.SYNCING) else it },
-        job = SyncJob(
-            id = 7,
-            status = SyncJobStatus.RUNNING,
-            targets = listOf(
-                SyncTarget(RecordKind.CENTRE, 18, "Arin Savings"),
+
+/** The running download in [job]; null when no download runs. */
+fun SyncJob?.runningDownload(): DownloadProgress? =
+    this?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { DownloadProgress(it.done, it.total, it.currentLabel) }
+
+/**
+ * What an app adds to one change row: a readable [title] in place of the raw form key, a [subtitle], and [onOpen] —
 ```
 
 </details>
@@ -8234,16 +8234,16 @@ enum class RefreshMode
 ```
 Refresh mode.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/DefaultOfflineSyncScheduler.kt:50</code></summary>
 
 ```kotlin
-            startedAtMs = NOW,
-        ),
-        refresh = RefreshSettings(mode = RefreshMode.AUTOMATIC, intervalHours = 6, wifiOnly = true),
-    ),
-)
 
-@Preview @Composable
+    override suspend fun schedule(settings: RefreshSettings) {
+        if (settings.mode == RefreshMode.MANUAL) {
+            workScheduler.cancelWorkByTag(PERIODIC_NAME)
+            return
+        }
+        workScheduler.schedulePeriodicData<OfflineSyncWorker>(
 ```
 
 </details>
@@ -8253,16 +8253,16 @@ data class RefreshSettings(
 ```
 How the chosen records are kept current. Only the CHOSEN records ever sync, in either mode.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/DefaultOfflineSyncScheduler.kt:49</code></summary>
 
 ```kotlin
-            startedAtMs = NOW,
-        ),
-        refresh = RefreshSettings(mode = RefreshMode.AUTOMATIC, intervalHours = 6, wifiOnly = true),
-    ),
-)
+    }
 
-@Preview @Composable
+    override suspend fun schedule(settings: RefreshSettings) {
+        if (settings.mode == RefreshMode.MANUAL) {
+            workScheduler.cancelWorkByTag(PERIODIC_NAME)
+            return
+        }
 ```
 
 </details>
@@ -9366,15 +9366,15 @@ enum class SearchType(val resource: String, val entityType: String)
 ```
 The kinds of record global search finds (D5, search ui.yaml#type_chips), in the order their groups show.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:448</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/AllActions.kt:111</code></summary>
 
 ```kotlin
-     * @property id its server id
-     */
-    data class SearchResult(val type: kpt.core.model.search.SearchType, val id: Long) : HomeNavigation
-
-    /** Offline sync (the sync icon, the first-sync row, the avatar menu). */
-    data object OfflineSync : HomeNavigation
+            // Search-bound actions act on a client (the officer finds the borrower first), so they open
+            // pre-filtered to clients instead of all kinds.
+            REQUEST_RE_AGE -> HomeNavigation.Search(SearchType.LOAN)
+            else -> HomeNavigation.Search(SearchType.CLIENT)
+        }
+}
 ```
 
 </details>
@@ -9782,7 +9782,7 @@ data class Staff(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `StaffEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:915</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:911</code></summary>
 
 ```kotlin
     const val CLIENT_ACTIVE = "createNewClient:clientActive"
