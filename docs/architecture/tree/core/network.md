@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=b55a8156029c73a116c36a7c3578196c91570bf3 -->
+<!-- api-docs:begin module=core/network sha=94f60e628622cfc9e5383819a7f7cf911f20273c -->
 ## API reference
 
-_Generated from `core/network` at tree `b55a8156029c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `94f60e628622` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -769,7 +769,7 @@ data class GetClientsPageItemsResponse(
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/client/api/ClientApi.kt:211</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/client/api/ClientApi.kt:213</code></summary>
 
 ```kotlin
     /** Reads the edit template of a client, with staff from the client's office only. */
