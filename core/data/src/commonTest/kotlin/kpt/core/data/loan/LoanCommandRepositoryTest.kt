@@ -13,11 +13,16 @@ import io.ktor.client.statement.HttpResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.fieldofficer.infra.OkHttpResponse
 import kpt.core.data.infra.testMutationGateway
 import kpt.core.data.loan.impl.LoanCommandRepositoryImpl
 import kpt.core.model.charge.Charges
+import kpt.core.model.datatable.DatatableEntry
 import kpt.core.model.loan.AssignLoanOfficerRequestDto
 import kpt.core.model.loan.AssignLoanOfficerResponseDto
 import kpt.core.model.loan.CreateGuarantorResponseDto
@@ -31,6 +36,7 @@ import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.loan.LoanTransactionTemplate
 import kpt.core.model.loan.RejectLoanRequestDto
 import kpt.core.model.loan.RejectLoanResponseDto
+import kpt.core.model.objects.account.loan.LoanApplicationInput
 import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
@@ -64,6 +70,7 @@ import org.mobilenativefoundation.store.store5.StoreBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kpt.core.model.loan.Loan as LoanModel
 
@@ -80,6 +87,10 @@ class LoanCommandRepositoryTest {
     private val serverLoans = mutableMapOf(1 to loan(1, principal = 5_000.0), 2 to loan(2, principal = 800.0))
     private val serverReschedules = mutableMapOf(1 to listOf(LoanRescheduleResponse(id = 30, loanId = 1)))
     private val sent = mutableListOf<String>()
+
+    /** The bodies the create and schedule-preview endpoints last received. */
+    private var createdPayload: LoansPayload? = null
+    private var schedulePayload: LoansPayload? = null
 
     /** `LoanWithAssociations` and the reschedules cache row. */
     private val loans = MutableStateFlow<Map<Int, LoanWithAssociations>>(emptyMap())
@@ -143,8 +154,14 @@ class LoanCommandRepositoryTest {
         }
 
         override suspend fun createLoansAccount(loansPayload: LoansPayload?): SaveResponse {
+            createdPayload = loansPayload
             serverLoans[78] = loan(78, principal = 300.0)
             return SaveResponse(resourceId = 78)
+        }
+
+        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule {
+            schedulePayload = loansPayload
+            return RepaymentSchedule()
         }
 
         override suspend fun approveLoanReschedule(
@@ -187,7 +204,6 @@ class LoanCommandRepositoryTest {
             clientId: Int,
         ): GuarantorAccountTemplateDto = unused()
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
             loanId: Int,
@@ -284,6 +300,32 @@ class LoanCommandRepositoryTest {
         assertEquals(setOf(2), loans.value.keys)
     }
 
+    @Test
+    fun aLoanApplicationSendsItsDatatableEntriesUnderTheServersKey() = runTest {
+        commands().createLoanAccount(application)
+
+        val body = wireJson.encodeToJsonElement(LoansPayload.serializer(), assertNotNull(createdPayload)).jsonObject
+        val tables = body.getValue("datatables").jsonArray.map { it.jsonObject.getValue("registeredTableName") }
+
+        assertEquals(listOf(JsonPrimitive("DATOS_CONTACTO")), tables)
+        assertNull(body["dataTables"])
+    }
+
+    @Test
+    fun aLoanApplicationWithoutDatatablesSendsNoDatatablesKey() = runTest {
+        commands().createLoanAccount(application.copy(datatables = emptyList()))
+
+        val body = wireJson.encodeToJsonElement(LoansPayload.serializer(), assertNotNull(createdPayload)).jsonObject
+        assertNull(body["datatables"])
+    }
+
+    @Test
+    fun aSchedulePreviewSendsTheTermsWithoutDatatables() = runTest {
+        commands().calculateLoanSchedule(application)
+
+        assertNull(assertNotNull(schedulePayload).dataTables)
+    }
+
     // ---- the gateway's guarantees ----
 
     @Test
@@ -312,6 +354,36 @@ class LoanCommandRepositoryTest {
         fun loan(id: Int, principal: Double) = LoanWithAssociations(id = id, principal = principal)
 
         val approval = LoanApproval(approvedOnDate = "1 Jan 2026", locale = "en", dateFormat = "dd MMMM yyyy")
+
+        /** The JSON settings the network client writes request bodies with. */
+        val wireJson = Json { explicitNulls = false }
+
+        val application = LoanApplicationInput(
+            clientId = 127,
+            productId = 2,
+            loanType = "individual",
+            submittedOnDate = "12 December 2026",
+            expectedDisbursementDate = "12 December 2026",
+            locale = "en",
+            dateFormat = "dd MMMM yyyy",
+            principal = 50_000.0,
+            numberOfRepayments = 23,
+            interestRatePerPeriod = 8.49,
+            repaymentEvery = 1,
+            loanTermFrequency = 23,
+            loanTermFrequencyType = 2,
+            repaymentFrequencyType = 2,
+            amortizationType = 1,
+            interestType = 0,
+            interestCalculationPeriodType = 1,
+            transactionProcessingStrategyCode = "interest-principal-penalties-fees-order-strategy",
+            datatables = listOf(
+                DatatableEntry(
+                    registeredTableName = "DATOS_CONTACTO",
+                    data = mapOf("locale" to JsonPrimitive("en"), "dateFormat" to JsonPrimitive("dd MMMM yyyy")),
+                ),
+            ),
+        )
 
         val disbursement = LoanDisburseInput(
             actualDisbursementDate = "1 Jan 2026",

@@ -9,12 +9,16 @@
  */
 package kpt.core.model.datatable
 
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 /**
  * GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ColumnHeader`.
  * Same field names as the row; the `core/store/mapping/` mappers convert between them.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ColumnHeader(
     /** The server id of this record. */
@@ -25,13 +29,19 @@ data class ColumnHeader(
     val columnDisplayType: String? = null,
     /** The column's maximum length. */
     val columnLength: Int? = null,
-    /** The column's name inside the data table. */
+    /** The column's name inside the data table, e.g. `STATE_cd_ESTADO`. */
+    @SerialName("columnName")
+    @JsonNames("dataTableColumnName")
     val dataTableColumnName: String? = null,
     /** The column's database type. */
     val columnType: String? = null,
     /** True when the column may be empty. */
+    @SerialName("isColumnNullable")
+    @JsonNames("columnNullable")
     val columnNullable: Boolean? = null,
     /** True when the column is the primary key. */
+    @SerialName("isColumnPrimaryKey")
+    @JsonNames("columnPrimaryKey")
     val columnPrimaryKey: Boolean? = null,
     /** The registered name of the data table. */
     val registeredTableName: String? = null,

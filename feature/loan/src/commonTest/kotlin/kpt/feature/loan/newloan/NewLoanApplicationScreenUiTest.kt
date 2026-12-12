@@ -10,12 +10,22 @@
 package kpt.feature.loan.newloan
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.datatable.DatatableField
+import kpt.core.model.datatable.DatatableFieldType
+import kpt.core.model.datatable.DatatableForm
+import kpt.core.model.datatable.DatatableOption
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.Currency
 import kpt.core.model.objects.account.loan.RepaymentSchedule
@@ -26,8 +36,10 @@ import kpt.core.model.objects.template.loan.InterestTypeOptions
 import kpt.core.model.objects.template.loan.RepaymentFrequencyTypeOptions
 import kpt.core.model.objects.template.loan.TermFrequencyTypeOptions
 import kpt.core.model.objects.template.loan.TransactionProcessingStrategyOptions
+import kpt.core.ui.datatable.DatatableTestTags
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class NewLoanApplicationScreenUiTest {
@@ -58,6 +70,18 @@ class NewLoanApplicationScreenUiTest {
             numbers = LoanField.requiredPositive.associateWith { "12" },
             schedule = schedule,
         )
+
+    private val contacto = DatatableForm(
+        name = CONTACTO,
+        fields = listOf(
+            field("TELEFONO_CELULAR", DatatableFieldType.TEXT_LINE, maxLength = 10),
+            field("CASA_PROPIA", DatatableFieldType.BOOLEAN, maxLength = null),
+            field("FECHA_ALTA", DatatableFieldType.DATE, maxLength = null),
+            field("DONDE_VIVE_cd_DONDE_VIVE", DatatableFieldType.CODE, maxLength = null).copy(
+                options = listOf(DatatableOption(15, "PROPIA"), DatatableOption(16, "RENTADA")),
+            ),
+        ),
+    )
 
     private fun schedule() = RepaymentSchedule(
         currency = Currency(code = "USD", decimalPlaces = 2),
@@ -265,12 +289,151 @@ class NewLoanApplicationScreenUiTest {
     }
 
     @Test
+    fun aDatatableStepNamesItsTableAndDrawsOneInputPerField() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.DETAILS).copy(step = DatatableStep(CONTACTO), datatables = listOf(contacto)),
+                    products,
+                    onAction = {},
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.STEP_HEADER).assertIsDisplayed()
+        onNodeWithTag(NewLoanApplicationTestTags.datatable(CONTACTO)).assertIsDisplayed()
+        contacto.fields.forEach { onNodeWithTag(DatatableTestTags.field(CONTACTO, it.name)).assertExists() }
+    }
+
+    @Test
+    fun nextOnADatatableStepMovesOnRatherThanSubmitting() = runComposeUiTest {
+        val sent = mutableListOf<NewLoanApplicationAction>()
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.DETAILS).copy(step = DatatableStep(CONTACTO), datatables = listOf(contacto)),
+                    products,
+                    onAction = { sent += it },
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.NEXT).assertIsDisplayed().performClick()
+        assertEquals(listOf<NewLoanApplicationAction>(NewLoanApplicationAction.OnNext), sent)
+    }
+
+    @Test
+    fun thePreviewSummarisesEachDatatable() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.PREVIEW, schedule()).copy(
+                        datatables = listOf(contacto),
+                        datatableValues = mapOf(CONTACTO to mapOf("TELEFONO_CELULAR" to "4431234567")),
+                    ),
+                    products,
+                    onAction = {},
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.DATATABLE_SUMMARY).assertExists()
+    }
+
+    @Test
+    fun noneClearsAnOptionalCodeField() = runComposeUiTest {
+        val sent = mutableListOf<NewLoanApplicationAction>()
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.DETAILS).copy(
+                        step = DatatableStep(CONTACTO),
+                        datatables = listOf(contacto),
+                        datatableValues = mapOf(CONTACTO to mapOf("DONDE_VIVE_cd_DONDE_VIVE" to "15")),
+                    ),
+                    products,
+                    onAction = { sent += it },
+                )
+            }
+        }
+        onNodeWithTag(DatatableTestTags.field(CONTACTO, "DONDE_VIVE_cd_DONDE_VIVE")).performClick()
+        onNodeWithText("None").performClick()
+
+        assertEquals(
+            NewLoanApplicationAction.OnDatatableValueChanged(CONTACTO, "DONDE_VIVE_cd_DONDE_VIVE", ""),
+            sent.last(),
+        )
+    }
+
+    @Test
+    fun clearEmptiesAnOptionalDateWhileCancelKeepsIt() = runComposeUiTest {
+        val sent = mutableListOf<NewLoanApplicationAction>()
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.DETAILS).copy(
+                        step = DatatableStep(CONTACTO),
+                        datatables = listOf(contacto),
+                        datatableValues = mapOf(CONTACTO to mapOf("FECHA_ALTA" to JAN_1_2020)),
+                    ),
+                    products,
+                    onAction = { sent += it },
+                )
+            }
+        }
+        val date = onNode(
+            hasContentDescription("Open date picker") and
+                hasAnyAncestor(hasTestTag(DatatableTestTags.field(CONTACTO, "FECHA_ALTA"))),
+        )
+
+        date.performClick()
+        onNodeWithText("Cancel").performClick()
+        assertTrue(sent.none { it is NewLoanApplicationAction.OnDatatableValueChanged })
+
+        date.performClick()
+        onNodeWithText("Clear").performClick()
+        assertEquals(NewLoanApplicationAction.OnDatatableValueChanged(CONTACTO, "FECHA_ALTA", ""), sent.last())
+    }
+
+    @Test
+    fun thePreviewKeepsTheScheduleVisibleWithManyDatatables() = runComposeUiTest {
+        val many = (1..MANY_TABLES).map { DatatableForm("TABLE_$it", contacto.fields) }
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.PREVIEW, schedule()).copy(datatables = many),
+                    products,
+                    onAction = {},
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.SCHEDULE_TABLE).assertIsDisplayed().assertHeightIsAtLeast(100.dp)
+        onNodeWithTag(NewLoanApplicationTestTags.DATATABLE_SUMMARY).assertExists()
+    }
+
+    @Test
     fun theDeadChargesPageIsNotInTheWizard() = runComposeUiTest {
         // `LoansPayload` carries no charges and no collateral, so the original's Charges page and
         // collateral dialogs discarded everything the officer entered. Four steps, not five.
         assertEquals(
             listOf("DETAILS", "TERMS", "SCHEDULE", "PREVIEW"),
             LoanStep.entries.map { it.name },
+        )
+    }
+
+    private companion object {
+        const val CONTACTO = "DATOS_CONTACTO"
+
+        /** UTC midnight on 1 January 2020, the value a date picker reports for that day. */
+        const val JAN_1_2020 = "1577836800000"
+
+        /** Enough datatables for their summary to outgrow the Preview page. */
+        const val MANY_TABLES = 30
+
+        fun field(name: String, type: DatatableFieldType, maxLength: Int?) = DatatableField(
+            name = name,
+            label = name,
+            type = type,
+            required = false,
+            maxLength = maxLength,
+            options = emptyList(),
         )
     }
 }

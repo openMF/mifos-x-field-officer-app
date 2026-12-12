@@ -10,14 +10,14 @@
 package kpt.core.model.objects.account.loan
 
 import kotlinx.serialization.Serializable
+import kpt.core.model.datatable.DatatableEntry
 
 /**
  * A new INDIVIDUAL loan application, as the new-application wizard assembles it.
  *
  * A `core/model` type rather than the `LoansPayload` network DTO, for the same reason the disburse,
  * transfer, charge and three reschedule inputs are: **a feature module must not depend on
- * `core:network`.** The impl maps this to `LoansPayload` at the boundary, which is also where the
- * `dataTables` member lives that no caller sets.
+ * `core:network`.** The impl maps this to `LoansPayload` at the boundary.
  *
  * Used for BOTH the schedule preview and the submit — the original built two near-identical
  * `LoansPayload`s and they had drifted (the preview copy guarded against a -1 option index and a
@@ -87,4 +87,6 @@ data class LoanApplicationInput(
     val linkAccountId: Int? = null,
     /** The id an external system uses for this record, if one was set. */
     val externalId: String? = null,
+    /** One entry per datatable the product's entity checks require; empty when it has none. */
+    val datatables: List<DatatableEntry> = emptyList(),
 )

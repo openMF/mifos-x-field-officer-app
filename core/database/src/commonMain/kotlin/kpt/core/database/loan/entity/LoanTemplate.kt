@@ -9,6 +9,7 @@
  */
 package kpt.core.database.loan.entity
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kpt.core.database.charge.entity.ChargesEntity
 import kpt.core.database.datatable.entity.DataTableEntity
@@ -125,7 +126,8 @@ data class LoanTemplate(
     /** The products that may be chosen. */
     val productOptions: List<ProductOptions> = emptyList(),
 
-    /** The data tables registered for this entity. */
+    /** The data tables the chosen product's entity checks require an entry in when the loan is created. */
+    @SerialName("datatables")
     val dataTables: ArrayList<DataTableEntity> = ArrayList(),
     /** The loan officers that may be assigned. */
     val loanOfficerOptions: List<LoanOfficerOption> = emptyList(),
