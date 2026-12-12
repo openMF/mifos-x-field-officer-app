@@ -24,7 +24,7 @@ import kpt.core.ui.access.LocalAccess
 import kpt.feature.applock.AppLockHost
 import kpt.feature.applock.securityDestination
 import kpt.feature.offlinesync.firstrun.FirstRunScreen
-import kpt.feature.settings.navigateToSyncAndDrafts
+import kpt.feature.offlinesync.sync.navigateToSyncDrafts
 import kpt.feature.settings.serverconfig.closeServerConfig
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.settings.serverconfig.serverConfigDestination
@@ -110,7 +110,7 @@ object ForkAppShell {
             onBackClick = navController::popBackStack,
             // Not popBackStack: a switch that signed the officer out has already routed the root to sign-in.
             onReturnToSignIn = navController::closeServerConfig,
-            onOpenSyncAndDrafts = navController::navigateToSyncAndDrafts,
+            onOpenSyncAndDrafts = { navController.navigateToSyncDrafts() },
         )
 
         // Settings › Security (appLock security mode) — beside server config for the same reason: registered once.

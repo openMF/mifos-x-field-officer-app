@@ -164,6 +164,7 @@ class HomeViewModel(
                 waiting = drafts.count {
                     it.status == SubmitOutboxStatus.PENDING || it.status == SubmitOutboxStatus.RETRYING
                 },
+                sending = drafts.count { it.status == SubmitOutboxStatus.RETRYING },
                 failed = drafts.count { it.status == SubmitOutboxStatus.FAILED },
                 online = online,
                 firstSync = job?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { Progress(it.done, it.total) },

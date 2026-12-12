@@ -127,4 +127,77 @@
         <item quantity="one">고객 %1$d명</item>
         <item quantity="other">고객 %1$d명</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">동기화 및 오프라인</string>
+    <string name="feature_offlinesync_d6_close">닫기</string>
+    <string name="feature_offlinesync_d6_status_all_sent">모두 전송됨</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d개 변경 사항이 전송 대기 중</item>
+        <item quantity="other">%1$d개 변경 사항이 전송 대기 중</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">%2$d개 중 %1$d개 전송 중…</string>
+    <string name="feature_offlinesync_d6_status_offline">오프라인 상태입니다</string>
+    <string name="feature_offlinesync_d6_status_offline_body">변경 사항은 이 휴대폰에 남아 있다가 다시 온라인이 되면 전송됩니다</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d개 변경 사항을 전송하지 못했습니다</item>
+        <item quantity="other">%1$d개 변경 사항을 전송하지 못했습니다</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">오프라인용으로 다운로드 중</string>
+    <string name="feature_offlinesync_d6_last_sent">마지막 전송 %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">온라인 상태에서는 자동으로 전송됩니다</string>
+    <string name="feature_offlinesync_d6_sync_now">지금 동기화</string>
+    <string name="feature_offlinesync_d6_sending_button">전송 중…</string>
+    <string name="feature_offlinesync_d6_no_connection">연결 없음</string>
+    <string name="feature_offlinesync_d6_waiting_header">전송 대기</string>
+    <string name="feature_offlinesync_d6_see_all">모두 보기(%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">대기</string>
+    <string name="feature_offlinesync_d6_chip_sending">전송 중</string>
+    <string name="feature_offlinesync_d6_chip_failed">실패</string>
+    <string name="feature_offlinesync_d6_retry">다시 시도</string>
+    <string name="feature_offlinesync_d6_open">열기</string>
+    <string name="feature_offlinesync_d6_discard">삭제…</string>
+    <string name="feature_offlinesync_d6_more">옵션 더보기</string>
+    <string name="feature_offlinesync_d6_saved_at">저장됨 %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">저장된 변경 사항 · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d개 변경 사항이 서버에서도 수정되었습니다</item>
+        <item quantity="other">%1$d개 변경 사항이 서버에서도 수정되었습니다</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">검토</string>
+    <string name="feature_offlinesync_d6_offline_header">오프라인 데이터</string>
+    <string name="feature_offlinesync_d6_ready_offline">오프라인 준비: 센터 %1$d · 그룹 %2$d · 고객 %3$d</string>
+    <string name="feature_offlinesync_d6_last_download">마지막 다운로드 %1$s</string>
+    <string name="feature_offlinesync_d6_stale">마지막 다운로드 %1$s — 나가기 전에 다시 다운로드하세요</string>
+    <string name="feature_offlinesync_d6_nothing_offline">아직 다운로드한 항목이 없습니다 — 오프라인으로 작업할 센터를 선택하세요</string>
+    <string name="feature_offlinesync_d6_download_now">지금 다운로드</string>
+    <string name="feature_offlinesync_d6_choose">다운로드할 항목 선택</string>
+    <string name="feature_offlinesync_d6_downloading">%2$d개 중 %1$d개 다운로드 중…</string>
+    <string name="feature_offlinesync_d6_cancel">취소</string>
+    <string name="feature_offlinesync_d6_low_storage">휴대폰 저장 공간이 부족합니다. 다운로드가 실패할 수 있습니다. 공간을 확보하거나 센터 수를 줄이세요.</string>
+    <string name="feature_offlinesync_d6_drafts_title">동기화 및 임시 저장</string>
+    <string name="feature_offlinesync_d6_back">뒤로</string>
+    <string name="feature_offlinesync_d6_section_attention">확인 필요 · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">전송 중 · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">이 휴대폰에 저장됨 · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s 항목이 서버에서도 수정되었습니다</string>
+    <string name="feature_offlinesync_d6_empty_title">대기 중인 항목 없음</string>
+    <string name="feature_offlinesync_d6_empty_body">모두 서버에 있습니다.</string>
+    <string name="feature_offlinesync_d6_prune">오래된 임시 저장 삭제</string>
+    <string name="feature_offlinesync_d6_discard_title">이 변경 사항을 삭제할까요?</string>
+    <string name="feature_offlinesync_d6_discard_body">전송된 적이 없으며 복구할 수 없습니다.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">삭제</string>
+    <string name="feature_offlinesync_d6_conflict_title">서버에서 변경됨</string>
+    <string name="feature_offlinesync_d6_conflict_edited">서버에서 수정 %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">다른 항목만 표시됩니다.</string>
+    <string name="feature_offlinesync_d6_yours">내 값</string>
+    <string name="feature_offlinesync_d6_on_server">서버 값</string>
+    <string name="feature_offlinesync_d6_your_change">내 변경 사항</string>
+    <string name="feature_offlinesync_d6_server_version">서버 버전</string>
+    <string name="feature_offlinesync_d6_keep_mine">내 것 유지</string>
+    <string name="feature_offlinesync_d6_use_server">서버 버전 사용</string>
+    <string name="feature_offlinesync_d6_open_form">양식 열기</string>
+    <string name="feature_offlinesync_d6_use_server_title">서버 버전을 사용할까요?</string>
+    <string name="feature_offlinesync_d6_use_server_body">내 변경 사항이 삭제됩니다. 되돌릴 수 없습니다.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">이 충돌은 이미 해결되었습니다.</string>
 </resources>

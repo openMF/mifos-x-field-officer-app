@@ -138,4 +138,77 @@
         <item quantity="one">%1$d cliente</item>
         <item quantity="other">%1$d clientes</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Sincronização e offline</string>
+    <string name="feature_offlinesync_d6_close">Fechar</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Tudo foi enviado</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d alteração aguardando envio</item>
+        <item quantity="other">%1$d alterações aguardando envio</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">Enviando %1$d de %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">Você está offline</string>
+    <string name="feature_offlinesync_d6_status_offline_body">As alterações ficam neste telefone e são enviadas quando você voltar a ficar online</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d alteração não pôde ser enviada</item>
+        <item quantity="other">%1$d alterações não puderam ser enviadas</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Baixando para uso offline</string>
+    <string name="feature_offlinesync_d6_last_sent">Último envio %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Elas são enviadas sozinhas enquanto você está online</string>
+    <string name="feature_offlinesync_d6_sync_now">Sincronizar agora</string>
+    <string name="feature_offlinesync_d6_sending_button">Enviando…</string>
+    <string name="feature_offlinesync_d6_no_connection">Sem conexão</string>
+    <string name="feature_offlinesync_d6_waiting_header">Aguardando envio</string>
+    <string name="feature_offlinesync_d6_see_all">Ver tudo (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Aguardando</string>
+    <string name="feature_offlinesync_d6_chip_sending">Enviando</string>
+    <string name="feature_offlinesync_d6_chip_failed">Falhou</string>
+    <string name="feature_offlinesync_d6_retry">Tentar de novo</string>
+    <string name="feature_offlinesync_d6_open">Abrir</string>
+    <string name="feature_offlinesync_d6_discard">Descartar…</string>
+    <string name="feature_offlinesync_d6_more">Mais opções</string>
+    <string name="feature_offlinesync_d6_saved_at">Salvo %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Alteração salva · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d alteração também foi editada no servidor</item>
+        <item quantity="other">%1$d alterações também foram editadas no servidor</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Revisar</string>
+    <string name="feature_offlinesync_d6_offline_header">Dados offline</string>
+    <string name="feature_offlinesync_d6_ready_offline">Pronto offline: %1$d centros · %2$d grupos · %3$d clientes</string>
+    <string name="feature_offlinesync_d6_last_download">Último download %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Último download %1$s — baixe de novo antes de sair</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Nada baixado ainda — escolha centros para trabalhar offline</string>
+    <string name="feature_offlinesync_d6_download_now">Baixar agora</string>
+    <string name="feature_offlinesync_d6_choose">Escolher o que baixar</string>
+    <string name="feature_offlinesync_d6_downloading">Baixando %1$d de %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">Cancelar</string>
+    <string name="feature_offlinesync_d6_low_storage">O armazenamento do telefone está baixo — os downloads podem falhar. Libere espaço ou baixe menos centros.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Sincronização e rascunhos</string>
+    <string name="feature_offlinesync_d6_back">Voltar</string>
+    <string name="feature_offlinesync_d6_section_attention">Precisa de atenção · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Enviando · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Salvo neste telefone · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s também foi editado no servidor</string>
+    <string name="feature_offlinesync_d6_empty_title">Nada aguardando</string>
+    <string name="feature_offlinesync_d6_empty_body">Tudo está no servidor.</string>
+    <string name="feature_offlinesync_d6_prune">Limpar rascunhos antigos</string>
+    <string name="feature_offlinesync_d6_discard_title">Descartar esta alteração?</string>
+    <string name="feature_offlinesync_d6_discard_body">Ela nunca foi enviada e não pode ser recuperada.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Descartar</string>
+    <string name="feature_offlinesync_d6_conflict_title">Alterado no servidor</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Editado no servidor %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Só os campos diferentes são mostrados.</string>
+    <string name="feature_offlinesync_d6_yours">Seu</string>
+    <string name="feature_offlinesync_d6_on_server">No servidor</string>
+    <string name="feature_offlinesync_d6_your_change">Sua alteração</string>
+    <string name="feature_offlinesync_d6_server_version">Versão do servidor</string>
+    <string name="feature_offlinesync_d6_keep_mine">Manter a minha</string>
+    <string name="feature_offlinesync_d6_use_server">Usar a versão do servidor</string>
+    <string name="feature_offlinesync_d6_open_form">Abrir formulário</string>
+    <string name="feature_offlinesync_d6_use_server_title">Usar a versão do servidor?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Sua alteração será descartada. Isso não pode ser desfeito.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Este conflito já foi resolvido.</string>
 </resources>

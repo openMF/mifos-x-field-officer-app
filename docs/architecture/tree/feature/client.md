@@ -1,9 +1,9 @@
 # `feature/client/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 150 tracked files — 110× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
+> **Measured:** 151 tracked files — 111× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
 
-**110 Kotlin files** — 25 screen(s), 25 ViewModel(s).
+**111 Kotlin files** — 25 screen(s), 25 ViewModel(s).
 
 Screens: `ClientAddAddressScreen`, `ClientAddIdentifierScreen`, `ClientAddressScreen`, `ClientApplyNewScreen`, `ClientClosureScreen`, `ClientCollateralDetailsScreen`, `ClientCollateralScreen`, `ClientDefaultAccountScreen`, `ClientDepositAccountsScreen`, `ClientDetailsScreen`, `ClientDocumentPreviewScreen`, `ClientEditDetailsScreen`, `ClientEditProfileScreen`, `ClientGeneralScreen`, `ClientIdentifiersScreen`, `ClientListScreen`, `ClientLoanAccountsScreen`, `ClientProfileScreen`, `ClientShareAccountsScreen`, `ClientSignatureScreen`, `ClientStaffScreen`, `ClientTransferScreen`, `CreateNewClientScreen`, `FixedDepositApplicationScreen`, `ShareApplicationScreen`
 
@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `Client
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=fa933b8c464223b552c6a0630fd6b1a48335b98a -->
+<!-- api-docs:begin module=feature/client sha=101f3ff25ad0f3fcef7de67240771a41d6342688 -->
 ## API reference
 
-_Generated from `feature/client` at tree `fa933b8c4642` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `101f3ff25ad0` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

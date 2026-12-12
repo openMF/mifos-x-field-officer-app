@@ -270,4 +270,6 @@
         <item quantity="one">%1$d cliente</item>
         <item quantity="other">%1$d clientes</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">Enviando cambios</string>
+    <string name="feature_home_d6_sync_cd_downloading">Descargando para sin conexión</string>
 </resources>

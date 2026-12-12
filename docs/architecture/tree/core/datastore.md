@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATASTORE.md`
-> **Measured:** 18 Kotlin files, 6 test files
+> **Measured:** 19 Kotlin files, 6 test files
 
 ## Principal types
 
-`AppLockStore`, `AppReviewPromptState`, `AppReviewPromptStore`, `CollectionLogStore`, `DocumentListPreferencesStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `OfflineSyncSettingsStore`, `RecentSearchStore`, `SettingsAppLockStore`, `SettingsAppReviewPromptStore`, `SettingsCollectionLogStore`, `SettingsDocumentListPreferencesStore`, `SettingsOfflineSyncSettingsStore`  …and 3 more
+`AppLockStore`, `AppReviewPromptState`, `AppReviewPromptStore`, `CollectionLogStore`, `DocumentListPreferencesStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `LastSentStore`, `OfflineSyncSettingsStore`, `RecentSearchStore`, `SettingsAppLockStore`, `SettingsAppReviewPromptStore`, `SettingsCollectionLogStore`, `SettingsDocumentListPreferencesStore`  …and 5 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/datastore sha=3baddfc3fb4094bb9f5a62af464f0a8213047f26 -->
+<!-- api-docs:begin module=core/datastore sha=3a4570fda318e4ed08632105c2e30390ce19c1b4 -->
 ## API reference
 
-_Generated from `core/datastore` at tree `3baddfc3fb40` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/datastore` at tree `3a4570fda318` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/applock/AppLockStore.kt`
@@ -99,7 +99,7 @@ class SettingsCollectionLogStore(private val plainSettings: Settings) : Collecti
 ```
 `Settings`-backed: one JSON key per day, plus an index of the days kept.
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:59</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:62</code></summary>
 
 ```kotlin
     }
@@ -170,7 +170,7 @@ class SettingsDocumentListPreferencesStore(private val plainSettings: Settings) 
 ```
 `Settings`-backed, on the same plain store as the other device preferences.
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:61</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:64</code></summary>
 
 ```kotlin
     single<CollectionLogStore> { SettingsCollectionLogStore(plainSettings = get<Settings>(named("plain"))) }
@@ -178,6 +178,49 @@ class SettingsDocumentListPreferencesStore(private val plainSettings: Settings) 
         SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
     }
 }
+```
+
+</details>
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/offline/LastSentStore.kt`
+
+```kotlin
+interface LastSentStore
+```
+When this phone last had nothing left to send (D6 "Last sent 10:42"). The outbox does not keep sent rows in its live feed, so the time is recorded here by the app-wide tracker the moment the outbox empties after a send.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/LastSentTracker.kt:36</code></summary>
+
+```kotlin
+    private val scope: CoroutineScope,
+    private val inventory: DraftInventory,
+    private val store: LastSentStore,
+    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+) {
+    /** The last time a change was sent, epoch millis; null before the first send. */
+    val lastSentAtMs: StateFlow<Long?> get() = store.lastSentAtMs
+```
+
+</details>
+
+- `val lastSentAtMs: StateFlow<Long?>` — The last time the outbox emptied after a send, epoch millis; null until the first send.
+- `fun record(atMs: Long)` — Records `atMs` as the last time everything was sent.
+
+```kotlin
+class SettingsLastSentStore(private val plainSettings: Settings) : LastSentStore
+```
+`LastSentStore` on multiplatform-settings, like `SettingsOfflineSyncSettingsStore`.
+
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:54</code></summary>
+
+```kotlin
+    }
+    single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
+    single<LastSentStore> { SettingsLastSentStore(plainSettings = get<Settings>(named("plain"))) }
+    single<AppLockStore> {
+        SettingsAppLockStore(
+            plainSettings = get<Settings>(named("plain")),
+            secureSettings = get<Settings>(named("secure")),
 ```
 
 </details>
@@ -423,5 +466,5 @@ class SettingsRecentSearchStore(private val plainSettings: Settings) : RecentSea
 
 ---
 
-_17 type(s), 41 function(s)/property(ies); 55 carry KDoc at source; 0 authored example(s); 17 live call site(s)._
+_19 type(s), 43 function(s)/property(ies); 59 carry KDoc at source; 0 authored example(s); 19 live call site(s)._
 <!-- api-docs:end -->

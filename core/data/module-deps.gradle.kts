@@ -26,8 +26,10 @@
 dependencies {
     val libs = project.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
-    // worker-kmp core — Settings → Offline sync runs as a durable background job
-    // (kpt.core.data.offline.work.OfflineSyncWorker), registered in cmp-shared/ForkWorkerDeclarations.kt.
+    // worker-kmp core — Settings → Offline sync's OfflineSyncWorker IS a CoroutineWorker
+    // (registered in cmp-shared/ForkWorkerDeclarations.kt), so this module defines the worker.
+    // The SCHEDULING of it goes through the sync/ WorkScheduler façade from feature/offlinesync
+    // (which sits above sync/): core/data cannot depend on sync/ — sync/ api(core:data) already.
     "commonMainImplementation"(libs.findLibrary("worker-kmp").get())
     // Kermit, for the command repositories' and UserLogoutManagerImpl's diagnostic logging.
     "commonMainImplementation"(libs.findLibrary("kermit-logging").get())

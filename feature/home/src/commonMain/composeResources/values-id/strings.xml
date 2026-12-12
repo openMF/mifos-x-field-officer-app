@@ -261,4 +261,6 @@
     <plurals name="feature_home_d4_portfolio_clients">
         <item quantity="other">%1$d nasabah</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">Mengirim perubahan</string>
+    <string name="feature_home_d6_sync_cd_downloading">Mengunduh untuk offline</string>
 </resources>

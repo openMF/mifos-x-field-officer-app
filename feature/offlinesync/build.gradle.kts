@@ -17,12 +17,17 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.data)
             implementation(projects.core.model)
+            // sync/ — the WorkScheduler façade. DefaultOfflineSyncScheduler schedules OfflineSyncWorker
+            // through it (never raw worker-kmp). sync/ sits above core/data, so this lands here, not there.
+            implementation(projects.sync)
             // The first-run screen's brand band (BrandBand / BrandPane, shared with sign-in and the app lock).
             implementation(projects.core.ui)
             implementation(libs.koin.compose.navigation)
             implementation(libs.jb.compose.ui)
             implementation(libs.jb.compose.foundation)
             implementation(libs.jb.compose.material3)
+            // D6 sync surfaces: cloud / sync / storage icons (as feature/home).
+            implementation(libs.jb.compose.materialIconsExtended)
             implementation(libs.jb.compose.componentsResources)
             implementation(libs.jb.compose.uiToolingPreview)
             implementation(libs.kotlinx.serialization.json)

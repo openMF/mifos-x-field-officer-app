@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=f8e43141f4bf6b076b053b1e46f2c66442a61aa6 -->
+<!-- api-docs:begin module=feature/home sha=3b4e1bc86164571c90676c337b8a176665646bab -->
 ## API reference
 
-_Generated from `feature/home` at tree `f8e43141f4bf` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `3b4e1bc86164` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -87,7 +87,7 @@ enum class AllAction(val section: AllActionSection, val feature: AppFeature, val
 ```
 Every action All actions can offer ("All actions" frame), each with the catalogue permission it needs — a user sees only the ones they hold (hide, never disable) AND the product scope list says the app implements (`ProductScope`, the permission SoT). The frame's Pay client charge, Add collateral and Add guarantor are backlog there, so they are not offered. Actions that act on a client ask which client first, through Search.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:370</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:381</code></summary>
 
 ```kotlin
     val recent: List<RecentRecord> = emptyList(),
@@ -139,7 +139,7 @@ data class HomeGreeting(
 ```
 The greeting and the day line under it.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:243</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:245</code></summary>
 
 ```kotlin
     compact: Boolean,
@@ -158,7 +158,7 @@ sealed interface NextStop
 ```
 The next centre meeting (ui.yaml#next_stop_card), or the day with none. Fineract's collection sheet has no per-centre total, so `due` and `clients` are the DAY's (gap 1, 2026-12-09).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:245</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:247</code></summary>
 
 ```kotlin
     HomeGreeting(state.greeting, hour, compact)
@@ -196,16 +196,16 @@ data class Attention(val overdue: CountAmount?, val dueToday: CountAmount?, val 
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:433</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:437</code></summary>
 
 ```kotlin
 @Composable
 internal fun NeedsAttention(
     attention: Attention,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-    onOpenMissingKyc: () -> Unit = {},
-) {
+    // Null when the user lacks COLLECT: the overdue / due-today rows then open nothing (they route to
+    // the collection sheet, which needs that permission — device 2026-12-12, a non-collect user was
+    // taken into the collection sheet). The counts still show; the rows are just not tappable.
+    onOpen: (() -> Unit)?,
 ```
 
 </details>
@@ -329,7 +329,7 @@ data class HomeReport(val name: String)
 ```
 A report the user can run. Fineract has no pins, so Home lists the first three runnable reports; reports run on the server only, so offline each says it needs the network.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:302</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:308</code></summary>
 
 ```kotlin
 @Composable
@@ -348,7 +348,7 @@ enum class SearchHint
 ```
 Which hint the search bar shows — from what the user can do, never from a role name.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:90</code></summary>
 
 ```kotlin
 @Composable
@@ -367,16 +367,16 @@ enum class SyncIcon
 ```
 The sync icon's state (ui.yaml#search_bar.sync_icon).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:178</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:174</code></summary>
 
 ```kotlin
-    val finance = LocalFinanceColors.current
-    val description = when (sync.icon) {
-        SyncIcon.Synced -> stringResource(Res.string.feature_home_d4_sync_cd_synced)
-        SyncIcon.Waiting ->
-            pluralStringResource(Res.plurals.feature_home_d4_sync_cd_waiting, sync.waiting, sync.waiting)
-        SyncIcon.Offline -> stringResource(Res.string.feature_home_d4_sync_cd_offline)
-        SyncIcon.Failed -> stringResource(Res.string.feature_home_d4_sync_cd_failed)
+@Composable
+private fun syncIconDescription(sync: SyncStatus): String = when (sync.icon) {
+    SyncIcon.Synced -> stringResource(Res.string.feature_home_d4_sync_cd_synced)
+    SyncIcon.Waiting -> pluralStringResource(Res.plurals.feature_home_d4_sync_cd_waiting, sync.waiting, sync.waiting)
+    SyncIcon.Offline -> stringResource(Res.string.feature_home_d4_sync_cd_offline)
+    SyncIcon.Failed -> stringResource(Res.string.feature_home_d4_sync_cd_failed)
+    SyncIcon.Sending -> stringResource(Res.string.feature_home_d6_sync_cd_sending)
 ```
 
 </details>
@@ -424,7 +424,7 @@ enum class HomeQuickAction
 ```
 Every quick action, in Your actions order — each shown only with its catalogue permission (no role).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:248</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:250</code></summary>
 
 ```kotlin
             stop = stop,
@@ -481,7 +481,7 @@ sealed interface HomeNavigation
 ```
 Where a tap leaves Home; the nav graph owns the destinations.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/AllActions.kt:100</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/AllActions.kt:101</code></summary>
 
 ```kotlin
 
@@ -514,7 +514,7 @@ object HomeTags
 ```
 The D4 Home's test tags — the `testTag` values in home ui.yaml#components; change one there, change it here.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:123</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:125</code></summary>
 
 ```kotlin
     Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -679,14 +679,14 @@ fun GlobalSearchBar(
 ```
 The collapsed end of global search: `collapsed` draws the screen's own bar or icon and calls `open` on tap. The expanded view animates from where this sits.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:170</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:172</code></summary>
 
 ```kotlin
     }
     if (search != null && state.searchable) {
         GlobalSearchBar(search) { open -> bar(open) }
     } else {
-        bar({ onNavigate(HomeNavigation.Search) }.takeIf { state.searchable })
+        bar({ onNavigate(HomeNavigation.Search()) }.takeIf { state.searchable })
     }
     Spacer(Modifier.height(8.dp))
 ```
@@ -800,7 +800,7 @@ enum class SearchView
 ```
 What the screen shows under the field (search ui.yaml#states).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchScreen.kt:132</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchScreen.kt:141</code></summary>
 
 ```kotlin
         modifier = Modifier.fillMaxWidth(),

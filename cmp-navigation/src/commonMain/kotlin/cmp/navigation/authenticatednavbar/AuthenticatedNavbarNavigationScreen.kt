@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -43,7 +44,6 @@ import cmp.navigation.ui.KptRootScaffold
 import cmp.navigation.ui.ScaffoldNavigationData
 import cmp.navigation.ui.logDestinationChanged
 import cmp.navigation.ui.rememberKptNavController
-import cmp.navigation.utils.toObjectNavigationRoute
 import io.github.mobilebytelabs.kmptoolkit.firebase.compose.rememberAnalyticsHelper
 import kotlinx.collections.immutable.toImmutableList
 import kpt.core.base.data.infra.NetworkMonitor
@@ -157,7 +157,7 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
                 }
             },
             shouldShowNavigation = isTabRoot,
-            keepsSideNavigation = navBackStackEntry.isCurrentRoute(SEARCH_ROUTE),
+            keepsSideNavigation = navBackStackEntry.isOnSearch(),
             // Named tabs. The app being ported labels all four (Home · Clients · Centers · Groups)
             // and a field officer picks between them by name, not by a monochrome glyph.
             showLabels = true,
@@ -271,8 +271,9 @@ private fun NavController.navigateToTabOrRoot(
     }
 }
 
-/** Search's route string, to keep the rail or drawer beside it. */
-private val SEARCH_ROUTE: String = SearchRoute.toObjectNavigationRoute()
+/** On the Search destination (any SearchRoute arg), to keep the rail or drawer beside it. */
+private fun NavBackStackEntry?.isOnSearch(): Boolean =
+    this?.destination?.hierarchy?.any { it.hasRoute<SearchRoute>() } == true
 
 private fun NavBackStackEntry?.isCurrentRoute(route: String): Boolean = this
     ?.destination

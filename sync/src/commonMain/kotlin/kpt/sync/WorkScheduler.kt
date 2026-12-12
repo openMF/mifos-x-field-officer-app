@@ -7,8 +7,11 @@
  *
  * See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
  */
+@file:OptIn(io.github.mobilebytelabs.worker.ExperimentalWorkerApi::class)
+
 package kpt.sync
 
+import io.github.mobilebytelabs.worker.CoroutineWorker
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 
@@ -100,4 +103,76 @@ public interface WorkScheduler {
 
     /** Cancel every enqueued work unit carrying [tag] (e.g. all bill-reminder notifications). */
     public suspend fun cancelWorkByTag(tag: String)
+
+    /**
+     * Enqueue a one-shot UNIQUE data-sync worker — [workerClassName] is a `CoroutineWorker`
+     * subclass's simple name, the identifier worker-kmp resolves a worker by. Prefer the reified
+     * [enqueueUniqueData] overload, which fills it from the type.
+     *
+     * [uniqueName] is also added as a tag, so [cancelWorkByTag] cancels this work; [policy] decides
+     * what happens when work under [uniqueName] is already pending (default [UniqueWorkPolicy.KEEP] —
+     * the running job drains the new work itself).
+     */
+    public suspend fun enqueueUniqueData(
+        workerClassName: String,
+        uniqueName: String,
+        constraints: WorkConstraints = WorkConstraints(),
+        input: Map<String, Any?> = emptyMap(),
+        policy: UniqueWorkPolicy = UniqueWorkPolicy.KEEP,
+        tags: List<String> = emptyList(),
+    ): WorkHandle
+
+    /**
+     * Schedule a UNIQUE PERIODIC data-sync worker [workerClassName] every [interval], UPDATE-ing the
+     * existing schedule in place — so calling this on every app start neither resets the period nor
+     * stacks duplicates. [uniqueName] is added as a tag → [cancelWorkByTag] cancels it. Prefer the
+     * reified [schedulePeriodicData] overload.
+     */
+    public suspend fun schedulePeriodicData(
+        workerClassName: String,
+        uniqueName: String,
+        interval: Duration,
+        constraints: WorkConstraints = WorkConstraints(),
+        input: Map<String, Any?> = emptyMap(),
+        tags: List<String> = emptyList(),
+    ): WorkHandle
 }
+
+/**
+ * Reified [WorkScheduler.enqueueUniqueData]: fills `workerClassName` from [T]'s simple name (the
+ * identifier worker-kmp resolves a worker by), so a consumer schedules its own worker type-safely
+ * without naming the string or importing worker-kmp's scheduling API.
+ */
+public suspend inline fun <reified T : CoroutineWorker> WorkScheduler.enqueueUniqueData(
+    uniqueName: String,
+    constraints: WorkConstraints = WorkConstraints(),
+    input: Map<String, Any?> = emptyMap(),
+    policy: UniqueWorkPolicy = UniqueWorkPolicy.KEEP,
+    tags: List<String> = emptyList(),
+): WorkHandle = enqueueUniqueData(
+    workerClassName = T::class.simpleName ?: "Unknown",
+    uniqueName = uniqueName,
+    constraints = constraints,
+    input = input,
+    policy = policy,
+    tags = tags,
+)
+
+/**
+ * Reified [WorkScheduler.schedulePeriodicData]: fills `workerClassName` from [T]'s simple name, so a
+ * consumer schedules its own periodic worker type-safely without naming the string.
+ */
+public suspend inline fun <reified T : CoroutineWorker> WorkScheduler.schedulePeriodicData(
+    uniqueName: String,
+    interval: Duration,
+    constraints: WorkConstraints = WorkConstraints(),
+    input: Map<String, Any?> = emptyMap(),
+    tags: List<String> = emptyList(),
+): WorkHandle = schedulePeriodicData(
+    workerClassName = T::class.simpleName ?: "Unknown",
+    uniqueName = uniqueName,
+    interval = interval,
+    constraints = constraints,
+    input = input,
+    tags = tags,
+)

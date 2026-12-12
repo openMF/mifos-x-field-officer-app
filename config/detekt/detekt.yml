@@ -483,6 +483,7 @@ performance:
     excludes:
       [
         "**/tools/*-ksp/**",
+        "**/sync/src/commonMain/kotlin/kpt/sync/infra/**",
         "**/test/**",
         "**/androidTest/**",
         "**/commonTest/**",

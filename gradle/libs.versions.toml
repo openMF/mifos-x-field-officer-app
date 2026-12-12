@@ -179,7 +179,11 @@ sqlcipherAndroid = "4.19.1"
 #   NOTE: that release body lists `cmp-`-prefixed module names (`cmp-worker-kmp`, ...). Those are
 #   NOT published — `cmp-worker-kmp` has no pom and no maven-metadata on Central. The real, and
 #   only, coordinates remain the un-prefixed ones used below.
-worker-version = "4.0.7"
+# 4.0.8: makes the WorkerCodegen Gradle tasks configuration-cache compatible (typed DefaultTask
+#   subclasses, inputs as lazy providers, zero Project capture in @TaskAction) — stops
+#   ":sync:workerKmpAppCodegen{Web,AutoShim}" forcing "Configuration cache entry discarded" every
+#   build. See https://github.com/MobileByteLabs/worker-kmp/releases/tag/v4.0.8.
+worker-version = "4.0.8"
 # KMPNotifier — Kotlin Multiplatform local + push notifications (Android/iOS/Desktop/Web).
 kmpnotifier = "2.0.0"
 

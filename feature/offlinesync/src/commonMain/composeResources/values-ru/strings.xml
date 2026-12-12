@@ -160,4 +160,77 @@
         <item quantity="one">%1$d клиент</item>
         <item quantity="other">%1$d клиентов</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Синхронизация и офлайн</string>
+    <string name="feature_offlinesync_d6_close">Закрыть</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Всё отправлено</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d изменение ждёт отправки</item>
+        <item quantity="other">%1$d изменений ждут отправки</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">Отправка %1$d из %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">Вы офлайн</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Изменения остаются на этом телефоне и отправятся, когда вы снова будете в сети</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d изменение не удалось отправить</item>
+        <item quantity="other">%1$d изменений не удалось отправить</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Загрузка для работы офлайн</string>
+    <string name="feature_offlinesync_d6_last_sent">Последняя отправка %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Отправляются сами, пока вы в сети</string>
+    <string name="feature_offlinesync_d6_sync_now">Синхронизировать</string>
+    <string name="feature_offlinesync_d6_sending_button">Отправка…</string>
+    <string name="feature_offlinesync_d6_no_connection">Нет подключения</string>
+    <string name="feature_offlinesync_d6_waiting_header">Ждут отправки</string>
+    <string name="feature_offlinesync_d6_see_all">Показать все (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Ждёт</string>
+    <string name="feature_offlinesync_d6_chip_sending">Отправка</string>
+    <string name="feature_offlinesync_d6_chip_failed">Ошибка</string>
+    <string name="feature_offlinesync_d6_retry">Повторить</string>
+    <string name="feature_offlinesync_d6_open">Открыть</string>
+    <string name="feature_offlinesync_d6_discard">Удалить…</string>
+    <string name="feature_offlinesync_d6_more">Ещё</string>
+    <string name="feature_offlinesync_d6_saved_at">Сохранено %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Сохранённое изменение · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d изменение также отредактировано на сервере</item>
+        <item quantity="other">%1$d изменений также отредактированы на сервере</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Проверить</string>
+    <string name="feature_offlinesync_d6_offline_header">Данные офлайн</string>
+    <string name="feature_offlinesync_d6_ready_offline">Готово офлайн: центров %1$d · групп %2$d · клиентов %3$d</string>
+    <string name="feature_offlinesync_d6_last_download">Последняя загрузка %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Последняя загрузка %1$s — загрузите снова перед выходом</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Ничего не загружено — выберите центры для работы офлайн</string>
+    <string name="feature_offlinesync_d6_download_now">Загрузить сейчас</string>
+    <string name="feature_offlinesync_d6_choose">Выбрать, что загрузить</string>
+    <string name="feature_offlinesync_d6_downloading">Загрузка %1$d из %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">Отмена</string>
+    <string name="feature_offlinesync_d6_low_storage">Мало памяти на телефоне — загрузка может не удаться. Освободите место или загрузите меньше центров.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Синхронизация и черновики</string>
+    <string name="feature_offlinesync_d6_back">Назад</string>
+    <string name="feature_offlinesync_d6_section_attention">Требует внимания · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Отправка · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Сохранено на этом телефоне · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s также отредактировано на сервере</string>
+    <string name="feature_offlinesync_d6_empty_title">Ничего не ждёт</string>
+    <string name="feature_offlinesync_d6_empty_body">Всё на сервере.</string>
+    <string name="feature_offlinesync_d6_prune">Удалить старые черновики</string>
+    <string name="feature_offlinesync_d6_discard_title">Удалить это изменение?</string>
+    <string name="feature_offlinesync_d6_discard_body">Оно не было отправлено, и его нельзя восстановить.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Удалить</string>
+    <string name="feature_offlinesync_d6_conflict_title">Изменено на сервере</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Отредактировано на сервере %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Показаны только отличающиеся поля.</string>
+    <string name="feature_offlinesync_d6_yours">Ваше</string>
+    <string name="feature_offlinesync_d6_on_server">На сервере</string>
+    <string name="feature_offlinesync_d6_your_change">Ваше изменение</string>
+    <string name="feature_offlinesync_d6_server_version">Версия сервера</string>
+    <string name="feature_offlinesync_d6_keep_mine">Оставить моё</string>
+    <string name="feature_offlinesync_d6_use_server">Использовать версию сервера</string>
+    <string name="feature_offlinesync_d6_open_form">Открыть форму</string>
+    <string name="feature_offlinesync_d6_use_server_title">Использовать версию сервера?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Ваше изменение будет удалено. Это нельзя отменить.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Этот конфликт уже решён.</string>
 </resources>

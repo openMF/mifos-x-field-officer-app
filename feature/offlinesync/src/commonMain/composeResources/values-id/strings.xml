@@ -127,4 +127,77 @@
         <item quantity="one">%1$d nasabah</item>
         <item quantity="other">%1$d nasabah</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Sinkron &amp; offline</string>
+    <string name="feature_offlinesync_d6_close">Tutup</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Semua sudah terkirim</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d perubahan menunggu dikirim</item>
+        <item quantity="other">%1$d perubahan menunggu dikirim</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">Mengirim %1$d dari %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">Anda sedang offline</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Perubahan tetap di ponsel ini dan dikirim saat Anda online lagi</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d perubahan tidak dapat dikirim</item>
+        <item quantity="other">%1$d perubahan tidak dapat dikirim</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Mengunduh untuk offline</string>
+    <string name="feature_offlinesync_d6_last_sent">Terakhir dikirim %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Terkirim otomatis selama Anda online</string>
+    <string name="feature_offlinesync_d6_sync_now">Sinkronkan sekarang</string>
+    <string name="feature_offlinesync_d6_sending_button">Mengirim…</string>
+    <string name="feature_offlinesync_d6_no_connection">Tidak ada koneksi</string>
+    <string name="feature_offlinesync_d6_waiting_header">Menunggu dikirim</string>
+    <string name="feature_offlinesync_d6_see_all">Lihat semua (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Menunggu</string>
+    <string name="feature_offlinesync_d6_chip_sending">Mengirim</string>
+    <string name="feature_offlinesync_d6_chip_failed">Gagal</string>
+    <string name="feature_offlinesync_d6_retry">Coba lagi</string>
+    <string name="feature_offlinesync_d6_open">Buka</string>
+    <string name="feature_offlinesync_d6_discard">Buang…</string>
+    <string name="feature_offlinesync_d6_more">Opsi lainnya</string>
+    <string name="feature_offlinesync_d6_saved_at">Disimpan %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Perubahan tersimpan · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d perubahan juga diedit di server</item>
+        <item quantity="other">%1$d perubahan juga diedit di server</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Tinjau</string>
+    <string name="feature_offlinesync_d6_offline_header">Data offline</string>
+    <string name="feature_offlinesync_d6_ready_offline">Siap offline: %1$d sentra · %2$d kelompok · %3$d nasabah</string>
+    <string name="feature_offlinesync_d6_last_download">Unduhan terakhir %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Unduhan terakhir %1$s — unduh lagi sebelum berangkat</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Belum ada yang diunduh — pilih sentra untuk bekerja offline</string>
+    <string name="feature_offlinesync_d6_download_now">Unduh sekarang</string>
+    <string name="feature_offlinesync_d6_choose">Pilih yang akan diunduh</string>
+    <string name="feature_offlinesync_d6_downloading">Mengunduh %1$d dari %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">Batal</string>
+    <string name="feature_offlinesync_d6_low_storage">Penyimpanan ponsel hampir penuh — unduhan bisa gagal. Kosongkan ruang atau unduh lebih sedikit sentra.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Sinkron &amp; draf</string>
+    <string name="feature_offlinesync_d6_back">Kembali</string>
+    <string name="feature_offlinesync_d6_section_attention">Perlu perhatian · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Mengirim · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Tersimpan di ponsel ini · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s juga diedit di server</string>
+    <string name="feature_offlinesync_d6_empty_title">Tidak ada yang menunggu</string>
+    <string name="feature_offlinesync_d6_empty_body">Semua sudah ada di server.</string>
+    <string name="feature_offlinesync_d6_prune">Hapus draf lama</string>
+    <string name="feature_offlinesync_d6_discard_title">Buang perubahan ini?</string>
+    <string name="feature_offlinesync_d6_discard_body">Belum pernah dikirim dan tidak dapat dipulihkan.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Buang</string>
+    <string name="feature_offlinesync_d6_conflict_title">Diubah di server</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Diedit di server %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Hanya kolom yang berbeda yang ditampilkan.</string>
+    <string name="feature_offlinesync_d6_yours">Milik Anda</string>
+    <string name="feature_offlinesync_d6_on_server">Di server</string>
+    <string name="feature_offlinesync_d6_your_change">Perubahan Anda</string>
+    <string name="feature_offlinesync_d6_server_version">Versi server</string>
+    <string name="feature_offlinesync_d6_keep_mine">Pertahankan milik saya</string>
+    <string name="feature_offlinesync_d6_use_server">Gunakan versi server</string>
+    <string name="feature_offlinesync_d6_open_form">Buka formulir</string>
+    <string name="feature_offlinesync_d6_use_server_title">Gunakan versi server?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Perubahan Anda akan dibuang. Ini tidak dapat dibatalkan.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Konflik ini sudah diselesaikan.</string>
 </resources>

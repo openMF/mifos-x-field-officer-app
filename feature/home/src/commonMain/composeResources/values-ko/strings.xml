@@ -261,4 +261,6 @@
     <plurals name="feature_home_d4_portfolio_clients">
         <item quantity="other">고객 %1$d명</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">변경 사항 전송 중</string>
+    <string name="feature_home_d6_sync_cd_downloading">오프라인용으로 다운로드 중</string>
 </resources>

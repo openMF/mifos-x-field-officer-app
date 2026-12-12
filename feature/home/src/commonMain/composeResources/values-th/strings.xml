@@ -261,4 +261,6 @@
     <plurals name="feature_home_d4_portfolio_clients">
         <item quantity="other">ลูกค้า %1$d ราย</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">กำลังส่งการเปลี่ยนแปลง</string>
+    <string name="feature_home_d6_sync_cd_downloading">กำลังดาวน์โหลดสำหรับออฟไลน์</string>
 </resources>

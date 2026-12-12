@@ -269,4 +269,6 @@
         <item quantity="one">%1$d müşteri</item>
         <item quantity="other">%1$d müşteri</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">Değişiklikler gönderiliyor</string>
+    <string name="feature_home_d6_sync_cd_downloading">Çevrimdışı için indiriliyor</string>
 </resources>
