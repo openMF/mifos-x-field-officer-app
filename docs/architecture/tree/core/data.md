@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 190 Kotlin files, 39 test files
+> **Measured:** 194 Kotlin files, 41 test files
 
 ## Codegen contracts owned here
 

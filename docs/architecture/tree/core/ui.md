@@ -2,13 +2,13 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 109 Kotlin files, 3 test files
+> **Measured:** 110 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
 ## Principal types
 
-`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`, `KptPullToRefreshState`, `LottieConstants`  …and 20 more
+`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DatatableTestTags`, `DevicePreview`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`, `KptPullToRefreshState`  …and 21 more
 
 <!-- scaffold:end -->
 
