@@ -16,6 +16,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.datatable.DatatableField
+import kpt.core.model.datatable.DatatableFieldType
+import kpt.core.model.datatable.DatatableForm
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.Currency
 import kpt.core.model.objects.account.loan.RepaymentSchedule
@@ -26,6 +29,7 @@ import kpt.core.model.objects.template.loan.InterestTypeOptions
 import kpt.core.model.objects.template.loan.RepaymentFrequencyTypeOptions
 import kpt.core.model.objects.template.loan.TermFrequencyTypeOptions
 import kpt.core.model.objects.template.loan.TransactionProcessingStrategyOptions
+import kpt.core.ui.datatable.DatatableTestTags
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -58,6 +62,14 @@ class NewLoanApplicationScreenUiTest {
             numbers = LoanField.requiredPositive.associateWith { "12" },
             schedule = schedule,
         )
+
+    private val contacto = DatatableForm(
+        name = CONTACTO,
+        fields = listOf(
+            field("TELEFONO_CELULAR", DatatableFieldType.TEXT_LINE, maxLength = 10),
+            field("CASA_PROPIA", DatatableFieldType.BOOLEAN, maxLength = null),
+        ),
+    )
 
     private fun schedule() = RepaymentSchedule(
         currency = Currency(code = "USD", decimalPlaces = 2),
@@ -265,12 +277,74 @@ class NewLoanApplicationScreenUiTest {
     }
 
     @Test
+    fun aDatatableStepNamesItsTableAndDrawsOneInputPerField() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.DETAILS).copy(step = DatatableStep(CONTACTO), datatables = listOf(contacto)),
+                    products,
+                    onAction = {},
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.STEP_HEADER).assertIsDisplayed()
+        onNodeWithTag(NewLoanApplicationTestTags.datatable(CONTACTO)).assertIsDisplayed()
+        contacto.fields.forEach { onNodeWithTag(DatatableTestTags.field(CONTACTO, it.name)).assertExists() }
+    }
+
+    @Test
+    fun nextOnADatatableStepMovesOnRatherThanSubmitting() = runComposeUiTest {
+        val sent = mutableListOf<NewLoanApplicationAction>()
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.DETAILS).copy(step = DatatableStep(CONTACTO), datatables = listOf(contacto)),
+                    products,
+                    onAction = { sent += it },
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.NEXT).assertIsDisplayed().performClick()
+        assertEquals(listOf<NewLoanApplicationAction>(NewLoanApplicationAction.OnNext), sent)
+    }
+
+    @Test
+    fun thePreviewSummarisesEachDatatable() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                NewLoanApplicationContent(
+                    onStep(LoanStep.PREVIEW, schedule()).copy(
+                        datatables = listOf(contacto),
+                        datatableValues = mapOf(CONTACTO to mapOf("TELEFONO_CELULAR" to "4431234567")),
+                    ),
+                    products,
+                    onAction = {},
+                )
+            }
+        }
+        onNodeWithTag(NewLoanApplicationTestTags.DATATABLE_SUMMARY).assertExists()
+    }
+
+    @Test
     fun theDeadChargesPageIsNotInTheWizard() = runComposeUiTest {
         // `LoansPayload` carries no charges and no collateral, so the original's Charges page and
         // collateral dialogs discarded everything the officer entered. Four steps, not five.
         assertEquals(
             listOf("DETAILS", "TERMS", "SCHEDULE", "PREVIEW"),
             LoanStep.entries.map { it.name },
+        )
+    }
+
+    private companion object {
+        const val CONTACTO = "DATOS_CONTACTO"
+
+        fun field(name: String, type: DatatableFieldType, maxLength: Int?) = DatatableField(
+            name = name,
+            label = name,
+            type = type,
+            required = false,
+            maxLength = maxLength,
+            options = emptyList(),
         )
     }
 }

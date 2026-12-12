@@ -23,10 +23,27 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbu
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/loan sha=2e81aba5e66a821eb1900a363eb951f8b8650c1f -->
+### Entity datatable checks in the new loan application
+
+The individual loan wizard (`newloan/`) asks for the datatables the chosen product's entity checks
+require. Fineract returns them in the loan template's `datatables` array, so no extra call is made and
+the forms are cached with the template.
+
+* `LoanTemplate.requiredDatatables()` (`core/data`) turns each table into a `DatatableForm`, leaving out
+  the primary key, `loan_id` and the audit timestamps.
+* The steps are Details, Terms, Schedule, one `DatatableStep` per form with fields, then Preview.
+  A form with no fields gets no step.
+* Next validates the current datatable step with `DatatableForm.validate`; submit validates every
+  form and lands on the first step with a refused field.
+* The payload carries one `DatatableEntry` per checked table, including tables with no fields, inside
+  the loan create request. Fineract rejects a loan with a missing checked entry, so the values cannot
+  be posted after creation.
+* The inputs are drawn by `DatatableFormFields` in `core/ui`. Datatable input is part of the draft.
+
+<!-- api-docs:begin module=feature/loan sha=b664c0b070e54d6ab2a35caf5a0261339a040ec7 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `2e81aba5e66a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `b664c0b070e5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

@@ -28,8 +28,13 @@ import kpt.core.base.store.submit.draft.SavedFormDraft
 import kpt.core.base.store.submit.draft.isOffline
 import kpt.core.base.store.submit.draft.offlineWhenUnsent
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.datatable.toEntry
+import kpt.core.data.datatable.validate
 import kpt.core.data.loan.LoanCommandRepository
 import kpt.core.data.loan.LoanRepository
+import kpt.core.data.loan.requiredDatatables
+import kpt.core.model.datatable.DatatableFieldError
+import kpt.core.model.datatable.DatatableForm
 import kpt.core.model.draft.CreateForm
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.LoanApplicationInput
@@ -168,6 +173,7 @@ internal class NewLoanApplicationViewModel(
             is NewLoanApplicationAction.OnDateChanged,
             is NewLoanApplicationAction.OpenDatePicker,
             NewLoanApplicationAction.CloseDatePicker,
+            is NewLoanApplicationAction.OnDatatableValueChanged,
             -> handleFormEdit(action)
 
             NewLoanApplicationAction.OnNext -> advance()
@@ -210,6 +216,9 @@ internal class NewLoanApplicationViewModel(
                     errors = emptySet(),
                     template = null,
                     schedule = null,
+                    datatables = emptyList(),
+                    datatableValues = emptyMap(),
+                    datatableErrors = emptyMap(),
                 )
                 loadTemplate(action.product.id)
             }
@@ -246,6 +255,13 @@ internal class NewLoanApplicationViewModel(
             NewLoanApplicationAction.CloseDatePicker ->
                 mutableStateFlow.value = state.copy(activeDatePicker = null)
 
+            is NewLoanApplicationAction.OnDatatableValueChanged -> mutableStateFlow.value = state.copy(
+                datatableValues = state.datatableValues +
+                    (action.table to state.datatableValues(action.table) + (action.column to action.value)),
+                datatableErrors = state.datatableErrors +
+                    (action.table to state.datatableErrors[action.table].orEmpty() - action.column),
+            )
+
             else -> Unit
         }
     }
@@ -260,10 +276,14 @@ internal class NewLoanApplicationViewModel(
             mutableStateFlow.value = if (template == null) {
                 state.copy(isLoadingTemplate = false, templateError = true)
             } else {
+                val forms = template.requiredDatatables()
                 state.copy(
                     isLoadingTemplate = false,
                     templateError = false,
                     template = template,
+                    datatables = forms,
+                    datatableValues = (restore?.datatableValues ?: state.datatableValues).keptFor(forms),
+                    datatableErrors = emptyMap(),
                     numbers = template.defaultNumbers() + restore?.numbers.orEmpty(),
                     // Prefilled by matching the template's OWN chosen value against its option
                     // list. `firstOrNull`, never `indexOfFirst` — a miss leaves the field unchosen
@@ -280,18 +300,32 @@ internal class NewLoanApplicationViewModel(
 
     /** Validate THIS step, then move on — or preview the schedule when entering that step. */
     private fun advance() {
-        val missing = state.step.missing(state)
-        mutableStateFlow.value = state.copy(errors = missing)
-        if (missing.isNotEmpty()) return
+        if (!validate(state.step)) return
 
-        val next = LoanStep.entries.getOrNull(state.step.ordinal + 1) ?: return
+        val steps = state.steps
+        val next = steps.getOrNull(steps.indexOf(state.step) + 1) ?: return
         mutableStateFlow.value = state.copy(step = next)
         if (next == LoanStep.SCHEDULE) previewSchedule()
     }
 
+    /** Records [step]'s refused fields in state and answers whether it has none. */
+    private fun validate(step: WizardStep): Boolean = when (step) {
+        is LoanStep -> {
+            val missing = step.missing(state)
+            mutableStateFlow.value = state.copy(errors = missing)
+            missing.isEmpty()
+        }
+
+        is DatatableStep -> {
+            val refused = state.form(step.table)?.validate(state.datatableValues(step.table)).orEmpty()
+            mutableStateFlow.value = state.copy(datatableErrors = state.datatableErrors + (step.table to refused))
+            refused.isEmpty()
+        }
+    }
+
     private fun retreat() {
-        // Floored at the first step. The original computed `currentStep - 1` with no guard.
-        LoanStep.entries.getOrNull(state.step.ordinal - 1)
+        val steps = state.steps
+        steps.getOrNull(steps.indexOf(state.step) - 1)
             ?.let { mutableStateFlow.value = state.copy(step = it) }
             ?: sendEvent(NewLoanApplicationEvent.NavigateBack)
     }
@@ -342,15 +376,23 @@ internal class NewLoanApplicationViewModel(
 
         // Every step re-validated, not only the last: the officer can walk BACK and empty a field.
         val missing = LoanStep.entries.flatMap { it.missing(state) }.toSet()
-        if (missing.isNotEmpty()) {
-            mutableStateFlow.value = state.copy(
-                errors = missing,
-                // Land on the earliest step that owns a missing field, so the error is visible.
-                step = LoanStep.entries.first { step -> step.missing(state).isNotEmpty() },
-            )
-        } else {
+        val refused = state.datatables
+            .associate { form -> form.name to form.validate(state.datatableValues(form.name)) }
+            .filterValues { it.isNotEmpty() }
+        if (missing.isEmpty() && refused.isEmpty()) {
             payload()?.let(::sendApplication)
+            return
         }
+        mutableStateFlow.value = state.copy(
+            errors = missing,
+            datatableErrors = refused,
+            step = state.steps.firstOrNull { step ->
+                when (step) {
+                    is LoanStep -> step.missing(state).isNotEmpty()
+                    is DatatableStep -> step.table in refused
+                }
+            } ?: state.step,
+        )
     }
 
     private fun sendApplication(payload: LoanApplicationInput) {
@@ -453,6 +495,7 @@ internal class NewLoanApplicationViewModel(
             // Blank is omitted. The original sent `""`, which Fineract stores as an external id of
             // empty string rather than as "no external id".
             externalId = state.externalId.trim().takeIf { it.isNotBlank() },
+            datatables = state.datatables.map { it.toEntry(state.datatableValues(it.name)) },
         )
     }
 
@@ -589,7 +632,7 @@ internal enum class LoanField(val affectsSchedule: Boolean = true) {
  * The validation lives HERE rather than in one submit-time check, so Next reports an error on the
  * step that owns the field. The original's `moveToNextStep()` validated nothing at all.
  */
-internal enum class LoanStep {
+internal enum class LoanStep : WizardStep {
     DETAILS {
         override fun missing(state: NewLoanApplicationState) = buildSet {
             if (state.selections[LoanField.PRODUCT] == null) add(LoanField.PRODUCT)
@@ -634,6 +677,12 @@ internal enum class LoanStep {
     }
 }
 
+/** One page of the wizard: a fixed [LoanStep] or the page of one checked datatable. */
+internal sealed interface WizardStep
+
+/** The page for the checked datatable [table], e.g. `DATOS_CONTACTO`. */
+internal data class DatatableStep(val table: String) : WizardStep
+
 /** Why a schedule preview could not be shown. Distinct from a SUBMIT failure. */
 internal sealed interface ScheduleError {
     data object Offline : ScheduleError
@@ -646,7 +695,7 @@ internal sealed interface ScheduleError {
 @OptIn(ExperimentalTime::class)
 internal data class NewLoanApplicationState(
     val clientId: Int = -1,
-    val step: LoanStep = LoanStep.DETAILS,
+    val step: WizardStep = LoanStep.DETAILS,
     val template: LoanTemplate? = null,
     val schedule: RepaymentSchedule? = null,
 
@@ -665,7 +714,29 @@ internal data class NewLoanApplicationState(
     val scheduleError: ScheduleError? = null,
     val isSubmitting: Boolean = false,
     val dialogState: DialogState? = null,
+    /** The forms for the datatables the chosen product's entity checks require, in server order. */
+    val datatables: List<DatatableForm> = emptyList(),
+    /** Raw input by datatable name, then field name. */
+    val datatableValues: Map<String, Map<String, String>> = emptyMap(),
+    /** Refused fields by datatable name, then field name. */
+    val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
 ) {
+    /** The wizard's pages: Details, Terms, Schedule, one per datatable with fields to fill, then Preview. */
+    val steps: List<WizardStep>
+        get() = buildList {
+            add(LoanStep.DETAILS)
+            add(LoanStep.TERMS)
+            add(LoanStep.SCHEDULE)
+            datatables.filter { it.fields.isNotEmpty() }.forEach { add(DatatableStep(it.name)) }
+            add(LoanStep.PREVIEW)
+        }
+
+    /** The form of datatable [table], or null when the product does not require it. */
+    fun form(table: String): DatatableForm? = datatables.firstOrNull { it.name == table }
+
+    /** The raw input entered for datatable [table], by field name. */
+    fun datatableValues(table: String): Map<String, String> = datatableValues[table].orEmpty()
+
     fun number(field: LoanField): String = numbers[field].orEmpty()
 
     fun selectionId(field: LoanField): Int? = selections[field]?.id
@@ -716,6 +787,10 @@ internal sealed interface NewLoanApplicationAction {
     data class OnToggled(val toggle: LoanToggle, val selected: Boolean) : NewLoanApplicationAction
     data class OnDateChanged(val field: LoanDate, val millis: Long) : NewLoanApplicationAction
     data class OpenDatePicker(val field: LoanDate) : NewLoanApplicationAction
+
+    /** The officer changed [column] of datatable [table] to the raw [value]. */
+    data class OnDatatableValueChanged(val table: String, val column: String, val value: String) :
+        NewLoanApplicationAction
 }
 
 /** What a loan draft keeps: the officer's input across all four steps — not the server's template. */
@@ -726,9 +801,24 @@ internal data class LoanFormSnapshot(
     val dates: Map<LoanDate, Long> = emptyMap(),
     val toggles: Map<LoanToggle, Boolean> = emptyMap(),
     val externalId: String = "",
+    /** Raw datatable input by datatable name, then field name. */
+    val datatableValues: Map<String, Map<String, String>> = emptyMap(),
 ) {
     companion object {
-        fun of(state: NewLoanApplicationState) =
-            LoanFormSnapshot(state.numbers, state.selections, state.dates, state.toggles, state.externalId)
+        fun of(state: NewLoanApplicationState) = LoanFormSnapshot(
+            state.numbers,
+            state.selections,
+            state.dates,
+            state.toggles,
+            state.externalId,
+            state.datatableValues,
+        )
     }
 }
+
+/** These values, keeping only the datatables and fields that [forms] still contain. */
+private fun Map<String, Map<String, String>>.keptFor(forms: List<DatatableForm>): Map<String, Map<String, String>> =
+    forms.associate { form ->
+        val names = form.fields.map { it.name }.toSet()
+        form.name to this[form.name].orEmpty().filterKeys { it in names }
+    }.filterValues { it.isNotEmpty() }

@@ -9,8 +9,9 @@
  */
 package kpt.core.network.mifos.loan.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kpt.core.model.datatable.DataTablePayload
+import kpt.core.model.datatable.DatatableEntry
 
 /**
  * Created by nellyk on 2/20/2016.
@@ -68,8 +69,9 @@ data class LoansPayload(
     var fundId: Int? = null,
     /** The server id of the savings account linked for repayments. */
     var linkAccountId: Int? = null,
-    /** The data tables registered for this entity. */
-    var dataTables: ArrayList<DataTablePayload>? = null,
+    /** The entries for the datatables the product's entity checks require; null when it has none. */
+    @SerialName("datatables")
+    var dataTables: List<DatatableEntry>? = null,
     /** The id an external system uses for this record, if one was set. */
     var externalId: String? = null,
 )

@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=6935cfe8609853e661aedc9513a7cd8893dbef2d -->
+<!-- api-docs:begin module=core/model sha=206f0500934557c31c0be81ba1762120c4afd0f5 -->
 ## API reference
 
-_Generated from `core/model` at tree `6935cfe86098` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `206f05009345` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -1964,6 +1964,121 @@ GENERATED twin — what every layer above `core/store` sees of `core/database`'s
 
 </details>
 
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/DatatableEntry.kt`
+
+```kotlin
+data class DatatableEntry(
+```
+One datatable row sent inside a create request's `datatables` array.
+
+<details><summary>Used in the template — <code>feature/datatable/src/commonTest/kotlin/kpt/feature/datatable/rows/DataTableRowsTest.kt:145</code></summary>
+
+```kotlin
+        }
+
+        override suspend fun deleteDatatableEntry(
+            datatable: String,
+            apptableId: Long,
+            datatableId: Long,
+        ) = error("not used here")
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/DatatableForm.kt`
+
+```kotlin
+data class DatatableForm(
+```
+A datatable an officer fills in: its registered name and the fields that take input.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:718</code></summary>
+
+```kotlin
+    val dialogState: DialogState? = null,
+    /** The forms for the datatables the chosen product's entity checks require, in server order. */
+    val datatables: List<DatatableForm> = emptyList(),
+    /** Raw input by datatable name, then field name. */
+    val datatableValues: Map<String, Map<String, String>> = emptyMap(),
+    /** Refused fields by datatable name, then field name. */
+    val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+```
+
+</details>
+
+```kotlin
+data class DatatableField(
+```
+One fillable column of a `DatatableForm`.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:69</code></summary>
+
+```kotlin
+        name = CONTACTO,
+        fields = listOf(
+            DatatableField("TELEFONO_CELULAR", "TELEFONO_CELULAR", DatatableFieldType.TEXT_LINE, false, 10, emptyList()),
+            DatatableField("CASA_PROPIA", "CASA_PROPIA", DatatableFieldType.BOOLEAN, false, null, emptyList()),
+        ),
+    )
+```
+
+</details>
+
+```kotlin
+enum class DatatableFieldType
+```
+The kinds of input a datatable column takes.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:69</code></summary>
+
+```kotlin
+        name = CONTACTO,
+        fields = listOf(
+            DatatableField("TELEFONO_CELULAR", "TELEFONO_CELULAR", DatatableFieldType.TEXT_LINE, false, 10, emptyList()),
+            DatatableField("CASA_PROPIA", "CASA_PROPIA", DatatableFieldType.BOOLEAN, false, null, emptyList()),
+        ),
+    )
+```
+
+</details>
+
+```kotlin
+data class DatatableOption(
+```
+One choice of a `DatatableFieldType.CODE` field.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt:84</code></summary>
+
+```kotlin
+        column.lowercase() in AUDIT_COLUMNS
+
+private fun ColumnValue.toOption(): DatatableOption? {
+    val id = id ?: return null
+    return DatatableOption(id = id, label = value ?: id.toString())
+}
+```
+
+</details>
+
+```kotlin
+enum class DatatableFieldError
+```
+Why a datatable field value is refused.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:722</code></summary>
+
+```kotlin
+    val datatableValues: Map<String, Map<String, String>> = emptyMap(),
+    /** Refused fields by datatable name, then field name. */
+    val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+) {
+    /** The wizard's pages: Details, Terms, Schedule, one per datatable with fields to fill, then Preview. */
+    val steps: List<WizardStep>
+        get() = buildList {
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/DeleteDataTablesDatatableAppTableIdDatatableIdResponse.kt`
 
 ```kotlin
@@ -2154,16 +2269,16 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:342</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
 ```
 
 </details>
@@ -2522,10 +2637,10 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:208</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
+        override suspend fun getAllLoans(): List<LoanProducts> = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
             loanId: Int,
@@ -2708,7 +2823,7 @@ data class AccountLinkingOptions(
 ```
 Created by Tarun on 12/16/2016.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:189</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:191</code></summary>
 
 ```kotlin
     val maximumGap: Int? = null,
@@ -2728,16 +2843,16 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:342</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
 ```
 
 </details>
@@ -2770,7 +2885,7 @@ data class DaysInMonthType(
 ```
 Created by nellyk on 2/21/2016.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:173</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
 
 ```kotlin
     val product: Product? = null,
@@ -2791,7 +2906,7 @@ data class DaysInYearType(
 ```
 Created by nellyk on 2/21/2016.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:177</code></summary>
 
 ```kotlin
     val daysInMonthType: DaysInMonthType? = null,
@@ -2811,16 +2926,16 @@ data class InterestCalculationPeriodType(
 ```
 Kind of an interest calculation period.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:344</code></summary>
 
 ```kotlin
-        amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
-        interestTypeOptions = listOf(InterestTypeOptions(id = 0, value = "Declining balance")),
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
 ```
 
 </details>
@@ -2853,16 +2968,16 @@ class InterestType(
 ```
 Kind of an interest.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:343</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
 ```
 
 </details>
@@ -2874,7 +2989,7 @@ data class LoanApplicationInput(
 ```
 A new INDIVIDUAL loan application, as the new-application wizard assembles it.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:122</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:127</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),
@@ -3039,16 +3154,16 @@ data class RepaymentFrequencyType(
 ```
 Kind of a repayment frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:341</code></summary>
 
 ```kotlin
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
+            interestRatePerPeriod = 2.5,
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
 ```
 
 </details>
@@ -3202,16 +3317,16 @@ data class TermPeriodFrequencyType(
 ```
 Kind of a term period frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:340</code></summary>
 
 ```kotlin
-        repaymentEvery = 1,
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            repaymentEvery = 1,
+            interestRatePerPeriod = 2.5,
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
 ```
 
 </details>
@@ -4614,16 +4729,16 @@ data class InterestType(
 ```
 Created by rajan on 13/3/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:343</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
 ```
 
 </details>
@@ -5336,16 +5451,16 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:342</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
 ```
 
 </details>
@@ -5378,7 +5493,7 @@ data class DaysInMonthType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:173</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
 
 ```kotlin
     val product: Product? = null,
@@ -5399,7 +5514,7 @@ data class DaysInYearType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:177</code></summary>
 
 ```kotlin
     val daysInMonthType: DaysInMonthType? = null,
@@ -5440,16 +5555,16 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:344</code></summary>
 
 ```kotlin
-        amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
-        interestTypeOptions = listOf(InterestTypeOptions(id = 0, value = "Declining balance")),
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
 ```
 
 </details>
@@ -5503,16 +5618,16 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:343</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
 ```
 
 </details>
@@ -5566,16 +5681,16 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:341</code></summary>
 
 ```kotlin
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
+            interestRatePerPeriod = 2.5,
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
 ```
 
 </details>
@@ -6128,16 +6243,16 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:342</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
 ```
 
 </details>
@@ -6355,7 +6470,7 @@ class DaysInMonthType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:173</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
 
 ```kotlin
     val product: Product? = null,
@@ -6376,7 +6491,7 @@ data class DaysInYearType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:177</code></summary>
 
 ```kotlin
     val daysInMonthType: DaysInMonthType? = null,
@@ -6438,7 +6553,7 @@ data class FundOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:49</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:53</code></summary>
 
 ```kotlin
             TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
@@ -6519,16 +6634,16 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:344</code></summary>
 
 ```kotlin
-        amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
-        interestTypeOptions = listOf(InterestTypeOptions(id = 0, value = "Declining balance")),
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
 ```
 
 </details>
@@ -6561,7 +6676,7 @@ data class InterestRateFrequencyTypeOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:145</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:147</code></summary>
 
 ```kotlin
     val repaymentFrequencyDaysOfWeekTypeOptions: List<RepaymentFrequencyDaysOfWeekTypeOptions> = emptyList(),
@@ -6622,16 +6737,16 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:343</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
+            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
 ```
 
 </details>
@@ -6664,7 +6779,7 @@ data class LoanCollateralOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:157</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:159</code></summary>
 
 ```kotlin
     val chargeOptions: List<ChargeOptions> = emptyList(),
@@ -6684,7 +6799,7 @@ data class LoanOfficerOption(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:131</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:133</code></summary>
 
 ```kotlin
     val dataTables: ArrayList<DataTableEntity> = ArrayList(),
@@ -6829,7 +6944,7 @@ data class RepaymentFrequencyDaysOfWeekTypeOptions(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:143</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:145</code></summary>
 
 ```kotlin
     val repaymentFrequencyNthDayTypeOptions: List<RepaymentFrequencyNthDayTypeOptions> = emptyList(),
@@ -6850,7 +6965,7 @@ data class RepaymentFrequencyNthDayTypeOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:141</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:143</code></summary>
 
 ```kotlin
     val repaymentFrequencyTypeOptions: List<RepaymentFrequencyTypeOptions> = emptyList(),
@@ -6871,16 +6986,16 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:88</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:341</code></summary>
 
 ```kotlin
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
+            interestRatePerPeriod = 2.5,
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            transactionProcessingStrategyCode = "mifos-standard-strategy",
 ```
 
 </details>
@@ -7013,16 +7128,16 @@ data class TermPeriodFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:340</code></summary>
 
 ```kotlin
-        repaymentEvery = 1,
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+            repaymentEvery = 1,
+            interestRatePerPeriod = 2.5,
+            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
+            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
+            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
+            interestType = InterestType(id = 0, value = "Declining balance"),
+            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
 ```
 
 </details>
@@ -7055,15 +7170,16 @@ data class TransactionProcessingStrategyOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:47</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:352</code></summary>
 
 ```kotlin
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
-    )
+            interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
+            transactionProcessingStrategyOptions = listOf(
+                TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
+            ),
+            dataTables = datatables,
+        )
+    }
 ```
 
 </details>
@@ -10011,6 +10127,7 @@ val payload = ClientPayload(
 - `const val DATE_FORMAT = DateConstants.DATE_FORMAT` — Standard date format for Fineract API: "dd MMMM yyyy" Example: "18 February 2026"
 - `const val LOCALE = DateConstants.LOCALE` — Standard locale for Fineract API
 - `fun formatForApi(millis: Long): String` — Format epoch milliseconds to API date string using standard format.
+- `fun formatUtcDayForApi(millis: Long): String =` — The UTC calendar day of `millis` in the API format, e.g. `01 January 2020` for a date picker's value.
 - `fun formatForApi(millis: Long, pattern: DateFormatPattern): String` — Format epoch milliseconds to date string using specified pattern.
 - `val dateTime = Instant`
 - `fun formatForApi(date: LocalDate): String` — Format LocalDate to API date string using standard format.
@@ -10021,7 +10138,6 @@ val payload = ClientPayload(
 - `val year = date.year`
 - `fun formatForApi(day: Int, month: Int, year: Int): String` — Format date components (day, month, year) to API date string.
 - `val dayStr = day.toString().padStart(2, '0')`
-- `val monthName = getMonthName(month)`
   _…more members; read the file._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ConnectionTestResult.kt`
@@ -10074,6 +10190,27 @@ Standard date format constants for Fineract API. These constants ensure consiste
 - `const val DATE_FORMAT = "dd MMMM yyyy"` — Standard date format for Fineract API: "dd MMMM yyyy" Example: "18 February 2026"
 - `const val LOCALE = "en"` — Standard locale for Fineract API
 - `const val DATE_FORMAT_WITH_TIME = "dd MMMM yyyy HH:mm"` — Date format with time: "dd MMMM yyyy HH:mm" Example: "18 February 2026 14:30"
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/utils/DropNullsListSerializer.kt`
+
+```kotlin
+class DropNullsListSerializer<T : Any>(element: KSerializer<T>) : KSerializer<List<T>>
+```
+A list serializer that skips `null` elements when reading and writes the list unchanged.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/loan/LoanTemplate.kt:112</code></summary>
+
+```kotlin
+    /** The data tables the chosen product's entity checks require an entry in when the loan is created. */
+    @SerialName("datatables")
+    @Serializable(with = DropNullsListSerializer::class)
+    val dataTables: List<DataTable> = emptyList(),
+    /** The loan officers that may be assigned. */
+    val loanOfficerOptions: List<LoanOfficerOption> = emptyList(),
+    /** The loan purposes that may be chosen. */
+```
+
+</details>
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/FormatDate.kt`
 
@@ -10167,5 +10304,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_496 type(s), 66 function(s)/property(ies); 539 carry KDoc at source; 2 authored example(s); 483 live call site(s)._
+_503 type(s), 66 function(s)/property(ies); 547 carry KDoc at source; 2 authored example(s); 490 live call site(s)._
 <!-- api-docs:end -->

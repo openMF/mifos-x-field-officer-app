@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=d538f56b9028b91685560ff958bd3326aa7d23ef -->
+<!-- api-docs:begin module=core/data sha=d4a7538cd6352d95709f79a46cf8434287d66b26 -->
 ## API reference
 
-_Generated from `core/data` at tree `d538f56b9028` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `d4a7538cd635` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -719,6 +719,23 @@ internal class DataTableListViewModel(
 - `fun dataTablesStream(appTable: String, scope: CoroutineScope): ScreenDataStream<List<DataTable>>` — Registered datatables for one application table (m_client, m_loan, ...).
 - `fun dataTableDataStream(` — One datatable's ROWS for one entity. A raw `JsonArray`: a datatable's columns are configured per DEPLOYMENT, so there is no DTO to deserialize into and the screen renders whatever keys the tenant defined.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt`
+
+```kotlin
+fun DataTable.toForm(foreignKeyColumn: String): DatatableForm?
+```
+The form an officer fills in for this datatable, or null when it has no registered name. Leaves out the primary key, `foreignKeyColumn` (e.g.
+
+```kotlin
+fun DatatableForm.validate(values: Map<String, String>): Map<String, DatatableFieldError> = buildMap
+```
+The refused fields by field name; empty when every value is acceptable.
+
+```kotlin
+fun DatatableForm.toEntry(values: Map<String, String>): DatatableEntry = DatatableEntry(
+```
+The row to send for this form, from raw `values` in the format `validate` reads. Always carries `locale` and `dateFormat`, and leaves out empty or unparseable values.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt`
 
 ```kotlin
@@ -962,6 +979,13 @@ internal class LoanApprovalViewModel(
 - `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
 - `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
 - `suspend fun rejectLoanReschedule(` — REJECT a proposed reschedule.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`
+
+```kotlin
+fun LoanTemplate.requiredDatatables(): List<DatatableForm> = dataTables.mapNotNull { it.toForm(LOAN_FOREIGN_KEY) }
+```
+The forms for the datatables this template's product requires at loan creation, in server order.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt`
 
@@ -2505,5 +2529,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_104 type(s), 235 function(s)/property(ies); 339 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
+_104 type(s), 239 function(s)/property(ies); 343 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
 <!-- api-docs:end -->

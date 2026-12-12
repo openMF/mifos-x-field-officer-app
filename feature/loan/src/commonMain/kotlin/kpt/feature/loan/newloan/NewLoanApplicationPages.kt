@@ -59,6 +59,8 @@ import kpt.feature.loan.generated.resources.feature_loan_schedule_offline
 import kpt.feature.loan.generated.resources.feature_loan_schedule_rejected
 import kpt.feature.loan.generated.resources.feature_loan_schedule_unavailable
 import kpt.feature.loan.generated.resources.feature_loan_submission_date
+import kpt.feature.loan.generated.resources.feature_loan_summary_datatable_filled
+import kpt.feature.loan.generated.resources.feature_loan_summary_datatables
 import kpt.feature.loan.generated.resources.feature_loan_summary_disbursement
 import kpt.feature.loan.generated.resources.feature_loan_summary_installments
 import kpt.feature.loan.generated.resources.feature_loan_summary_interest
@@ -392,9 +394,33 @@ internal fun PreviewPage(
             )
         }
 
+        DatatableSummary(state)
+
         FieldGap()
         ScheduleTable(schedule.toScheduleTable(code, digits))
         FieldGap()
+    }
+}
+
+/** One row per datatable that has fields: its name and how many of them are filled in. */
+@Composable
+private fun DatatableSummary(state: NewLoanApplicationState) {
+    val forms = state.datatables.filter { it.fields.isNotEmpty() }
+    if (forms.isEmpty()) return
+
+    FieldGap()
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag(NewLoanApplicationTestTags.DATATABLE_SUMMARY),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+    ) {
+        Text(text = stringResource(Res.string.feature_loan_summary_datatables), style = AppTypography.titleSmall)
+        forms.forEach { form ->
+            val filled = form.fields.count { state.datatableValues(form.name)[it.name].orEmpty().isNotBlank() }
+            SummaryRow(
+                form.name.humanized(),
+                stringResource(Res.string.feature_loan_summary_datatable_filled, filled, form.fields.size),
+            )
+        }
     }
 }
 

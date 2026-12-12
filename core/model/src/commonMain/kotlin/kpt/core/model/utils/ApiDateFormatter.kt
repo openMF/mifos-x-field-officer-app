@@ -54,6 +54,10 @@ object ApiDateFormatter {
         return formatForApi(millis, DateFormatPattern.FULL_MONTH)
     }
 
+    /** The UTC calendar day of [millis] in the API format, e.g. `01 January 2020` for a date picker's value. */
+    fun formatUtcDayForApi(millis: Long): String =
+        formatForApi(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
+
     /**
      * Format epoch milliseconds to date string using specified pattern.
      *
