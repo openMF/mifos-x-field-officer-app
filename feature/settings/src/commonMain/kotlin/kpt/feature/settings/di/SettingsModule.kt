@@ -9,9 +9,7 @@
  */
 package kpt.feature.settings.di
 
-import kpt.feature.settings.ConflictInboxViewModel
 import kpt.feature.settings.SettingsViewModel
-import kpt.feature.settings.SyncAndDraftsViewModel
 import kpt.feature.settings.serverconfig.ServerConfigViewModel
 import kpt.feature.settings.signout.SignOutViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -20,10 +18,6 @@ import org.koin.dsl.module
 /** Koin bindings for the settings feature's view models. */
 val SettingsModule = module {
     viewModelOf(::SettingsViewModel)
-    viewModelOf(::SyncAndDraftsViewModel)
-    // Sync conflicts screen — a live window over the framework ConflictInbox (provided by
-    // core-base StoreModule, included via appStoreModule).
-    viewModelOf(::ConflictInboxViewModel)
     viewModelOf(::ServerConfigViewModel)
     viewModelOf(::SignOutViewModel)
 }

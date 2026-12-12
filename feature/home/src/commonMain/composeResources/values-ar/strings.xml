@@ -301,4 +301,6 @@
         <item quantity="many">%1$d عميلًا</item>
         <item quantity="other">%1$d عميل</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">جارٍ إرسال التغييرات</string>
+    <string name="feature_home_d6_sync_cd_downloading">جارٍ التنزيل للعمل دون اتصال</string>
 </resources>

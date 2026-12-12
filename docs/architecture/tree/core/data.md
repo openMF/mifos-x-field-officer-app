@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 190 Kotlin files, 39 test files
+> **Measured:** 196 Kotlin files, 40 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 104 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 105 more
 
 <!-- scaffold:end -->
 
@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=d538f56b9028b91685560ff958bd3326aa7d23ef -->
+<!-- api-docs:begin module=core/data sha=fa2654f5cb758b9fd4c72249979672f4c76c91fa -->
 ## API reference
 
-_Generated from `core/data` at tree `d538f56b9028` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `fa2654f5cb75` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -220,7 +220,7 @@ class DeviceBiometricUnlock(private val authenticator: BiometricAuthenticator) :
 ```
 `BiometricUnlock` over core-base/security's `BiometricAuthenticator`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:72</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:73</code></summary>
 
 ```kotlin
         AppLockRepository(store = get<AppLockStore>(), hasher = PasscodeHasher(randomBytes = random::nextBytes))
@@ -1123,6 +1123,44 @@ internal class CreateCenterViewModel(
 
 - `fun officesStream(scope: CoroutineScope): ScreenDataStream<List<Office>>` — Every office in the tenant. Reference data — the officer's whole hierarchy picker depends on it.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/offline/DeviceStorage.kt`
+
+```kotlin
+fun interface DeviceStorage
+```
+Free space where the app keeps its data — the Sync & offline sheet warns when it is low (D6), because a full phone is what makes a download fail.
+
+```kotlin
+fun isLowStorage(freeBytes: Long?): Boolean = freeBytes != null && freeBytes < LOW_STORAGE_BYTES
+```
+Whether `freeBytes` is known and under `LOW_STORAGE_BYTES`.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/offline/LastSentTracker.kt`
+
+```kotlin
+class LastSentTracker(
+```
+Records when this phone last sent a change (the Sync & offline sheet's "Last sent 10:42", D6).
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/di/OfflineSyncModule.kt:45</code></summary>
+
+```kotlin
+            offline = get(),
+            networkMonitor = get(),
+            lastSentAtMs = get<LastSentTracker>().lastSentAtMs,
+            storage = get(),
+        )
+    }
+    viewModel { SyncDraftsViewModel(inventory = get(), conflicts = get(), networkMonitor = get()) }
+```
+
+</details>
+
+```kotlin
+fun provideLastSentTracker(
+```
+Starts the `LastSentTracker` with the app, so a send with no screen open is still recorded.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/offline/OfflineSyncRepository.kt`
 
 ```kotlin
@@ -1161,16 +1199,16 @@ interface OfflineSyncScheduler
 ```
 Where the work runs — the background scheduler, so a download survives the screen and the process.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/di/OfflineSyncModule.kt:26</code></summary>
 
 ```kotlin
-    // each engine store is the SAME qualified store the record's screen reads (its @FromStore), which is
-    // what makes "synced" mean "opens offline".
-    single<OfflineSyncScheduler> { WorkManagerOfflineSyncScheduler(workManager = get()) }
-    // A rejected session (401 on a credentialed request) ends it — see SignOutOnRejectedSession.
-    // `restApi` picks this up for every REST client; the auth repository is resolved lazily because
-    // its own API client is one of them.
-    single<UnauthorizedHandler> {
+val OfflineSyncModule = module {
+    // Settings → Offline sync scheduling, routed through the sync/ WorkScheduler façade.
+    single<OfflineSyncScheduler> { DefaultOfflineSyncScheduler(workScheduler = get()) }
+    viewModel {
+        OfflineSyncViewModel(
+            repository = get(),
+            centers = get(),
 ```
 
 </details>
@@ -1179,12 +1217,26 @@ Where the work runs — the background scheduler, so a download survives the scr
 - `suspend fun cancelRun()` — Cancels the running sync.
 - `suspend fun schedule(settings: RefreshSettings)` — Schedules, reschedules or cancels the periodic sync for `settings`.
 
-### `core/data/src/commonMain/kotlin/kpt/core/data/offline/work/OfflineSyncWork.kt`
+### `core/data/src/commonMain/kotlin/kpt/core/data/offline/work/OfflineSyncWorker.kt`
 
 ```kotlin
 public class OfflineSyncWorker(
 ```
 The background body of Settings → Offline sync.
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/DefaultOfflineSyncScheduler.kt:38</code></summary>
+
+```kotlin
+
+    override suspend fun runNow() {
+        workScheduler.enqueueUniqueData<OfflineSyncWorker>(
+            uniqueName = RUN_NAME,
+            constraints = WorkConstraints(network = WorkNetwork.CONNECTED),
+            policy = UniqueWorkPolicy.KEEP,
+        )
+```
+
+</details>
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/pathtracking/PathTrackingRepository.kt`
 
@@ -2505,5 +2557,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_104 type(s), 235 function(s)/property(ies); 339 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
+_105 type(s), 238 function(s)/property(ies); 343 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
 <!-- api-docs:end -->

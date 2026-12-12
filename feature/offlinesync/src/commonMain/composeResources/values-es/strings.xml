@@ -138,4 +138,77 @@
         <item quantity="one">%1$d cliente</item>
         <item quantity="other">%1$d clientes</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Sincronización y sin conexión</string>
+    <string name="feature_offlinesync_d6_close">Cerrar</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Todo está enviado</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d cambio pendiente de enviar</item>
+        <item quantity="other">%1$d cambios pendientes de enviar</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">Enviando %1$d de %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">Estás sin conexión</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Los cambios se quedan en este teléfono y se envían cuando vuelvas a conectarte</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d cambio no se pudo enviar</item>
+        <item quantity="other">%1$d cambios no se pudieron enviar</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Descargando para sin conexión</string>
+    <string name="feature_offlinesync_d6_last_sent">Último envío %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">Se envían solos mientras tienes conexión</string>
+    <string name="feature_offlinesync_d6_sync_now">Sincronizar ahora</string>
+    <string name="feature_offlinesync_d6_sending_button">Enviando…</string>
+    <string name="feature_offlinesync_d6_no_connection">Sin conexión</string>
+    <string name="feature_offlinesync_d6_waiting_header">Pendiente de enviar</string>
+    <string name="feature_offlinesync_d6_see_all">Ver todo (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Pendiente</string>
+    <string name="feature_offlinesync_d6_chip_sending">Enviando</string>
+    <string name="feature_offlinesync_d6_chip_failed">Falló</string>
+    <string name="feature_offlinesync_d6_retry">Reintentar</string>
+    <string name="feature_offlinesync_d6_open">Abrir</string>
+    <string name="feature_offlinesync_d6_discard">Descartar…</string>
+    <string name="feature_offlinesync_d6_more">Más opciones</string>
+    <string name="feature_offlinesync_d6_saved_at">Guardado %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Cambio guardado · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d cambio también se editó en el servidor</item>
+        <item quantity="other">%1$d cambios también se editaron en el servidor</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Revisar</string>
+    <string name="feature_offlinesync_d6_offline_header">Datos sin conexión</string>
+    <string name="feature_offlinesync_d6_ready_offline">Listo sin conexión: %1$d centros · %2$d grupos · %3$d clientes</string>
+    <string name="feature_offlinesync_d6_last_download">Última descarga %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Última descarga %1$s — vuelve a descargar antes de salir</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Aún no hay nada descargado — elige centros para trabajar sin conexión</string>
+    <string name="feature_offlinesync_d6_download_now">Descargar ahora</string>
+    <string name="feature_offlinesync_d6_choose">Elegir qué descargar</string>
+    <string name="feature_offlinesync_d6_downloading">Descargando %1$d de %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">Cancelar</string>
+    <string name="feature_offlinesync_d6_low_storage">El almacenamiento del teléfono es bajo — las descargas pueden fallar. Libera espacio o descarga menos centros.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Sincronización y borradores</string>
+    <string name="feature_offlinesync_d6_back">Atrás</string>
+    <string name="feature_offlinesync_d6_section_attention">Requiere atención · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Enviando · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Guardado en este teléfono · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s también se editó en el servidor</string>
+    <string name="feature_offlinesync_d6_empty_title">Nada pendiente</string>
+    <string name="feature_offlinesync_d6_empty_body">Todo está en el servidor.</string>
+    <string name="feature_offlinesync_d6_prune">Borrar borradores antiguos</string>
+    <string name="feature_offlinesync_d6_discard_title">¿Descartar este cambio?</string>
+    <string name="feature_offlinesync_d6_discard_body">Nunca se envió y no se puede recuperar.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Descartar</string>
+    <string name="feature_offlinesync_d6_conflict_title">Cambiado en el servidor</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Editado en el servidor %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Solo se muestran los campos que difieren.</string>
+    <string name="feature_offlinesync_d6_yours">Tuyo</string>
+    <string name="feature_offlinesync_d6_on_server">En el servidor</string>
+    <string name="feature_offlinesync_d6_your_change">Tu cambio</string>
+    <string name="feature_offlinesync_d6_server_version">Versión del servidor</string>
+    <string name="feature_offlinesync_d6_keep_mine">Conservar el mío</string>
+    <string name="feature_offlinesync_d6_use_server">Usar la versión del servidor</string>
+    <string name="feature_offlinesync_d6_open_form">Abrir formulario</string>
+    <string name="feature_offlinesync_d6_use_server_title">¿Usar la versión del servidor?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Tu cambio se descartará. No se puede deshacer.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">Este conflicto ya está resuelto.</string>
 </resources>

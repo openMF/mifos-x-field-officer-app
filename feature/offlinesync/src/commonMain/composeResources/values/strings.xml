@@ -138,4 +138,77 @@
         <item quantity="one">%1$d client</item>
         <item quantity="other">%1$d clients</item>
     </plurals>
+
+    <!-- D6 (MIFOSAC-862) Sync & offline sheet, Sync & drafts and Conflict -->
+    <string name="feature_offlinesync_d6_sheet_title">Sync &amp; offline</string>
+    <string name="feature_offlinesync_d6_close">Close</string>
+    <string name="feature_offlinesync_d6_status_all_sent">Everything is sent</string>
+    <plurals name="feature_offlinesync_d6_status_waiting">
+        <item quantity="one">%1$d change waiting to send</item>
+        <item quantity="other">%1$d changes waiting to send</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_sending">Sending %1$d of %2$d…</string>
+    <string name="feature_offlinesync_d6_status_offline">You're offline</string>
+    <string name="feature_offlinesync_d6_status_offline_body">Changes stay on this phone and send when you're back</string>
+    <plurals name="feature_offlinesync_d6_status_failed">
+        <item quantity="one">%1$d change couldn't be sent</item>
+        <item quantity="other">%1$d changes couldn't be sent</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_status_downloading">Downloading for offline</string>
+    <string name="feature_offlinesync_d6_last_sent">Last sent %1$s</string>
+    <string name="feature_offlinesync_d6_send_by_themselves">They send by themselves while you're online</string>
+    <string name="feature_offlinesync_d6_sync_now">Sync now</string>
+    <string name="feature_offlinesync_d6_sending_button">Sending…</string>
+    <string name="feature_offlinesync_d6_no_connection">No connection</string>
+    <string name="feature_offlinesync_d6_waiting_header">Waiting to send</string>
+    <string name="feature_offlinesync_d6_see_all">See all (%1$d)</string>
+    <string name="feature_offlinesync_d6_chip_waiting">Waiting</string>
+    <string name="feature_offlinesync_d6_chip_sending">Sending</string>
+    <string name="feature_offlinesync_d6_chip_failed">Failed</string>
+    <string name="feature_offlinesync_d6_retry">Retry</string>
+    <string name="feature_offlinesync_d6_open">Open</string>
+    <string name="feature_offlinesync_d6_discard">Discard…</string>
+    <string name="feature_offlinesync_d6_more">More options</string>
+    <string name="feature_offlinesync_d6_saved_at">Saved %1$s</string>
+    <string name="feature_offlinesync_d6_saved_change">Saved change · %1$s</string>
+    <plurals name="feature_offlinesync_d6_conflicts_row">
+        <item quantity="one">%1$d change was also edited on the server</item>
+        <item quantity="other">%1$d changes were also edited on the server</item>
+    </plurals>
+    <string name="feature_offlinesync_d6_review">Review</string>
+    <string name="feature_offlinesync_d6_offline_header">Offline data</string>
+    <string name="feature_offlinesync_d6_ready_offline">Ready offline: %1$d centres · %2$d groups · %3$d clients</string>
+    <string name="feature_offlinesync_d6_last_download">Last download %1$s</string>
+    <string name="feature_offlinesync_d6_stale">Last download %1$s — download again before going out</string>
+    <string name="feature_offlinesync_d6_nothing_offline">Nothing downloaded yet — choose centres to work offline</string>
+    <string name="feature_offlinesync_d6_download_now">Download now</string>
+    <string name="feature_offlinesync_d6_choose">Choose what to download</string>
+    <string name="feature_offlinesync_d6_downloading">Downloading %1$d of %2$d…</string>
+    <string name="feature_offlinesync_d6_cancel">Cancel</string>
+    <string name="feature_offlinesync_d6_low_storage">Phone storage is low — downloads may fail. Free up space or download fewer centres.</string>
+    <string name="feature_offlinesync_d6_drafts_title">Sync &amp; drafts</string>
+    <string name="feature_offlinesync_d6_back">Back</string>
+    <string name="feature_offlinesync_d6_section_attention">Needs attention · %1$d</string>
+    <string name="feature_offlinesync_d6_section_sending">Sending · %1$d</string>
+    <string name="feature_offlinesync_d6_section_saved">Saved on this phone · %1$d</string>
+    <string name="feature_offlinesync_d6_conflict_row">%1$s was also edited on the server</string>
+    <string name="feature_offlinesync_d6_empty_title">Nothing waiting</string>
+    <string name="feature_offlinesync_d6_empty_body">Everything is on the server.</string>
+    <string name="feature_offlinesync_d6_prune">Clear old drafts</string>
+    <string name="feature_offlinesync_d6_discard_title">Discard this change?</string>
+    <string name="feature_offlinesync_d6_discard_body">It was never sent and can't be recovered.</string>
+    <string name="feature_offlinesync_d6_discard_confirm">Discard</string>
+    <string name="feature_offlinesync_d6_conflict_title">Changed on the server</string>
+    <string name="feature_offlinesync_d6_conflict_edited">Edited on the server %1$s</string>
+    <string name="feature_offlinesync_d6_conflict_only_differ">Only the fields that differ are shown.</string>
+    <string name="feature_offlinesync_d6_yours">Yours</string>
+    <string name="feature_offlinesync_d6_on_server">On the server</string>
+    <string name="feature_offlinesync_d6_your_change">Your change</string>
+    <string name="feature_offlinesync_d6_server_version">Server version</string>
+    <string name="feature_offlinesync_d6_keep_mine">Keep mine</string>
+    <string name="feature_offlinesync_d6_use_server">Use server version</string>
+    <string name="feature_offlinesync_d6_open_form">Open form</string>
+    <string name="feature_offlinesync_d6_use_server_title">Use the server version?</string>
+    <string name="feature_offlinesync_d6_use_server_body">Your change will be dropped. This can't be undone.</string>
+    <string name="feature_offlinesync_d6_conflict_gone">This conflict is already resolved.</string>
 </resources>

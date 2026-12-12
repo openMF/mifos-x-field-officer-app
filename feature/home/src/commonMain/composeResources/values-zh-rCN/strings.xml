@@ -261,4 +261,6 @@
     <plurals name="feature_home_d4_portfolio_clients">
         <item quantity="other">%1$d 位客户</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">正在发送更改</string>
+    <string name="feature_home_d6_sync_cd_downloading">正在下载以供离线使用</string>
 </resources>

@@ -70,6 +70,8 @@ import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_synced
 import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_waiting
 import kpt.feature.home.generated.resources.feature_home_d4_sync_failed
 import kpt.feature.home.generated.resources.feature_home_d4_weekdays
+import kpt.feature.home.generated.resources.feature_home_d6_sync_cd_downloading
+import kpt.feature.home.generated.resources.feature_home_d6_sync_cd_sending
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_afternoon
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_evening
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_morning
@@ -166,21 +168,27 @@ internal fun Initials(initials: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** What the sync icon says to a screen reader, per [SyncIcon]. */
+@Composable
+private fun syncIconDescription(sync: SyncStatus): String = when (sync.icon) {
+    SyncIcon.Synced -> stringResource(Res.string.feature_home_d4_sync_cd_synced)
+    SyncIcon.Waiting -> pluralStringResource(Res.plurals.feature_home_d4_sync_cd_waiting, sync.waiting, sync.waiting)
+    SyncIcon.Offline -> stringResource(Res.string.feature_home_d4_sync_cd_offline)
+    SyncIcon.Failed -> stringResource(Res.string.feature_home_d4_sync_cd_failed)
+    SyncIcon.Sending -> stringResource(Res.string.feature_home_d6_sync_cd_sending)
+    SyncIcon.Downloading -> stringResource(Res.string.feature_home_d6_sync_cd_downloading)
+}
+
 /**
  * The sync icon (ui.yaml#sync_icon.states_visual): cloud-done synced · cloud-upload + amber count badge waiting ·
- * cloud-download primary while the first download runs · amber cloud-off offline · cloud-upload + red dot failed.
+ * cloud-download primary while a download runs · cloud-upload primary while a change is being sent (D6) · amber
+ * cloud-off offline · cloud-upload + red dot failed. Tapping it opens the Sync & offline sheet (D6).
  */
 @Composable
 private fun SyncIconButton(sync: SyncStatus, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val finance = LocalFinanceColors.current
-    val description = when (sync.icon) {
-        SyncIcon.Synced -> stringResource(Res.string.feature_home_d4_sync_cd_synced)
-        SyncIcon.Waiting ->
-            pluralStringResource(Res.plurals.feature_home_d4_sync_cd_waiting, sync.waiting, sync.waiting)
-        SyncIcon.Offline -> stringResource(Res.string.feature_home_d4_sync_cd_offline)
-        SyncIcon.Failed -> stringResource(Res.string.feature_home_d4_sync_cd_failed)
-    }
+    val description = syncIconDescription(sync)
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -194,6 +202,7 @@ private fun SyncIconButton(sync: SyncStatus, onClick: () -> Unit) {
             sync.firstSync != null -> Icons.Outlined.CloudDownload to colors.primary
             sync.icon == SyncIcon.Synced -> Icons.Outlined.CloudDone to colors.onSurfaceVariant
             sync.icon == SyncIcon.Offline -> Icons.Outlined.CloudOff to finance.urgencyToday
+            sync.icon == SyncIcon.Sending -> Icons.Outlined.CloudUpload to colors.primary
             else -> Icons.Outlined.CloudUpload to colors.onSurfaceVariant
         }
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))

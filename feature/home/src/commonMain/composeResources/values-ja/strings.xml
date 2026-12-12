@@ -261,4 +261,6 @@
     <plurals name="feature_home_d4_portfolio_clients">
         <item quantity="other">顧客 %1$d 人</item>
     </plurals>
+    <string name="feature_home_d6_sync_cd_sending">変更を送信中</string>
+    <string name="feature_home_d6_sync_cd_downloading">オフライン用にダウンロード中</string>
 </resources>

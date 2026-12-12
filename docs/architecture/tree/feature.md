@@ -1,19 +1,19 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1165 tracked files — 570× `.kt`, 277× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
+> **Measured:** 1186 tracked files — 585× `.kt`, 283× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `feature/client/` | 150 |
-| `feature/settings/` | 108 |
+| `feature/client/` | 151 |
+| `feature/settings/` | 94 |
 | `feature/loan/` | 93 |
 | `feature/home/` | 92 |
 | `feature/onboarding/` | 92 |
+| `feature/offlinesync/` | 84 |
 | `feature/collectionsheet/` | 64 |
-| `feature/offlinesync/` | 50 |
 | `feature/profile/` | 49 |
 | `feature/savings/` | 43 |
 | `feature/center/` | 36 |
@@ -45,7 +45,7 @@
 | `feature:center` | 19 Kotlin files — [guide](feature/center.md) |
 | `feature:charge` | 17 Kotlin files — [guide](feature/charge.md) |
 | `feature:checkerinbox` | 8 Kotlin files — [guide](feature/checkerinbox.md) |
-| `feature:client` | 110 Kotlin files — [guide](feature/client.md) |
+| `feature:client` | 111 Kotlin files — [guide](feature/client.md) |
 | `feature:collectionsheet` | 21 Kotlin files — [guide](feature/collectionsheet.md) |
 | `feature:datatable` | 10 Kotlin files — [guide](feature/datatable.md) |
 | `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
@@ -54,14 +54,14 @@
 | `feature:loan` | 66 Kotlin files — [guide](feature/loan.md) |
 | `feature:note` | 17 Kotlin files — [guide](feature/note.md) |
 | `feature:notification` | 7 Kotlin files — [guide](feature/notification.md) |
-| `feature:offlinesync` | 15 Kotlin files — [guide](feature/offlinesync.md) |
+| `feature:offlinesync` | 35 Kotlin files — [guide](feature/offlinesync.md) |
 | `feature:onboarding` | 26 Kotlin files — [guide](feature/onboarding.md) |
 | `feature:pathtracking` | 7 Kotlin files — [guide](feature/pathtracking.md) |
 | `feature:profile` | 14 Kotlin files — [guide](feature/profile.md) |
 | `feature:report` | 18 Kotlin files — [guide](feature/report.md) |
 | `feature:savings` | 29 Kotlin files — [guide](feature/savings.md) |
 | `feature:searchrecord` | 8 Kotlin files — [guide](feature/searchrecord.md) |
-| `feature:settings` | 47 Kotlin files — [guide](feature/settings.md) |
+| `feature:settings` | 41 Kotlin files — [guide](feature/settings.md) |
 
 ## Subsections
 
@@ -74,7 +74,7 @@
 | `feature/center/` | 36 | [center](feature/center.md) |
 | `feature/charge/` | 31 | [charge](feature/charge.md) |
 | `feature/checkerinbox/` | 19 | [checkerinbox](feature/checkerinbox.md) |
-| `feature/client/` | 150 | [client](feature/client.md) |
+| `feature/client/` | 151 | [client](feature/client.md) |
 | `feature/collectionsheet/` | 64 | [collectionsheet](feature/collectionsheet.md) |
 | `feature/datatable/` | 18 | [datatable](feature/datatable.md) |
 | `feature/documents/` | 34 | [documents](feature/documents.md) |
@@ -83,14 +83,14 @@
 | `feature/loan/` | 93 | [loan](feature/loan.md) |
 | `feature/note/` | 30 | [note](feature/note.md) |
 | `feature/notification/` | 34 | [notification](feature/notification.md) |
-| `feature/offlinesync/` | 50 | [offlinesync](feature/offlinesync.md) |
+| `feature/offlinesync/` | 84 | [offlinesync](feature/offlinesync.md) |
 | `feature/onboarding/` | 92 | [onboarding](feature/onboarding.md) |
 | `feature/pathtracking/` | 33 | [pathtracking](feature/pathtracking.md) |
 | `feature/profile/` | 49 | [profile](feature/profile.md) |
 | `feature/report/` | 28 | [report](feature/report.md) |
 | `feature/savings/` | 43 | [savings](feature/savings.md) |
 | `feature/searchrecord/` | 17 | [searchrecord](feature/searchrecord.md) |
-| `feature/settings/` | 108 | [settings](feature/settings.md) |
+| `feature/settings/` | 94 | [settings](feature/settings.md) |
 | `feature/signin/` | 28 | [signin](feature/signin.md) |
 
 ## Docs in the tree

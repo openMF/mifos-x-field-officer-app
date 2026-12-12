@@ -39,6 +39,8 @@ import kpt.feature.home.dashboard.pendingClientsDestination
 import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.notification.navigation.navigateToNotifications
 import kpt.feature.offlinesync.navigation.navigateToOfflineSync
+import kpt.feature.offlinesync.sync.navigateToSyncDrafts
+import kpt.feature.offlinesync.sync.navigateToSyncSheet
 import kpt.feature.pathtracking.navigation.navigateToPathTracking
 import kpt.feature.profile.identity.ProfileBody
 import kpt.feature.profile.navigateToProfile
@@ -47,14 +49,12 @@ import kpt.feature.report.navigation.navigateToReport
 import kpt.feature.report.navigation.navigateToReports
 import kpt.feature.settings.SettingsBody
 import kpt.feature.settings.navigateToSettings
-import kpt.feature.settings.navigateToSyncAndDrafts
 import kpt.feature.settings.notificationDestination
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.settings.settingsDestination
 import kpt.feature.settings.signout.SignOutAction
 import kpt.feature.settings.signout.SignOutDialog
 import kpt.feature.settings.signout.SignOutViewModel
-import kpt.feature.settings.syncAndDraftsDestination
 import org.koin.compose.viewmodel.koinViewModel
 import kpt.feature.home.dashboard.canCreate as homeCanCreate
 
@@ -115,7 +115,7 @@ object ForkBackboneRegistry {
         // theme/language dialog state that the stateless, `internal` content composable cannot.
         SettingsBody(
             onBackClick = { navController.popBackStackSafely() },
-            onSyncAndDraftsClick = { navController.navigateToSyncAndDrafts() },
+            onSyncAndDraftsClick = { navController.navigateToSyncDrafts() },
             onServerConfigClick = { navController.navigateToServerConfig() },
             onAboutClick = { navController.navigateToAbout() },
             onOfflineSyncClick = { navController.navigateToOfflineSync() },
@@ -185,11 +185,6 @@ object ForkBackboneRegistry {
      */
     val backboneDestinations: NavGraphBuilder.(NavController) -> Unit = { navController ->
         notificationDestination(onBackClick = { navController.popBackStackSafely() })
-        syncAndDraftsDestination(
-            onBackClick = { navController.popBackStackSafely() },
-            // Names each create draft and reopens its form (fork routing; template screen unchanged).
-            draftExtras = { rememberCreateDraftExtras(navController) },
-        )
         // Settings inner content flows through the fork-owned `settingsBody` seam (WS01 / AC7); the
         // template `settingsDestination` shell forwards this opaque body, carrying no demo wiring.
         settingsDestination(settingsBody = { ForkBackboneRegistry.settingsBody(navController) })
@@ -228,8 +223,7 @@ object ForkBackboneRegistry {
 /** Where each Home tap goes (D4). Actions that act on a client open Search to pick one. */
 internal fun NavController.navigateHome(target: HomeNavigation) {
     when (target) {
-        HomeNavigation.Search -> navigateToSearch()
-        HomeNavigation.OfflineSync -> navigateToOfflineSync()
+        is HomeNavigation.Search -> navigateToSearch(target.preselect)
         HomeNavigation.CollectionSheet -> navigateToIndividualCollectionSheet()
         HomeNavigation.NewClient -> navigateToCreateNewClient()
         HomeNavigation.CheckerInbox -> navigateToCheckerInbox()
@@ -244,9 +238,11 @@ internal fun NavController.navigateHome(target: HomeNavigation) {
     }
 }
 
-/** The avatar menu's targets. */
+/** The avatar menu's targets, and the sync icon / first-sync row (D6: the icon opens the Sync & offline sheet). */
 private fun NavController.navigateFromAvatarMenu(target: HomeNavigation) {
     when (target) {
+        HomeNavigation.OfflineSync -> navigateToOfflineSync()
+        HomeNavigation.SyncSheet -> navigateToSyncSheet()
         HomeNavigation.Profile -> navigateToProfile()
         HomeNavigation.Settings -> navigateToSettings()
         HomeNavigation.PathTracking -> navigateToPathTracking()

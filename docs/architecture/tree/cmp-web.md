@@ -1,7 +1,7 @@
 # `cmp-web/`
 
 > **Kind:** Project area  
-> **Measured:** 25 tracked files — 6× `.js`, 3× `.kt`, 2× `.md`, 2× `.ico`, 2× `.html`
+> **Measured:** 26 tracked files — 7× `.js`, 3× `.kt`, 2× `.md`, 2× `.ico`, 2× `.html`
 
 ## Shape
 
@@ -9,7 +9,7 @@
 |---|---:|
 | `cmp-web/src/` | 19 |
 | (files at the root) | 4 |
-| `cmp-web/webpack.config.d/` | 2 |
+| `cmp-web/webpack.config.d/` | 3 |
 
 ## Docs in the tree
 

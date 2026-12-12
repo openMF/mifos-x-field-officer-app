@@ -83,3 +83,42 @@ public data class NotificationContent(
     val body: String,
     val channelId: String? = null,
 )
+
+/**
+ * The network precondition a scheduled data-work unit must meet before the platform runs it. A
+ * sync/-owned enum so consumers never import worker-kmp's `NetworkType` — [kpt.sync.infra.DefaultWorkScheduler]
+ * maps it across.
+ */
+public enum class WorkNetwork {
+    /** Runs regardless of connectivity (worker-kmp `NOT_REQUIRED`). */
+    ANY,
+
+    /** Any connected network (worker-kmp `CONNECTED`). */
+    CONNECTED,
+
+    /** An unmetered network only — e.g. Wi-Fi (worker-kmp `UNMETERED`). */
+    UNMETERED,
+}
+
+/**
+ * Preconditions a scheduled data-work unit must meet before the platform runs it. A sync/-owned
+ * value type so a consumer expresses constraints without importing worker-kmp's `Constraints`;
+ * [kpt.sync.infra.DefaultWorkScheduler] maps it to the worker-kmp type.
+ */
+public data class WorkConstraints(
+    /** The network the work needs before it may run. */
+    val network: WorkNetwork = WorkNetwork.CONNECTED,
+    /** True to hold the work until the device is charging. */
+    val requiresCharging: Boolean = false,
+)
+
+/**
+ * What to do when a one-shot UNIQUE data-work is enqueued while one under the same name is pending.
+ */
+public enum class UniqueWorkPolicy {
+    /** Let the in-flight run finish — the running job drains the new work itself. */
+    KEEP,
+
+    /** Cancel the in-flight run and start fresh. */
+    REPLACE,
+}

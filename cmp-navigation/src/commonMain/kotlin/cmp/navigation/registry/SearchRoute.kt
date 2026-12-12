@@ -11,6 +11,7 @@ package cmp.navigation.registry
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.model.recent.RecentRecord
@@ -27,19 +28,28 @@ import kpt.feature.savings.navigation.navigateToSavingsSummary
  * the same search as an overlay instead (`GlobalSearchOverlay`). In the tab shell a tablet or a wide window keeps
  * the rail or drawer beside it (`ScaffoldNavigationData.keepsSideNavigation`); also on the outer graph.
  */
+/**
+ * @property preselect the record kind to pre-filter to (the [SearchType] name), or null to open on all
+ *   kinds. Carried as a String so it is a plain optional nav argument — the magnifier opens with none, a
+ *   Home action (e.g. Add note → CLIENT, Repayment → LOAN) opens with the kind it acts on.
+ */
 @Serializable
-data object SearchRoute
+data class SearchRoute(
+    val preselect: String? = null,
+)
 
-/** Opens global search. */
-fun NavController.navigateToSearch() = navigate(SearchRoute)
+/** Opens global search, optionally pre-filtered to [preselect]. */
+fun NavController.navigateToSearch(preselect: SearchType? = null) = navigate(SearchRoute(preselect?.name))
 
 internal fun NavGraphBuilder.searchDestination(
     onBack: () -> Unit,
     onOpen: (SearchType, Long) -> Unit,
     onOpenRecent: (RecentRecord) -> Unit,
 ) {
-    composableWithPushTransitions<SearchRoute> {
-        SearchScreen(onBack = onBack, onOpen = onOpen, onOpenRecent = onOpenRecent)
+    composableWithPushTransitions<SearchRoute> { entry ->
+        val preselect = entry.toRoute<SearchRoute>().preselect
+            ?.let { name -> SearchType.entries.firstOrNull { it.name == name } }
+        SearchScreen(onBack = onBack, onOpen = onOpen, onOpenRecent = onOpenRecent, preselect = preselect)
     }
 }
 

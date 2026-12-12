@@ -151,7 +151,7 @@
     <string name="feature_home_d4_branch_par30">PAR30</string>
     <string name="feature_home_d4_find_a_client">Find a client</string>
     <string name="feature_home_d4_first_sync">Getting your data ready · %1$d of %2$d clients</string>
-    <string name="feature_home_d4_sync_failed">%1$d changes couldn't sync</string>
+    <string name="feature_home_d4_sync_failed">%1$d failed to sync</string>
     <string name="feature_home_d4_retry">Retry</string>
     <string name="feature_home_d4_error_title">Couldn't load your day</string>
     <string name="feature_home_d4_error_body">Check your connection and try again. Quick actions still work.</string>
@@ -165,6 +165,8 @@
     <string name="feature_home_d4_sync_cd_synced">Everything synced</string>
     <string name="feature_home_d4_sync_cd_offline">Offline</string>
     <string name="feature_home_d4_sync_cd_failed">Sync failed</string>
+    <string name="feature_home_d6_sync_cd_sending">Sending changes</string>
+    <string name="feature_home_d6_sync_cd_downloading">Downloading for offline</string>
     <string name="feature_home_d4_loading_cd">Loading your day</string>
     <string name="feature_home_d4_all_actions">All actions</string>
     <string name="feature_home_d4_close">Close</string>

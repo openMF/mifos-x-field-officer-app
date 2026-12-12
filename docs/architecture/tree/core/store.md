@@ -1962,11 +1962,11 @@ data class NoteKey(val resourceType: String, val resourceId: Long)
 ```
 One owner's notes — Fineract's `{resourceType}/{resourceId}/notes`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:59</code></summary>
 
 ```kotlin
-    private val noteApi: NoteApi,
     private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
 ) : NoteCommandRepository {
@@ -1986,10 +1986,10 @@ data class NoteItemKey(val resourceType: String, val resourceId: Long, val noteI
 ```
 One note ROW — the owner it hangs off plus the note's id.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:58</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:60</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
 ) : NoteCommandRepository {

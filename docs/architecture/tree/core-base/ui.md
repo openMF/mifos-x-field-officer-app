@@ -266,20 +266,6 @@ fun DraftPickerList(
 ```
 Full-screen picker for the **multi-pending** case — a form that can hold N concurrent drafts (one per `uniqueKey`, e.g. per-loan or per-bill).
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsPreview.kt:102</code></summary>
-
-```kotlin
-internal fun DraftPickerListPreview() {
-    KptTheme {
-        DraftPickerList(
-            items = listOf(
-                DraftPickerItem(1, "Rent · ₹1,200", "Saved offline — failed to sync", isFailed = true),
-                DraftPickerItem(2, "Electricity", "Pending sync"),
-                DraftPickerItem(3, "Internet · ₹800", "Pending sync"),
-```
-
-</details>
-
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/draft/DraftPickerItem.kt`
 
 ```kotlin
@@ -287,16 +273,16 @@ data class DraftPickerItem(
 ```
 One selectable draft in the `DraftPickerList` — a **UI value object**, deliberately independent of the store/database types so this framework primitive never leaks `core-base/store` into its public API (consumers map their `DraftRecord` / outbox entry to this).
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsPreview.kt:104</code></summary>
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/draft/DraftPicker.kt:52</code></summary>
 
 ```kotlin
-        DraftPickerList(
-            items = listOf(
-                DraftPickerItem(1, "Rent · ₹1,200", "Saved offline — failed to sync", isFailed = true),
-                DraftPickerItem(2, "Electricity", "Pending sync"),
-                DraftPickerItem(3, "Internet · ₹800", "Pending sync"),
-            ),
-            onResume = {},
+@Composable
+fun DraftPickerList(
+    items: List<DraftPickerItem>,
+    onResume: (Long) -> Unit,
+    onDiscard: (Long) -> Unit,
+    onStartFresh: () -> Unit,
+    resumeLabel: String,
 ```
 
 </details>
@@ -1996,5 +1982,5 @@ How a `BaseMutationViewModel` handles its submit — the single knob that replac
 
 ---
 
-_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 61 live call site(s)._
+_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 60 live call site(s)._
 <!-- api-docs:end -->

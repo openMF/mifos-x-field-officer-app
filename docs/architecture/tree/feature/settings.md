@@ -1,13 +1,13 @@
 # `feature/settings/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 108 tracked files — 47× `.kt`, 36× `.png`, 20× `.xml`, 2× `.md`, 1× `.gitignore`
+> **Measured:** 94 tracked files — 41× `.kt`, 28× `.png`, 20× `.xml`, 2× `.md`, 1× `.gitignore`
 
-**47 Kotlin files** — 4 screen(s), 5 ViewModel(s).
+**41 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
-Screens: `NotificationScreen`, `ServerConfigScreen`, `SettingsScreen`, `SyncAndDraftsScreen`
+Screens: `NotificationScreen`, `ServerConfigScreen`, `SettingsScreen`
 
-ViewModels: `ConflictInboxViewModel`, `ServerConfigViewModel`, `SettingsViewModel`, `SignOutViewModel`, `SyncAndDraftsViewModel`
+ViewModels: `ServerConfigViewModel`, `SettingsViewModel`, `SignOutViewModel`
 
 **Consumes:** `core/store/auth`, `core/store/serverconfig`, `core/store/session`, `core/store/testing`, `core/store/user`
 
@@ -37,10 +37,10 @@ optional (`SettingsBody#onLicensesClick`). The whole flow, including the committ
 `UserEditableSettings` is deliberately narrower than `UserData`, so a settings screen cannot write a
 session or lock field it has no business touching.
 
-<!-- api-docs:begin module=feature/settings sha=aaf12a31260c1ef5d7e0f62e7f78fadc2be954a0 -->
+<!-- api-docs:begin module=feature/settings sha=999acd0b5e8cc544d77c47a2cfa6a0136730a9ad -->
 ## API reference
 
-_Generated from `feature/settings` at tree `aaf12a31260c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/settings` at tree `999acd0b5e8c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -48,57 +48,19 @@ here as a WORKED EXAMPLE: this is the shape a generator should produce for a new
 with its real Screen / ViewModel / Route wiring. Call into `core/**` and `core-base/**`
 rather than re-declaring what they already own.
 
-### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt`
-
-```kotlin
-class ConflictInboxViewModel(
-```
-ViewModel for the Settings **Sync conflicts** screen — a live window over the `ConflictInbox` pending feed. Each row is a write the app made that the server diverged on (server-wins was applied, the user's version preserved).
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsScreen.kt:84</code></summary>
-
-```kotlin
-    draftExtras: @Composable () -> (DraftRecord) -> DraftRowExtras? = { { null } },
-    viewModel: SyncAndDraftsViewModel = koinViewModel(),
-    conflictViewModel: ConflictInboxViewModel = koinViewModel(),
-) {
-    val uiState by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val conflictState by conflictViewModel.stateFlow.collectAsStateWithLifecycle()
-    val conflicts = (conflictState as? ConflictInboxUiState.Success)?.conflicts ?: emptyList()
-```
-
-</details>
-
-```kotlin
-sealed interface ConflictInboxAction
-```
-Per-row conflict actions accepted by `ConflictInboxViewModel`.
-
-```kotlin
-sealed interface ConflictInboxUiState
-```
-UI state for the Sync conflicts screen.
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsScreen.kt:88</code></summary>
-
-```kotlin
-    val uiState by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val conflictState by conflictViewModel.stateFlow.collectAsStateWithLifecycle()
-    val conflicts = (conflictState as? ConflictInboxUiState.Success)?.conflicts ?: emptyList()
-    SyncAndDraftsScreenContent(
-        uiState = uiState,
-        conflicts = conflicts,
-        onBackClick = onBackClick,
-```
-
-</details>
-
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/DevMenuEntry.kt`
 
 ```kotlin
 data class DevMenuEntry(
 ```
 DevMenuEntry — a generic row in the Settings screen's "Developer" section.
+
+### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/DraftRowExtras.kt`
+
+```kotlin
+data class DraftRowExtras(
+```
+What an app adds to one draft row: a readable `title` / `subtitle` in place of the raw form key, and `onOpen` — reopen the form the draft came from, so it can be resumed.
 
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/LanguageDialog.kt`
 
@@ -281,11 +243,6 @@ data object NotificationRoute
 The notification settings screen.
 
 ```kotlin
-data object SyncAndDraftsRoute
-```
-The sync and drafts screen.
-
-```kotlin
 fun NavController.navigateToSettings(navOptions: NavOptions? = null) = navigate(SettingsRoute, navOptions)
 ```
 Opens the settings screen.
@@ -296,11 +253,6 @@ fun NavController.navigateToNotification(navOptions: NavOptions? = null) = navig
 Opens the notification settings.
 
 ```kotlin
-fun NavController.navigateToSyncAndDrafts(navOptions: NavOptions? = null) = navigate(SyncAndDraftsRoute, navOptions)
-```
-Opens the sync and drafts screen.
-
-```kotlin
 fun NavGraphBuilder.settingsDestination(settingsBody: @Composable () -> Unit = {})
 ```
 The settings backbone destination.
@@ -309,11 +261,6 @@ The settings backbone destination.
 fun NavGraphBuilder.notificationDestination(onBackClick: () -> Unit)
 ```
 Registers the notification settings screen in the nav graph.
-
-```kotlin
-fun NavGraphBuilder.syncAndDraftsDestination(
-```
-`draftExtras` lets the app name its drafts and reopen their forms (`DraftRowExtras`): called once per screen, it returns the per-row lookup. Default = the template's raw form-key rows.
 
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsViewModel.kt`
 
@@ -360,72 +307,6 @@ fun LanguageDialog(
 
 </details>
 
-### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsScreen.kt`
-
-```kotlin
-data class DraftRowExtras(
-```
-What an app adds to one draft row: a readable `title` / `subtitle` in place of the raw form key, and `onOpen` — reopen the form the draft came from, so it can be resumed.
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsRoute.kt:68</code></summary>
-
-```kotlin
-fun NavGraphBuilder.syncAndDraftsDestination(
-    onBackClick: () -> Unit,
-    draftExtras: @Composable () -> (DraftRecord) -> DraftRowExtras? = { { null } },
-) {
-    composableWithPushTransitions<SyncAndDraftsRoute> {
-        SyncAndDraftsScreen(
-            onBackClick = onBackClick,
-```
-
-</details>
-
-### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsViewModel.kt`
-
-```kotlin
-class SyncAndDraftsViewModel(
-```
-ViewModel for the template-level **Sync & Drafts** screen (Settings).
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsScreen.kt:83</code></summary>
-
-```kotlin
-    modifier: Modifier = Modifier,
-    draftExtras: @Composable () -> (DraftRecord) -> DraftRowExtras? = { { null } },
-    viewModel: SyncAndDraftsViewModel = koinViewModel(),
-    conflictViewModel: ConflictInboxViewModel = koinViewModel(),
-) {
-    val uiState by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val conflictState by conflictViewModel.stateFlow.collectAsStateWithLifecycle()
-```
-
-</details>
-
-```kotlin
-sealed interface SyncAndDraftsAction
-```
-Cross-form draft actions accepted by `SyncAndDraftsViewModel`.
-
-```kotlin
-sealed interface SyncAndDraftsUiState
-```
-UI state for the Sync & Drafts screen.
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsPreview.kt:35</code></summary>
-
-```kotlin
-    KptTheme {
-        SyncAndDraftsScreenContent(
-            uiState = SyncAndDraftsUiState.Success(
-                drafts = listOf(
-                    DraftRecord(3, "bill", "electricity", SubmitOutboxStatus.PENDING, 0, 0, null),
-                    DraftRecord(4, "loan", "home-loan", SubmitOutboxStatus.PENDING, 0, 0, null),
-                ),
-```
-
-</details>
-
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/TestTags.kt`
 
 ```kotlin
@@ -457,9 +338,6 @@ Append-only test-tag registry for the settings feature. Consumed by Compose UI t
 - `const val CRASH_REPORTS_SWITCH: String = "privacy_crash_reports_switch"` — The crash-reporting consent switch row.
 - `const val POLICY_LINK: String = "privacy_policy_link"` — The link that opens the privacy policy in the in-app browser.
 - `const val SCREEN: String = "notification_screen"` — Root scaffold — always rendered regardless of content state.
-- `const val SCREEN: String = "sync_and_drafts_screen"` — Root scaffold — always rendered regardless of content state.
-- `const val PRUNE: String = "sync_and_drafts_prune"` — The manual "Prune expired" button (rendered only when there is content).
-- `const val OPEN: String = "sync_and_drafts_open"` — The control that opens the sync and drafts screen.
 
 ### `feature/settings/src/commonMain/kotlin/kpt/feature/settings/di/SettingsModule.kt`
 
@@ -569,11 +447,11 @@ class ServerConfigViewModel(
 ```
 Server configuration (D2a, MIFOSAC-877): the server in use, the officer's own servers, and the published demo instances with "Try as {role}".
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/di/SettingsModule.kt:27</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/di/SettingsModule.kt:21</code></summary>
 
 ```kotlin
-    // core-base StoreModule, included via appStoreModule).
-    viewModelOf(::ConflictInboxViewModel)
+val SettingsModule = module {
+    viewModelOf(::SettingsViewModel)
     viewModelOf(::ServerConfigViewModel)
     viewModelOf(::SignOutViewModel)
 }
@@ -850,5 +728,5 @@ One-off effects of the sign-out flow, for the screen to act on.
 
 ---
 
-_33 type(s), 55 function(s)/property(ies); 88 carry KDoc at source; 0 authored example(s); 32 live call site(s)._
+_26 type(s), 50 function(s)/property(ies); 76 carry KDoc at source; 0 authored example(s); 27 live call site(s)._
 <!-- api-docs:end -->

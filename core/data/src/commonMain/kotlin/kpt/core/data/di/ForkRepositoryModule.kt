@@ -25,8 +25,7 @@ import kpt.core.data.applock.PasscodeHasher
 import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.auth.impl.SignOutOnRejectedSession
-import kpt.core.data.offline.OfflineSyncScheduler
-import kpt.core.data.offline.work.WorkManagerOfflineSyncScheduler
+import kpt.core.data.offline.deviceStorageModule
 import kpt.core.data.serverconfig.SignInPrefill
 import kpt.core.datastore.applock.AppLockStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
@@ -48,6 +47,8 @@ import org.koin.dsl.module
  * ```
  */
 val ForkRepositoryModule = module {
+    // Free space for the Sync & offline sheet's low-storage warning (D6), per platform.
+    includes(deviceStorageModule)
     // "Try as {role}" — server configuration hands a published demo sign-in to sign-in, in memory and once.
     single { SignInPrefill() }
     // The read PORT `core/store`'s server-config store declares (it cannot depend on
@@ -83,8 +84,8 @@ val ForkRepositoryModule = module {
     }
     // RecentRecordsRepositoryImpl, OfflineSyncRepositoryImpl and its OfflineSyncEngine are @RepositoryBinding:
     // each engine store is the SAME qualified store the record's screen reads (its @FromStore), which is
-    // what makes "synced" mean "opens offline".
-    single<OfflineSyncScheduler> { WorkManagerOfflineSyncScheduler(workManager = get()) }
+    // what makes "synced" mean "opens offline". The OfflineSyncScheduler impl is bound in
+    // feature/offlinesync (it routes through the sync/ WorkScheduler façade, which sits above core/data).
     // A rejected session (401 on a credentialed request) ends it — see SignOutOnRejectedSession.
     // `restApi` picks this up for every REST client; the auth repository is resolved lazily because
     // its own API client is one of them.
