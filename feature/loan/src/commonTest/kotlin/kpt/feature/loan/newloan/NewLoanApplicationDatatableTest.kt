@@ -59,7 +59,7 @@ class NewLoanApplicationDatatableTest {
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(
-        template: () -> LoanTemplate = { template(CHECKED_TABLES) },
+        template: () -> LoanTemplate? = { template(CHECKED_TABLES) },
         commands: FakeLoanCommandRepository = FakeLoanCommandRepository(),
         drafts: FakeFormDraftRepository = FakeFormDraftRepository(),
     ) = NewLoanApplicationViewModel(
@@ -221,6 +221,36 @@ class NewLoanApplicationDatatableTest {
         reopened.trySendAction(NewLoanApplicationAction.ResumeDraft)
         advanceUntilIdle()
 
+        assertEquals(DIRECCION_INPUT, reopened.stateFlow.value.datatableValues(DIRECCION))
+    }
+
+    @Test
+    fun `a resumed draft survives a failed template load and its retry`() = runTest(dispatcher) {
+        val drafts = FakeFormDraftRepository()
+        val offline = viewModel(
+            commands = FakeLoanCommandRepository(createLoanResult = { MutationResult.Blocked(BlockReason.OFFLINE) }),
+            drafts = drafts,
+        )
+        chooseProduct(offline)
+        offline.trySendAction(NewLoanApplicationAction.OnNumberChanged(LoanField.PRINCIPAL, "12345"))
+        next(offline, times = 3)
+        fillDireccion(offline)
+        next(offline, times = 2)
+        offline.trySendAction(NewLoanApplicationAction.OnSubmit)
+        advanceUntilIdle()
+
+        var fail = true
+        val reopened = viewModel(template = { if (fail) null else template(CHECKED_TABLES) }, drafts = drafts)
+        advanceUntilIdle()
+        reopened.trySendAction(NewLoanApplicationAction.ResumeDraft)
+        advanceUntilIdle()
+        assertTrue(reopened.stateFlow.value.templateError)
+
+        fail = false
+        reopened.trySendAction(NewLoanApplicationAction.OnRetryTemplate)
+        advanceUntilIdle()
+
+        assertEquals("12345", reopened.stateFlow.value.number(LoanField.PRINCIPAL))
         assertEquals(DIRECCION_INPUT, reopened.stateFlow.value.datatableValues(DIRECCION))
     }
 

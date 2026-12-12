@@ -176,4 +176,6 @@
     <string name="core_ui_datatable_unknown_option">Pick one of the options</string>
     <string name="core_ui_datatable_select">Select</string>
     <string name="core_ui_datatable_cancel">Cancel</string>
+    <string name="core_ui_datatable_clear">Clear</string>
+    <string name="core_ui_datatable_none">None</string>
 </resources>

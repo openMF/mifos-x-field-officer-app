@@ -11,6 +11,7 @@ package kpt.core.ui.datatable
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -38,6 +39,8 @@ import kpt.core.model.utils.ApiDateFormatter
 import kpt.core.ui.components.AppCheckBox
 import kpt.core.ui.generated.resources.Res
 import kpt.core.ui.generated.resources.core_ui_datatable_cancel
+import kpt.core.ui.generated.resources.core_ui_datatable_clear
+import kpt.core.ui.generated.resources.core_ui_datatable_none
 import kpt.core.ui.generated.resources.core_ui_datatable_not_a_date
 import kpt.core.ui.generated.resources.core_ui_datatable_not_a_number
 import kpt.core.ui.generated.resources.core_ui_datatable_required
@@ -99,16 +102,16 @@ fun DatatableFieldInput(
             modifier = modifier,
         )
 
-        DatatableFieldType.CODE -> AppTextFieldDropdown(
-            value = field.options.firstOrNull { it.id.toString() == value }?.label.orEmpty(),
-            onOptionSelected = { index, _ -> field.options.getOrNull(index)?.let { onValueChange(it.id.toString()) } },
-            options = field.options.map { it.label },
+        DatatableFieldType.CODE -> CodeInput(field, value, label, errorText, onValueChange, modifier)
+
+        DatatableFieldType.DATE -> DatatableDateInput(
+            value = value,
             label = label,
-            errorMessage = errorText,
+            errorText = errorText,
+            clearable = !field.required,
+            onValueChange = onValueChange,
             modifier = modifier,
         )
-
-        DatatableFieldType.DATE -> DatatableDateInput(value, label, errorText, onValueChange, modifier)
 
         DatatableFieldType.TEXT_LINE,
         DatatableFieldType.TEXT_BLOCK,
@@ -134,12 +137,44 @@ object DatatableTestTags {
     fun field(table: String, column: String): String = "datatable:$table:$column"
 }
 
+/** A code lookup dropdown; an optional field offers a first "None" entry that clears the value. */
+@Composable
+private fun CodeInput(
+    field: DatatableField,
+    value: String,
+    label: String,
+    errorText: String?,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val noneLabel = stringResource(Res.string.core_ui_datatable_none)
+    val labels = field.options.map { it.label }
+    val offered = if (field.required) labels else listOf(noneLabel) + labels
+    val offset = if (field.required) 0 else 1
+    AppTextFieldDropdown(
+        value = field.options.firstOrNull { it.id.toString() == value }?.label.orEmpty(),
+        onOptionSelected = { index, _ ->
+            if (index < offset) {
+                onValueChange("")
+            } else {
+                field.options.getOrNull(index - offset)?.let { onValueChange(it.id.toString()) }
+            }
+        },
+        options = offered,
+        label = label,
+        errorMessage = errorText,
+        modifier = modifier,
+    )
+}
+
+/** A date field; when [clearable], the picker offers Clear, which empties the value, besides Cancel. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DatatableDateInput(
     value: String,
     label: String,
     errorText: String?,
+    clearable: Boolean,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -164,7 +199,19 @@ private fun DatatableDateInput(
                 ) { Text(stringResource(Res.string.core_ui_datatable_select)) }
             },
             dismissButton = {
-                TextButton(onClick = { open = false }) { Text(stringResource(Res.string.core_ui_datatable_cancel)) }
+                Row {
+                    if (clearable && value.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                onValueChange("")
+                                open = false
+                            },
+                        ) { Text(stringResource(Res.string.core_ui_datatable_clear)) }
+                    }
+                    TextButton(onClick = { open = false }) {
+                        Text(stringResource(Res.string.core_ui_datatable_cancel))
+                    }
+                }
             },
         ) { DatePicker(state = picker) }
     }

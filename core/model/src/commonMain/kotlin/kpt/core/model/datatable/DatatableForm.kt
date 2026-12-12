@@ -21,7 +21,10 @@ data class DatatableForm(
 data class DatatableField(
     /** The column name the value is sent under, e.g. `STATE_cd_ESTADO`. */
     val name: String,
-    /** The column name without its code suffix, e.g. `STATE`. */
+    /**
+     * The column name without its code suffix, e.g. `STATE`; when two columns would share it, the code
+     * follows in parentheses, e.g. `RANGO_ANIOS (EXPERIENCIA_EN_ANIOS)`.
+     */
     val label: String,
     /** The kind of input the column takes. */
     val type: DatatableFieldType,

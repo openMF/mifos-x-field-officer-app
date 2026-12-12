@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=54b7785f5794d5b59622b797cdb981023b6a37f2 -->
+<!-- api-docs:begin module=core/ui sha=bebbaa2f30308969b6be08df690cb2e4f21be1e7 -->
 ## API reference
 
-_Generated from `core/ui` at tree `54b7785f5794` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `bebbaa2f3030` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -1968,7 +1968,7 @@ object DatatableTestTags
 ```
 Test tags for datatable inputs.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:292</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:304</code></summary>
 
 ```kotlin
         onNodeWithTag(NewLoanApplicationTestTags.STEP_HEADER).assertIsDisplayed()

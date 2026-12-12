@@ -68,6 +68,22 @@ class LoanDatatablesTest {
     }
 
     @Test
+    fun codeColumnsSharingACodeKeepTheirCodeInTheLabel() {
+        assertEquals(
+            "RANGO_ANIOS (ANTIGUEDAD_EN_DOMICILIO)",
+            field("DATOS_UNIDAD_PRODUCTIVA", "RANGO_ANIOS_cd_ANTIGUEDAD_EN_DOMICILIO").label,
+        )
+        assertEquals(
+            "RANGO_ANIOS (EXPERIENCIA_EN_ANIOS)",
+            field("DATOS_UNIDAD_PRODUCTIVA", "RANGO_ANIOS_cd_EXPERIENCIA_EN_ANIOS").label,
+        )
+        forms.forEach { form ->
+            val labels = form.fields.map { it.label }
+            assertEquals(labels.size, labels.toSet().size, form.name)
+        }
+    }
+
+    @Test
     fun onlySingleLineTextCarriesALengthLimit() {
         assertEquals(10, field("DATOS_CONTACTO", "TELEFONO_CELULAR").maxLength)
         assertEquals(128, field("DATOS_RAZON_SOCIAL", "NOMBRE_RAZON_SOCIAL").maxLength)

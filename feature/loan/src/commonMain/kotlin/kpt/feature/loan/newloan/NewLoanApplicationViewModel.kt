@@ -131,6 +131,9 @@ internal class NewLoanApplicationViewModel(
 
     private var lastPayload: LoanApplicationInput? = null
 
+    /** A resumed draft's input, kept until a template load succeeds; null when nothing is pending. */
+    private var pendingRestore: LoanFormSnapshot? = null
+
     private fun keepDraft(payload: LoanApplicationInput, failure: String?) = draft.keep(
         title = state.selections[LoanField.PRODUCT]?.label.orEmpty(),
         state = LoanFormSnapshot.of(state),
@@ -193,7 +196,8 @@ internal class NewLoanApplicationViewModel(
                     schedule = null,
                     step = LoanStep.DETAILS,
                 )
-                loadTemplate(productId, restore = restored)
+                pendingRestore = restored
+                loadTemplate(productId)
             }
             NewLoanApplicationAction.DiscardDraft -> draft.discard()
             NewLoanApplicationAction.SaveDraft -> lastPayload?.let { payload ->
@@ -208,6 +212,7 @@ internal class NewLoanApplicationViewModel(
     private fun handleFormEdit(action: NewLoanApplicationAction) {
         when (action) {
             is NewLoanApplicationAction.OnProductSelected -> {
+                pendingRestore = null
                 // Clearing the WHOLE map, not the six the original reset: every option list in it
                 // came from the previous product's template.
                 mutableStateFlow.value = state.copy(
@@ -266,16 +271,18 @@ internal class NewLoanApplicationViewModel(
         }
     }
 
-    /** [restore] = a resumed draft's input, which wins over the template's defaults. */
-    private fun loadTemplate(productId: Int, restore: LoanFormSnapshot? = null) {
+    /** Loads [productId]'s template; a [pendingRestore] draft's input wins over the template's defaults. */
+    private fun loadTemplate(productId: Int) {
         mutableStateFlow.value = state.copy(isLoadingTemplate = true, templateError = false)
 
         viewModelScope.launch {
             val template = repository.loanTemplate(state.clientId, productId)
+            val restore = pendingRestore
 
             mutableStateFlow.value = if (template == null) {
                 state.copy(isLoadingTemplate = false, templateError = true)
             } else {
+                pendingRestore = null
                 val forms = template.requiredDatatables()
                 state.copy(
                     isLoadingTemplate = false,

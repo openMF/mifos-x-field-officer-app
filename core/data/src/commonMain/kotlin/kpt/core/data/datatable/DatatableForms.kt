@@ -29,7 +29,23 @@ import kpt.core.model.utils.ApiDateFormatter
  */
 fun DataTable.toForm(foreignKeyColumn: String): DatatableForm? {
     val name = registeredTableName?.takeIf { it.isNotBlank() } ?: return null
-    return DatatableForm(name = name, fields = columnHeaderData.mapNotNull { it.toField(foreignKeyColumn) })
+    val fields = columnHeaderData.mapNotNull { it.toField(foreignKeyColumn) }
+    return DatatableForm(name = name, fields = fields.withDistinctLabels())
+}
+
+/**
+ * These fields, with the code appended to every label two or more fields share, e.g.
+ * `RANGO_ANIOS (EXPERIENCIA_EN_ANIOS)`.
+ */
+private fun List<DatatableField>.withDistinctLabels(): List<DatatableField> {
+    val shared = groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys
+    return map { field ->
+        if (field.label in shared && CODE_SUFFIX in field.name) {
+            field.copy(label = "${field.label} (${field.name.substringAfter(CODE_SUFFIX)})")
+        } else {
+            field
+        }
+    }
 }
 
 /**
