@@ -50,7 +50,7 @@ internal class StaffScopedStore<T : Any>(
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun stream(request: StoreReadRequest<Unit>): Flow<StoreReadResponse<T>> = flow {
         var shown: StaffScope? = null
-        val responses = staff.observe()
+        val responses = staff.observe(refresh = request.refresh)
             .distinctUntilChanged { old, new -> old.scope() != null && old.scope() == new.scope() }
             .flatMapLatest { user ->
                 val scope = user.scope() ?: return@flatMapLatest flowOf(user as StoreReadResponse.Error)
