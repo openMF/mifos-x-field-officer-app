@@ -10,7 +10,7 @@
 | `cmp-android/` | 60 | [`cmp-android/`](tree/cmp-android.md) |
 | `cmp-ios/` | 46 | [`cmp-ios/`](tree/cmp-ios.md) |
 | `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
-| `cmp-web/` | 25 | [`cmp-web/`](tree/cmp-web.md) |
+| `cmp-web/` | 26 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
 | `cmp-navigation/` | 71 | [`cmp-navigation/`](tree/cmp-navigation.md) |
 
