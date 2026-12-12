@@ -1183,7 +1183,7 @@ data class SavingProductOptions(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingProductOptionsEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:146</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:150</code></summary>
 
 ```kotlin
         clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }
@@ -1246,7 +1246,7 @@ data class StaffOptions(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `StaffOptionsEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:145</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:149</code></summary>
 
 ```kotlin
         insertClientsTemplate(clientsTemplate)
@@ -6788,7 +6788,7 @@ data class ProductOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:146</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:150</code></summary>
 
 ```kotlin
         clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }

@@ -40,6 +40,10 @@ interface ClientDao :
     @Query("SELECT * FROM Client")
     fun getAllClients(): Flow<List<ClientEntity>>
 
+    /** Observes the `Client` rows whose loan officer is `staffId`. */
+    @Query("SELECT * FROM Client WHERE staffId = :staffId")
+    fun getClientsByStaffId(staffId: Long): Flow<List<ClientEntity>>
+
     /** Observes the `Client` rows whose `groupId` is `groupId`. */
     @Query("SELECT * FROM Client WHERE groupId = :groupId")
     fun getClientsByGroupId(groupId: Int): Flow<List<ClientEntity>>
