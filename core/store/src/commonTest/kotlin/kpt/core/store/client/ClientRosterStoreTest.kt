@@ -246,6 +246,37 @@ class ClientRosterStoreTest {
     }
 
     @Test
+    fun aRosterRefreshPicksUpAStaffRecordChangedOnTheServer() = runTest {
+        savedUsers.value = mapOf(OFFICER to staffed(OFFICER_STAFF))
+        officerStaff = OTHER_STAFF
+
+        val rosters = watchedRosters(StoreReadRequest.fresh(Unit, fallBackToSourceOfTruth = true))
+
+        eventually { rosters.lastOrNull() == listOf(theirs) }
+    }
+
+    @Test
+    fun aRosterRefreshPicksUpAStaffRecordGivenLater() = runTest {
+        savedUsers.value = mapOf(OFFICER to DashboardUser(id = OFFICER, staffId = null))
+
+        val rosters = watchedRosters(StoreReadRequest.fresh(Unit, fallBackToSourceOfTruth = true))
+
+        eventually { rosters.lastOrNull() == listOf(mine) }
+    }
+
+    @Test
+    fun aRosterRefreshOfflineKeepsTheSavedStaffRecord() = runTest {
+        savedUsers.value = mapOf(OFFICER to staffed(OFFICER_STAFF))
+        savedClients.value = server.associateBy { it.id }
+        online = false
+
+        val responses = watched(StoreReadRequest.cached(Unit, refresh = true))
+
+        eventually { responses.any { it.dataOrNull() == listOf(mine) } }
+        assertEquals(staffed(OFFICER_STAFF), savedUsers.value[OFFICER])
+    }
+
+    @Test
     fun aUserChangeThatKeepsTheStaffRecordFetchesNothing() = runTest {
         assertEquals(listOf(mine), store.fresh(Unit))
 
@@ -266,10 +297,11 @@ class ClientRosterStoreTest {
     }
 
     /** Everything a screen left open would be sent, in order. */
-    private fun TestScope.watched(): List<StoreReadResponse<List<Client>>> =
-        mutableListOf<StoreReadResponse<List<Client>>>().also { seen ->
-            store.stream(StoreReadRequest.cached(Unit, refresh = false)).onEach { seen += it }.launchIn(backgroundScope)
-        }
+    private fun TestScope.watched(
+        request: StoreReadRequest<Unit> = StoreReadRequest.cached(Unit, refresh = false),
+    ): List<StoreReadResponse<List<Client>>> = mutableListOf<StoreReadResponse<List<Client>>>().also { seen ->
+        store.stream(request).onEach { seen += it }.launchIn(backgroundScope)
+    }
 
     /** Every roster a screen left open would show, in order. */
     private fun TestScope.watchedRosters(

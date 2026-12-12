@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=c83362ac5d496904326ea089ce2d34110f4f6286 -->
+<!-- api-docs:begin module=core/store sha=50371f26fdb90c6ceb40c2623d9416967d560952 -->
 ## API reference
 
-_Generated from `core/store` at tree `c83362ac5d49` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `50371f26fdb9` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
