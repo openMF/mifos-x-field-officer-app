@@ -24,7 +24,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1460 | [`core/`](tree/core.md) |
+| `core/` | 1463 | [`core/`](tree/core.md) |
 | `core-base/` | 516 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
