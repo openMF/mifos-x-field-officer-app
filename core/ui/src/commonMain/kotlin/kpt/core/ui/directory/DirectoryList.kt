@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -110,11 +109,10 @@ fun <T> DirectoryList(
     val showRail = sections.letters.size > 1
 
     Box(modifier = modifier.fillMaxSize()) {
+        // Rows use the FULL width (no reserved gutter) so the list is aligned edge-to-edge; the rail
+        // floats ON TOP of the trailing edge and only appears while scrolling.
         LazyColumn(
             state = listState,
-            // Reserve the rail's track on the right so a row's Call button ends BEFORE it — the rail
-            // overlays this gutter rather than sitting on top of the content.
-            contentPadding = PaddingValues(end = if (showRail) RAIL_WIDTH else 0.dp),
             modifier = Modifier.fillMaxSize().testTag(DirectoryTestTags.LIST),
         ) {
             sections.groups.forEach { (letter, rows) ->
@@ -198,8 +196,10 @@ private fun SectionHeader(letter: Char) {
 }
 
 /**
- * The slim A–Z strip on the trailing edge (locked design): muted letters, the active one in the brand
- * colour and semibold, no pill. Hidden at rest via [railAlpha]; drag or tap a letter to jump the list.
+ * The slim A–Z strip on the trailing edge: a floating pill (soft container, rounded) that overlays the
+ * list's right edge, muted letters with the active one lifted in the brand colour. Wraps its own height
+ * (vertically centred by the caller) so it reads as a floating index, not a full-height bar. Hidden at
+ * rest via [railAlpha]; drag or tap a letter to jump the list.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -214,12 +214,13 @@ private fun FastScrollRail(
     var heightPx by remember { mutableStateOf(1) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(RAIL_LETTER_GAP, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(RAIL_LETTER_GAP),
         modifier = modifier
-            .fillMaxHeight()
-            .width(RAIL_WIDTH)
             .padding(end = KptTheme.spacing.xs)
+            .width(RAIL_WIDTH)
             .alpha(railAlpha)
+            .background(KptTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(RAIL_WIDTH))
+            .padding(vertical = KptTheme.spacing.sm)
             .testTag(DirectoryTestTags.RAIL)
             .pointerInput(letters) {
                 heightPx = size.height.coerceAtLeast(1)
