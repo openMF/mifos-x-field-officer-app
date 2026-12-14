@@ -3161,7 +3161,7 @@ data class SavingsApproval(
 ```
 The wire body for `POST savingsaccounts/{id}?command=approve`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:360</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:364</code></summary>
 
 ```kotlin
     val openLoanRepayment: GatedLink<(loanId: Int) -> Unit>,
@@ -4368,15 +4368,16 @@ data class Page<T>(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/center/CenterRepositoryTest.kt:103</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:171</code></summary>
 
 ```kotlin
-        }
-
-        override suspend fun getCenters(b: Boolean, offset: Int, limit: Int): Page<Center> {
-            check(online) { "offline" }
-            return Page(pageItems = records.values.map { Center(id = it.id, name = it.name) })
-        }
+            statusFilter = statusFilter,
+            onStatusFilterChange = viewModel::setStatusFilter,
+            selectedPage = selectedTab,
+            onPageChange = viewModel::setSelectedTab,
+            savedScroll = viewModel.savedScroll,
+            onScrollChanged = viewModel::saveScroll,
+        ),
 ```
 
 </details>
@@ -5802,7 +5803,7 @@ data class GenericSearchRecord(
 ```
 One search hit: a client, group, centre or account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:798</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:809</code></summary>
 
 ```kotlin
  * routes its results here, since both ends of the search are client screens.
@@ -5823,7 +5824,7 @@ enum class RecordType
 ```
 Kind of a record.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:352</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:356</code></summary>
 
 ```kotlin
     val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
@@ -9422,7 +9423,7 @@ data class GlobalSearchKey(val query: String, val types: Set<SearchType>)
 ```
 One global search: the text and the kinds of record to look in (the `globalSearch` store's key).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:136</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:137</code></summary>
 
 ```kotlin
     private suspend fun run(r: Request) {

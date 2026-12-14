@@ -93,16 +93,16 @@ interface CenterDao
 ```
 Room queries for center rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:41</code></summary>
 
 ```kotlin
 fun provideCenterStore(
     service: CenterApi,
     dao: CenterDao,
 ): Store<Unit, List<Center>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getCenters(b = true, offset = 0, limit = CENTER_PAGE_LIMIT).pageItems
-    },
 ```
 
 </details>
@@ -472,16 +472,16 @@ interface ClientDao :
 ```
 Room queries for client rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:38</code></summary>
 
 ```kotlin
 fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
 ): Store<Unit, List<Client>> = StoreFactory.createStore(
-    fetcher = Fetcher.of { _: Unit ->
-        service.getAllClients(b = true, offset = 0, limit = CLIENT_PAGE_LIMIT).pageItems
-    },
+    // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
+    // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
+    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
 ```
 
 </details>
@@ -1591,16 +1591,16 @@ interface GroupsDao :
 ```
 Created by Pronay Sarker on 15/02/2025 (1:07 PM)
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:37</code></summary>
 
 ```kotlin
 fun provideGroupStore(
     service: GroupApi,
     dao: GroupsDao,
 ): Store<Unit, List<Group>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every group past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getGroups(b = true, offset = 0, limit = GROUP_PAGE_LIMIT).pageItems
-    },
 ```
 
 </details>

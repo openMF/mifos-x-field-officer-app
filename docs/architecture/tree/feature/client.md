@@ -1,15 +1,15 @@
 # `feature/client/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 151 tracked files — 111× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
+> **Measured:** 155 tracked files — 115× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
 
-**111 Kotlin files** — 25 screen(s), 25 ViewModel(s).
+**115 Kotlin files** — 26 screen(s), 26 ViewModel(s).
 
-Screens: `ClientAddAddressScreen`, `ClientAddIdentifierScreen`, `ClientAddressScreen`, `ClientApplyNewScreen`, `ClientClosureScreen`, `ClientCollateralDetailsScreen`, `ClientCollateralScreen`, `ClientDefaultAccountScreen`, `ClientDepositAccountsScreen`, `ClientDetailsScreen`, `ClientDocumentPreviewScreen`, `ClientEditDetailsScreen`, `ClientEditProfileScreen`, `ClientGeneralScreen`, `ClientIdentifiersScreen`, `ClientListScreen`, `ClientLoanAccountsScreen`, `ClientProfileScreen`, `ClientShareAccountsScreen`, `ClientSignatureScreen`, `ClientStaffScreen`, `ClientTransferScreen`, `CreateNewClientScreen`, `FixedDepositApplicationScreen`, `ShareApplicationScreen`
+Screens: `ClientAddAddressScreen`, `ClientAddIdentifierScreen`, `ClientAddressScreen`, `ClientApplyNewScreen`, `ClientClosureScreen`, `ClientCollateralDetailsScreen`, `ClientCollateralScreen`, `ClientDefaultAccountScreen`, `ClientDepositAccountsScreen`, `ClientDetailsScreen`, `ClientDirectoryScreen`, `ClientDocumentPreviewScreen`, `ClientEditDetailsScreen`, `ClientEditProfileScreen`, `ClientGeneralScreen`, `ClientIdentifiersScreen`, `ClientListScreen`, `ClientLoanAccountsScreen`, `ClientProfileScreen`, `ClientShareAccountsScreen`, `ClientSignatureScreen`, `ClientStaffScreen`, `ClientTransferScreen`, `CreateNewClientScreen`, `FixedDepositApplicationScreen`, `ShareApplicationScreen`
 
-ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `ClientAddressViewModel`, `ClientApplyNewViewModel`, `ClientClosureViewModel`, `ClientCollateralDetailsViewModel`, `ClientCollateralViewModel`, `ClientDefaultAccountViewModel`, `ClientDepositAccountsViewModel`, `ClientDetailsViewModel`, `ClientDocumentPreviewViewModel`, `ClientEditDetailsViewModel`, `ClientEditProfileViewModel`, `ClientGeneralViewModel`, `ClientIdentifiersViewModel`, `ClientListViewModel`, `ClientLoanAccountsViewModel`, `ClientProfileViewModel`, `ClientShareAccountsViewModel`, `ClientSignatureViewModel`, `ClientStaffViewModel`, `ClientTransferViewModel`, `CreateNewClientViewModel`, `FixedDepositApplicationViewModel`, `ShareApplicationViewModel`
+ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `ClientAddressViewModel`, `ClientApplyNewViewModel`, `ClientClosureViewModel`, `ClientCollateralDetailsViewModel`, `ClientCollateralViewModel`, `ClientDefaultAccountViewModel`, `ClientDepositAccountsViewModel`, `ClientDetailsViewModel`, `ClientDocumentPreviewViewModel`, `ClientEditDetailsViewModel`, `ClientEditProfileViewModel`, `ClientGeneralViewModel`, `ClientIdentifiersViewModel`, `ClientListViewModel`, `ClientLoanAccountsViewModel`, `ClientProfileViewModel`, `ClientShareAccountsViewModel`, `ClientSignatureViewModel`, `ClientStaffViewModel`, `ClientTransferViewModel`, `CreateNewClientViewModel`, `DirectoryViewModel`, `FixedDepositApplicationViewModel`, `ShareApplicationViewModel`
 
-**Consumes:** `core/store/client`, `core/store/document`, `core/store/office`, `core/store/recent`, `core/store/savings`, `core/store/staff`, `core/store/testing`
+**Consumes:** `core/store/center`, `core/store/client`, `core/store/document`, `core/store/group`, `core/store/office`, `core/store/recent`, `core/store/savings`, `core/store/staff`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `Client
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=101f3ff25ad0f3fcef7de67240771a41d6342688 -->
+<!-- api-docs:begin module=feature/client sha=ac734d7e3c193c5001bced384e63c055d330eb32 -->
 ## API reference
 
-_Generated from `feature/client` at tree `101f3ff25ad0` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `ac734d7e3c19` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -82,6 +82,98 @@ Ported verbatim from `6b66e8a43:feature/client/clientDetailsProfile/ClientProfil
 val ClientModule = module
 ```
 Collected into `GeneratedFeatureKoinBindings` by `:cmp-navigation:generateFeatureKoinBindings`, which scans each feature module's `di` package — no registry edit (spec §4).
+
+### `feature/client/src/commonMain/kotlin/kpt/feature/client/directory/DirectoryScreenTestTags.kt`
+
+```kotlin
+object DirectoryScreenTestTags
+```
+Stable tags for the Clients directory screen, so tests address it without string drift.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:274</code></summary>
+
+```kotlin
+    val initials = avatarInitials?.invoke()?.takeIf { accountOverlay != null }
+    Scaffold(
+        modifier = modifier.fillMaxSize().testTag(DirectoryScreenTestTags.SCREEN),
+        floatingActionButton = {
+            // One Create FAB per tab — client / group / centre — each present only when permitted.
+            val onCreate = onCreateFor(currentTab)
+            if (onCreate != null) {
+```
+
+</details>
+
+- `const val SCREEN = "directory:screen"` — The directory screen root.
+- `const val CREATE = "directory:create"` — The Create-client FAB (Clients tab only).
+- `const val EMPTY = "directory:empty"` — An empty-state message.
+- `const val SEARCH = "directory:search"` — The search launcher bar.
+- `const val FILTER = "directory:filter"` — The filter (tune) icon.
+- `const val FILTER_DOT = "directory:filter:dot"` — The red "filter applied" dot on the filter icon.
+- `const val AVATAR = "directory:avatar"` — The toolbar account avatar (opens the same account menu as Home).
+- `const val SKELETON = "directory:skeleton"` — The loading skeleton.
+- `fun tabTag(tab: DirectoryTab): String = "directory:tab:${tab.name.lowercase()}"` — The tag for a scope tab, suffixed with the tab name.
+
+### `feature/client/src/commonMain/kotlin/kpt/feature/client/directory/DirectoryUiState.kt`
+
+```kotlin
+class DirectoryUiState
+```
+App-session-lived holder for the Clients directory's view state — the status filter, the active scope tab, and the roster scroll position.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/di/ClientModule.kt:49</code></summary>
+
+```kotlin
+    // Session-lived directory view state (filter, tab, scroll) — a single so it survives the Clients
+    // tab being torn down and rebuilt across bottom-nav switches. See DirectoryUiState.
+    single { DirectoryUiState() }
+    viewModelOf(::ClientApplyNewViewModel)
+    viewModelOf(::ClientListViewModel)
+    viewModelOf(::DirectoryViewModel)
+    viewModelOf(::ClientProfileViewModel)
+```
+
+</details>
+
+### `feature/client/src/commonMain/kotlin/kpt/feature/client/directory/DirectoryViewModel.kt`
+
+```kotlin
+enum class DirectoryTab
+```
+The three scope tabs of the directory.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:112</code></summary>
+
+```kotlin
+internal fun ClientDirectoryScreen(
+    onClientClick: (Int) -> Unit,
+    onOpenSearch: (DirectoryTab) -> Unit,
+    modifier: Modifier = Modifier,
+    onGroupClick: ((Int) -> Unit)? = null,
+    onCenterClick: ((Int) -> Unit)? = null,
+    // The per-tab Create FAB — one per scope, each null (so the FAB is absent, never a dead tap) when the
+```
+
+</details>
+
+```kotlin
+data class DirectoryEntry(
+```
+One directory row, derived from the list response alone — the common shape of a client, group or centre. `phone` is non-null only for a client that has a mobile on file; it drives the Call action.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:225</code></summary>
+
+```kotlin
+@Composable
+internal fun ClientDirectoryContent(
+    clients: ScreenState<List<DirectoryEntry>>,
+    groups: ScreenState<List<DirectoryEntry>>,
+    centres: ScreenState<List<DirectoryEntry>>,
+    isOnline: Boolean,
+    visibleTabs: List<DirectoryTab>,
+```
+
+</details>
 
 ### `feature/client/src/commonMain/kotlin/kpt/feature/client/general/components/ClientGeneralActionItem.kt`
 
@@ -689,7 +781,7 @@ data class ClientLinks(
 Where the client screens lead outside this feature. A feature never depends on another, so these are callbacks; `ForkFeatureRegistry` fills each with the owning feature's `navigateTo…` of the same shape.
 
 ```kotlin
-fun NavGraphBuilder.clientListDestination(navController: NavController, links: ClientLinks)
+fun NavGraphBuilder.clientListDestination(
 ```
 The client list — a TOP-LEVEL destination on the authenticated graph.
 
@@ -699,7 +791,7 @@ fun NavController.openClientRecord(record: GenericSearchRecord)
 Opens what a record-search result points at: the client's address or identifier list, by the record's type.
 
 ```kotlin
-fun NavGraphBuilder.clientTabGraph(outerNav: NavController)
+fun NavGraphBuilder.clientTabGraph(
 ```
 The client graph for the bottom-nav tab's INNER NavHost. Two NavHosts are in play and they want different things. `clientListDestination` registers the list on the OUTER authenticated graph, where another feature can push it full-screen.
 
@@ -810,5 +902,5 @@ Ported verbatim from `6b66e8a43:feature/client/clientProfile/ClientProfileAction
 
 ---
 
-_33 type(s), 43 function(s)/property(ies); 76 carry KDoc at source; 0 authored example(s); 31 live call site(s)._
+_37 type(s), 52 function(s)/property(ies); 89 carry KDoc at source; 0 authored example(s); 35 live call site(s)._
 <!-- api-docs:end -->

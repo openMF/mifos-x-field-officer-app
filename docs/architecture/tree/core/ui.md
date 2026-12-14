@@ -2,13 +2,13 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 109 Kotlin files, 3 test files
+> **Measured:** 112 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
 ## Principal types
 
-`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`, `KptPullToRefreshState`, `LottieConstants`  …and 20 more
+`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DirectorySections`, `DirectoryTestTags`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`  …and 22 more
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=2e775da380dcdec6fee9a5d87f741ba48cf4848f -->
+<!-- api-docs:begin module=core/ui sha=be2319a95ef004a1972e9e6cd7485a882e8ef047 -->
 ## API reference
 
-_Generated from `core/ui` at tree `2e775da380dc` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `be2319a95ef0` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -1951,6 +1951,113 @@ One step of an `AppStepper`.
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryList.kt`
+
+```kotlin
+fun <T> DirectoryList(
+```
+An A–Z sectioned directory list with an auto-hide fast-scroll rail — the shared body of the Clients · Groups · Centres tabs.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:448</code></summary>
+
+```kotlin
+            )
+        } else {
+            DirectoryList(
+                items = shown,
+                letterOf = { it.sectionLetter },
+                key = { it.id },
+                listState = effectiveState,
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryRow.kt`
+
+```kotlin
+fun DirectoryRow(
+```
+One directory row — the clean two-line shape locked for Clients · Groups · Centres.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:454</code></summary>
+
+```kotlin
+                listState = effectiveState,
+            ) { entry ->
+                DirectoryRow(
+                    name = entry.name,
+                    status = entry.status,
+                    statusLabel = entry.statusLabel,
+                    subtitle = entry.subtitle,
+```
+
+</details>
+
+```kotlin
+fun DirectoryCallButton(onCall: () -> Unit, modifier: Modifier = Modifier)
+```
+The outlined circular Call button on a client row. The phone number is not shown as text — the button is the whole affordance (the directory row's one action).
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:475</code></summary>
+
+```kotlin
+    val phone = entry.phone
+    when {
+        showCall && phone != null -> DirectoryCallButton(onCall = { onCall(phone) })
+        clickable -> DirectoryChevron()
+        else -> Unit
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun DirectoryChevron(modifier: Modifier = Modifier)
+```
+The trailing chevron on group and centre rows (which open a detail but have no quick action).
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:476</code></summary>
+
+```kotlin
+    when {
+        showCall && phone != null -> DirectoryCallButton(onCall = { onCall(phone) })
+        clickable -> DirectoryChevron()
+        else -> Unit
+    }
+}
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryTestTags.kt`
+
+```kotlin
+object DirectoryTestTags
+```
+Stable tags for the shared A–Z directory list, so tests address it without string drift.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryList.kt:116</code></summary>
+
+```kotlin
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().testTag(DirectoryTestTags.LIST),
+        ) {
+            sections.groups.forEach { (letter, rows) ->
+                stickyHeader(key = "header-$letter") { SectionHeader(letter) }
+                items(rows, key = { key(it) }) { row(it) }
+```
+
+</details>
+
+- `const val LIST = "directory:list"` — The A–Z sectioned list.
+- `const val SECTION_HEADER = "directory:section-header"` — A sticky section-letter header.
+- `const val RAIL = "directory:rail"` — The fast-scroll A–Z rail on the trailing edge.
+- `const val BUBBLE = "directory:bubble"` — The large letter bubble shown while the rail is dragged.
+- `const val ROW = "directory:row"` — One directory row.
+- `const val ROW_CALL = "directory:row-call"` — The trailing Call button on a client row.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/fieldofficer/utils/IdentifierStatus.kt`
 
 ```kotlin
@@ -2425,16 +2532,16 @@ enum class RecordStatus
 ```
 A record's lifecycle state, read from its Fineract status code.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/offline/OfflineSyncStores.kt:75</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/DirectoryViewModel.kt:139</code></summary>
 
 ```kotlin
- */
-// logout-exempt: local-only MutableStore keyed by user; outside the StoreCacheManager purge by design
-@StoreProvider(id = "offlineRecordStatus", logout = false)
-fun provideOfflineRecordStatusStore(
-    dao: OfflineSyncDao,
-): MutableStore<OfflineRecordKey, RecordSyncStatus> = StoreFactory.createOfflineMutableStore(
-    sourceOfTruth = SourceOfTruth.of(
+    val name: String,
+    /** Lifecycle state for the status indicator and the avatar tint. */
+    val status: RecordStatus,
+    /** The server's own status label, shown only for [RecordStatus.Other]. */
+    val statusLabel: String?,
+    /** The muted "account · office" caption line. */
+    val subtitle: String,
 ```
 
 </details>
@@ -3122,5 +3229,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_40 type(s), 236 function(s)/property(ies); 251 carry KDoc at source; 3 authored example(s); 133 live call site(s)._
+_41 type(s), 246 function(s)/property(ies); 262 carry KDoc at source; 3 authored example(s); 138 live call site(s)._
 <!-- api-docs:end -->
