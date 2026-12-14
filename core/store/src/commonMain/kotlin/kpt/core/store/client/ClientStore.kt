@@ -18,6 +18,7 @@ import kpt.core.model.client.Client
 import kpt.core.network.mifos.client.api.ClientApi
 import kpt.core.store.mapping.toEntity
 import kpt.core.store.mapping.toModel
+import kpt.core.store.paging.fetchAllPages
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.MutableStore
 import org.mobilenativefoundation.store.store5.SourceOfTruth
@@ -36,8 +37,11 @@ fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
 ): Store<Unit, List<Client>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
+    // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
+    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
     fetcher = Fetcher.of { _: Unit ->
-        service.getAllClients(b = true, offset = 0, limit = CLIENT_PAGE_LIMIT).pageItems
+        fetchAllPages { offset, limit -> service.getAllClients(b = true, offset = offset, limit = limit) }
     },
     sourceOfTruth = SourceOfTruth.of(
         // An empty table is an empty LIST, never null — a null-for-empty reader stops the stream from
@@ -69,5 +73,3 @@ fun provideClientRowStore(
         delete = { id: Int -> dao.deleteClientById(id) },
     ),
 )
-
-private const val CLIENT_PAGE_LIMIT = 100

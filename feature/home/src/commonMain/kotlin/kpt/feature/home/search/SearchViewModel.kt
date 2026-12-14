@@ -28,6 +28,7 @@ import kpt.core.data.search.RecentSearchesRepository
 import kpt.core.data.search.SearchRepository
 import kpt.core.model.access.Access
 import kpt.core.model.access.AppFeature
+import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
 import kpt.core.model.search.GlobalSearchKey
 import kpt.core.model.search.SearchHit
@@ -180,6 +181,16 @@ class SearchViewModel(
 /** The record types this user may read, in the order their groups show — what search may ask for and draw. */
 internal fun Access.searchTypes(): List<SearchType> = SearchType.entries.filter { canView(it.feature) }
 
+/** The [RecentKind] a search type opens, or null for a type that is not a recently-opened kind (savings). */
+internal val SearchType.recentKind: RecentKind?
+    get() = when (this) {
+        SearchType.CLIENT -> RecentKind.CLIENT
+        SearchType.GROUP -> RecentKind.GROUP
+        SearchType.CENTRE -> RecentKind.CENTER
+        SearchType.LOAN -> RecentKind.LOAN
+        SearchType.SAVINGS -> null
+    }
+
 private val SearchType.feature: AppFeature
     get() = when (this) {
         SearchType.CLIENT -> AppFeature.CLIENT
@@ -266,6 +277,13 @@ data class SearchState(
     /** The types a search asks for: the chip, or every readable type. */
     val searchTypes: Set<SearchType> get() = chip?.let { setOf(it) } ?: types.toSet()
 
+    /**
+     * Recently opened scoped to the active chip — so a search opened pre-scoped to Groups shows only
+     * group records in its idle list, never a client the officer last opened (device-flagged 2026-12-14).
+     */
+    val visibleRecentlyOpened: List<RecentRecord>
+        get() = chip?.recentKind?.let { k -> recentlyOpened.filter { it.kind == k } } ?: recentlyOpened
+
     /** [hits] by type, in the order Clients · Groups · Centres · Loans · Savings. */
     val groups: List<SearchGroup>
         get() = hits.orEmpty().groupBy { it.type }.toList()
@@ -275,8 +293,10 @@ data class SearchState(
     /** Which of the screen's states this is. */
     val view: SearchView
         get() = when {
-            searched == null ->
-                if (recentSearches.isEmpty() && recentlyOpened.isEmpty()) SearchView.NoRecents else SearchView.Recents
+            searched == null -> {
+                val noRecents = recentSearches.isEmpty() && visibleRecentlyOpened.isEmpty()
+                if (noRecents) SearchView.NoRecents else SearchView.Recents
+            }
             !hits.isNullOrEmpty() -> SearchView.Results
             hits == null || serverState == ServerState.Waiting -> SearchView.Searching
             else -> SearchView.NoResults

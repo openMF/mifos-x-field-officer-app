@@ -9,6 +9,7 @@
  */
 package kpt.feature.client.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
@@ -39,6 +40,8 @@ import kpt.feature.client.defaultaccount.ClientDefaultAccountScreen
 import kpt.feature.client.depositaccounts.ClientDepositAccountsScreen
 import kpt.feature.client.depositaccounts.DepositAccountKind
 import kpt.feature.client.details.ClientDetailsScreen
+import kpt.feature.client.directory.ClientDirectoryScreen
+import kpt.feature.client.directory.DirectoryTab
 import kpt.feature.client.documentpreview.ClientDocumentPreviewScreen
 import kpt.feature.client.documentpreview.NO_DOCUMENT_ID
 import kpt.feature.client.editdetails.ClientEditDetailsScreen
@@ -46,7 +49,6 @@ import kpt.feature.client.editprofile.ClientEditProfileScreen
 import kpt.feature.client.fixeddepositapplication.FixedDepositApplicationScreen
 import kpt.feature.client.general.ClientGeneralScreen
 import kpt.feature.client.identifiers.ClientIdentifiersScreen
-import kpt.feature.client.list.ClientListScreen
 import kpt.feature.client.loanaccounts.ClientLoanAccountsScreen
 import kpt.feature.client.profile.ClientProfileScreen
 import kpt.feature.client.shareaccounts.ClientShareAccountsScreen
@@ -332,6 +334,7 @@ data class ClientDocumentPreviewRoute(
  *
  * @property openClientNotes opens a client's notes
  * @property openGroup opens a group's details
+ * @property openCenter opens a centre's details
  * @property openCharges opens the charges of an entity (`resource`, `resourceId`)
  * @property openAddCharge opens the add-charge form for an entity (`resource`, `resourceId`)
  * @property openSearchRecord opens the record search for one record type
@@ -347,6 +350,7 @@ data class ClientDocumentPreviewRoute(
 data class ClientLinks(
     val openClientNotes: GatedLink<(clientId: Int) -> Unit>,
     val openGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openCenter: GatedLink<(centerId: Int) -> Unit>,
     val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
     val openAddCharge: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
     val openSearchRecord: (type: RecordType) -> Unit,
@@ -374,13 +378,20 @@ data class ClientLinks(
  * Create-client does not exist yet, so it is passed as `null` rather than as an empty lambda — the
  * screen then omits the FAB entirely instead of drawing one that does nothing. S3c supplies it.
  */
-fun NavGraphBuilder.clientListDestination(navController: NavController, links: ClientLinks) {
+fun NavGraphBuilder.clientListDestination(
+    navController: NavController,
+    links: ClientLinks,
+    onOpenSearch: (DirectoryTab) -> Unit,
+) {
     composableWithStayTransitions<ClientListRoute> {
         val canCreate = isAllowed(AppFeature.CLIENT, UserAction.CREATE)
-        ClientListScreen(
-            // Detail exists as of S3b, so rows are clickable. The create FAB went live in
-            // cluster B; it was null (not an empty lambda) so the FAB was not drawn at all.
+        // The Clients tab root is the D8 directory (Clients · Groups · Centres). A client row opens the
+        // profile; a group or centre row opens its detail (null when the officer may not — no dead tap).
+        ClientDirectoryScreen(
             onClientClick = navController::navigateToClientProfile,
+            onOpenSearch = onOpenSearch,
+            onGroupClick = links.openGroup.ifAllowed(),
+            onCenterClick = links.openCenter.ifAllowed(),
             onCreateClient = { navController.navigateToCreateNewClient() }.takeIf { canCreate },
         )
     }
@@ -819,16 +830,40 @@ fun NavController.openClientRecord(record: GenericSearchRecord) {
  * Not annotated: `@FeatureDestination` collects entries for the outer graph, and registering the same
  * routes there twice is a duplicate-destination crash at NavHost build.
  */
-fun NavGraphBuilder.clientTabGraph(outerNav: NavController) {
+fun NavGraphBuilder.clientTabGraph(
+    outerNav: NavController,
+    onOpenSearch: (DirectoryTab) -> Unit,
+    onOpenGroup: GatedLink<(groupId: Int) -> Unit>,
+    onOpenCenter: GatedLink<(centerId: Int) -> Unit>,
+    // The toolbar avatar + its account menu — the SAME one Home opens. Authored by the fork seam
+    // (cmp-navigation), because a feature never depends on Home or Settings; opaque composable slots
+    // here. The outer-graph copy ([clientListDestination]) leaves these at their null defaults.
+    avatarInitials: (@Composable () -> String?)? = null,
+    accountOverlay: (@Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit)? = null,
+    // The group/centre Create actions — raw nav from the fork seam (feature/client cannot reach
+    // feature/groups|center); each is gated here by its own CREATE permission so an un-permitted tab
+    // draws no FAB (never a dead tap).
+    onCreateGroup: () -> Unit = {},
+    onCreateCenter: () -> Unit = {},
+) {
     navigation<ClientDestination>(startDestination = ClientListRoute) {
         composableWithStayTransitions<ClientListRoute> {
             val canCreate = isAllowed(AppFeature.CLIENT, UserAction.CREATE)
-            ClientListScreen(
+            val canCreateGroup = isAllowed(AppFeature.GROUP, UserAction.CREATE)
+            val canCreateCenter = isAllowed(AppFeature.CENTER, UserAction.CREATE)
+            // The TAB-graph copy — the path a field officer actually takes from the bottom bar, so the
+            // D8 directory must be here too, not only on the other call site. Group/centre drill-in is
+            // gated the same way; the DETAIL pushes on the OUTER controller and covers the bottom bar.
+            ClientDirectoryScreen(
                 onClientClick = outerNav::navigateToClientProfile,
-                // The TAB-graph copy of the list — the path a field officer actually takes from
-                // the bottom bar. Wiring only the other call site would ship a FAB that exists on
-                // one entry path and is missing on the one people use.
+                onOpenSearch = onOpenSearch,
+                onGroupClick = onOpenGroup.ifAllowed(),
+                onCenterClick = onOpenCenter.ifAllowed(),
                 onCreateClient = { outerNav.navigateToCreateNewClient() }.takeIf { canCreate },
+                onCreateGroup = onCreateGroup.takeIf { canCreateGroup },
+                onCreateCenter = onCreateCenter.takeIf { canCreateCenter },
+                avatarInitials = avatarInitials,
+                accountOverlay = accountOverlay,
             )
         }
     }

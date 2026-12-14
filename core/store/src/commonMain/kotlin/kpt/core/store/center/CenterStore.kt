@@ -20,6 +20,7 @@ import kpt.core.network.mifos.center.api.CenterApi
 import kpt.core.store.mapping.toEntity
 import kpt.core.store.mapping.toModel
 import kpt.core.store.offline.keepingDownloadedFlag
+import kpt.core.store.paging.fetchAllPages
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.MutableStore
 import org.mobilenativefoundation.store.store5.SourceOfTruth
@@ -39,8 +40,10 @@ fun provideCenterStore(
     service: CenterApi,
     dao: CenterDao,
 ): Store<Unit, List<Center>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getCenters(b = true, offset = 0, limit = CENTER_PAGE_LIMIT).pageItems
+        fetchAllPages { offset, limit -> service.getCenters(b = true, offset = offset, limit = limit) }
     },
     sourceOfTruth = SourceOfTruth.of(
         reader = { _: Unit -> dao.readAllCenters().map { rows -> rows.map { it.toModel() } } },
@@ -79,5 +82,3 @@ fun provideCenterItemStore(
         delete = { id: Int -> dao.deleteCenterById(id) },
     ),
 )
-
-private const val CENTER_PAGE_LIMIT = 100

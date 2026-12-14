@@ -1424,7 +1424,7 @@ interface RecentSearchesRepository
 ```
 Global search's Recent searches (D5): the signed-in officer's last five queries on this device, kept per scope — the place search was opened from (`kpt.core.model.search.SearchScope.id`).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:53</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:54</code></summary>
 
 ```kotlin
     private val scope: SearchScope,
@@ -1449,7 +1449,7 @@ interface SearchRepository
 ```
 Fineract resource search — the read behind the Home tab. `SearchApi`, `SearchKeyedReadStores` and `SearchedEntity` all existed; only this repository was missing, which is why S2 could not start (`feature/home/MIGRATION.md` §3).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:53</code></summary>
 
 ```kotlin
 class SearchViewModel(

@@ -17,6 +17,7 @@ import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.model.recent.RecentRecord
 import kpt.core.model.search.SearchType
 import kpt.feature.center.navigation.navigateToCenterDetail
+import kpt.feature.client.directory.DirectoryTab
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.groups.navigation.navigateToGroupsDetail
 import kpt.feature.home.search.SearchScreen
@@ -40,6 +41,13 @@ data class SearchRoute(
 
 /** Opens global search, optionally pre-filtered to [preselect]. */
 fun NavController.navigateToSearch(preselect: SearchType? = null) = navigate(SearchRoute(preselect?.name))
+
+/** The global-search scope the directory's search bar pre-selects for a scope tab. */
+internal fun DirectoryTab.toSearchType(): SearchType = when (this) {
+    DirectoryTab.Clients -> SearchType.CLIENT
+    DirectoryTab.Groups -> SearchType.GROUP
+    DirectoryTab.Centres -> SearchType.CENTRE
+}
 
 internal fun NavGraphBuilder.searchDestination(
     onBack: () -> Unit,

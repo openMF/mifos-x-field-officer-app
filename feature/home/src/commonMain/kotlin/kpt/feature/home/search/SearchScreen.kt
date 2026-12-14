@@ -143,7 +143,8 @@ private fun Body(state: SearchState, onAction: (SearchAction) -> Unit, topPaddin
         when (state.view) {
             SearchView.Recents -> {
                 if (state.recentSearches.isNotEmpty()) item { RecentSearches(state.recentSearches, onAction) }
-                if (state.recentlyOpened.isNotEmpty()) item { RecentlyOpened(state.recentlyOpened, onAction) }
+                val recents = state.visibleRecentlyOpened
+                if (recents.isNotEmpty()) item { RecentlyOpened(recents, onAction) }
             }
             SearchView.NoRecents -> item { NoRecents() }
             SearchView.Searching -> item { ResultsShimmer() }
