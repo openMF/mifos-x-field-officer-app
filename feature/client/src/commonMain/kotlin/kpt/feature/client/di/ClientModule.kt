@@ -20,6 +20,8 @@ import kpt.feature.client.createnew.CreateNewClientViewModel
 import kpt.feature.client.defaultaccount.ClientDefaultAccountViewModel
 import kpt.feature.client.depositaccounts.ClientDepositAccountsViewModel
 import kpt.feature.client.details.ClientDetailsViewModel
+import kpt.feature.client.directory.DirectoryUiState
+import kpt.feature.client.directory.DirectoryViewModel
 import kpt.feature.client.documentpreview.ClientDocumentPreviewViewModel
 import kpt.feature.client.editdetails.ClientEditDetailsViewModel
 import kpt.feature.client.editprofile.ClientEditProfileViewModel
@@ -42,8 +44,12 @@ import org.koin.dsl.module
  * which scans each feature module's `di` package — no registry edit (spec §4).
  */
 val ClientModule = module {
+    // Session-lived directory view state (filter, tab, scroll) — a single so it survives the Clients
+    // tab being torn down and rebuilt across bottom-nav switches. See DirectoryUiState.
+    single { DirectoryUiState() }
     viewModelOf(::ClientApplyNewViewModel)
     viewModelOf(::ClientListViewModel)
+    viewModelOf(::DirectoryViewModel)
     viewModelOf(::ClientProfileViewModel)
     viewModelOf(::ClientIdentifiersViewModel)
     viewModelOf(::ClientStaffViewModel)

@@ -231,6 +231,7 @@ object ForkFeatureRegistry {
             links = ClientLinks(
                 openClientNotes = AppFlow.CLIENT_NOTES.gate { navController.navigateToClientNotes(it) },
                 openGroup = AppFlow.OPEN_GROUP.gate { navController.navigateToGroupsDetail(it) },
+                openCenter = AppFlow.OPEN_CENTER.gate { navController.navigateToCenterDetail(it) },
                 openCharges = AppFlow.CLIENT_CHARGES.gate { resource, id ->
                     navController.navigateToCharges(resource, id)
                 },
@@ -256,6 +257,7 @@ object ForkFeatureRegistry {
                     navController.navigateToDocumentList(type, id)
                 },
             ),
+            onOpenSearch = { tab -> navController.navigateToSearch(tab.toSearchType()) },
         )
         // All features: the whole app flow by role. A row opens its feature only through an AppFlow entry.
         allFeaturesDestination(

@@ -484,4 +484,23 @@
     <string name="feature_client_activate_client">Activate Client</string>
     <string name="feature_client_fdapp_no_products">No fixed deposit products are set up on this server, so a fixed deposit cannot be opened here.</string>
     <string name="feature_client_shareapp_no_products">No share products are set up on this server, so a share account cannot be opened here.</string>
+    <!-- Clients directory (D8) — the three-tab directory. -->
+    <string name="feature_client_directory_tab_clients">Clients</string>
+    <string name="feature_client_directory_tab_groups">Groups</string>
+    <string name="feature_client_directory_tab_centres">Centres</string>
+    <string name="feature_client_directory_search_clients">Search clients</string>
+    <string name="feature_client_directory_search_groups">Search groups</string>
+    <string name="feature_client_directory_search_centres">Search centres</string>
+    <string name="feature_client_directory_create_group">Create group</string>
+    <string name="feature_client_directory_create_centre">Create centre</string>
+    <string name="feature_client_directory_filter">Filter</string>
+    <string name="feature_client_directory_filter_title">Filter by status</string>
+    <string name="feature_client_directory_filter_all">All</string>
+    <string name="feature_client_directory_filter_active">Active</string>
+    <string name="feature_client_directory_filter_pending">Pending</string>
+    <string name="feature_client_directory_filter_closed">Closed</string>
+    <string name="feature_client_directory_groups_empty_title">No groups yet</string>
+    <string name="feature_client_directory_groups_empty_body">Groups in your offices will appear here.</string>
+    <string name="feature_client_directory_centres_empty_title">No centres yet</string>
+    <string name="feature_client_directory_centres_empty_body">Centres in your offices will appear here.</string>
 </resources>

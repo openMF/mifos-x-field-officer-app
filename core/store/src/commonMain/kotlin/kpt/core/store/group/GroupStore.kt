@@ -20,6 +20,7 @@ import kpt.core.network.mifos.group.api.GroupApi
 import kpt.core.store.mapping.toEntity
 import kpt.core.store.mapping.toModel
 import kpt.core.store.offline.keepingDownloadedFlag
+import kpt.core.store.paging.fetchAllPages
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.MutableStore
 import org.mobilenativefoundation.store.store5.SourceOfTruth
@@ -35,8 +36,10 @@ fun provideGroupStore(
     service: GroupApi,
     dao: GroupsDao,
 ): Store<Unit, List<Group>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every group past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getGroups(b = true, offset = 0, limit = GROUP_PAGE_LIMIT).pageItems
+        fetchAllPages { offset, limit -> service.getGroups(b = true, offset = offset, limit = limit) }
     },
     sourceOfTruth = SourceOfTruth.of(
         reader = { _: Unit -> dao.getAllGroups().map { rows -> rows.map { it.toModel() } } },
@@ -75,5 +78,3 @@ fun provideGroupItemStore(
         delete = { id: Int -> dao.deleteGroupById(id) },
     ),
 )
-
-private const val GROUP_PAGE_LIMIT = 100

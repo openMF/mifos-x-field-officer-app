@@ -15,12 +15,16 @@ import androidx.navigation.NavHostController
 import cmp.navigation.authenticatednavbar.AuthenticatedNavBarTabItem
 import kpt.core.model.access.Access
 import kpt.core.ui.navigation.NavigationItem
+import kpt.feature.center.navigation.navigateToCenterDetail
+import kpt.feature.center.navigation.navigateToCreateCenter
 import kpt.feature.checkerinbox.navigation.InboxTab
 import kpt.feature.checkerinbox.navigation.inboxTabGraph
 import kpt.feature.client.navigation.ClientTab
 import kpt.feature.client.navigation.clientTabGraph
 import kpt.feature.collectionsheet.navigation.CollectTab
 import kpt.feature.collectionsheet.navigation.collectTabGraph
+import kpt.feature.groups.navigation.navigateToCreateGroup
+import kpt.feature.groups.navigation.navigateToGroupsDetail
 import kpt.feature.report.navigation.ReportsTab
 import kpt.feature.report.navigation.reportsTabGraph
 
@@ -73,7 +77,21 @@ object ForkTabRegistry {
             // Each tab's own graph. `outerNav` (not innerNav) is handed to every one of them so a
             // DETAIL drill-down pushes on the authenticated graph and covers the bottom bar, while
             // the list stays inline and the bar persists.
-            clientTabGraph(outerNav)
+            clientTabGraph(
+                outerNav,
+                onOpenSearch = { tab -> outerNav.navigateToSearch(tab.toSearchType()) },
+                onOpenGroup = AppFlow.OPEN_GROUP.gate { outerNav.navigateToGroupsDetail(it) },
+                onOpenCenter = AppFlow.OPEN_CENTER.gate { outerNav.navigateToCenterDetail(it) },
+                // The directory draws its own toolbar, so the shell's avatar no longer sits over it —
+                // hand it the SAME avatar + account menu Home opens, authored in the fork seam.
+                avatarInitials = { rememberSignedInInitials() },
+                accountOverlay = { expanded, onDismiss ->
+                    DirectoryAccountOverlay(outerNav, expanded, onDismiss)
+                },
+                // The Groups/Centres tabs' Create FABs — clientTabGraph gates each by its CREATE permission.
+                onCreateGroup = { outerNav.navigateToCreateGroup() },
+                onCreateCenter = { outerNav.navigateToCreateCenter() },
+            )
             collectTabGraph(outerNav)
             inboxTabGraph(checkerInboxLinks(outerNav))
             reportsTabGraph(outerNav)
@@ -124,7 +142,9 @@ object ForkTabRegistry {
      * search bar, and Collect, Inbox and Reports draw their own titled bars, so only Clients keeps it until its
      * own redesign.
      */
-    val tabsWithShellTopBar: Set<String> = setOf(ClientTab.testTag)
+    // The Clients root is the D8 directory, which draws its own search toolbar + scope tabs — so the
+    // shell no longer draws a bar over it (would be a second bar). Every other tab root draws its own.
+    val tabsWithShellTopBar: Set<String> = emptySet()
 
     /** [tabs] the user may see. */
     fun visibleTabs(access: Access): List<NavigationItem> =
