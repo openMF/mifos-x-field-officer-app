@@ -12,6 +12,7 @@ package kpt.shared
 import androidx.compose.ui.window.ComposeUIViewController
 import cmp.shared.SharedApp
 import cmp.shared.utils.initKoin
+import kpt.shared.fork.forkIosKoinModules
 import kpt.shared.fork.onForkIosConfigure
 import platform.Foundation.NSUserDefaults
 import platform.QuartzCore.CALayer
@@ -30,7 +31,12 @@ private var secureTextField: UITextField? = null
  */
 fun viewController(platformBridges: List<Any>) = ComposeUIViewController(
     configure = {
-        initKoin()
+        // LOCAL MIRROR of the kmp-project-template PR (fork seam: iOS worker Koin modules load
+        // BEFORE worker-kmp install()). Reconciled on next /kmp-project-template-sync once that PR
+        // merges. Config lives in ForkIosHooks.forkIosKoinModules() (fork-owned, nativeMain).
+        initKoin {
+            modules(forkIosKoinModules())
+        }
         platformBridges.onForkIosConfigure()
     },
 ) {
