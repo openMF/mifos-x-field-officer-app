@@ -61,6 +61,8 @@ class FakeLoanCommandRepository(
         { MutationResult.Applied(Unit, synced = true) },
     private val scheduleResult: () -> MutationResult<RepaymentSchedule> =
         { MutationResult.Applied(RepaymentSchedule(), synced = true) },
+    private val recoverGuaranteesResult: () -> MutationResult<Unit> =
+        { MutationResult.Applied(Unit, synced = true) },
 ) : LoanCommandRepository {
 
     /** Every approval sent, in order — a test asserts the PAYLOAD, not merely that one was sent. */
@@ -134,6 +136,11 @@ class FakeLoanCommandRepository(
     }
 
     override suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto) = unused()
+
+    override suspend fun recoverLoanGuarantees(loanId: Int): MutationResult<Unit> {
+        gate?.await()
+        return recoverGuaranteesResult()
+    }
 
     /** Every transfer sent, in order — a test asserts the full thirteen-field payload. */
     val transfers: MutableList<AccountTransferRequest> = mutableListOf()

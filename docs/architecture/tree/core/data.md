@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=fa2654f5cb758b9fd4c72249979672f4c76c91fa -->
+<!-- api-docs:begin module=core/data sha=0d30174542c0889ff4b1c98ff3bdb3ff2c0553dd -->
 ## API reference
 
-_Generated from `core/data` at tree `fa2654f5cb75` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `0d30174542c0` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -958,10 +958,11 @@ internal class LoanApprovalViewModel(
 - `suspend fun createGroupLoanAccount(payload: GroupLoanPayload): MutationResult<Loan>` — Opens a group loan account.
 - `suspend fun calculateLoanSchedule(input: LoanApplicationInput): MutationResult<RepaymentSchedule>` — Preview the repayment schedule for an application that has NOT been submitted. Returns the schedule itself — the preview page renders it, so handing back an `HttpResponse` would make the one caller parse a body from a feature module.
 - `suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>` — Adds a guarantor to a loan.
+- `suspend fun recoverLoanGuarantees(loanId: Int): MutationResult<Unit>` — Recovers unpaid balances from a loan's guarantors.
 - `suspend fun submitAccountTransfer(request: AccountTransferRequest): MutationResult<Unit>` — Move money between two accounts.
 - `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
 - `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
-- `suspend fun rejectLoanReschedule(` — REJECT a proposed reschedule.
+  _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt`
 

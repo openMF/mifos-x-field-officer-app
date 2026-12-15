@@ -120,6 +120,12 @@ internal class LoanCommandRepositoryImpl(
     override suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto) =
         online(request, endpoint = { api.createGuarantor(loanId, it) })
 
+    override suspend fun recoverLoanGuarantees(loanId: Int) =
+        online(loanId, endpoint = {
+            api.recoverLoanGuarantees(it)
+            Unit
+        }) { ingestLoan(loanId) }
+
     /**
      * Both ends' balances change. A LOAN end is ingested here; a savings end belongs to the savings
      * stores and is not this repository's to write.

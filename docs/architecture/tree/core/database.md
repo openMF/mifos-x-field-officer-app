@@ -2082,7 +2082,7 @@ data class LoanTransactionTemplate(
 ```
 Created by Rajan Maurya on 14/02/17.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:197</code></summary>
 
 ```kotlin
         override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
