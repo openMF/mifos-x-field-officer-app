@@ -8,7 +8,7 @@
 | Area | Files | Page |
 |---|---:|---|
 | `cmp-android/` | 60 | [`cmp-android/`](tree/cmp-android.md) |
-| `cmp-ios/` | 46 | [`cmp-ios/`](tree/cmp-ios.md) |
+| `cmp-ios/` | 50 | [`cmp-ios/`](tree/cmp-ios.md) |
 | `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
 | `cmp-web/` | 26 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
