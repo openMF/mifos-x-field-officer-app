@@ -1,13 +1,13 @@
 # `feature/loan/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 95 tracked files — 67× `.kt`, 24× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 101 tracked files — 73× `.kt`, 24× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**67 Kotlin files** — 12 screen(s), 12 ViewModel(s).
+**73 Kotlin files** — 13 screen(s), 13 ViewModel(s).
 
-Screens: `GroupLoanApplicationScreen`, `LoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`
+Screens: `GroupLoanApplicationScreen`, `LoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanReAgeScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`
 
-ViewModels: `GroupLoanApplicationViewModel`, `LoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`
+ViewModels: `GroupLoanApplicationViewModel`, `LoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanReAgeViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`
 
 **Consumes:** `core/store/dashboard`, `core/store/datatable`, `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
 
@@ -40,10 +40,10 @@ the forms are cached with the template.
   be posted after creation.
 * The inputs are drawn by `DatatableFormFields` in `core/ui`. Datatable input is part of the draft.
 
-<!-- api-docs:begin module=feature/loan sha=c90110bfeb5b92a7cd294b43644558d1a39c16a2 -->
+<!-- api-docs:begin module=feature/loan sha=80cea3363d780bedd65830601d30d3b0d05c4329 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `c90110bfeb5b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `80cea3363d78` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -116,6 +116,11 @@ data class LoanRescheduleFormRoute(val loanId: Int)
 Propose a reschedule. Reached from the reschedules list's "+".
 
 ```kotlin
+data class LoanReAgeRoute(val loanId: Int)
+```
+Re-age an active loan's repayment schedule (`MIFOSAC-691`).
+
+```kotlin
 data class LoanApplicationRoute(
 ```
 The loan-application LIFECYCLE wizard. Reached from the client's loan-accounts list "add account" affordance. Create a NEW application for a client, or — with a `loanId` — modify a Submitted-&-pending one.
@@ -167,7 +172,7 @@ sealed class LoanProfileActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/loan/loanAccountProfile/components/LoanAccountProfileActionItem.kt` — all thirteen items, same titles, subtitles and icons.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:326</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:339</code></summary>
 
 ```kotlin
 }
@@ -183,5 +188,5 @@ private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, l
 
 ---
 
-_14 type(s), 8 function(s)/property(ies); 22 carry KDoc at source; 0 authored example(s); 1 live call site(s)._
+_15 type(s), 8 function(s)/property(ies); 23 carry KDoc at source; 0 authored example(s); 1 live call site(s)._
 <!-- api-docs:end -->

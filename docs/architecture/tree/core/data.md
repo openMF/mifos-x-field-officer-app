@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=b3af5b3fa0700783a0568e229f379539101295cd -->
+<!-- api-docs:begin module=core/data sha=8bae8a101e92f3d111d72cd56b68bb6bcd338a70 -->
 ## API reference
 
-_Generated from `core/data` at tree `b3af5b3fa070` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `8bae8a101e92` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1054,6 +1054,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate?` — The INDIVIDUAL loan-application template for one (client, product) pair.
 - `fun loanReschedulesStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<List<LoanRescheduleResponse>>` — Every reschedule proposed on one loan, with its status and timeline. A STREAM, unlike the two template reads: the list is the screen's subject and changes when the officer approves or rejects a row, so it has to re-read.
 - `suspend fun loanRescheduleReasons(): LoanRescheduleTemplate?` — The tenant's reschedule REASONS — a catalog, shared across loans, hence no key. A suspend one-shot like the other two templates: the propose form asks once when it opens.
+- `fun reAgeTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanReAgeTemplate>` — Frequency, interest-handling and reason options for re-aging a loan, cached per loan.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt`
 
@@ -2617,5 +2618,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_107 type(s), 245 function(s)/property(ies); 352 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
+_107 type(s), 246 function(s)/property(ies); 353 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

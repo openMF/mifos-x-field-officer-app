@@ -42,6 +42,37 @@ object ServerErrorParser {
             .take(MAX_CAUSE_DEPTH)
             .firstNotNullOfOrNull { cause -> cause.message?.let(::parse) }
 
+    /**
+     * True when [error] is a confirmed pre-commit HTTP 4xx rejection from Fineract (for example
+     * `400`, `401`, `403`, `404`, or `422`) carrying a Fineract [AppError] body. Returns false for
+     * transport/timeout failures, HTTP `408`/`409`, HTTP `5xx`, or errors without a readable
+     * Fineract payload so callers do not assume an unconfirmed write never committed.
+     */
+    fun isClientRejection(error: Throwable?): Boolean {
+        val parsed = parse(error)
+        val bodyCode = parsed?.httpStatusCode?.trim()?.toIntOrNull()
+        return when {
+            parsed == null -> false
+            bodyCode != null -> isPreCommitClientStatus(bodyCode)
+            else -> isClientRequestWithoutServerError(error)
+        }
+    }
+
+    private fun isClientRequestWithoutServerError(error: Throwable?): Boolean {
+        val causes = generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).toList()
+        val hasServerError = causes.any { cause ->
+            cause.message?.let { SERVER_5XX_REGEX.containsMatchIn(it) } == true
+        }
+        return !hasServerError && causes.any { cause ->
+            val code = cause.message
+                ?.let { CLIENT_4XX_REGEX.find(it)?.groupValues?.getOrNull(1)?.toIntOrNull() }
+            code != null && isPreCommitClientStatus(code)
+        }
+    }
+
+    private fun isPreCommitClientStatus(code: Int): Boolean =
+        code in CLIENT_REJECTION_RANGE && code !in UNCERTAIN_4XX_CODES
+
     private fun extractJsonObject(text: String): String? {
         val bodyStart = text.indexOf(KTOR_BODY_MARKER).let { if (it < 0) 0 else it }
         val start = text.indexOf('{', bodyStart)
@@ -59,6 +90,11 @@ object ServerErrorParser {
 
     /** Bounds the cause walk; a cyclic or pathological chain cannot loop. */
     private const val MAX_CAUSE_DEPTH = 5
+
+    private val CLIENT_REJECTION_RANGE = 400..499
+    private val UNCERTAIN_4XX_CODES = setOf(408, 409)
+    private val CLIENT_4XX_REGEX = Regex("""Client request\([^)]*\) invalid:\s*(4\d\d)\b""")
+    private val SERVER_5XX_REGEX = Regex("""Server error\([^)]*\)[^:]*:\s*(5\d\d)\b""")
 }
 
 /**
@@ -78,3 +114,9 @@ val AppError.userMessage: String?
  * show the screen's own generic copy, never this throwable's `message` (a diagnostic, not copy).
  */
 fun Throwable?.serverErrorMessage(): String? = ServerErrorParser.parse(this)?.userMessage
+
+/**
+ * True when this failure is a confirmed pre-commit Fineract 4xx rejection; false for network drops,
+ * timeouts, 5xx errors, or untyped failures where the server may have committed the write.
+ */
+fun Throwable?.isClientRejectionError(): Boolean = ServerErrorParser.isClientRejection(this)

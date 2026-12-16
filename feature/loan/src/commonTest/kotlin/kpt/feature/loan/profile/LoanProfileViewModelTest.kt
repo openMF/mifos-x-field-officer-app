@@ -30,8 +30,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * The status derivation is this screen's logic — it decides the chip, its colour AND which action
@@ -213,12 +215,52 @@ class LoanProfileViewModelTest {
     @Test
     fun allDetailItemsAreDeclaredInOrder() {
         // The original's thirteen, plus the three folded in from the loan summary (MoreInfo and the
-        // Modify/Delete lifecycle triggers) and the "Details" drill-down into that summary — all added
-        // when the two detail screens were unified onto the profile.
-        assertEquals(17, loanProfileActionItems.size)
+        // Modify/Delete lifecycle triggers), the "Details" drill-down into that summary, and Re-Age.
+        assertEquals(18, loanProfileActionItems.size)
         assertEquals(LoanProfileActionItem.General, loanProfileActionItems.first())
         // "Details" sits right after General as the top drill-down.
         assertEquals(LoanProfileActionItem.Details, loanProfileActionItems[1])
         assertEquals(LoanProfileActionItem.DeleteApplication, loanProfileActionItems.last())
+    }
+
+    @Test
+    fun reAgeOptionIsEnabledInViewModelOnlyForActiveLoans() = runTest(dispatcher) {
+        val vm = viewModel(loanId = 7)
+        vm.isReAgeEnabled.test {
+            assertFalse(awaitItem())
+
+            loanState.value = ScreenState.Content(loan(LoanStatus(pendingApproval = true)))
+            testScheduler.advanceUntilIdle()
+            expectNoEvents()
+
+            loanState.value = ScreenState.Content(loan(LoanStatus(active = true)))
+            assertTrue(awaitItem())
+
+            loanState.value = ScreenState.Content(loan(LoanStatus(closed = true)))
+            assertFalse(awaitItem())
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun reAgeDetailTapOpensOnlyWhenLoanIsActive() = runTest(dispatcher) {
+        val vm = viewModel(loanId = 7)
+        vm.eventFlow.test {
+            loanState.value = ScreenState.Content(loan(LoanStatus(pendingApproval = true)))
+            testScheduler.advanceUntilIdle()
+            vm.actionChannel.trySend(LoanProfileAction.OnDetailItemClick(LoanProfileActionItem.ReAge))
+            testScheduler.advanceUntilIdle()
+            expectNoEvents()
+
+            loanState.value = ScreenState.Content(loan(LoanStatus(active = true)))
+            testScheduler.advanceUntilIdle()
+            vm.actionChannel.trySend(LoanProfileAction.OnDetailItemClick(LoanProfileActionItem.ReAge))
+            assertEquals(
+                LoanProfileEvent.OpenDetail(LoanProfileActionItem.ReAge, loanId = 7),
+                awaitItem(),
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

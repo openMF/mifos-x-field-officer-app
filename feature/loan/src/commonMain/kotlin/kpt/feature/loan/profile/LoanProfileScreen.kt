@@ -97,6 +97,7 @@ internal fun LoanProfileScreen(
 ) {
     val loan by viewModel.loan.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
+    val isReAgeEnabled by viewModel.isReAgeEnabled.collectAsStateWithLifecycle()
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
@@ -113,8 +114,14 @@ internal fun LoanProfileScreen(
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         // Intersected with the canonical list so the ORDER is always the profile's own, whatever
         // order the caller happened to list them in.
-        availableDetails = remember(onDetail, availableDetails) {
-            if (onDetail == null) emptyList() else loanProfileActionItems.filter { it in availableDetails }
+        availableDetails = remember(onDetail, availableDetails, isReAgeEnabled) {
+            if (onDetail == null) {
+                emptyList()
+            } else {
+                loanProfileActionItems.filter {
+                    it in availableDetails && (it != LoanProfileActionItem.ReAge || isReAgeEnabled)
+                }
+            }
         },
         availableActions = remember(onPrimaryAction, availableActions) {
             if (onPrimaryAction == null) emptySet() else availableActions
@@ -206,13 +213,14 @@ internal fun LoanProfileContent(
                 Spacer(Modifier.height(DesignToken.padding.medium))
 
                 // Only the ported rows — see this file's header. The loan-application lifecycle
-                // triggers (Modify/Delete) are ALSO gated on the loan being Submitted & pending:
-                // access is filtered upstream, this is the status gate the summary applied.
+                // triggers (Modify/Delete) are ALSO gated on the loan being Submitted & pending,
+                // and Re-Age is gated on the loan being Active.
                 val detailRows = availableDetails.filter { item ->
                     when (item) {
                         LoanProfileActionItem.ModifyApplication,
                         LoanProfileActionItem.DeleteApplication,
                         -> profileStatus == LoanProfileStatus.PENDING
+                        LoanProfileActionItem.ReAge -> profileStatus == LoanProfileStatus.ACTIVE
                         else -> true
                     }
                 }

@@ -11,6 +11,7 @@ package kpt.core.data.loan.impl
 
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kpt.core.base.data.annotation.FromStore
 import kpt.core.base.data.annotation.RepositoryBinding
 import kpt.core.base.store.mutation.CommandSpec
@@ -29,17 +30,26 @@ import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
+import kpt.core.model.objects.account.loan.reage.LoanReAgePreviewRequest
+import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
+import kpt.core.model.objects.account.loan.reage.ReAgeTransactionBaseline
+import kpt.core.model.objects.account.loan.reage.hasNewReAgeTransactionSince
+import kpt.core.model.objects.account.loan.reage.reAgeTransactionBaseline
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.transfer.AccountTransferRequest
+import kpt.core.model.objects.error.isClientRejectionError
 import kpt.core.model.objects.payloads.GroupLoanPayload
 import kpt.core.network.mifos.loan.api.LoanApi
 import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
+import kpt.core.network.mifos.loan.mapper.toDomain
 import kpt.core.store.config.AppStoreIds
 import org.mobilenativefoundation.store.store5.Store
+import org.mobilenativefoundation.store.store5.StoreReadRequest
+import org.mobilenativefoundation.store.store5.StoreReadResponse
 import org.mobilenativefoundation.store.store5.impl.extensions.fresh
 
 /**
@@ -177,6 +187,76 @@ internal class LoanCommandRepositoryImpl(
         Unit
     }) {
         ingestReschedules(loanId)
+    }
+
+    override suspend fun previewLoanReAge(
+        loanId: Int,
+        request: LoanReAgePreviewRequest,
+    ): MutationResult<RepaymentSchedule> = online(request, endpoint = {
+        api.getReAgePreview(
+            loanId = loanId,
+            frequencyNumber = it.frequencyNumber,
+            frequencyType = it.frequencyType,
+            startDate = it.startDate,
+            numberOfInstallments = it.numberOfInstallments,
+            dateFormat = it.dateFormat,
+            locale = it.locale,
+            reAgeInterestHandling = it.reAgeInterestHandling,
+        ).toDomain()
+    })
+
+    override suspend fun reAgeLoan(
+        loanId: Int,
+        request: LoanReAgeRequest,
+    ): MutationResult<Unit> {
+        val beforeReAge = readCachedReAgeSnapshot(loanId)
+        val result = online(request, endpoint = {
+            api.reAge(loanId, it)
+            Unit
+        }) {
+            ingestLoan(loanId)
+        }
+        return if (result is MutationResult.Failed && !result.rolledBack && !result.cause.isClientRejectionError()) {
+            reconcileUncertainReAge(loanId, beforeReAge, result)
+        } else {
+            result
+        }
+    }
+
+    private suspend fun readCachedReAgeSnapshot(loanId: Int): ReAgeTransactionBaseline? = try {
+        loanStore.stream(StoreReadRequest.localOnly(loanId))
+            .first { it !is StoreReadResponse.Loading }
+            .dataOrNull()
+            ?.reAgeTransactionBaseline()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (e: Exception) {
+        Logger.w(tag = TAG, throwable = e) { "reading cached loan $loanId before re-age failed" }
+        null
+    }
+
+    private suspend fun reconcileUncertainReAge(
+        loanId: Int,
+        beforeReAge: ReAgeTransactionBaseline?,
+        failure: MutationResult.Failed,
+    ): MutationResult<Unit> {
+        val reconciled = try {
+            loanStore.fresh(loanId)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            Logger.w(tag = TAG, throwable = e) { "reconciling loan $loanId after uncertain re-age failed" }
+            null
+        }
+        return if (
+            beforeReAge != null &&
+            reconciled != null &&
+            reconciled.hasNewReAgeTransactionSince(beforeReAge)
+        ) {
+            MutationResult.Applied(value = Unit, synced = true)
+        } else {
+            failure
+        }
     }
 
     /**

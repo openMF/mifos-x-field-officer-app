@@ -22,6 +22,7 @@ import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
+import kpt.core.model.objects.account.loan.reage.LoanReAgeTemplate
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
 import kpt.core.model.objects.account.loan.transfer.AccountTransferTemplate
@@ -68,6 +69,7 @@ class FakeLoanRepository(
      * one-shot is what the new-application wizard cascades through.
      */
     private val individualLoanTemplate: (productId: Int) -> LoanTemplate? = { null },
+    private val reAgeTemplate: MutableStateFlow<ScreenState<LoanReAgeTemplate>>? = null,
 ) : LoanRepository {
 
     private val triggers: MutableMap<String, MutableSharedFlow<Unit>> = mutableMapOf()
@@ -112,6 +114,9 @@ class FakeLoanRepository(
 
     override fun loanProductsStream(scope: CoroutineScope) =
         stream("loanProducts", null, loanProducts)
+
+    override fun reAgeTemplateStream(loanId: Int, scope: CoroutineScope) =
+        stream("reAgeTemplate", loanId, reAgeTemplate)
 
     /** Every (client, product) pair the individual template was asked for. */
     val loanTemplateQueries: MutableList<Pair<Int, Int>> = mutableListOf()

@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.jb.compose.material3)
             implementation(libs.jb.compose.componentsResources)
             implementation(libs.jb.compose.uiToolingPreview)
+            implementation(libs.jb.navigationevent.compose)
         }
         commonTest.dependencies {
             implementation(projects.core.store)

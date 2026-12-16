@@ -15,6 +15,7 @@ import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
+import kpt.core.model.objects.account.loan.reage.LoanReAgeTemplate
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
 import kpt.core.model.objects.account.loan.transfer.AccountTransferTemplate
@@ -117,4 +118,7 @@ interface LoanRepository {
      * A suspend one-shot like the other two templates: the propose form asks once when it opens.
      */
     suspend fun loanRescheduleReasons(): LoanRescheduleTemplate?
+
+    /** Frequency, interest-handling and reason options for re-aging a loan, cached per loan. */
+    fun reAgeTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanReAgeTemplate>
 }

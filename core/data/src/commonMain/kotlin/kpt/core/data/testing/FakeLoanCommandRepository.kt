@@ -23,6 +23,8 @@ import kpt.core.model.objects.account.loan.LoanApplicationInput
 import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
+import kpt.core.model.objects.account.loan.reage.LoanReAgePreviewRequest
+import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
@@ -61,6 +63,10 @@ class FakeLoanCommandRepository(
         { MutationResult.Applied(Unit, synced = true) },
     private val scheduleResult: () -> MutationResult<RepaymentSchedule> =
         { MutationResult.Applied(RepaymentSchedule(), synced = true) },
+    private val reAgePreviewResult: () -> MutationResult<RepaymentSchedule> =
+        { MutationResult.Applied(RepaymentSchedule(), synced = true) },
+    private val reAgeResult: () -> MutationResult<Unit> =
+        { MutationResult.Applied(Unit, synced = true) },
 ) : LoanCommandRepository {
 
     /** Every approval sent, in order — a test asserts the PAYLOAD, not merely that one was sent. */
@@ -204,6 +210,30 @@ class FakeLoanCommandRepository(
         rejectedReschedules += scheduleId to request
         gate?.await()
         return rescheduleResult()
+    }
+
+    /** Every re-age preview requested, in order. */
+    val reAgePreviews: MutableList<Pair<Int, LoanReAgePreviewRequest>> = mutableListOf()
+
+    /** Every re-age submitted, in order. */
+    val reAges: MutableList<Pair<Int, LoanReAgeRequest>> = mutableListOf()
+
+    override suspend fun previewLoanReAge(
+        loanId: Int,
+        request: LoanReAgePreviewRequest,
+    ): MutationResult<RepaymentSchedule> {
+        reAgePreviews += loanId to request
+        gate?.await()
+        return reAgePreviewResult()
+    }
+
+    override suspend fun reAgeLoan(
+        loanId: Int,
+        request: LoanReAgeRequest,
+    ): MutationResult<Unit> {
+        reAges += loanId to request
+        gate?.await()
+        return reAgeResult()
     }
 
     /**

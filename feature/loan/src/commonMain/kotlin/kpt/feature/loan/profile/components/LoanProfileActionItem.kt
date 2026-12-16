@@ -50,6 +50,8 @@ import kpt.feature.loan.generated.resources.feature_loan_profile_item_notes_subt
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_notes_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_originators_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_originators_title
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_reage_subtitle
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_reage_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_repayment_schedule_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_repayment_schedule_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_reschedules_subtitle
@@ -163,6 +165,13 @@ sealed class LoanProfileActionItem(
         icon = UiRes.drawable.reschedules,
     )
 
+    /** Re-age an active loan's repayment schedule. */
+    data object ReAge : LoanProfileActionItem(
+        title = Res.string.feature_loan_profile_item_reage_title,
+        subTitle = Res.string.feature_loan_profile_item_reage_subtitle,
+        icon = UiRes.drawable.autorenew,
+    )
+
     /** Documents attached to the loan. */
     data object Documents : LoanProfileActionItem(
         title = Res.string.feature_loan_profile_item_documents_title,
@@ -221,6 +230,7 @@ internal val loanProfileActionItems: ImmutableList<LoanProfileActionItem> = pers
     LoanProfileActionItem.Collateral,
     LoanProfileActionItem.TermVariations,
     LoanProfileActionItem.Reschedules,
+    LoanProfileActionItem.ReAge,
     LoanProfileActionItem.Documents,
     LoanProfileActionItem.Notes,
     LoanProfileActionItem.MoreInfo,
