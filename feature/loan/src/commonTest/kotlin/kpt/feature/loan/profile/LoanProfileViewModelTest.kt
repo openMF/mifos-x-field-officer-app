@@ -204,8 +204,8 @@ class LoanProfileViewModelTest {
     }
 
     @Test
-    fun allThirteenDetailItemsAreDeclaredInTheOriginalsOrder() {
-        assertEquals(13, loanProfileActionItems.size)
+    fun allFourteenDetailItemsAreDeclaredInOrder() {
+        assertEquals(14, loanProfileActionItems.size)
         assertEquals(LoanProfileActionItem.General, loanProfileActionItems.first())
         assertEquals(LoanProfileActionItem.StandingInstructions, loanProfileActionItems.last())
     }

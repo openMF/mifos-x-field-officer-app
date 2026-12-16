@@ -31,6 +31,8 @@
     <string name="feature_loan_profile_item_term_variations_subtitle">Changes in loan conditions</string>
     <string name="feature_loan_profile_item_reschedules_title">Loan Reschedules</string>
     <string name="feature_loan_profile_item_reschedules_subtitle">Timeline and date revisions</string>
+    <string name="feature_loan_profile_item_reage_title">Re-Age</string>
+    <string name="feature_loan_profile_item_reage_subtitle">Restructure repayment schedule</string>
     <string name="feature_loan_profile_item_documents_title">Loan Documents</string>
     <string name="feature_loan_profile_item_documents_subtitle">Contracts and attachments</string>
     <string name="feature_loan_profile_item_notes_title">Notes</string>
@@ -356,4 +358,29 @@
     <string name="feature_loan_application_no_products">This office has no loan products set up yet, so there is nothing to apply for. An administrator has to add one first.</string>
     <string name="feature_loan_summary_requested_amount">Requested Amount</string>
     <string name="feature_loan_summary_approved_amount">Approved Amount</string>
+
+    <!-- MIFOSAC-691 · Loan Re-Age -->
+    <string name="feature_loan_reage_title">Re-Age</string>
+    <string name="feature_loan_reage_number_of_installments">Number of Installments *</string>
+    <string name="feature_loan_reage_frequency_number">Frequency Number *</string>
+    <string name="feature_loan_reage_frequency_type">Frequency Type *</string>
+    <string name="feature_loan_reage_start_date">Start Date *</string>
+    <string name="feature_loan_reage_interest_handling">Interest Handling</string>
+    <string name="feature_loan_reage_reason">Reason</string>
+    <string name="feature_loan_reage_note">Note</string>
+    <string name="feature_loan_reage_transaction_amount_toggle">Transaction Amount</string>
+    <string name="feature_loan_reage_transaction_amount">Transaction Amount *</string>
+    <string name="feature_loan_reage_preview">Preview</string>
+    <string name="feature_loan_reage_preview_title">Repayment Schedule Preview</string>
+    <string name="feature_loan_reage_template_failed">Could not load re-age options.</string>
+    <string name="feature_loan_reage_error_positive_integer">Enter a whole number greater than zero</string>
+    <string name="feature_loan_reage_error_frequency_type">Select a frequency type</string>
+    <string name="feature_loan_reage_error_start_date">Pick a valid start date</string>
+    <string name="feature_loan_reage_error_start_date_before_disbursement">Start date cannot be before loan disbursement</string>
+    <string name="feature_loan_reage_error_transaction_amount">Enter an amount greater than zero</string>
+    <string name="feature_loan_reage_error_external_id_length">External Id must be 100 characters or fewer</string>
+    <string name="feature_loan_reage_success_title">Loan Re-Aged</string>
+    <string name="feature_loan_reage_success_message">The loan re-age was submitted and the loan schedule has been updated.</string>
+    <string name="feature_loan_reage_failed_title">Re-Age Failed</string>
+    <string name="feature_loan_reage_preview_failed_title">Preview Failed</string>
 </resources>

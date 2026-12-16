@@ -35,6 +35,8 @@ import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
+import kpt.core.model.objects.account.loan.reage.LoanReAgePreviewRequest
+import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
@@ -56,6 +58,8 @@ import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseResponseDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
+import kpt.core.network.mifos.loan.dto.LoanReAgePreviewDto
+import kpt.core.network.mifos.loan.dto.LoanReAgeTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanWithAssociationsDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
 import org.mobilenativefoundation.store.store5.Fetcher
@@ -167,6 +171,26 @@ class LoanCommandRepositoryTest {
             return OkHttpResponse
         }
 
+        override suspend fun getReAgePreview(
+            loanId: Int,
+            frequencyNumber: Int,
+            frequencyType: String,
+            startDate: String,
+            numberOfInstallments: Int,
+            dateFormat: String,
+            locale: String,
+            reAgeInterestHandling: String?,
+        ): LoanReAgePreviewDto {
+            sent += "reAgePreview"
+            return LoanReAgePreviewDto(loanTermInDays = numberOfInstallments * 30)
+        }
+
+        override suspend fun reAge(loanId: Int, request: LoanReAgeRequest): SaveResponse {
+            sent += "reAge"
+            serverLoans[loanId] = serverLoans.getValue(loanId).copy(numberOfRepayments = request.numberOfInstallments)
+            return SaveResponse(resourceId = 55)
+        }
+
         override suspend fun getLoanByIdWithAllAssociations(loanId: Int): LoanWithAssociationsDto = unused()
         override suspend fun getLoanRepaymentTemplate(loanId: Int): LoanRepaymentTemplate = unused()
         override suspend fun getChargeOffTemplate(loanId: Int): LoanChargeOffTemplateDto = unused()
@@ -225,6 +249,7 @@ class LoanCommandRepositoryTest {
             request: AssignLoanOfficerRequestDto,
         ): AssignLoanOfficerResponseDto = unused()
         override suspend fun getDisburseTemplate(loanId: Int): LoanDisburseTemplateDto = unused()
+        override suspend fun getReAgeTemplate(loanId: Int): LoanReAgeTemplateDto = unused()
 
         private fun unused(): Nothing = error("not exercised; reads go through the stores")
     }
@@ -282,6 +307,42 @@ class LoanCommandRepositoryTest {
 
         assertEquals(0.0, loans.value.getValue(2).principal)
         assertEquals(setOf(2), loans.value.keys)
+    }
+
+    @Test
+    fun previewingAReAgeReturnsTheServerScheduleWithoutMutatingTheLoanTable() = runTest {
+        val result = commands().previewLoanReAge(
+            loanId = 1,
+            request = LoanReAgePreviewRequest(
+                numberOfInstallments = 6,
+                frequencyNumber = 1,
+                frequencyType = "MONTHS",
+                startDate = "16 December 2026",
+                dateFormat = "dd MMMM yyyy",
+                locale = "en",
+            ),
+        )
+
+        assertEquals(180, assertIs<MutationResult.Applied<RepaymentSchedule>>(result).value.loanTermInDays)
+        assertEquals(emptyMap(), loans.value)
+    }
+
+    @Test
+    fun reAgingALoanIngestsTheUpdatedLoanIntoTheTable() = runTest {
+        val result = commands().reAgeLoan(
+            loanId = 1,
+            request = LoanReAgeRequest(
+                numberOfInstallments = 12,
+                frequencyNumber = 1,
+                frequencyType = "MONTHS",
+                startDate = "16 December 2026",
+                dateFormat = "dd MMMM yyyy",
+                locale = "en",
+            ),
+        )
+
+        assertIs<MutationResult.Applied<Unit>>(result)
+        assertEquals(12, loans.value.getValue(1).numberOfRepayments)
     }
 
     // ---- the gateway's guarantees ----

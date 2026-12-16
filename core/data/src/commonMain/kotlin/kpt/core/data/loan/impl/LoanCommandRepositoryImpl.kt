@@ -29,6 +29,8 @@ import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
+import kpt.core.model.objects.account.loan.reage.LoanReAgePreviewRequest
+import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
@@ -38,6 +40,7 @@ import kpt.core.model.objects.payloads.GroupLoanPayload
 import kpt.core.network.mifos.loan.api.LoanApi
 import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
+import kpt.core.network.mifos.loan.mapper.toDomain
 import kpt.core.store.config.AppStoreIds
 import org.mobilenativefoundation.store.store5.Store
 import org.mobilenativefoundation.store.store5.impl.extensions.fresh
@@ -162,6 +165,32 @@ internal class LoanCommandRepositoryImpl(
         Unit
     }) {
         ingestReschedules(loanId)
+    }
+
+    override suspend fun previewLoanReAge(
+        loanId: Int,
+        request: LoanReAgePreviewRequest,
+    ): MutationResult<RepaymentSchedule> = online(request, endpoint = {
+        api.getReAgePreview(
+            loanId = loanId,
+            frequencyNumber = it.frequencyNumber,
+            frequencyType = it.frequencyType,
+            startDate = it.startDate,
+            numberOfInstallments = it.numberOfInstallments,
+            dateFormat = it.dateFormat,
+            locale = it.locale,
+            reAgeInterestHandling = it.reAgeInterestHandling,
+        ).toDomain()
+    })
+
+    override suspend fun reAgeLoan(
+        loanId: Int,
+        request: LoanReAgeRequest,
+    ): MutationResult<Unit> = online(request, endpoint = {
+        api.reAge(loanId, it)
+        Unit
+    }) {
+        ingestLoan(loanId)
     }
 
     /**

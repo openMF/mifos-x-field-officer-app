@@ -25,6 +25,8 @@ import kpt.core.model.objects.account.loan.LoanApplicationInput
 import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
+import kpt.core.model.objects.account.loan.reage.LoanReAgePreviewRequest
+import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
@@ -157,5 +159,17 @@ interface LoanCommandRepository {
         loanId: Int,
         scheduleId: Int,
         request: LoanRescheduleRejectionRequest,
+    ): MutationResult<Unit>
+
+    /** Preview the repayment schedule for a proposed loan re-age without modifying the loan. */
+    suspend fun previewLoanReAge(
+        loanId: Int,
+        request: LoanReAgePreviewRequest,
+    ): MutationResult<RepaymentSchedule>
+
+    /** Re-age an active loan and ingest the updated loan record on success. */
+    suspend fun reAgeLoan(
+        loanId: Int,
+        request: LoanReAgeRequest,
     ): MutationResult<Unit>
 }
