@@ -175,4 +175,23 @@ class LoanProfileScreenUiTest {
         onNodeWithText("Approved").assertIsDisplayed()
         onNodeWithText("Unknown").assertDoesNotExist()
     }
+
+    @Test
+    fun reAgeDetailRowIsShownOnlyForActiveLoans() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                LoanProfileContent(
+                    loan = loan,
+                    status = ScreenState.Content(LoanProfileStatus.PENDING),
+                    onAction = {},
+                    availableDetails = listOf(
+                        LoanProfileActionItem.RepaymentSchedule,
+                        LoanProfileActionItem.ReAge,
+                    ),
+                )
+            }
+        }
+        onNodeWithText("Repayment Schedule").assertIsDisplayed()
+        onNodeWithText("Re-Age").assertDoesNotExist()
+    }
 }
