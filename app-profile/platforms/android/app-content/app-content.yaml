@@ -12,9 +12,11 @@
 #   • Firebase Analytics + Crashlytics are in the build (no Performance Monitoring) (cmp-android depends on core/firebase)
 #     but OFF by default (app-profile privacy.analytics_enabled_by_default / crash_reporting_enabled_by_default:
 #     false) — they run only after the user opts in, so they are declared OPTIONAL below.
-#   • Android permissions: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS only. No location, no camera
-#     permission (photos go through the system camera/picker via FileKit), no contacts, no SMS.
-#   • Path tracking only DISPLAYS routes already stored on the server; the app never reads device location.
+#   • Android permissions: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, CAMERA (KYC photos; the
+#     camera hardware is NOT required), and ACCESS_COARSE/FINE_LOCATION. No contacts, no SMS.
+#   • Foreground location (declared in feature/onboarding): the home dashboard shows the distance and
+#     directions from the officer's current location to each scheduled client meeting. Read on the
+#     device only, while the app is open; never stored on the server, shared, or used in the background.
 #   • No ads, no in-app purchases, no advertising ID.
 #
 # ⚠ REVIEW BEFORE SUBMITTING (judgement calls a human must confirm — marked REVIEW below):
@@ -173,7 +175,7 @@ data_safety:
       purposes: ["Analytics"]
       collected_by: "Firebase Analytics — only after the user opts in"
   not_collected:
-    - "Location — no location permission; path tracking only shows routes already on the server"
+    - "Location — foreground location is READ on-device to show distance/directions to scheduled meetings, but is never transmitted off the device, collected, or shared (not collected per Data safety)"
     - "Device or other IDs — no advertising ID, no ads SDK"
     - "Diagnostics — no performance-monitoring SDK"
     - "Messages, contacts, calendar, health, audio, web browsing"
