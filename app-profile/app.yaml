@@ -367,9 +367,9 @@ repo_files:
 tracking:
   jira:
     site: mifosforge.jira.com           # Jira Cloud site (no scheme)
-    project_key: KMPPT                  # the project whose issues are audited
-    board_id: 63                        # https://mifosforge.jira.com/jira/software/c/projects/KMPPT/boards/63
-    repo: openMF/kmp-project-template   # the repository this board tracks
+    project_key: MIFOSAC                # the project whose issues are audited (Mifos X Field Officer Application)
+    board_id: 64                        # https://mifosforge.jira.com/jira/software/c/projects/MIFOSAC/boards/64
+    repo: openMF/mifos-x-field-officer-app   # the repository this board tracks
 
 # Generated into kpt.core.model.config.AppSecurityConfig by syncForkConfig.
 security:
