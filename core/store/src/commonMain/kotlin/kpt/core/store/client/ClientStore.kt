@@ -18,6 +18,7 @@ import kpt.core.base.store.infra.StoreFactory
 import kpt.core.database.client.dao.ClientDao
 import kpt.core.model.client.Client
 import kpt.core.model.dashboard.DashboardUser
+import kpt.core.model.objects.clients.Page
 import kpt.core.network.mifos.client.api.ClientApi
 import kpt.core.store.mapping.toEntity
 import kpt.core.store.mapping.toModel
@@ -50,13 +51,8 @@ fun provideClientStore(
     @FromQualifier("dashboardUser") users: Store<Long, DashboardUser>,
 ): Store<Unit, List<Client>> = clientRosterStore(
     staff = SignedInStaff(session, users),
-    // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
-    // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
-    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
-    fetch = { staffId ->
-        fetchAllPages { offset, limit ->
-            service.getAllClients(b = true, offset = offset, limit = limit, staffId = staffId)
-        }
+    fetchPage = { staffId, offset, limit ->
+        service.getAllClients(b = true, offset = offset, limit = limit, staffId = staffId)
     },
     saved = { staffId ->
         val rows = if (staffId != null) dao.getClientsByStaffId(staffId) else dao.getAllClients()
@@ -70,21 +66,26 @@ fun provideClientStore(
  * The roster store over its network and database calls; a null staff id in either means every client.
  *
  * @param staff who is signed in
- * @param fetch reads the clients from the server
+ * @param fetchPage reads one page of the clients from the server
  * @param saved observes the saved clients
  * @param save saves fetched clients
  * @param deleteAll deletes every saved client
  */
 internal fun clientRosterStore(
     staff: SignedInStaff,
-    fetch: suspend (staffId: Long?) -> List<Client>,
+    fetchPage: suspend (staffId: Long?, offset: Int, limit: Int) -> Page<Client>,
     saved: (staffId: Long?) -> Flow<List<Client>>,
     save: suspend (List<Client>) -> Unit,
     deleteAll: suspend () -> Unit,
 ): Store<Unit, List<Client>> = StaffScopedStore(
     staff = staff,
     byStaff = StoreFactory.createStore(
-        fetcher = Fetcher.of { scope: StaffScope -> fetch(scope.staffId) },
+        // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
+        // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
+        // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
+        fetcher = Fetcher.of { scope: StaffScope ->
+            fetchAllPages { offset, limit -> fetchPage(scope.staffId, offset, limit) }
+        },
         sourceOfTruth = SourceOfTruth.of(
             // An empty table is an empty LIST, never null — a null-for-empty reader stops the stream from
             // ever showing "empty" once data existed (measured, `NullReaderStreamTest` in core/data).

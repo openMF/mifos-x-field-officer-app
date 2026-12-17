@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kpt.core.model.client.Client
 import kpt.core.model.dashboard.DashboardUser
+import kpt.core.model.objects.clients.Page
 import kpt.core.model.objects.users.User
 import kpt.core.store.session.SignedInStaff
 import org.mobilenativefoundation.store.store5.Fetcher
@@ -47,7 +48,7 @@ class ClientRosterStoreTest {
 
     private val mine = Client(id = 1, staffId = OFFICER_STAFF)
     private val theirs = Client(id = 2, staffId = OTHER_STAFF)
-    private val server = listOf(mine, theirs)
+    private var server = listOf(mine, theirs)
 
     private val session = MutableStateFlow(User(userId = OFFICER))
     private val savedUsers = MutableStateFlow<Map<Long, DashboardUser>>(emptyMap())
@@ -74,11 +75,12 @@ class ClientRosterStoreTest {
 
     private val store = clientRosterStore(
         staff = SignedInStaff({ session }, users),
-        fetch = { staffId ->
+        fetchPage = { staffId, offset, limit ->
             check(online) { "offline" }
             asked += staffId
             answers[staffId]?.await()
-            server.filter { staffId == null || it.staffId.toLong() == staffId }
+            val clients = server.filter { staffId == null || it.staffId.toLong() == staffId }
+            Page(totalFilteredRecords = clients.size, pageItems = clients.drop(offset).take(limit))
         },
         saved = { staffId ->
             savedClients.map { rows -> rows.values.filter { staffId == null || it.staffId.toLong() == staffId } }
@@ -94,6 +96,16 @@ class ClientRosterStoreTest {
     fun anOfficerReadsOnlyTheirOwnClients() = runTest {
         assertEquals(listOf(mine), store.fresh(Unit))
         assertEquals(listOf<Long?>(OFFICER_STAFF.toLong()), asked)
+    }
+
+    @Test
+    fun everyPageIsReadForTheOfficerOnly() = runTest {
+        val many = (1..MORE_THAN_A_PAGE).map { Client(id = it, staffId = OFFICER_STAFF) }
+        server = many + Client(id = MORE_THAN_A_PAGE + 1, staffId = OTHER_STAFF)
+
+        assertEquals(many, store.fresh(Unit))
+        assertTrue(asked.size > 1)
+        assertTrue(asked.all { it == OFFICER_STAFF.toLong() })
     }
 
     @Test
@@ -318,5 +330,6 @@ class ClientRosterStoreTest {
         const val ADMIN = 1L
         const val OFFICER_STAFF = 5
         const val OTHER_STAFF = 6
+        const val MORE_THAN_A_PAGE = 450
     }
 }
