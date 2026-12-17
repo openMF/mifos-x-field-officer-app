@@ -394,6 +394,11 @@ private class InMemoryOfflineSyncDao : OfflineSyncDao {
         records.value += Triple(record.userId, record.kind, record.id) to record
     }
 
+    // @Insert(onConflict = REPLACE) — same insert-or-replace-by-key semantics as upsertRecord.
+    override suspend fun insertRecord(record: OfflineRecordEntity) {
+        records.value += Triple(record.userId, record.kind, record.id) to record
+    }
+
     override suspend fun setStatus(userId: Long, kind: String, id: Int, status: String) {
         record(userId, kind, id)?.let { upsertRecord(it.copy(status = status)) }
     }

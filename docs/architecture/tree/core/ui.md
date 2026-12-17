@@ -2213,7 +2213,7 @@ fun StatusPill(status: RecordStatus, serverLabel: String?, modifier: Modifier = 
 ```
 Status as a word in a tinted pill — never colour alone. `serverLabel` names an `RecordStatus.Other` state.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectParts.kt:53</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectParts.kt:38</code></summary>
 
 ```kotlin
 /** A status pill: `px-3 py-1 rounded-full label-md`. */

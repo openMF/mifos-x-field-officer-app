@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=f3f185df8f903d3ff1e6e72d73ada4e5a78a835a -->
+<!-- api-docs:begin module=core/database sha=f16327f930b7bdf13df54aa8af4002279c7f9f44 -->
 ## API reference
 
-_Generated from `core/database` at tree `f3f185df8f90` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `f16327f930b7` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -2287,6 +2287,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun records(userId: Long): List<OfflineRecordEntity>` — Reads the `offline_records` rows whose `userId` is `userId`.
 - `suspend fun record(userId: Long, kind: String, id: Int): OfflineRecordEntity?` — Reads the `offline_records` row whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
 - `suspend fun upsertRecord(record: OfflineRecordEntity)` — Inserts `record`, or replaces the row with the same key.
+- `suspend fun insertRecord(record: OfflineRecordEntity)` — Saves `record`, replacing any row with the same `(userId, kind, id)` key, as a single `INSERT OR REPLACE` statement.
 - `suspend fun setStatus(userId: Long, kind: String, id: Int, status: String)` — Sets the sync status of one record.
 - `suspend fun moveStatus(userId: Long, from: String, to: String)` — Moves every record of the user in status `from` to status `to`.
 - `suspend fun deleteRecord(userId: Long, kind: String, id: Int)` — Deletes the `offline_records` rows whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
@@ -2296,7 +2297,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun runningJob(userId: Long): SyncJobEntity?` — Reads the user's newest running sync job, if any.
 - `suspend fun insertJob(job: SyncJobEntity): Long` — Saves `job`, replacing any row with the same key.
 - `suspend fun updateJob(job: SyncJobEntity)` — Inserts `job`, or replaces the row with the same key.
-- `suspend fun trimJobs(userId: Long, keep: Int)` — Keep the newest few jobs per user — the screen shows the running or the last one.
+  _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/offline/entity/OfflineSyncEntities.kt`
 

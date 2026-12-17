@@ -41,6 +41,7 @@ Every top-level area of the repository — measured facts, plus authored signifi
 - [`sync/`](tree/sync.md)
 - [`tests/`](tree/tests.md)
 - [`tools/`](tree/tools.md)
+- [`wrangler/`](tree/wrangler.md)
 
 ### Modules
 

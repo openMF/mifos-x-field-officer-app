@@ -16,10 +16,10 @@ ViewModels: `AppLockViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/applock sha=162cadd9e12a2b2976257b85c8b2bf7645012bb4 -->
+<!-- api-docs:begin module=feature/applock sha=63dd57bdee76f426feb67a868187e6df70d50975 -->
 ## API reference
 
-_Generated from `feature/applock` at tree `162cadd9e12a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/applock` at tree `63dd57bdee76` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -65,7 +65,7 @@ fun AppLockScreen(mode: LockMode, modifier: Modifier = Modifier, instance: Int =
 ```
 The app lock — the approved D3 design (MIFOSAC-859). **UI source: the Stitch frames under `idea-layer/mockups/appLock/stitch/`** (RULE-UI-SOURCE-001 US9), on the D1 theme.
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/AppLockHost.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/AppLockHost.kt:107</code></summary>
 
 ```kotlin
             LockGate.Open -> Unit
@@ -86,7 +86,7 @@ enum class LockMode
 ```
 The three uses of the one lock route (ui.yaml#modes).
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/AppLockHost.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/AppLockHost.kt:107</code></summary>
 
 ```kotlin
             LockGate.Open -> Unit

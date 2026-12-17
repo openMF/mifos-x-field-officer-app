@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.component.state.RowLoadingShimmer
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.model.utils.shortDate
 import kpt.feature.collectionsheet.generated.resources.Res
 import kpt.feature.collectionsheet.generated.resources.feature_collect_back
 import kpt.feature.collectionsheet.generated.resources.feature_collect_change_scope
@@ -101,7 +102,6 @@ import kpt.feature.collectionsheet.ui.VisitedBar
 import kpt.feature.collectionsheet.ui.ink
 import kpt.feature.collectionsheet.ui.joined
 import kpt.feature.collectionsheet.ui.run.RunArgs
-import kpt.core.model.utils.shortDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

@@ -73,6 +73,7 @@ import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.util.ShareUtils
 import kpt.core.designsystem.component.state.RowLoadingShimmer
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.model.utils.shortDate
 import kpt.core.ui.components.AppProgressIndicatorOverlay
 import kpt.feature.collectionsheet.generated.resources.Res
 import kpt.feature.collectionsheet.generated.resources.feature_collect_absent
@@ -111,7 +112,6 @@ import kpt.feature.collectionsheet.ui.container
 import kpt.feature.collectionsheet.ui.ink
 import kpt.feature.collectionsheet.ui.joined
 import kpt.feature.collectionsheet.ui.onContainer
-import kpt.core.model.utils.shortDate
 import kpt.feature.collectionsheet.ui.today.Amount
 import kpt.feature.collectionsheet.ui.today.PersonDue
 import kpt.feature.collectionsheet.ui.today.amountsOf

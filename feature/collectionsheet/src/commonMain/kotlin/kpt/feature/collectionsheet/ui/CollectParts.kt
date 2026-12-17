@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.icon.AppIcons
 import kpt.feature.collectionsheet.ui.today.Amount
 
-
 /** Amounts in different currencies, side by side and never added: `MX$1,958 · US$40`. */
 internal fun List<Amount>.joined(): String = joinToString(" · ") { it.formatted() }
 

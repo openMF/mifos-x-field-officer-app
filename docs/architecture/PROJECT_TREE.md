@@ -24,7 +24,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1472 | [`core/`](tree/core.md) |
+| `core/` | 1474 | [`core/`](tree/core.md) |
 | `core-base/` | 516 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
@@ -46,7 +46,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `deployment/` | 174 | [`deployment/`](tree/deployment.md) |
+| `deployment/` | 177 | [`deployment/`](tree/deployment.md) |
 | `.github/` | 16 | [`.github/`](tree/github.md) |
 | `fastlane/` | 4 | [`fastlane/`](tree/fastlane.md) |
 | `fastlane-config/` | 1 | [`fastlane-config/`](tree/fastlane-config.md) |
@@ -64,6 +64,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
+| `.wrangler/` | 1 | [`.wrangler/`](tree/wrangler.md) |
 | `supabase/` | 2 | [`supabase/`](tree/supabase.md) |
 
 ## No page, and why
@@ -78,6 +79,6 @@ oversight. A directory missing from a map reads the same as one nobody looked at
 | `.swiftpm-locks/` | 51 | generated SwiftPM resolution locks |
 | `META-INF/` | 1 | one service-registration file |
 | `config/` | 1 | the detekt config — documented where detekt is configured |
-| `docs/` | 154 | this documentation tree |
+| `docs/` | 155 | this documentation tree |
 | `kotlin-js-store/` | 2 | generated yarn.lock for Kotlin/JS |
 | `spotless/` | 1 | the license-header template applied by Spotless |
