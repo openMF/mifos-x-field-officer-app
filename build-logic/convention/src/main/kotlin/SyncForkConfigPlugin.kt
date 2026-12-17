@@ -2073,6 +2073,7 @@ abstract class SyncForkConfigTask : DefaultTask() {
             "store.macos.secondary.category" to "apple.macos.secondary_category",
             "mac.app.category" to "apple.macos.app_category",
             // ── web ──
+            "web.target" to "web.target",
             "web.cloudflare.project" to "web.cloudflare_project",
             // ── Windows / Microsoft Store (platforms/windows/windows.yaml, top-level `windows:`) ──
             "store.windows.ms.app.id" to "windows.ms_app_id",
