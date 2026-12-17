@@ -40,7 +40,6 @@
   - [sync/](/architecture/tree/sync.md)
   - [tests/](/architecture/tree/tests.md)
   - [tools/](/architecture/tree/tools.md)
-  - [wrangler/](/architecture/tree/wrangler.md)
 
 - **`core-base/` API reference**
   - [core-base/common](/architecture/tree/core-base/common.md)
