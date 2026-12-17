@@ -9,6 +9,41 @@
  */
 package kpt.shared.fork
 
+import io.github.mobilebytelabs.worker.config.IosWorkerConfig
+import io.github.mobilebytelabs.worker.config.WorkerConfig
+import org.koin.core.module.Module
+import org.koin.dsl.module
+import platform.Foundation.NSBundle
+
+/**
+ * iOS background-sync configuration for worker-kmp. Loaded by `viewController(platformBridges:)` BEFORE
+ * worker-kmp's `installWorkerKmpIos()` runs, so the generated installer reads THIS `WorkerConfig` single
+ * from Koin instead of falling back to an empty one (which left `enableBackgroundTasks = false` → iOS
+ * workers never scheduled). Declared in nativeMain because worker-kmp's `config` package resolves in the
+ * iOS source set but NOT in the commonMain metadata klib.
+ *
+ * The BGTask identifiers are DERIVED from the app's bundle id (`NSBundle.mainBundle.bundleIdentifier`) +
+ * the framework convention suffixes, so they auto-namespace per fork and need no per-fork config. They
+ * match `cmp-ios/iosApp/Info.plist` → `BGTaskSchedulerPermittedIdentifiers`, which uses the same source
+ * via `$(PRODUCT_BUNDLE_IDENTIFIER).{sync,fetch,continued}` — one source, no drift.
+ * OfflineSyncWorker / NotificationWorker on Android/Desktop/Web self-configure.
+ */
+fun forkIosKoinModules(): List<Module> = listOf(
+    module {
+        single {
+            val bundleId = NSBundle.mainBundle.bundleIdentifier ?: ""
+            WorkerConfig(
+                iosConfig = IosWorkerConfig(
+                    enableBackgroundTasks = true,
+                    bgProcessingTaskIdentifier = "$bundleId.sync",
+                    appRefreshTaskIdentifier = "$bundleId.fetch",
+                    continuedProcessingTaskIdentifier = "$bundleId.continued",
+                ),
+            )
+        }
+    },
+)
+
 /**
  * The fork's iOS startup hook — FORK-OWNED (customization-surface.yaml). A template sync seeds this file
  * once and never touches it again.
