@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kpt.core.base.designsystem.component.KptShimmerLoadingBox
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.designsystem.layout.currentWindowWidth
 import kpt.core.designsystem.icon.AppIcons
@@ -237,23 +239,56 @@ private fun ColumnScope.Offer(state: FirstRunState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    Column(Modifier.testTag(FirstRunTestTags.CONTENTS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (state.office.isNotBlank()) {
-            CheckRow(stringResource(Res.string.feature_offlinesync_first_run_office, state.office))
+    val count = state.clientCount
+    Column(
+        Modifier.testTag(if (count == null) FirstRunTestTags.LOADING else FirstRunTestTags.CONTENTS),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (count == null) {
+            // Scope still computing: the whole list shimmers (screen-shaped — the offlineSync loading frame's
+            // convention, never a blocking spinner), so it reads as loading rather than a half-filled screen. The
+            // Title, body and Later button above/below stay rendered and interactive throughout.
+            ContentShimmerRow(barWidth = 180.dp)
+            ContentShimmerRow(barWidth = 120.dp)
+            ContentShimmerRow(barWidth = 200.dp)
+            ContentShimmerRow(barWidth = 150.dp)
+        } else {
+            if (state.office.isNotBlank()) {
+                CheckRow(stringResource(Res.string.feature_offlinesync_first_run_office, state.office))
+            }
+            CheckRow(pluralStringResource(Res.plurals.feature_offlinesync_first_run_clients, count, count))
+            CheckRow(stringResource(Res.string.feature_offlinesync_first_run_products))
+            CheckRow(stringResource(Res.string.feature_offlinesync_first_run_permissions))
         }
-        state.clientCount?.let {
-            CheckRow(pluralStringResource(Res.plurals.feature_offlinesync_first_run_clients, it, it))
-        }
-        CheckRow(stringResource(Res.string.feature_offlinesync_first_run_products))
-        CheckRow(stringResource(Res.string.feature_offlinesync_first_run_permissions))
     }
-    state.clientCount?.let {
+    if (count == null) {
+        KptShimmerLoadingBox(
+            modifier = Modifier.width(140.dp).height(14.dp).testTag(FirstRunTestTags.SIZE),
+            shape = RoundedCornerShape(4.dp),
+        )
+    } else {
         Text(
-            text = stringResource(Res.string.feature_offlinesync_first_run_size, formatMegabytes(estimatedBytes(it))),
+            text = stringResource(
+                Res.string.feature_offlinesync_first_run_size,
+                formatMegabytes(estimatedBytes(count)),
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(FirstRunTestTags.SIZE),
         )
+    }
+}
+
+/** One shimmer line shaped like a check row (icon dot + label bar) — the offlineSync loading convention. */
+@Composable
+private fun ContentShimmerRow(barWidth: Dp) {
+    Row(
+        modifier = Modifier.heightIn(min = 28.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KptShimmerLoadingBox(modifier = Modifier.size(24.dp), shape = CircleShape)
+        KptShimmerLoadingBox(modifier = Modifier.width(barWidth).height(16.dp), shape = RoundedCornerShape(4.dp))
     }
 }
 

@@ -11,6 +11,7 @@ package kpt.core.base.store.screen
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.yield
 import org.mobilenativefoundation.store.store5.StoreReadResponse
 import org.mobilenativefoundation.store.store5.StoreReadResponseOrigin
 import kotlin.time.Clock
@@ -37,6 +38,12 @@ fun <Output : Any> Flow<StoreReadResponse<Output>>.mapToStoreData(
     var lastFetchInstant: Instant? = null
 
     return transform { response ->
+        // Hand the dispatcher back before processing each store emission. On a single-threaded target
+        // (Kotlin/Wasm — Dispatchers.Default IS the one browser UI thread, with no background pool to
+        // offload to) this lets the browser render a frame and service input BETWEEN the many store
+        // reads a screen combines, instead of starving the UI through the whole load. On JVM/Native
+        // (real background thread pools) yield() is a cheap near-no-op. See core-base/store concurrency.
+        yield()
         when (response) {
             is StoreReadResponse.Initial,
             is StoreReadResponse.Loading,
@@ -104,6 +111,12 @@ fun <Output : Any> Flow<StoreReadResponse<Output>>.mapToStoreDataWithErrors(
     var hasReceivedData = false
 
     return transform { response ->
+        // Hand the dispatcher back before processing each store emission. On a single-threaded target
+        // (Kotlin/Wasm — Dispatchers.Default IS the one browser UI thread, with no background pool to
+        // offload to) this lets the browser render a frame and service input BETWEEN the many store
+        // reads a screen combines, instead of starving the UI through the whole load. On JVM/Native
+        // (real background thread pools) yield() is a cheap near-no-op. See core-base/store concurrency.
+        yield()
         when (response) {
             is StoreReadResponse.Initial,
             is StoreReadResponse.Loading,
@@ -177,6 +190,12 @@ internal fun <Output : Any> Flow<StoreReadResponse<Output>>.mapToStoreDataNoFall
     var lastFetchInstant: Instant? = null
 
     return transform { response ->
+        // Hand the dispatcher back before processing each store emission. On a single-threaded target
+        // (Kotlin/Wasm — Dispatchers.Default IS the one browser UI thread, with no background pool to
+        // offload to) this lets the browser render a frame and service input BETWEEN the many store
+        // reads a screen combines, instead of starving the UI through the whole load. On JVM/Native
+        // (real background thread pools) yield() is a cheap near-no-op. See core-base/store concurrency.
+        yield()
         when (response) {
             is StoreReadResponse.Initial,
             is StoreReadResponse.Loading,

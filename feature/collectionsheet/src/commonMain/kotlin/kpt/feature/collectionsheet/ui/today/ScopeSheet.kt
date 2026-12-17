@@ -57,7 +57,7 @@ import kpt.feature.collectionsheet.generated.resources.feature_collect_previous_
 import kpt.feature.collectionsheet.generated.resources.feature_collect_scope_apply
 import kpt.feature.collectionsheet.generated.resources.feature_collect_scope_title
 import kpt.feature.collectionsheet.ui.CollectTags
-import kpt.feature.collectionsheet.ui.shortDate
+import kpt.core.model.utils.shortDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 

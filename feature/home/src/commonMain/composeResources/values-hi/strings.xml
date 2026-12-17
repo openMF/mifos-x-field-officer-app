@@ -184,29 +184,6 @@
         <item quantity="one">%1$d बदलाव सिंक की प्रतीक्षा में</item>
         <item quantity="other">%1$d बदलाव सिंक की प्रतीक्षा में</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>सोम</item>
-        <item>मंगल</item>
-        <item>बुध</item>
-        <item>गुरु</item>
-        <item>शुक्र</item>
-        <item>शनि</item>
-        <item>रवि</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>जन॰</item>
-        <item>फ़र॰</item>
-        <item>मार्च</item>
-        <item>अप्रैल</item>
-        <item>मई</item>
-        <item>जून</item>
-        <item>जुल॰</item>
-        <item>अग॰</item>
-        <item>सित॰</item>
-        <item>अक्तू॰</item>
-        <item>नव॰</item>
-        <item>दिस॰</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">मंज़ूरी और वितरण</string>
     <string name="feature_home_d4_aa_approve_loans_d">जमा ऋण जाँचें और मंज़ूर करें</string>
     <string name="feature_home_d4_aa_activate_clients_d">सक्रियण की प्रतीक्षा वाले ग्राहक सक्रिय करें</string>

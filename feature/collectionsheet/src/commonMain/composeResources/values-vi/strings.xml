@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Hình thức trả</string>
     <string name="feature_collect_receipt_amount">Số tiền</string>
     <string name="feature_collect_receipt_total">Tổng</string>
-    <string-array name="feature_collect_weekdays">
-        <item>T2</item>
-        <item>T3</item>
-        <item>T4</item>
-        <item>T5</item>
-        <item>T6</item>
-        <item>T7</item>
-        <item>CN</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>thg 1</item>
-        <item>thg 2</item>
-        <item>thg 3</item>
-        <item>thg 4</item>
-        <item>thg 5</item>
-        <item>thg 6</item>
-        <item>thg 7</item>
-        <item>thg 8</item>
-        <item>thg 9</item>
-        <item>thg 10</item>
-        <item>thg 11</item>
-        <item>thg 12</item>
-    </string-array>
 </resources>

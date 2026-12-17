@@ -101,7 +101,7 @@ import kpt.feature.collectionsheet.ui.VisitedBar
 import kpt.feature.collectionsheet.ui.ink
 import kpt.feature.collectionsheet.ui.joined
 import kpt.feature.collectionsheet.ui.run.RunArgs
-import kpt.feature.collectionsheet.ui.shortDate
+import kpt.core.model.utils.shortDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

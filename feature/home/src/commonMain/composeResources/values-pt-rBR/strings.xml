@@ -184,29 +184,6 @@
         <item quantity="one">%1$d alteração aguardando sincronização</item>
         <item quantity="other">%1$d alterações aguardando sincronização</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>seg</item>
-        <item>ter</item>
-        <item>qua</item>
-        <item>qui</item>
-        <item>sex</item>
-        <item>sáb</item>
-        <item>dom</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>jan</item>
-        <item>fev</item>
-        <item>mar</item>
-        <item>abr</item>
-        <item>mai</item>
-        <item>jun</item>
-        <item>jul</item>
-        <item>ago</item>
-        <item>set</item>
-        <item>out</item>
-        <item>nov</item>
-        <item>dez</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Aprovar e liberar</string>
     <string name="feature_home_d4_aa_approve_loans_d">Revisar e aprovar os empréstimos enviados</string>
     <string name="feature_home_d4_aa_activate_clients_d">Ativar clientes que aguardam ativação</string>

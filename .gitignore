@@ -231,3 +231,6 @@ deployment/fastlane/.listing_sync_state.json
 # idea-layer, never in the source repo — a copy here drifts from the one the tooling reads.
 /idea-layer/
 /maestro/
+
+# Local Cloudflare emulation runtime (wrangler pages dev via deployment/_shared/scripts/web-local-serve.sh)
+/.wrangler/

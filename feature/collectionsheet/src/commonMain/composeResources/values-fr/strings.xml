@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Payé par</string>
     <string name="feature_collect_receipt_amount">Montant</string>
     <string name="feature_collect_receipt_total">Total</string>
-    <string-array name="feature_collect_weekdays">
-        <item>lun.</item>
-        <item>mar.</item>
-        <item>mer.</item>
-        <item>jeu.</item>
-        <item>ven.</item>
-        <item>sam.</item>
-        <item>dim.</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>janv.</item>
-        <item>févr.</item>
-        <item>mars</item>
-        <item>avr.</item>
-        <item>mai</item>
-        <item>juin</item>
-        <item>juil.</item>
-        <item>août</item>
-        <item>sept.</item>
-        <item>oct.</item>
-        <item>nov.</item>
-        <item>déc.</item>
-    </string-array>
 </resources>

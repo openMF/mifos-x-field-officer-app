@@ -204,29 +204,6 @@
         <item quantity="many">%1$d تغيير بانتظار المزامنة</item>
         <item quantity="other">%1$d تغيير بانتظار المزامنة</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>الاثنين</item>
-        <item>الثلاثاء</item>
-        <item>الأربعاء</item>
-        <item>الخميس</item>
-        <item>الجمعة</item>
-        <item>السبت</item>
-        <item>الأحد</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>يناير</item>
-        <item>فبراير</item>
-        <item>مارس</item>
-        <item>أبريل</item>
-        <item>مايو</item>
-        <item>يونيو</item>
-        <item>يوليو</item>
-        <item>أغسطس</item>
-        <item>سبتمبر</item>
-        <item>أكتوبر</item>
-        <item>نوفمبر</item>
-        <item>ديسمبر</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">الموافقة والصرف</string>
     <string name="feature_home_d4_aa_approve_loans_d">مراجعة القروض المقدمة والموافقة عليها</string>
     <string name="feature_home_d4_aa_activate_clients_d">تفعيل العملاء بانتظار التفعيل</string>

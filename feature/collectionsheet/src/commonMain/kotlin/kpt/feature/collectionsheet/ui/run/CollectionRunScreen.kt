@@ -111,7 +111,7 @@ import kpt.feature.collectionsheet.ui.container
 import kpt.feature.collectionsheet.ui.ink
 import kpt.feature.collectionsheet.ui.joined
 import kpt.feature.collectionsheet.ui.onContainer
-import kpt.feature.collectionsheet.ui.shortDate
+import kpt.core.model.utils.shortDate
 import kpt.feature.collectionsheet.ui.today.Amount
 import kpt.feature.collectionsheet.ui.today.PersonDue
 import kpt.feature.collectionsheet.ui.today.amountsOf

@@ -87,8 +87,19 @@ fun AppLockHost(
             }
         },
     ) {
-        Box(Modifier.fillMaxSize().then(if (cover == LockGate.Open) Modifier else Modifier.clearAndSetSemantics {})) {
-            content()
+        // The content (the whole authenticated navigation, incl. Home's dashboard fetch burst) composes
+        // underneath the overlay ONLY when it is visible (Open) or when a re-lock must return the officer
+        // to the exact screen they left (Locked — its back stack and state kept intact). During FIRST-RUN
+        // setup (GetReady / Setup) there is no prior screen to preserve, and composing Home underneath
+        // fires its whole data load for a screen no one can see — which on single-threaded Kotlin/Wasm
+        // starves the one thread and freezes the setup overlay itself. Defer it until setup is done; Home
+        // then composes and loads when it is actually shown.
+        if (cover == LockGate.Open || cover == LockGate.Locked) {
+            // When covered (Locked), hide the content behind the lock from accessibility (NFR-LOCK-01).
+            val hideFromA11y = if (cover == LockGate.Open) Modifier else Modifier.clearAndSetSemantics {}
+            Box(Modifier.fillMaxSize().then(hideFromA11y)) {
+                content()
+            }
         }
         when (cover) {
             LockGate.Open -> Unit

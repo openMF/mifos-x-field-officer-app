@@ -108,7 +108,7 @@ import kpt.feature.collectionsheet.generated.resources.feature_collect_waiting
 import kpt.feature.collectionsheet.ui.CollectTags
 import kpt.feature.collectionsheet.ui.StatusPill
 import kpt.feature.collectionsheet.ui.joined
-import kpt.feature.collectionsheet.ui.shortDate
+import kpt.core.model.utils.shortDate
 import kpt.feature.collectionsheet.ui.today.Amount
 import kpt.feature.collectionsheet.ui.today.PersonDue
 import org.jetbrains.compose.resources.StringResource
