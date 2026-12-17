@@ -1,5 +1,6 @@
 # app-profile/platforms/web/web.yaml — Web deploy (Cloudflare Pages / hosting) values.
 web:
+  target: wasmJs                             # web.target (compatibility|wasmJs|js) — single wasm target: lighter build (no js+webpack), avoids the CI runner OOM the compatibility dual-output hit; modern browsers run wasm
   cloudflare_project: mifos-x-field-officer   # web.cloudflare.project (Cloudflare Pages project name)
   base_url: https://mifos-x-field-officer.pages.dev   # public site base
   custom_domain: ""                          # web.custom.domain (optional — Cloudflare Pages custom domain)
