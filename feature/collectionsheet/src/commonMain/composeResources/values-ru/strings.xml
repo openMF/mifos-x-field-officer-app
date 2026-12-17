@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Способ оплаты</string>
     <string name="feature_collect_receipt_amount">Сумма</string>
     <string name="feature_collect_receipt_total">Итого</string>
-    <string-array name="feature_collect_weekdays">
-        <item>пн</item>
-        <item>вт</item>
-        <item>ср</item>
-        <item>чт</item>
-        <item>пт</item>
-        <item>сб</item>
-        <item>вс</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>янв</item>
-        <item>фев</item>
-        <item>мар</item>
-        <item>апр</item>
-        <item>мая</item>
-        <item>июн</item>
-        <item>июл</item>
-        <item>авг</item>
-        <item>сен</item>
-        <item>окт</item>
-        <item>ноя</item>
-        <item>дек</item>
-    </string-array>
 </resources>

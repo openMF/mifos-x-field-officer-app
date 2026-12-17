@@ -42,6 +42,22 @@ interface OfflineSyncDao {
     @Upsert
     suspend fun upsertRecord(record: OfflineRecordEntity)
 
+    /**
+     * Saves `record`, replacing any row with the same `(userId, kind, id)` key, as a single
+     * `INSERT OR REPLACE` statement.
+     *
+     * Preferred over [upsertRecord] for the offline-sync write path: Room's `@Upsert` tries a plain
+     * `INSERT` and, on a primary-key conflict, falls back to `UPDATE` — a sequence that depends on the
+     * SQLite driver throwing a catchable constraint exception. The wasmJs `WebWorkerSQLiteDriver` only
+     * logs `sqlite3_step() rc=1555 SQLITE_CONSTRAINT_PRIMARYKEY` and the `UPDATE` fallback never runs, so
+     * every re-write of an existing record silently fails on web and the download loops forever
+     * (2026-12-17). `INSERT OR REPLACE` is one atomic statement SQLite resolves itself — no exception, no
+     * fallback — so it persists on every platform including web. Safe here: the entity carries no foreign
+     * keys (no cascade) and the repository has already merged the fields it keeps before the write.
+     */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRecord(record: OfflineRecordEntity)
+
     /** Sets the sync status of one record. */
     @Query("UPDATE offline_records SET status = :status WHERE userId = :userId AND kind = :kind AND id = :id")
     suspend fun setStatus(userId: Long, kind: String, id: Int, status: String)

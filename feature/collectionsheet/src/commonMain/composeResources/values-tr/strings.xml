@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Ödeme şekli</string>
     <string name="feature_collect_receipt_amount">Tutar</string>
     <string name="feature_collect_receipt_total">Toplam</string>
-    <string-array name="feature_collect_weekdays">
-        <item>Pzt</item>
-        <item>Sal</item>
-        <item>Çar</item>
-        <item>Per</item>
-        <item>Cum</item>
-        <item>Cmt</item>
-        <item>Paz</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>Oca</item>
-        <item>Şub</item>
-        <item>Mar</item>
-        <item>Nis</item>
-        <item>May</item>
-        <item>Haz</item>
-        <item>Tem</item>
-        <item>Ağu</item>
-        <item>Eyl</item>
-        <item>Eki</item>
-        <item>Kas</item>
-        <item>Ara</item>
-    </string-array>
 </resources>

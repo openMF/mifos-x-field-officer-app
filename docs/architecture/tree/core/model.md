@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 447 Kotlin files, 10 test files
+> **Measured:** 449 Kotlin files, 12 test files
 
 ## Principal types
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=6935cfe8609853e661aedc9513a7cd8893dbef2d -->
+<!-- api-docs:begin module=core/model sha=3078d9680c9cefa5c4e8982b8342ece315f319dd -->
 ## API reference
 
-_Generated from `core/model` at tree `6935cfe86098` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `3078d9680c9c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -10088,6 +10088,11 @@ fun formatDate(millis: Long, pattern: DateFormatPattern): String
 ```
 Format epoch milliseconds to date string using specified pattern.
 
+```kotlin
+fun shortDate(iso: String): String
+```
+Compact weekday label for an ISO date string: `2026-12-06` → `Tue 6 Dec`. The single source of truth for the dashboard/collection-sheet day label.
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ServerConfig.kt`
 
 ```kotlin
@@ -10168,5 +10173,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_496 type(s), 66 function(s)/property(ies); 539 carry KDoc at source; 2 authored example(s); 483 live call site(s)._
+_496 type(s), 67 function(s)/property(ies); 540 carry KDoc at source; 2 authored example(s); 483 live call site(s)._
 <!-- api-docs:end -->

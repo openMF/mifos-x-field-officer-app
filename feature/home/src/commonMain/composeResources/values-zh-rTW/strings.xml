@@ -179,29 +179,6 @@
     <plurals name="feature_home_d4_sync_cd_waiting">
         <item quantity="other">%1$d 項變更等待同步</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>週一</item>
-        <item>週二</item>
-        <item>週三</item>
-        <item>週四</item>
-        <item>週五</item>
-        <item>週六</item>
-        <item>週日</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>1月</item>
-        <item>2月</item>
-        <item>3月</item>
-        <item>4月</item>
-        <item>5月</item>
-        <item>6月</item>
-        <item>7月</item>
-        <item>8月</item>
-        <item>9月</item>
-        <item>10月</item>
-        <item>11月</item>
-        <item>12月</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">核准與撥款</string>
     <string name="feature_home_d4_aa_approve_loans_d">審核並核准已提交的貸款</string>
     <string name="feature_home_d4_aa_activate_clients_d">啟用等待啟用的客戶</string>

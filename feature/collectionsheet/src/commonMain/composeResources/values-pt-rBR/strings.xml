@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Pago com</string>
     <string name="feature_collect_receipt_amount">Valor</string>
     <string name="feature_collect_receipt_total">Total</string>
-    <string-array name="feature_collect_weekdays">
-        <item>seg</item>
-        <item>ter</item>
-        <item>qua</item>
-        <item>qui</item>
-        <item>sex</item>
-        <item>sáb</item>
-        <item>dom</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>jan</item>
-        <item>fev</item>
-        <item>mar</item>
-        <item>abr</item>
-        <item>mai</item>
-        <item>jun</item>
-        <item>jul</item>
-        <item>ago</item>
-        <item>set</item>
-        <item>out</item>
-        <item>nov</item>
-        <item>dez</item>
-    </string-array>
 </resources>

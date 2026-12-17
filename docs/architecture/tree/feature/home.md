@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=6574633ab390363f87c64c95f7d02d17a6fcad71 -->
+<!-- api-docs:begin module=feature/home sha=7338bdcf737ed2e241808af2747b1d75baefb4af -->
 ## API reference
 
-_Generated from `feature/home` at tree `6574633ab390` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `7338bdcf737e` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -196,7 +196,7 @@ data class Attention(val overdue: CountAmount?, val dueToday: CountAmount?, val 
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:437</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:438</code></summary>
 
 ```kotlin
 @Composable
@@ -348,7 +348,7 @@ enum class SearchHint
 ```
 Which hint the search bar shows — from what the user can do, never from a role name.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:87</code></summary>
 
 ```kotlin
 @Composable
@@ -367,7 +367,7 @@ enum class SyncIcon
 ```
 The sync icon's state (ui.yaml#search_bar.sync_icon).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:174</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:171</code></summary>
 
 ```kotlin
 @Composable

@@ -184,29 +184,6 @@
         <item quantity="one">%1$d modification à synchroniser</item>
         <item quantity="other">%1$d modifications à synchroniser</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>lun.</item>
-        <item>mar.</item>
-        <item>mer.</item>
-        <item>jeu.</item>
-        <item>ven.</item>
-        <item>sam.</item>
-        <item>dim.</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>janv.</item>
-        <item>févr.</item>
-        <item>mars</item>
-        <item>avr.</item>
-        <item>mai</item>
-        <item>juin</item>
-        <item>juil.</item>
-        <item>août</item>
-        <item>sept.</item>
-        <item>oct.</item>
-        <item>nov.</item>
-        <item>déc.</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Approuver et décaisser</string>
     <string name="feature_home_d4_aa_approve_loans_d">Examiner et approuver les prêts soumis</string>
     <string name="feature_home_d4_aa_activate_clients_d">Activer les clients en attente d’activation</string>

@@ -184,29 +184,6 @@
         <item quantity="one">%1$d Änderung wartet auf Synchronisierung</item>
         <item quantity="other">%1$d Änderungen warten auf Synchronisierung</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>Mo</item>
-        <item>Di</item>
-        <item>Mi</item>
-        <item>Do</item>
-        <item>Fr</item>
-        <item>Sa</item>
-        <item>So</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>Jan</item>
-        <item>Feb</item>
-        <item>Mär</item>
-        <item>Apr</item>
-        <item>Mai</item>
-        <item>Jun</item>
-        <item>Jul</item>
-        <item>Aug</item>
-        <item>Sep</item>
-        <item>Okt</item>
-        <item>Nov</item>
-        <item>Dez</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Genehmigen und auszahlen</string>
     <string name="feature_home_d4_aa_approve_loans_d">Eingereichte Kredite prüfen und genehmigen</string>
     <string name="feature_home_d4_aa_activate_clients_d">Kunden aktivieren, die auf Aktivierung warten</string>

@@ -50,14 +50,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.LocalDate
 import kpt.core.designsystem.theme.LocalFinanceColors
+import kpt.core.model.utils.shortDate
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_avatar_cd
 import kpt.feature.home.generated.resources.feature_home_d4_due_amount
 import kpt.feature.home.generated.resources.feature_home_d4_first_sync
 import kpt.feature.home.generated.resources.feature_home_d4_meetings
-import kpt.feature.home.generated.resources.feature_home_d4_months
 import kpt.feature.home.generated.resources.feature_home_d4_no_collections
 import kpt.feature.home.generated.resources.feature_home_d4_pending_approvals
 import kpt.feature.home.generated.resources.feature_home_d4_retry
@@ -69,14 +68,12 @@ import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_offline
 import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_synced
 import kpt.feature.home.generated.resources.feature_home_d4_sync_cd_waiting
 import kpt.feature.home.generated.resources.feature_home_d4_sync_failed
-import kpt.feature.home.generated.resources.feature_home_d4_weekdays
 import kpt.feature.home.generated.resources.feature_home_d6_sync_cd_downloading
 import kpt.feature.home.generated.resources.feature_home_d6_sync_cd_sending
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_afternoon
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_evening
 import kpt.feature.home.generated.resources.feature_home_dashboard_greeting_morning
 import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -306,15 +303,6 @@ private fun DayLine(greeting: HomeGreeting) {
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-/** `2026-12-06` → `Tue 6 Dec`, in the device's language. */
-@Composable
-internal fun shortDate(iso: String): String {
-    val date = runCatching { LocalDate.parse(iso) }.getOrNull() ?: return iso
-    val days = stringArrayResource(Res.array.feature_home_d4_weekdays)
-    val months = stringArrayResource(Res.array.feature_home_d4_months)
-    return "${days[date.dayOfWeek.ordinal]} ${date.day} ${months[date.month.ordinal]}"
 }
 
 /**

@@ -179,29 +179,6 @@
     <plurals name="feature_home_d4_sync_cd_waiting">
         <item quantity="other">동기화 대기 중인 변경 %1$d개</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>월</item>
-        <item>화</item>
-        <item>수</item>
-        <item>목</item>
-        <item>금</item>
-        <item>토</item>
-        <item>일</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>1월</item>
-        <item>2월</item>
-        <item>3월</item>
-        <item>4월</item>
-        <item>5월</item>
-        <item>6월</item>
-        <item>7월</item>
-        <item>8월</item>
-        <item>9월</item>
-        <item>10월</item>
-        <item>11월</item>
-        <item>12월</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">승인 및 지급</string>
     <string name="feature_home_d4_aa_approve_loans_d">제출된 대출을 검토하고 승인</string>
     <string name="feature_home_d4_aa_activate_clients_d">활성화 대기 중인 고객 활성화</string>

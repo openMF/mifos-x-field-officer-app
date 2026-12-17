@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Betaald met</string>
     <string name="feature_collect_receipt_amount">Bedrag</string>
     <string name="feature_collect_receipt_total">Totaal</string>
-    <string-array name="feature_collect_weekdays">
-        <item>ma</item>
-        <item>di</item>
-        <item>wo</item>
-        <item>do</item>
-        <item>vr</item>
-        <item>za</item>
-        <item>zo</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>jan</item>
-        <item>feb</item>
-        <item>mrt</item>
-        <item>apr</item>
-        <item>mei</item>
-        <item>jun</item>
-        <item>jul</item>
-        <item>aug</item>
-        <item>sep</item>
-        <item>okt</item>
-        <item>nov</item>
-        <item>dec</item>
-    </string-array>
 </resources>

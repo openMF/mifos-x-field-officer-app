@@ -24,7 +24,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1472 | [`core/`](tree/core.md) |
+| `core/` | 1474 | [`core/`](tree/core.md) |
 | `core-base/` | 516 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
@@ -46,7 +46,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `deployment/` | 174 | [`deployment/`](tree/deployment.md) |
+| `deployment/` | 177 | [`deployment/`](tree/deployment.md) |
 | `.github/` | 16 | [`.github/`](tree/github.md) |
 | `fastlane/` | 4 | [`fastlane/`](tree/fastlane.md) |
 | `fastlane-config/` | 1 | [`fastlane-config/`](tree/fastlane-config.md) |

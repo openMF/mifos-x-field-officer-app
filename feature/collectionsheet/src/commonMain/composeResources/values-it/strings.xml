@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Pagato con</string>
     <string name="feature_collect_receipt_amount">Importo</string>
     <string name="feature_collect_receipt_total">Totale</string>
-    <string-array name="feature_collect_weekdays">
-        <item>lun</item>
-        <item>mar</item>
-        <item>mer</item>
-        <item>gio</item>
-        <item>ven</item>
-        <item>sab</item>
-        <item>dom</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>gen</item>
-        <item>feb</item>
-        <item>mar</item>
-        <item>apr</item>
-        <item>mag</item>
-        <item>giu</item>
-        <item>lug</item>
-        <item>ago</item>
-        <item>set</item>
-        <item>ott</item>
-        <item>nov</item>
-        <item>dic</item>
-    </string-array>
 </resources>
