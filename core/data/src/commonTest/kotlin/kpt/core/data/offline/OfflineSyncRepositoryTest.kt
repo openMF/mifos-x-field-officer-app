@@ -322,7 +322,8 @@ class OfflineSyncRepositoryTest {
         // Store5 reports a failed write as a response, not an exception; the repository must not
         // swallow it — the officer would see "downloading" for a record that was never queued.
         val broken = object : OfflineSyncDao by dao {
-            override suspend fun upsertRecord(record: OfflineRecordEntity) = error("disk full")
+            // download() persists via insertRecord (see OfflineSyncStores writer); inject the failure there.
+            override suspend fun insertRecord(record: OfflineRecordEntity) = error("disk full")
         }
 
         val failure = assertFailsWith<Exception> {

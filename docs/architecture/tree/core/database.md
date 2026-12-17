@@ -2306,12 +2306,12 @@ data class OfflineRecordEntity(
 ```
 A centre, group or client held on the device for Offline sync — chosen by the officer or brought in through a parent. Keyed by user as well as record, so on a shared field device one officer's inventory is never shown to the next.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:325</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:326</code></summary>
 
 ```kotlin
-        // swallow it — the officer would see "downloading" for a record that was never queued.
         val broken = object : OfflineSyncDao by dao {
-            override suspend fun upsertRecord(record: OfflineRecordEntity) = error("disk full")
+            // download() persists via insertRecord (see OfflineSyncStores writer); inject the failure there.
+            override suspend fun insertRecord(record: OfflineRecordEntity) = error("disk full")
         }
 
         val failure = assertFailsWith<Exception> {
