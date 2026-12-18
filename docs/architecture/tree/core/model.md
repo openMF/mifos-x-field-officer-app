@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 452 Kotlin files, 12 test files
+> **Measured:** 455 Kotlin files, 12 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 397 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 402 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=15098853116479f02c094d99a145bba98a0f3b5c -->
+<!-- api-docs:begin module=core/model sha=562bfbfd33ec53303c239673df6269c3044360a3 -->
 ## API reference
 
-_Generated from `core/model` at tree `150988531164` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `562bfbfd33ec` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -2292,7 +2292,7 @@ data class AssignLoanOfficerRequestDto(
 ```
 Request body for an assign loan officer.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:95</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:97</code></summary>
 
 ```kotlin
     suspend fun assignLoanOfficer(
@@ -2313,7 +2313,7 @@ data class AssignLoanOfficerResponseDto(
 ```
 Server response to an assign loan officer request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:96</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:98</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -2334,7 +2334,7 @@ data class CreateGuarantorResponseDto(
 ```
 Server response to a create guarantor request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:121</code></summary>
 
 ```kotlin
 
@@ -2355,7 +2355,7 @@ data class GuarantorRequestDto(
 ```
 Request body for a guarantor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:121</code></summary>
 
 ```kotlin
 
@@ -2467,7 +2467,7 @@ data class LoanChargeOffRequestDto(
 ```
 Request body for a loan charge off.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:92</code></summary>
 
 ```kotlin
 
@@ -2488,7 +2488,7 @@ data class LoanChargeOffResponseDto(
 ```
 Server response to a loan charge off request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:92</code></summary>
 
 ```kotlin
 
@@ -2535,7 +2535,7 @@ data class LoanRepaymentResponse(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanRepaymentResponseEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:89</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -2639,7 +2639,7 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:208</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:232</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -2681,7 +2681,7 @@ data class RejectLoanRequestDto(
 ```
 Request body for a reject loan.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:73</code></summary>
 
 ```kotlin
 
@@ -2702,7 +2702,7 @@ data class RejectLoanResponseDto(
 ```
 Server response to a reject loan request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:73</code></summary>
 
 ```kotlin
 
@@ -3053,7 +3053,7 @@ data class LoanRepaymentResponse(
 ```
 Server response to a loan repayment request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:89</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -3198,7 +3198,7 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:302</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:315</code></summary>
 
 ```kotlin
 private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
@@ -3559,6 +3559,107 @@ A saving account currency.
     )
 
     // ---- the arithmetic ----
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/reage/LoanReAgePreviewRequest.kt`
+
+```kotlin
+data class LoanReAgePreviewRequest(
+```
+Query parameters for previewing a re-aged loan repayment schedule via `GET loans/{loanId}/transactions/reage-preview`.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:234</code></summary>
+
+```kotlin
+    }
+
+    private fun fetchPreview(request: LoanReAgePreviewRequest) {
+        mutableStateFlow.value = state.copy(isPreviewing = true, dialogState = null)
+
+        viewModelScope.launch {
+            val result = commands.previewLoanReAge(state.loanId, request)
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/reage/LoanReAgeRequest.kt`
+
+```kotlin
+data class LoanReAgeRequest(
+```
+Request body for `POST loans/{loanId}/transactions?command=reAge`.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:290</code></summary>
+
+```kotlin
+
+        viewModelScope.launch {
+            val request = LoanReAgeRequest(
+                numberOfInstallments = draft.numberOfInstallments,
+                frequencyNumber = draft.frequencyNumber,
+                frequencyType = draft.frequencyType,
+                startDate = ApiDateFormatter.formatForApi(draft.startDateMillis.toUtcLocalDate()),
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/reage/LoanReAgeTemplate.kt`
+
+```kotlin
+data class LoanReAgeTemplate(
+```
+Server template for a loan re-age: field defaults and allowed dropdown options.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeScreen.kt:138</code></summary>
+
+```kotlin
+internal fun LoanReAgeContent(
+    state: LoanReAgeState,
+    template: ScreenState<LoanReAgeTemplate>,
+    onAction: (LoanReAgeAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppScaffold(
+```
+
+</details>
+
+```kotlin
+data class ReAgeInterestHandlingOption(
+```
+One interest-handling option returned in the loan re-age template.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeScreenPreview.kt:28</code></summary>
+
+```kotlin
+        periodFrequencyOptions = listOf("DAYS", "WEEKS", "MONTHS", "YEARS"),
+        reAgeInterestHandlingOptions = listOf(
+            ReAgeInterestHandlingOption(id = "DEFAULT", value = "Default"),
+            ReAgeInterestHandlingOption(id = "WAIVE_INTEREST", value = "Waive Interest"),
+        ),
+        reAgeReasonOptions = listOf(
+            ReAgeReasonOption(id = 1, name = "Hardship Restructuring"),
+```
+
+</details>
+
+```kotlin
+data class ReAgeReasonOption(
+```
+One re-age reason choice offered by a template.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeScreenPreview.kt:32</code></summary>
+
+```kotlin
+        ),
+        reAgeReasonOptions = listOf(
+            ReAgeReasonOption(id = 1, name = "Hardship Restructuring"),
+        ),
+    )
+    AppTheme {
+        LoanReAgeContent(
 ```
 
 </details>
@@ -10312,5 +10413,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_503 type(s), 67 function(s)/property(ies); 548 carry KDoc at source; 2 authored example(s); 490 live call site(s)._
+_508 type(s), 67 function(s)/property(ies); 553 carry KDoc at source; 2 authored example(s); 495 live call site(s)._
 <!-- api-docs:end -->

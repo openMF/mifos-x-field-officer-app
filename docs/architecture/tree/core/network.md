@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 115 Kotlin files, 21 test files
+> **Measured:** 120 Kotlin files, 22 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 121 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 126 more
 
 <!-- scaffold:end -->
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=cfc43a60644b7f997039066895029cf3174d93da -->
+<!-- api-docs:begin module=core/network sha=aa6e8690cdfd333f7e3379e7f291913f22287cd3 -->
 ## API reference
 
-_Generated from `core/network` at tree `cfc43a60644b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `aa6e8690cdfd` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -1484,7 +1484,7 @@ interface LoanApi : LoanServicingApi
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:61</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:64</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = LoanCommandRepository::class)
@@ -1549,6 +1549,7 @@ interface LoanApi : LoanServicingApi {
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
 - `suspend fun getDisburseTemplate(` — Reads the disbursement template of a loan.
 - `suspend fun disburse(` — Disburses a loan.
+  _…more members; read the file._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/GuarantorTemplateDto.kt`
 
@@ -1557,7 +1558,7 @@ data class GuarantorTemplateDto(
 ```
 Server template for a guarantor: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:197</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
 
 ```kotlin
         override suspend fun getLoanRepaymentSchedule(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1581,7 +1582,7 @@ data class GuarantorAccountTemplateDto(
 ```
 Server template for a guarantor account: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:205</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:229</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1607,7 +1608,7 @@ data class LoanChargeOffTemplateDto(
 ```
 Server template for a loan charge off: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:189</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:213</code></summary>
 
 ```kotlin
         override suspend fun getLoanByIdWithAllAssociations(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1633,7 +1634,7 @@ data class LoanDisburseRequestDto(
 ```
 Request body for a loan disburse.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:227</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:256</code></summary>
 
 ```kotlin
 
@@ -1654,7 +1655,7 @@ data class LoanDisburseResponseDto(
 ```
 Server response to a loan disburse request.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:135</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:139</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1675,12 +1676,13 @@ data class LoanDisburseTemplateDto(
 ```
 Server template for a loan disburse: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:243</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:267</code></summary>
 
 ```kotlin
             request: AssignLoanOfficerRequestDto,
         ): AssignLoanOfficerResponseDto = unused()
         override suspend fun getDisburseTemplate(loanId: Int): LoanDisburseTemplateDto = unused()
+        override suspend fun getReAgeTemplate(loanId: Int): LoanReAgeTemplateDto = unused()
 
         private fun unused(): Nothing = error("not exercised; reads go through the stores")
     }
@@ -1695,7 +1697,7 @@ data class LoanOfficerOptionsTemplateDto(
 ```
 Server template for assigning a loan officer: the officers on offer.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:237</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:261</code></summary>
 
 ```kotlin
             staffInSelectedOfficeOnly: Boolean,
@@ -1714,6 +1716,75 @@ data class LoanOfficerOptionDto(
 ```
 One loan officer choice offered by a template.
 
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/LoanReAgePreviewDto.kt`
+
+```kotlin
+data class LoanReAgePreviewDto(
+```
+Wire shape of `GET loans/{loanId}/transactions/reage-preview`.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:200</code></summary>
+
+```kotlin
+            locale: String,
+            reAgeInterestHandling: String?,
+        ): LoanReAgePreviewDto {
+            sent += "reAgePreview"
+            return LoanReAgePreviewDto(loanTermInDays = numberOfInstallments * 30)
+        }
+```
+
+</details>
+
+```kotlin
+data class LoanReAgePreviewPeriodDto(
+```
+Wire shape of one period inside `LoanReAgePreviewDto`.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/mapper/LoanReAgePreviewMapper.kt:55</code></summary>
+
+```kotlin
+)
+
+private fun LoanReAgePreviewPeriodDto.toDomain(): Period = Period(
+    complete = complete,
+    daysInPeriod = daysInPeriod,
+    dueDate = dueDate.toFineractDateParts(),
+    feeChargesDue = feeChargesDue,
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/LoanReAgeTemplateDto.kt`
+
+```kotlin
+data class LoanReAgeTemplateDto(
+```
+Server template for a loan re-age: defaults and allowed options.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:268</code></summary>
+
+```kotlin
+        ): AssignLoanOfficerResponseDto = unused()
+        override suspend fun getDisburseTemplate(loanId: Int): LoanDisburseTemplateDto = unused()
+        override suspend fun getReAgeTemplate(loanId: Int): LoanReAgeTemplateDto = unused()
+
+        private fun unused(): Nothing = error("not exercised; reads go through the stores")
+    }
+```
+
+</details>
+
+```kotlin
+data class ReAgeInterestHandlingOptionDto(
+```
+One string-enum interest-handling option returned in the loan re-age template.
+
+```kotlin
+data class ReAgeReasonOptionDto(
+```
+One re-age reason choice offered by the template.
+
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/LoanWithAssociationsDto.kt`
 
 ```kotlin
@@ -1721,7 +1792,7 @@ data class LoanWithAssociationsDto(
 ```
 Wire shape of a loan with associations.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:187</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:211</code></summary>
 
 ```kotlin
         }
@@ -1939,7 +2010,7 @@ data class LoansPayload(
 ```
 Created by nellyk on 2/20/2016.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:247</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:276</code></summary>
 
 ```kotlin
  * [withDatatables] is false for the schedule preview, which takes the loan terms only.
@@ -1959,6 +2030,20 @@ private fun LoanApplicationInput.toPayload(withDatatables: Boolean = true) = Loa
 fun LoanDisburseTemplateDto.toDomain(): LoanDisburseTemplate = LoanDisburseTemplate(
 ```
 Wire → domain for the disbursement template.
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/mapper/LoanReAgePreviewMapper.kt`
+
+```kotlin
+fun LoanReAgePreviewDto.toDomain(): RepaymentSchedule = RepaymentSchedule(
+```
+Wire → domain for the loan re-age schedule preview.
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/mapper/LoanReAgeTemplateMapper.kt`
+
+```kotlin
+fun LoanReAgeTemplateDto.toDomain(): LoanReAgeTemplate = LoanReAgeTemplate(
+```
+Wire → domain for the loan re-age template.
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/mapper/LoanWithAssociationsMapper.kt`
 
@@ -2601,5 +2686,5 @@ Created by Nasim Banu on 28,January,2016.
 
 ---
 
-_132 type(s), 202 function(s)/property(ies); 312 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
+_137 type(s), 204 function(s)/property(ies); 319 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=e9a2b383e821d1e63f08ce3f76b0d7110bead626 -->
+<!-- api-docs:begin module=core/data sha=89dc6dc535acd7c9ef23506c3b50a165f57704a0 -->
 ## API reference
 
-_Generated from `core/data` at tree `e9a2b383e821` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `89dc6dc535ac` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1008,6 +1008,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
 - `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
 - `suspend fun rejectLoanReschedule(` — REJECT a proposed reschedule.
+  _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`
 
@@ -1047,6 +1048,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate?` — The INDIVIDUAL loan-application template for one (client, product) pair.
 - `fun loanReschedulesStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<List<LoanRescheduleResponse>>` — Every reschedule proposed on one loan, with its status and timeline. A STREAM, unlike the two template reads: the list is the screen's subject and changes when the officer approves or rejects a row, so it has to re-read.
 - `suspend fun loanRescheduleReasons(): LoanRescheduleTemplate?` — The tenant's reschedule REASONS — a catalog, shared across loans, hence no key. A suspend one-shot like the other two templates: the propose form asks once when it opens.
+- `fun reAgeTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanReAgeTemplate>` — Frequency, interest-handling and reason options for re-aging a loan, cached per loan.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt`
 
@@ -2610,5 +2612,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_107 type(s), 243 function(s)/property(ies); 350 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
+_107 type(s), 244 function(s)/property(ies); 351 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

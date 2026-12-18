@@ -12,6 +12,7 @@ package kpt.core.store.loan
 import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
 import kpt.core.database.cache.dao.ApiResponseCacheDao
+import kpt.core.model.objects.account.loan.reage.LoanReAgeTemplate
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.transfer.AccountTransferTemplate
 import kpt.core.model.objects.template.loan.GroupLoanTemplate
@@ -21,6 +22,7 @@ import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanChargeOffTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanWithAssociationsDto
+import kpt.core.network.mifos.loan.mapper.toDomain
 import kpt.core.store.cache.cachedRead
 import kpt.core.store.config.AppCacheKeys
 import org.mobilenativefoundation.store.store5.Store
@@ -217,4 +219,16 @@ fun provideGetLoanOfficerTemplateStore(
     dao = cache,
     keyOf = { key -> AppCacheKeys.LoanGetLoanOfficerTemplate.forKey(key.toString()) },
     fetch = { key -> loanApi.getLoanOfficerTemplate(loanId = key) },
+)
+
+/** Store reading the loan re-age template. */
+@StoreProvider(id = "loanReAgeTemplates", ttl = "12h")
+@CacheKey(fn = "forKey", key = "loanReAgeTemplates:{key}", params = ["key:String"])
+fun provideGetLoanReAgeTemplateStore(
+    loanApi: LoanApi,
+    cache: ApiResponseCacheDao,
+): Store<Int, LoanReAgeTemplate> = cachedRead(
+    dao = cache,
+    keyOf = { key -> AppCacheKeys.LoanReAgeTemplates.forKey(key.toString()) },
+    fetch = { key -> loanApi.getReAgeTemplate(loanId = key).toDomain() },
 )

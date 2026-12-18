@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=bdac6ae36d10468e0700ad6384001104350aa64b -->
+<!-- api-docs:begin module=core/store sha=9dd9922635b1a76c70289500f6cdb71d2a67ab16 -->
 ## API reference
 
-_Generated from `core/store` at tree `bdac6ae36d10` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `9dd9922635b1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -1032,16 +1032,15 @@ data class GetGroupLoansAccountTemplateKey(
 ```
 Addresses one `getGroupLoansAccountTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:53</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.LoanProducts) private val loanProductsStore: Store<Unit, List<LoanProducts>>,
     @FromStore(AppStoreIds.LoanGetGroupLoansAccountTemplate)
     private val groupLoanTemplateStore: Store<GetGroupLoansAccountTemplateKey, GroupLoanTemplate>,
+    @FromStore(AppStoreIds.LoanReAgeTemplates)
+    private val reAgeTemplateStore: Store<Int, LoanReAgeTemplate>,
 ) : LoanRepository {
-
-    // NETWORK_WITH_CACHE, not the CACHE_FIRST_SWR default: SWR's read path is
-    // `cached(key, refresh = false)` and leaves fetching to a freshness-band gate that cannot fire
 ```
 
 </details>
@@ -1051,7 +1050,7 @@ data class GetAccountTransferTemplateKey(
 ```
 Addresses one `getAccountTransferTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:46</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.LoanDisburseTemplates) private val disburseTemplateStore: Store<Int, LoanDisburseTemplate>,
@@ -1115,6 +1114,11 @@ fun provideGetLoanOfficerTemplateStore(
 ```
 Store reading the loan officer template.
 
+```kotlin
+fun provideGetLoanReAgeTemplateStore(
+```
+Store reading the loan re-age template.
+
 ### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanKeyedReadStores2.kt`
 
 ```kotlin
@@ -1141,7 +1145,7 @@ data class LoanTemplateKey(val clientId: Int, val productId: Int?)
 ```
 A loan application template is only valid for one (client, product) pair.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:41</code></summary>
 
 ```kotlin
 internal class LoanRepositoryImpl(
@@ -2574,5 +2578,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_52 type(s), 302 function(s)/property(ies); 328 carry KDoc at source; 4 authored example(s); 41 live call site(s)._
+_52 type(s), 303 function(s)/property(ies); 329 carry KDoc at source; 4 authored example(s); 41 live call site(s)._
 <!-- api-docs:end -->

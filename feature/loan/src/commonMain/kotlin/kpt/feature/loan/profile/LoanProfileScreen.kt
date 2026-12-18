@@ -199,7 +199,10 @@ internal fun LoanProfileContent(
                 Spacer(Modifier.height(DesignToken.padding.medium))
 
                 // Only the ported rows — see this file's header.
-                availableDetails.forEach { item ->
+                val visibleDetails = availableDetails.filter {
+                    it != LoanProfileActionItem.ReAge || profileStatus == LoanProfileStatus.ACTIVE
+                }
+                visibleDetails.forEach { item ->
                     AppRowCard(
                         title = stringResource(item.title),
                         imageVector = item.icon,
