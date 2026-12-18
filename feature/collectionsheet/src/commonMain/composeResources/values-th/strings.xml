@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">ชำระโดย</string>
     <string name="feature_collect_receipt_amount">จำนวนเงิน</string>
     <string name="feature_collect_receipt_total">รวม</string>
-    <string-array name="feature_collect_weekdays">
-        <item>จ.</item>
-        <item>อ.</item>
-        <item>พ.</item>
-        <item>พฤ.</item>
-        <item>ศ.</item>
-        <item>ส.</item>
-        <item>อา.</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>ม.ค.</item>
-        <item>ก.พ.</item>
-        <item>มี.ค.</item>
-        <item>เม.ย.</item>
-        <item>พ.ค.</item>
-        <item>มิ.ย.</item>
-        <item>ก.ค.</item>
-        <item>ส.ค.</item>
-        <item>ก.ย.</item>
-        <item>ต.ค.</item>
-        <item>พ.ย.</item>
-        <item>ธ.ค.</item>
-    </string-array>
 </resources>

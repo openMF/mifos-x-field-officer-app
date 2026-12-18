@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 450 Kotlin files, 10 test files
+> **Measured:** 452 Kotlin files, 12 test files
 
 ## Principal types
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=14281b0c6b4a364828920a02d4b201982edabd79 -->
+<!-- api-docs:begin module=core/model sha=15098853116479f02c094d99a145bba98a0f3b5c -->
 ## API reference
 
-_Generated from `core/model` at tree `14281b0c6b4a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `150988531164` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -3278,7 +3278,7 @@ data class SavingsApproval(
 ```
 The wire body for `POST savingsaccounts/{id}?command=approve`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:360</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:364</code></summary>
 
 ```kotlin
     val openLoanRepayment: GatedLink<(loanId: Int) -> Unit>,
@@ -4485,15 +4485,16 @@ data class Page<T>(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/center/CenterRepositoryTest.kt:103</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:171</code></summary>
 
 ```kotlin
-        }
-
-        override suspend fun getCenters(b: Boolean, offset: Int, limit: Int): Page<Center> {
-            check(online) { "offline" }
-            return Page(pageItems = records.values.map { Center(id = it.id, name = it.name) })
-        }
+            statusFilter = statusFilter,
+            onStatusFilterChange = viewModel::setStatusFilter,
+            selectedPage = selectedTab,
+            onPageChange = viewModel::setSelectedTab,
+            savedScroll = viewModel.savedScroll,
+            onScrollChanged = viewModel::saveScroll,
+        ),
 ```
 
 </details>
@@ -5919,7 +5920,7 @@ data class GenericSearchRecord(
 ```
 One search hit: a client, group, centre or account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:798</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:809</code></summary>
 
 ```kotlin
  * routes its results here, since both ends of the search are client screens.
@@ -5940,7 +5941,7 @@ enum class RecordType
 ```
 Kind of a record.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:352</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:356</code></summary>
 
 ```kotlin
     val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
@@ -9540,7 +9541,7 @@ data class GlobalSearchKey(val query: String, val types: Set<SearchType>)
 ```
 One global search: the text and the kinds of record to look in (the `globalSearch` store's key).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:136</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:137</code></summary>
 
 ```kotlin
     private suspend fun run(r: Request) {
@@ -10226,6 +10227,11 @@ fun formatDate(millis: Long, pattern: DateFormatPattern): String
 ```
 Format epoch milliseconds to date string using specified pattern.
 
+```kotlin
+fun shortDate(iso: String): String
+```
+Compact weekday label for an ISO date string: `2026-12-06` → `Tue 6 Dec`. The single source of truth for the dashboard/collection-sheet day label.
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ServerConfig.kt`
 
 ```kotlin
@@ -10306,5 +10312,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_503 type(s), 66 function(s)/property(ies); 547 carry KDoc at source; 2 authored example(s); 490 live call site(s)._
+_503 type(s), 67 function(s)/property(ies); 548 carry KDoc at source; 2 authored example(s); 490 live call site(s)._
 <!-- api-docs:end -->

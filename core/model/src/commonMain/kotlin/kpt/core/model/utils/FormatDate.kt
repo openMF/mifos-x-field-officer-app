@@ -9,6 +9,7 @@
  */
 package kpt.core.model.utils
 
+import kotlinx.datetime.LocalDate
 import kpt.core.common.utils.DateFormatPattern
 
 /**
@@ -35,4 +36,20 @@ fun formatDate(millis: Long): String {
  */
 fun formatDate(millis: Long, pattern: DateFormatPattern): String {
     return ApiDateFormatter.formatForApi(millis, pattern)
+}
+
+/**
+ * Compact weekday label for an ISO date string: `2026-12-06` → `Tue 6 Dec`.
+ *
+ * The single source of truth for the dashboard/collection-sheet day label. Delegates to
+ * [ApiDateFormatter.weekdayShort] (pure Kotlin — renders on every platform, Kotlin/Wasm included) and
+ * returns the input unchanged when it is not a valid ISO date, so a bad value degrades instead of
+ * crashing.
+ *
+ * @param iso Date in `yyyy-MM-dd` form
+ * @return Label like `Tue 6 Dec`, or [iso] when it cannot be parsed
+ */
+fun shortDate(iso: String): String {
+    val date = runCatching { LocalDate.parse(iso) }.getOrNull() ?: return iso
+    return ApiDateFormatter.weekdayShort(date)
 }

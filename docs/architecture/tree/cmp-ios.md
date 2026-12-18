@@ -1,13 +1,13 @@
 # `cmp-ios/`
 
 > **Kind:** Project area  
-> **Measured:** 46 tracked files — 7× `.xcconfig`, 7× `.swift`, 6× `.xcscheme`, 4× `.m`, 4× `.h`
+> **Measured:** 50 tracked files — 7× `.xcconfig`, 7× `.swift`, 6× `.xcscheme`, 4× `.m`, 4× `.h`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `cmp-ios/KotlinMultiplatformLinkedPackage/` | 12 |
+| `cmp-ios/KotlinMultiplatformLinkedPackage/` | 16 |
 | `cmp-ios/iosApp.xcodeproj/` | 10 |
 | `cmp-ios/iosApp/` | 10 |
 | `cmp-ios/Configs/` | 6 |

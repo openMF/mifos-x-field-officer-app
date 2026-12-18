@@ -29,10 +29,10 @@ It is also a **fork seam**. `HomeDashboard` is public rather than internal becau
 package so `--clean` removes it together with that default. A fork replaces the body without touching
 the shell.
 
-<!-- api-docs:begin module=feature/home sha=3b4e1bc86164571c90676c337b8a176665646bab -->
+<!-- api-docs:begin module=feature/home sha=7338bdcf737ed2e241808af2747b1d75baefb4af -->
 ## API reference
 
-_Generated from `feature/home` at tree `3b4e1bc86164` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/home` at tree `7338bdcf737e` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -69,7 +69,7 @@ enum class AllActionSection
 ```
 The All actions sheet's sections, in the approved frame's order.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeOverlays.kt:305</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeOverlays.kt:314</code></summary>
 
 ```kotlin
             }
@@ -196,7 +196,7 @@ data class Attention(val overdue: CountAmount?, val dueToday: CountAmount?, val 
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:437</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:438</code></summary>
 
 ```kotlin
 @Composable
@@ -348,7 +348,7 @@ enum class SearchHint
 ```
 Which hint the search bar shows — from what the user can do, never from a role name.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:87</code></summary>
 
 ```kotlin
 @Composable
@@ -367,7 +367,7 @@ enum class SyncIcon
 ```
 The sync icon's state (ui.yaml#search_bar.sync_icon).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:174</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeTop.kt:171</code></summary>
 
 ```kotlin
 @Composable
@@ -496,6 +496,25 @@ Where a tap leaves Home; the nav graph owns the destinations.
 </details>
 
 ### `feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeOverlays.kt`
+
+```kotlin
+fun AvatarMenu(
+```
+The avatar menu (ui.yaml#avatar_menu): `fixed top-20 right-4 w-`300px` rounded-lg bg-light-surface-container-high shadow-lg` over a scrim — the user (40dp avatar, title-md name, body-sm "username · office · tenant"), then Profile · Settings · Offline & sync · Path tracking · Help, and Sign out in the error colour. Public (not internal) because the D8 Clients directory opens the SAME menu from its own toolbar avatar — the fork seam (`cmp-navigation`) renders it over the Clients tab so every tab root reaches the account menu the same way. Home remains its only in-module caller.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:168</code></summary>
+
+```kotlin
+            onSearch = onSearch,
+            onSync = { onNavigate(HomeNavigation.SyncSheet) },
+            onAvatar = { onAction(HomeAction.AvatarMenu(open = true)) },
+        )
+    }
+    if (search != null && state.searchable) {
+        GlobalSearchBar(search) { open -> bar(open) }
+```
+
+</details>
 
 ```kotlin
 fun AllActionsOverlay(onNavigate: (HomeNavigation) -> Unit, onDismiss: () -> Unit)
@@ -926,5 +945,5 @@ Test-tag registry for the home / bottom-nav dashboard. Consumed by: - `HomeScree
 
 ---
 
-_41 type(s), 56 function(s)/property(ies); 96 carry KDoc at source; 0 authored example(s); 38 live call site(s)._
+_41 type(s), 57 function(s)/property(ies); 97 carry KDoc at source; 0 authored example(s); 39 live call site(s)._
 <!-- api-docs:end -->

@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=43d270ab0ff3376e8a8dfbffe9422a7a777bf194 -->
+<!-- api-docs:begin module=core/data sha=18dbcb7025a610edb2f587896a1838b7910b94df -->
 ## API reference
 
-_Generated from `core/data` at tree `43d270ab0ff3` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `18dbcb7025a6` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1448,7 +1448,7 @@ interface RecentSearchesRepository
 ```
 Global search's Recent searches (D5): the signed-in officer's last five queries on this device, kept per scope — the place search was opened from (`kpt.core.model.search.SearchScope.id`).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:53</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:54</code></summary>
 
 ```kotlin
     private val scope: SearchScope,
@@ -1473,7 +1473,7 @@ interface SearchRepository
 ```
 Fineract resource search — the read behind the Home tab. `SearchApi`, `SearchKeyedReadStores` and `SearchedEntity` all existed; only this repository was missing, which is why S2 could not start (`feature/home/MIGRATION.md` §3).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:53</code></summary>
 
 ```kotlin
 class SearchViewModel(

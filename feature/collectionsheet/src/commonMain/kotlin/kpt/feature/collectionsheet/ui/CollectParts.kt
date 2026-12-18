@@ -27,23 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.LocalDate
 import kpt.core.designsystem.icon.AppIcons
-import kpt.feature.collectionsheet.generated.resources.Res
-import kpt.feature.collectionsheet.generated.resources.feature_collect_months
-import kpt.feature.collectionsheet.generated.resources.feature_collect_weekdays
 import kpt.feature.collectionsheet.ui.today.Amount
-import org.jetbrains.compose.resources.stringArrayResource
-
-/** `2026-12-10` → `Thu 10 Dec`, in the device's language. */
-@Composable
-internal fun shortDate(iso: String): String {
-    val date = runCatching { LocalDate.parse(iso) }.getOrNull() ?: return iso
-    val days = stringArrayResource(Res.array.feature_collect_weekdays)
-    val months = stringArrayResource(Res.array.feature_collect_months)
-    // Non-breaking: a date is never split across lines ("Thu 10 / Dec").
-    return "${days[date.dayOfWeek.ordinal]}\u00A0${date.day}\u00A0${months[date.month.ordinal]}"
-}
 
 /** Amounts in different currencies, side by side and never added: `MX$1,958 · US$40`. */
 internal fun List<Amount>.joined(): String = joinToString(" · ") { it.formatted() }

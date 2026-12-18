@@ -8,23 +8,23 @@
 | Area | Files | Page |
 |---|---:|---|
 | `cmp-android/` | 60 | [`cmp-android/`](tree/cmp-android.md) |
-| `cmp-ios/` | 46 | [`cmp-ios/`](tree/cmp-ios.md) |
+| `cmp-ios/` | 50 | [`cmp-ios/`](tree/cmp-ios.md) |
 | `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
 | `cmp-web/` | 26 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
-| `cmp-navigation/` | 71 | [`cmp-navigation/`](tree/cmp-navigation.md) |
+| `cmp-navigation/` | 72 | [`cmp-navigation/`](tree/cmp-navigation.md) |
 
 ## Features
 
 | Area | Files | Page |
 |---|---:|---|
-| `feature/` | 1188 | [`feature/`](tree/feature.md) |
+| `feature/` | 1192 | [`feature/`](tree/feature.md) |
 
 ## Core layers
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1475 | [`core/`](tree/core.md) |
+| `core/` | 1482 | [`core/`](tree/core.md) |
 | `core-base/` | 516 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
@@ -46,7 +46,7 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `deployment/` | 174 | [`deployment/`](tree/deployment.md) |
+| `deployment/` | 177 | [`deployment/`](tree/deployment.md) |
 | `.github/` | 16 | [`.github/`](tree/github.md) |
 | `fastlane/` | 4 | [`fastlane/`](tree/fastlane.md) |
 | `fastlane-config/` | 1 | [`fastlane-config/`](tree/fastlane-config.md) |

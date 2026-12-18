@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.fieldofficer.component.AppBottomSheet
 import kpt.core.designsystem.fieldofficer.component.AppTextFieldDropdown
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.model.utils.shortDate
 import kpt.core.ui.portfolio.InitialsAvatar
 import kpt.feature.collectionsheet.generated.resources.Res
 import kpt.feature.collectionsheet.generated.resources.collect_saved_hero
@@ -108,7 +109,6 @@ import kpt.feature.collectionsheet.generated.resources.feature_collect_waiting
 import kpt.feature.collectionsheet.ui.CollectTags
 import kpt.feature.collectionsheet.ui.StatusPill
 import kpt.feature.collectionsheet.ui.joined
-import kpt.feature.collectionsheet.ui.shortDate
 import kpt.feature.collectionsheet.ui.today.Amount
 import kpt.feature.collectionsheet.ui.today.PersonDue
 import org.jetbrains.compose.resources.StringResource

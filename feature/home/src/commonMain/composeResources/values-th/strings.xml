@@ -179,29 +179,6 @@
     <plurals name="feature_home_d4_sync_cd_waiting">
         <item quantity="other">%1$d รายการรอซิงค์</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>จ.</item>
-        <item>อ.</item>
-        <item>พ.</item>
-        <item>พฤ.</item>
-        <item>ศ.</item>
-        <item>ส.</item>
-        <item>อา.</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>ม.ค.</item>
-        <item>ก.พ.</item>
-        <item>มี.ค.</item>
-        <item>เม.ย.</item>
-        <item>พ.ค.</item>
-        <item>มิ.ย.</item>
-        <item>ก.ค.</item>
-        <item>ส.ค.</item>
-        <item>ก.ย.</item>
-        <item>ต.ค.</item>
-        <item>พ.ย.</item>
-        <item>ธ.ค.</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">อนุมัติและเบิกจ่าย</string>
     <string name="feature_home_d4_aa_approve_loans_d">ตรวจสอบและอนุมัติสินเชื่อที่ส่งมา</string>
     <string name="feature_home_d4_aa_activate_clients_d">เปิดใช้ลูกค้าที่รอการเปิดใช้งาน</string>

@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=24532aa8bdc7aa5487d6ec49680c0b0aa9384ff1 -->
+<!-- api-docs:begin module=core/database sha=9e88cc1cd28d67d24d84a8738cb46253ceb9a441 -->
 ## API reference
 
-_Generated from `core/database` at tree `24532aa8bdc7` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `9e88cc1cd28d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -93,16 +93,16 @@ interface CenterDao
 ```
 Room queries for center rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:41</code></summary>
 
 ```kotlin
 fun provideCenterStore(
     service: CenterApi,
     dao: CenterDao,
 ): Store<Unit, List<Center>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getCenters(b = true, offset = 0, limit = CENTER_PAGE_LIMIT).pageItems
-    },
 ```
 
 </details>
@@ -472,16 +472,16 @@ interface ClientDao :
 ```
 Room queries for client rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:38</code></summary>
 
 ```kotlin
 fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
 ): Store<Unit, List<Client>> = StoreFactory.createStore(
-    fetcher = Fetcher.of { _: Unit ->
-        service.getAllClients(b = true, offset = 0, limit = CLIENT_PAGE_LIMIT).pageItems
-    },
+    // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
+    // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
+    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
 ```
 
 </details>
@@ -1591,16 +1591,16 @@ interface GroupsDao :
 ```
 Created by Pronay Sarker on 15/02/2025 (1:07 PM)
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:37</code></summary>
 
 ```kotlin
 fun provideGroupStore(
     service: GroupApi,
     dao: GroupsDao,
 ): Store<Unit, List<Group>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every group past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getGroups(b = true, offset = 0, limit = GROUP_PAGE_LIMIT).pageItems
-    },
 ```
 
 </details>
@@ -2287,6 +2287,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun records(userId: Long): List<OfflineRecordEntity>` — Reads the `offline_records` rows whose `userId` is `userId`.
 - `suspend fun record(userId: Long, kind: String, id: Int): OfflineRecordEntity?` — Reads the `offline_records` row whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
 - `suspend fun upsertRecord(record: OfflineRecordEntity)` — Inserts `record`, or replaces the row with the same key.
+- `suspend fun insertRecord(record: OfflineRecordEntity)` — Saves `record`, replacing any row with the same `(userId, kind, id)` key, as a single `INSERT OR REPLACE` statement.
 - `suspend fun setStatus(userId: Long, kind: String, id: Int, status: String)` — Sets the sync status of one record.
 - `suspend fun moveStatus(userId: Long, from: String, to: String)` — Moves every record of the user in status `from` to status `to`.
 - `suspend fun deleteRecord(userId: Long, kind: String, id: Int)` — Deletes the `offline_records` rows whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
@@ -2296,7 +2297,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun runningJob(userId: Long): SyncJobEntity?` — Reads the user's newest running sync job, if any.
 - `suspend fun insertJob(job: SyncJobEntity): Long` — Saves `job`, replacing any row with the same key.
 - `suspend fun updateJob(job: SyncJobEntity)` — Inserts `job`, or replaces the row with the same key.
-- `suspend fun trimJobs(userId: Long, keep: Int)` — Keep the newest few jobs per user — the screen shows the running or the last one.
+  _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/offline/entity/OfflineSyncEntities.kt`
 
@@ -2305,12 +2306,12 @@ data class OfflineRecordEntity(
 ```
 A centre, group or client held on the device for Offline sync — chosen by the officer or brought in through a parent. Keyed by user as well as record, so on a shared field device one officer's inventory is never shown to the next.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:325</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:326</code></summary>
 
 ```kotlin
-        // swallow it — the officer would see "downloading" for a record that was never queued.
         val broken = object : OfflineSyncDao by dao {
-            override suspend fun upsertRecord(record: OfflineRecordEntity) = error("disk full")
+            // download() persists via insertRecord (see OfflineSyncStores writer); inject the failure there.
+            override suspend fun insertRecord(record: OfflineRecordEntity) = error("disk full")
         }
 
         val failure = assertFailsWith<Exception> {

@@ -183,7 +183,13 @@ sqlcipherAndroid = "4.19.1"
 #   subclasses, inputs as lazy providers, zero Project capture in @TaskAction) — stops
 #   ":sync:workerKmpAppCodegen{Web,AutoShim}" forcing "Configuration cache entry discarded" every
 #   build. See https://github.com/MobileByteLabs/worker-kmp/releases/tag/v4.0.8.
-worker-version = "4.0.8"
+# 4.0.9: the generated per-platform worker init now reads a consumer-provided WorkerConfig from
+#   Koin (`koin?.getOrNull(WorkerConfig::class) ?: WorkerConfig()`) instead of hardcoding an empty
+#   WorkerConfig() — so iOS BGTask identifiers registered in a Koin module BEFORE install() (our
+#   nativeMain `forkIosKoinModules()` single) actually reach the factory and background workers get
+#   scheduled. Also makes the Maven Central publication signing gate robust (explicit opt-out list).
+#   See https://github.com/MobileByteLabs/worker-kmp/releases/tag/v4.0.9.
+worker-version = "4.0.9"
 # KMPNotifier — Kotlin Multiplatform local + push notifications (Android/iOS/Desktop/Web).
 kmpnotifier = "2.0.0"
 

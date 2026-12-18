@@ -120,27 +120,4 @@ Zapisane spłaty: %4$d.</string>
     <string name="feature_collect_receipt_paid_by">Zapłacono przez</string>
     <string name="feature_collect_receipt_amount">Kwota</string>
     <string name="feature_collect_receipt_total">Razem</string>
-    <string-array name="feature_collect_weekdays">
-        <item>pon</item>
-        <item>wt</item>
-        <item>śr</item>
-        <item>czw</item>
-        <item>pt</item>
-        <item>sob</item>
-        <item>niedz</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>sty</item>
-        <item>lut</item>
-        <item>mar</item>
-        <item>kwi</item>
-        <item>maj</item>
-        <item>cze</item>
-        <item>lip</item>
-        <item>sie</item>
-        <item>wrz</item>
-        <item>paź</item>
-        <item>lis</item>
-        <item>gru</item>
-    </string-array>
 </resources>

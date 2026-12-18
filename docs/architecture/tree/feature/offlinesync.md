@@ -23,10 +23,10 @@ ViewModels: `ConflictViewModel`, `FirstRunViewModel`, `OfflineSyncViewModel`, `S
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/offlinesync sha=6a537f727eebcf868a0391b1df5b07c1bb290bcb -->
+<!-- api-docs:begin module=feature/offlinesync sha=d09b77a250045da7acc9b61a2d06eaf163c00ccb -->
 ## API reference
 
-_Generated from `feature/offlinesync` at tree `6a537f727eeb` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/offlinesync` at tree `d09b77a25004` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -55,7 +55,7 @@ object FirstRunTestTags
 ```
 The first-run screen's test tags — offlineSync ui.yaml#components testTag, verbatim.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunScreen.kt:124</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunScreen.kt:126</code></summary>
 
 ```kotlin
                         .fillMaxHeight()
@@ -71,6 +71,7 @@ The first-run screen's test tags — offlineSync ui.yaml#components testTag, ver
 
 - `const val TITLE = "offline_first_run_title"` — first_run_title.
 - `const val CONTENTS = "offline_first_run_contents"` — first_run_contents.
+- `const val LOADING = "offline_first_run_loading"` — The shimmer shown in place of the client count + size while the roster loads.
 - `const val SIZE = "offline_first_run_size"` — first_run_size.
 - `const val DOWNLOAD = "offline_first_run_download"` — download_now_button.
 - `const val LATER = "offline_first_run_later"` — later_button.
@@ -126,7 +127,7 @@ sealed interface FirstRunAction
 ```
 What the first-run screen can ask for (ui.yaml#components on_click).
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunScreen.kt:113</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunScreen.kt:115</code></summary>
 
 ```kotlin
 
@@ -145,7 +146,7 @@ sealed interface FirstRunEvent
 ```
 One-shot outcomes.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunScreen.kt:105</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunScreen.kt:107</code></summary>
 
 ```kotlin
         viewModel.eventFlow.collect { event ->
@@ -424,5 +425,5 @@ Opens Sync & drafts.
 
 ---
 
-_19 type(s), 25 function(s)/property(ies); 44 carry KDoc at source; 0 authored example(s); 14 live call site(s)._
+_19 type(s), 26 function(s)/property(ies); 45 carry KDoc at source; 0 authored example(s); 14 live call site(s)._
 <!-- api-docs:end -->

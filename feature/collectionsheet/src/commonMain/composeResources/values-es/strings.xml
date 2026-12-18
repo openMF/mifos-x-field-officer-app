@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Pagado con</string>
     <string name="feature_collect_receipt_amount">Monto</string>
     <string name="feature_collect_receipt_total">Total</string>
-    <string-array name="feature_collect_weekdays">
-        <item>lun</item>
-        <item>mar</item>
-        <item>mié</item>
-        <item>jue</item>
-        <item>vie</item>
-        <item>sáb</item>
-        <item>dom</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>ene</item>
-        <item>feb</item>
-        <item>mar</item>
-        <item>abr</item>
-        <item>may</item>
-        <item>jun</item>
-        <item>jul</item>
-        <item>ago</item>
-        <item>sept</item>
-        <item>oct</item>
-        <item>nov</item>
-        <item>dic</item>
-    </string-array>
 </resources>

@@ -184,29 +184,6 @@
         <item quantity="one">%1$d wijziging wacht op synchronisatie</item>
         <item quantity="other">%1$d wijzigingen wachten op synchronisatie</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>ma</item>
-        <item>di</item>
-        <item>wo</item>
-        <item>do</item>
-        <item>vr</item>
-        <item>za</item>
-        <item>zo</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>jan</item>
-        <item>feb</item>
-        <item>mrt</item>
-        <item>apr</item>
-        <item>mei</item>
-        <item>jun</item>
-        <item>jul</item>
-        <item>aug</item>
-        <item>sep</item>
-        <item>okt</item>
-        <item>nov</item>
-        <item>dec</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Goedkeuren en uitbetalen</string>
     <string name="feature_home_d4_aa_approve_loans_d">Ingediende leningen beoordelen en goedkeuren</string>
     <string name="feature_home_d4_aa_activate_clients_d">Klanten activeren die op activering wachten</string>

@@ -184,29 +184,6 @@
         <item quantity="one">%1$d değişiklik eşitlenmeyi bekliyor</item>
         <item quantity="other">%1$d değişiklik eşitlenmeyi bekliyor</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>Pzt</item>
-        <item>Sal</item>
-        <item>Çar</item>
-        <item>Per</item>
-        <item>Cum</item>
-        <item>Cmt</item>
-        <item>Paz</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>Oca</item>
-        <item>Şub</item>
-        <item>Mar</item>
-        <item>Nis</item>
-        <item>May</item>
-        <item>Haz</item>
-        <item>Tem</item>
-        <item>Ağu</item>
-        <item>Eyl</item>
-        <item>Eki</item>
-        <item>Kas</item>
-        <item>Ara</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Onay ve ödeme</string>
     <string name="feature_home_d4_aa_approve_loans_d">Gönderilen kredileri inceleyip onaylayın</string>
     <string name="feature_home_d4_aa_activate_clients_d">Etkinleştirme bekleyen müşterileri etkinleştirin</string>

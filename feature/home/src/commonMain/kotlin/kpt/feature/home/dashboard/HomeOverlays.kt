@@ -160,15 +160,24 @@ private fun ScrimBox(onDismiss: () -> Unit, content: @Composable BoxScope.() -> 
  * The avatar menu (ui.yaml#avatar_menu): `fixed top-20 right-4 w-[300px] rounded-lg bg-light-surface-container-high
  * shadow-lg` over a scrim — the user (40dp avatar, title-md name, body-sm "username · office · tenant"), then Profile ·
  * Settings · Offline & sync · Path tracking · Help, and Sign out in the error colour.
+ *
+ * Public (not internal) because the D8 Clients directory opens the SAME menu from its own toolbar
+ * avatar — the fork seam (`cmp-navigation`) renders it over the Clients tab so every tab root reaches
+ * the account menu the same way. Home remains its only in-module caller.
  */
 @Composable
-internal fun AvatarMenu(greeting: HomeGreeting, onNavigate: (HomeNavigation) -> Unit, onDismiss: () -> Unit) {
+fun AvatarMenu(
+    greeting: HomeGreeting,
+    onNavigate: (HomeNavigation) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
     val help = AppOrgLinks["product"]
     Scrim(onDismiss) {
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 80.dp, end = 16.dp, start = 16.dp)
                 .widthIn(max = 300.dp)

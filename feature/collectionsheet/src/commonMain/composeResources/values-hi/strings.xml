@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">भुगतान माध्यम</string>
     <string name="feature_collect_receipt_amount">राशि</string>
     <string name="feature_collect_receipt_total">कुल</string>
-    <string-array name="feature_collect_weekdays">
-        <item>सोम</item>
-        <item>मंगल</item>
-        <item>बुध</item>
-        <item>गुरु</item>
-        <item>शुक्र</item>
-        <item>शनि</item>
-        <item>रवि</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>जन॰</item>
-        <item>फ़र॰</item>
-        <item>मार्च</item>
-        <item>अप्रैल</item>
-        <item>मई</item>
-        <item>जून</item>
-        <item>जुल॰</item>
-        <item>अग॰</item>
-        <item>सित॰</item>
-        <item>अक्तू॰</item>
-        <item>नव॰</item>
-        <item>दिस॰</item>
-    </string-array>
 </resources>

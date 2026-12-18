@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">Bezahlt per</string>
     <string name="feature_collect_receipt_amount">Betrag</string>
     <string name="feature_collect_receipt_total">Summe</string>
-    <string-array name="feature_collect_weekdays">
-        <item>Mo</item>
-        <item>Di</item>
-        <item>Mi</item>
-        <item>Do</item>
-        <item>Fr</item>
-        <item>Sa</item>
-        <item>So</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>Jan</item>
-        <item>Feb</item>
-        <item>Mär</item>
-        <item>Apr</item>
-        <item>Mai</item>
-        <item>Jun</item>
-        <item>Jul</item>
-        <item>Aug</item>
-        <item>Sep</item>
-        <item>Okt</item>
-        <item>Nov</item>
-        <item>Dez</item>
-    </string-array>
 </resources>

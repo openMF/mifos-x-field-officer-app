@@ -179,29 +179,6 @@
     <plurals name="feature_home_d4_sync_cd_waiting">
         <item quantity="other">同期待ちの変更 %1$d 件</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>月</item>
-        <item>火</item>
-        <item>水</item>
-        <item>木</item>
-        <item>金</item>
-        <item>土</item>
-        <item>日</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>1月</item>
-        <item>2月</item>
-        <item>3月</item>
-        <item>4月</item>
-        <item>5月</item>
-        <item>6月</item>
-        <item>7月</item>
-        <item>8月</item>
-        <item>9月</item>
-        <item>10月</item>
-        <item>11月</item>
-        <item>12月</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">承認と実行</string>
     <string name="feature_home_d4_aa_approve_loans_d">提出された融資を確認して承認</string>
     <string name="feature_home_d4_aa_activate_clients_d">有効化待ちの顧客を有効化</string>
