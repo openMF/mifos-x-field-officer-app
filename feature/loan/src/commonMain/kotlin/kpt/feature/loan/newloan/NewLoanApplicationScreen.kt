@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.base.store.submit.draft.SavedFormDraft
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.generated.resources.draft_save
@@ -142,6 +143,7 @@ internal fun NewLoanApplicationContent(
                     onResume = { onAction(NewLoanApplicationAction.ResumeDraft) },
                     onDiscard = { onAction(NewLoanApplicationAction.DiscardDraft) },
                     modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
+                    resumeOnly = it.status == SubmitOutboxStatus.DRAFT,
                 )
             }
 
@@ -179,6 +181,7 @@ internal fun NewLoanApplicationContent(
             }
 
             StepFooter(state, onAction)
+            SaveAndExitButton(state, onAction)
         }
     }
 
@@ -254,6 +257,26 @@ private fun StepHeader(step: WizardStep, steps: List<WizardStep>) {
  * ViewModel reports them on the step that owns them. It is disabled only while a write or a
  * template read is actually in flight.
  */
+@Composable
+private fun SaveAndExitButton(
+    state: NewLoanApplicationState,
+    onAction: (NewLoanApplicationAction) -> Unit,
+) {
+    // Leave without finishing, keeping the input: a resume-only draft the officer picks up later
+    // (offered by the banner / in Sync & Drafts). Shown once a product is chosen, so there is
+    // something worth keeping.
+    if (!state.canSaveDraft) return
+    TextButton(
+        onClick = { onAction(NewLoanApplicationAction.SaveAndExit) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = KptTheme.spacing.md)
+            .testTag(NewLoanApplicationTestTags.SAVE_AND_EXIT),
+    ) {
+        Text(stringResource(BaseRes.string.draft_save))
+    }
+}
+
 @Composable
 private fun StepFooter(
     state: NewLoanApplicationState,
@@ -346,6 +369,9 @@ private val LoanStep.label get() = when (this) {
 internal object NewLoanApplicationTestTags {
     const val SCREEN = "newLoan:screen"
     const val CONTENT = "newLoan:content"
+
+    /** The "Save & exit" button that keeps a half-filled form as a resume-only draft. */
+    const val SAVE_AND_EXIT = "newLoan:saveAndExit"
     const val STEP_HEADER = "newLoan:stepHeader"
     const val BACK = "newLoan:back"
     const val NEXT = "newLoan:next"

@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 200 Kotlin files, 42 test files
+> **Measured:** 201 Kotlin files, 43 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 105 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 107 more
 
 <!-- scaffold:end -->
 
@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=18dbcb7025a610edb2f587896a1838b7910b94df -->
+<!-- api-docs:begin module=core/data sha=22d27c8b56179515528099bf06e6e64e06a95cd4 -->
 ## API reference
 
-_Generated from `core/data` at tree `18dbcb7025a6` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `22d27c8b5617` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -736,6 +736,30 @@ fun DatatableForm.toEntry(values: Map<String, String>): DatatableEntry = Datatab
 ```
 The row to send for this form, from raw `values` in the format `validate` reads. Always carries `locale` and `dateFormat`, and leaves out empty or unparseable values.
 
+```kotlin
+sealed interface DatatableReconcile
+```
+The outcome of re-checking saved datatable rows against the product's datatables as they are NOW.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftSubmitter.kt:116</code></summary>
+
+```kotlin
+        } else {
+            when (val reconciled = reconcileDatatables(input.datatables, forms)) {
+                is DatatableReconcile.Ready -> input.copy(datatables = reconciled.entries)
+                is DatatableReconcile.NeedsReview -> throw DatatableSchemaChanged(reconciled.reason)
+            }
+        }
+        return loans.createLoanAccount(toSend)
+```
+
+</details>
+
+```kotlin
+fun reconcileDatatables(stored: List<DatatableEntry>, forms: List<DatatableForm>): DatatableReconcile
+```
+Re-check datatable rows `stored` in a kept application against `forms` — the product's required datatables as the server reports them NOW, re-fetched at send time (an officer may have changed the product's entity checks while the application waited offline). - A column that no longer exists is DROPPED (the server rejects an unknown column). - A datatable that is new since the draft was saved is added as a blank row when it has no required field, or is a `NeedsReview` when it does. - A column that has BECOME required but carries no saved value is a `NeedsReview`. `NeedsReview` is not a failure — the kept application simply needs the officer to open it (which re-fetches the template and re-renders the datatable pages) and fill what the new schema asks.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt`
 
 ```kotlin
@@ -881,7 +905,7 @@ class CreateDraftSubmitter(
 ```
 Sends a kept create the way its form would have: decodes `FormDraft.payload` with the form's own payload type and calls the same command repository the form calls.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:57</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:58</code></summary>
 
 ```kotlin
 /** Sends a create-form draft through the repository for its form. */
@@ -894,6 +918,11 @@ fun provideCreateDraftSubmitter(
 ```
 
 </details>
+
+```kotlin
+class DatatableSchemaChanged(message: String) : Exception(message)
+```
+A kept create could not be re-sent unchanged because the server-side form changed while it waited.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/group/GroupCommandRepository.kt`
 
@@ -2581,5 +2610,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_105 type(s), 242 function(s)/property(ies); 347 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
+_107 type(s), 243 function(s)/property(ies); 350 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

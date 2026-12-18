@@ -73,6 +73,54 @@ fun DatatableForm.toEntry(values: Map<String, String>): DatatableEntry = Datatab
     },
 )
 
+/** The outcome of re-checking saved datatable rows against the product's datatables as they are NOW. */
+sealed interface DatatableReconcile {
+    /** The saved rows still fit — [entries] pruned + re-ordered to the current schema, ready to send. */
+    data class Ready(val entries: List<DatatableEntry>) : DatatableReconcile
+
+    /** The datatables changed so the saved input no longer fits; [reason] says how. Resume to re-enter. */
+    data class NeedsReview(val reason: String) : DatatableReconcile
+}
+
+/**
+ * Re-check datatable rows [stored] in a kept application against [forms] — the product's required
+ * datatables as the server reports them NOW, re-fetched at send time (an officer may have changed
+ * the product's entity checks while the application waited offline).
+ *
+ * - A column that no longer exists is DROPPED (the server rejects an unknown column).
+ * - A datatable that is new since the draft was saved is added as a blank row when it has no required
+ *   field, or is a [NeedsReview] when it does.
+ * - A column that has BECOME required but carries no saved value is a [NeedsReview].
+ *
+ * [NeedsReview] is not a failure — the kept application simply needs the officer to open it (which
+ * re-fetches the template and re-renders the datatable pages) and fill what the new schema asks.
+ */
+fun reconcileDatatables(stored: List<DatatableEntry>, forms: List<DatatableForm>): DatatableReconcile {
+    val byName = stored.associateBy { it.registeredTableName }
+    val entries = forms.map { form ->
+        val saved = byName[form.name]?.data
+        val missing = form.fields.filter { it.required && (saved?.isBlankAt(it.name) != false) }
+        if (missing.isNotEmpty()) {
+            return DatatableReconcile.NeedsReview("“${form.name}” now needs ${missing.joinToString { it.label }}")
+        }
+        DatatableEntry(
+            registeredTableName = form.name,
+            data = buildMap {
+                // Always carry locale + dateFormat, as the server requires on every checked row.
+                put(LOCALE_KEY, saved?.get(LOCALE_KEY) ?: JsonPrimitive(ApiDateFormatter.LOCALE))
+                put(DATE_FORMAT_KEY, saved?.get(DATE_FORMAT_KEY) ?: JsonPrimitive(ApiDateFormatter.DATE_FORMAT))
+                // Keep only values for columns the schema STILL has — a vanished column is dropped.
+                form.fields.forEach { field -> saved?.get(field.name)?.let { put(field.name, it) } }
+            },
+        )
+    }
+    return DatatableReconcile.Ready(entries)
+}
+
+/** True when this row has no usable value for [column] — absent, or a blank string. */
+private fun Map<String, JsonPrimitive>.isBlankAt(column: String): Boolean =
+    this[column].let { it == null || it.content.isBlank() }
+
 private fun Map<String, String>.raw(field: DatatableField): String = this[field.name]?.trim().orEmpty()
 
 private fun ColumnHeader.toField(foreignKeyColumn: String): DatatableField? {

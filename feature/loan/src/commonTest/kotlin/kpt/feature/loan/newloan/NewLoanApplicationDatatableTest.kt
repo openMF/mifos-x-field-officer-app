@@ -24,6 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.data.testing.FakeFormDraftRepository
 import kpt.core.data.testing.FakeLoanCommandRepository
 import kpt.core.data.testing.FakeLoanRepository
@@ -277,6 +278,29 @@ class NewLoanApplicationDatatableTest {
         advanceUntilIdle()
 
         assertEquals(DIRECCION_INPUT - "STATE_cd_ESTADO", reopened.stateFlow.value.datatableValues(DIRECCION))
+    }
+
+    @Test
+    fun `save and exit keeps a resume-only draft without submitting, and resume restores it`() = runTest(dispatcher) {
+        val drafts = FakeFormDraftRepository()
+        val commands = FakeLoanCommandRepository()
+        val vm = viewModel(commands = commands, drafts = drafts)
+        chooseProduct(vm)
+        next(vm, times = 3)
+        edit(vm, DIRECCION, "REGION", "Centro") // a half-filled form — not submittable
+
+        vm.trySendAction(NewLoanApplicationAction.SaveAndExit)
+        advanceUntilIdle()
+
+        val saved = drafts.saved.value.single()
+        assertEquals(SubmitOutboxStatus.DRAFT, saved.status, "a mid-wizard save is resume-only, never queued")
+        assertTrue(commands.loanApplications.isEmpty(), "save & exit must not submit the form")
+
+        val reopened = viewModel(drafts = drafts)
+        advanceUntilIdle()
+        reopened.trySendAction(NewLoanApplicationAction.ResumeDraft)
+        advanceUntilIdle()
+        assertEquals("Centro", reopened.stateFlow.value.datatableValues(DIRECCION)["REGION"])
     }
 
     private fun TestScope.chooseProduct(vm: NewLoanApplicationViewModel, id: Int = 11) {

@@ -166,6 +166,7 @@ internal class NewLoanApplicationViewModel(
             NewLoanApplicationAction.ResumeDraft,
             NewLoanApplicationAction.DiscardDraft,
             NewLoanApplicationAction.SaveDraft,
+            NewLoanApplicationAction.SaveAndExit,
             -> handleDraftAction(action)
 
             is NewLoanApplicationAction.OnProductSelected,
@@ -204,6 +205,19 @@ internal class NewLoanApplicationViewModel(
                 val failed = state.dialogState as? NewLoanApplicationState.DialogState.Failed
                 keepDraft(payload, failure = failed?.msg ?: FAILED_MSG)
                 mutableStateFlow.value = state.copy(dialogState = failed?.copy(draftSaved = true))
+            }
+            // "Save & exit" mid-form: keep what is filled so far as a resume-only draft (never
+            // auto-sent — the form is unfinished) and leave. Resuming re-fetches the template, so a
+            // half-filled application survives a restart and even a product-form change.
+            NewLoanApplicationAction.SaveAndExit -> {
+                payload()?.let { payload ->
+                    draft.saveDraft(
+                        title = state.selections[LoanField.PRODUCT]?.label.orEmpty(),
+                        state = LoanFormSnapshot.of(state),
+                        payload = payload,
+                    )
+                }
+                sendEvent(NewLoanApplicationEvent.NavigateBack)
             }
             else -> Unit
         }
@@ -762,6 +776,9 @@ internal data class NewLoanApplicationState(
     /** The product's terms are the whole form; without them there is nothing past step 1. */
     val canAdvance: Boolean get() = !isLoadingTemplate && !isSubmitting
 
+    /** A product is chosen (so there is input worth keeping) and nothing is in flight — "Save & exit" is offered. */
+    val canSaveDraft: Boolean get() = selections[LoanField.PRODUCT] != null && !isSubmitting
+
     sealed interface DialogState {
         data object Created : DialogState
 
@@ -778,6 +795,9 @@ internal sealed interface NewLoanApplicationAction {
     data object ResumeDraft : NewLoanApplicationAction
     data object DiscardDraft : NewLoanApplicationAction
     data object SaveDraft : NewLoanApplicationAction
+
+    /** "Save & exit" at any step — keep the half-filled form as a resume-only draft and leave. */
+    data object SaveAndExit : NewLoanApplicationAction
     data object NavigateBack : NewLoanApplicationAction
     data object OnRetryProducts : NewLoanApplicationAction
     data object OnRetryTemplate : NewLoanApplicationAction

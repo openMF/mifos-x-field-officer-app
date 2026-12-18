@@ -1,14 +1,14 @@
 # `core/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1482 tracked files — 1284× `.kt`, 54× `.xml`, 35× `.md`, 27× `.ttf`, 24× `.kts`
+> **Measured:** 1483 tracked files — 1285× `.kt`, 54× `.xml`, 35× `.md`, 27× `.ttf`, 24× `.kts`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
 | `core/model/` | 472 |
-| `core/data/` | 209 |
+| `core/data/` | 210 |
 | `core/database/` | 202 |
 | `core/ui/` | 147 |
 | `core/network/` | 125 |
@@ -25,7 +25,7 @@
 | | |
 |---|---|
 | `core:common` | 21 Kotlin files — [guide](core/common.md) |
-| `core:data` | 200 Kotlin files — [guide](core/data.md) |
+| `core:data` | 201 Kotlin files — [guide](core/data.md) |
 | `core:database` | 184 Kotlin files — [guide](core/database.md) |
 | `core:datastore` | 19 Kotlin files — [guide](core/datastore.md) |
 | `core:designsystem` | 69 Kotlin files — [guide](core/designsystem.md) |

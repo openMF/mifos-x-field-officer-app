@@ -14,8 +14,12 @@ import kpt.core.base.store.submit.draft.FormDraft
 import kpt.core.base.store.submit.draft.FormDraftJson.payloadAs
 import kpt.core.data.center.CenterCommandRepository
 import kpt.core.data.client.ClientCommandRepository
+import kpt.core.data.datatable.DatatableReconcile
+import kpt.core.data.datatable.reconcileDatatables
 import kpt.core.data.group.GroupCommandRepository
 import kpt.core.data.loan.LoanCommandRepository
+import kpt.core.data.loan.LoanRepository
+import kpt.core.data.loan.requiredDatatables
 import kpt.core.data.recurringdeposit.RecurringDepositCommandRepository
 import kpt.core.data.savings.SavingsCommandRepository
 import kpt.core.model.center.CenterPayload
@@ -48,6 +52,8 @@ class CreateDraftSubmitter(
     private val loans: LoanCommandRepository,
     private val savings: SavingsCommandRepository,
     private val recurring: RecurringDepositCommandRepository,
+    /** Reads the loan template at replay so a kept application's datatables are re-checked against it. */
+    private val loanReads: LoanRepository,
 ) {
     /** Sends `draft` to the server through the command repository for its form. */
     suspend fun submit(draft: FormDraft) {
@@ -68,7 +74,7 @@ class CreateDraftSubmitter(
             CreateForm.CLIENT -> clients.createClient(draft.payloadAs(ClientPayload.serializer()))
             CreateForm.GROUP -> groups.createGroup(draft.payloadAs(GroupPayload.serializer()))
             CreateForm.CENTER -> centers.createCenter(draft.payloadAs(CenterPayload.serializer()))
-            CreateForm.LOAN -> loans.createLoanAccount(draft.payloadAs(LoanApplicationInput.serializer()))
+            CreateForm.LOAN -> sendLoan(draft.payloadAs(LoanApplicationInput.serializer()))
             CreateForm.GROUP_LOAN -> loans.createGroupLoanAccount(draft.payloadAs(GroupLoanPayload.serializer()))
             CreateForm.SAVINGS -> savings.createSavingsAccount(draft.payloadAs(SavingsApplicationInput.serializer()))
             CreateForm.ADDRESS -> draft.payloadAs(AddressDraftPayload.serializer())
@@ -88,4 +94,36 @@ class CreateDraftSubmitter(
         } else {
             clients.updateSavingsAccount(clientId, draft.payloadAs(UpdateSavingsAccountRequest.serializer()))
         }
+
+    /**
+     * Send a kept loan application, re-checking its datatables against the product's CURRENT schema.
+     *
+     * The template is re-fetched at send time ([LoanRepository.loanTemplate], fresh-then-cached): an
+     * officer may have changed the product's entity checks while the application waited offline, so
+     * the row that was valid when it was kept may no longer be. [reconcileDatatables] drops vanished
+     * columns and submits; a column that has become required with no value throws
+     * [DatatableSchemaChanged], which keeps the application as a resumable draft (its message tells the
+     * officer what the new schema needs) rather than pushing a row the server would reject. With no
+     * datatables, or when the template cannot be resolved at all, it sends what was kept — the pre-
+     * existing behaviour, never worse than before.
+     */
+    private suspend fun sendLoan(input: LoanApplicationInput): MutationResult<*> {
+        val forms = loanReads.loanTemplate(input.clientId, input.productId)?.requiredDatatables()
+        val toSend = if (forms == null || input.datatables.isEmpty()) {
+            input
+        } else {
+            when (val reconciled = reconcileDatatables(input.datatables, forms)) {
+                is DatatableReconcile.Ready -> input.copy(datatables = reconciled.entries)
+                is DatatableReconcile.NeedsReview -> throw DatatableSchemaChanged(reconciled.reason)
+            }
+        }
+        return loans.createLoanAccount(toSend)
+    }
 }
+
+/**
+ * A kept create could not be re-sent unchanged because the server-side form changed while it waited.
+ * Thrown from the replay so the draft is kept (FAILED, resumable) with [message] as its reason — the
+ * officer resumes, the form re-fetches the current schema, and they fill what it now asks.
+ */
+class DatatableSchemaChanged(message: String) : Exception(message)
