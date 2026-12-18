@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=f16327f930b7bdf13df54aa8af4002279c7f9f44 -->
+<!-- api-docs:begin module=core/database sha=9e88cc1cd28d67d24d84a8738cb46253ceb9a441 -->
 ## API reference
 
-_Generated from `core/database` at tree `f16327f930b7` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `9e88cc1cd28d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -2082,10 +2082,10 @@ data class LoanTransactionTemplate(
 ```
 Created by Rajan Maurya on 14/02/17.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:208</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
+        override suspend fun getAllLoans(): List<LoanProducts> = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
             loanId: Int,

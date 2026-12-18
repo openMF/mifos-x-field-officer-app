@@ -30,12 +30,18 @@ class FakeFormDraftRepository : FormDraftRepository {
 
     override fun observeAll(): Flow<List<SavedFormDraft>> = saved
 
-    override suspend fun save(slot: String, draft: FormDraft, failure: String?) {
+    override suspend fun save(slot: String, draft: FormDraft, failure: String?) =
+        upsert(slot, draft, if (failure == null) SubmitOutboxStatus.PENDING else SubmitOutboxStatus.FAILED, failure)
+
+    override suspend fun saveResumeOnly(slot: String, draft: FormDraft) =
+        upsert(slot, draft, SubmitOutboxStatus.DRAFT, failure = null)
+
+    private fun upsert(slot: String, draft: FormDraft, status: SubmitOutboxStatus, failure: String?) {
         saved.value = saved.value.filterNot { it.draft.form == draft.form && it.slot == slot } + SavedFormDraft(
             id = nextId++,
             slot = slot,
             draft = draft,
-            status = if (failure == null) SubmitOutboxStatus.PENDING else SubmitOutboxStatus.FAILED,
+            status = status,
             updatedAtMs = nextId,
             errorMessage = failure,
         )

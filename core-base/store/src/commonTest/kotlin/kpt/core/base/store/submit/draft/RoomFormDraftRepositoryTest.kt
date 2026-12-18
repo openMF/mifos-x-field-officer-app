@@ -58,6 +58,25 @@ class RoomFormDraftRepositoryTest {
     }
 
     @Test
+    fun aSaveAndExitDraftIsResumeOnlyAndNeverSwept() = runTest {
+        drafts.saveResumeOnly(slot, draft("half-filled"))
+        val saved = drafts.observe("create.group", slot).first()
+        assertEquals(SubmitOutboxStatus.DRAFT, saved?.status, "save & exit keeps a resume-only DRAFT")
+        assertNull(saved?.errorMessage, "a deliberately-saved draft has no failure reason")
+        assertEquals(emptyList(), dao.getAllPending(), "the syncer never sweeps a resume-only draft")
+    }
+
+    @Test
+    fun savingResumeOnlyOverAPendingDraftReplacesItAndStopsItReplaying() = runTest {
+        drafts.save(slot, draft("offline-complete")) // PENDING — would replay
+        drafts.saveResumeOnly(slot, draft("edited-then-exited")) // now DRAFT — resume-only
+        val all = drafts.observeAll().first()
+        assertEquals(listOf("edited-then-exited"), all.map { it.draft.title }, "one row, replaced in place")
+        assertEquals(SubmitOutboxStatus.DRAFT, all.single().status)
+        assertEquals(emptyList(), dao.getAllPending(), "it no longer replays once saved resume-only")
+    }
+
+    @Test
     fun deleteEmptiesTheSlot() = runTest {
         drafts.save(slot, draft("A"))
         drafts.delete("create.group", slot)

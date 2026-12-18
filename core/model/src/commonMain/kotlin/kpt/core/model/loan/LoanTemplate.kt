@@ -9,6 +9,7 @@
  */
 package kpt.core.model.loan
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kpt.core.model.charge.Charges
 import kpt.core.model.datatable.DataTable
@@ -38,6 +39,7 @@ import kpt.core.model.objects.template.loan.TermFrequencyTypeOptions
 import kpt.core.model.objects.template.loan.TermPeriodFrequencyType
 import kpt.core.model.objects.template.loan.Timeline
 import kpt.core.model.objects.template.loan.TransactionProcessingStrategyOptions
+import kpt.core.model.utils.DropNullsListSerializer
 
 /**
  * GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTemplate`.
@@ -105,8 +107,10 @@ data class LoanTemplate(
     val timeline: Timeline? = null,
     /** The products that may be chosen. */
     val productOptions: List<ProductOptions> = emptyList(),
-    /** The data tables registered for this entity. */
-    val dataTables: ArrayList<DataTable> = ArrayList(),
+    /** The data tables the chosen product's entity checks require an entry in when the loan is created. */
+    @SerialName("datatables")
+    @Serializable(with = DropNullsListSerializer::class)
+    val dataTables: List<DataTable> = emptyList(),
     /** The loan officers that may be assigned. */
     val loanOfficerOptions: List<LoanOfficerOption> = emptyList(),
     /** The loan purposes that may be chosen. */

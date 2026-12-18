@@ -72,7 +72,7 @@ interface DraftDao {
      */
     @Query(
         "SELECT * FROM framework_submit_drafts " +
-            "WHERE formKey = :formKey AND status IN ('PENDING','RETRYING','FAILED') " +
+            "WHERE formKey = :formKey AND status IN ('PENDING','RETRYING','FAILED','DRAFT') " +
             "ORDER BY createdAtMs DESC",
     )
     fun observeAllByFormKey(formKey: String): Flow<List<DraftEntity>>
@@ -89,7 +89,7 @@ interface DraftDao {
      */
     @Query(
         "SELECT * FROM framework_submit_drafts " +
-            "WHERE status IN ('PENDING','RETRYING','FAILED') " +
+            "WHERE status IN ('PENDING','RETRYING','FAILED','DRAFT') " +
             "ORDER BY updatedAtMs DESC",
     )
     fun observeAll(): Flow<List<DraftEntity>>

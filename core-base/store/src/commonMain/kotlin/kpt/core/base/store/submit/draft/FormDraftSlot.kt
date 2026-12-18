@@ -68,21 +68,29 @@ class FormDraftSlot<S, P>(
      */
     fun keep(title: String, state: S, payload: P, failure: String?) {
         handled.value = true
-        scope.launch {
-            drafts.save(
-                slot,
-                FormDraft(
-                    form = form,
-                    title = title,
-                    ownerId = ownerId,
-                    ownerKind = ownerKind,
-                    payload = FormDraftJson.encode(payloadSerializer, payload),
-                    state = FormDraftJson.encode(stateSerializer, state),
-                ),
-                failure,
-            )
-        }
+        scope.launch { drafts.save(slot, formDraftOf(title, state, payload), failure) }
     }
+
+    /**
+     * Save the form as a resume-only draft — "Save & exit" at any step, even unfinished. Unlike
+     * [keep] it is NOT queued for the syncer: nothing is complete to send, so it waits in the slot
+     * (offered by the resume banner and listed in Sync & Drafts) until the user resumes and submits,
+     * or discards it. Call it with the best payload the form can build so far — it is stored for the
+     * record, never auto-sent while the draft is resume-only.
+     */
+    fun saveDraft(title: String, state: S, payload: P) {
+        handled.value = true
+        scope.launch { drafts.saveResumeOnly(slot, formDraftOf(title, state, payload)) }
+    }
+
+    private fun formDraftOf(title: String, state: S, payload: P) = FormDraft(
+        form = form,
+        title = title,
+        ownerId = ownerId,
+        ownerKind = ownerKind,
+        payload = FormDraftJson.encode(payloadSerializer, payload),
+        state = FormDraftJson.encode(stateSerializer, state),
+    )
 
     /** The submit landed: nothing left to keep. */
     fun clear() {
