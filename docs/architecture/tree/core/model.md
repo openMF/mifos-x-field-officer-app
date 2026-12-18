@@ -8190,7 +8190,7 @@ data class DownloadProgress(
 ```
 Progress of an offline download — centers or groups the officer selected, walked down to every client and active account they hold, so those screens open with no connection.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:126</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:128</code></summary>
 
 ```kotlin
  * @property current what is downloading now, when the engine names it
@@ -8292,7 +8292,7 @@ data class OfflineRecord(
 ```
 A record held on the device — chosen directly (`chosen`) or brought in through a parent (`parentKind`/`parentId`, "via Centro Arin"). Counts describe what came down under it.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:107</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:109</code></summary>
 
 ```kotlin
 
@@ -8329,7 +8329,7 @@ data class SyncJob(
 ```
 One background download. `done`/`total` count the chosen records; `reads` every server read so far (the job discovers a record's tree as it walks it, so a read total is not known up front).
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:129</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:131</code></summary>
 
 ```kotlin
 

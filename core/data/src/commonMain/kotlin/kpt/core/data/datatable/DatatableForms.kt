@@ -75,11 +75,17 @@ fun DatatableForm.toEntry(values: Map<String, String>): DatatableEntry = Datatab
 
 /** The outcome of re-checking saved datatable rows against the product's datatables as they are NOW. */
 sealed interface DatatableReconcile {
-    /** The saved rows still fit — [entries] pruned + re-ordered to the current schema, ready to send. */
-    data class Ready(val entries: List<DatatableEntry>) : DatatableReconcile
+    /** The saved rows still fit the current schema — pruned + re-ordered, ready to send. */
+    data class Ready(
+        /** The reconciled rows, in the server's current datatable order. */
+        val entries: List<DatatableEntry>,
+    ) : DatatableReconcile
 
-    /** The datatables changed so the saved input no longer fits; [reason] says how. Resume to re-enter. */
-    data class NeedsReview(val reason: String) : DatatableReconcile
+    /** The datatables changed so the saved input no longer fits — the officer resumes to re-enter. */
+    data class NeedsReview(
+        /** How it no longer fits — names the datatable and the fields to fill. */
+        val reason: String,
+    ) : DatatableReconcile
 }
 
 /**
