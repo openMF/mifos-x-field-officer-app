@@ -455,13 +455,15 @@ private fun Dropdown(
     if (options.isEmpty()) return
 
     FieldGap()
+    // Title-case for DISPLAY only (Fineract codelist values like "CAPITAL DE TRABAJO" read harshly in
+    // ALL-CAPS); the option's id/code — not its label — is what the payload sends.
     AppTextFieldDropdown(
-        value = state.selections[field]?.label.orEmpty(),
+        value = state.selections[field]?.label?.toDisplayCase().orEmpty(),
         onOptionSelected = { index, _ ->
             options.getOrNull(index)
                 ?.let { onAction(LoanApplicationAction.OnOptionSelected(field, it)) }
         },
-        options = options.map { it.label },
+        options = options.map { it.label.toDisplayCase() },
         label = stringResource(label),
         readOnly = true,
         errorMessage = state.errorFor(field),
