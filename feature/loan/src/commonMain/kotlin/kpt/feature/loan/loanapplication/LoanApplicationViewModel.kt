@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -79,6 +80,8 @@ internal class LoanApplicationViewModel(
         clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1,
         // A non-null loanId means "modify this pending application"; null means "create a new one".
         loanId = savedStateHandle.get<Int>(LOAN_ID_KEY)?.takeIf { it > 0 },
+        // The loan-detail "Delete application" trigger opens straight on the delete confirm.
+        confirmDelete = savedStateHandle.get<Boolean>(START_DELETE_KEY) == true,
     ),
 ) {
 
@@ -103,12 +106,47 @@ internal class LoanApplicationViewModel(
     private var pendingRestore: LoanFormSnapshot? = null
 
     init {
-        // Modify warms the (soon-to-be-chosen) product's terms the same way create does; the officer
-        // confirms the pre-filled wizard and submits modifyApplication. The pending loan's own stored
-        // product is restored by the detail screen passing the product through, matched on the
-        // products stream below; until then the landing offers the full searchable catalogue.
-        if (state.mode == Mode.MODIFY) {
-            mutableStateFlow.value = state.copy(step = LoanStep.PRODUCT)
+        // MODIFY opens straight into the pre-filled wizard: read the pending loan, resolve its client
+        // and product, pre-fill the editable terms, then load the product template (which fills the
+        // option defaults). CREATE opens on the product landing instead.
+        if (state.mode == Mode.MODIFY) prefillFromExistingLoan()
+    }
+
+    /**
+     * MODIFY: read the pending loan once, restore its client + product + terms into the wizard, then
+     * load the template. Reuses [pendingRestore] so the loan's own values win over the template's
+     * defaults — exactly as a resumed draft does.
+     */
+    private fun prefillFromExistingLoan() {
+        val loanId = state.loanId ?: return
+        mutableStateFlow.value = state.copy(step = LoanStep.DETAILS, isLoadingTemplate = true)
+
+        viewModelScope.launch {
+            val loan = repository.loanStream(loanId, viewModelScope).state
+                .firstOrNull { it is ScreenState.Content }
+                ?.let { (it as? ScreenState.Content)?.data }
+            val productId = loan?.loanProductId
+
+            if (loan == null || productId == null) {
+                mutableStateFlow.value = state.copy(isLoadingTemplate = false, templateError = loan != null)
+                return@launch
+            }
+
+            val product = LoanOption(id = productId, label = loan.loanProductName.orEmpty())
+            pendingRestore = LoanFormSnapshot(
+                numbers = buildMap {
+                    loan.principal?.let { put(LoanField.PRINCIPAL, it.toString()) }
+                    loan.numberOfRepayments?.let { put(LoanField.NUMBER_OF_REPAYMENTS, it.toString()) }
+                    loan.repaymentEvery?.let { put(LoanField.REPAID_EVERY, it.toString()) }
+                    loan.interestRatePerPeriod?.let { put(LoanField.NOMINAL_INTEREST, it.toString()) }
+                },
+                selections = mapOf(LoanField.PRODUCT to product),
+            )
+            mutableStateFlow.value = state.copy(
+                clientId = loan.clientId ?: state.clientId,
+                selections = mapOf(LoanField.PRODUCT to product),
+            )
+            loadTemplate(productId)
         }
     }
 
@@ -620,6 +658,7 @@ internal class LoanApplicationViewModel(
         const val TAG = "LoanApplication"
         const val CLIENT_ID_KEY = "clientId"
         const val LOAN_ID_KEY = "loanId"
+        const val START_DELETE_KEY = "startDelete"
 
         /** Fineract's `loanType` for a loan attached to a CLIENT. */
         const val INDIVIDUAL_LOAN_TYPE = "individual"

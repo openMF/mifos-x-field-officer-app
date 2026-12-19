@@ -176,17 +176,27 @@ fun NavController.navigateToNewLoanApplication(clientId: Int, navOptions: NavOpt
  * @property loanId the pending application being modified, or -1 to create a new one
  */
 @Serializable
-data class LoanApplicationRoute(val clientId: Int, val loanId: Int = NO_LOAN_ID)
+data class LoanApplicationRoute(
+    val clientId: Int = NO_LOAN_ID,
+    val loanId: Int = NO_LOAN_ID,
+    /** Open straight on the delete confirm (the loan-detail "Delete application" trigger). */
+    val startDelete: Boolean = false,
+)
 
-/** The [LoanApplicationRoute.loanId] sentinel meaning "create", not "modify an existing loan". */
+/** The [LoanApplicationRoute] id sentinel meaning "unknown / create" — the ViewModel resolves it. */
 const val NO_LOAN_ID: Int = -1
 
-/** Opens the loan-application wizard for client [clientId]; pass [loanId] to modify a pending application. */
+/**
+ * Opens the loan-application wizard. For CREATE pass [clientId]; for MODIFY/DELETE of a pending
+ * application pass [loanId] (the ViewModel reads the client from the loan itself) and, for delete,
+ * [startDelete].
+ */
 fun NavController.navigateToLoanApplication(
-    clientId: Int,
+    clientId: Int = NO_LOAN_ID,
     loanId: Int = NO_LOAN_ID,
+    startDelete: Boolean = false,
     navOptions: NavOptions? = null,
-) = navigate(LoanApplicationRoute(clientId, loanId), navOptions)
+) = navigate(LoanApplicationRoute(clientId, loanId, startDelete), navOptions)
 
 /**
  * Apply for a GROUP loan. Reached from group detail's overflow menu — the original's
@@ -368,6 +378,12 @@ private fun NavController.navigateToSummaryMenuItem(item: LoanSummaryMenuItem, l
         // The loan's datatables — the original's "More Loan Info" (`DATA_TABLE_NAME_LOANS`).
         LoanSummaryMenuItem.MoreInfo ->
             links.openDataTableList.open(Constants.DATA_TABLE_NAME_LOANS, loanId)
+        // Reopen the wizard pre-filled for this pending application (the ViewModel reads the client
+        // from the loan); delete opens straight on the confirm.
+        LoanSummaryMenuItem.ModifyApplication ->
+            navigateToLoanApplication(loanId = loanId)
+        LoanSummaryMenuItem.DeleteApplication ->
+            navigateToLoanApplication(loanId = loanId, startDelete = true)
     }
 }
 
@@ -424,6 +440,8 @@ private val SUMMARY_MENU_ITEMS = listOf(
     LoanSummaryMenuItem.RepaymentSchedule,
     LoanSummaryMenuItem.Charges,
     LoanSummaryMenuItem.Documents,
+    LoanSummaryMenuItem.ModifyApplication,
+    LoanSummaryMenuItem.DeleteApplication,
 )
 
 /**
@@ -458,6 +476,9 @@ private fun LoanSummaryMenuItem.entry(links: LoanLinks): FlowEntry = when (this)
     LoanSummaryMenuItem.Documents -> links.openDocumentList.entry
     LoanSummaryMenuItem.MoreInfo -> links.openDataTableList.entry
     LoanSummaryMenuItem.Transactions, LoanSummaryMenuItem.RepaymentSchedule -> FlowEntry(AppFeature.LOAN)
+    // The loan-application lifecycle triggers (the pending-status gate is applied in the screen).
+    LoanSummaryMenuItem.ModifyApplication -> FlowEntry(AppFeature.LOAN, UserAction.UPDATE)
+    LoanSummaryMenuItem.DeleteApplication -> FlowEntry(AppFeature.LOAN, UserAction.DELETE)
 }
 
 private val LoanPrimaryAction.entry: FlowEntry

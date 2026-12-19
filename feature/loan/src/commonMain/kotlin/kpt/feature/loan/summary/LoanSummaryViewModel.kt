@@ -211,8 +211,20 @@ internal fun LoanSummaryStatus.primaryAction(): LoanSummaryAct? = when (this) {
 
 internal enum class LoanSummaryAct { MakeRepayment, Approve, Disburse, Transfer }
 
-/** The overflow menu's five entries, in the original's order. */
-internal enum class LoanSummaryMenuItem { MoreInfo, Transactions, RepaymentSchedule, Documents, Charges }
+/**
+ * The overflow menu's entries. The first five are the original's, in its order; ModifyApplication and
+ * DeleteApplication are the loan-application lifecycle triggers, shown ONLY for a Submitted-&-pending
+ * loan (the screen applies that status gate; access is gated by their FlowEntry).
+ */
+internal enum class LoanSummaryMenuItem {
+    MoreInfo,
+    Transactions,
+    RepaymentSchedule,
+    Documents,
+    Charges,
+    ModifyApplication,
+    DeleteApplication,
+}
 
 /** Everything the screen renders, formatted once. */
 internal data class LoanSummaryUi(

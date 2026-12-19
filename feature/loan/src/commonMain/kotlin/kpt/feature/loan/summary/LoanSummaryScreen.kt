@@ -95,6 +95,8 @@ import kpt.feature.loan.generated.resources.feature_loan_summary_requested_amoun
 import kpt.feature.loan.generated.resources.feature_loan_total_loan
 import kpt.feature.loan.generated.resources.feature_loan_transactions
 import kpt.feature.loan.generated.resources.feature_loan_transfer_funds
+import kpt.feature.loan.generated.resources.feature_loanapp_delete
+import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -182,6 +184,18 @@ internal fun LoanSummaryContent(
     availableMenuItems: List<LoanSummaryMenuItem> = emptyList(),
     availableActions: Set<LoanSummaryAct> = emptySet(),
 ) {
+    // Modify/Delete are loan-application lifecycle triggers — valid ONLY while the loan is Submitted
+    // & pending (the lifecycle gate; access is already filtered upstream by their FlowEntry). Every
+    // other menu entry is status-independent.
+    val isPending = (summary as? ScreenState.Content)?.data?.status == LoanSummaryStatus.PENDING
+    val menuItems = remember(availableMenuItems, isPending) {
+        availableMenuItems.filter { item ->
+            when (item) {
+                LoanSummaryMenuItem.ModifyApplication, LoanSummaryMenuItem.DeleteApplication -> isPending
+                else -> true
+            }
+        }
+    }
     AppScaffold(
         title = stringResource(Res.string.feature_loan_loan_account_summary),
         onBackPressed = { onAction(LoanSummaryAction.NavigateBack) },
@@ -190,7 +204,7 @@ internal fun LoanSummaryContent(
         actions = {
             // The overflow icon is drawn only when at least one entry has somewhere to go. An
             // empty menu behind a live icon is a control that opens nothing.
-            if (availableMenuItems.isNotEmpty()) {
+            if (menuItems.isNotEmpty()) {
                 IconButton(
                     onClick = { onAction(LoanSummaryAction.ToggleDropdown) },
                     modifier = Modifier.testTag(LoanSummaryTestTags.OVERFLOW),
@@ -199,7 +213,7 @@ internal fun LoanSummaryContent(
                 }
                 SummaryMenu(
                     expanded = state.openDropdown,
-                    items = availableMenuItems,
+                    items = menuItems,
                     onAction = onAction,
                 )
             }
@@ -594,6 +608,8 @@ internal fun LoanSummaryMenuItem.labelRes(): StringResource = when (this) {
     LoanSummaryMenuItem.RepaymentSchedule -> Res.string.feature_loan_repayment_schedule
     LoanSummaryMenuItem.Documents -> Res.string.feature_loan_documents
     LoanSummaryMenuItem.Charges -> Res.string.feature_loan_loan_charges
+    LoanSummaryMenuItem.ModifyApplication -> Res.string.feature_loanapp_modify_title
+    LoanSummaryMenuItem.DeleteApplication -> Res.string.feature_loanapp_delete
 }
 
 private const val HALF = 0.5f
