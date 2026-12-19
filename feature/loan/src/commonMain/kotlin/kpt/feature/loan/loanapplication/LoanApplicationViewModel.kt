@@ -164,7 +164,16 @@ internal class LoanApplicationViewModel(
         .mapContent { products, _ ->
             products.mapNotNull { product ->
                 // A product with no id cannot be applied for, so it is not offered.
-                LoanProductOption(id = product.id ?: return@mapNotNull null, name = product.name.orEmpty())
+                LoanProductOption(
+                    id = product.id ?: return@mapNotNull null,
+                    name = product.name.orEmpty(),
+                    minPrincipal = product.minPrincipal ?: product.principal,
+                    maxPrincipal = product.maxPrincipal,
+                    interestRatePerPeriod = product.interestRatePerPeriod,
+                    interestFrequency = product.interestRateFrequencyType?.value,
+                    maxRepayments = product.maxNumberOfRepayments ?: product.numberOfRepayments,
+                    currencyCode = product.currency?.code,
+                )
             }
         }
         .emptyIfContent { it.isEmpty() }
@@ -255,23 +264,7 @@ internal class LoanApplicationViewModel(
 
     private fun handleFormEdit(action: LoanApplicationAction) {
         when (action) {
-            is LoanApplicationAction.OnProductSelected -> {
-                pendingRestore = null
-                // Clearing the WHOLE map: every option list in it came from the previous product's
-                // template. Choosing the product on the LANDING advances to the first stepper step.
-                mutableStateFlow.value = state.copy(
-                    selections = mapOf(LoanField.PRODUCT to action.product.asOption()),
-                    numbers = emptyMap(),
-                    errors = emptySet(),
-                    template = null,
-                    schedule = null,
-                    datatables = emptyList(),
-                    datatableValues = emptyMap(),
-                    datatableErrors = emptyMap(),
-                    step = LoanStep.DETAILS,
-                )
-                loadTemplate(action.product.id)
-            }
+            is LoanApplicationAction.OnProductSelected -> selectProduct(action.product)
 
             is LoanApplicationAction.OnProductQueryChanged ->
                 mutableStateFlow.value = state.copy(productQuery = action.query)
@@ -386,6 +379,28 @@ internal class LoanApplicationViewModel(
             pendingSwitch = null,
             changeProductSheet = false,
             step = LoanStep.DETAILS,
+        )
+        loadTemplate(product.id)
+    }
+
+    /**
+     * Choose [product] on the landing: show its check and warm the template so Continue is ready,
+     * while STAYING on the landing (the sticky Continue advances — design SoT). Re-tapping the
+     * already-chosen product is a no-op, so it never clears the template and disables Continue.
+     */
+    private fun selectProduct(product: LoanProductOption) {
+        if (product.id == state.selectionId(LoanField.PRODUCT)) return
+        pendingRestore = null
+        // Clearing the WHOLE map: every option list in it came from the previous product's template.
+        mutableStateFlow.value = state.copy(
+            selections = mapOf(LoanField.PRODUCT to product.asOption()),
+            numbers = emptyMap(),
+            errors = emptySet(),
+            template = null,
+            schedule = null,
+            datatables = emptyList(),
+            datatableValues = emptyMap(),
+            datatableErrors = emptyMap(),
         )
         loadTemplate(product.id)
     }
@@ -677,9 +692,11 @@ private fun String.isNonNegativeNumber(): Boolean = trim().toDoubleOrNull()?.let
 
 /** This PRODUCT's terms, as the form's starting values. A null field starts BLANK, not at "0". */
 private fun LoanTemplate.defaultNumbers(): Map<LoanField, String> = buildMap {
-    principal?.let { put(LoanField.PRINCIPAL, it.toString()) }
+    // A whole amount prefills as "5000", not "5000.0" — the trailing ".0" reads as a precision the
+    // product does not have and clutters the field.
+    principal?.let { put(LoanField.PRINCIPAL, it.toString().removeSuffix(".0")) }
     numberOfRepayments?.let { put(LoanField.NUMBER_OF_REPAYMENTS, it.toString()) }
-    interestRatePerPeriod?.let { put(LoanField.NOMINAL_INTEREST, it.toString()) }
+    interestRatePerPeriod?.let { put(LoanField.NOMINAL_INTEREST, it.toString().removeSuffix(".0")) }
     repaymentEvery?.let { put(LoanField.REPAID_EVERY, it.toString()) }
 }
 
@@ -708,8 +725,21 @@ internal fun LoanTemplate.strategyOptions(): List<LoanOption> =
         LoanOption(id = o.id ?: index, label = o.name ?: code, code = code)
     }
 
-/** A selectable loan product. */
-internal data class LoanProductOption(val id: Int, val name: String)
+/**
+ * A selectable loan product, with the terms shown on its card (design SoT: name + a terms line).
+ * The terms are display-only; the payload sends the id, and the chosen product's TEMPLATE (loaded on
+ * selection) is the authoritative source of every term the wizard then edits.
+ */
+internal data class LoanProductOption(
+    val id: Int,
+    val name: String,
+    val minPrincipal: Double? = null,
+    val maxPrincipal: Double? = null,
+    val interestRatePerPeriod: Double? = null,
+    val interestFrequency: String? = null,
+    val maxRepayments: Int? = null,
+    val currencyCode: String? = null,
+)
 
 internal fun LoanProductOption.asOption() = LoanOption(id = id, label = name)
 

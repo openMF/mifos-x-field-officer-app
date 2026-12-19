@@ -530,7 +530,7 @@ internal fun LoanApplicationState.errorFor(field: LoanField): String? = when {
 }
 
 /** `DATOS_DE_LA_PERSONA` becomes `DATOS DE LA PERSONA`; datatable names are snake_case identifiers. */
-internal fun String.humanized(): String = replace('_', ' ').trim()
+internal fun String.humanized(): String = replace('_', ' ').trim().toDisplayCase()
 
 /** Fineract's own default when a currency declares no precision. */
 private const val DEFAULT_DECIMALS = 2

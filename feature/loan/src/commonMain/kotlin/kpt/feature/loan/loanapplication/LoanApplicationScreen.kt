@@ -10,7 +10,6 @@
 package kpt.feature.loan.loanapplication
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +22,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +59,6 @@ import kpt.core.base.ui.screen.ScreenContent
 import kpt.core.base.ui.screen.ScreenStateCta
 import kpt.core.base.ui.screen.ScreenStateEmpty
 import kpt.core.base.ui.submit.FormDraftBanner
-import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
@@ -102,10 +100,7 @@ import kpt.feature.loan.generated.resources.feature_loanapp_deleted_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_message
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
-import kpt.feature.loan.generated.resources.feature_loanapp_no_results
-import kpt.feature.loan.generated.resources.feature_loanapp_product_landing_subtitle
-import kpt.feature.loan.generated.resources.feature_loanapp_product_landing_title
-import kpt.feature.loan.generated.resources.feature_loanapp_product_search
+import kpt.feature.loan.generated.resources.feature_loanapp_product_continue
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_clear
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_keep
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_message
@@ -216,9 +211,11 @@ internal fun LoanApplicationContent(
                     WizardStepContent(state, productOptions, onAction)
                 }
 
-                // The stepper gets a "Change product" affordance + Back/Next; the landing does not
-                // (its product list IS the choice, and there is nothing before it).
-                if (state.step != LoanStep.PRODUCT) {
+                // The landing shows the sticky Continue bar (select a product, then Continue); the
+                // stepper shows "Change product" + Back/Next + the save-and-exit affordance.
+                if (state.step == LoanStep.PRODUCT) {
+                    ContinueBar(enabled = state.productChosen && state.canAdvance, onAction = onAction)
+                } else {
                     ChangeProductRow(onAction)
                     StepFooter(state, onAction)
                     SaveAndExitButton(state, onAction)
@@ -267,35 +264,26 @@ private fun LoanApplicationOverlays(
 }
 
 /**
- * The product-picker LANDING — the first full screen. A searchable list; choosing a product builds
- * the rest of the wizard. Design SoT: no stepper chips here, the product is the subject.
+ * The sticky Continue bar on the product LANDING (design SoT bottom bar): a full-width filled button
+ * that advances to the stepper once a product is chosen and its template has loaded.
  */
 @Composable
-private fun ProductLandingPage(
-    state: LoanApplicationState,
-    products: List<LoanProductOption>,
-    onAction: (LoanApplicationAction) -> Unit,
-) {
-    Column(Modifier.fillMaxSize().testTag(LoanApplicationTestTags.PRODUCT_LANDING)) {
-        FieldGap()
-        Text(
-            text = stringResource(Res.string.feature_loanapp_product_landing_title),
-            style = AppTypography.titleLarge,
-        )
-        Text(
-            text = stringResource(Res.string.feature_loanapp_product_landing_subtitle),
-            style = AppTypography.bodyMedium,
-            color = KptTheme.colorScheme.onSurfaceVariant,
-        )
-        FieldGap()
-        ProductSearchList(
-            query = state.productQuery,
-            products = products,
-            selectedId = state.selectionId(LoanField.PRODUCT),
-            onQueryChange = { onAction(LoanApplicationAction.OnProductQueryChanged(it)) },
-            onPick = { onAction(LoanApplicationAction.OnProductSelected(it)) },
-            tag = LoanApplicationTestTags.PRODUCT_LIST,
-        )
+private fun ContinueBar(enabled: Boolean, onAction: (LoanApplicationAction) -> Unit) {
+    Button(
+        onClick = { onAction(LoanApplicationAction.OnNext) },
+        enabled = enabled,
+        shape = RoundedCornerShape(percent = 50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = KptTheme.colorScheme.primary,
+            contentColor = KptTheme.colorScheme.onPrimary,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = DesignToken.spacing.dp44)
+            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm)
+            .testTag(LoanApplicationTestTags.CONTINUE),
+    ) {
+        Text(stringResource(Res.string.feature_loanapp_product_continue))
     }
 }
 
@@ -333,79 +321,6 @@ private fun ChangeProductSheet(
                 maxListHeight = SHEET_LIST_MAX_HEIGHT,
             )
             FieldGap()
-        }
-    }
-}
-
-/** A search field over a scrollable product list — shared by the landing and the change sheet. */
-@Composable
-private fun ProductSearchList(
-    query: String,
-    products: List<LoanProductOption>,
-    selectedId: Int?,
-    onQueryChange: (String) -> Unit,
-    onPick: (LoanProductOption) -> Unit,
-    tag: String,
-    maxListHeight: Int = 0,
-) {
-    val filtered = remember(query, products) {
-        if (query.isBlank()) products else products.filter { it.name.contains(query.trim(), ignoreCase = true) }
-    }
-    // One top-level emitter (the Column) — the search field, then the list or the no-results note.
-    Column(modifier = Modifier.fillMaxWidth()) {
-        AppOutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            label = stringResource(Res.string.feature_loanapp_product_search),
-            modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.PRODUCT_SEARCH),
-        )
-        FieldGap()
-        if (filtered.isEmpty()) {
-            Text(
-                text = stringResource(Res.string.feature_loanapp_no_results),
-                style = AppTypography.bodyMedium,
-                color = KptTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            val listModifier = Modifier.fillMaxWidth().testTag(tag)
-            LazyColumn(
-                modifier = if (maxListHeight > 0) listModifier.heightIn(max = maxListHeight.dp) else listModifier,
-                verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-            ) {
-                items(filtered, key = { it.id }) { product ->
-                    ProductRow(product = product, selected = product.id == selectedId, onPick = { onPick(product) })
-                }
-            }
-        }
-    }
-}
-
-/** One product in the picker — a tonal surface, filled when it is the chosen one. */
-@Composable
-private fun ProductRow(product: LoanProductOption, selected: Boolean, onPick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(KptTheme.spacing.sm),
-        color = if (selected) KptTheme.colorScheme.secondaryContainer else KptTheme.colorScheme.surface,
-        contentColor = if (selected) {
-            KptTheme.colorScheme.onSecondaryContainer
-        } else {
-            KptTheme.colorScheme.onSurface
-        },
-        border = BorderStroke(1.dp, KptTheme.colorScheme.outlineVariant).takeIf { !selected },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onPick)
-            .testTag(LoanApplicationTestTags.productRow(product.id)),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(KptTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-        ) {
-            Text(text = product.name, style = AppTypography.bodyLarge, modifier = Modifier.weight(1f))
-            if (selected) {
-                Icon(imageVector = AppIcons.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-            }
         }
     }
 }
@@ -716,6 +631,7 @@ internal object LoanApplicationTestTags {
     const val PRODUCT_LANDING = "loanApp:productLanding"
     const val PRODUCT_LIST = "loanApp:productList"
     const val PRODUCT_SEARCH = "loanApp:productSearch"
+    const val CONTINUE = "loanApp:continue"
     const val CHANGE_PRODUCT = "loanApp:changeProduct"
     const val CHANGE_PRODUCT_SHEET = "loanApp:changeProductSheet"
     const val CHANGE_PRODUCT_LIST = "loanApp:changeProductList"

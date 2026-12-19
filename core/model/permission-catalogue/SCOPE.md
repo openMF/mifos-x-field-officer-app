@@ -5,10 +5,10 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 160 | offered, behind its permission check |
+| Implemented | 162 | offered, behind its permission check |
 | Built, not gated | 0 | offered, but the permission check is not wired yet |
 | Planned | 19 | scheduled (ticket or PR) |
-| Backlog | 217 | belongs in the field app, not scheduled |
+| Backlog | 215 | belongs in the field app, not scheduled |
 | Not in this app | 340 | belongs in the web back office |
 | **Total** | **736** | |
 
@@ -17,8 +17,8 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Feature | Implemented | Built, not gated | Planned | Backlog | Not in this app | Total |
 |---|---:|---:|---:|---:|---:|---:|
 | CLIENT | 9 | 0 | 0 | 12 | 0 | 21 |
+| LOAN | 7 | 0 | 13 | 19 | 21 | 60 |
 | SAVINGSACCOUNT | 6 | 0 | 0 | 10 | 15 | 31 |
-| LOAN | 5 | 0 | 13 | 21 | 21 | 60 |
 | CENTER | 4 | 0 | 0 | 5 | 0 | 9 |
 | CLIENTNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
 | DOCUMENT | 4 | 0 | 0 | 0 | 0 | 4 |
@@ -239,7 +239,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | 0 | 0 | 0 | 2 | 0 | 2 |
 | likelihood | 0 | 0 | 0 | 0 | 1 | 1 |
 
-## Implemented (160)
+## Implemented (162)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -340,9 +340,11 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Income Statement | READ | `READ_Income Statement` |  |
 | LOAN | APPROVE | `APPROVE_LOAN` |  |
 | LOAN | CREATE | `CREATE_LOAN` |  |
+| LOAN | DELETE | `DELETE_LOAN` |  |
 | LOAN | DISBURSE | `DISBURSE_LOAN` |  |
 | LOAN | READ | `READ_LOAN` |  |
 | LOAN | REPAYMENT | `REPAYMENT_LOAN` |  |
+| LOAN | UPDATE | `UPDATE_LOAN` |  |
 | LOANCHARGE | CREATE | `CREATE_LOANCHARGE` |  |
 | LOANCHARGE | DELETE | `DELETE_LOANCHARGE` |  |
 | LOANCHARGE | UPDATE | `UPDATE_LOANCHARGE` |  |
@@ -428,7 +430,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | STANDINGINSTRUCTION | CREATE | `CREATE_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 | STANDINGINSTRUCTION | READ | `READ_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 
-## Backlog (217)
+## Backlog (215)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -517,7 +519,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | LOAN | ADJUST | `ADJUST_LOAN` |  |
 | LOAN | CHARGEOFF | `CHARGEOFF_LOAN` |  |
 | LOAN | CONTRACT_TERMINATION_UNDO | `CONTRACT_TERMINATION_UNDO_LOAN` |  |
-| LOAN | DELETE | `DELETE_LOAN` |  |
 | LOAN | DISBURSALLASTUNDO | `DISBURSALLASTUNDO_LOAN` |  |
 | LOAN | DISBURSALUNDO | `DISBURSALUNDO_LOAN` |  |
 | LOAN | DOWNPAYMENT | `DOWNPAYMENT_LOAN` |  |
@@ -531,7 +532,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | LOAN | UNDOWRITEOFF | `UNDOWRITEOFF_LOAN` |  |
 | LOAN | UNDO_REAGE | `UNDO_REAGE_LOAN` |  |
 | LOAN | UNDO_REAMORTIZE | `UNDO_REAMORTIZE_LOAN` |  |
-| LOAN | UPDATE | `UPDATE_LOAN` |  |
 | LOAN | UPDATELOANOFFICER | `UPDATELOANOFFICER_LOAN` |  |
 | LOAN | UPDATE_APPROVED_AMOUNT | `UPDATE_APPROVED_AMOUNT_LOAN` |  |
 | LOAN | WITHDRAW | `WITHDRAW_LOAN` |  |
