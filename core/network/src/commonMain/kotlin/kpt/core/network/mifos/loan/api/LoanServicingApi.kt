@@ -26,6 +26,7 @@ import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRe
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
+import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.loan.dto.GuarantorAccountTemplateDto
 import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanChargeOffTemplateDto
@@ -130,4 +131,10 @@ interface LoanServicingApi {
         @Path("loanId") loanId: Int,
         @Body loanDisburseRequest: LoanDisburseRequestDto,
     ): LoanDisburseResponseDto
+
+    /** Recovers unpaid balances from a loan's guarantors. */
+    @POST("loans/{loanId}?command=recoverGuarantees")
+    suspend fun recoverLoanGuarantees(
+        @Path("loanId") loanId: Int,
+    ): GenericResponse
 }

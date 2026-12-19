@@ -1,13 +1,13 @@
 # `feature/loan/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 95 tracked files — 68× `.kt`, 23× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 103 tracked files — 73× `.kt`, 26× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**68 Kotlin files** — 12 screen(s), 12 ViewModel(s).
+**73 Kotlin files** — 13 screen(s), 13 ViewModel(s).
 
-Screens: `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`, `NewLoanApplicationScreen`
+Screens: `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRecoverGuaranteesScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`, `NewLoanApplicationScreen`
 
-ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`, `NewLoanApplicationViewModel`
+ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRecoverGuaranteesViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`, `NewLoanApplicationViewModel`
 
 **Consumes:** `core/store/datatable`, `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
 
@@ -23,27 +23,10 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbu
 
 _Authored below this marker; regeneration never touches it._
 
-### Entity datatable checks in the new loan application
-
-The individual loan wizard (`newloan/`) asks for the datatables the chosen product's entity checks
-require. Fineract returns them in the loan template's `datatables` array, so no extra call is made and
-the forms are cached with the template.
-
-* `LoanTemplate.requiredDatatables()` (`core/data`) turns each table into a `DatatableForm`, leaving out
-  the primary key, `loan_id` and the audit timestamps.
-* The steps are Details, Terms, Schedule, one `DatatableStep` per form with fields, then Preview.
-  A form with no fields gets no step.
-* Next validates the current datatable step with `DatatableForm.validate`; submit validates every
-  form and lands on the first step with a refused field.
-* The payload carries one `DatatableEntry` per checked table, including tables with no fields, inside
-  the loan create request. Fineract rejects a loan with a missing checked entry, so the values cannot
-  be posted after creation.
-* The inputs are drawn by `DatatableFormFields` in `core/ui`. Datatable input is part of the draft.
-
-<!-- api-docs:begin module=feature/loan sha=507c1af52655be01b818eda95983d0f8310c8057 -->
+<!-- api-docs:begin module=feature/loan sha=a1584f48686c843c04a4e160611af2b7c9f20e47 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `507c1af52655` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `a1584f48686c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -116,6 +99,16 @@ data class LoanRescheduleFormRoute(val loanId: Int)
 Propose a reschedule. Reached from the reschedules list's "+".
 
 ```kotlin
+data class LoanRecoverGuaranteesRoute(val loanId: Int)
+```
+Recover unpaid balances from an active loan's guarantors.
+
+```kotlin
+fun NavController.navigateToLoanRecoverGuarantees(loanId: Int) =
+```
+Opens the recover-from-guarantor screen for loan `loanId`.
+
+```kotlin
 data class NewLoanApplicationRoute(val clientId: Int)
 ```
 Apply for a new INDIVIDUAL loan. Reached from the client's loan-accounts list "add account" affordance, whose whole chain was already ported and `null`-gated — the original's `clientLoanAccountsDestination(createAccount = …)` edge.
@@ -167,7 +160,7 @@ sealed class LoanProfileActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/loan/loanAccountProfile/components/LoanAccountProfileActionItem.kt` — all thirteen items, same titles, subtitles and icons.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:300</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:321</code></summary>
 
 ```kotlin
 }
@@ -183,5 +176,5 @@ private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, l
 
 ---
 
-_14 type(s), 8 function(s)/property(ies); 22 carry KDoc at source; 0 authored example(s); 1 live call site(s)._
+_15 type(s), 9 function(s)/property(ies); 24 carry KDoc at source; 0 authored example(s); 1 live call site(s)._
 <!-- api-docs:end -->

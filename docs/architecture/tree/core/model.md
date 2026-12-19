@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=15098853116479f02c094d99a145bba98a0f3b5c -->
+<!-- api-docs:begin module=core/model sha=c41c56183bf2fd63c113bb838e540191a02fb5ee -->
 ## API reference
 
-_Generated from `core/model` at tree `150988531164` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `c41c56183bf2` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -2341,9 +2341,8 @@ Server response to a create guarantor request.
     /** Adds a guarantor to a loan. */
     suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>
 
-    /**
-     * Move money between two accounts.
-     *
+    /** Recovers unpaid balances from a loan's guarantors. */
+    suspend fun recoverLoanGuarantees(loanId: Int): MutationResult<Unit>
 ```
 
 </details>
@@ -2362,9 +2361,8 @@ Request body for a guarantor.
     /** Adds a guarantor to a loan. */
     suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>
 
-    /**
-     * Move money between two accounts.
-     *
+    /** Recovers unpaid balances from a loan's guarantors. */
+    suspend fun recoverLoanGuarantees(loanId: Int): MutationResult<Unit>
 ```
 
 </details>
@@ -2639,7 +2637,7 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:208</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:213</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -3198,7 +3196,7 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:302</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:323</code></summary>
 
 ```kotlin
 private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
@@ -3529,7 +3527,7 @@ data class LoanWithAssociations(
 ```
 A loan with associations.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:131</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:139</code></summary>
 
 ```kotlin
 @Composable

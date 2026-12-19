@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
@@ -21,6 +22,7 @@ import kpt.core.model.objects.account.loan.loanWithAssociations.LoanStatus
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.feature.loan.profile.components.LoanProfileActionItem
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * The RENDERED proof of "absent, never inert" on this screen — the rule the whole port turns on,
@@ -174,5 +176,52 @@ class LoanProfileScreenUiTest {
         }
         onNodeWithText("Approved").assertIsDisplayed()
         onNodeWithText("Unknown").assertDoesNotExist()
+    }
+
+    @Test
+    fun recoverGuaranteesRowIsShownAndClickableForActiveLoanWhenPermitted() = runComposeUiTest {
+        val actions = mutableListOf<LoanProfileAction>()
+        setContent {
+            KptTheme {
+                LoanProfileContent(
+                    loan = loan,
+                    status = ScreenState.Content(LoanProfileStatus.ACTIVE),
+                    onAction = { actions += it },
+                    recoverGuaranteesAvailable = true,
+                )
+            }
+        }
+        onNodeWithTag(LoanProfileTestTags.RECOVER_GUARANTEES).assertIsDisplayed().performClick()
+        assertEquals(listOf<LoanProfileAction>(LoanProfileAction.OnRecoverGuaranteesClick), actions)
+    }
+
+    @Test
+    fun recoverGuaranteesRowIsHiddenWithoutPermissionOrWhenLoanNotActive() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                LoanProfileContent(
+                    loan = loan,
+                    status = ScreenState.Content(LoanProfileStatus.PENDING),
+                    onAction = {},
+                    recoverGuaranteesAvailable = true,
+                )
+            }
+        }
+        onNodeWithTag(LoanProfileTestTags.RECOVER_GUARANTEES).assertDoesNotExist()
+    }
+
+    @Test
+    fun recoverGuaranteesRowIsHiddenOnActiveLoanWhenPermissionIsAbsent() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                LoanProfileContent(
+                    loan = loan,
+                    status = ScreenState.Content(LoanProfileStatus.ACTIVE),
+                    onAction = {},
+                    recoverGuaranteesAvailable = false,
+                )
+            }
+        }
+        onNodeWithTag(LoanProfileTestTags.RECOVER_GUARANTEES).assertDoesNotExist()
     }
 }
