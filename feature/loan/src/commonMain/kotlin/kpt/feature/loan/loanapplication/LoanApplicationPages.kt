@@ -204,7 +204,7 @@ internal fun TermsPage(
             onAction,
         )
 
-        NumberField(LoanField.NOMINAL_INTEREST, Res.string.feature_loan_nominal, state, onAction)
+        NumberField(LoanField.NOMINAL_INTEREST, Res.string.feature_loan_nominal, state, onAction, suffix = "%")
         Dropdown(
             LoanField.NOMINAL_FREQUENCY,
             Res.string.feature_loan_nominal_frequency,
@@ -477,6 +477,7 @@ private fun NumberField(
     label: StringResource,
     state: LoanApplicationState,
     onAction: (LoanApplicationAction) -> Unit,
+    suffix: String? = null,
 ) {
     FieldGap()
     AppOutlinedTextField(
@@ -486,6 +487,10 @@ private fun NumberField(
         keyboardType = KeyboardType.Number,
         isError = field in state.errors,
         errorText = state.errorFor(field),
+        // The unit sits inside the field, right-aligned (design SoT: "%"/currency affix).
+        trailingIcon = suffix?.let { unit ->
+            { Text(text = unit, style = AppTypography.bodyMedium, color = KptTheme.colorScheme.onSurfaceVariant) }
+        },
         modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.number(field)),
     )
 }

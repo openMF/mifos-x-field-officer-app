@@ -10,6 +10,7 @@
 package kpt.feature.loan.loanapplication
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,7 +45,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
@@ -101,6 +105,7 @@ import kpt.feature.loan.generated.resources.feature_loanapp_modified_message
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
 import kpt.feature.loan.generated.resources.feature_loanapp_product_continue
+import kpt.feature.loan.generated.resources.feature_loanapp_step_count
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_clear
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_keep
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_message
@@ -168,13 +173,17 @@ internal fun LoanApplicationContent(
         AppScaffold(
             title = title,
             onBackPressed = { onAction(LoanApplicationAction.NavigateBack) },
+            actions = { if (state.step != LoanStep.PRODUCT) StepCountLabel(state) },
             modifier = modifier.testTag(LoanApplicationTestTags.SCREEN),
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // The product LANDING shows no stepper; the stepper (Details → … → Preview) appears
-                // only once a product is chosen. This is the whole point of "product first".
+                // only once a product is chosen. This is the whole point of "product first". The
+                // chip row carries the inline "Change product" button; the client-context row names
+                // whose application this is (design SoT).
                 if (state.step != LoanStep.PRODUCT) {
-                    StepHeader(state.step, state.stepperChips)
+                    StepHeader(state.step, state.stepperChips, onAction)
+                    ClientContextRow(state)
                 }
 
                 offeredDraft?.let {
@@ -216,7 +225,6 @@ internal fun LoanApplicationContent(
                 if (state.step == LoanStep.PRODUCT) {
                     ContinueBar(enabled = state.productChosen && state.canAdvance, onAction = onAction)
                 } else {
-                    ChangeProductRow(onAction)
                     StepFooter(state, onAction)
                     SaveAndExitButton(state, onAction)
                 }
@@ -325,19 +333,65 @@ private fun ChangeProductSheet(
     }
 }
 
-/** The in-stepper "Change product" affordance — opens the bottom sheet. */
+/** "Step X of N" in the top app bar (design SoT trailing label). */
 @Composable
-private fun ChangeProductRow(onAction: (LoanApplicationAction) -> Unit) {
-    TextButton(
-        onClick = { onAction(LoanApplicationAction.OpenChangeProduct) },
+private fun StepCountLabel(state: LoanApplicationState) {
+    val steps = state.steps
+    Text(
+        text = stringResource(Res.string.feature_loanapp_step_count, steps.indexOf(state.step) + 1, steps.size),
+        style = AppTypography.labelMedium,
+        color = KptTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(end = KptTheme.spacing.sm),
+    )
+}
+
+/**
+ * The slim client-context row — whose application this is (design SoT). Shown once the chosen
+ * product's template names the client (the wizard has no client until then).
+ */
+@Composable
+private fun ClientContextRow(state: LoanApplicationState) {
+    val name = state.template?.clientName?.takeIf { it.isNotBlank() } ?: return
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = KptTheme.spacing.md)
-            .testTag(LoanApplicationTestTags.CHANGE_PRODUCT),
+            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
     ) {
-        Text(stringResource(Res.string.feature_loanapp_change_product))
+        Box(
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(KptTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = name.initials(),
+                style = AppTypography.labelLarge,
+                color = KptTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = AppTypography.titleSmall,
+                color = KptTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            state.template?.clientAccountNo?.takeIf { it.isNotBlank() }?.let {
+                Text(
+                    text = it,
+                    style = AppTypography.bodySmall,
+                    color = KptTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
+
+/** First letters of up to two words — "Lakshmi Devi" -> "LD". */
+private fun String.initials(): String =
+    trim().split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
 
 /**
  * Changing product with input already entered: Keep current / Save as draft & switch / Switch &
@@ -463,28 +517,45 @@ private fun ApplicationDialogs(
 
 /** The step stepper — a horizontally scrollable row of chips, one per stepper step (not the landing). */
 @Composable
-private fun StepHeader(step: WizardStep, steps: List<WizardStep>) {
+private fun StepHeader(step: WizardStep, steps: List<WizardStep>, onAction: (LoanApplicationAction) -> Unit) {
     val current = steps.indexOf(step)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm)
-            .testTag(LoanApplicationTestTags.STEP_HEADER),
-        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        steps.forEachIndexed { index, wizardStep ->
-            val label = when (wizardStep) {
-                is LoanStep -> stringResource(wizardStep.label)
-                is DatatableStep -> wizardStep.table.humanized()
+        // The chips scroll; the "Change product" button is pinned to the right (design SoT chip row).
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState())
+                .testTag(LoanApplicationTestTags.STEP_HEADER),
+            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+        ) {
+            steps.forEachIndexed { index, wizardStep ->
+                val label = when (wizardStep) {
+                    is LoanStep -> stringResource(wizardStep.label)
+                    is DatatableStep -> wizardStep.table.humanized()
+                }
+                StepChip(
+                    label = label,
+                    status = when {
+                        index < current -> StepStatus.DONE
+                        index == current -> StepStatus.CURRENT
+                        else -> StepStatus.UPCOMING
+                    },
+                )
             }
-            StepChip(
-                label = label,
-                status = when {
-                    index < current -> StepStatus.DONE
-                    index == current -> StepStatus.CURRENT
-                    else -> StepStatus.UPCOMING
-                },
+        }
+        TextButton(
+            onClick = { onAction(LoanApplicationAction.OpenChangeProduct) },
+            modifier = Modifier.testTag(LoanApplicationTestTags.CHANGE_PRODUCT),
+        ) {
+            Text(
+                text = stringResource(Res.string.feature_loanapp_change_product),
+                style = AppTypography.labelMedium,
+                maxLines = 1,
             )
         }
     }
