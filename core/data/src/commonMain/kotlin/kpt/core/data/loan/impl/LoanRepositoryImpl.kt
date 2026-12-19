@@ -143,6 +143,20 @@ internal class LoanRepositoryImpl(
             ttl = AppStoreRegistry.Ttl.LOAN_PRODUCTS,
         )
 
+    override suspend fun prefetchProductTemplates(clientId: Int): Int {
+        // The product catalog is itself NETWORK_WITH_CACHE; freshOrCached pulls it (or the cache
+        // offline), then each product's template is warmed through the SAME per-key store + datatable
+        // path as loanTemplate(), so every product the officer could pick is already offline-ready.
+        val products = loanProductsStore.freshOrCached(Unit).orEmpty()
+        var warmed = 0
+        for (product in products) {
+            val productId = product.id ?: continue
+            // Best-effort per product: one product's failed template must not abort the rest.
+            if (runCatching { loanTemplate(clientId, productId) }.getOrNull() != null) warmed++
+        }
+        return warmed
+    }
+
     override suspend fun groupLoanTemplate(groupId: Int, productId: Int): GroupLoanTemplate? =
         groupLoanTemplateStore.freshOrCached(
             GetGroupLoansAccountTemplateKey(groupId = groupId, productId = productId),

@@ -121,6 +121,17 @@ class FakeLoanRepository(
         return individualLoanTemplate(productId)
     }
 
+    /** Clients the wizard asked to warm ALL product templates for (prefetchProductTemplates). */
+    val prefetchQueries: MutableList<Int> = mutableListOf()
+
+    /** Fake count the prefetch returns; a test can override to assert the warmed total. */
+    var prefetchWarmedCount: Int = 0
+
+    override suspend fun prefetchProductTemplates(clientId: Int): Int {
+        prefetchQueries += clientId
+        return prefetchWarmedCount
+    }
+
     /** Every (group, product) pair the template was asked for — proves the cascade re-asked. */
     val groupLoanTemplateQueries: MutableList<Pair<Int, Int>> = mutableListOf()
 
