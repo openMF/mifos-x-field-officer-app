@@ -1,9 +1,9 @@
 # `feature/loan/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 101 tracked files — 71× `.kt`, 26× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 103 tracked files — 73× `.kt`, 26× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**71 Kotlin files** — 13 screen(s), 13 ViewModel(s).
+**73 Kotlin files** — 13 screen(s), 13 ViewModel(s).
 
 Screens: `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRecoverGuaranteesScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`, `NewLoanApplicationScreen`
 
@@ -23,10 +23,10 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbu
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/loan sha=7afa3e3c2ad1187c80a212c032e9a1641d617445 -->
+<!-- api-docs:begin module=feature/loan sha=a1584f48686c843c04a4e160611af2b7c9f20e47 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `7afa3e3c2ad1` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `a1584f48686c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
