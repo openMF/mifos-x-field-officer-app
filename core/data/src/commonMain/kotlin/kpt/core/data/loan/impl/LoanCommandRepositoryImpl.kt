@@ -98,6 +98,20 @@ internal class LoanCommandRepositoryImpl(
             response.resourceId?.let { ingestLoan(it) }
         }.mapValue { }
 
+    /** The loan already has an id; re-ingest it so the edit is reflected. */
+    override suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit> =
+        online(input, endpoint = { api.modifyLoanApplication(loanId, it.toPayload()) }) {
+            ingestLoan(loanId)
+        }.mapValue { }
+
+    /**
+     * No local re-ingest: the application is gone, so re-reading it would 404. The officer leaves
+     * the (now invalid) detail on success, and the loan list re-fetches through its
+     * `NETWORK_WITH_CACHE` stream, where the deleted row no longer appears.
+     */
+    override suspend fun deleteApplication(loanId: Int): MutationResult<Unit> =
+        online(loanId, endpoint = { api.deleteLoanApplication(it) }).mapValue { }
+
     /**
      * Still answers a [Loan] for the caller's "created loan N" dialog, now built from Fineract's
      * `resourceId` — the body was decoded straight into a `Loan` before, which has no field for it, so

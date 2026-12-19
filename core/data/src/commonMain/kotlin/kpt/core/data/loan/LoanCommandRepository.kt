@@ -104,6 +104,21 @@ interface LoanCommandRepository {
      */
     suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit>
 
+    /**
+     * Modifies a Submitted-&-pending loan application (UPDATE_LOAN) — the same offline-resilient
+     * write path as [createLoanAccount]. Valid ONLY while the loan is Submitted & pending; that
+     * lifecycle gate is enforced by the permission-gated trigger that opens the modify wizard, never
+     * here. Re-ingests the loan on success so its summary reflects the edit.
+     */
+    suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit>
+
+    /**
+     * Deletes a Submitted-&-pending loan application (DELETE_LOAN). Valid ONLY while pending (same
+     * gating as [modifyApplication]); evicts the loan from the cache on success so the detail and
+     * list stop showing it.
+     */
+    suspend fun deleteApplication(loanId: Int): MutationResult<Unit>
+
     /** Opens a group loan account. */
     suspend fun createGroupLoanAccount(payload: GroupLoanPayload): MutationResult<Loan>
 

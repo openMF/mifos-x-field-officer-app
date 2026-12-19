@@ -114,6 +114,24 @@ class FakeLoanCommandRepository(
         return createLoanResult()
     }
 
+    /** Every (loanId, input) modification sent — a test asserts the PAYLOAD and the target loan. */
+    val modifications: MutableList<Pair<Int, LoanApplicationInput>> = mutableListOf()
+
+    override suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit> {
+        modifications += loanId to input
+        gate?.await()
+        return createLoanResult()
+    }
+
+    /** Every loanId deleted — a test asserts which pending application was removed. */
+    val deletions: MutableList<Int> = mutableListOf()
+
+    override suspend fun deleteApplication(loanId: Int): MutationResult<Unit> {
+        deletions += loanId
+        gate?.await()
+        return createLoanResult()
+    }
+
     /** Every group loan application sent — a test asserts the PAYLOAD, not merely a send. */
     val groupLoanApplications: MutableList<GroupLoanPayload> = mutableListOf()
 
