@@ -13,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.datatable.DatatableField
+import kpt.core.model.datatable.DatatableFieldType
+import kpt.core.model.datatable.DatatableForm
+import kpt.core.model.datatable.DatatableOption
 
 /*
  * @Preview siblings for the device-free CMP render tier: `AndroidComposablePreviewScanner`
@@ -46,6 +50,68 @@ internal fun NewLoanApplicationContentProductsLoadingPreview() {
         NewLoanApplicationContent(
             state = NewLoanApplicationState(clientId = 42),
             products = ScreenState.Loading,
+            onAction = {},
+        )
+    }
+}
+
+// Preview fixture: a sample entity datatable the loan product requires at creation. Fineract
+// datatable names, column labels and code values are SERVER content (not app copy) — the same
+// reason previewProducts above carries server strings. This fixture is the device-free proof that
+// the datatable step renders when the loaded template DOES carry one.
+// i18n:skip — preview fixtures below (server content)
+private const val PREVIEW_CONTACT_NAME = "Contact name"
+private const val PREVIEW_RELATIONSHIP = "Relationship"
+private const val PREVIEW_YEARS_KNOWN = "Years known"
+private const val PREVIEW_SPOUSE = "Spouse"
+private const val PREVIEW_PARENT = "Parent"
+private const val PREVIEW_SIBLING = "Sibling"
+
+private val previewDatatable = DatatableForm(
+    name = "DATOS_CONTACTO",
+    fields = listOf(
+        DatatableField(
+            name = "CONTACT_NAME",
+            label = PREVIEW_CONTACT_NAME,
+            type = DatatableFieldType.TEXT_LINE,
+            required = true,
+            maxLength = 120,
+            options = emptyList(),
+        ),
+        DatatableField(
+            name = "RELATIONSHIP_cd",
+            label = PREVIEW_RELATIONSHIP,
+            type = DatatableFieldType.CODE,
+            required = true,
+            maxLength = null,
+            options = listOf(
+                DatatableOption(id = 1, label = PREVIEW_SPOUSE),
+                DatatableOption(id = 2, label = PREVIEW_PARENT),
+                DatatableOption(id = 3, label = PREVIEW_SIBLING),
+            ),
+        ),
+        DatatableField(
+            name = "YEARS_KNOWN",
+            label = PREVIEW_YEARS_KNOWN,
+            type = DatatableFieldType.INTEGER,
+            required = false,
+            maxLength = null,
+            options = emptyList(),
+        ),
+    ),
+)
+
+@Preview
+@Composable
+internal fun NewLoanApplicationDatatableStepPreview() {
+    KptTheme {
+        NewLoanApplicationContent(
+            state = NewLoanApplicationState(
+                clientId = 42,
+                step = DatatableStep(previewDatatable.name),
+                datatables = listOf(previewDatatable),
+            ),
+            products = ScreenState.Content(previewProducts),
             onAction = {},
         )
     }

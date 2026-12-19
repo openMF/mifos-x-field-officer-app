@@ -9,27 +9,37 @@
  */
 package kpt.feature.loan.newloan
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
@@ -45,18 +55,23 @@ import kpt.core.base.ui.screen.ScreenStateCta
 import kpt.core.base.ui.screen.ScreenStateEmpty
 import kpt.core.base.ui.submit.FormDraftBanner
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
+import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.ui.components.AppProgressIndicatorOverlay
 import kpt.core.ui.components.AppStatusDialog
 import kpt.core.ui.components.AppTwoButtonRow
 import kpt.core.ui.components.ResultStatus
 import kpt.feature.loan.generated.resources.Res
 import kpt.feature.loan.generated.resources.feature_loan_application
+import kpt.feature.loan.generated.resources.feature_loan_application_back_home
 import kpt.feature.loan.generated.resources.feature_loan_application_created_message
 import kpt.feature.loan.generated.resources.feature_loan_application_created_title
 import kpt.feature.loan.generated.resources.feature_loan_application_failure_title
 import kpt.feature.loan.generated.resources.feature_loan_application_no_products
 import kpt.feature.loan.generated.resources.feature_loan_application_no_products_title
+import kpt.feature.loan.generated.resources.feature_loan_application_saved_offline_message
+import kpt.feature.loan.generated.resources.feature_loan_application_saved_offline_title
 import kpt.feature.loan.generated.resources.feature_loan_back
 import kpt.feature.loan.generated.resources.feature_loan_cancel
 import kpt.feature.loan.generated.resources.feature_loan_dialog_continue
@@ -64,7 +79,6 @@ import kpt.feature.loan.generated.resources.feature_loan_next
 import kpt.feature.loan.generated.resources.feature_loan_retry
 import kpt.feature.loan.generated.resources.feature_loan_select_date
 import kpt.feature.loan.generated.resources.feature_loan_step_details
-import kpt.feature.loan.generated.resources.feature_loan_step_of
 import kpt.feature.loan.generated.resources.feature_loan_step_preview
 import kpt.feature.loan.generated.resources.feature_loan_step_schedule
 import kpt.feature.loan.generated.resources.feature_loan_step_terms
@@ -127,85 +141,141 @@ internal fun NewLoanApplicationContent(
     modifier: Modifier = Modifier,
     offeredDraft: SavedFormDraft? = null,
 ) {
-    AppScaffold(
-        title = stringResource(Res.string.feature_loan_application),
-        // Back on the top bar leaves the WIZARD; the footer's Back walks a step. The original wired
-        // both to the same callback, so the top bar abandoned a four-page form without warning on
-        // what looked like a step-back.
-        onBackPressed = { onAction(NewLoanApplicationAction.NavigateBack) },
-        modifier = modifier.testTag(NewLoanApplicationTestTags.SCREEN),
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            StepHeader(state.step, state.steps)
-            offeredDraft?.let {
-                FormDraftBanner(
-                    failureReason = it.errorMessage,
-                    onResume = { onAction(NewLoanApplicationAction.ResumeDraft) },
-                    onDiscard = { onAction(NewLoanApplicationAction.DiscardDraft) },
-                    modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
-                    resumeOnly = it.status == SubmitOutboxStatus.DRAFT,
-                )
-            }
-
-            ScreenContent(
-                state = products,
-                onRetry = { onAction(NewLoanApplicationAction.OnRetryProducts) },
-                // An office with no product catalogue hits this BEFORE any field is drawn, so the
-                // shared default ("Nothing here yet") would leave an officer staring at a blank
-                // form with no stated cause and no next step. Name the cause, offer the recourse.
-                empty = {
-                    DefaultEmptyContent(
-                        config = ScreenStateEmpty(
-                            title = stringResource(Res.string.feature_loan_application_no_products_title),
-                            message = stringResource(Res.string.feature_loan_application_no_products),
-                            cta = ScreenStateCta(
-                                label = stringResource(Res.string.feature_loan_retry),
-                                onClick = { onAction(NewLoanApplicationAction.OnRetryProducts) },
-                            ),
-                        ),
+    // A submitted or offline-queued application replaces the whole wizard with a terminal full-screen
+    // result (design SoT mockups 09/10). A server REJECTION does not — it stays a dialog over the form.
+    state.result?.let { result ->
+        ApplicationResultPage(result, onAction, modifier)
+        return
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppScaffold(
+            title = stringResource(Res.string.feature_loan_application),
+            // Back on the top bar leaves the WIZARD; the footer's Back walks a step. The original wired
+            // both to the same callback, so the top bar abandoned a four-page form without warning on
+            // what looked like a step-back.
+            onBackPressed = { onAction(NewLoanApplicationAction.NavigateBack) },
+            modifier = modifier.testTag(NewLoanApplicationTestTags.SCREEN),
+        ) { padding ->
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                StepHeader(state.step, state.steps)
+                offeredDraft?.let {
+                    FormDraftBanner(
+                        failureReason = it.errorMessage,
+                        onResume = { onAction(NewLoanApplicationAction.ResumeDraft) },
+                        onDiscard = { onAction(NewLoanApplicationAction.DiscardDraft) },
+                        modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
+                        resumeOnly = it.status == SubmitOutboxStatus.DRAFT,
                     )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = KptTheme.spacing.md)
-                    .testTag(NewLoanApplicationTestTags.CONTENT),
-            ) { productOptions, _ ->
-                when (val step = state.step) {
-                    LoanStep.DETAILS -> DetailsPage(state, productOptions, onAction)
-                    LoanStep.TERMS -> TermsPage(state, onAction)
-                    LoanStep.SCHEDULE -> SchedulePage(state, onAction)
-                    is DatatableStep -> DatatablePage(state, step.table, onAction)
-                    LoanStep.PREVIEW -> PreviewPage(state, onAction)
                 }
-            }
 
-            StepFooter(state, onAction)
-            SaveAndExitButton(state, onAction)
+                ScreenContent(
+                    state = products,
+                    onRetry = { onAction(NewLoanApplicationAction.OnRetryProducts) },
+                    // An office with no product catalogue hits this BEFORE any field is drawn, so the
+                    // shared default ("Nothing here yet") would leave an officer staring at a blank
+                    // form with no stated cause and no next step. Name the cause, offer the recourse.
+                    empty = {
+                        DefaultEmptyContent(
+                            config = ScreenStateEmpty(
+                                title = stringResource(Res.string.feature_loan_application_no_products_title),
+                                message = stringResource(Res.string.feature_loan_application_no_products),
+                                cta = ScreenStateCta(
+                                    label = stringResource(Res.string.feature_loan_retry),
+                                    onClick = { onAction(NewLoanApplicationAction.OnRetryProducts) },
+                                ),
+                            ),
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = KptTheme.spacing.md)
+                        .testTag(NewLoanApplicationTestTags.CONTENT),
+                ) { productOptions, _ ->
+                    when (val step = state.step) {
+                        LoanStep.DETAILS -> DetailsPage(state, productOptions, onAction)
+                        LoanStep.TERMS -> TermsPage(state, onAction)
+                        LoanStep.SCHEDULE -> SchedulePage(state, onAction)
+                        is DatatableStep -> DatatablePage(state, step.table, onAction)
+                        LoanStep.PREVIEW -> PreviewPage(state, onAction)
+                    }
+                }
+
+                StepFooter(state, onAction)
+                SaveAndExitButton(state, onAction)
+            }
+        }
+        if (state.isSubmitting) {
+            AppProgressIndicatorOverlay(
+                modifier = Modifier.fillMaxSize().testTag(NewLoanApplicationTestTags.SUBMITTING),
+            )
         }
     }
 
     state.activeDatePicker?.let { which -> ApplicationDatePicker(which, state, onAction) }
 
-    when (val dialog = state.dialogState) {
-        null -> Unit
-        NewLoanApplicationState.DialogState.Created -> AppStatusDialog(
-            status = ResultStatus.SUCCESS,
-            btnText = stringResource(Res.string.feature_loan_dialog_continue),
-            onConfirm = { onAction(NewLoanApplicationAction.NavigateBack) },
-            onDismissRequest = { onAction(NewLoanApplicationAction.NavigateBack) },
-            successTitle = stringResource(Res.string.feature_loan_application_created_title),
-            successMessage = stringResource(Res.string.feature_loan_application_created_message),
-            failureTitle = stringResource(Res.string.feature_loan_application_failure_title),
-            failureMessage = "",
-            modifier = Modifier.fillMaxSize().testTag(NewLoanApplicationTestTags.STATUS_DIALOG),
-        )
+    ApplicationDialogs(state.dialogState, onAction)
+}
 
+/**
+ * The terminal, full-screen result (design SoT mockups 09/10): a submitted application awaiting
+ * approval, or one saved on this phone to send on reconnect. Both are SUCCESS states — the officer's
+ * work is safely captured either way. Rendered full-screen (fillMaxSize), replacing the wizard; the
+ * summary-card + tonal status chip of the mockups are tuned on-device (design-conformance in-motion).
+ */
+@Composable
+private fun ApplicationResultPage(
+    result: ApplicationResult,
+    onAction: (NewLoanApplicationAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val submitted = result is ApplicationResult.Submitted
+    AppStatusDialog(
+        status = ResultStatus.SUCCESS,
+        btnText = stringResource(Res.string.feature_loan_application_back_home),
+        onConfirm = { onAction(NewLoanApplicationAction.NavigateBack) },
+        onDismissRequest = { onAction(NewLoanApplicationAction.NavigateBack) },
+        successTitle = stringResource(
+            if (submitted) {
+                Res.string.feature_loan_application_created_title
+            } else {
+                Res.string.feature_loan_application_saved_offline_title
+            },
+        ),
+        successMessage = stringResource(
+            if (submitted) {
+                Res.string.feature_loan_application_created_message
+            } else {
+                Res.string.feature_loan_application_saved_offline_message
+            },
+        ),
+        failureTitle = stringResource(Res.string.feature_loan_application_failure_title),
+        failureMessage = "",
+        modifier = modifier
+            .fillMaxSize()
+            .testTag(
+                if (submitted) {
+                    NewLoanApplicationTestTags.SUBMITTED
+                } else {
+                    NewLoanApplicationTestTags.SAVED_OFFLINE
+                },
+            ),
+    )
+}
+
+/** The server-rejection dialog shown OVER the wizard — the form is kept so four pages are not lost. */
+@Composable
+private fun ApplicationDialogs(
+    dialog: NewLoanApplicationState.DialogState?,
+    onAction: (NewLoanApplicationAction) -> Unit,
+) {
+    when (dialog) {
+        null -> Unit
         is NewLoanApplicationState.DialogState.Failed -> AppStatusDialog(
             status = ResultStatus.FAILURE,
             btnText = stringResource(Res.string.feature_loan_dialog_continue),
-            // Dismiss, keeping every value. A rejected application is four pages to retype, and
-            // the original replaced the whole wizard with an error screen.
+            // Dismiss, keeping every value. A rejected application is four pages to retype, and the
+            // original replaced the whole wizard with an error screen.
             onConfirm = { onAction(NewLoanApplicationAction.CloseDialog) },
             onDismissRequest = { onAction(NewLoanApplicationAction.CloseDialog) },
             successTitle = stringResource(Res.string.feature_loan_application_created_title),
@@ -224,29 +294,76 @@ internal fun NewLoanApplicationContent(
     }
 }
 
-/** Which of the [steps] this is, named — a bare progress bar does not say where you are. */
+/**
+ * The step stepper — a horizontally scrollable row of chips, one per [steps] entry. A passed step is
+ * tonal with a leading check, the step in hand is filled in `primary`, and a step still ahead is an
+ * outline. A bare progress bar said how FAR along the officer was without naming WHICH steps remain;
+ * the chips name every step and read at a glance in the field.
+ */
 @Composable
 private fun StepHeader(step: WizardStep, steps: List<WizardStep>) {
-    val position = steps.indexOf(step) + 1
-    val name = when (step) {
-        is LoanStep -> stringResource(step.label)
-        is DatatableStep -> step.table.humanized()
-    }
-    Column(
+    val current = steps.indexOf(step)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
             .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm)
             .testTag(NewLoanApplicationTestTags.STEP_HEADER),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
     ) {
-        Text(
-            text = stringResource(Res.string.feature_loan_step_of, position, steps.size, name),
-            style = AppTypography.labelLarge,
-        )
-        LinearProgressIndicator(
-            progress = { position.toFloat() / steps.size },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        steps.forEachIndexed { index, wizardStep ->
+            val label = when (wizardStep) {
+                is LoanStep -> stringResource(wizardStep.label)
+                is DatatableStep -> wizardStep.table.humanized()
+            }
+            StepChip(
+                label = label,
+                status = when {
+                    index < current -> StepStatus.DONE
+                    index == current -> StepStatus.CURRENT
+                    else -> StepStatus.UPCOMING
+                },
+            )
+        }
+    }
+}
+
+/** How a [StepChip] reads: a passed step, the step in hand, or one still ahead. */
+private enum class StepStatus { DONE, CURRENT, UPCOMING }
+
+/** One step as an M3 chip — filled for the current step, tonal + check for a passed one, outline ahead. */
+@Composable
+private fun StepChip(label: String, status: StepStatus) {
+    val container = when (status) {
+        StepStatus.CURRENT -> KptTheme.colorScheme.primary
+        StepStatus.DONE -> KptTheme.colorScheme.secondaryContainer
+        StepStatus.UPCOMING -> KptTheme.colorScheme.surface
+    }
+    val content = when (status) {
+        StepStatus.CURRENT -> KptTheme.colorScheme.onPrimary
+        StepStatus.DONE -> KptTheme.colorScheme.onSecondaryContainer
+        StepStatus.UPCOMING -> KptTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(
+        shape = RoundedCornerShape(percent = 50),
+        color = container,
+        contentColor = content,
+        border = BorderStroke(1.dp, KptTheme.colorScheme.outline).takeIf { status == StepStatus.UPCOMING },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
+        ) {
+            if (status == StepStatus.DONE) {
+                Icon(
+                    imageVector = AppIcons.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Text(text = label, style = AppTypography.labelMedium, maxLines = 1)
+        }
     }
 }
 
@@ -376,6 +493,9 @@ internal object NewLoanApplicationTestTags {
     const val BACK = "newLoan:back"
     const val NEXT = "newLoan:next"
     const val STATUS_DIALOG = "newLoan:statusDialog"
+    const val SUBMITTED = "newLoan:submitted"
+    const val SAVED_OFFLINE = "newLoan:savedOffline"
+    const val SUBMITTING = "newLoan:submitting"
     const val PRODUCT = "newLoan:product"
     const val EXTERNAL_ID = "newLoan:externalId"
     const val SUBMITTED_ON = "newLoan:submittedOn"

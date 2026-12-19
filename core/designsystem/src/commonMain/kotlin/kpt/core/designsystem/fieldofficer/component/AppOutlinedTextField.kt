@@ -65,6 +65,26 @@ import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * The app's outlined-field colors — ONE M3-correct source for every text field, date field and
+ * dropdown in the field-officer design system.
+ *
+ * The focus affordance is load-bearing: the border is [KptTheme] `primary` while the field is
+ * focused, `outline` while it is idle and `error` when invalid, with the label, leading icon and
+ * cursor following — so a tapped field is visibly distinct from an idle one. Every field previously
+ * set BOTH the focused and unfocused border to `secondaryContainer`, so focusing a field produced
+ * no visible change at all and the whole form read as flat.
+ */
+@Composable
+fun appOutlinedFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = KptTheme.colorScheme.primary,
+    unfocusedBorderColor = KptTheme.colorScheme.outline,
+    errorBorderColor = KptTheme.colorScheme.error,
+    focusedLabelColor = KptTheme.colorScheme.primary,
+    focusedLeadingIconColor = KptTheme.colorScheme.primary,
+    cursorColor = KptTheme.colorScheme.primary,
+)
+
 /** Outlined text field over a [TextFieldValue], with an optional leading icon and error text. */
 @Composable
 fun AppOutlinedTextField(
@@ -119,10 +139,7 @@ fun AppOutlinedTextField(
                 )
             }
         },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
     )
 }
 
@@ -241,10 +258,7 @@ fun AppOutlinedTextField(
         maxLines = maxLines,
         interactionSource = interactionSource,
         shape = OutlinedTextFieldDefaults.shape,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
     )
 }
 
@@ -266,10 +280,7 @@ fun AppOutlinedTextField(
     enabled: Boolean = true,
 ) {
     OutlinedTextField(
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -381,10 +392,7 @@ fun AppDatePickerTextField(
 ) {
     OutlinedTextField(
         enabled = enabled,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
         value = value,
         onValueChange = { },
         label = { Text(text = label?.let { label } ?: "") },
@@ -434,11 +442,7 @@ fun AppOutlinedTextField(
     label: String,
     modifier: Modifier = Modifier,
     shape: Shape = DesignToken.shapes.medium,
-    colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        errorBorderColor = KptTheme.colorScheme.error,
-    ),
+    colors: TextFieldColors = appOutlinedFieldColors(),
     textStyle: TextStyle = AppTypography.bodyLarge,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     config: AppTextFieldConfig = AppTextFieldConfig(),

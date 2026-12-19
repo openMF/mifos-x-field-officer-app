@@ -15,8 +15,12 @@ import kpt.core.base.data.annotation.RepositoryBinding
 import kpt.core.base.store.screen.FetchPolicy
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.asScreenStream
+import kpt.core.common.utils.Constants
 import kpt.core.data.loan.LoanRepository
+import kpt.core.data.loan.forProduct
 import kpt.core.data.util.freshOrCached
+import kpt.core.model.datatable.DataTable
+import kpt.core.model.datatable.EntityDatatableCheck
 import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
@@ -50,6 +54,9 @@ internal class LoanRepositoryImpl(
     @FromStore(AppStoreIds.LoanProducts) private val loanProductsStore: Store<Unit, List<LoanProducts>>,
     @FromStore(AppStoreIds.LoanGetGroupLoansAccountTemplate)
     private val groupLoanTemplateStore: Store<GetGroupLoansAccountTemplateKey, GroupLoanTemplate>,
+    @FromStore(AppStoreIds.DataTables) private val dataTableStore: Store<String, List<DataTable>>,
+    @FromStore(AppStoreIds.EntityDatatableChecks)
+    private val entityDatatableChecksStore: Store<Unit, List<EntityDatatableCheck>>,
 ) : LoanRepository {
 
     // NETWORK_WITH_CACHE, not the CACHE_FIRST_SWR default: SWR's read path is
@@ -141,8 +148,18 @@ internal class LoanRepositoryImpl(
             GetGroupLoansAccountTemplateKey(groupId = groupId, productId = productId),
         )
 
-    override suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate? =
-        templateStore.freshOrCached(LoanTemplateKey(clientId = clientId, productId = productId))
+    override suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate? {
+        val template = templateStore.freshOrCached(
+            LoanTemplateKey(clientId = clientId, productId = productId),
+        ) ?: return null
+        // Offline-first: the m_loan datatables and the entity-datatable checks each come through
+        // their OWN Store (cached + synced), never a raw call — so a loan can be started with the
+        // RIGHT datatables for the product out of signal. Fail-open: no checks keeps every datatable
+        // (the server, not the client, is the authority on which a loan needs).
+        val datatables = dataTableStore.freshOrCached(Constants.DATA_TABLE_NAME_LOANS).orEmpty()
+        val checks = entityDatatableChecksStore.freshOrCached(Unit).orEmpty()
+        return template.copy(dataTables = datatables.forProduct(checks, productId))
+    }
 
     override fun loanReschedulesStream(
         loanId: Int,

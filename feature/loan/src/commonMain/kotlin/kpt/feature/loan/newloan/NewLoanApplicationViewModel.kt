@@ -424,23 +424,29 @@ internal class NewLoanApplicationViewModel(
             when (val result = commands.createLoanAccount(payload).offlineWhenUnsent()) {
                 is MutationResult.Applied -> {
                     draft.clear()
+                    // Full-screen success (mockup 09), awaiting approval — not a dialog.
                     mutableStateFlow.value = state.copy(
                         isSubmitting = false,
-                        dialogState = NewLoanApplicationState.DialogState.Created,
+                        result = ApplicationResult.Submitted,
                     )
                 }
 
-                // Offline: kept automatically, sent on reconnect.
                 is MutationResult.Blocked -> {
-                    if (result.isOffline) keepDraft(payload, failure = null)
-                    mutableStateFlow.value = state.copy(
-                        isSubmitting = false,
-                        dialogState = NewLoanApplicationState.DialogState.Failed(
-                            if (result.reason == BlockReason.OFFLINE) OFFLINE_MSG else FAILED_MSG,
-                            offline = result.isOffline,
-                            draftSaved = result.isOffline,
-                        ),
-                    )
+                    // Offline → queued (offlineWhenUnsent), kept on this phone, sent on reconnect:
+                    // a full-screen terminal state (mockup 10), NOT a failure dialog. A non-offline
+                    // block (the server refused) stays a dismissible dialog so the form is not lost.
+                    if (result.isOffline) {
+                        keepDraft(payload, failure = null)
+                        mutableStateFlow.value = state.copy(
+                            isSubmitting = false,
+                            result = ApplicationResult.SavedOffline,
+                        )
+                    } else {
+                        mutableStateFlow.value = state.copy(
+                            isSubmitting = false,
+                            dialogState = NewLoanApplicationState.DialogState.Failed(FAILED_MSG),
+                        )
+                    }
                 }
 
                 is MutationResult.Failed -> {
@@ -528,7 +534,6 @@ internal class NewLoanApplicationViewModel(
         const val INDIVIDUAL_LOAN_TYPE = "individual"
 
         const val STATE_TIMEOUT_MS = 5_000L
-        const val OFFLINE_MSG = "No connection — the application was not submitted."
         const val FAILED_MSG = "Could not submit this loan application."
     }
 }
@@ -704,6 +709,18 @@ internal sealed interface WizardStep
 /** The page for the checked datatable [table], e.g. `DATOS_CONTACTO`. */
 internal data class DatatableStep(val table: String) : WizardStep
 
+/**
+ * A terminal, full-screen result that supersedes the wizard (design SoT mockups 09/10). A server
+ * REJECTION is NOT one of these — it stays a dismissible dialog so the four-page form is not lost.
+ */
+internal sealed interface ApplicationResult {
+    /** Created on the server — the full-screen success, awaiting approval (mockup 09). */
+    data object Submitted : ApplicationResult
+
+    /** No connection — queued on this phone (offlineWhenUnsent) and sent on reconnect (mockup 10). */
+    data object SavedOffline : ApplicationResult
+}
+
 /** Why a schedule preview could not be shown. Distinct from a SUBMIT failure. */
 internal sealed interface ScheduleError {
     data object Offline : ScheduleError
@@ -741,14 +758,21 @@ internal data class NewLoanApplicationState(
     val datatableValues: Map<String, Map<String, String>> = emptyMap(),
     /** Refused fields by datatable name, then field name. */
     val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    /** When non-null, the wizard is replaced by a terminal full-screen result (mockups 09/10). */
+    val result: ApplicationResult? = null,
 ) {
-    /** The wizard's pages: Details, Terms, Schedule, one per datatable with fields to fill, then Preview. */
+    /**
+     * The wizard's pages: Details, Terms, one page per datatable with fields to fill, Schedule, then
+     * Preview. The product's required datatables come BEFORE Schedule (design SoT): the officer
+     * completes every product input, then sees the server-computed schedule, then reviews. The
+     * schedule itself needs only the terms, so computing it after the datatables is correct.
+     */
     val steps: List<WizardStep>
         get() = buildList {
             add(LoanStep.DETAILS)
             add(LoanStep.TERMS)
-            add(LoanStep.SCHEDULE)
             datatables.filter { it.fields.isNotEmpty() }.forEach { add(DatatableStep(it.name)) }
+            add(LoanStep.SCHEDULE)
             add(LoanStep.PREVIEW)
         }
 
@@ -780,8 +804,6 @@ internal data class NewLoanApplicationState(
     val canSaveDraft: Boolean get() = selections[LoanField.PRODUCT] != null && !isSubmitting
 
     sealed interface DialogState {
-        data object Created : DialogState
-
         /** [draftSaved] = kept (offline automatically, or "Save as draft"), in Sync & Drafts. */
         data class Failed(val msg: String, val offline: Boolean = false, val draftSaved: Boolean = false) : DialogState
     }

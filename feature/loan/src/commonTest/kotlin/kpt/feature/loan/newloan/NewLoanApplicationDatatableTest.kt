@@ -74,17 +74,18 @@ class NewLoanApplicationDatatableTest {
     )
 
     @Test
-    fun `checked datatables with fields become steps between the schedule and the preview`() = runTest(dispatcher) {
+    fun `checked datatables with fields become steps between the terms and the schedule`() = runTest(dispatcher) {
         val vm = viewModel()
         chooseProduct(vm)
 
+        // Design SoT: the product's datatables come BEFORE Schedule — all product input, then schedule.
         assertEquals(
             listOf(
                 LoanStep.DETAILS,
                 LoanStep.TERMS,
-                LoanStep.SCHEDULE,
                 DatatableStep(DIRECCION),
                 DatatableStep(CONTACTO),
+                LoanStep.SCHEDULE,
                 LoanStep.PREVIEW,
             ),
             vm.stateFlow.value.steps,
@@ -152,7 +153,7 @@ class NewLoanApplicationDatatableTest {
         chooseProduct(vm)
         next(vm, times = 3)
         fillDireccion(vm)
-        next(vm, times = 2)
+        next(vm, times = 3) // datatables now precede Schedule, so Preview is one step further
         assertEquals(LoanStep.PREVIEW, vm.stateFlow.value.step)
 
         vm.trySendAction(NewLoanApplicationAction.OnSubmit)
@@ -180,7 +181,7 @@ class NewLoanApplicationDatatableTest {
         chooseProduct(vm)
         next(vm, times = 3)
         fillDireccion(vm)
-        next(vm, times = 2)
+        next(vm, times = 3) // datatables now precede Schedule, so Preview is one step further
 
         edit(vm, DIRECCION, "REGION", " ")
         vm.trySendAction(NewLoanApplicationAction.OnSubmit)
@@ -213,7 +214,7 @@ class NewLoanApplicationDatatableTest {
         chooseProduct(offline)
         next(offline, times = 3)
         fillDireccion(offline)
-        next(offline, times = 2)
+        next(offline, times = 3) // datatables now precede Schedule, so Preview is one step further
         offline.trySendAction(NewLoanApplicationAction.OnSubmit)
         advanceUntilIdle()
 
@@ -236,7 +237,7 @@ class NewLoanApplicationDatatableTest {
         offline.trySendAction(NewLoanApplicationAction.OnNumberChanged(LoanField.PRINCIPAL, "12345"))
         next(offline, times = 3)
         fillDireccion(offline)
-        next(offline, times = 2)
+        next(offline, times = 3) // datatables now precede Schedule, so Preview is one step further
         offline.trySendAction(NewLoanApplicationAction.OnSubmit)
         advanceUntilIdle()
 
@@ -265,7 +266,7 @@ class NewLoanApplicationDatatableTest {
         chooseProduct(offline)
         next(offline, times = 3)
         fillDireccion(offline)
-        next(offline, times = 2)
+        next(offline, times = 3) // datatables now precede Schedule, so Preview is one step further
         offline.trySendAction(NewLoanApplicationAction.OnSubmit)
         advanceUntilIdle()
 

@@ -558,19 +558,40 @@ class NewLoanApplicationViewModelTest {
     }
 
     @Test
-    fun `offline is reported as offline, not as a failure`() = runTest(dispatcher) {
+    fun `offline submit is kept on this phone as a full-screen saved state, not a failure`() = runTest(dispatcher) {
+        val drafts = FakeFormDraftRepository()
         val vm = viewModel(
             commands = FakeLoanCommandRepository(
                 createLoanResult = { MutationResult.Blocked(BlockReason.OFFLINE) },
             ),
+            drafts = drafts,
         )
         chooseProduct(vm)
         advanceSteps(vm, 3)
         vm.trySendAction(NewLoanApplicationAction.OnSubmit)
         advanceUntilIdle()
 
-        val dialog = assertIs<NewLoanApplicationState.DialogState.Failed>(vm.stateFlow.value.dialogState)
-        assertTrue(dialog.msg.contains("connection"), dialog.msg)
+        // Offline → queued (offlineWhenUnsent) + kept on this phone: the terminal full-screen
+        // "saved_offline" state (mockup 10), NOT a failure dialog.
+        assertEquals(ApplicationResult.SavedOffline, vm.stateFlow.value.result)
+        assertNull(vm.stateFlow.value.dialogState)
+        assertTrue(drafts.saved.value.isNotEmpty(), "the offline application is kept to send on reconnect")
+    }
+
+    @Test
+    fun `a submitted application clears the draft and shows the full-screen success`() = runTest(dispatcher) {
+        val drafts = FakeFormDraftRepository()
+        val commands = FakeLoanCommandRepository()
+        val vm = viewModel(commands = commands, drafts = drafts)
+        chooseProduct(vm)
+        advanceSteps(vm, 3)
+        vm.trySendAction(NewLoanApplicationAction.OnSubmit)
+        advanceUntilIdle()
+
+        assertEquals(1, commands.loanApplications.size)
+        // Full-screen success (mockup 09), awaiting approval — not a dialog.
+        assertEquals(ApplicationResult.Submitted, vm.stateFlow.value.result)
+        assertNull(vm.stateFlow.value.dialogState)
     }
 
     @Test

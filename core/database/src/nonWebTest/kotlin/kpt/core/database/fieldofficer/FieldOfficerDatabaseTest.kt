@@ -69,6 +69,7 @@ class FieldOfficerDatabaseTest {
         // 20: added `offline_records` + `sync_jobs` (Offline sync). Additive AutoMigration.
         // 21: added `own_servers` (the officer's own servers, D2a). Additive AutoMigration.
         // 22: `checker_tasks` + clientId / clientName / loanId / savingsAccountNo. Additive AutoMigration.
-        assertEquals(22, AppDatabase.VERSION)
+        // 23: added `EntityDatatableCheck` (which m_loan datatable a product requires). Additive AutoMigration.
+        assertEquals(23, AppDatabase.VERSION)
     }
 }

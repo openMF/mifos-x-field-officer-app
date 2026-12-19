@@ -356,6 +356,13 @@
     -->
     <string name="feature_loan_application_no_products_title">No loan products</string>
     <string name="feature_loan_application_no_products">This office has no loan products set up yet, so there is nothing to apply for. An administrator has to add one first.</string>
+    <string name="feature_loan_application_pending_chip">Pending approval</string>
+    <string name="feature_loan_application_view">View application</string>
+    <string name="feature_loan_application_back_home">Back to home</string>
+    <string name="feature_loan_application_saved_offline_title">Saved on this phone</string>
+    <string name="feature_loan_application_saved_offline_message">This application will be sent automatically when you reconnect.</string>
+    <string name="feature_loan_application_saved_offline_chip">Pending to send</string>
+    <string name="feature_loan_application_view_drafts">View drafts</string>
     <string name="feature_loan_summary_requested_amount">Requested Amount</string>
     <string name="feature_loan_summary_approved_amount">Approved Amount</string>
 </resources>
