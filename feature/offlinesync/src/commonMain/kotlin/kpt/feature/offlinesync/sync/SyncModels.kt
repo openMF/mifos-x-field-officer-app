@@ -34,7 +34,9 @@ fun SubmitOutboxStatus.toChangeStatus(): ChangeStatus? = when (this) {
     SubmitOutboxStatus.PENDING -> ChangeStatus.WAITING
     SubmitOutboxStatus.RETRYING -> ChangeStatus.SENDING
     SubmitOutboxStatus.FAILED -> ChangeStatus.FAILED
-    SubmitOutboxStatus.SUBMITTED -> null
+    // SUBMITTED is never listed; a resume-only DRAFT is a saved form, not a change being synced —
+    // the officer resumes it from its own screen (the form's draft banner), not from this list.
+    SubmitOutboxStatus.SUBMITTED, SubmitOutboxStatus.DRAFT -> null
 }
 
 /**

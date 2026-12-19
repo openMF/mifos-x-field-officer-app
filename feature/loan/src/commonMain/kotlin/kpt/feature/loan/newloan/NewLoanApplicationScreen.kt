@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.base.store.submit.draft.SavedFormDraft
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.generated.resources.draft_save
@@ -135,13 +136,14 @@ internal fun NewLoanApplicationContent(
         modifier = modifier.testTag(NewLoanApplicationTestTags.SCREEN),
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            StepHeader(state.step)
+            StepHeader(state.step, state.steps)
             offeredDraft?.let {
                 FormDraftBanner(
                     failureReason = it.errorMessage,
                     onResume = { onAction(NewLoanApplicationAction.ResumeDraft) },
                     onDiscard = { onAction(NewLoanApplicationAction.DiscardDraft) },
                     modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
+                    resumeOnly = it.status == SubmitOutboxStatus.DRAFT,
                 )
             }
 
@@ -169,15 +171,17 @@ internal fun NewLoanApplicationContent(
                     .padding(horizontal = KptTheme.spacing.md)
                     .testTag(NewLoanApplicationTestTags.CONTENT),
             ) { productOptions, _ ->
-                when (state.step) {
+                when (val step = state.step) {
                     LoanStep.DETAILS -> DetailsPage(state, productOptions, onAction)
                     LoanStep.TERMS -> TermsPage(state, onAction)
                     LoanStep.SCHEDULE -> SchedulePage(state, onAction)
+                    is DatatableStep -> DatatablePage(state, step.table, onAction)
                     LoanStep.PREVIEW -> PreviewPage(state, onAction)
                 }
             }
 
             StepFooter(state, onAction)
+            SaveAndExitButton(state, onAction)
         }
     }
 
@@ -220,9 +224,14 @@ internal fun NewLoanApplicationContent(
     }
 }
 
-/** Which of the four steps this is, named — a bare progress bar does not say where you are. */
+/** Which of the [steps] this is, named — a bare progress bar does not say where you are. */
 @Composable
-private fun StepHeader(step: LoanStep) {
+private fun StepHeader(step: WizardStep, steps: List<WizardStep>) {
+    val position = steps.indexOf(step) + 1
+    val name = when (step) {
+        is LoanStep -> stringResource(step.label)
+        is DatatableStep -> step.table.humanized()
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -231,16 +240,11 @@ private fun StepHeader(step: LoanStep) {
         verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
     ) {
         Text(
-            text = stringResource(
-                Res.string.feature_loan_step_of,
-                step.ordinal + 1,
-                LoanStep.entries.size,
-                stringResource(step.label),
-            ),
+            text = stringResource(Res.string.feature_loan_step_of, position, steps.size, name),
             style = AppTypography.labelLarge,
         )
         LinearProgressIndicator(
-            progress = { (step.ordinal + 1).toFloat() / LoanStep.entries.size },
+            progress = { position.toFloat() / steps.size },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -254,11 +258,31 @@ private fun StepHeader(step: LoanStep) {
  * template read is actually in flight.
  */
 @Composable
+private fun SaveAndExitButton(
+    state: NewLoanApplicationState,
+    onAction: (NewLoanApplicationAction) -> Unit,
+) {
+    // Leave without finishing, keeping the input: a resume-only draft the officer picks up later
+    // (offered by the banner / in Sync & Drafts). Shown once a product is chosen, so there is
+    // something worth keeping.
+    if (!state.canSaveDraft) return
+    TextButton(
+        onClick = { onAction(NewLoanApplicationAction.SaveAndExit) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = KptTheme.spacing.md)
+            .testTag(NewLoanApplicationTestTags.SAVE_AND_EXIT),
+    ) {
+        Text(stringResource(BaseRes.string.draft_save))
+    }
+}
+
+@Composable
 private fun StepFooter(
     state: NewLoanApplicationState,
     onAction: (NewLoanApplicationAction) -> Unit,
 ) {
-    val isLast = state.step == LoanStep.entries.last()
+    val isLast = state.step == state.steps.last()
 
     AppTwoButtonRow(
         firstBtnText = stringResource(Res.string.feature_loan_back),
@@ -345,6 +369,9 @@ private val LoanStep.label get() = when (this) {
 internal object NewLoanApplicationTestTags {
     const val SCREEN = "newLoan:screen"
     const val CONTENT = "newLoan:content"
+
+    /** The "Save & exit" button that keeps a half-filled form as a resume-only draft. */
+    const val SAVE_AND_EXIT = "newLoan:saveAndExit"
     const val STEP_HEADER = "newLoan:stepHeader"
     const val BACK = "newLoan:back"
     const val NEXT = "newLoan:next"
@@ -359,6 +386,8 @@ internal object NewLoanApplicationTestTags {
     const val SCHEDULE_ERROR = "newLoan:scheduleError"
     const val SCHEDULE_TABLE = "newLoan:scheduleTable"
     const val SUMMARY = "newLoan:summary"
+    const val DATATABLE_SUMMARY = "newLoan:datatableSummary"
+    fun datatable(table: String): String = "newLoan:datatable:$table"
     fun dropdown(field: LoanField): String = "newLoan:dropdown:${field.name}"
     fun number(field: LoanField): String = "newLoan:number:${field.name}"
     fun toggle(toggle: LoanToggle): String = "newLoan:toggle:${toggle.name}"

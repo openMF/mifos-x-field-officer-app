@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=f3f185df8f903d3ff1e6e72d73ada4e5a78a835a -->
+<!-- api-docs:begin module=core/database sha=9e88cc1cd28d67d24d84a8738cb46253ceb9a441 -->
 ## API reference
 
-_Generated from `core/database` at tree `f3f185df8f90` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `9e88cc1cd28d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -2085,7 +2085,7 @@ Created by Rajan Maurya on 14/02/17.
 <details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:197</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
+        override suspend fun getAllLoans(): List<LoanProducts> = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
             loanId: Int,
@@ -2287,6 +2287,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun records(userId: Long): List<OfflineRecordEntity>` — Reads the `offline_records` rows whose `userId` is `userId`.
 - `suspend fun record(userId: Long, kind: String, id: Int): OfflineRecordEntity?` — Reads the `offline_records` row whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
 - `suspend fun upsertRecord(record: OfflineRecordEntity)` — Inserts `record`, or replaces the row with the same key.
+- `suspend fun insertRecord(record: OfflineRecordEntity)` — Saves `record`, replacing any row with the same `(userId, kind, id)` key, as a single `INSERT OR REPLACE` statement.
 - `suspend fun setStatus(userId: Long, kind: String, id: Int, status: String)` — Sets the sync status of one record.
 - `suspend fun moveStatus(userId: Long, from: String, to: String)` — Moves every record of the user in status `from` to status `to`.
 - `suspend fun deleteRecord(userId: Long, kind: String, id: Int)` — Deletes the `offline_records` rows whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
@@ -2296,7 +2297,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun runningJob(userId: Long): SyncJobEntity?` — Reads the user's newest running sync job, if any.
 - `suspend fun insertJob(job: SyncJobEntity): Long` — Saves `job`, replacing any row with the same key.
 - `suspend fun updateJob(job: SyncJobEntity)` — Inserts `job`, or replaces the row with the same key.
-- `suspend fun trimJobs(userId: Long, keep: Int)` — Keep the newest few jobs per user — the screen shows the running or the last one.
+  _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/offline/entity/OfflineSyncEntities.kt`
 
@@ -2305,12 +2306,12 @@ data class OfflineRecordEntity(
 ```
 A centre, group or client held on the device for Offline sync — chosen by the officer or brought in through a parent. Keyed by user as well as record, so on a shared field device one officer's inventory is never shown to the next.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:325</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:326</code></summary>
 
 ```kotlin
-        // swallow it — the officer would see "downloading" for a record that was never queued.
         val broken = object : OfflineSyncDao by dao {
-            override suspend fun upsertRecord(record: OfflineRecordEntity) = error("disk full")
+            // download() persists via insertRecord (see OfflineSyncStores writer); inject the failure there.
+            override suspend fun insertRecord(record: OfflineRecordEntity) = error("disk full")
         }
 
         val failure = assertFailsWith<Exception> {

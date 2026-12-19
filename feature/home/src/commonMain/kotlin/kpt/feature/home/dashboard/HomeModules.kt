@@ -76,6 +76,7 @@ import kpt.core.model.center.GeoPoint
 import kpt.core.model.recent.RecentKind
 import kpt.core.model.recent.RecentRecord
 import kpt.core.model.search.SearchType
+import kpt.core.model.utils.shortDate
 import kpt.core.ui.util.rememberLastKnownLocation
 import kpt.feature.home.generated.resources.Res
 import kpt.feature.home.generated.resources.feature_home_d4_act_activate_clients

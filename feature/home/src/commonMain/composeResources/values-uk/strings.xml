@@ -194,29 +194,6 @@
         <item quantity="many">%1$d змін чекають синхронізації</item>
         <item quantity="other">%1$d зміни чекають синхронізації</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>пн</item>
-        <item>вт</item>
-        <item>ср</item>
-        <item>чт</item>
-        <item>пт</item>
-        <item>сб</item>
-        <item>нд</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>січ</item>
-        <item>лют</item>
-        <item>бер</item>
-        <item>кві</item>
-        <item>тра</item>
-        <item>чер</item>
-        <item>лип</item>
-        <item>сер</item>
-        <item>вер</item>
-        <item>жов</item>
-        <item>лис</item>
-        <item>гру</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Схвалення та видача</string>
     <string name="feature_home_d4_aa_approve_loans_d">Перевірити та схвалити подані позики</string>
     <string name="feature_home_d4_aa_activate_clients_d">Активувати клієнтів, що очікують активації</string>

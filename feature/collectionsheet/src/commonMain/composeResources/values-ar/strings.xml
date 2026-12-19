@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">طريقة الدفع</string>
     <string name="feature_collect_receipt_amount">المبلغ</string>
     <string name="feature_collect_receipt_total">الإجمالي</string>
-    <string-array name="feature_collect_weekdays">
-        <item>الاثنين</item>
-        <item>الثلاثاء</item>
-        <item>الأربعاء</item>
-        <item>الخميس</item>
-        <item>الجمعة</item>
-        <item>السبت</item>
-        <item>الأحد</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>يناير</item>
-        <item>فبراير</item>
-        <item>مارس</item>
-        <item>أبريل</item>
-        <item>مايو</item>
-        <item>يونيو</item>
-        <item>يوليو</item>
-        <item>أغسطس</item>
-        <item>سبتمبر</item>
-        <item>أكتوبر</item>
-        <item>نوفمبر</item>
-        <item>ديسمبر</item>
-    </string-array>
 </resources>

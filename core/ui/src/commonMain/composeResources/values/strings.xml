@@ -168,4 +168,14 @@
     <string name="core_ui_brand_cd_hero">Field officer in an indigo saree holding her smartphone</string>
     <!-- D4 shell (MIFOSAC-860): the rail / drawer Create button. -->
     <string name="core_ui_nav_create">Create</string>
+    <!-- Datatable fields: the inputs of a tenant-defined datatable form. -->
+    <string name="core_ui_datatable_required">Required</string>
+    <string name="core_ui_datatable_not_a_number">Enter a number</string>
+    <string name="core_ui_datatable_not_a_date">Pick a date</string>
+    <string name="core_ui_datatable_too_long">At most %1$d characters</string>
+    <string name="core_ui_datatable_unknown_option">Pick one of the options</string>
+    <string name="core_ui_datatable_select">Select</string>
+    <string name="core_ui_datatable_cancel">Cancel</string>
+    <string name="core_ui_datatable_clear">Clear</string>
+    <string name="core_ui_datatable_none">None</string>
 </resources>

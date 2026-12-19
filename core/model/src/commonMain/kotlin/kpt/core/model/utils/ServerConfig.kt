@@ -62,23 +62,41 @@ fun ServerConfig.baseUrl(): String {
     return "$protocol${endPoint.trim()}$port$path"
 }
 
-private val URL_PARTS = Regex("^(https?://)([^/:]+)(?::(\\d+))?(/.*)?$")
-
 /**
  * Splits a full server URL (`https://host[:port][/path]`) and a tenant into a [ServerConfig] — the
  * original's Instance URL dialog took exactly these two. Null when [url] is not an http(s) URL.
+ *
+ * Parsed with plain string ops rather than a regex with an optional port group on purpose: on
+ * Kotlin/Wasm `MatchResult.destructured`/`groupValues` is TRUNCATED when a trailing optional group
+ * (the port) does not match, so `component3()`/`component4()` threw `IndexOutOfBoundsException` for a
+ * port-less URL like `https://apis.mifos.community/…`. That ran at startup via
+ * `AppServerConfig.DEFAULT`, crashing composition and freezing the whole web app (MIFOSAC web-startup
+ * crash). String parsing behaves identically on every platform.
  */
 fun serverConfigOf(url: String, tenant: String): ServerConfig? {
-    val parts = URL_PARTS.find(url.trim())?.destructured ?: return null
-    val (protocol, host, port) = parts
-    val apiPath = parts.component4().trim('/')
-    return ServerConfig(
-        protocol = protocol,
-        endPoint = host,
-        apiPath = if (apiPath.isEmpty()) "/" else "/$apiPath/",
-        port = port.ifEmpty { if (protocol == "https://") "443" else "80" },
-        tenant = tenant.trim(),
-    )
+    val trimmed = url.trim()
+    val protocol = listOf("https://", "http://").firstOrNull { trimmed.startsWith(it) } ?: return null
+    val rest = trimmed.removePrefix(protocol)
+    val slash = rest.indexOf('/')
+    val authority = if (slash >= 0) rest.substring(0, slash) else rest
+    val path = if (slash >= 0) rest.substring(slash) else ""
+    val colon = authority.indexOf(':')
+    val host = if (colon >= 0) authority.substring(0, colon) else authority
+    val port = if (colon >= 0) authority.substring(colon + 1) else ""
+    // Host must be present; a present port must be digits only (the old regex's `(?::(\d+))?`).
+    val valid = host.isNotEmpty() && (port.isEmpty() || port.all { it.isDigit() })
+    val apiPath = path.trim('/')
+    return if (!valid) {
+        null
+    } else {
+        ServerConfig(
+            protocol = protocol,
+            endPoint = host,
+            apiPath = if (apiPath.isEmpty()) "/" else "/$apiPath/",
+            port = port.ifEmpty { if (protocol == "https://") "443" else "80" },
+            tenant = tenant.trim(),
+        )
+    }
 }
 
 /**

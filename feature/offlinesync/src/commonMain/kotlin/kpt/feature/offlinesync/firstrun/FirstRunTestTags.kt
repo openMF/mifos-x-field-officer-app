@@ -17,6 +17,9 @@ object FirstRunTestTags {
     /** first_run_contents. */
     const val CONTENTS = "offline_first_run_contents"
 
+    /** The shimmer shown in place of the client count + size while the roster loads. */
+    const val LOADING = "offline_first_run_loading"
+
     /** first_run_size. */
     const val SIZE = "offline_first_run_size"
 

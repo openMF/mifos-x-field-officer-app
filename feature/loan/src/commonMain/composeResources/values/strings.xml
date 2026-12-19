@@ -318,6 +318,8 @@
     <string name="feature_loan_step_terms">Terms</string>
     <string name="feature_loan_step_schedule">Schedule</string>
     <string name="feature_loan_step_preview">Preview</string>
+    <string name="feature_loan_summary_datatables">Additional details</string>
+    <string name="feature_loan_summary_datatable_filled">%1$d of %2$d filled</string>
     <string name="feature_loan_link_savings">Link Savings Account</string>
     <string name="feature_loan_nominal_frequency">Interest Rate Frequency</string>
     <string name="feature_loan_repayment_day_of_week">Repayment Day of Week</string>

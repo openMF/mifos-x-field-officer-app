@@ -46,8 +46,19 @@ fun FormDraftBanner(
     onResume: () -> Unit,
     onDiscard: () -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * True when the draft was saved on purpose with "Save & exit" (a resume-only DRAFT), so the
+     * heading says it is saved to pick up later rather than "waiting to send" — the latter is a lie
+     * for a draft the syncer never sweeps.
+     */
+    resumeOnly: Boolean = false,
 ) {
     val failed = failureReason != null
+    val heading = when {
+        failed -> Res.string.draft_failed
+        resumeOnly -> Res.string.draft_saved
+        else -> Res.string.draft_pending
+    }
     Card(
         modifier = modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(FormDraftTestTags.BANNER),
         colors = CardDefaults.cardColors(
@@ -60,7 +71,7 @@ fun FormDraftBanner(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = stringResource(if (failed) Res.string.draft_failed else Res.string.draft_pending),
+                text = stringResource(heading),
                 style = MaterialTheme.typography.titleSmall,
             )
             failureReason?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }

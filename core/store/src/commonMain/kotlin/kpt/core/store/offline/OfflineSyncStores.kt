@@ -61,7 +61,10 @@ fun provideOfflineRecordStore(
 ): MutableStore<OfflineRecordKey, OfflineRecord> = StoreFactory.createOfflineMutableStore(
     sourceOfTruth = SourceOfTruth.of(
         reader = { key: OfflineRecordKey -> dao.observeRecords(key.userId).map { rows -> rows.find(key)?.toModel() } },
-        writer = { key: OfflineRecordKey, record: OfflineRecord -> dao.upsertRecord(record.toEntity(key.userId)) },
+        // INSERT OR REPLACE, not @Upsert: the wasmJs SQLite driver does not surface the PK-constraint
+        // exception @Upsert's insert-then-update fallback needs, so an @Upsert re-write silently fails on
+        // web and the download loops forever. See OfflineSyncDao.insertRecord.
+        writer = { key: OfflineRecordKey, record: OfflineRecord -> dao.insertRecord(record.toEntity(key.userId)) },
         delete = { key: OfflineRecordKey -> dao.deleteRecord(key.userId, key.kind, key.id) },
     ),
 )
@@ -98,8 +101,12 @@ fun provideSyncJobStore(
         reader = { key: SyncJobKey ->
             dao.observeLatestJob(key.userId).map { row -> row?.takeIf { it.id == key.id }?.toModel() }
         },
-        // An upsert: id 0 inserts a new row (Room generates the id), any other id replaces that row.
-        writer = { key: SyncJobKey, job: SyncJob -> dao.updateJob(job.toEntity(key.userId)) },
+        // INSERT OR REPLACE (dao.insertJob), not @Upsert (dao.updateJob): id 0 inserts a new row (Room
+        // generates the id), any other id replaces that row — in ONE atomic statement. @Upsert's
+        // insert-then-update fallback silently fails on the wasmJs SQLite driver (it never throws the
+        // PK-constraint exception the fallback catches), so job progress never persists on web and the
+        // first-run download loops forever. See OfflineSyncDao.insertRecord.
+        writer = { key: SyncJobKey, job: SyncJob -> dao.insertJob(job.toEntity(key.userId)) },
     ),
 )
 

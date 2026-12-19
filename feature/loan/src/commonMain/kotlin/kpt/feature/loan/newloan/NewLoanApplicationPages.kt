@@ -10,10 +10,13 @@
 package kpt.feature.loan.newloan
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -59,6 +62,8 @@ import kpt.feature.loan.generated.resources.feature_loan_schedule_offline
 import kpt.feature.loan.generated.resources.feature_loan_schedule_rejected
 import kpt.feature.loan.generated.resources.feature_loan_schedule_unavailable
 import kpt.feature.loan.generated.resources.feature_loan_submission_date
+import kpt.feature.loan.generated.resources.feature_loan_summary_datatable_filled
+import kpt.feature.loan.generated.resources.feature_loan_summary_datatables
 import kpt.feature.loan.generated.resources.feature_loan_summary_disbursement
 import kpt.feature.loan.generated.resources.feature_loan_summary_installments
 import kpt.feature.loan.generated.resources.feature_loan_summary_interest
@@ -342,59 +347,100 @@ internal fun PreviewPage(
     onAction: (NewLoanApplicationAction) -> Unit,
 ) {
     // Same as the schedule step: the table scrolls itself and needs a bounded height to fill.
-    Column(Modifier.fillMaxSize()) {
-        FieldGap()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val summaryMaxHeight = maxHeight * SUMMARY_MAX_FRACTION
+        Column(Modifier.fillMaxSize()) {
+            FieldGap()
 
-        val schedule = state.schedule
-        if (schedule == null) {
-            // Reachable by walking back, changing a term and forward again: the change clears the
-            // preview, so there is nothing to summarise until it is recalculated.
-            AppSweetError(
-                message = stringResource(Res.string.feature_loan_schedule_unavailable),
-                onclick = { onAction(NewLoanApplicationAction.OnRetrySchedule) },
+            val schedule = state.schedule
+            if (schedule == null) {
+                // Reachable by walking back, changing a term and forward again: the change clears the
+                // preview, so there is nothing to summarise until it is recalculated.
+                AppSweetError(
+                    message = stringResource(Res.string.feature_loan_schedule_unavailable),
+                    onclick = { onAction(NewLoanApplicationAction.OnRetrySchedule) },
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag(NewLoanApplicationTestTags.SCHEDULE_ERROR),
+                )
+                return@Column
+            }
+
+            val code = schedule.currency?.code.orEmpty()
+            val digits = schedule.currency?.decimalPlaces ?: DEFAULT_DECIMALS
+
+            Column(
                 modifier = Modifier.fillMaxWidth()
-                    .testTag(NewLoanApplicationTestTags.SCHEDULE_ERROR),
-            )
-            return@Column
+                    .heightIn(max = summaryMaxHeight)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                PreviewSummary(state, code, digits)
+                DatatableSummary(state)
+            }
+
+            FieldGap()
+            Box(Modifier.fillMaxWidth().weight(1f).testTag(NewLoanApplicationTestTags.SCHEDULE_TABLE)) {
+                ScheduleTable(schedule.toScheduleTable(code, digits))
+            }
+            FieldGap()
         }
+    }
+}
 
-        val code = schedule.currency?.code.orEmpty()
-        val digits = schedule.currency?.decimalPlaces ?: DEFAULT_DECIMALS
+/** The loan's totals, from the schedule the server returned. */
+@Composable
+private fun PreviewSummary(state: NewLoanApplicationState, code: String, digits: Int) {
+    val schedule = state.schedule ?: return
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag(NewLoanApplicationTestTags.SUMMARY),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+    ) {
+        SummaryRow(
+            stringResource(Res.string.feature_loan_summary_disbursement),
+            DateHelper.getDateAsStringFromLong(state.date(LoanDate.EXPECTED_DISBURSEMENT)),
+        )
+        SummaryRow(
+            stringResource(Res.string.feature_loan_summary_installments),
+            // From the SCHEDULE the server returned, not from the form's own count — they can
+            // differ when the server adjusts for a grace period or a holiday calendar.
+            schedule.getListOfActualPeriods().size.toString(),
+        )
+        // Every figure from `schedule`, the response in hand. The original's summary read
+        // `state.repaymentSchedule` — the PREVIOUS calculation — while the new one sat in the
+        // response, so the numbers shown belonged to the terms before the last edit.
+        SummaryRow(
+            stringResource(Res.string.feature_loan_summary_principal),
+            amount(schedule.totalPrincipalExpected, code, digits),
+        )
+        SummaryRow(
+            stringResource(Res.string.feature_loan_summary_interest),
+            amount(schedule.totalInterestCharged, code, digits),
+        )
+        SummaryRow(
+            stringResource(Res.string.feature_loan_summary_total),
+            amount(schedule.totalRepaymentExpected, code, digits),
+        )
+    }
+}
 
-        Column(
-            modifier = Modifier.fillMaxWidth().testTag(NewLoanApplicationTestTags.SUMMARY),
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-        ) {
+/** One row per datatable that has fields: its name and how many of them are filled in. */
+@Composable
+private fun DatatableSummary(state: NewLoanApplicationState) {
+    val forms = state.datatables.filter { it.fields.isNotEmpty() }
+    if (forms.isEmpty()) return
+
+    FieldGap()
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag(NewLoanApplicationTestTags.DATATABLE_SUMMARY),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+    ) {
+        Text(text = stringResource(Res.string.feature_loan_summary_datatables), style = AppTypography.titleSmall)
+        forms.forEach { form ->
+            val filled = form.fields.count { state.datatableValues(form.name)[it.name].orEmpty().isNotBlank() }
             SummaryRow(
-                stringResource(Res.string.feature_loan_summary_disbursement),
-                DateHelper.getDateAsStringFromLong(state.date(LoanDate.EXPECTED_DISBURSEMENT)),
-            )
-            SummaryRow(
-                stringResource(Res.string.feature_loan_summary_installments),
-                // From the SCHEDULE the server returned, not from the form's own count — they can
-                // differ when the server adjusts for a grace period or a holiday calendar.
-                schedule.getListOfActualPeriods().size.toString(),
-            )
-            // Every figure from `schedule`, the response in hand. The original's summary read
-            // `state.repaymentSchedule` — the PREVIOUS calculation — while the new one sat in the
-            // response, so the numbers shown belonged to the terms before the last edit.
-            SummaryRow(
-                stringResource(Res.string.feature_loan_summary_principal),
-                amount(schedule.totalPrincipalExpected, code, digits),
-            )
-            SummaryRow(
-                stringResource(Res.string.feature_loan_summary_interest),
-                amount(schedule.totalInterestCharged, code, digits),
-            )
-            SummaryRow(
-                stringResource(Res.string.feature_loan_summary_total),
-                amount(schedule.totalRepaymentExpected, code, digits),
+                form.name.humanized(),
+                stringResource(Res.string.feature_loan_summary_datatable_filled, filled, form.fields.size),
             )
         }
-
-        FieldGap()
-        ScheduleTable(schedule.toScheduleTable(code, digits))
-        FieldGap()
     }
 }
 
@@ -521,3 +567,6 @@ internal fun NewLoanApplicationState.errorFor(field: LoanField): String? = when 
 
 /** Fineract's own default when a currency declares no precision. */
 private const val DEFAULT_DECIMALS = 2
+
+/** The largest share of the Preview page the summary takes before it scrolls, leaving the rest to the schedule. */
+private const val SUMMARY_MAX_FRACTION = 0.5f

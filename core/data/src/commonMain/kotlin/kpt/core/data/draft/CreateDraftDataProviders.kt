@@ -25,6 +25,7 @@ import kpt.core.data.center.CenterCommandRepository
 import kpt.core.data.client.ClientCommandRepository
 import kpt.core.data.group.GroupCommandRepository
 import kpt.core.data.loan.LoanCommandRepository
+import kpt.core.data.loan.LoanRepository
 import kpt.core.data.note.gateOnAuth
 import kpt.core.data.recurringdeposit.RecurringDepositCommandRepository
 import kpt.core.data.savings.SavingsCommandRepository
@@ -61,7 +62,8 @@ fun provideCreateDraftSubmitter(
     loans: LoanCommandRepository,
     savings: SavingsCommandRepository,
     recurring: RecurringDepositCommandRepository,
-): CreateDraftSubmitter = CreateDraftSubmitter(clients, groups, centers, loans, savings, recurring)
+    loanReads: LoanRepository,
+): CreateDraftSubmitter = CreateDraftSubmitter(clients, groups, centers, loans, savings, recurring, loanReads)
 
 /**
  * Eager, and gated on auth, for the note syncer's reasons (see `provideNoteSubmitSyncer`): a create

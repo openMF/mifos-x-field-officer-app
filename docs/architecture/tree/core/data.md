@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 196 Kotlin files, 40 test files
+> **Measured:** 201 Kotlin files, 43 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 105 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 107 more
 
 <!-- scaffold:end -->
 
@@ -719,6 +719,47 @@ internal class DataTableListViewModel(
 - `fun dataTablesStream(appTable: String, scope: CoroutineScope): ScreenDataStream<List<DataTable>>` — Registered datatables for one application table (m_client, m_loan, ...).
 - `fun dataTableDataStream(` — One datatable's ROWS for one entity. A raw `JsonArray`: a datatable's columns are configured per DEPLOYMENT, so there is no DTO to deserialize into and the screen renders whatever keys the tenant defined.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt`
+
+```kotlin
+fun DataTable.toForm(foreignKeyColumn: String): DatatableForm?
+```
+The form an officer fills in for this datatable, or null when it has no registered name. Leaves out the primary key, `foreignKeyColumn` (e.g.
+
+```kotlin
+fun DatatableForm.validate(values: Map<String, String>): Map<String, DatatableFieldError> = buildMap
+```
+The refused fields by field name; empty when every value is acceptable.
+
+```kotlin
+fun DatatableForm.toEntry(values: Map<String, String>): DatatableEntry = DatatableEntry(
+```
+The row to send for this form, from raw `values` in the format `validate` reads. Always carries `locale` and `dateFormat`, and leaves out empty or unparseable values.
+
+```kotlin
+sealed interface DatatableReconcile
+```
+The outcome of re-checking saved datatable rows against the product's datatables as they are NOW.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftSubmitter.kt:116</code></summary>
+
+```kotlin
+        } else {
+            when (val reconciled = reconcileDatatables(input.datatables, forms)) {
+                is DatatableReconcile.Ready -> input.copy(datatables = reconciled.entries)
+                is DatatableReconcile.NeedsReview -> throw DatatableSchemaChanged(reconciled.reason)
+            }
+        }
+        return loans.createLoanAccount(toSend)
+```
+
+</details>
+
+```kotlin
+fun reconcileDatatables(stored: List<DatatableEntry>, forms: List<DatatableForm>): DatatableReconcile
+```
+Re-check datatable rows `stored` in a kept application against `forms` — the product's required datatables as the server reports them NOW, re-fetched at send time (an officer may have changed the product's entity checks while the application waited offline). - A column that no longer exists is DROPPED (the server rejects an unknown column). - A datatable that is new since the draft was saved is added as a blank row when it has no required field, or is a `NeedsReview` when it does. - A column that has BECOME required but carries no saved value is a `NeedsReview`. `NeedsReview` is not a failure — the kept application simply needs the officer to open it (which re-fetches the template and re-renders the datatable pages) and fill what the new schema asks.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt`
 
 ```kotlin
@@ -864,7 +905,7 @@ class CreateDraftSubmitter(
 ```
 Sends a kept create the way its form would have: decodes `FormDraft.payload` with the form's own payload type and calls the same command repository the form calls.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:57</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:58</code></summary>
 
 ```kotlin
 /** Sends a create-form draft through the repository for its form. */
@@ -877,6 +918,11 @@ fun provideCreateDraftSubmitter(
 ```
 
 </details>
+
+```kotlin
+class DatatableSchemaChanged(message: String) : Exception(message)
+```
+A kept create could not be re-sent unchanged because the server-side form changed while it waited.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/group/GroupCommandRepository.kt`
 
@@ -963,6 +1009,13 @@ internal class LoanApprovalViewModel(
 - `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
 - `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
   _…more members; read the file._
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`
+
+```kotlin
+fun LoanTemplate.requiredDatatables(): List<DatatableForm> = dataTables.mapNotNull { it.toForm(LOAN_FOREIGN_KEY) }
+```
+The forms for the datatables this template's product requires at loan creation, in server order.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt`
 
@@ -2558,5 +2611,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_105 type(s), 238 function(s)/property(ies); 343 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
+_107 type(s), 243 function(s)/property(ies); 350 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

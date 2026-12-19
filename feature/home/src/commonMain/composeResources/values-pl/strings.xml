@@ -194,29 +194,6 @@
         <item quantity="many">%1$d zmian czeka na synchronizację</item>
         <item quantity="other">%1$d zmiany czeka na synchronizację</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>pon</item>
-        <item>wt</item>
-        <item>śr</item>
-        <item>czw</item>
-        <item>pt</item>
-        <item>sob</item>
-        <item>niedz</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>sty</item>
-        <item>lut</item>
-        <item>mar</item>
-        <item>kwi</item>
-        <item>maj</item>
-        <item>cze</item>
-        <item>lip</item>
-        <item>sie</item>
-        <item>wrz</item>
-        <item>paź</item>
-        <item>lis</item>
-        <item>gru</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Zatwierdzanie i wypłaty</string>
     <string name="feature_home_d4_aa_approve_loans_d">Sprawdź i zatwierdź złożone pożyczki</string>
     <string name="feature_home_d4_aa_activate_clients_d">Aktywuj klientów oczekujących na aktywację</string>

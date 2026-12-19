@@ -120,27 +120,4 @@
     <string name="feature_collect_receipt_paid_by">支払方法</string>
     <string name="feature_collect_receipt_amount">金額</string>
     <string name="feature_collect_receipt_total">合計</string>
-    <string-array name="feature_collect_weekdays">
-        <item>月</item>
-        <item>火</item>
-        <item>水</item>
-        <item>木</item>
-        <item>金</item>
-        <item>土</item>
-        <item>日</item>
-    </string-array>
-    <string-array name="feature_collect_months">
-        <item>1月</item>
-        <item>2月</item>
-        <item>3月</item>
-        <item>4月</item>
-        <item>5月</item>
-        <item>6月</item>
-        <item>7月</item>
-        <item>8月</item>
-        <item>9月</item>
-        <item>10月</item>
-        <item>11月</item>
-        <item>12月</item>
-    </string-array>
 </resources>

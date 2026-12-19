@@ -179,29 +179,6 @@
     <plurals name="feature_home_d4_sync_cd_waiting">
         <item quantity="other">%1$d perubahan menunggu sinkronisasi</item>
     </plurals>
-    <string-array name="feature_home_d4_weekdays">
-        <item>Sen</item>
-        <item>Sel</item>
-        <item>Rab</item>
-        <item>Kam</item>
-        <item>Jum</item>
-        <item>Sab</item>
-        <item>Min</item>
-    </string-array>
-    <string-array name="feature_home_d4_months">
-        <item>Jan</item>
-        <item>Feb</item>
-        <item>Mar</item>
-        <item>Apr</item>
-        <item>Mei</item>
-        <item>Jun</item>
-        <item>Jul</item>
-        <item>Agu</item>
-        <item>Sep</item>
-        <item>Okt</item>
-        <item>Nov</item>
-        <item>Des</item>
-    </string-array>
     <string name="feature_home_d4_section_decide">Persetujuan dan pencairan</string>
     <string name="feature_home_d4_aa_approve_loans_d">Tinjau dan setujui pinjaman yang diajukan</string>
     <string name="feature_home_d4_aa_activate_clients_d">Aktifkan nasabah yang menunggu aktivasi</string>

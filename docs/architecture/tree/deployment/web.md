@@ -1,7 +1,7 @@
 # `deployment/web/`
 
 > Part of [`deployment/`](../deployment.md)  
-> **Measured:** 22 tracked files — 8× `.yaml`, 4× `.md`, 4× `.yml`, 2× `.toml`, 1× `.sh`
+> **Measured:** 23 tracked files — 8× `.yaml`, 4× `.md`, 4× `.yml`, 2× `.sh`, 2× `.toml`
 
 ### Contents
 

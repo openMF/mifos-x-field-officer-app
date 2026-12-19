@@ -54,6 +54,10 @@ object ApiDateFormatter {
         return formatForApi(millis, DateFormatPattern.FULL_MONTH)
     }
 
+    /** The UTC calendar day of [millis] in the API format, e.g. `01 January 2020` for a date picker's value. */
+    fun formatUtcDayForApi(millis: Long): String =
+        formatForApi(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
+
     /**
      * Format epoch milliseconds to date string using specified pattern.
      *
@@ -140,6 +144,20 @@ object ApiDateFormatter {
         return pattern.pattern
     }
 
+    /**
+     * Compact weekday label for list rows and headers: "Tue 6 Dec" (no year).
+     *
+     * Derives the weekday and month names from the [kotlinx.datetime] enums, so it is pure Kotlin and
+     * renders identically on every platform — including Kotlin/Wasm, where `stringArrayResource` returns
+     * an empty list. Display-only; never sent to the API.
+     *
+     * @param date LocalDate to label
+     * @return Label like "Tue 6 Dec"
+     */
+    fun weekdayShort(date: LocalDate): String {
+        return "${date.dayOfWeek.toShortName()} ${date.dayOfMonth} ${date.month.toShortName()}"
+    }
+
     private fun formatDateTime(
         dateTime: kotlinx.datetime.LocalDateTime,
         pattern: DateFormatPattern,
@@ -166,6 +184,10 @@ object ApiDateFormatter {
     }
 
     private fun kotlinx.datetime.Month.toShortName(): String {
+        return name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+    }
+
+    private fun kotlinx.datetime.DayOfWeek.toShortName(): String {
         return name.take(3).lowercase().replaceFirstChar { it.uppercase() }
     }
 

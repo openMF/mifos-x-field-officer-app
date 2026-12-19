@@ -2,13 +2,13 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 112 Kotlin files, 3 test files
+> **Measured:** 113 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
 ## Principal types
 
-`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DirectorySections`, `DirectoryTestTags`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`  …and 22 more
+`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DatatableTestTags`, `DevicePreview`, `DirectorySections`, `DirectoryTestTags`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`  …and 23 more
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=be2319a95ef004a1972e9e6cd7485a882e8ef047 -->
+<!-- api-docs:begin module=core/ui sha=656127671103ab3bcca08c83aecd5cf1bbd4f9fc -->
 ## API reference
 
-_Generated from `core/ui` at tree `be2319a95ef0` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `656127671103` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -1951,6 +1951,53 @@ One step of an `AppStepper`.
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/datatable/DatatableFieldInput.kt`
+
+```kotlin
+fun DatatableFormFields(
+```
+Every field of `form`, one below another. `values` and `errors` are keyed by field name; `onValueChange` receives a field name and its new raw value in the format `kpt.core.data.datatable.validate` reads.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/DatatablePage.kt:41</code></summary>
+
+```kotlin
+        )
+        FieldGap()
+        DatatableFormFields(
+            form = form,
+            values = state.datatableValues(table),
+            errors = state.datatableErrors[table].orEmpty(),
+            onValueChange = { column, value ->
+```
+
+</details>
+
+```kotlin
+fun DatatableFieldInput(
+```
+The input for one datatable `field`: a text field, number field, date picker, checkbox or dropdown.
+
+```kotlin
+object DatatableTestTags
+```
+Test tags for datatable inputs.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:304</code></summary>
+
+```kotlin
+        onNodeWithTag(NewLoanApplicationTestTags.STEP_HEADER).assertIsDisplayed()
+        onNodeWithTag(NewLoanApplicationTestTags.datatable(CONTACTO)).assertIsDisplayed()
+        contacto.fields.forEach { onNodeWithTag(DatatableTestTags.field(CONTACTO, it.name)).assertExists() }
+    }
+
+    @Test
+    fun nextOnADatatableStepMovesOnRatherThanSubmitting() = runComposeUiTest {
+```
+
+</details>
+
+- `fun field(table: String, column: String): String = "datatable:$table:$column"` — The tag of the input for `column` of datatable `table`, e.g. `datatable:DATOS_CONTACTO:TELEFONO_FIJO`.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryList.kt`
 
 ```kotlin
@@ -2213,7 +2260,7 @@ fun StatusPill(status: RecordStatus, serverLabel: String?, modifier: Modifier = 
 ```
 Status as a word in a tinted pill — never colour alone. `serverLabel` names an `RecordStatus.Other` state.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectParts.kt:53</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectParts.kt:38</code></summary>
 
 ```kotlin
 /** A status pill: `px-3 py-1 rounded-full label-md`. */
@@ -3229,5 +3276,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_41 type(s), 246 function(s)/property(ies); 262 carry KDoc at source; 3 authored example(s); 138 live call site(s)._
+_42 type(s), 249 function(s)/property(ies); 266 carry KDoc at source; 3 authored example(s); 140 live call site(s)._
 <!-- api-docs:end -->

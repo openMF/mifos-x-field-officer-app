@@ -160,4 +160,15 @@ enum class SubmitOutboxStatus {
 
     /** Retry attempt failed — [SubmitOutboxEntry.errorMessage] holds the reason. */
     FAILED,
+
+    /**
+     * Saved on purpose to resume later — NOT a submission attempt. The user chose "Save & exit"
+     * on a form they had not finished, so there is nothing to send: [OfflineSubmitSyncer] never
+     * sweeps it (it drains PENDING only), and it stays until the user resumes and submits, or
+     * discards it. Distinct from PENDING ("done, waiting for the network") and FAILED ("the server
+     * refused it"): a DRAFT is incomplete by the user's choice, so auto-sending it would submit a
+     * half-filled form. Offered by the resume banner and listed in Sync & Drafts like any other
+     * unsent draft.
+     */
+    DRAFT,
 }

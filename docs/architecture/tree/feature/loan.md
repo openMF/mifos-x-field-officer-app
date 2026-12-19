@@ -9,7 +9,7 @@ Screens: `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementSc
 
 ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRecoverGuaranteesViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`, `NewLoanApplicationViewModel`
 
-**Consumes:** `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
+**Consumes:** `core/store/datatable`, `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
 
 ### Docs in the tree
 

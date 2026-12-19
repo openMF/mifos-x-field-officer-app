@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/ui sha=1e6d13186f9309d0459d894a373b0f20aa6c943b -->
+<!-- api-docs:begin module=core-base/ui sha=c4ef1f9581360c3d6a1032d85c82a4b6899ba30c -->
 ## API reference
 
-_Generated from `core-base/ui` at tree `1e6d13186f93` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/ui` at tree `c4ef1f958136` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
