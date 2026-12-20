@@ -343,13 +343,13 @@ private fun ChangeProductSheet(
                 modifier = Modifier.padding(top = KptTheme.spacing.xs),
             )
             FieldGap()
-            ProductSearchList(
+            ChangeProductList(
                 query = state.productQuery,
                 products = (products as? ScreenState.Content)?.data.orEmpty(),
                 selectedId = state.selectionId(LoanField.PRODUCT),
+                currentId = state.selectionId(LoanField.PRODUCT),
                 onQueryChange = { onAction(LoanApplicationAction.OnProductQueryChanged(it)) },
                 onPick = { onAction(LoanApplicationAction.OnChangeProductPicked(it)) },
-                tag = LoanApplicationTestTags.CHANGE_PRODUCT_LIST,
                 maxListHeight = SHEET_LIST_MAX_HEIGHT,
             )
             FieldGap()

@@ -41,11 +41,15 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
+import kpt.core.ui.components.AppPillSearch
 import kpt.feature.loan.generated.resources.Res
+import kpt.feature.loan.generated.resources.feature_loanapp_all_products
+import kpt.feature.loan.generated.resources.feature_loanapp_current
 import kpt.feature.loan.generated.resources.feature_loanapp_no_results
 import kpt.feature.loan.generated.resources.feature_loanapp_product_landing_subtitle
 import kpt.feature.loan.generated.resources.feature_loanapp_product_landing_title
 import kpt.feature.loan.generated.resources.feature_loanapp_product_search
+import kpt.feature.loan.generated.resources.feature_loanapp_results
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -128,12 +132,82 @@ internal fun ProductSearchList(
 }
 
 /**
+ * The change-product sheet list (design SoT: change-product frame): a pill search, then — once a query
+ * is typed — a "Results" group of matches above the full "All products" group, with the current
+ * product tagged. Blank query shows just the full list.
+ */
+@Composable
+internal fun ChangeProductList(
+    query: String,
+    products: List<LoanProductOption>,
+    selectedId: Int?,
+    currentId: Int?,
+    onQueryChange: (String) -> Unit,
+    onPick: (LoanProductOption) -> Unit,
+    maxListHeight: Int = 0,
+) {
+    val filtered = remember(query, products) {
+        if (query.isBlank()) emptyList() else products.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    }
+    val current = stringResource(Res.string.feature_loanapp_current)
+    Column(Modifier.fillMaxWidth()) {
+        AppPillSearch(
+            query = query,
+            onQueryChange = onQueryChange,
+            placeholder = stringResource(Res.string.feature_loanapp_product_search),
+            modifier = Modifier.testTag(LoanApplicationTestTags.PRODUCT_SEARCH),
+        )
+        FieldGap()
+        val listModifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.CHANGE_PRODUCT_LIST)
+        LazyColumn(
+            modifier = if (maxListHeight > 0) listModifier.heightIn(max = maxListHeight.dp) else listModifier,
+            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+        ) {
+            if (query.isNotBlank()) {
+                item { ProductSectionLabel(stringResource(Res.string.feature_loanapp_results)) }
+                if (filtered.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(Res.string.feature_loanapp_no_results),
+                            style = AppTypography.bodyMedium,
+                            color = KptTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                items(filtered, key = { "r-${it.id}" }) { p ->
+                    ProductCard(p, p.id == selectedId, { onPick(p) }, badge = current.takeIf { p.id == currentId })
+                }
+                item { ProductSectionLabel(stringResource(Res.string.feature_loanapp_all_products)) }
+            }
+            items(products, key = { "a-${it.id}" }) { p ->
+                ProductCard(p, p.id == selectedId, { onPick(p) }, badge = current.takeIf { p.id == currentId })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductSectionLabel(text: String) {
+    Text(
+        text = text,
+        style = AppTypography.labelMedium,
+        color = KptTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = KptTheme.spacing.xs, top = KptTheme.spacing.xs),
+    )
+}
+
+/**
  * One product as a single-select CARD (design SoT): a tonal icon circle, the title-cased name, a
  * terms line (principal range · rate · frequency), and a trailing check when selected. Selected =
  * a 2dp primary outline on the lowest surface; unselected = no outline on the low container.
  */
 @Composable
-private fun ProductCard(product: LoanProductOption, selected: Boolean, onPick: () -> Unit) {
+private fun ProductCard(
+    product: LoanProductOption,
+    selected: Boolean,
+    onPick: () -> Unit,
+    badge: String? = null,
+) {
     val scheme = KptTheme.colorScheme
     Box(
         modifier = Modifier
@@ -164,13 +238,34 @@ private fun ProductCard(product: LoanProductOption, selected: Boolean, onPick: (
                 )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = product.name.toDisplayCase(),
-                    style = AppTypography.titleMedium,
-                    color = scheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+                ) {
+                    Text(
+                        text = product.name.toDisplayCase(),
+                        style = AppTypography.titleMedium,
+                        color = scheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (badge != null) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(percent = 50))
+                                .background(scheme.primaryContainer)
+                                .padding(horizontal = 10.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = badge,
+                                style = AppTypography.labelSmall,
+                                color = scheme.onPrimaryContainer,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
                 product.termsLine()?.let { line ->
                     Text(text = line, style = AppTypography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
                 }
