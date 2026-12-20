@@ -19,16 +19,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.common.utils.CurrencyFormatter
 import kpt.core.common.utils.DateHelper
@@ -240,19 +236,17 @@ private fun TermsNumberField(
     modifier: Modifier = Modifier,
     prefix: String? = null,
     suffix: String? = null,
+    helper: String? = null,
 ) {
-    val error = state.errorFor(field)
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = state.number(field),
         onValueChange = { onAction(LoanApplicationAction.OnNumberChanged(field, it)) },
-        label = { Text(stringResource(label)) },
-        prefix = prefix?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
-        suffix = suffix?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
-        supportingText = error?.let { { Text(it) } },
-        isError = field in state.errors,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        shape = RoundedCornerShape(8.dp),
+        label = stringResource(label),
+        error = state.errorFor(field),
+        helper = helper,
+        prefix = prefix?.takeIf { it.isNotBlank() },
+        suffix = suffix?.takeIf { it.isNotBlank() },
+        keyboardType = KeyboardType.Number,
         modifier = modifier.fillMaxWidth().testTag(LoanApplicationTestTags.number(field)),
     )
 }

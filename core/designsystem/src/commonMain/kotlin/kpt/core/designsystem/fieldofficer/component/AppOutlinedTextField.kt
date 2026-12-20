@@ -278,6 +278,9 @@ fun AppOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     enabled: Boolean = true,
+    prefix: String? = null,
+    suffix: String? = null,
+    helper: String? = null,
 ) {
     OutlinedTextField(
         colors = appOutlinedFieldColors(),
@@ -299,6 +302,8 @@ fun AppOutlinedTextField(
         },
         shape = DesignToken.shapes.medium,
         trailingIcon = trailingIcon,
+        prefix = prefix?.let { { Text(it) } },
+        suffix = suffix?.let { { Text(it) } },
         maxLines = maxLines,
         singleLine = singleLine,
         textStyle = TextStyle(
@@ -311,16 +316,28 @@ fun AppOutlinedTextField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next, keyboardType = keyboardType),
         visualTransformation = visualTransformation,
         isError = error != null,
-        supportingText = if (error != null) {
-            {
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = error,
-                    color = KptTheme.colorScheme.error,
-                )
+        supportingText = when {
+            error != null -> {
+                {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = error,
+                        color = KptTheme.colorScheme.error,
+                    )
+                }
             }
-        } else {
-            null
+
+            helper != null -> {
+                {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = helper,
+                        color = KptTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            else -> null
         },
     )
 }

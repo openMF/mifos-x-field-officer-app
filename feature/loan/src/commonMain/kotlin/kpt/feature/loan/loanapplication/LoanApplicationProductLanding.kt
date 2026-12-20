@@ -198,15 +198,29 @@ private fun LoanProductOption.termsLine(): String? {
         val max = maxPrincipal
         when {
             min != null && max != null && min != max ->
-                add(listOfNotNull(code, "${min.grouped()}–${max.grouped()}").joinToString(" "))
+                add(listOfNotNull(code, "${min.grouped()} to ${max.grouped()}").joinToString(" "))
             max != null -> add(listOfNotNull(code, max.grouped()).joinToString(" "))
             min != null -> add(listOfNotNull(code, min.grouped()).joinToString(" "))
         }
         interestRatePerPeriod?.let { r ->
-            add("${r.rate()}%" + (interestFrequency?.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()))
+            add("${r.rate()}%" + (interestFrequency?.periodWord()?.let { " $it" }.orEmpty()))
         }
+        maxRepayments?.takeIf { it > 0 }?.let { add("up to $it months") }
     }
-    return parts.takeIf { it.isNotEmpty() }?.joinToString("  ·  ")
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
+/** The server frequency label as a compact adverb: "Per month" -> "monthly", "Per year" -> "yearly". */
+private fun String.periodWord(): String? = takeIf { it.isNotBlank() }?.let {
+    val l = it.lowercase()
+    when {
+        "month" in l -> "monthly"
+        "year" in l || "annum" in l -> "yearly"
+        "fortnight" in l -> "fortnightly"
+        "week" in l -> "weekly"
+        "day" in l || "daily" in l -> "daily"
+        else -> l
+    }
 }
 
 /** Thousands-grouped whole number, KMP-safe (no platform NumberFormat): 50000 -> "50,000". */
