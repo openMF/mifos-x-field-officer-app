@@ -5,9 +5,9 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 162 | offered, behind its permission check |
+| Implemented | 163 | offered, behind its permission check |
 | Built, not gated | 0 | offered, but the permission check is not wired yet |
-| Planned | 19 | scheduled (ticket or PR) |
+| Planned | 18 | scheduled (ticket or PR) |
 | Backlog | 215 | belongs in the field app, not scheduled |
 | Not in this app | 340 | belongs in the web back office |
 | **Total** | **736** | |
@@ -17,7 +17,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Feature | Implemented | Built, not gated | Planned | Backlog | Not in this app | Total |
 |---|---:|---:|---:|---:|---:|---:|
 | CLIENT | 9 | 0 | 0 | 12 | 0 | 21 |
-| LOAN | 7 | 0 | 13 | 19 | 21 | 60 |
+| LOAN | 8 | 0 | 12 | 19 | 21 | 60 |
 | SAVINGSACCOUNT | 6 | 0 | 0 | 10 | 15 | 31 |
 | CENTER | 4 | 0 | 0 | 5 | 0 | 9 |
 | CLIENTNOTE | 4 | 0 | 0 | 0 | 0 | 4 |
@@ -239,7 +239,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | 0 | 0 | 0 | 2 | 0 | 2 |
 | likelihood | 0 | 0 | 0 | 0 | 1 | 1 |
 
-## Implemented (162)
+## Implemented (163)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -339,6 +339,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | Happy Birthday - Email | READ | `READ_Happy Birthday - Email` |  |
 | Income Statement | READ | `READ_Income Statement` |  |
 | LOAN | APPROVE | `APPROVE_LOAN` |  |
+| LOAN | CLOSEASRESCHEDULED | `CLOSEASRESCHEDULED_LOAN` |  |
 | LOAN | CREATE | `CREATE_LOAN` |  |
 | LOAN | DELETE | `DELETE_LOAN` |  |
 | LOAN | DISBURSE | `DISBURSE_LOAN` |  |
@@ -406,7 +407,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | TxnRunningBalances | READ | `READ_TxnRunningBalances` |  |
 | Written-Off Loans | READ | `READ_Written-Off Loans` |  |
 
-## Planned (19)
+## Planned (18)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -415,7 +416,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | INTEREST_PAUSE | CREATE | `CREATE_INTEREST_PAUSE` | MIFOSAC-688 |
 | LOAN | APPROVALUNDO | `APPROVALUNDO_LOAN` | MIFOSAC-682 · PR #2665 |
 | LOAN | CLOSE | `CLOSE_LOAN` | MIFOSAC-693 · PR #2670 |
-| LOAN | CLOSEASRESCHEDULED | `CLOSEASRESCHEDULED_LOAN` | MIFOSAC-696 |
 | LOAN | CONTRACT_TERMINATION | `CONTRACT_TERMINATION_LOAN` | MIFOSAC-699 |
 | LOAN | CREDITBALANCEREFUND | `CREDITBALANCEREFUND_LOAN` | MIFOSAC-678 · PR #2656 |
 | LOAN | DISBURSETOSAVINGS | `DISBURSETOSAVINGS_LOAN` | MIFOSAC-381 |

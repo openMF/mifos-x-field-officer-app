@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=4dfa78e61dcb1794ccf1cf892c63d9db8394a04e -->
+<!-- api-docs:begin module=core/model sha=02ba458443647f0acc619333654716c7c53139f5 -->
 ## API reference
 
-_Generated from `core/model` at tree `4dfa78e61dcb` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `02ba45844364` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -2439,16 +2439,16 @@ data class LoanAccountSummary(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanAccountSummaryEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreenPreview.kt:37</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/closeasrescheduled/LoanCloseAsRescheduledScreenPreview.kt:31</code></summary>
 
 ```kotlin
-    principal = 25_000.0,
-    currency = SavingAccountCurrency(code = "BDT", name = "Bangladeshi Taka", decimalPlaces = 2, displaySymbol = "৳"),
-    summary = LoanAccountSummary(totalOutstanding = 26_950.0, totalOverdue = 1_200.0),
+    status = LoanStatus(active = true),
+    currency = SavingAccountCurrency(code = "INR", decimalPlaces = 2),
+    summary = LoanAccountSummary(
+        totalOutstanding = 12_500.0,
+        totalOverdue = 2_400.0,
+    ),
 )
-
-@Preview
-@Composable
 ```
 
 </details>
@@ -2535,16 +2535,16 @@ data class LoanCloseAsRescheduledRequestDto(
 ```
 Request body for closing a loan as rescheduled.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/closeasrescheduled/LoanCloseAsRescheduledViewModel.kt:102</code></summary>
 
 ```kotlin
-    suspend fun closeLoanAsRescheduled(
-        loanId: Int,
-        request: LoanCloseAsRescheduledRequestDto,
-    ): MutationResult<Unit>
 
-    /** Assigns or changes a loan's officer. */
-    suspend fun assignLoanOfficer(
+        viewModelScope.launch {
+            val request = LoanCloseAsRescheduledRequestDto(
+                transactionDate = ApiDateFormatter.formatForApi(state.transactionDate),
+                note = state.note.trim().takeIf { it.isNotEmpty() },
+                locale = ApiDateFormatter.LOCALE,
+                dateFormat = ApiDateFormatter.DATE_FORMAT,
 ```
 
 </details>
@@ -3487,16 +3487,16 @@ data class LoanAccountSummary(
 ```
 A loan account summary.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreenPreview.kt:37</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/closeasrescheduled/LoanCloseAsRescheduledScreenPreview.kt:31</code></summary>
 
 ```kotlin
-    principal = 25_000.0,
-    currency = SavingAccountCurrency(code = "BDT", name = "Bangladeshi Taka", decimalPlaces = 2, displaySymbol = "৳"),
-    summary = LoanAccountSummary(totalOutstanding = 26_950.0, totalOverdue = 1_200.0),
+    status = LoanStatus(active = true),
+    currency = SavingAccountCurrency(code = "INR", decimalPlaces = 2),
+    summary = LoanAccountSummary(
+        totalOutstanding = 12_500.0,
+        totalOverdue = 2_400.0,
+    ),
 )
-
-@Preview
-@Composable
 ```
 
 </details>
@@ -3571,16 +3571,16 @@ data class LoanWithAssociations(
 ```
 A loan with associations.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:130</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/closeasrescheduled/LoanCloseAsRescheduledScreen.kt:108</code></summary>
 
 ```kotlin
-@Composable
-internal fun LoanProfileContent(
+internal fun LoanCloseAsRescheduledContent(
+    state: LoanCloseAsRescheduledState,
     loan: ScreenState<LoanWithAssociations>,
-    status: ScreenState<LoanProfileStatus>,
-    onAction: (LoanProfileAction) -> Unit,
+    onAction: (LoanCloseAsRescheduledAction) -> Unit,
     modifier: Modifier = Modifier,
-    availableDetails: List<LoanProfileActionItem> = emptyList(),
+) {
+    AppScaffold(
 ```
 
 </details>

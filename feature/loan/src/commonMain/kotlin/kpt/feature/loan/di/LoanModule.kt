@@ -10,6 +10,7 @@
 package kpt.feature.loan.di
 
 import kpt.feature.loan.approval.LoanApprovalViewModel
+import kpt.feature.loan.closeasrescheduled.LoanCloseAsRescheduledViewModel
 import kpt.feature.loan.disbursement.LoanDisbursementViewModel
 import kpt.feature.loan.grouploan.GroupLoanApplicationViewModel
 import kpt.feature.loan.loanapplication.LoanApplicationViewModel
@@ -36,6 +37,7 @@ val LoanModule = module {
     viewModelOf(::LoanApprovalViewModel)
     viewModelOf(::LoanRepaymentViewModel)
     viewModelOf(::LoanDisbursementViewModel)
+    viewModelOf(::LoanCloseAsRescheduledViewModel)
     viewModelOf(::LoanTransferViewModel)
     viewModelOf(::LoanReschedulesViewModel)
     viewModelOf(::LoanRescheduleFormViewModel)

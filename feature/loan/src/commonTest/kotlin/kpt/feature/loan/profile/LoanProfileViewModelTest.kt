@@ -221,4 +221,14 @@ class LoanProfileViewModelTest {
         assertEquals(LoanProfileActionItem.Details, loanProfileActionItems[1])
         assertEquals(LoanProfileActionItem.DeleteApplication, loanProfileActionItems.last())
     }
+
+    @Test
+    fun closeAsRescheduledTapEmitsOpenCloseAsRescheduledWithLoanId() = runTest(dispatcher) {
+        val vm = viewModel(loanId = 7)
+        vm.eventFlow.test {
+            vm.actionChannel.trySend(LoanProfileAction.OnCloseAsRescheduledClick)
+            assertEquals(LoanProfileEvent.OpenCloseAsRescheduled(loanId = 7), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

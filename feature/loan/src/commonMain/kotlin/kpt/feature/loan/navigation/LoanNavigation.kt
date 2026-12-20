@@ -25,6 +25,7 @@ import kpt.core.model.access.UserAction
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.ui.access.LocalAccess
 import kpt.feature.loan.approval.LoanApprovalScreen
+import kpt.feature.loan.closeasrescheduled.LoanCloseAsRescheduledScreen
 import kpt.feature.loan.disbursement.LoanDisbursementScreen
 import kpt.feature.loan.grouploan.GroupLoanApplicationScreen
 import kpt.feature.loan.loanapplication.LoanApplicationScreen
@@ -150,6 +151,18 @@ fun NavController.navigateToLoanReschedules(loanId: Int) = navigate(LoanReschedu
 data class LoanRescheduleFormRoute(val loanId: Int)
 
 /**
+ * Close an active loan as rescheduled.
+ *
+ * @property loanId the Fineract loan id
+ */
+@Serializable
+data class LoanCloseAsRescheduledRoute(val loanId: Int)
+
+/** Opens the close-as-rescheduled screen for loan [loanId]. */
+fun NavController.navigateToLoanCloseAsRescheduled(loanId: Int) =
+    navigate(LoanCloseAsRescheduledRoute(loanId))
+
+/**
  * The loan-application LIFECYCLE wizard. Reached from the client's loan-accounts list "add account"
  * affordance. Create a NEW application for a client, or — with a [loanId] — modify a
  * Submitted-&-pending one. The modify/delete entry points are permission-gated GatedLinks on the
@@ -253,7 +266,15 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
             },
             // The account-details screen is the rest of S4; the card is not clickable until then.
             onAccountDetails = null,
+            onCloseAsRescheduled = navController::navigateToLoanCloseAsRescheduled,
+            closeAsRescheduledAvailable = remember(access) {
+                access.isAllowed(FlowEntry(AppFeature.LOAN, UserAction.CLOSEASRESCHEDULED))
+            },
         )
+    }
+
+    composableWithPushTransitions<LoanCloseAsRescheduledRoute> {
+        LoanCloseAsRescheduledScreen(onBackPressed = navController::popBackStackSafely)
     }
 
     composableWithPushTransitions<LoanScheduleRoute> {
