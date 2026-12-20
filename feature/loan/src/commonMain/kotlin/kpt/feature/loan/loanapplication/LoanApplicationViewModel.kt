@@ -560,9 +560,12 @@ internal class LoanApplicationViewModel(
             when (outcome) {
                 is MutationResult.Applied -> {
                     draft.clear()
+                    // The loan to open from the result screen: the known id when modifying, else the
+                    // new id Fineract returned for the create (null only for an offline-queued send).
                     mutableStateFlow.value = state.copy(
                         isSubmitting = false,
                         result = ApplicationResult.Submitted,
+                        resultLoanId = loanId ?: (outcome.value as? Int),
                     )
                 }
 
@@ -960,6 +963,8 @@ internal data class LoanApplicationState(
     val datatableValues: Map<String, Map<String, String>> = emptyMap(),
     val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
     val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
+    val resultLoanId: Int? = null,
 ) {
     val mode: Mode get() = if (loanId == null) Mode.CREATE else Mode.MODIFY
 

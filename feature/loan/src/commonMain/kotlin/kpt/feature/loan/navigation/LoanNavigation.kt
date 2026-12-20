@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
+import androidx.navigation.navOptions
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
@@ -317,7 +318,17 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
     }
 
     composableWithPushTransitions<LoanApplicationRoute> {
-        LoanApplicationScreen(onBackPressed = navController::popBackStackSafely)
+        LoanApplicationScreen(
+            onBackPressed = navController::popBackStackSafely,
+            // "View application" opens the just-created/modified loan, replacing the wizard so Back
+            // from the summary returns to the loan list rather than the (spent) result screen.
+            onViewLoan = { loanId ->
+                navController.navigateToLoanSummary(
+                    loanId = loanId,
+                    navOptions = navOptions { popUpTo<LoanApplicationRoute> { inclusive = true } },
+                )
+            },
+        )
     }
 
     composableWithPushTransitions<LoanSummaryRoute> {

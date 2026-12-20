@@ -98,11 +98,11 @@ interface LoanCommandRepository {
     /**
      * Submit a new INDIVIDUAL loan application.
      *
-     * `MutationResult<Unit>`, not `MutationResult<HttpResponse>`: a feature module must not depend
-     * on `core:network`, and the caller has no use for the raw response — Fineract returns the new
-     * loan id, which this screen does not navigate to.
+     * `MutationResult<Int?>`, not `MutationResult<HttpResponse>`: a feature module must not depend on
+     * `core:network`. The value is the new loan's id (Fineract's `resourceId`) so the result screen's
+     * "View application" can open it; it is null when the create was queued offline (no server id yet).
      */
-    suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit>
+    suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?>
 
     /**
      * Modifies a Submitted-&-pending loan application (UPDATE_LOAN) — the same offline-resilient

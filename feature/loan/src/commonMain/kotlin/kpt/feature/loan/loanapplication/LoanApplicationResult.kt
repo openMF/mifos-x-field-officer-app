@@ -28,6 +28,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import kpt.feature.loan.generated.resources.feature_loanapp_deleted_message
 import kpt.feature.loan.generated.resources.feature_loanapp_deleted_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_message
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_title
+import kpt.feature.loan.generated.resources.feature_loanapp_view_application
 import org.jetbrains.compose.resources.stringResource
 
 /** How much the tonal success panel is softened from the full primary-container tone. */
@@ -71,7 +73,9 @@ private const val RESULT_CHECK_SIZE_DP = 52
 internal fun ApplicationResultPage(
     result: ApplicationResult,
     mode: Mode,
+    resultLoanId: Int?,
     onAction: (LoanApplicationAction) -> Unit,
+    onViewLoan: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val (titleRes, messageRes) = when (result) {
@@ -142,19 +146,54 @@ internal fun ApplicationResultPage(
             }
             chipRes?.let { ResultChip(text = stringResource(it), pendingSend = pendingSend) }
         }
+        ResultActions(resultLoanId = resultLoanId, onAction = onAction, onViewLoan = onViewLoan)
+    }
+}
+
+/**
+ * The result's bottom actions (design SoT: result frames): when the loan has a server id, a filled
+ * "View application" over a text "Back to loan accounts"; otherwise a single filled "Back to loan
+ * accounts" (an offline-queued create has no id to open yet).
+ */
+@Composable
+private fun ResultActions(
+    resultLoanId: Int?,
+    onAction: (LoanApplicationAction) -> Unit,
+    onViewLoan: (Int) -> Unit,
+) {
+    val back = { onAction(LoanApplicationAction.NavigateBack) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
+    ) {
         Button(
-            onClick = { onAction(LoanApplicationAction.NavigateBack) },
+            onClick = if (resultLoanId != null) ({ onViewLoan(resultLoanId) }) else back,
             shape = RoundedCornerShape(percent = 50),
             colors = ButtonDefaults.buttonColors(
                 containerColor = KptTheme.colorScheme.primary,
                 contentColor = KptTheme.colorScheme.onPrimary,
             ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = DesignToken.spacing.dp44)
-                .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
+            modifier = Modifier.fillMaxWidth().heightIn(min = DesignToken.spacing.dp44),
         ) {
-            Text(stringResource(Res.string.feature_loanapp_back_to_accounts))
+            Text(
+                stringResource(
+                    if (resultLoanId != null) {
+                        Res.string.feature_loanapp_view_application
+                    } else {
+                        Res.string.feature_loanapp_back_to_accounts
+                    },
+                ),
+            )
+        }
+        if (resultLoanId != null) {
+            TextButton(
+                onClick = back,
+                modifier = Modifier.fillMaxWidth().heightIn(min = DesignToken.spacing.dp44),
+            ) {
+                Text(stringResource(Res.string.feature_loanapp_back_to_accounts))
+            }
         }
     }
 }

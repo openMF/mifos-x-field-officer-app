@@ -9,6 +9,7 @@
  */
 package kpt.feature.loan.loanapplication
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
@@ -123,6 +126,7 @@ import kpt.core.base.ui.generated.resources.Res as BaseRes
 @Composable
 internal fun LoanApplicationScreen(
     onBackPressed: () -> Unit,
+    onViewLoan: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoanApplicationViewModel = koinViewModel(),
 ) {
@@ -142,6 +146,7 @@ internal fun LoanApplicationScreen(
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
         offeredDraft = offeredDraft,
+        onViewLoan = onViewLoan,
     )
 }
 
@@ -153,10 +158,18 @@ internal fun LoanApplicationContent(
     onAction: (LoanApplicationAction) -> Unit,
     modifier: Modifier = Modifier,
     offeredDraft: SavedFormDraft? = null,
+    onViewLoan: (Int) -> Unit = {},
 ) {
     // A terminal result (created / modified / saved-offline / deleted) supersedes the whole wizard.
     state.result?.let { result ->
-        ApplicationResultPage(result, state.mode, onAction, modifier)
+        ApplicationResultPage(
+            result = result,
+            mode = state.mode,
+            resultLoanId = state.resultLoanId,
+            onAction = onAction,
+            onViewLoan = onViewLoan,
+            modifier = modifier,
+        )
         return
     }
 
@@ -438,30 +451,58 @@ private fun String.initials(): String =
  */
 @Composable
 private fun SwitchConfirmDialog(onAction: (LoanApplicationAction) -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onAction(LoanApplicationAction.OnSwitchKeep) },
-        title = { Text(stringResource(Res.string.feature_loanapp_switch_title)) },
-        text = { Text(stringResource(Res.string.feature_loanapp_switch_message)) },
-        confirmButton = {
-            TextButton(
+    Dialog(onDismissRequest = { onAction(LoanApplicationAction.OnSwitchKeep) }) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(DIALOG_CORNER_DP.dp))
+                .background(KptTheme.colorScheme.surfaceContainerLowest)
+                .padding(KptTheme.spacing.lg)
+                .testTag(LoanApplicationTestTags.SWITCH_DIALOG),
+            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
+        ) {
+            Text(
+                text = stringResource(Res.string.feature_loanapp_switch_title),
+                style = AppTypography.headlineSmall,
+                color = KptTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(Res.string.feature_loanapp_switch_message),
+                style = AppTypography.bodyMedium,
+                color = KptTheme.colorScheme.onSurfaceVariant,
+            )
+            // Three full-width stacked actions (design SoT: change-product-confirm frame).
+            Button(
+                onClick = { onAction(LoanApplicationAction.OnSwitchSaveDraft) },
+                shape = RoundedCornerShape(percent = 50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = KptTheme.colorScheme.primary,
+                    contentColor = KptTheme.colorScheme.onPrimary,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = DIALOG_BUTTON_HEIGHT_DP.dp)
+                    .testTag(LoanApplicationTestTags.SWITCH_SAVE),
+            ) { Text(stringResource(Res.string.feature_loanapp_switch_save)) }
+            OutlinedButton(
                 onClick = { onAction(LoanApplicationAction.OnSwitchClear) },
-                modifier = Modifier.testTag(LoanApplicationTestTags.SWITCH_CLEAR),
+                shape = RoundedCornerShape(percent = 50),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = KptTheme.colorScheme.error),
+                border = BorderStroke(1.dp, KptTheme.colorScheme.error),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = DIALOG_BUTTON_HEIGHT_DP.dp)
+                    .testTag(LoanApplicationTestTags.SWITCH_CLEAR),
             ) { Text(stringResource(Res.string.feature_loanapp_switch_clear)) }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs)) {
-                TextButton(
-                    onClick = { onAction(LoanApplicationAction.OnSwitchKeep) },
-                    modifier = Modifier.testTag(LoanApplicationTestTags.SWITCH_KEEP),
-                ) { Text(stringResource(Res.string.feature_loanapp_switch_keep)) }
-                TextButton(
-                    onClick = { onAction(LoanApplicationAction.OnSwitchSaveDraft) },
-                    modifier = Modifier.testTag(LoanApplicationTestTags.SWITCH_SAVE),
-                ) { Text(stringResource(Res.string.feature_loanapp_switch_save)) }
-            }
-        },
-        modifier = Modifier.testTag(LoanApplicationTestTags.SWITCH_DIALOG),
-    )
+            TextButton(
+                onClick = { onAction(LoanApplicationAction.OnSwitchKeep) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = DIALOG_BUTTON_HEIGHT_DP.dp)
+                    .testTag(LoanApplicationTestTags.SWITCH_KEEP),
+            ) { Text(stringResource(Res.string.feature_loanapp_switch_keep)) }
+        }
+    }
 }
 
 /** Confirm deleting a pending application (design SoT presentation: dialog — destructive, PR-3). */
@@ -472,8 +513,14 @@ private fun DeleteConfirmDialog(onAction: (LoanApplicationAction) -> Unit) {
         title = { Text(stringResource(Res.string.feature_loanapp_delete_confirm_title)) },
         text = { Text(stringResource(Res.string.feature_loanapp_delete_confirm_message)) },
         confirmButton = {
-            TextButton(
+            // A destructive FILLED button (bg-error) — the design SoT's delete CTA, not a text button.
+            Button(
                 onClick = { onAction(LoanApplicationAction.OnDeleteConfirmed) },
+                shape = RoundedCornerShape(percent = 50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = KptTheme.colorScheme.error,
+                    contentColor = KptTheme.colorScheme.onError,
+                ),
                 modifier = Modifier.testTag(LoanApplicationTestTags.DELETE_CONFIRM),
             ) { Text(stringResource(Res.string.feature_loanapp_delete_confirm_cta)) }
         },
@@ -482,6 +529,7 @@ private fun DeleteConfirmDialog(onAction: (LoanApplicationAction) -> Unit) {
                 Text(stringResource(Res.string.feature_loan_cancel))
             }
         },
+        shape = RoundedCornerShape(DIALOG_CORNER_DP.dp),
         modifier = Modifier.testTag(LoanApplicationTestTags.DELETE_DIALOG),
     )
 }
@@ -688,6 +736,12 @@ internal object LoanApplicationTestTags {
 
 /** The largest height the change-product sheet's list takes before it scrolls within the sheet. */
 private const val SHEET_LIST_MAX_HEIGHT = 420
+
+/** The M3 "extra-large" dialog corner (design SoT: the confirm frames' rounded-sheet). */
+private const val DIALOG_CORNER_DP = 28
+
+/** The min-height of a dialog's full-width action button (design SoT: min-h-12). */
+private const val DIALOG_BUTTON_HEIGHT_DP = 48
 
 /** Spacer the pages share, so every field sits on the same rhythm. */
 @Composable

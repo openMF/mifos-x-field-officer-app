@@ -93,10 +93,10 @@ internal class LoanCommandRepositoryImpl(
         online(request, endpoint = { api.assignLoanOfficer(loanId = loanId, request = it) }) { ingestLoan(loanId) }
 
     /** The new loan exists only on the server until it is ingested under the id Fineract assigned. */
-    override suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit> =
+    override suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?> =
         online(input, endpoint = { api.createLoansAccount(it.toPayload()) }) { response ->
             response.resourceId?.let { ingestLoan(it) }
-        }.mapValue { }
+        }.mapValue { it.resourceId }
 
     /** The loan already has an id; re-ingest it so the edit is reflected. */
     override suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit> =

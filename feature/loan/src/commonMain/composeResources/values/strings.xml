@@ -363,6 +363,7 @@
     <string name="feature_loan_application_view">View application</string>
     <string name="feature_loan_application_back_home">Back to home</string>
     <string name="feature_loanapp_back_to_accounts">Back to loan accounts</string>
+    <string name="feature_loanapp_view_application">View application</string>
     <string name="feature_loan_application_saved_offline_title">Saved on this phone</string>
     <string name="feature_loan_application_saved_offline_message">This application will be sent automatically when you reconnect.</string>
     <string name="feature_loan_application_saved_offline_chip">Pending to send</string>
