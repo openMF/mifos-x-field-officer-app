@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 452 Kotlin files, 12 test files
+> **Measured:** 453 Kotlin files, 12 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 397 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 398 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=15098853116479f02c094d99a145bba98a0f3b5c -->
+<!-- api-docs:begin module=core/model sha=d5f881560fb391d0cdafee6b230fd54a2978b78f -->
 ## API reference
 
-_Generated from `core/model` at tree `150988531164` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `d5f881560fb3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -1992,16 +1992,16 @@ data class DatatableForm(
 ```
 A datatable an officer fills in: its registered name and the fields that take input.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:739</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:970</code></summary>
 
 ```kotlin
+    val isSubmitting: Boolean = false,
     val dialogState: DialogState? = null,
-    /** The forms for the datatables the chosen product's entity checks require, in server order. */
     val datatables: List<DatatableForm> = emptyList(),
-    /** Raw input by datatable name, then field name. */
     val datatableValues: Map<String, Map<String, String>> = emptyMap(),
-    /** Refused fields by datatable name, then field name. */
     val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
 ```
 
 </details>
@@ -2011,16 +2011,16 @@ data class DatatableField(
 ```
 One fillable column of a `DatatableForm`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:430</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenPreview.kt:73</code></summary>
 
 ```kotlin
-        const val MANY_TABLES = 30
-
-        fun field(name: String, type: DatatableFieldType, maxLength: Int?) = DatatableField(
-            name = name,
-            label = name,
-            type = type,
-            required = false,
+    name = "DATOS_CONTACTO",
+    fields = listOf(
+        DatatableField(
+            name = "CONTACT_NAME",
+            label = PREVIEW_CONTACT_NAME,
+            type = DatatableFieldType.TEXT_LINE,
+            required = true,
 ```
 
 </details>
@@ -2030,16 +2030,16 @@ enum class DatatableFieldType
 ```
 The kinds of input a datatable column takes.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:77</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationReview.kt:86</code></summary>
 
 ```kotlin
-        name = CONTACTO,
-        fields = listOf(
-            field("TELEFONO_CELULAR", DatatableFieldType.TEXT_LINE, maxLength = 10),
-            field("CASA_PROPIA", DatatableFieldType.BOOLEAN, maxLength = null),
-            field("FECHA_ALTA", DatatableFieldType.DATE, maxLength = null),
-            field("DONDE_VIVE_cd_DONDE_VIVE", DatatableFieldType.CODE, maxLength = null).copy(
-                options = listOf(DatatableOption(15, "PROPIA"), DatatableOption(16, "RENTADA")),
+                        val label = field.name.humanized()
+                        val value = when (field.type) {
+                            DatatableFieldType.CODE ->
+                                field.options.firstOrNull { it.id.toString() == raw }?.label ?: raw
+                            DatatableFieldType.BOOLEAN -> if (raw.toBoolean()) yes else no
+                            DatatableFieldType.DATE ->
+                                raw.toLongOrNull()?.let { DateHelper.getDateAsStringFromLong(it) } ?: raw
 ```
 
 </details>
@@ -2049,15 +2049,16 @@ data class DatatableOption(
 ```
 One choice of a `DatatableFieldType.CODE` field.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenPreview.kt:88</code></summary>
 
 ```kotlin
-            field("FECHA_ALTA", DatatableFieldType.DATE, maxLength = null),
-            field("DONDE_VIVE_cd_DONDE_VIVE", DatatableFieldType.CODE, maxLength = null).copy(
-                options = listOf(DatatableOption(15, "PROPIA"), DatatableOption(16, "RENTADA")),
+            maxLength = null,
+            options = listOf(
+                DatatableOption(id = 1, label = PREVIEW_SPOUSE),
+                DatatableOption(id = 2, label = PREVIEW_PARENT),
+                DatatableOption(id = 3, label = PREVIEW_SIBLING),
             ),
         ),
-    )
 ```
 
 </details>
@@ -2067,16 +2068,16 @@ enum class DatatableFieldError
 ```
 Why a datatable field value is refused.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:743</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:972</code></summary>
 
 ```kotlin
+    val datatables: List<DatatableForm> = emptyList(),
     val datatableValues: Map<String, Map<String, String>> = emptyMap(),
-    /** Refused fields by datatable name, then field name. */
     val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
+    val resultLoanId: Int? = null,
 ) {
-    /** The wizard's pages: Details, Terms, Schedule, one per datatable with fields to fill, then Preview. */
-    val steps: List<WizardStep>
-        get() = buildList {
 ```
 
 </details>
@@ -2098,6 +2099,27 @@ DeleteDataTablesDatatableAppTableIdDatatableIdResponse
     /** Adds a row for an entity to a data table. */
     suspend fun createEntryInDataTable(
         dataTableName: String,
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/EntityDatatableCheck.kt`
+
+```kotlin
+data class EntityDatatableCheck(
+```
+One Fineract entity-datatable check: a rule that an entity (e.g. `m_loan`) must have a datatable filled in, optionally only for one product. These decide WHICH `m_loan` datatables a loan application for a chosen product must show.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt:31</code></summary>
+
+```kotlin
+ * client, is the authority, and dropping one would hide a field the loan needs.
+ */
+fun List<DataTable>.forProduct(checks: List<EntityDatatableCheck>, productId: Int): List<DataTable> {
+    val loanChecks = checks.filter { it.entity == Constants.DATA_TABLE_NAME_LOANS }
+    if (loanChecks.isEmpty()) return this
+    val productScoped = loanChecks.filter { (it.productId ?: 0) > 0 }.mapNotNull { it.datatableName }.toSet()
+    val allowedForProduct = loanChecks.filter { it.productId == productId }.mapNotNull { it.datatableName }.toSet()
 ```
 
 </details>
@@ -2271,7 +2293,7 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
 
 ```kotlin
             termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
@@ -2334,7 +2356,7 @@ data class CreateGuarantorResponseDto(
 ```
 Server response to a create guarantor request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
 
 ```kotlin
 
@@ -2355,7 +2377,7 @@ data class GuarantorRequestDto(
 ```
 Request body for a guarantor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
 
 ```kotlin
 
@@ -2639,7 +2661,7 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:208</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -2845,7 +2867,7 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
 
 ```kotlin
             termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
@@ -2928,7 +2950,7 @@ data class InterestCalculationPeriodType(
 ```
 Kind of an interest calculation period.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:406</code></summary>
 
 ```kotlin
             amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
@@ -2970,7 +2992,7 @@ class InterestType(
 ```
 Kind of an interest.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
 
 ```kotlin
             repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
@@ -2991,7 +3013,7 @@ data class LoanApplicationInput(
 ```
 A new INDIVIDUAL loan application, as the new-application wizard assembles it.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:127</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:102</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),
@@ -3156,7 +3178,7 @@ data class RepaymentFrequencyType(
 ```
 Kind of a repayment frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
 
 ```kotlin
             interestRatePerPeriod = 2.5,
@@ -3198,16 +3220,16 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:302</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:723</code></summary>
 
 ```kotlin
-private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
-    when (item) {
-        LoanProfileActionItem.RepaymentSchedule ->
-            navigate(LoanScheduleRoute(loanId))
-        LoanProfileActionItem.Transactions ->
-            navigate(LoanTransactionsRoute(loanId))
-        // The ONE charge module, scoped to this loan — list, add, edit, delete.
+private suspend fun LoanCommandRepository.calculateScheduleWithRetry(
+    payload: LoanApplicationInput,
+): MutationResult<RepaymentSchedule> {
+    var result = calculateLoanSchedule(payload)
+    var attempt = 0
+    while (attempt < SCHEDULE_RETRIES && result.isTransientScheduleFailure()) {
+        delay(SCHEDULE_RETRY_DELAY_MS)
 ```
 
 </details>
@@ -3238,7 +3260,7 @@ data class RepaymentScheduleRowData(
 ```
 A repayment schedule row data.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:275</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:282</code></summary>
 
 ```kotlin
 }
@@ -3257,7 +3279,7 @@ data class RepaymentScheduleTotalsData(
 ```
 A repayment schedule totals data.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:281</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:288</code></summary>
 
 ```kotlin
 )
@@ -3319,7 +3341,7 @@ data class TermPeriodFrequencyType(
 ```
 Kind of a term period frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
 
 ```kotlin
             repaymentEvery = 1,
@@ -3529,7 +3551,7 @@ data class LoanWithAssociations(
 ```
 A loan with associations.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:131</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:130</code></summary>
 
 ```kotlin
 @Composable
@@ -4732,7 +4754,7 @@ data class InterestType(
 ```
 Created by rajan on 13/3/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
 
 ```kotlin
             repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
@@ -5454,7 +5476,7 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
 
 ```kotlin
             termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
@@ -5558,7 +5580,7 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:406</code></summary>
 
 ```kotlin
             amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
@@ -5621,7 +5643,7 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
 
 ```kotlin
             repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
@@ -5684,7 +5706,7 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
 
 ```kotlin
             interestRatePerPeriod = 2.5,
@@ -6246,7 +6268,7 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
 
 ```kotlin
             termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
@@ -6637,7 +6659,7 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:406</code></summary>
 
 ```kotlin
             amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
@@ -6740,7 +6762,7 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
 
 ```kotlin
             repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
@@ -6989,7 +7011,7 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
 
 ```kotlin
             interestRatePerPeriod = 2.5,
@@ -7131,7 +7153,7 @@ data class TermPeriodFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
 
 ```kotlin
             repaymentEvery = 1,
@@ -7173,7 +7195,7 @@ data class TransactionProcessingStrategyOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:413</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:414</code></summary>
 
 ```kotlin
             interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
@@ -10232,6 +10254,11 @@ fun shortDate(iso: String): String
 ```
 Compact weekday label for an ISO date string: `2026-12-06` → `Tue 6 Dec`. The single source of truth for the dashboard/collection-sheet day label.
 
+```kotlin
+fun apiDateMillis(iso: String): Long =
+```
+Epoch milliseconds at the start of `iso`'s day in the system zone. The inverse of `formatDate``(millis)` (which reads millis in the system zone), so a value from here round-trips back to the same calendar day.
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ServerConfig.kt`
 
 ```kotlin
@@ -10312,5 +10339,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_503 type(s), 67 function(s)/property(ies); 548 carry KDoc at source; 2 authored example(s); 490 live call site(s)._
+_504 type(s), 68 function(s)/property(ies); 550 carry KDoc at source; 2 authored example(s); 491 live call site(s)._
 <!-- api-docs:end -->

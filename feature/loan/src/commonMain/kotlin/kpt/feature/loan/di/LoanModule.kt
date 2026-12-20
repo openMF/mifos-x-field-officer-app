@@ -31,11 +31,11 @@ import org.koin.dsl.module
  */
 val LoanModule = module {
     viewModelOf(::LoanProfileViewModel)
+    viewModelOf(::LoanSummaryViewModel)
     viewModelOf(::LoanScheduleViewModel)
     viewModelOf(::LoanTransactionsViewModel)
     viewModelOf(::LoanApprovalViewModel)
     viewModelOf(::LoanRepaymentViewModel)
-    viewModelOf(::LoanSummaryViewModel)
     viewModelOf(::LoanDisbursementViewModel)
     viewModelOf(::LoanTransferViewModel)
     viewModelOf(::LoanReschedulesViewModel)

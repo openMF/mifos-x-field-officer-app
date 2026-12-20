@@ -10,6 +10,8 @@
 package kpt.core.model.utils
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kpt.core.common.utils.DateFormatPattern
 
 /**
@@ -53,3 +55,21 @@ fun shortDate(iso: String): String {
     val date = runCatching { LocalDate.parse(iso) }.getOrNull() ?: return iso
     return ApiDateFormatter.weekdayShort(date)
 }
+
+/**
+ * Epoch milliseconds at the start of [iso]'s day in the system zone.
+ *
+ * The inverse of [formatDate]`(millis)` (which reads millis in the system zone), so a value from here
+ * round-trips back to the same calendar day. This is the single source of truth for seeding a
+ * millis-based date field — a date picker, or a form default — from a server date string such as the
+ * business date, so no caller re-implements `LocalDate.parse(...).atStartOfDayIn(...)`.
+ *
+ * [iso] is a machine date the app produces/receives in strict `yyyy-MM-dd` form (e.g. the business
+ * date), so it always parses — like [formatDate], this does not null-guard. Use [shortDate] for
+ * untrusted/display strings, which degrades instead of throwing.
+ *
+ * @param iso Date in `yyyy-MM-dd` form
+ * @return Start-of-day epoch millis
+ */
+fun apiDateMillis(iso: String): Long =
+    LocalDate.parse(iso).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()

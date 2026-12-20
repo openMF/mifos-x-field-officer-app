@@ -244,6 +244,26 @@ private fun SummaryBody(
     ) {
         HeaderCard(loan = loan, onAction = onAction)
 
+        LoanFinancialDetail(loan)
+
+        PrimaryActionButton(loan = loan, availableActions = availableActions, onAction = onAction)
+
+        Spacer(Modifier.height(DesignToken.spacing.medium))
+    }
+}
+
+/**
+ * The loan's figures — the two amount cards, the outstanding card, the loan overview and the four-way
+ * summary table. Rendered by this summary AND by the loan profile, so both show ONE set of numbers;
+ * the profile maps its loan into [LoanSummaryUi] with [toSummaryUi]. A loan that has not disbursed
+ * shows "—" for every figure except the amount requested/approved — what a reviewer needs to act.
+ */
+@Composable
+internal fun LoanFinancialDetail(loan: LoanSummaryUi, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(DesignToken.padding.medium),
+    ) {
         Row {
             InfoCard(
                 titleText = stringResource(
@@ -268,12 +288,8 @@ private fun SummaryBody(
             infoText = loan.outstanding,
             modifier = Modifier.fillMaxWidth().testTag(LoanSummaryTestTags.OUTSTANDING),
         )
-
         OverviewCard(loan)
         SummaryTable(loan)
-        PrimaryActionButton(loan = loan, availableActions = availableActions, onAction = onAction)
-
-        Spacer(Modifier.height(DesignToken.spacing.medium))
     }
 }
 

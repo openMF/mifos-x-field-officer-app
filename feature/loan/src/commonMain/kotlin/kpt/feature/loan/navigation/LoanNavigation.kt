@@ -98,12 +98,9 @@ data class LoanApprovalRoute(val loanId: Int)
 data class LoanRepaymentRoute(val loanId: Int)
 
 /**
- * A loan account's SUMMARY — the screen a loan hit in SEARCH and a loan on GROUP detail open in the
- * original, as distinct from [LoanProfileRoute], which the client's loan LIST opens.
- *
- * Both exist and both are the original's; see [kpt.feature.loan.summary.LoanSummaryViewModel] for
- * the caller table. This is the one that makes `feature/loan` reachable at all, because the
- * client's loan list is not ported yet.
+ * A loan account's fuller SUMMARY — the detail screen search and group detail launched before the
+ * profile became the single entry point. Reached now from the profile's "Details" row as a
+ * drill-down into the full figure cards, summary table and the loan's own overflow menu.
  *
  * @property loanId the Fineract loan id
  */
@@ -220,7 +217,7 @@ fun NavController.navigateToGroupLoanApplication(groupId: Int, navOptions: NavOp
 fun NavController.navigateToLoanProfile(loanId: Int, navOptions: NavOptions? = null) =
     navigate(LoanProfileRoute(loanId), navOptions)
 
-/** Opens loan [loanId]'s summary. */
+/** Opens loan [loanId]'s fuller summary — the profile's "Details" drill-down. */
 fun NavController.navigateToLoanSummary(loanId: Int, navOptions: NavOptions? = null) =
     navigate(LoanSummaryRoute(loanId), navOptions)
 
@@ -321,9 +318,9 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
         LoanApplicationScreen(
             onBackPressed = navController::popBackStackSafely,
             // "View application" opens the just-created/modified loan, replacing the wizard so Back
-            // from the summary returns to the loan list rather than the (spent) result screen.
+            // from the profile returns to the loan list rather than the (spent) result screen.
             onViewLoan = { loanId ->
-                navController.navigateToLoanSummary(
+                navController.navigateToLoanProfile(
                     loanId = loanId,
                     navOptions = navOptions { popUpTo<LoanApplicationRoute> { inclusive = true } },
                 )
@@ -347,6 +344,9 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
 
 private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
     when (item) {
+        // The "Details" drill-down into the fuller loan summary.
+        LoanProfileActionItem.Details ->
+            navigateToLoanSummary(loanId)
         LoanProfileActionItem.RepaymentSchedule ->
             navigate(LoanScheduleRoute(loanId))
         LoanProfileActionItem.Transactions ->
@@ -363,6 +363,15 @@ private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, l
         // The original's `navigateToNotes(loanId)` — the generic note module, owner `loans`.
         LoanProfileActionItem.Notes ->
             links.openNotes.open(Constants.ENTITY_TYPE_LOANS, loanId)
+        // Folded in from the loan summary: the loan's datatables ("More Loan Info").
+        LoanProfileActionItem.MoreInfo ->
+            links.openDataTableList.open(Constants.DATA_TABLE_NAME_LOANS, loanId)
+        // The loan-application lifecycle triggers — reopen the wizard pre-filled for this pending
+        // application (the ViewModel reads the client from the loan); delete opens on the confirm.
+        LoanProfileActionItem.ModifyApplication ->
+            navigateToLoanApplication(loanId = loanId)
+        LoanProfileActionItem.DeleteApplication ->
+            navigateToLoanApplication(loanId = loanId, startDelete = true)
         // Unreachable: only the items in `PORTED_DETAILS` are drawn as rows.
         else -> Unit
     }
@@ -373,6 +382,7 @@ private fun NavController.navigateToProfilePrimaryAction(action: LoanPrimaryActi
         LoanPrimaryAction.Approve -> navigate(LoanApprovalRoute(loanId))
         LoanPrimaryAction.Repayment -> navigate(LoanRepaymentRoute(loanId))
         LoanPrimaryAction.Transfer -> navigate(LoanTransferRoute(loanId))
+        LoanPrimaryAction.Disburse -> navigate(LoanDisbursementRoute(loanId))
     }
 }
 
@@ -403,10 +413,6 @@ private fun NavController.navigateToSummaryAction(action: LoanSummaryAct, loanId
         LoanSummaryAct.Approve -> navigate(LoanApprovalRoute(loanId))
         LoanSummaryAct.MakeRepayment -> navigate(LoanRepaymentRoute(loanId))
         LoanSummaryAct.Disburse -> navigate(LoanDisbursementRoute(loanId))
-        // Live here for the first time: in the original the SUMMARY's Transfer
-        // dispatched `NavigateToLoanTransfer`, whose handler was an empty `{ }` on
-        // both the ViewModel and the screen side — a drawn, enabled, dead button. The
-        // PROFILE's Transfer worked. Same action, two screens, one of them broken.
         LoanSummaryAct.Transfer -> navigate(LoanTransferRoute(loanId))
     }
 }
@@ -418,12 +424,18 @@ private fun NavController.navigateToSummaryAction(action: LoanSummaryAct, loanId
  * its route above and its item here; nothing else in the profile changes.
  */
 private val PORTED_DETAILS = listOf(
+    // The "Details" drill-down into the fuller loan summary.
+    LoanProfileActionItem.Details,
     LoanProfileActionItem.RepaymentSchedule,
     LoanProfileActionItem.Transactions,
     LoanProfileActionItem.Charges,
     LoanProfileActionItem.Reschedules,
     LoanProfileActionItem.Documents,
     LoanProfileActionItem.Notes,
+    // Folded in from the loan summary when the two screens were unified onto the profile.
+    LoanProfileActionItem.MoreInfo,
+    LoanProfileActionItem.ModifyApplication,
+    LoanProfileActionItem.DeleteApplication,
 )
 
 /**
@@ -436,15 +448,11 @@ private val PORTED_ACTIONS = setOf(
     LoanPrimaryAction.Approve,
     LoanPrimaryAction.Repayment,
     LoanPrimaryAction.Transfer,
+    // Folded in with the summary — the profile now offers Disburse for an awaiting-disbursal loan.
+    LoanPrimaryAction.Disburse,
 )
 
-/**
- * The SUMMARY's overflow entries that have somewhere to go, in the original's order.
- *
- * All five are live (MoreInfo — the loan's datatables — since 2026-10-25). An entry with no
- * destination is not drawn, and when NONE are the overflow icon itself is not drawn either: a menu
- * button that opens an empty menu is the same dead control as a dead row.
- */
+/** The summary's overflow entries that have somewhere to go, in the original's order. */
 private val SUMMARY_MENU_ITEMS = listOf(
     LoanSummaryMenuItem.MoreInfo,
     LoanSummaryMenuItem.Transactions,
@@ -455,14 +463,7 @@ private val SUMMARY_MENU_ITEMS = listOf(
     LoanSummaryMenuItem.DeleteApplication,
 )
 
-/**
- * The summary's primary actions that have somewhere to go.
- *
- * Disburse (`loanDisbursement`) and Transfer (`amountTransfer`) are the rest of S4. Note that
- * Transfer was a DEAD button in the original too — `NavigateToLoanTransfer` dispatched an event
- * whose handler was an empty `{ }` on both sides — so disabling it here is strictly better than
- * what shipped.
- */
+/** The summary's primary actions that have somewhere to go. */
 private val SUMMARY_ACTIONS = setOf(
     LoanSummaryAct.Approve,
     LoanSummaryAct.MakeRepayment,
@@ -478,9 +479,22 @@ private fun LoanProfileActionItem.entry(links: LoanLinks): FlowEntry = when (thi
     LoanProfileActionItem.Charges -> links.openCharges.entry
     LoanProfileActionItem.Documents -> links.openDocumentList.entry
     LoanProfileActionItem.Notes -> links.openNotes.entry
+    LoanProfileActionItem.MoreInfo -> links.openDataTableList.entry
     LoanProfileActionItem.Reschedules -> FlowEntry(AppFeature.RESCHEDULELOAN)
+    // The loan-application lifecycle triggers (the pending-status gate is applied in the screen).
+    LoanProfileActionItem.ModifyApplication -> FlowEntry(AppFeature.LOAN, UserAction.UPDATE)
+    LoanProfileActionItem.DeleteApplication -> FlowEntry(AppFeature.LOAN, UserAction.DELETE)
     else -> FlowEntry(AppFeature.LOAN)
 }
+
+private val LoanPrimaryAction.entry: FlowEntry
+    get() = when (this) {
+        LoanPrimaryAction.Approve -> FlowEntry(AppFeature.LOAN, UserAction.APPROVE)
+        LoanPrimaryAction.Repayment -> FlowEntry(AppFeature.LOAN, UserAction.REPAYMENT)
+        LoanPrimaryAction.Disburse -> FlowEntry(AppFeature.LOAN, UserAction.DISBURSE)
+        // An overpaid loan's credit is moved to another account: an account transfer.
+        LoanPrimaryAction.Transfer -> FlowEntry(AppFeature.ACCOUNTTRANSFER, UserAction.CREATE)
+    }
 
 private fun LoanSummaryMenuItem.entry(links: LoanLinks): FlowEntry = when (this) {
     LoanSummaryMenuItem.Charges -> links.openCharges.entry
@@ -491,14 +505,6 @@ private fun LoanSummaryMenuItem.entry(links: LoanLinks): FlowEntry = when (this)
     LoanSummaryMenuItem.ModifyApplication -> FlowEntry(AppFeature.LOAN, UserAction.UPDATE)
     LoanSummaryMenuItem.DeleteApplication -> FlowEntry(AppFeature.LOAN, UserAction.DELETE)
 }
-
-private val LoanPrimaryAction.entry: FlowEntry
-    get() = when (this) {
-        LoanPrimaryAction.Approve -> FlowEntry(AppFeature.LOAN, UserAction.APPROVE)
-        LoanPrimaryAction.Repayment -> FlowEntry(AppFeature.LOAN, UserAction.REPAYMENT)
-        // An overpaid loan's credit is moved to another account: an account transfer.
-        LoanPrimaryAction.Transfer -> FlowEntry(AppFeature.ACCOUNTTRANSFER, UserAction.CREATE)
-    }
 
 private val LoanSummaryAct.entry: FlowEntry
     get() = when (this) {

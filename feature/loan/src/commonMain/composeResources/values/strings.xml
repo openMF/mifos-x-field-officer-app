@@ -15,6 +15,8 @@
     <string name="feature_loan_profile_item_general_subtitle">Basic Loan Information</string>
     <string name="feature_loan_profile_item_dashboard_title">Dashboard</string>
     <string name="feature_loan_profile_item_dashboard_subtitle">Account dashboard overview</string>
+    <string name="feature_loan_profile_item_details_title">Details</string>
+    <string name="feature_loan_profile_item_details_subtitle">Full loan summary and account detail</string>
     <string name="feature_loan_profile_item_account_details_title">Account Details</string>
     <string name="feature_loan_profile_item_account_details_subtitle">Detailed account metadata</string>
     <string name="feature_loan_profile_item_repayment_schedule_title">Repayment Schedule</string>
@@ -35,6 +37,10 @@
     <string name="feature_loan_profile_item_documents_subtitle">Contracts and attachments</string>
     <string name="feature_loan_profile_item_notes_title">Notes</string>
     <string name="feature_loan_profile_item_notes_subtitle">Additional internal comments</string>
+    <!-- Rows folded in from the former loan summary, so the client loan list has the full action surface. -->
+    <string name="feature_loan_profile_item_more_info_subtitle">Datatables and extra loan fields</string>
+    <string name="feature_loan_profile_item_modify_subtitle">Change this pending application</string>
+    <string name="feature_loan_profile_item_delete_subtitle">Remove this pending application</string>
     <string name="feature_loan_profile_item_standing_instructions_title">Standing Instructions</string>
     <string name="feature_loan_profile_item_standing_instructions_subtitle">Automated payment settings</string>
     <string name="feature_loan_profile_status_active">Active</string>

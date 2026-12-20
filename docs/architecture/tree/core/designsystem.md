@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/designsystem sha=462b13982a1ef0020a4d6dfc3c1941024d2ada14 -->
+<!-- api-docs:begin module=core/designsystem sha=0b6de1d1f369bd712f96f083288295b278a7f79b -->
 ## API reference
 
-_Generated from `core/designsystem` at tree `462b13982a1e` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/designsystem` at tree `0b6de1d1f369` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/chart/ChartTokens.kt`
@@ -779,6 +779,11 @@ One text option of a dropdown menu.
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/fieldofficer/component/AppOutlinedTextField.kt`
 
 ```kotlin
+fun appOutlinedFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
+```
+The app's outlined-field colors — ONE M3-correct source for every text field, date field and dropdown in the field-officer design system.
+
+```kotlin
 fun AppOutlinedTextField(
 ```
 Outlined text field over a `TextFieldValue`, with an optional leading icon and error text.
@@ -1027,11 +1032,11 @@ fun AppTableRow(
 ```
 One table row: `cells` laid out at `widths`, with optional borders.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:184</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:189</code></summary>
 
 ```kotlin
-                        .horizontalScroll(scrollState),
-                ) {
+                    // this tier carries NO borders — the three real group labels read as tinted bands
+                    // and the blank spans simply disappear into the surface.
                     AppTableRow(
                         cells = groupHeaders.mapIndexed { index, (text, _) ->
                             {
@@ -2280,5 +2285,5 @@ Click handling with the app's ripple and accessibility semantics already attache
 
 ---
 
-_32 type(s), 240 function(s)/property(ies); 270 carry KDoc at source; 6 authored example(s); 72 live call site(s)._
+_32 type(s), 241 function(s)/property(ies); 271 carry KDoc at source; 6 authored example(s); 72 live call site(s)._
 <!-- api-docs:end -->

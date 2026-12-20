@@ -2,13 +2,13 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 113 Kotlin files, 3 test files
+> **Measured:** 116 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
 ## Principal types
 
-`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DatatableTestTags`, `DevicePreview`, `DirectorySections`, `DirectoryTestTags`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`  …and 23 more
+`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DatatableTestTags`, `DevicePreview`, `DirectorySections`, `DirectoryTestTags`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`  …and 25 more
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=656127671103ab3bcca08c83aecd5cf1bbd4f9fc -->
+<!-- api-docs:begin module=core/ui sha=fb58f9413c050fcae56bf12300bbc9ccb8b7e273 -->
 ## API reference
 
-_Generated from `core/ui` at tree `656127671103` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `fb58f9413c05` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -741,6 +741,45 @@ Bottom sheet for choosing a file from the gallery, the files app or more sources
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppFormShimmer.kt`
+
+```kotlin
+fun AppFormShimmer(
+```
+A form-shaped shimmer placeholder: a column of field skeletons (a short label bar above a full-width input box).
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt:101</code></summary>
+
+```kotlin
+
+        if (state.isLoadingTemplate) {
+            AppFormShimmer(
+                fieldCount = 7,
+                modifier = Modifier.testTag(LoanApplicationTestTags.TEMPLATE_LOADING),
+            )
+        }
+```
+
+</details>
+
+```kotlin
+fun AppTableShimmer(
+```
+A table-shaped shimmer placeholder: a header bar above several evenly spaced rows. Shown while a server-calculated table (such as a repayment schedule) is being fetched.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt:350</code></summary>
+
+```kotlin
+
+        when {
+            state.isLoadingSchedule -> AppTableShimmer(
+                rowCount = 10,
+                modifier = Modifier.testTag(LoanApplicationTestTags.SCHEDULE_LOADING),
+            )
+```
+
+</details>
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppGeneralCard.kt`
 
 ```kotlin
@@ -1199,6 +1238,13 @@ AppLottieHero(
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppPillSearch.kt`
+
+```kotlin
+fun AppPillSearch(
+```
+An inline M3 pill search field: a leading search glyph, the query text, and a trailing clear button when non-empty, on a tonal surface-container pill.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppProgressIndicator.kt`
 
 ```kotlin
@@ -1524,6 +1570,65 @@ Test tags of `AppStatusDialog`.
 
 - `const val SECONDARY = "status-dialog:secondary"` — The secondary action under the button.
 - `const val NOTE = "status-dialog:note"` — The note under the message.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStepChips.kt`
+
+```kotlin
+data class StepChip(
+```
+One chip in an `AppStepChips` row.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:535</code></summary>
+
+```kotlin
+            else -> StepChipStatus.UPCOMING
+        }
+        StepChip(label = label, status = status)
+    }
+    AppStepChips(
+        steps = chips,
+        currentIndex = current,
+```
+
+</details>
+
+```kotlin
+enum class StepChipStatus
+```
+The visual state of a wizard step chip.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:530</code></summary>
+
+```kotlin
+        }
+        val status = when {
+            index == current -> StepChipStatus.CURRENT
+            index < current -> StepChipStatus.DONE
+            index <= state.furthestStepIndex -> StepChipStatus.ATTENTION
+            else -> StepChipStatus.UPCOMING
+        }
+```
+
+</details>
+
+```kotlin
+fun AppStepChips(
+```
+A horizontally scrollable wizard step chip row (Material-themed) that AUTO-CENTERS the current step.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:537</code></summary>
+
+```kotlin
+        StepChip(label = label, status = status)
+    }
+    AppStepChips(
+        steps = chips,
+        currentIndex = current,
+        onStepClick = { onAction(LoanApplicationAction.OnStepSelected(it)) },
+        modifier = Modifier
+```
+
+</details>
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStepper.kt`
 
@@ -1958,10 +2063,10 @@ fun DatatableFormFields(
 ```
 Every field of `form`, one below another. `values` and `errors` are keyed by field name; `onValueChange` receives a field name and its new raw value in the format `kpt.core.data.datatable.validate` reads.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/DatatablePage.kt:41</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt:549</code></summary>
 
 ```kotlin
-        )
+    ) {
         FieldGap()
         DatatableFormFields(
             form = form,
@@ -3276,5 +3381,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_42 type(s), 249 function(s)/property(ies); 266 carry KDoc at source; 3 authored example(s); 140 live call site(s)._
+_44 type(s), 253 function(s)/property(ies); 272 carry KDoc at source; 3 authored example(s); 145 live call site(s)._
 <!-- api-docs:end -->

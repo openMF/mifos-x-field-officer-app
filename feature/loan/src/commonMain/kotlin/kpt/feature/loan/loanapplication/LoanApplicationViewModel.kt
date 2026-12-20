@@ -30,6 +30,7 @@ import kpt.core.base.store.submit.draft.SavedFormDraft
 import kpt.core.base.store.submit.draft.isOffline
 import kpt.core.base.store.submit.draft.offlineWhenUnsent
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.dashboard.DashboardRepository
 import kpt.core.data.datatable.toEntry
 import kpt.core.data.datatable.validate
 import kpt.core.data.loan.LoanCommandRepository
@@ -43,6 +44,7 @@ import kpt.core.model.objects.account.loan.LoanApplicationInput
 import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.utils.ApiDateFormatter
+import kpt.core.model.utils.apiDateMillis
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -76,6 +78,7 @@ internal class LoanApplicationViewModel(
     private val commands: LoanCommandRepository,
     savedStateHandle: SavedStateHandle,
     drafts: FormDraftRepository,
+    dashboard: DashboardRepository,
 ) : BaseViewModel<LoanApplicationState, LoanApplicationEvent, LoanApplicationAction>(
     LoanApplicationState(
         clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1,
@@ -107,10 +110,29 @@ internal class LoanApplicationViewModel(
     private var pendingRestore: LoanFormSnapshot? = null
 
     init {
+        // Seed the date defaults from the SERVER business date, not the device clock: the device can run
+        // ahead of the server (demo clocks, a frozen Fineract business date), and Fineract rejects a
+        // submittedOnDate in its future — which is what made the Schedule step fail to load.
+        loadBusinessDate(dashboard)
         // MODIFY opens straight into the pre-filled wizard: read the pending loan, resolve its client
         // and product, pre-fill the editable terms, then load the product template (which fills the
         // option defaults). CREATE opens on the product landing instead.
         if (state.mode == Mode.MODIFY) prefillFromExistingLoan()
+    }
+
+    /**
+     * Loads the server business date once and keeps it as the default for the date fields (via
+     * [LoanApplicationState.businessDateMillis]), converted through the date SoT ([apiDateMillis]).
+     * A date the officer picks still wins; this only replaces the device-clock fallback.
+     */
+    private fun loadBusinessDate(dashboard: DashboardRepository) {
+        viewModelScope.launch {
+            val iso = dashboard.businessDateStream(viewModelScope).state
+                .firstOrNull { it is ScreenState.Content }
+                ?.let { (it as ScreenState.Content<String>).data }
+                ?: return@launch
+            mutableStateFlow.value = state.copy(businessDateMillis = apiDateMillis(iso))
+        }
     }
 
     /**
@@ -919,6 +941,13 @@ internal data class LoanApplicationState(
     val numbers: Map<LoanField, String> = emptyMap(),
     val selections: Map<LoanField, LoanOption> = emptyMap(),
     val dates: Map<LoanDate, Long> = emptyMap(),
+    /**
+     * The server's business date (epoch millis at system-tz midnight), used as the DEFAULT for the
+     * date fields instead of the device clock. The device may run ahead of the server (demo clocks,
+     * a frozen Fineract business date), and Fineract rejects a `submittedOnDate` in its future — which
+     * is what made the Schedule step fail to load. Null until fetched; falls back to the device clock.
+     */
+    val businessDateMillis: Long? = null,
     val toggles: Map<LoanToggle, Boolean> = emptyMap(),
     val errors: Set<LoanField> = emptySet(),
 
@@ -991,8 +1020,13 @@ internal data class LoanApplicationState(
 
     fun toggle(toggle: LoanToggle): Boolean = toggles[toggle] == true
 
-    /** Defaults to today, which is what both dates mean when untouched. */
-    fun date(field: LoanDate): Long = dates[field] ?: Clock.System.now().toEpochMilliseconds()
+    /**
+     * An officer-picked date wins; otherwise the SERVER business date (the device may run ahead of the
+     * server, and Fineract rejects a future submittedOnDate); the device clock is the last fallback,
+     * used only until the business date has loaded.
+     */
+    fun date(field: LoanDate): Long =
+        dates[field] ?: businessDateMillis ?: Clock.System.now().toEpochMilliseconds()
 
     fun double(field: LoanField): Double? = number(field).trim().toDoubleOrNull()
 

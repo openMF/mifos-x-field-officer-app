@@ -49,7 +49,6 @@ import kpt.feature.loan.navigation.navigateToLoanApplication
 import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.loan.navigation.navigateToLoanRepayment
 import kpt.feature.loan.navigation.navigateToLoanReschedules
-import kpt.feature.loan.navigation.navigateToLoanSummary
 import kpt.feature.note.navigation.navigateToClientNotes
 import kpt.feature.note.navigation.navigateToNotes
 import kpt.feature.notification.navigation.NotificationLinks
@@ -151,7 +150,8 @@ object ForkFeatureRegistry {
                     navController.navigateToSavingsApplication(owner, isGroup)
                 },
                 openNotes = AppFlow.GROUP_NOTES.gate { type, id -> navController.navigateToNotes(type, id) },
-                openLoanSummary = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanSummary(it) },
+                // The loan summary and profile were unified onto the profile: this opens it too.
+                openLoanSummary = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanProfile(it) },
                 openSavingsSummary = AppFlow.OPEN_SAVINGS.gate { id, type ->
                     navController.navigateToSavingsSummary(id, type)
                 },
