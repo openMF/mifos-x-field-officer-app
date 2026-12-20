@@ -33,6 +33,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
@@ -89,6 +90,7 @@ import kpt.feature.loan.generated.resources.feature_loan_retry
 import kpt.feature.loan.generated.resources.feature_loan_select_date
 import kpt.feature.loan.generated.resources.feature_loan_step_details
 import kpt.feature.loan.generated.resources.feature_loan_step_preview
+import kpt.feature.loan.generated.resources.feature_loan_step_product
 import kpt.feature.loan.generated.resources.feature_loan_step_schedule
 import kpt.feature.loan.generated.resources.feature_loan_step_terms
 import kpt.feature.loan.generated.resources.feature_loan_submit
@@ -104,7 +106,9 @@ import kpt.feature.loan.generated.resources.feature_loanapp_deleted_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_message
 import kpt.feature.loan.generated.resources.feature_loanapp_modified_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
+import kpt.feature.loan.generated.resources.feature_loanapp_new_title
 import kpt.feature.loan.generated.resources.feature_loanapp_product_continue
+import kpt.feature.loan.generated.resources.feature_loanapp_resume
 import kpt.feature.loan.generated.resources.feature_loanapp_step_count
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_clear
 import kpt.feature.loan.generated.resources.feature_loanapp_switch_keep
@@ -166,34 +170,47 @@ internal fun LoanApplicationContent(
     }
 
     val title = stringResource(
-        if (state.mode == Mode.MODIFY) Res.string.feature_loanapp_modify_title else Res.string.feature_loan_application,
+        when {
+            state.mode == Mode.MODIFY -> Res.string.feature_loanapp_modify_title
+            state.step == LoanStep.PRODUCT -> Res.string.feature_loanapp_new_title
+            else -> Res.string.feature_loan_application
+        },
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
         AppScaffold(
             title = title,
             onBackPressed = { onAction(LoanApplicationAction.NavigateBack) },
-            actions = { if (state.step != LoanStep.PRODUCT) StepCountLabel(state) },
+            actions = {
+                if (state.step != LoanStep.PRODUCT) {
+                    // Past the landing, a saved draft is resumable from this compact top-bar icon.
+                    if (offeredDraft != null) ResumeIconButton(onAction)
+                    StepCountLabel(state)
+                }
+            },
             modifier = modifier.testTag(LoanApplicationTestTags.SCREEN),
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                // The product LANDING shows no stepper; the stepper (Details → … → Preview) appears
-                // only once a product is chosen. This is the whole point of "product first". The
-                // chip row carries the inline "Change product" button; the client-context row names
-                // whose application this is (design SoT).
+                // The product LANDING shows no stepper chips; the chip row (Product → … → Review)
+                // appears once a product is chosen. The client-context row names whose application
+                // this is — shown on every step once the product template resolves the client.
                 if (state.step != LoanStep.PRODUCT) {
                     StepHeader(state.step, state.stepperChips, onAction)
-                    ClientContextRow(state)
                 }
+                ClientContextRow(state)
 
-                offeredDraft?.let {
-                    FormDraftBanner(
-                        failureReason = it.errorMessage,
-                        onResume = { onAction(LoanApplicationAction.ResumeDraft) },
-                        onDiscard = { onAction(LoanApplicationAction.DiscardDraft) },
-                        modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
-                        resumeOnly = it.status == SubmitOutboxStatus.DRAFT,
-                    )
+                // The resume-a-saved-draft banner belongs to the LANDING only; on a wizard step the
+                // resume affordance is the compact icon in the top bar (design SoT).
+                if (state.step == LoanStep.PRODUCT) {
+                    offeredDraft?.let {
+                        FormDraftBanner(
+                            failureReason = it.errorMessage,
+                            onResume = { onAction(LoanApplicationAction.ResumeDraft) },
+                            onDiscard = { onAction(LoanApplicationAction.DiscardDraft) },
+                            modifier = Modifier.padding(horizontal = KptTheme.spacing.md),
+                            resumeOnly = it.status == SubmitOutboxStatus.DRAFT,
+                        )
+                    }
                 }
 
                 ScreenContent(
@@ -220,13 +237,13 @@ internal fun LoanApplicationContent(
                     WizardStepContent(state, productOptions, onAction)
                 }
 
-                // The landing shows the sticky Continue bar (select a product, then Continue); the
-                // stepper shows "Change product" + Back/Next + the save-and-exit affordance.
+                // The landing's sticky Continue bar enables the MOMENT a product is picked (the
+                // template warms in the background — a single tap, never two); the stepper shows
+                // Back/Next only (no save-as-draft button — a draft resumes from the top-bar icon).
                 if (state.step == LoanStep.PRODUCT) {
-                    ContinueBar(enabled = state.productChosen && state.canAdvance, onAction = onAction)
+                    ContinueBar(enabled = state.productChosen && !state.isSubmitting, onAction = onAction)
                 } else {
                     StepFooter(state, onAction)
-                    SaveAndExitButton(state, onAction)
                 }
             }
         }
@@ -343,6 +360,21 @@ private fun StepCountLabel(state: LoanApplicationState) {
         color = KptTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(end = KptTheme.spacing.sm),
     )
+}
+
+/** Resume a saved draft from the top app bar — the compact affordance shown past the landing. */
+@Composable
+private fun ResumeIconButton(onAction: (LoanApplicationAction) -> Unit) {
+    IconButton(
+        onClick = { onAction(LoanApplicationAction.ResumeDraft) },
+        modifier = Modifier.testTag(LoanApplicationTestTags.RESUME_DRAFT),
+    ) {
+        Icon(
+            imageVector = AppIcons.History,
+            contentDescription = stringResource(Res.string.feature_loanapp_resume),
+            tint = KptTheme.colorScheme.primary,
+        )
+    }
 }
 
 /**
@@ -595,23 +627,6 @@ private fun StepChip(label: String, status: StepStatus) {
 }
 
 @Composable
-private fun SaveAndExitButton(
-    state: LoanApplicationState,
-    onAction: (LoanApplicationAction) -> Unit,
-) {
-    if (!state.canSaveDraft) return
-    TextButton(
-        onClick = { onAction(LoanApplicationAction.SaveAndExit) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = KptTheme.spacing.md)
-            .testTag(LoanApplicationTestTags.SAVE_AND_EXIT),
-    ) {
-        Text(stringResource(BaseRes.string.draft_save))
-    }
-}
-
-@Composable
 private fun StepFooter(
     state: LoanApplicationState,
     onAction: (LoanApplicationAction) -> Unit,
@@ -688,7 +703,7 @@ private object AnyDate : SelectableDates
 /** Each stepper step's own heading (the product landing has no chip). */
 private val LoanStep.label
     get() = when (this) {
-        LoanStep.PRODUCT -> Res.string.feature_loan_application
+        LoanStep.PRODUCT -> Res.string.feature_loan_step_product
         LoanStep.DETAILS -> Res.string.feature_loan_step_details
         LoanStep.TERMS -> Res.string.feature_loan_step_terms
         LoanStep.SCHEDULE -> Res.string.feature_loan_step_schedule
@@ -704,6 +719,7 @@ internal object LoanApplicationTestTags {
     const val PRODUCT_SEARCH = "loanApp:productSearch"
     const val CONTINUE = "loanApp:continue"
     const val CHANGE_PRODUCT = "loanApp:changeProduct"
+    const val RESUME_DRAFT = "loanApp:resumeDraft"
     const val CHANGE_PRODUCT_SHEET = "loanApp:changeProductSheet"
     const val CHANGE_PRODUCT_LIST = "loanApp:changeProductList"
     const val SWITCH_DIALOG = "loanApp:switchDialog"

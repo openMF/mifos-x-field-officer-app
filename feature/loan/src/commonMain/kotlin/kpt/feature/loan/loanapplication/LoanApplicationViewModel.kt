@@ -12,6 +12,7 @@ package kpt.feature.loan.loanapplication
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
@@ -119,7 +120,7 @@ internal class LoanApplicationViewModel(
      */
     private fun prefillFromExistingLoan() {
         val loanId = state.loanId ?: return
-        mutableStateFlow.value = state.copy(step = LoanStep.DETAILS, isLoadingTemplate = true)
+        mutableStateFlow.value = state.copy(step = LoanStep.TERMS, isLoadingTemplate = true)
 
         viewModelScope.launch {
             val loan = repository.loanStream(loanId, viewModelScope).state
@@ -173,6 +174,8 @@ internal class LoanApplicationViewModel(
                     interestFrequency = product.interestRateFrequencyType?.value,
                     maxRepayments = product.maxNumberOfRepayments ?: product.numberOfRepayments,
                     currencyCode = product.currency?.code,
+                    // Prefer the server's display symbol ("Rs", "₹") over the ISO code for the card.
+                    currencySymbol = product.currency?.displaySymbol,
                 )
             }
         }
@@ -234,7 +237,7 @@ internal class LoanApplicationViewModel(
                     selections = restored.selections,
                     template = null,
                     schedule = null,
-                    step = LoanStep.DETAILS,
+                    step = LoanStep.TERMS,
                 )
                 pendingRestore = restored
                 loadTemplate(productId)
@@ -378,7 +381,7 @@ internal class LoanApplicationViewModel(
             datatableErrors = emptyMap(),
             pendingSwitch = null,
             changeProductSheet = false,
-            step = LoanStep.DETAILS,
+            step = LoanStep.TERMS,
         )
         loadTemplate(product.id)
     }
@@ -474,14 +477,11 @@ internal class LoanApplicationViewModel(
         mutableStateFlow.value = state.copy(isLoadingSchedule = true, scheduleError = null)
 
         viewModelScope.launch {
-            when (val result = commands.calculateLoanSchedule(payload)) {
-                is MutationResult.Applied -> mutableStateFlow.value = state.copy(
-                    isLoadingSchedule = false,
-                    scheduleError = null,
-                    schedule = result.value,
-                )
+            mutableStateFlow.value = when (val result = commands.calculateScheduleWithRetry(payload)) {
+                is MutationResult.Applied ->
+                    state.copy(isLoadingSchedule = false, scheduleError = null, schedule = result.value)
 
-                is MutationResult.Blocked -> mutableStateFlow.value = state.copy(
+                is MutationResult.Blocked -> state.copy(
                     isLoadingSchedule = false,
                     scheduleError = if (result.reason == BlockReason.OFFLINE) {
                         ScheduleError.Offline
@@ -492,15 +492,14 @@ internal class LoanApplicationViewModel(
 
                 is MutationResult.Failed -> {
                     Logger.e(tag = TAG, throwable = result.cause) { "schedule preview failed" }
-                    mutableStateFlow.value = state.copy(
+                    state.copy(
                         isLoadingSchedule = false,
                         scheduleError = ScheduleError.Rejected(result.cause.serverErrorMessage()),
                     )
                 }
 
                 is MutationResult.Conflicted ->
-                    mutableStateFlow.value =
-                        state.copy(isLoadingSchedule = false, scheduleError = ScheduleError.Failed)
+                    state.copy(isLoadingSchedule = false, scheduleError = ScheduleError.Failed)
             }
         }
     }
@@ -690,6 +689,37 @@ private fun String.isPositiveNumber(): Boolean = trim().toDoubleOrNull()?.let { 
 /** Parseable and not negative — a grace period or tolerance of zero is meaningful. */
 private fun String.isNonNegativeNumber(): Boolean = trim().toDoubleOrNull()?.let { it >= 0 } == true
 
+/**
+ * The schedule preview is an idempotent POST (it changes nothing on the server). The shared Mifos
+ * gateway can hand back a transient failure on the FIRST (cold) call even though it answers 200 on
+ * retry — observed on device: the first attempt shows "could not calculate", a retry renders the
+ * table. Retry a bounded number of times before returning the final outcome — but never past an
+ * OFFLINE block, which is a real state, not a transient blip.
+ */
+private suspend fun LoanCommandRepository.calculateScheduleWithRetry(
+    payload: LoanApplicationInput,
+): MutationResult<RepaymentSchedule> {
+    var result = calculateLoanSchedule(payload)
+    var attempt = 0
+    while (attempt < SCHEDULE_RETRIES && result.isTransientScheduleFailure()) {
+        delay(SCHEDULE_RETRY_DELAY_MS)
+        result = calculateLoanSchedule(payload)
+        attempt++
+    }
+    return result
+}
+
+/** A schedule result worth retrying: a non-offline block, a failure, or a conflict. Applied is terminal. */
+private fun MutationResult<RepaymentSchedule>.isTransientScheduleFailure(): Boolean = when (this) {
+    is MutationResult.Applied -> false
+    is MutationResult.Blocked -> reason != BlockReason.OFFLINE
+    is MutationResult.Failed -> true
+    is MutationResult.Conflicted -> true
+}
+
+private const val SCHEDULE_RETRIES = 2
+private const val SCHEDULE_RETRY_DELAY_MS = 600L
+
 /** This PRODUCT's terms, as the form's starting values. A null field starts BLANK, not at "0". */
 private fun LoanTemplate.defaultNumbers(): Map<LoanField, String> = buildMap {
     // A whole amount prefills as "5000", not "5000.0" — the trailing ".0" reads as a precision the
@@ -739,6 +769,7 @@ internal data class LoanProductOption(
     val interestFrequency: String? = null,
     val maxRepayments: Int? = null,
     val currencyCode: String? = null,
+    val currencySymbol: String? = null,
 )
 
 internal fun LoanProductOption.asOption() = LoanOption(id = id, label = name)
@@ -926,15 +957,17 @@ internal data class LoanApplicationState(
     val steps: List<WizardStep>
         get() = buildList {
             add(LoanStep.PRODUCT)
-            add(LoanStep.DETAILS)
             add(LoanStep.TERMS)
             datatables.filter { it.fields.isNotEmpty() }.forEach { add(DatatableStep(it.name)) }
             add(LoanStep.SCHEDULE)
             add(LoanStep.PREVIEW)
         }
 
-    /** The stepper chips shown in the top header — every step EXCEPT the product landing. */
-    val stepperChips: List<WizardStep> get() = steps.drop(1)
+    /**
+     * The stepper chips shown in the top header — the WHOLE journey including Product (design SoT: the
+     * first chip is "Product", shown done once chosen). The landing itself renders no chip row.
+     */
+    val stepperChips: List<WizardStep> get() = steps
 
     /** Any product-specific input entered — what a product switch would discard. */
     val hasProductSpecificInput: Boolean

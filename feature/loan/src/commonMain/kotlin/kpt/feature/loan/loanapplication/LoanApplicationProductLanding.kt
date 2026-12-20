@@ -192,7 +192,7 @@ private fun ProductCard(product: LoanProductOption, selected: Boolean, onPick: (
  * the currency code / server frequency label are data, not translatable copy — no hardcoded prose.
  */
 private fun LoanProductOption.termsLine(): String? {
-    val code = currencyCode?.takeIf { it.isNotBlank() }
+    val code = (currencySymbol ?: currencyCode)?.takeIf { it.isNotBlank() }
     val parts = buildList {
         val min = minPrincipal
         val max = maxPrincipal

@@ -368,7 +368,10 @@
 
     <!-- loanApplication lifecycle wizard — product landing, change-product, modify / delete -->
     <string name="feature_loanapp_product_landing_title">Choose a loan product</string>
-    <string name="feature_loanapp_product_landing_subtitle">Pick the product to build this application</string>
+    <string name="feature_loanapp_product_landing_subtitle">The application steps are built from the product you pick.</string>
+    <string name="feature_loanapp_new_title">New loan application</string>
+    <string name="feature_loanapp_resume">Resume draft</string>
+    <string name="feature_loan_step_product">Product</string>
     <string name="feature_loanapp_product_search">Search products</string>
     <string name="feature_loanapp_product_continue">Continue</string>
     <string name="feature_loanapp_modify_title">Modify application</string>
