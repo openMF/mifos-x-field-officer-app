@@ -193,21 +193,25 @@ internal fun TermsPage(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
         ) {
-            TermsNumberField(
-                LoanField.REPAID_EVERY,
-                Res.string.feature_loan_repaid_every,
-                state,
-                onAction,
-                modifier = Modifier.weight(1f),
-            )
-            TermsDropdownField(
-                LoanField.REPAYMENT_FREQUENCY_TYPE,
-                Res.string.feature_loan_term,
-                template.repaymentFrequencyTypeOptions.options { it.id to it.value },
-                state,
-                onAction,
-                modifier = Modifier.weight(1f),
-            )
+            Box(Modifier.weight(1f)) {
+                TermsNumberField(
+                    LoanField.REPAID_EVERY,
+                    Res.string.feature_loan_repaid_every,
+                    state,
+                    onAction,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Box(Modifier.weight(1f)) {
+                TermsDropdownField(
+                    LoanField.REPAYMENT_FREQUENCY_TYPE,
+                    Res.string.feature_loan_term,
+                    template.repaymentFrequencyTypeOptions.options { it.id to it.value },
+                    state,
+                    onAction,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
         TermsNumberField(
             LoanField.NOMINAL_INTEREST,
