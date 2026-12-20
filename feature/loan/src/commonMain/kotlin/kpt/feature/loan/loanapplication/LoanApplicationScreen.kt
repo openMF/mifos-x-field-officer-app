@@ -73,14 +73,11 @@ import kpt.core.ui.components.StepChip
 import kpt.core.ui.components.StepChipStatus
 import kpt.feature.loan.generated.resources.Res
 import kpt.feature.loan.generated.resources.feature_loan_application
-import kpt.feature.loan.generated.resources.feature_loan_application_back_home
 import kpt.feature.loan.generated.resources.feature_loan_application_created_message
 import kpt.feature.loan.generated.resources.feature_loan_application_created_title
 import kpt.feature.loan.generated.resources.feature_loan_application_failure_title
 import kpt.feature.loan.generated.resources.feature_loan_application_no_products
 import kpt.feature.loan.generated.resources.feature_loan_application_no_products_title
-import kpt.feature.loan.generated.resources.feature_loan_application_saved_offline_message
-import kpt.feature.loan.generated.resources.feature_loan_application_saved_offline_title
 import kpt.feature.loan.generated.resources.feature_loan_back
 import kpt.feature.loan.generated.resources.feature_loan_cancel
 import kpt.feature.loan.generated.resources.feature_loan_dialog_continue
@@ -99,12 +96,6 @@ import kpt.feature.loan.generated.resources.feature_loanapp_change_sheet_title
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_cta
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_message
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_title
-import kpt.feature.loan.generated.resources.feature_loanapp_delete_queued_message
-import kpt.feature.loan.generated.resources.feature_loanapp_delete_queued_title
-import kpt.feature.loan.generated.resources.feature_loanapp_deleted_message
-import kpt.feature.loan.generated.resources.feature_loanapp_deleted_title
-import kpt.feature.loan.generated.resources.feature_loanapp_modified_message
-import kpt.feature.loan.generated.resources.feature_loanapp_modified_title
 import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
 import kpt.feature.loan.generated.resources.feature_loanapp_new_title
 import kpt.feature.loan.generated.resources.feature_loanapp_product_continue
@@ -492,44 +483,6 @@ private fun DeleteConfirmDialog(onAction: (LoanApplicationAction) -> Unit) {
             }
         },
         modifier = Modifier.testTag(LoanApplicationTestTags.DELETE_DIALOG),
-    )
-}
-
-/**
- * The terminal, full-screen result: created / modified / saved-offline / deleted / delete-queued.
- * All are SUCCESS — the officer's work is safely captured either way.
- */
-@Composable
-private fun ApplicationResultPage(
-    result: ApplicationResult,
-    mode: Mode,
-    onAction: (LoanApplicationAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val (titleRes, messageRes) = when (result) {
-        ApplicationResult.Submitted -> if (mode == Mode.MODIFY) {
-            Res.string.feature_loanapp_modified_title to Res.string.feature_loanapp_modified_message
-        } else {
-            Res.string.feature_loan_application_created_title to Res.string.feature_loan_application_created_message
-        }
-        ApplicationResult.SavedOffline ->
-            Res.string.feature_loan_application_saved_offline_title to
-                Res.string.feature_loan_application_saved_offline_message
-        ApplicationResult.Deleted ->
-            Res.string.feature_loanapp_deleted_title to Res.string.feature_loanapp_deleted_message
-        ApplicationResult.DeleteQueued ->
-            Res.string.feature_loanapp_delete_queued_title to Res.string.feature_loanapp_delete_queued_message
-    }
-    AppStatusDialog(
-        status = ResultStatus.SUCCESS,
-        btnText = stringResource(Res.string.feature_loan_application_back_home),
-        onConfirm = { onAction(LoanApplicationAction.NavigateBack) },
-        onDismissRequest = { onAction(LoanApplicationAction.NavigateBack) },
-        successTitle = stringResource(titleRes),
-        successMessage = stringResource(messageRes),
-        failureTitle = stringResource(Res.string.feature_loan_application_failure_title),
-        failureMessage = "",
-        modifier = modifier.fillMaxSize().testTag(LoanApplicationTestTags.result(result)),
     )
 }
 
