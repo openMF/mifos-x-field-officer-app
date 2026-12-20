@@ -32,13 +32,11 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -93,9 +91,6 @@ import kpt.feature.loan.generated.resources.feature_loan_step_product
 import kpt.feature.loan.generated.resources.feature_loan_step_schedule
 import kpt.feature.loan.generated.resources.feature_loan_step_terms
 import kpt.feature.loan.generated.resources.feature_loan_submit
-import kpt.feature.loan.generated.resources.feature_loanapp_change_product
-import kpt.feature.loan.generated.resources.feature_loanapp_change_sheet_helper
-import kpt.feature.loan.generated.resources.feature_loanapp_change_sheet_title
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_cta
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_message
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_title
@@ -262,7 +257,7 @@ internal fun LoanApplicationContent(
         }
     }
 
-    LoanApplicationOverlays(state, products, onAction)
+    LoanApplicationOverlays(state, onAction)
 }
 
 /** The step's page body — the product landing, or one stepper page. */
@@ -286,10 +281,8 @@ private fun WizardStepContent(
 @Composable
 private fun LoanApplicationOverlays(
     state: LoanApplicationState,
-    products: ScreenState<List<LoanProductOption>>,
     onAction: (LoanApplicationAction) -> Unit,
 ) {
-    if (state.changeProductSheet) ChangeProductSheet(state, products, onAction)
     state.pendingSwitch?.let { SwitchConfirmDialog(onAction) }
     if (state.confirmDelete) DeleteConfirmDialog(onAction)
     state.activeDatePicker?.let { which -> ApplicationDatePicker(which, state, onAction) }
@@ -317,51 +310,6 @@ private fun ContinueBar(enabled: Boolean, onAction: (LoanApplicationAction) -> U
             .testTag(LoanApplicationTestTags.CONTINUE),
     ) {
         Text(stringResource(Res.string.feature_loanapp_product_continue))
-    }
-}
-
-/**
- * Re-pick the product from WITHIN the stepper — a bottom sheet over the dimmed step (design SoT
- * presentation: modal_bottom_sheet). Picking a different product raises the switch-confirm when
- * input would be lost; the ViewModel owns that decision.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ChangeProductSheet(
-    state: LoanApplicationState,
-    products: ScreenState<List<LoanProductOption>>,
-    onAction: (LoanApplicationAction) -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = { onAction(LoanApplicationAction.DismissChangeProduct) },
-        sheetState = sheetState,
-        modifier = Modifier.testTag(LoanApplicationTestTags.CHANGE_PRODUCT_SHEET),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = KptTheme.spacing.md)) {
-            Text(
-                text = stringResource(Res.string.feature_loanapp_change_sheet_title),
-                style = AppTypography.titleLarge,
-                color = KptTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(Res.string.feature_loanapp_change_sheet_helper),
-                style = AppTypography.bodyMedium,
-                color = KptTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = KptTheme.spacing.xs),
-            )
-            FieldGap()
-            ChangeProductList(
-                query = state.productQuery,
-                products = (products as? ScreenState.Content)?.data.orEmpty(),
-                selectedId = state.selectionId(LoanField.PRODUCT),
-                currentId = state.selectionId(LoanField.PRODUCT),
-                onQueryChange = { onAction(LoanApplicationAction.OnProductQueryChanged(it)) },
-                onPick = { onAction(LoanApplicationAction.OnChangeProductPicked(it)) },
-                maxListHeight = SHEET_LIST_MAX_HEIGHT,
-            )
-            FieldGap()
-        }
     }
 }
 
@@ -593,18 +541,6 @@ private fun StepHeader(state: LoanApplicationState, onAction: (LoanApplicationAc
         modifier = Modifier
             .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm)
             .testTag(LoanApplicationTestTags.STEP_HEADER),
-        trailing = {
-            TextButton(
-                onClick = { onAction(LoanApplicationAction.OpenChangeProduct) },
-                modifier = Modifier.testTag(LoanApplicationTestTags.CHANGE_PRODUCT),
-            ) {
-                Text(
-                    text = stringResource(Res.string.feature_loanapp_change_product),
-                    style = AppTypography.labelMedium,
-                    maxLines = 1,
-                )
-            }
-        },
     )
 }
 
@@ -700,10 +636,7 @@ internal object LoanApplicationTestTags {
     const val PRODUCT_LIST = "loanApp:productList"
     const val PRODUCT_SEARCH = "loanApp:productSearch"
     const val CONTINUE = "loanApp:continue"
-    const val CHANGE_PRODUCT = "loanApp:changeProduct"
     const val RESUME_DRAFT = "loanApp:resumeDraft"
-    const val CHANGE_PRODUCT_SHEET = "loanApp:changeProductSheet"
-    const val CHANGE_PRODUCT_LIST = "loanApp:changeProductList"
     const val SWITCH_DIALOG = "loanApp:switchDialog"
     const val SWITCH_KEEP = "loanApp:switchKeep"
     const val SWITCH_SAVE = "loanApp:switchSave"
@@ -733,9 +666,6 @@ internal object LoanApplicationTestTags {
     fun number(field: LoanField): String = "loanApp:number:${field.name}"
     fun toggle(toggle: LoanToggle): String = "loanApp:toggle:${toggle.name}"
 }
-
-/** The largest height the change-product sheet's list takes before it scrolls within the sheet. */
-private const val SHEET_LIST_MAX_HEIGHT = 420
 
 /** The M3 "extra-large" dialog corner (design SoT: the confirm frames' rounded-sheet). */
 private const val DIALOG_CORNER_DP = 28

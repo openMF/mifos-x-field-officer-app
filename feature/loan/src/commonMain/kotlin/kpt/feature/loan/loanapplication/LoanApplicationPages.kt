@@ -22,12 +22,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,7 @@ import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.fieldofficer.component.AppSweetError
 import kpt.core.designsystem.fieldofficer.component.AppTextFieldDropdown
 import kpt.core.designsystem.theme.AppTypography
+import kpt.core.designsystem.theme.DesignToken
 import kpt.core.ui.components.AppFormShimmer
 import kpt.core.ui.components.AppTableShimmer
 import kpt.core.ui.datatable.DatatableFormFields
@@ -414,43 +417,39 @@ internal fun PreviewPage(
         verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
     ) {
         state.selections[LoanField.PRODUCT]?.label?.toDisplayCase()?.let { productName ->
+            val product = stringResource(Res.string.feature_loan_summary_product)
             ReviewCard(stringResource(Res.string.feature_loan_step_product), onEdit = jump(LoanStep.PRODUCT)) {
-                SummaryRow(stringResource(Res.string.feature_loan_summary_product), productName)
+                ReviewRows(listOf { SummaryRow(product, productName) })
             }
         }
+        DetailsReviewCard(state, onEdit = jump(LoanStep.DETAILS))
+        val principal = stringResource(Res.string.feature_loan_summary_principal)
+        val repaymentsLabel = stringResource(Res.string.feature_loan_summary_repayments)
+        val interestLabel = stringResource(Res.string.feature_loan_summary_interest)
         ReviewCard(stringResource(Res.string.feature_loan_step_terms), onEdit = jump(LoanStep.TERMS)) {
-            state.double(LoanField.PRINCIPAL)?.let {
-                SummaryRow(stringResource(Res.string.feature_loan_summary_principal), amount(it, code, digits))
-            }
-            reviewRepayments(state).takeIf { it.isNotBlank() }?.let {
-                SummaryRow(stringResource(Res.string.feature_loan_summary_repayments), it)
-            }
-            reviewInterest(state).takeIf { it.isNotBlank() }?.let {
-                SummaryRow(stringResource(Res.string.feature_loan_summary_interest), it)
-            }
-        }
-        state.datatables.filter { it.fields.isNotEmpty() }.forEach { form ->
-            val stepIndex = steps.indexOfFirst { it is DatatableStep && it.table == form.name }
-            val filled = form.fields.mapNotNull { field ->
-                state.datatableValues(form.name)[field.name]?.takeIf { it.isNotBlank() }?.let { field.name to it }
-            }
-            if (filled.isNotEmpty()) {
-                ReviewCard(
-                    title = form.name.humanized(),
-                    onEdit = { onAction(LoanApplicationAction.OnStepSelected(stepIndex)) },
-                ) {
-                    filled.forEach { (name, value) -> SummaryRow(name.humanized(), value) }
-                }
-            }
-        }
-        ReviewCard(stringResource(Res.string.feature_loan_step_schedule), onEdit = jump(LoanStep.SCHEDULE)) {
-            SummaryRow(
-                stringResource(Res.string.feature_loan_summary_total),
-                amount(schedule.totalRepaymentExpected, code, digits),
+            ReviewRows(
+                buildList {
+                    state.double(LoanField.PRINCIPAL)?.let {
+                        add { SummaryRow(principal, amount(it, code, digits)) }
+                    }
+                    reviewRepayments(state).takeIf { it.isNotBlank() }?.let {
+                        add { SummaryRow(repaymentsLabel, it) }
+                    }
+                    reviewInterest(state).takeIf { it.isNotBlank() }?.let {
+                        add { SummaryRow(interestLabel, it) }
+                    }
+                },
             )
-            SummaryRow(
-                stringResource(Res.string.feature_loan_summary_installments),
-                schedule.getListOfActualPeriods().size.toString(),
+        }
+        DatatableReviewCards(state, steps, onAction)
+        val totalLabel = stringResource(Res.string.feature_loan_summary_total)
+        val installmentsLabel = stringResource(Res.string.feature_loan_summary_installments)
+        ReviewCard(stringResource(Res.string.feature_loan_step_schedule), onEdit = jump(LoanStep.SCHEDULE)) {
+            ReviewRows(
+                listOf(
+                    { SummaryRow(totalLabel, amount(schedule.totalRepaymentExpected, code, digits)) },
+                    { SummaryRow(installmentsLabel, schedule.getListOfActualPeriods().size.toString()) },
+                ),
             )
         }
     }
@@ -472,9 +471,13 @@ private fun reviewInterest(state: LoanApplicationState): String {
     return if (method.isBlank()) percent else "$percent $method"
 }
 
-/** A review section card (design SoT): a titled tonal card with an Edit link that jumps to its step. */
+/**
+ * A review section card (design SoT: the review frame's summary cards): a titled tonal
+ * `surfaceContainerHigh` card with an Edit link that jumps to its step. Its rows are laid out with
+ * [ReviewRows] so a hairline divider sits between each field.
+ */
 @Composable
-private fun ReviewCard(
+internal fun ReviewCard(
     title: String,
     onEdit: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -483,12 +486,11 @@ private fun ReviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(KptTheme.colorScheme.surfaceContainerLow)
-            .padding(KptTheme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+            .background(KptTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(vertical = KptTheme.spacing.sm),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -504,7 +506,31 @@ private fun ReviewCard(
     }
 }
 
-/** The page for one checked datatable: its name, then one input per field the officer fills in. */
+/**
+ * Stacks a card's field rows with a hairline divider between each — the design SoT's `divide-y`:
+ * a faint outline-variant line that separates every field from the next, with none above the first
+ * row or below the last. Each [SummaryRow] already pads itself vertically, so the dividers breathe.
+ */
+@Composable
+internal fun ReviewRows(rows: List<@Composable () -> Unit>) {
+    rows.forEachIndexed { index, row ->
+        if (index > 0) {
+            HorizontalDivider(
+                thickness = DesignToken.padding.dp1,
+                color = KptTheme.colorScheme.outlineVariant.copy(alpha = ROW_DIVIDER_ALPHA),
+            )
+        }
+        row()
+    }
+}
+
+/** The design SoT draws the row dividers at 60% of outline-variant — present but quiet. */
+private const val ROW_DIVIDER_ALPHA = 0.6f
+
+/**
+ * The page for one checked datatable: one input per field the officer fills in. The step chip in the
+ * header already names the datatable, so this page does not repeat the name as a heading.
+ */
 @Composable
 internal fun DatatablePage(
     state: LoanApplicationState,
@@ -513,13 +539,12 @@ internal fun DatatablePage(
 ) {
     val form = state.form(table) ?: return
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        FieldGap()
-        Text(
-            text = table.humanized(),
-            style = AppTypography.titleMedium,
-            modifier = Modifier.testTag(LoanApplicationTestTags.datatable(table)),
-        )
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .testTag(LoanApplicationTestTags.datatable(table)),
+    ) {
         FieldGap()
         DatatableFormFields(
             form = form,
@@ -535,29 +560,57 @@ internal fun DatatablePage(
 }
 
 /**
- * A summary row (design SoT: review frame) — a muted label on the left and the value right-aligned,
- * both body-md; the value takes the remaining width so long values wrap and stay right-aligned.
+ * A summary row (design SoT: review frame): a MUTED label and a stronger (semibold) value, so the
+ * two read as distinct. A short value sits on the right of the same row (the mockup look); a LONG
+ * value stacks under the label and takes the FULL card width — a horizontal split squeezed a long
+ * value into half the row, so it wrapped into a tall sliver. The length switch keeps short rows tidy
+ * and lets a paragraph-length answer read like a paragraph.
  */
 @Composable
-private fun SummaryRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-    ) {
-        Text(
-            text = label,
-            style = AppTypography.bodyMedium,
-            color = KptTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style = AppTypography.bodyMedium,
-            color = KptTheme.colorScheme.onSurface,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f),
-        )
+internal fun SummaryRow(label: String, value: String) {
+    if (value.length > LONG_VALUE_CHARS) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = KptTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
+        ) {
+            Text(
+                text = label,
+                style = AppTypography.bodyMedium,
+                color = KptTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = AppTypography.bodyMedium,
+                color = KptTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = KptTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Text(
+                text = label,
+                style = AppTypography.bodyMedium,
+                color = KptTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = value,
+                style = AppTypography.bodyMedium,
+                color = KptTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1.3f),
+            )
+        }
     }
 }
+
+/** A value longer than this stacks under its label and uses the full card width instead of half. */
+private const val LONG_VALUE_CHARS = 28
 
 /** A null total renders EMPTY, not "0.00" — the same distinction the schedule table makes. */
 private fun amount(value: Double?, code: String, digits: Int): String {

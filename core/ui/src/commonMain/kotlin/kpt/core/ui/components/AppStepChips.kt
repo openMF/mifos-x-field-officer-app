@@ -76,11 +76,19 @@ fun AppStepChips(
     val listState = rememberLazyListState()
     LaunchedEffect(currentIndex, steps.size) {
         if (currentIndex !in steps.indices) return@LaunchedEffect
-        listState.animateScrollToItem(currentIndex)
         val info = listState.layoutInfo
-        val item = info.visibleItemsInfo.firstOrNull { it.index == currentIndex } ?: return@LaunchedEffect
         val viewport = info.viewportEndOffset - info.viewportStartOffset
-        listState.animateScrollBy((item.offset - (viewport - item.size) / 2).toFloat())
+        val visible = info.visibleItemsInfo.firstOrNull { it.index == currentIndex }
+        if (visible != null) {
+            // The usual case (a one-step advance keeps the chip on screen): ONE smooth slide that
+            // centers it — not the old scroll-to-start-then-recentre, which read as a double jump.
+            listState.animateScrollBy((visible.offset - (viewport - visible.size) / 2).toFloat())
+        } else {
+            // A far jump brings the chip on from off screen; centre it in a single animation using
+            // the average visible chip width as the size estimate.
+            val estimate = info.visibleItemsInfo.firstOrNull()?.size ?: 0
+            listState.animateScrollToItem(currentIndex, -(viewport - estimate) / 2)
+        }
     }
     LazyRow(
         state = listState,

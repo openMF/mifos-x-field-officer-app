@@ -41,15 +41,11 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
-import kpt.core.ui.components.AppPillSearch
 import kpt.feature.loan.generated.resources.Res
-import kpt.feature.loan.generated.resources.feature_loanapp_all_products
-import kpt.feature.loan.generated.resources.feature_loanapp_current
 import kpt.feature.loan.generated.resources.feature_loanapp_no_results
 import kpt.feature.loan.generated.resources.feature_loanapp_product_landing_subtitle
 import kpt.feature.loan.generated.resources.feature_loanapp_product_landing_title
 import kpt.feature.loan.generated.resources.feature_loanapp_product_search
-import kpt.feature.loan.generated.resources.feature_loanapp_results
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -129,71 +125,6 @@ internal fun ProductSearchList(
             }
         }
     }
-}
-
-/**
- * The change-product sheet list (design SoT: change-product frame): a pill search, then — once a query
- * is typed — a "Results" group of matches above the full "All products" group, with the current
- * product tagged. Blank query shows just the full list.
- */
-@Composable
-internal fun ChangeProductList(
-    query: String,
-    products: List<LoanProductOption>,
-    selectedId: Int?,
-    currentId: Int?,
-    onQueryChange: (String) -> Unit,
-    onPick: (LoanProductOption) -> Unit,
-    maxListHeight: Int = 0,
-) {
-    val filtered = remember(query, products) {
-        if (query.isBlank()) emptyList() else products.filter { it.name.contains(query.trim(), ignoreCase = true) }
-    }
-    val current = stringResource(Res.string.feature_loanapp_current)
-    Column(Modifier.fillMaxWidth()) {
-        AppPillSearch(
-            query = query,
-            onQueryChange = onQueryChange,
-            placeholder = stringResource(Res.string.feature_loanapp_product_search),
-            modifier = Modifier.testTag(LoanApplicationTestTags.PRODUCT_SEARCH),
-        )
-        FieldGap()
-        val listModifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.CHANGE_PRODUCT_LIST)
-        LazyColumn(
-            modifier = if (maxListHeight > 0) listModifier.heightIn(max = maxListHeight.dp) else listModifier,
-            verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-        ) {
-            if (query.isNotBlank()) {
-                item { ProductSectionLabel(stringResource(Res.string.feature_loanapp_results)) }
-                if (filtered.isEmpty()) {
-                    item {
-                        Text(
-                            text = stringResource(Res.string.feature_loanapp_no_results),
-                            style = AppTypography.bodyMedium,
-                            color = KptTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                items(filtered, key = { "r-${it.id}" }) { p ->
-                    ProductCard(p, p.id == selectedId, { onPick(p) }, badge = current.takeIf { p.id == currentId })
-                }
-                item { ProductSectionLabel(stringResource(Res.string.feature_loanapp_all_products)) }
-            }
-            items(products, key = { "a-${it.id}" }) { p ->
-                ProductCard(p, p.id == selectedId, { onPick(p) }, badge = current.takeIf { p.id == currentId })
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProductSectionLabel(text: String) {
-    Text(
-        text = text,
-        style = AppTypography.labelMedium,
-        color = KptTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = KptTheme.spacing.xs, top = KptTheme.spacing.xs),
-    )
 }
 
 /**

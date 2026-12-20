@@ -58,10 +58,10 @@ import kotlin.time.ExperimentalTime
  *     chooses a product, then the stepper (Details → Terms → datatables → Schedule → Review) appears.
  *     newloan folded product selection into a visible step-1; here it is the entry point.
  *
- *  2. **Change product from inside the stepper.** [openChangeProduct] opens a searchable bottom
- *     sheet; picking a DIFFERENT product with entries already made raises the
- *     [LoanApplicationState.pendingSwitch] confirm (Keep / Save draft & switch / Switch & clear) so
- *     the officer never silently loses product-specific input.
+ *  2. **Change product by stepping back to the landing.** The product is step 1, so re-choosing it
+ *     is just a back-step to [LoanStep.PRODUCT]; picking a DIFFERENT product with entries already
+ *     made raises the [LoanApplicationState.pendingSwitch] confirm (Keep / Save draft & switch /
+ *     Switch & clear) so the officer never silently loses product-specific input.
  *
  *  3. **Modify + Delete of a pending application.** Opened with a non-null `loanId` the wizard is in
  *     [Mode.MODIFY]: it pre-fills from that loan's draft-equivalent input and submits
@@ -209,13 +209,10 @@ internal class LoanApplicationViewModel(
             is LoanApplicationAction.OnProductQueryChanged,
             -> handleFormEdit(action)
 
-            LoanApplicationAction.OpenChangeProduct,
-            LoanApplicationAction.DismissChangeProduct,
-            is LoanApplicationAction.OnChangeProductPicked,
             LoanApplicationAction.OnSwitchKeep,
             LoanApplicationAction.OnSwitchSaveDraft,
             LoanApplicationAction.OnSwitchClear,
-            -> handleChangeProduct(action)
+            -> handleProductSwitch(action)
 
             LoanApplicationAction.OnDeleteClicked,
             LoanApplicationAction.OnDeleteDismissed,
@@ -317,13 +314,8 @@ internal class LoanApplicationViewModel(
         }
     }
 
-    private fun handleChangeProduct(action: LoanApplicationAction) {
+    private fun handleProductSwitch(action: LoanApplicationAction) {
         when (action) {
-            LoanApplicationAction.OpenChangeProduct ->
-                mutableStateFlow.value = state.copy(changeProductSheet = true, productQuery = "")
-            LoanApplicationAction.DismissChangeProduct ->
-                mutableStateFlow.value = state.copy(changeProductSheet = false)
-            is LoanApplicationAction.OnChangeProductPicked -> onChangeProductPicked(action.product)
             LoanApplicationAction.OnSwitchKeep -> mutableStateFlow.value = state.copy(pendingSwitch = null)
             LoanApplicationAction.OnSwitchSaveDraft -> saveDraftThenSwitch()
             LoanApplicationAction.OnSwitchClear -> state.pendingSwitch?.let(::switchProduct)
@@ -337,22 +329,6 @@ internal class LoanApplicationViewModel(
             LoanApplicationAction.OnDeleteDismissed -> mutableStateFlow.value = state.copy(confirmDelete = false)
             LoanApplicationAction.OnDeleteConfirmed -> deleteApplication()
             else -> Unit
-        }
-    }
-
-    /**
-     * The officer picked a product from the change-product sheet. An unchanged pick just closes the
-     * sheet. A DIFFERENT product with input already entered raises the confirm (so product-specific
-     * entries are never lost silently); with nothing entered yet it switches straight away.
-     */
-    private fun onChangeProductPicked(product: LoanProductOption) {
-        val current = state.selectionId(LoanField.PRODUCT)
-        when {
-            product.id == current -> mutableStateFlow.value = state.copy(changeProductSheet = false)
-            state.hasProductSpecificInput ->
-                mutableStateFlow.value =
-                    state.copy(changeProductSheet = false, pendingSwitch = product)
-            else -> switchProduct(product)
         }
     }
 
@@ -382,7 +358,6 @@ internal class LoanApplicationViewModel(
             datatableValues = emptyMap(),
             datatableErrors = emptyMap(),
             pendingSwitch = null,
-            changeProductSheet = false,
             step = LoanStep.DETAILS,
             furthestStepIndex = 1,
         )
@@ -393,9 +368,15 @@ internal class LoanApplicationViewModel(
      * Choose [product] on the landing: show its check and warm the template so Continue is ready,
      * while STAYING on the landing (the sticky Continue advances — design SoT). Re-tapping the
      * already-chosen product is a no-op, so it never clears the template and disables Continue.
+     * Re-picking a DIFFERENT product after entries exist (the officer stepped back to Product) raises
+     * the Keep / Save-draft / Clear confirm rather than discarding them silently.
      */
     private fun selectProduct(product: LoanProductOption) {
         if (product.id == state.selectionId(LoanField.PRODUCT)) return
+        if (state.hasProductSpecificInput) {
+            mutableStateFlow.value = state.copy(pendingSwitch = product)
+            return
+        }
         pendingRestore = null
         // Clearing the WHOLE map: every option list in it came from the previous product's template.
         mutableStateFlow.value = state.copy(
@@ -944,10 +925,8 @@ internal data class LoanApplicationState(
     val externalId: String = "",
     val activeDatePicker: LoanDate? = null,
 
-    /** The product-landing / change-sheet search text. */
+    /** The product-landing search text. */
     val productQuery: String = "",
-    /** The searchable change-product bottom sheet is open. */
-    val changeProductSheet: Boolean = false,
     /** A product the officer picked that would discard entries — awaiting the Keep/Save/Clear confirm. */
     val pendingSwitch: LoanProductOption? = null,
     /** The delete confirm dialog is open (modify mode only). */
@@ -1053,9 +1032,7 @@ internal sealed interface LoanApplicationAction {
     data object CloseDialog : LoanApplicationAction
     data object CloseDatePicker : LoanApplicationAction
 
-    // Change product (bottom sheet + confirm).
-    data object OpenChangeProduct : LoanApplicationAction
-    data object DismissChangeProduct : LoanApplicationAction
+    // Product switch confirm (raised when re-picking a product on the landing would discard entries).
     data object OnSwitchKeep : LoanApplicationAction
     data object OnSwitchSaveDraft : LoanApplicationAction
     data object OnSwitchClear : LoanApplicationAction
@@ -1066,7 +1043,6 @@ internal sealed interface LoanApplicationAction {
     data object OnDeleteConfirmed : LoanApplicationAction
 
     data class OnProductSelected(val product: LoanProductOption) : LoanApplicationAction
-    data class OnChangeProductPicked(val product: LoanProductOption) : LoanApplicationAction
     data class OnProductQueryChanged(val query: String) : LoanApplicationAction
     data class OnOptionSelected(val field: LoanField, val option: LoanOption) : LoanApplicationAction
     data class OnNumberChanged(val field: LoanField, val value: String) : LoanApplicationAction
