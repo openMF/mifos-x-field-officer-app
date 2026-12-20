@@ -82,22 +82,19 @@ fun AppStepChips(
         val viewport = info.viewportEndOffset - info.viewportStartOffset
         listState.animateScrollBy((item.offset - (viewport - item.size) / 2).toFloat())
     }
-    Row(
+    LazyRow(
+        state = listState,
         modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(DesignToken.padding.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LazyRow(
-            state = listState,
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(DesignToken.padding.small),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            itemsIndexed(steps) { index, step ->
-                val tappable = step.status == StepChipStatus.DONE || step.status == StepChipStatus.ATTENTION
-                StepChipItem(step = step, onClick = { onStepClick(index) }.takeIf { tappable })
-            }
+        itemsIndexed(steps) { index, step ->
+            val tappable = step.status == StepChipStatus.DONE || step.status == StepChipStatus.ATTENTION
+            StepChipItem(step = step, onClick = { onStepClick(index) }.takeIf { tappable })
         }
-        trailing?.invoke()
+        if (trailing != null) {
+            item { trailing() }
+        }
     }
 }
 
