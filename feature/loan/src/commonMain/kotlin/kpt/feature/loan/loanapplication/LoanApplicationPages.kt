@@ -9,22 +9,29 @@
  */
 package kpt.feature.loan.loanapplication
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.common.utils.CurrencyFormatter
 import kpt.core.common.utils.DateHelper
@@ -54,6 +61,8 @@ import kpt.feature.loan.generated.resources.feature_loan_repaid_every
 import kpt.feature.loan.generated.resources.feature_loan_schedule_offline
 import kpt.feature.loan.generated.resources.feature_loan_schedule_rejected
 import kpt.feature.loan.generated.resources.feature_loan_schedule_unavailable
+import kpt.feature.loan.generated.resources.feature_loan_step_schedule
+import kpt.feature.loan.generated.resources.feature_loan_step_terms
 import kpt.feature.loan.generated.resources.feature_loan_submission_date
 import kpt.feature.loan.generated.resources.feature_loan_summary_datatable_filled
 import kpt.feature.loan.generated.resources.feature_loan_summary_datatables
@@ -64,6 +73,7 @@ import kpt.feature.loan.generated.resources.feature_loan_summary_principal
 import kpt.feature.loan.generated.resources.feature_loan_summary_total
 import kpt.feature.loan.generated.resources.feature_loan_template_failed
 import kpt.feature.loan.generated.resources.feature_loan_term
+import kpt.feature.loan.generated.resources.feature_loanapp_edit
 import kpt.feature.loan.schedule.ScheduleTable
 import kpt.feature.loan.schedule.toScheduleTable
 import org.jetbrains.compose.resources.StringResource
@@ -374,9 +384,7 @@ internal fun PreviewPage(
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val summaryMaxHeight = maxHeight * SUMMARY_MAX_FRACTION
-        Column(Modifier.fillMaxSize()) {
-            FieldGap()
-
+        Column(Modifier.fillMaxSize().padding(vertical = KptTheme.spacing.md)) {
             val schedule = state.schedule
             if (schedule == null) {
                 // Reachable by walking back, changing a term and forward again: the change cleared it.
@@ -390,22 +398,97 @@ internal fun PreviewPage(
 
             val code = schedule.currency?.code.orEmpty()
             val digits = schedule.currency?.decimalPlaces ?: DEFAULT_DECIMALS
+            val steps = state.steps
 
             Column(
                 modifier = Modifier.fillMaxWidth()
                     .heightIn(max = summaryMaxHeight)
                     .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
             ) {
-                PreviewSummary(state, code, digits)
-                DatatableSummary(state)
+                // Review cards (design SoT: review frame) — each section with an Edit link to its step.
+                ReviewCard(
+                    title = stringResource(Res.string.feature_loan_step_terms),
+                    onEdit = { onAction(LoanApplicationAction.OnStepSelected(steps.indexOf(LoanStep.TERMS))) },
+                ) {
+                    SummaryRow(
+                        stringResource(Res.string.feature_loan_summary_principal),
+                        amount(schedule.totalPrincipalExpected, code, digits),
+                    )
+                    SummaryRow(
+                        stringResource(Res.string.feature_loan_summary_installments),
+                        schedule.getListOfActualPeriods().size.toString(),
+                    )
+                    SummaryRow(
+                        stringResource(Res.string.feature_loan_summary_interest),
+                        amount(schedule.totalInterestCharged, code, digits),
+                    )
+                }
+                state.datatables.filter { it.fields.isNotEmpty() }.forEach { form ->
+                    val stepIndex = steps.indexOfFirst { it is DatatableStep && it.table == form.name }
+                    val filled = form.fields.count { state.datatableValues(form.name)[it.name].orEmpty().isNotBlank() }
+                    ReviewCard(
+                        title = form.name.humanized(),
+                        onEdit = { onAction(LoanApplicationAction.OnStepSelected(stepIndex)) },
+                    ) {
+                        SummaryRow(
+                            stringResource(Res.string.feature_loan_summary_datatables),
+                            stringResource(Res.string.feature_loan_summary_datatable_filled, filled, form.fields.size),
+                        )
+                    }
+                }
+                ReviewCard(
+                    title = stringResource(Res.string.feature_loan_step_schedule),
+                    onEdit = { onAction(LoanApplicationAction.OnStepSelected(steps.indexOf(LoanStep.SCHEDULE))) },
+                ) {
+                    SummaryRow(
+                        stringResource(Res.string.feature_loan_summary_disbursement),
+                        DateHelper.getDateAsStringFromLong(state.date(LoanDate.EXPECTED_DISBURSEMENT)),
+                    )
+                    SummaryRow(
+                        stringResource(Res.string.feature_loan_summary_total),
+                        amount(schedule.totalRepaymentExpected, code, digits),
+                    )
+                }
             }
 
             FieldGap()
             Box(Modifier.fillMaxWidth().weight(1f).testTag(LoanApplicationTestTags.SCHEDULE_TABLE)) {
                 ScheduleTable(schedule.toScheduleTable(code, digits))
             }
-            FieldGap()
         }
+    }
+}
+
+/** A review section card (design SoT): a titled tonal card with an Edit link that jumps to its step. */
+@Composable
+private fun ReviewCard(
+    title: String,
+    onEdit: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(KptTheme.colorScheme.surfaceContainerLow)
+            .padding(KptTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = title, style = AppTypography.titleMedium, color = KptTheme.colorScheme.onSurface)
+            Text(
+                text = stringResource(Res.string.feature_loanapp_edit),
+                style = AppTypography.labelLarge,
+                color = KptTheme.colorScheme.primary,
+                modifier = Modifier.clickable(onClick = onEdit),
+            )
+        }
+        content()
     }
 }
 
@@ -436,59 +519,6 @@ internal fun DatatablePage(
             modifier = Modifier.fillMaxWidth(),
         )
         FieldGap()
-    }
-}
-
-/** The loan's totals, from the schedule the server returned. */
-@Composable
-private fun PreviewSummary(state: LoanApplicationState, code: String, digits: Int) {
-    val schedule = state.schedule ?: return
-    Column(
-        modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.SUMMARY),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-    ) {
-        SummaryRow(
-            stringResource(Res.string.feature_loan_summary_disbursement),
-            DateHelper.getDateAsStringFromLong(state.date(LoanDate.EXPECTED_DISBURSEMENT)),
-        )
-        SummaryRow(
-            stringResource(Res.string.feature_loan_summary_installments),
-            schedule.getListOfActualPeriods().size.toString(),
-        )
-        SummaryRow(
-            stringResource(Res.string.feature_loan_summary_principal),
-            amount(schedule.totalPrincipalExpected, code, digits),
-        )
-        SummaryRow(
-            stringResource(Res.string.feature_loan_summary_interest),
-            amount(schedule.totalInterestCharged, code, digits),
-        )
-        SummaryRow(
-            stringResource(Res.string.feature_loan_summary_total),
-            amount(schedule.totalRepaymentExpected, code, digits),
-        )
-    }
-}
-
-/** One row per datatable that has fields: its name and how many of them are filled in. */
-@Composable
-private fun DatatableSummary(state: LoanApplicationState) {
-    val forms = state.datatables.filter { it.fields.isNotEmpty() }
-    if (forms.isEmpty()) return
-
-    FieldGap()
-    Column(
-        modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.DATATABLE_SUMMARY),
-        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-    ) {
-        Text(text = stringResource(Res.string.feature_loan_summary_datatables), style = AppTypography.titleSmall)
-        forms.forEach { form ->
-            val filled = form.fields.count { state.datatableValues(form.name)[it.name].orEmpty().isNotBlank() }
-            SummaryRow(
-                form.name.humanized(),
-                stringResource(Res.string.feature_loan_summary_datatable_filled, filled, form.fields.size),
-            )
-        }
     }
 }
 

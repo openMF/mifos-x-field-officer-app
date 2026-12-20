@@ -379,6 +379,8 @@
     <string name="feature_loanapp_change_sheet_title">Change loan product</string>
     <string name="feature_loanapp_change_sheet_helper">Changing the product rebuilds the application steps.</string>
     <string name="feature_loanapp_current">Current</string>
+    <string name="feature_loanapp_edit">Edit</string>
+    <string name="feature_loanapp_review_product">Product</string>
     <string name="feature_loanapp_results">Results</string>
     <string name="feature_loanapp_all_products">All products</string>
     <string name="feature_loanapp_switch_title">Change product?</string>
