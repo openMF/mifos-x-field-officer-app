@@ -33,7 +33,8 @@ import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.fieldofficer.component.AppSweetError
 import kpt.core.designsystem.fieldofficer.component.AppTextFieldDropdown
 import kpt.core.designsystem.theme.AppTypography
-import kpt.core.ui.components.AppProgressIndicatorMini
+import kpt.core.ui.components.AppFormShimmer
+import kpt.core.ui.components.AppTableShimmer
 import kpt.core.ui.datatable.DatatableFormFields
 import kpt.feature.loan.generated.resources.Res
 import kpt.feature.loan.generated.resources.feature_loan_disbursed_date
@@ -85,7 +86,10 @@ internal fun DetailsPage(
         FieldGap()
 
         if (state.isLoadingTemplate) {
-            AppProgressIndicatorMini(modifier = Modifier.testTag(LoanApplicationTestTags.TEMPLATE_LOADING))
+            AppFormShimmer(
+                fieldCount = 7,
+                modifier = Modifier.testTag(LoanApplicationTestTags.TEMPLATE_LOADING),
+            )
         }
         if (state.templateError) {
             AppSweetError(
@@ -161,7 +165,11 @@ internal fun TermsPage(
     state: LoanApplicationState,
     onAction: (LoanApplicationAction) -> Unit,
 ) {
-    val template = state.template ?: return
+    val template = state.template
+    if (template == null) {
+        WizardTemplateLoading(state, onAction)
+        return
+    }
 
     // The design SoT (terms frame) shows exactly SIX fields; the remaining Fineract term options
     // default from the product template and ship in the payload without a field of their own.
@@ -240,6 +248,33 @@ internal fun TermsPage(
     }
 }
 
+/** While the chosen product's template loads, a wizard form page shows a form shimmer (or a retry). */
+@Composable
+private fun WizardTemplateLoading(
+    state: LoanApplicationState,
+    onAction: (LoanApplicationAction) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = KptTheme.spacing.md),
+    ) {
+        if (state.templateError) {
+            AppSweetError(
+                message = stringResource(Res.string.feature_loan_template_failed),
+                onclick = { onAction(LoanApplicationAction.OnRetryTemplate) },
+                modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.TEMPLATE_ERROR),
+            )
+        } else {
+            AppFormShimmer(
+                fieldCount = 6,
+                modifier = Modifier.testTag(LoanApplicationTestTags.TEMPLATE_LOADING),
+            )
+        }
+    }
+}
+
 /** A Terms outlined number field (design SoT): optional currency prefix / rate suffix, rounded-sm. */
 @Composable
 private fun TermsNumberField(
@@ -300,7 +335,8 @@ internal fun SchedulePage(
         FieldGap()
 
         when {
-            state.isLoadingSchedule -> AppProgressIndicatorMini(
+            state.isLoadingSchedule -> AppTableShimmer(
+                rowCount = 10,
                 modifier = Modifier.testTag(LoanApplicationTestTags.SCHEDULE_LOADING),
             )
 

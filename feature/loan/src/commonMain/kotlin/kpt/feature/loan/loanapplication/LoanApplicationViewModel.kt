@@ -120,7 +120,7 @@ internal class LoanApplicationViewModel(
      */
     private fun prefillFromExistingLoan() {
         val loanId = state.loanId ?: return
-        mutableStateFlow.value = state.copy(step = LoanStep.TERMS, furthestStepIndex = 1, isLoadingTemplate = true)
+        mutableStateFlow.value = state.copy(step = LoanStep.DETAILS, furthestStepIndex = 1, isLoadingTemplate = true)
 
         viewModelScope.launch {
             val loan = repository.loanStream(loanId, viewModelScope).state
@@ -383,7 +383,7 @@ internal class LoanApplicationViewModel(
             datatableErrors = emptyMap(),
             pendingSwitch = null,
             changeProductSheet = false,
-            step = LoanStep.TERMS,
+            step = LoanStep.DETAILS,
             furthestStepIndex = 1,
         )
         loadTemplate(product.id)
@@ -974,6 +974,7 @@ internal data class LoanApplicationState(
     val steps: List<WizardStep>
         get() = buildList {
             add(LoanStep.PRODUCT)
+            add(LoanStep.DETAILS)
             add(LoanStep.TERMS)
             datatables.filter { it.fields.isNotEmpty() }.forEach { add(DatatableStep(it.name)) }
             add(LoanStep.SCHEDULE)
