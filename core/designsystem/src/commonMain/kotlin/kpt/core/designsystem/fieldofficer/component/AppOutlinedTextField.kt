@@ -102,12 +102,9 @@ fun AppOutlinedTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChanged,
-        label = {
-            Text(
-                text = label,
-                style = AppTypography.bodySmall,
-            )
-        },
+        // No forced style: M3 animates the label between its resting (bodyLarge) and floated
+        // (bodySmall) sizes — forcing a size leaves the resting hint at the tiny floated size.
+        label = { Text(text = label) },
         modifier = modifier
             .fillMaxWidth()
             .padding(start = KptTheme.spacing.md, end = KptTheme.spacing.md),
@@ -124,9 +121,7 @@ fun AppOutlinedTextField(
         trailingIcon = trailingIcon,
         maxLines = maxLines,
         singleLine = singleLine,
-        textStyle = LocalDensity.current.run {
-            TextStyle(fontSize = 18.sp)
-        },
+        textStyle = LocalTextStyle.current,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         visualTransformation = visualTransformation,
         isError = error != null,
@@ -185,10 +180,12 @@ fun AppOutlinedTextField(
         enabled = enabled,
         readOnly = readOnly,
         textStyle = LocalTextStyle.current,
+        // No forced style: M3 OutlinedTextField animates the label between bodyLarge (resting,
+        // inside the field) and bodySmall (floated) — forcing a size breaks that and leaves the
+        // resting hint at the tiny floated size.
         label = {
             Text(
                 text = label,
-                style = KptTheme.typography.bodySmall,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
             )

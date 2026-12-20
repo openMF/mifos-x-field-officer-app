@@ -192,12 +192,16 @@ internal fun LoanApplicationContent(
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // The product LANDING shows no stepper chips; the chip row (Product → … → Review)
-                // appears once a product is chosen. The client-context row names whose application
-                // this is — shown on every step once the product template resolves the client.
+                // appears once a product is chosen.
                 if (state.step != LoanStep.PRODUCT) {
                     StepHeader(state, onAction)
                 }
-                ClientContextRow(state)
+                // The client-context row (whose application this is) appears on the landing, the
+                // Details step, and the Review summary — matching the design SoT. The data-entry
+                // steps (Terms, datatables, Schedule) omit it to keep the focus on the form.
+                if (state.step.showsClientContext()) {
+                    ClientContextRow(state)
+                }
 
                 // The resume-a-saved-draft banner belongs to the LANDING only; on a wizard step the
                 // resume affordance is the compact icon in the top bar (design SoT).
@@ -383,6 +387,10 @@ private fun ResumeIconButton(onAction: (LoanApplicationAction) -> Unit) {
         )
     }
 }
+
+/** The client-context row shows on the landing, the Details step, and the Review summary (design SoT). */
+private fun WizardStep.showsClientContext(): Boolean =
+    this == LoanStep.PRODUCT || this == LoanStep.DETAILS || this == LoanStep.PREVIEW
 
 /**
  * The slim client-context row — whose application this is (design SoT). Shown once the chosen

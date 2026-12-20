@@ -13,13 +13,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.common.utils.CurrencyFormatter
@@ -61,15 +60,15 @@ import kpt.feature.loan.generated.resources.feature_loan_repaid_every
 import kpt.feature.loan.generated.resources.feature_loan_schedule_offline
 import kpt.feature.loan.generated.resources.feature_loan_schedule_rejected
 import kpt.feature.loan.generated.resources.feature_loan_schedule_unavailable
+import kpt.feature.loan.generated.resources.feature_loan_step_product
 import kpt.feature.loan.generated.resources.feature_loan_step_schedule
 import kpt.feature.loan.generated.resources.feature_loan_step_terms
 import kpt.feature.loan.generated.resources.feature_loan_submission_date
-import kpt.feature.loan.generated.resources.feature_loan_summary_datatable_filled
-import kpt.feature.loan.generated.resources.feature_loan_summary_datatables
-import kpt.feature.loan.generated.resources.feature_loan_summary_disbursement
 import kpt.feature.loan.generated.resources.feature_loan_summary_installments
 import kpt.feature.loan.generated.resources.feature_loan_summary_interest
 import kpt.feature.loan.generated.resources.feature_loan_summary_principal
+import kpt.feature.loan.generated.resources.feature_loan_summary_product
+import kpt.feature.loan.generated.resources.feature_loan_summary_repayments
 import kpt.feature.loan.generated.resources.feature_loan_summary_total
 import kpt.feature.loan.generated.resources.feature_loan_template_failed
 import kpt.feature.loan.generated.resources.feature_loan_term
@@ -376,88 +375,101 @@ internal fun SchedulePage(
     }
 }
 
-/** Step: what will be submitted, from the schedule the server returned. */
+/**
+ * The Review step (design SoT: review frame) — the client row (shared scaffold) above a stack of
+ * section summary cards, each with an Edit link to its step: Product, Terms, one card per filled
+ * datatable, and Schedule. No schedule table here; the Schedule card summarises it.
+ */
 @Composable
 internal fun PreviewPage(
     state: LoanApplicationState,
     onAction: (LoanApplicationAction) -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val summaryMaxHeight = maxHeight * SUMMARY_MAX_FRACTION
-        Column(Modifier.fillMaxSize().padding(vertical = KptTheme.spacing.md)) {
-            val schedule = state.schedule
-            if (schedule == null) {
-                // Reachable by walking back, changing a term and forward again: the change cleared it.
-                AppSweetError(
-                    message = stringResource(Res.string.feature_loan_schedule_unavailable),
-                    onclick = { onAction(LoanApplicationAction.OnRetrySchedule) },
-                    modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.SCHEDULE_ERROR),
-                )
-                return@Column
-            }
+    val schedule = state.schedule
+    if (schedule == null) {
+        // Reachable by walking back, changing a term and forward again: the change cleared it.
+        Column(Modifier.fillMaxSize().padding(KptTheme.spacing.md)) {
+            AppSweetError(
+                message = stringResource(Res.string.feature_loan_schedule_unavailable),
+                onclick = { onAction(LoanApplicationAction.OnRetrySchedule) },
+                modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.SCHEDULE_ERROR),
+            )
+        }
+        return
+    }
 
-            val code = schedule.currency?.code.orEmpty()
-            val digits = schedule.currency?.decimalPlaces ?: DEFAULT_DECIMALS
-            val steps = state.steps
+    val code = schedule.currency?.code.orEmpty()
+    val digits = schedule.currency?.decimalPlaces ?: DEFAULT_DECIMALS
+    val steps = state.steps
+    val jump: (LoanStep) -> () -> Unit = { step ->
+        { onAction(LoanApplicationAction.OnStepSelected(steps.indexOf(step))) }
+    }
 
-            Column(
-                modifier = Modifier.fillMaxWidth()
-                    .heightIn(max = summaryMaxHeight)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
-            ) {
-                // Review cards (design SoT: review frame) — each section with an Edit link to its step.
-                ReviewCard(
-                    title = stringResource(Res.string.feature_loan_step_terms),
-                    onEdit = { onAction(LoanApplicationAction.OnStepSelected(steps.indexOf(LoanStep.TERMS))) },
-                ) {
-                    SummaryRow(
-                        stringResource(Res.string.feature_loan_summary_principal),
-                        amount(schedule.totalPrincipalExpected, code, digits),
-                    )
-                    SummaryRow(
-                        stringResource(Res.string.feature_loan_summary_installments),
-                        schedule.getListOfActualPeriods().size.toString(),
-                    )
-                    SummaryRow(
-                        stringResource(Res.string.feature_loan_summary_interest),
-                        amount(schedule.totalInterestCharged, code, digits),
-                    )
-                }
-                state.datatables.filter { it.fields.isNotEmpty() }.forEach { form ->
-                    val stepIndex = steps.indexOfFirst { it is DatatableStep && it.table == form.name }
-                    val filled = form.fields.count { state.datatableValues(form.name)[it.name].orEmpty().isNotBlank() }
-                    ReviewCard(
-                        title = form.name.humanized(),
-                        onEdit = { onAction(LoanApplicationAction.OnStepSelected(stepIndex)) },
-                    ) {
-                        SummaryRow(
-                            stringResource(Res.string.feature_loan_summary_datatables),
-                            stringResource(Res.string.feature_loan_summary_datatable_filled, filled, form.fields.size),
-                        )
-                    }
-                }
-                ReviewCard(
-                    title = stringResource(Res.string.feature_loan_step_schedule),
-                    onEdit = { onAction(LoanApplicationAction.OnStepSelected(steps.indexOf(LoanStep.SCHEDULE))) },
-                ) {
-                    SummaryRow(
-                        stringResource(Res.string.feature_loan_summary_disbursement),
-                        DateHelper.getDateAsStringFromLong(state.date(LoanDate.EXPECTED_DISBURSEMENT)),
-                    )
-                    SummaryRow(
-                        stringResource(Res.string.feature_loan_summary_total),
-                        amount(schedule.totalRepaymentExpected, code, digits),
-                    )
-                }
-            }
-
-            FieldGap()
-            Box(Modifier.fillMaxWidth().weight(1f).testTag(LoanApplicationTestTags.SCHEDULE_TABLE)) {
-                ScheduleTable(schedule.toScheduleTable(code, digits))
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.md)
+            .testTag(LoanApplicationTestTags.SUMMARY),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
+    ) {
+        state.selections[LoanField.PRODUCT]?.label?.toDisplayCase()?.let { productName ->
+            ReviewCard(stringResource(Res.string.feature_loan_step_product), onEdit = jump(LoanStep.PRODUCT)) {
+                SummaryRow(stringResource(Res.string.feature_loan_summary_product), productName)
             }
         }
+        ReviewCard(stringResource(Res.string.feature_loan_step_terms), onEdit = jump(LoanStep.TERMS)) {
+            state.double(LoanField.PRINCIPAL)?.let {
+                SummaryRow(stringResource(Res.string.feature_loan_summary_principal), amount(it, code, digits))
+            }
+            reviewRepayments(state).takeIf { it.isNotBlank() }?.let {
+                SummaryRow(stringResource(Res.string.feature_loan_summary_repayments), it)
+            }
+            reviewInterest(state).takeIf { it.isNotBlank() }?.let {
+                SummaryRow(stringResource(Res.string.feature_loan_summary_interest), it)
+            }
+        }
+        state.datatables.filter { it.fields.isNotEmpty() }.forEach { form ->
+            val stepIndex = steps.indexOfFirst { it is DatatableStep && it.table == form.name }
+            val filled = form.fields.mapNotNull { field ->
+                state.datatableValues(form.name)[field.name]?.takeIf { it.isNotBlank() }?.let { field.name to it }
+            }
+            if (filled.isNotEmpty()) {
+                ReviewCard(
+                    title = form.name.humanized(),
+                    onEdit = { onAction(LoanApplicationAction.OnStepSelected(stepIndex)) },
+                ) {
+                    filled.forEach { (name, value) -> SummaryRow(name.humanized(), value) }
+                }
+            }
+        }
+        ReviewCard(stringResource(Res.string.feature_loan_step_schedule), onEdit = jump(LoanStep.SCHEDULE)) {
+            SummaryRow(
+                stringResource(Res.string.feature_loan_summary_total),
+                amount(schedule.totalRepaymentExpected, code, digits),
+            )
+            SummaryRow(
+                stringResource(Res.string.feature_loan_summary_installments),
+                schedule.getListOfActualPeriods().size.toString(),
+            )
+        }
     }
+}
+
+/** "<n> <frequency>" from the entered term — e.g. "12 Months" — or "" when the count is unset. */
+private fun reviewRepayments(state: LoanApplicationState): String {
+    val count = state.int(LoanField.NUMBER_OF_REPAYMENTS) ?: return ""
+    val frequency = state.selections[LoanField.REPAYMENT_FREQUENCY_TYPE]?.label?.toDisplayCase().orEmpty()
+    return if (frequency.isBlank()) count.toString() else "$count $frequency"
+}
+
+/** "<rate>% <method>" from the entered term — e.g. "8.5% Declining Balance" — or "" when unset. */
+private fun reviewInterest(state: LoanApplicationState): String {
+    val rate = state.number(LoanField.NOMINAL_INTEREST).trim()
+    if (rate.isBlank()) return ""
+    val method = state.selections[LoanField.INTEREST_METHOD]?.label?.toDisplayCase().orEmpty()
+    val percent = "$rate%"
+    return if (method.isBlank()) percent else "$percent $method"
 }
 
 /** A review section card (design SoT): a titled tonal card with an Edit link that jumps to its step. */
@@ -522,14 +534,28 @@ internal fun DatatablePage(
     }
 }
 
+/**
+ * A summary row (design SoT: review frame) — a muted label on the left and the value right-aligned,
+ * both body-md; the value takes the remaining width so long values wrap and stay right-aligned.
+ */
 @Composable
 private fun SummaryRow(label: String, value: String) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
     ) {
-        Text(text = label, style = AppTypography.bodyMedium)
-        Text(text = value, style = AppTypography.labelLarge)
+        Text(
+            text = label,
+            style = AppTypography.bodyMedium,
+            color = KptTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = AppTypography.bodyMedium,
+            color = KptTheme.colorScheme.onSurface,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -604,6 +630,3 @@ internal fun String.humanized(): String = replace('_', ' ').trim().toDisplayCase
 
 /** Fineract's own default when a currency declares no precision. */
 private const val DEFAULT_DECIMALS = 2
-
-/** The largest share of the Preview page the summary takes before it scrolls. */
-private const val SUMMARY_MAX_FRACTION = 0.5f
