@@ -179,9 +179,16 @@ internal fun TermsPage(
             Res.string.feature_loan_principal,
             state,
             onAction,
+            modifier = Modifier.fillMaxWidth(),
             prefix = currency,
         )
-        TermsNumberField(LoanField.NUMBER_OF_REPAYMENTS, Res.string.feature_loan_number_of_repayments, state, onAction)
+        TermsNumberField(
+            LoanField.NUMBER_OF_REPAYMENTS,
+            Res.string.feature_loan_number_of_repayments,
+            state,
+            onAction,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
@@ -207,6 +214,7 @@ internal fun TermsPage(
             Res.string.feature_loan_nominal,
             state,
             onAction,
+            modifier = Modifier.fillMaxWidth(),
             suffix = ratePeriod,
         )
         TermsDropdownField(
@@ -215,6 +223,7 @@ internal fun TermsPage(
             template.interestTypeOptions.options { it.id to it.value },
             state,
             onAction,
+            modifier = Modifier.fillMaxWidth(),
         )
         TermsDropdownField(
             LoanField.INTEREST_CALCULATION_PERIOD,
@@ -222,6 +231,7 @@ internal fun TermsPage(
             template.interestCalculationPeriodTypeOptions.options { it.id to it.value },
             state,
             onAction,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -247,7 +257,7 @@ private fun TermsNumberField(
         prefix = prefix?.takeIf { it.isNotBlank() },
         suffix = suffix?.takeIf { it.isNotBlank() },
         keyboardType = KeyboardType.Number,
-        modifier = modifier.fillMaxWidth().testTag(LoanApplicationTestTags.number(field)),
+        modifier = modifier.testTag(LoanApplicationTestTags.number(field)),
     )
 }
 
@@ -271,7 +281,7 @@ private fun TermsDropdownField(
         label = stringResource(label),
         readOnly = true,
         errorMessage = state.errorFor(field),
-        modifier = modifier.fillMaxWidth().testTag(LoanApplicationTestTags.dropdown(field)),
+        modifier = modifier.testTag(LoanApplicationTestTags.dropdown(field)),
     )
 }
 

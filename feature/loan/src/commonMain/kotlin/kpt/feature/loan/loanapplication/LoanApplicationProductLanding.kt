@@ -172,7 +172,7 @@ private fun ProductCard(product: LoanProductOption, selected: Boolean, onPick: (
                     overflow = TextOverflow.Ellipsis,
                 )
                 product.termsLine()?.let { line ->
-                    Text(text = line, style = AppTypography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
+                    Text(text = line, style = AppTypography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
                 }
             }
             if (selected) {
