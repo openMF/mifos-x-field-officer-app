@@ -13,16 +13,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.common.utils.CurrencyFormatter
 import kpt.core.common.utils.DateHelper
@@ -31,13 +37,10 @@ import kpt.core.designsystem.fieldofficer.component.AppOutlinedTextField
 import kpt.core.designsystem.fieldofficer.component.AppSweetError
 import kpt.core.designsystem.fieldofficer.component.AppTextFieldDropdown
 import kpt.core.designsystem.theme.AppTypography
-import kpt.core.ui.components.AppCheckBox
 import kpt.core.ui.components.AppProgressIndicatorMini
 import kpt.core.ui.datatable.DatatableFormFields
 import kpt.feature.loan.generated.resources.Res
-import kpt.feature.loan.generated.resources.feature_loan_amortization
 import kpt.feature.loan.generated.resources.feature_loan_disbursed_date
-import kpt.feature.loan.generated.resources.feature_loan_equal_amortization
 import kpt.feature.loan.generated.resources.feature_loan_error_pick_an_option
 import kpt.feature.loan.generated.resources.feature_loan_error_positive_number
 import kpt.feature.loan.generated.resources.feature_loan_external_id
@@ -46,17 +49,11 @@ import kpt.feature.loan.generated.resources.feature_loan_interest_calculation_pe
 import kpt.feature.loan.generated.resources.feature_loan_interest_type_method
 import kpt.feature.loan.generated.resources.feature_loan_link_savings
 import kpt.feature.loan.generated.resources.feature_loan_nominal
-import kpt.feature.loan.generated.resources.feature_loan_nominal_frequency
 import kpt.feature.loan.generated.resources.feature_loan_number_of_repayments
 import kpt.feature.loan.generated.resources.feature_loan_officer
-import kpt.feature.loan.generated.resources.feature_loan_partial_period_interest
 import kpt.feature.loan.generated.resources.feature_loan_principal
 import kpt.feature.loan.generated.resources.feature_loan_purpose
 import kpt.feature.loan.generated.resources.feature_loan_repaid_every
-import kpt.feature.loan.generated.resources.feature_loan_repayment_day_of_week
-import kpt.feature.loan.generated.resources.feature_loan_repayment_frequency
-import kpt.feature.loan.generated.resources.feature_loan_repayment_nth_day
-import kpt.feature.loan.generated.resources.feature_loan_repayment_strategy
 import kpt.feature.loan.generated.resources.feature_loan_schedule_offline
 import kpt.feature.loan.generated.resources.feature_loan_schedule_rejected
 import kpt.feature.loan.generated.resources.feature_loan_schedule_unavailable
@@ -170,87 +167,118 @@ internal fun TermsPage(
 ) {
     val template = state.template ?: return
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        NumberField(LoanField.PRINCIPAL, Res.string.feature_loan_principal, state, onAction)
-        NumberField(LoanField.NUMBER_OF_REPAYMENTS, Res.string.feature_loan_number_of_repayments, state, onAction)
-        NumberField(LoanField.REPAID_EVERY, Res.string.feature_loan_repaid_every, state, onAction)
-
-        Dropdown(
-            LoanField.REPAYMENT_FREQUENCY_TYPE,
-            Res.string.feature_loan_repayment_frequency,
-            template.repaymentFrequencyTypeOptions.options { it.id to it.value },
+    // The design SoT (terms frame) shows exactly SIX fields; the remaining Fineract term options
+    // default from the product template and ship in the payload without a field of their own.
+    val currency = template.currency?.displaySymbol ?: template.currency?.code
+    val ratePeriod = template.interestRateFrequencyType?.value?.lowercase()?.let { "% $it" } ?: "%"
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = KptTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
+    ) {
+        TermsNumberField(
+            LoanField.PRINCIPAL,
+            Res.string.feature_loan_principal,
             state,
             onAction,
+            prefix = currency,
         )
-        Dropdown(
-            LoanField.TERM_FREQUENCY_TYPE,
-            Res.string.feature_loan_term,
-            template.termFrequencyTypeOptions.options { it.id to it.value },
+        TermsNumberField(LoanField.NUMBER_OF_REPAYMENTS, Res.string.feature_loan_number_of_repayments, state, onAction)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+        ) {
+            TermsNumberField(
+                LoanField.REPAID_EVERY,
+                Res.string.feature_loan_repaid_every,
+                state,
+                onAction,
+                modifier = Modifier.weight(1f),
+            )
+            TermsDropdownField(
+                LoanField.REPAYMENT_FREQUENCY_TYPE,
+                Res.string.feature_loan_term,
+                template.repaymentFrequencyTypeOptions.options { it.id to it.value },
+                state,
+                onAction,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        TermsNumberField(
+            LoanField.NOMINAL_INTEREST,
+            Res.string.feature_loan_nominal,
             state,
             onAction,
+            suffix = ratePeriod,
         )
-        Dropdown(
-            LoanField.REPAYMENT_DAY_OF_WEEK,
-            Res.string.feature_loan_repayment_day_of_week,
-            template.repaymentFrequencyDaysOfWeekTypeOptions.options { it.id to it.value },
-            state,
-            onAction,
-        )
-        Dropdown(
-            LoanField.REPAYMENT_NTH_DAY,
-            Res.string.feature_loan_repayment_nth_day,
-            template.repaymentFrequencyNthDayTypeOptions.options { it.id to it.value },
-            state,
-            onAction,
-        )
-
-        NumberField(LoanField.NOMINAL_INTEREST, Res.string.feature_loan_nominal, state, onAction, suffix = "%")
-        Dropdown(
-            LoanField.NOMINAL_FREQUENCY,
-            Res.string.feature_loan_nominal_frequency,
-            template.interestRateFrequencyTypeOptions.options { it.id to it.value },
-            state,
-            onAction,
-        )
-        Dropdown(
+        TermsDropdownField(
             LoanField.INTEREST_METHOD,
             Res.string.feature_loan_interest_type_method,
             template.interestTypeOptions.options { it.id to it.value },
             state,
             onAction,
         )
-        Dropdown(
-            LoanField.AMORTIZATION,
-            Res.string.feature_loan_amortization,
-            template.amortizationTypeOptions.options { it.id to it.value },
-            state,
-            onAction,
-        )
-
-        FieldGap()
-        Toggle(LoanToggle.EQUAL_AMORTIZATION, Res.string.feature_loan_equal_amortization, state, onAction)
-
-        Dropdown(
+        TermsDropdownField(
             LoanField.INTEREST_CALCULATION_PERIOD,
             Res.string.feature_loan_interest_calculation_period,
             template.interestCalculationPeriodTypeOptions.options { it.id to it.value },
             state,
             onAction,
         )
-
-        FieldGap()
-        Toggle(LoanToggle.INTEREST_PARTIAL_PERIOD, Res.string.feature_loan_partial_period_interest, state, onAction)
-
-        Dropdown(
-            field = LoanField.REPAYMENT_STRATEGY,
-            label = Res.string.feature_loan_repayment_strategy,
-            options = template.strategyOptions(),
-            state = state,
-            onAction = onAction,
-        )
-
-        FieldGap()
     }
+}
+
+/** A Terms outlined number field (design SoT): optional currency prefix / rate suffix, rounded-sm. */
+@Composable
+private fun TermsNumberField(
+    field: LoanField,
+    label: StringResource,
+    state: LoanApplicationState,
+    onAction: (LoanApplicationAction) -> Unit,
+    modifier: Modifier = Modifier,
+    prefix: String? = null,
+    suffix: String? = null,
+) {
+    val error = state.errorFor(field)
+    OutlinedTextField(
+        value = state.number(field),
+        onValueChange = { onAction(LoanApplicationAction.OnNumberChanged(field, it)) },
+        label = { Text(stringResource(label)) },
+        prefix = prefix?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+        suffix = suffix?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+        supportingText = error?.let { { Text(it) } },
+        isError = field in state.errors,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier.fillMaxWidth().testTag(LoanApplicationTestTags.number(field)),
+    )
+}
+
+/** A Terms dropdown field (design SoT): read-only outlined select, placeable in a 2-column row. */
+@Composable
+private fun TermsDropdownField(
+    field: LoanField,
+    label: StringResource,
+    options: List<LoanOption>,
+    state: LoanApplicationState,
+    onAction: (LoanApplicationAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
+    AppTextFieldDropdown(
+        value = state.selections[field]?.label?.toDisplayCase().orEmpty(),
+        onOptionSelected = { index, _ ->
+            options.getOrNull(index)?.let { onAction(LoanApplicationAction.OnOptionSelected(field, it)) }
+        },
+        options = options.map { it.label.toDisplayCase() },
+        label = stringResource(label),
+        readOnly = true,
+        errorMessage = state.errorFor(field),
+        modifier = modifier.fillMaxWidth().testTag(LoanApplicationTestTags.dropdown(field)),
+    )
 }
 
 /** Step: the schedule the SERVER calculates for terms that have not been submitted. */
@@ -468,45 +496,6 @@ private fun Dropdown(
         readOnly = true,
         errorMessage = state.errorFor(field),
         modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.dropdown(field)),
-    )
-}
-
-@Composable
-private fun NumberField(
-    field: LoanField,
-    label: StringResource,
-    state: LoanApplicationState,
-    onAction: (LoanApplicationAction) -> Unit,
-    suffix: String? = null,
-) {
-    FieldGap()
-    AppOutlinedTextField(
-        value = state.number(field),
-        onValueChange = { onAction(LoanApplicationAction.OnNumberChanged(field, it)) },
-        label = stringResource(label),
-        keyboardType = KeyboardType.Number,
-        isError = field in state.errors,
-        errorText = state.errorFor(field),
-        // The unit sits inside the field, right-aligned (design SoT: "%"/currency affix).
-        trailingIcon = suffix?.let { unit ->
-            { Text(text = unit, style = AppTypography.bodyMedium, color = KptTheme.colorScheme.onSurfaceVariant) }
-        },
-        modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.number(field)),
-    )
-}
-
-@Composable
-private fun Toggle(
-    toggle: LoanToggle,
-    label: StringResource,
-    state: LoanApplicationState,
-    onAction: (LoanApplicationAction) -> Unit,
-) {
-    AppCheckBox(
-        text = stringResource(label),
-        checked = state.toggle(toggle),
-        onCheckChanged = { onAction(LoanApplicationAction.OnToggled(toggle, it)) },
-        modifier = Modifier.fillMaxWidth().testTag(LoanApplicationTestTags.toggle(toggle)),
     )
 }
 

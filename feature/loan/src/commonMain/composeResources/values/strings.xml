@@ -377,6 +377,7 @@
     <string name="feature_loanapp_modify_title">Modify application</string>
     <string name="feature_loanapp_change_product">Change product</string>
     <string name="feature_loanapp_change_sheet_title">Change loan product</string>
+    <string name="feature_loanapp_change_sheet_helper">Changing the product rebuilds the application steps.</string>
     <string name="feature_loanapp_switch_title">Change product?</string>
     <string name="feature_loanapp_switch_message">Changing the product rebuilds the form for the new product. What should happen to the details you\'ve already entered?</string>
     <string name="feature_loanapp_switch_keep">Keep current</string>

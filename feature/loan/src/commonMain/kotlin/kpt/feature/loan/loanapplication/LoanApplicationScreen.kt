@@ -11,7 +11,8 @@ package kpt.feature.loan.loanapplication
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -42,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -95,6 +99,7 @@ import kpt.feature.loan.generated.resources.feature_loan_step_schedule
 import kpt.feature.loan.generated.resources.feature_loan_step_terms
 import kpt.feature.loan.generated.resources.feature_loan_submit
 import kpt.feature.loan.generated.resources.feature_loanapp_change_product
+import kpt.feature.loan.generated.resources.feature_loanapp_change_sheet_helper
 import kpt.feature.loan.generated.resources.feature_loanapp_change_sheet_title
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_cta
 import kpt.feature.loan.generated.resources.feature_loanapp_delete_confirm_message
@@ -195,7 +200,7 @@ internal fun LoanApplicationContent(
                 // appears once a product is chosen. The client-context row names whose application
                 // this is — shown on every step once the product template resolves the client.
                 if (state.step != LoanStep.PRODUCT) {
-                    StepHeader(state.step, state.stepperChips, onAction)
+                    StepHeader(state, onAction)
                 }
                 ClientContextRow(state)
 
@@ -333,7 +338,14 @@ private fun ChangeProductSheet(
         Column(Modifier.fillMaxWidth().padding(horizontal = KptTheme.spacing.md)) {
             Text(
                 text = stringResource(Res.string.feature_loanapp_change_sheet_title),
-                style = AppTypography.titleMedium,
+                style = AppTypography.titleLarge,
+                color = KptTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(Res.string.feature_loanapp_change_sheet_helper),
+                style = AppTypography.bodyMedium,
+                color = KptTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = KptTheme.spacing.xs),
             )
             FieldGap()
             ProductSearchList(
@@ -547,36 +559,53 @@ private fun ApplicationDialogs(
     }
 }
 
-/** The step stepper — a horizontally scrollable row of chips, one per stepper step (not the landing). */
+/**
+ * The stepper (design SoT: terms/datatable/schedule/review frames) — a horizontally scrollable chip
+ * row that AUTO-CENTERS the current step, with "Change product" pinned to the right. A DONE chip
+ * (completed, check + indigo) or a STALE chip (visited but now ahead of a jumped-back current, amber)
+ * is tappable to jump to that step; CURRENT is filled indigo; UPCOMING is a plain muted outline.
+ */
 @Composable
-private fun StepHeader(step: WizardStep, steps: List<WizardStep>, onAction: (LoanApplicationAction) -> Unit) {
-    val current = steps.indexOf(step)
+private fun StepHeader(state: LoanApplicationState, onAction: (LoanApplicationAction) -> Unit) {
+    val steps = state.stepperChips
+    val current = steps.indexOf(state.step)
+    val listState = rememberLazyListState()
+    LaunchedEffect(current, steps.size) {
+        if (current < 0) return@LaunchedEffect
+        listState.animateScrollToItem(current)
+        val info = listState.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.index == current } ?: return@LaunchedEffect
+        val viewport = info.viewportEndOffset - info.viewportStartOffset
+        listState.animateScrollBy((item.offset - (viewport - item.size) / 2).toFloat())
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The chips scroll; the "Change product" button is pinned to the right (design SoT chip row).
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState())
-                .testTag(LoanApplicationTestTags.STEP_HEADER),
+        LazyRow(
+            state = listState,
+            modifier = Modifier.weight(1f).testTag(LoanApplicationTestTags.STEP_HEADER),
             horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            steps.forEachIndexed { index, wizardStep ->
+            itemsIndexed(steps) { index, wizardStep ->
                 val label = when (wizardStep) {
                     is LoanStep -> stringResource(wizardStep.label)
                     is DatatableStep -> wizardStep.table.humanized()
                 }
+                val status = when {
+                    index == current -> StepStatus.CURRENT
+                    index < current -> StepStatus.DONE
+                    index <= state.furthestStepIndex -> StepStatus.STALE
+                    else -> StepStatus.UPCOMING
+                }
                 StepChip(
                     label = label,
-                    status = when {
-                        index < current -> StepStatus.DONE
-                        index == current -> StepStatus.CURRENT
-                        else -> StepStatus.UPCOMING
-                    },
+                    status = status,
+                    onClick = { onAction(LoanApplicationAction.OnStepSelected(index)) }
+                        .takeIf { status == StepStatus.DONE || status == StepStatus.STALE },
                 )
             }
         }
@@ -593,28 +622,32 @@ private fun StepHeader(step: WizardStep, steps: List<WizardStep>, onAction: (Loa
     }
 }
 
-private enum class StepStatus { DONE, CURRENT, UPCOMING }
+private enum class StepStatus { DONE, CURRENT, STALE, UPCOMING }
 
 @Composable
-private fun StepChip(label: String, status: StepStatus) {
-    val container = when (status) {
-        StepStatus.CURRENT -> KptTheme.colorScheme.primary
-        StepStatus.DONE -> KptTheme.colorScheme.secondaryContainer
-        StepStatus.UPCOMING -> KptTheme.colorScheme.surface
-    }
+private fun StepChip(label: String, status: StepStatus, onClick: (() -> Unit)?) {
+    val scheme = KptTheme.colorScheme
+    val container = if (status == StepStatus.CURRENT) scheme.primary else scheme.surface
     val content = when (status) {
-        StepStatus.CURRENT -> KptTheme.colorScheme.onPrimary
-        StepStatus.DONE -> KptTheme.colorScheme.onSecondaryContainer
-        StepStatus.UPCOMING -> KptTheme.colorScheme.onSurfaceVariant
+        StepStatus.CURRENT -> scheme.onPrimary
+        StepStatus.DONE -> scheme.primary
+        StepStatus.STALE -> scheme.tertiary
+        StepStatus.UPCOMING -> scheme.onSurfaceVariant
+    }
+    val border = when (status) {
+        StepStatus.CURRENT -> null
+        StepStatus.STALE -> BorderStroke(1.dp, scheme.tertiary)
+        else -> BorderStroke(1.dp, scheme.outlineVariant)
     }
     Surface(
         shape = RoundedCornerShape(percent = 50),
         color = container,
         contentColor = content,
-        border = BorderStroke(1.dp, KptTheme.colorScheme.outline).takeIf { status == StepStatus.UPCOMING },
+        border = border,
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm),
+            modifier = Modifier.heightIn(min = 36.dp).padding(horizontal = KptTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
         ) {

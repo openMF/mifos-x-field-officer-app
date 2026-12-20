@@ -120,7 +120,7 @@ internal class LoanApplicationViewModel(
      */
     private fun prefillFromExistingLoan() {
         val loanId = state.loanId ?: return
-        mutableStateFlow.value = state.copy(step = LoanStep.TERMS, isLoadingTemplate = true)
+        mutableStateFlow.value = state.copy(step = LoanStep.TERMS, furthestStepIndex = 1, isLoadingTemplate = true)
 
         viewModelScope.launch {
             val loan = repository.loanStream(loanId, viewModelScope).state
@@ -223,7 +223,8 @@ internal class LoanApplicationViewModel(
             -> handleDelete(action)
 
             LoanApplicationAction.OnNext -> advance()
-            LoanApplicationAction.OnBack -> retreat()
+            LoanApplicationAction.OnBack -> goToStep(state.steps.indexOf(state.step) - 1)
+            is LoanApplicationAction.OnStepSelected -> goToStep(action.index)
             LoanApplicationAction.OnRetrySchedule -> previewSchedule()
             LoanApplicationAction.OnSubmit -> submit()
         }
@@ -238,6 +239,7 @@ internal class LoanApplicationViewModel(
                     template = null,
                     schedule = null,
                     step = LoanStep.TERMS,
+                    furthestStepIndex = 1,
                 )
                 pendingRestore = restored
                 loadTemplate(productId)
@@ -382,6 +384,7 @@ internal class LoanApplicationViewModel(
             pendingSwitch = null,
             changeProductSheet = false,
             step = LoanStep.TERMS,
+            furthestStepIndex = 1,
         )
         loadTemplate(product.id)
     }
@@ -445,8 +448,12 @@ internal class LoanApplicationViewModel(
         if (!validate(state.step)) return
 
         val steps = state.steps
-        val next = steps.getOrNull(steps.indexOf(state.step) + 1) ?: return
-        mutableStateFlow.value = state.copy(step = next)
+        val nextIndex = steps.indexOf(state.step) + 1
+        val next = steps.getOrNull(nextIndex) ?: return
+        mutableStateFlow.value = state.copy(
+            step = next,
+            furthestStepIndex = maxOf(state.furthestStepIndex, nextIndex),
+        )
         if (next == LoanStep.SCHEDULE) previewSchedule()
     }
 
@@ -465,11 +472,20 @@ internal class LoanApplicationViewModel(
         }
     }
 
-    private fun retreat() {
-        val steps = state.steps
-        steps.getOrNull(steps.indexOf(state.step) - 1)
-            ?.let { mutableStateFlow.value = state.copy(step = it) }
-            ?: sendEvent(LoanApplicationEvent.NavigateBack)
+    /**
+     * Move to step [index]: Back (current − 1) or a chip tap. A negative index (Back from the landing)
+     * exits the wizard. Only a reachable step (≤ the furthest reached) is honoured; jumping back leaves
+     * the steps ahead STALE, and a Schedule with no preview yet re-fetches one.
+     */
+    private fun goToStep(index: Int) {
+        if (index < 0) {
+            sendEvent(LoanApplicationEvent.NavigateBack)
+            return
+        }
+        val target = state.steps.getOrNull(index)
+            ?.takeIf { index <= state.furthestStepIndex && it != state.step } ?: return
+        mutableStateFlow.value = state.copy(step = target)
+        if (target == LoanStep.SCHEDULE && state.schedule == null) previewSchedule()
     }
 
     private fun previewSchedule() {
@@ -865,13 +881,12 @@ internal enum class LoanStep : WizardStep {
         /** The steps whose fields a full re-validation at submit must cover (the landing + terms). */
         val formSteps = listOf(PRODUCT, TERMS)
 
+        // Only the frequency is a required SELECTION the officer sees (design SoT: terms frame — the
+        // only dropdown marked *). Term frequency, amortization, interest method / calc period and the
+        // repayment strategy are not shown; they default from the product template and ship in the
+        // payload, so requiring them here would block on a field the form never renders.
         val REQUIRED_TERM_SELECTIONS = listOf(
-            LoanField.TERM_FREQUENCY_TYPE,
             LoanField.REPAYMENT_FREQUENCY_TYPE,
-            LoanField.AMORTIZATION,
-            LoanField.INTEREST_METHOD,
-            LoanField.INTEREST_CALCULATION_PERIOD,
-            LoanField.REPAYMENT_STRATEGY,
         )
     }
 }
@@ -912,6 +927,8 @@ internal data class LoanApplicationState(
     /** Non-null = modifying this pending application (UPDATE_LOAN); null = creating a new one. */
     val loanId: Int? = null,
     val step: WizardStep = LoanStep.PRODUCT,
+    /** The furthest step index reached. Steps between the current step and this are STALE (revisit). */
+    val furthestStepIndex: Int = 0,
     val template: LoanTemplate? = null,
     val schedule: RepaymentSchedule? = null,
 
@@ -1021,6 +1038,9 @@ internal sealed interface LoanApplicationAction {
     data object OnRetryProducts : LoanApplicationAction
     data object OnRetryTemplate : LoanApplicationAction
     data object OnRetrySchedule : LoanApplicationAction
+
+    /** Tap a DONE/STALE chip in the stepper to jump to that step (by its index in [steps]). */
+    data class OnStepSelected(val index: Int) : LoanApplicationAction
     data object OnNext : LoanApplicationAction
     data object OnBack : LoanApplicationAction
     data object OnSubmit : LoanApplicationAction
