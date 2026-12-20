@@ -29,6 +29,7 @@ import kpt.core.model.loan.CreateGuarantorResponseDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
+import kpt.core.model.loan.LoanCloseAsRescheduledRequestDto
 import kpt.core.model.loan.LoanRepaymentRequest
 import kpt.core.model.loan.LoanRepaymentResponse
 import kpt.core.model.loan.LoanRepaymentTemplate
@@ -242,6 +243,15 @@ class LoanCommandRepositoryTest {
         ): AssignLoanOfficerResponseDto = unused()
         override suspend fun getDisburseTemplate(loanId: Int): LoanDisburseTemplateDto = unused()
 
+        override suspend fun closeLoanAsRescheduled(
+            loanId: Int,
+            request: LoanCloseAsRescheduledRequestDto,
+        ): GenericResponse {
+            sent += "closeAsRescheduled:$loanId"
+            serverLoans[loanId] = serverLoans.getValue(loanId).copy(principal = 0.0)
+            return GenericResponse()
+        }
+
         private fun unused(): Nothing = error("not exercised; reads go through the stores")
     }
 
@@ -326,6 +336,18 @@ class LoanCommandRepositoryTest {
         assertNull(assertNotNull(schedulePayload).dataTables)
     }
 
+    @Test
+    fun closingAsRescheduledCallsEndpointAndReingestsLoan() = runTest {
+        val result = commands(isOnline = true).closeLoanAsRescheduled(
+            loanId = 1,
+            request = closeAsRescheduledRequest,
+        )
+
+        assertIs<MutationResult.Applied<Unit>>(result)
+        assertEquals(listOf("closeAsRescheduled:1"), sent)
+        assertEquals(0.0, loans.value.getValue(1).principal)
+    }
+
     // ---- the gateway's guarantees ----
 
     @Test
@@ -336,6 +358,7 @@ class LoanCommandRepositoryTest {
         assertIs<MutationResult.Blocked>(offline.approveLoanApplication(1, approval))
         assertIs<MutationResult.Blocked>(offline.disburse(1, disbursement))
         assertIs<MutationResult.Blocked>(offline.submitPayment(1, LoanRepaymentRequest()))
+        assertIs<MutationResult.Blocked>(offline.closeLoanAsRescheduled(1, closeAsRescheduledRequest))
 
         assertEquals(emptyList(), sent)
         assertEquals(emptyMap(), loans.value)
@@ -354,6 +377,13 @@ class LoanCommandRepositoryTest {
         fun loan(id: Int, principal: Double) = LoanWithAssociations(id = id, principal = principal)
 
         val approval = LoanApproval(approvedOnDate = "1 Jan 2026", locale = "en", dateFormat = "dd MMMM yyyy")
+
+        val closeAsRescheduledRequest = LoanCloseAsRescheduledRequestDto(
+            transactionDate = "1 Jan 2026",
+            note = "Rescheduled to new contract",
+            locale = "en",
+            dateFormat = "dd MMMM yyyy",
+        )
 
         /** The JSON settings the network client writes request bodies with. */
         val wireJson = Json { explicitNulls = false }

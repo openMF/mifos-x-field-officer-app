@@ -22,6 +22,7 @@ import kpt.core.model.loan.AssignLoanOfficerRequestDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.Loan
 import kpt.core.model.loan.LoanChargeOffRequestDto
+import kpt.core.model.loan.LoanCloseAsRescheduledRequestDto
 import kpt.core.model.loan.LoanRepaymentRequest
 import kpt.core.model.loan.RejectLoanRequestDto
 import kpt.core.model.objects.account.loan.LoanApplicationInput
@@ -86,6 +87,14 @@ internal class LoanCommandRepositoryImpl(
 
     override suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto) =
         online(request, endpoint = { api.chargeOff(loanId, it) }) { ingestLoan(loanId) }
+
+    override suspend fun closeLoanAsRescheduled(
+        loanId: Int,
+        request: LoanCloseAsRescheduledRequestDto,
+    ): MutationResult<Unit> = online(request, endpoint = {
+        api.closeLoanAsRescheduled(loanId, it)
+        Unit
+    }) { ingestLoan(loanId) }
 
     // The request carries only the new officer's id; the name the profile renders comes back with
     // the loan.

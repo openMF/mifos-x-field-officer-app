@@ -21,11 +21,13 @@ import kpt.core.model.loan.CreateGuarantorResponseDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
+import kpt.core.model.loan.LoanCloseAsRescheduledRequestDto
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
+import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.loan.dto.GuarantorAccountTemplateDto
 import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanChargeOffTemplateDto
@@ -130,4 +132,11 @@ interface LoanServicingApi {
         @Path("loanId") loanId: Int,
         @Body loanDisburseRequest: LoanDisburseRequestDto,
     ): LoanDisburseResponseDto
+
+    /** Closes an active loan as rescheduled. */
+    @POST("loans/{loanId}/transactions?command=close-rescheduled")
+    suspend fun closeLoanAsRescheduled(
+        @Path("loanId") loanId: Int,
+        @Body request: LoanCloseAsRescheduledRequestDto,
+    ): GenericResponse
 }

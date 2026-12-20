@@ -17,6 +17,7 @@ import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.Loan
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
+import kpt.core.model.loan.LoanCloseAsRescheduledRequestDto
 import kpt.core.model.loan.LoanRepaymentRequest
 import kpt.core.model.loan.LoanRepaymentResponse
 import kpt.core.model.loan.RejectLoanRequestDto
@@ -88,6 +89,12 @@ interface LoanCommandRepository {
 
     /** Charges off a loan. */
     suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>
+
+    /** Closes an active loan as rescheduled. */
+    suspend fun closeLoanAsRescheduled(
+        loanId: Int,
+        request: LoanCloseAsRescheduledRequestDto,
+    ): MutationResult<Unit>
 
     /** Assigns or changes a loan's officer. */
     suspend fun assignLoanOfficer(
