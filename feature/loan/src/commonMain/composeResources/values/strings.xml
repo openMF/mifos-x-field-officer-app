@@ -389,13 +389,13 @@
     <string name="feature_loanapp_results">Results</string>
     <string name="feature_loanapp_all_products">All products</string>
     <string name="feature_loanapp_switch_title">Change product?</string>
-    <string name="feature_loanapp_switch_message">Changing the product rebuilds the form for the new product. What should happen to the details you\'ve already entered?</string>
+    <string name="feature_loanapp_switch_message">Changing the product rebuilds the form for the new product. What should happen to the details you’ve already entered?</string>
     <string name="feature_loanapp_switch_keep">Keep current</string>
     <string name="feature_loanapp_switch_save">Save as draft &amp; switch</string>
     <string name="feature_loanapp_switch_clear">Switch &amp; clear</string>
     <string name="feature_loanapp_delete">Delete application</string>
     <string name="feature_loanapp_delete_confirm_title">Delete this application?</string>
-    <string name="feature_loanapp_delete_confirm_message">This pending loan application will be deleted. This can\'t be undone.</string>
+    <string name="feature_loanapp_delete_confirm_message">This pending loan application will be deleted. This can’t be undone.</string>
     <string name="feature_loanapp_delete_confirm_cta">Delete</string>
     <string name="feature_loanapp_modified_title">Application updated</string>
     <string name="feature_loanapp_modified_message">Your changes were saved and are awaiting approval.</string>
