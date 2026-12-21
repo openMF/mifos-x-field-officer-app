@@ -257,7 +257,7 @@ class ClientRepositoryTest {
             orphansOnly: Boolean?,
         ) = error("unused")
         override suspend fun retrieveAssociatedAccounts(clientId: Long) = error("unused")
-        override suspend fun getAllClients(b: Boolean, offset: Int, limit: Int) = error("unused")
+        override suspend fun getAllClients(b: Boolean, offset: Int, limit: Int, staffId: Long?) = error("unused")
         override suspend fun getClientImage(clientId: Int) = error("the image store is built over `image` in this test")
         override suspend fun createClient(clientPayload: ClientPayload?) = error("unused")
         override suspend fun updateClient(clientId: Int, clientPayload: ClientPayload?) = error("unused")

@@ -145,6 +145,7 @@ interface ClientApi : ClientDetailsApi {
      * @param b      True Enabling the Pagination of the API
      * @param offset Value give from which position Fetch ClientList
      * @param limit  Maximum size of the Client
+     * @param staffId Only the clients whose loan officer is this staff member; null reads every client
      * @return List of Clients
      */
     @GET("clients")
@@ -152,6 +153,7 @@ interface ClientApi : ClientDetailsApi {
         @Query("paged") b: Boolean,
         @Query("offset") offset: Int,
         @Query("limit") limit: Int,
+        @Query("staffId") staffId: Long? = null,
     ): Page<Client>
 
     /** Reads a client. */

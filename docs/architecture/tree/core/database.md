@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=bd79eede5d823a0fa22634b93bf6601f4d368235 -->
+<!-- api-docs:begin module=core/database sha=091ecb68fc6d9f5e23bd542cef930dc4ef1c213c -->
 ## API reference
 
-_Generated from `core/database` at tree `bd79eede5d82` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `091ecb68fc6d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -472,22 +472,23 @@ interface ClientDao :
 ```
 Room queries for client rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:49</code></summary>
 
 ```kotlin
 fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
-): Store<Unit, List<Client>> = StoreFactory.createStore(
-    // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
-    // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
-    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
+    session: SessionSource,
+    @FromQualifier("dashboardUser") users: Store<Long, DashboardUser>,
+): Store<Unit, List<Client>> = clientRosterStore(
+    staff = SignedInStaff(session, users),
 ```
 
 </details>
 
 - `suspend fun insertClient(client: ClientEntity)` — Saves `client`, replacing any row with the same key.
 - `fun getAllClients(): Flow<List<ClientEntity>>` — Observes the `Client` rows.
+- `fun getClientsByStaffId(staffId: Long): Flow<List<ClientEntity>>` — Observes the `Client` rows whose loan officer is `staffId`.
 - `fun getClientsByGroupId(groupId: Int): Flow<List<ClientEntity>>` — Observes the `Client` rows whose `groupId` is `groupId`.
 - `fun getClientByClientId(clientId: Int): Flow<ClientEntity?>` — Observes the `Client` row whose `id` is `clientId`.
 - `suspend fun deleteClientById(clientId: Int)` — Per-key clear for the `clientRow` write store.
@@ -499,7 +500,6 @@ fun provideClientStore(
 - `const val GENDER_OPTIONS = "genderOptions"` — The option type of genders.
 - `const val CLIENT_TYPE_OPTIONS = "clientTypeOptions"` — The option type of client types.
 - `const val CLIENT_CLASSIFICATION_OPTIONS = "clientClassificationOptions"` — The option type of client classifications.
-- `suspend fun saveClientWithDate(client: ClientEntity)` — Persist a client, deriving its split date columns. Was `ClientDaoHelper.saveClient`.
   _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDataTableDao.kt`
@@ -854,7 +854,7 @@ data class ClientsTemplateEntity(
 ```
 Room row for the new-client template.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:142</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:146</code></summary>
 
 ```kotlin
      */
