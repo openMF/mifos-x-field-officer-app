@@ -82,9 +82,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The stepper's pages — adapted from [kpt.feature.loan.newloan]'s. The one structural change: the
- * product is chosen on the LANDING ([ProductLandingPage]), so [DetailsPage] starts at the reference
- * fields rather than the product dropdown. Each page is a plain scrolling Column; the step is state
+ * The stepper's pages. The product is chosen on the LANDING ([ProductLandingPage]), so [DetailsPage]
+ * starts at the reference fields rather than the product dropdown. Each page is a plain scrolling
+ * Column; the step is state
  * and the content a `when` over it, so a swipe cannot skip the validation Next runs.
  */
 

@@ -1578,7 +1578,7 @@ data class StepChip(
 ```
 One chip in an `AppStepChips` row.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:535</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:534</code></summary>
 
 ```kotlin
             else -> StepChipStatus.UPCOMING
@@ -1597,7 +1597,7 @@ enum class StepChipStatus
 ```
 The visual state of a wizard step chip.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:530</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:529</code></summary>
 
 ```kotlin
         }
@@ -1616,7 +1616,7 @@ fun AppStepChips(
 ```
 A horizontally scrollable wizard step chip row (Material-themed) that AUTO-CENTERS the current step.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:537</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:536</code></summary>
 
 ```kotlin
         StepChip(label = label, status = status)
@@ -2086,20 +2086,6 @@ The input for one datatable `field`: a text field, number field, date picker, ch
 object DatatableTestTags
 ```
 Test tags for datatable inputs.
-
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:304</code></summary>
-
-```kotlin
-        onNodeWithTag(NewLoanApplicationTestTags.STEP_HEADER).assertIsDisplayed()
-        onNodeWithTag(NewLoanApplicationTestTags.datatable(CONTACTO)).assertIsDisplayed()
-        contacto.fields.forEach { onNodeWithTag(DatatableTestTags.field(CONTACTO, it.name)).assertExists() }
-    }
-
-    @Test
-    fun nextOnADatatableStepMovesOnRatherThanSubmitting() = runComposeUiTest {
-```
-
-</details>
 
 - `fun field(table: String, column: String): String = "datatable:$table:$column"` — The tag of the input for `column` of datatable `table`, e.g. `datatable:DATOS_CONTACTO:TELEFONO_FIJO`.
 
@@ -3381,5 +3367,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_44 type(s), 253 function(s)/property(ies); 272 carry KDoc at source; 3 authored example(s); 145 live call site(s)._
+_44 type(s), 253 function(s)/property(ies); 272 carry KDoc at source; 3 authored example(s); 144 live call site(s)._
 <!-- api-docs:end -->

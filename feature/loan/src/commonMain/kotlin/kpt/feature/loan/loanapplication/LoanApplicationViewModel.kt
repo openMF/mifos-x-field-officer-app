@@ -49,16 +49,14 @@ import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 /**
- * The INDIVIDUAL loan-application LIFECYCLE — the product-centric evolution of
- * [kpt.feature.loan.newloan.NewLoanApplicationViewModel] (which it supersedes; both coexist until
- * newloan is removed). It reuses newloan's proven internals verbatim — one safe [payload] builder,
- * the keyed [selections] map rather than parallel `-1` indices, per-step validation, the offline
- * draft slot — and adds the three things that make it the whole lifecycle rather than only create:
+ * The INDIVIDUAL loan-application LIFECYCLE — the product-centric loan-application wizard. One safe
+ * [payload] builder, the keyed [selections] map rather than parallel `-1` indices, per-step
+ * validation, the offline draft slot — plus the three things that make it the whole lifecycle rather
+ * than only create:
  *
  *  1. **Product-first landing.** The FIRST screen is the product picker ([LoanStep.PRODUCT]),
  *     searchable, with NO stepper chips — the stepper is BUILT from the chosen product. The officer
  *     chooses a product, then the stepper (Details → Terms → datatables → Schedule → Review) appears.
- *     newloan folded product selection into a visible step-1; here it is the entry point.
  *
  *  2. **Change product by stepping back to the landing.** The product is step 1, so re-choosing it
  *     is just a back-step to [LoanStep.PRODUCT]; picking a DIFFERENT product with entries already

@@ -111,8 +111,7 @@ import kotlin.time.ExperimentalTime
 import kpt.core.base.ui.generated.resources.Res as BaseRes
 
 /**
- * The loan-application lifecycle wizard — the product-centric evolution of
- * [kpt.feature.loan.newloan.NewLoanApplicationScreen]. The step is STATE and the content is a `when`
+ * The loan-application lifecycle wizard — product-centric. The step is STATE and the content is a `when`
  * over it (no `HorizontalPager`), so a swipe cannot skip the validation Next runs. Each state's
  * CONTAINER follows the design SoT presentation map (ui.yaml#state_presentation,
  * RULE-SCREEN-PRESENTATION-001): the product landing + stepper + results are full-screen; change

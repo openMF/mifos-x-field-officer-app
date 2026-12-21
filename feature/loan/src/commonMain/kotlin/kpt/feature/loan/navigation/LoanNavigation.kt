@@ -28,7 +28,6 @@ import kpt.feature.loan.approval.LoanApprovalScreen
 import kpt.feature.loan.disbursement.LoanDisbursementScreen
 import kpt.feature.loan.grouploan.GroupLoanApplicationScreen
 import kpt.feature.loan.loanapplication.LoanApplicationScreen
-import kpt.feature.loan.newloan.NewLoanApplicationScreen
 import kpt.feature.loan.profile.LoanPrimaryAction
 import kpt.feature.loan.profile.LoanProfileScreen
 import kpt.feature.loan.profile.components.LoanProfileActionItem
@@ -151,22 +150,8 @@ fun NavController.navigateToLoanReschedules(loanId: Int) = navigate(LoanReschedu
 data class LoanRescheduleFormRoute(val loanId: Int)
 
 /**
- * Apply for a new INDIVIDUAL loan. Reached from the client's loan-accounts list "add account"
- * affordance, whose whole chain was already ported and `null`-gated — the original's
- * `clientLoanAccountsDestination(createAccount = …)` edge.
- *
- * @property clientId the client applying
- */
-@Serializable
-data class NewLoanApplicationRoute(val clientId: Int)
-
-/** Opens the new-loan application for client [clientId]. */
-fun NavController.navigateToNewLoanApplication(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(NewLoanApplicationRoute(clientId), navOptions)
-
-/**
- * The loan-application LIFECYCLE wizard (supersedes [NewLoanApplicationRoute]; both coexist until
- * newloan is removed). Create a NEW application for a client, or — with a [loanId] — modify a
+ * The loan-application LIFECYCLE wizard. Reached from the client's loan-accounts list "add account"
+ * affordance. Create a NEW application for a client, or — with a [loanId] — modify a
  * Submitted-&-pending one. The modify/delete entry points are permission-gated GatedLinks on the
  * loan-detail; this route opens the wizard they lead to.
  *
@@ -308,10 +293,6 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
 
     composableWithPushTransitions<GroupLoanApplicationRoute> {
         GroupLoanApplicationScreen(onBackPressed = navController::popBackStackSafely)
-    }
-
-    composableWithPushTransitions<NewLoanApplicationRoute> {
-        NewLoanApplicationScreen(onBackPressed = navController::popBackStackSafely)
     }
 
     composableWithPushTransitions<LoanApplicationRoute> {
