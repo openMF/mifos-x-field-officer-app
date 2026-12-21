@@ -17,6 +17,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.fieldofficer.infra.OkHttpResponse
 import kpt.core.data.infra.testMutationGateway
@@ -70,6 +71,7 @@ import org.mobilenativefoundation.store.store5.SourceOfTruth
 import org.mobilenativefoundation.store.store5.StoreBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -89,9 +91,10 @@ class LoanCommandRepositoryTest {
     private val serverReschedules = mutableMapOf(1 to listOf(LoanRescheduleResponse(id = 30, loanId = 1)))
     private val sent = mutableListOf<String>()
 
-    /** The bodies the create and schedule-preview endpoints last received. */
+    /** The bodies the create, schedule-preview, and close-as-rescheduled endpoints last received. */
     private var createdPayload: LoansPayload? = null
     private var schedulePayload: LoansPayload? = null
+    private var closeAsRescheduledBody: LoanCloseAsRescheduledRequestDto? = null
 
     /** `LoanWithAssociations` and the reschedules cache row. */
     private val loans = MutableStateFlow<Map<Int, LoanWithAssociations>>(emptyMap())
@@ -261,6 +264,7 @@ class LoanCommandRepositoryTest {
             request: LoanCloseAsRescheduledRequestDto,
         ) {
             sent += "closeAsRescheduled:$loanId"
+            closeAsRescheduledBody = request
             serverLoans[loanId] = serverLoans.getValue(loanId).copy(principal = 0.0)
         }
 
@@ -358,6 +362,25 @@ class LoanCommandRepositoryTest {
         assertIs<MutationResult.Applied<Unit>>(result)
         assertEquals(listOf("closeAsRescheduled:1"), sent)
         assertEquals(0.0, loans.value.getValue(1).principal)
+
+        val body = wireJson.encodeToJsonElement(
+            LoanCloseAsRescheduledRequestDto.serializer(),
+            assertNotNull(closeAsRescheduledBody),
+        ).jsonObject
+        assertEquals("1 Jan 2026", body["transactionDate"]?.jsonPrimitive?.content)
+        assertEquals("en", body["locale"]?.jsonPrimitive?.content)
+        assertEquals("dd MMMM yyyy", body["dateFormat"]?.jsonPrimitive?.content)
+        assertEquals("Rescheduled to new contract", body["note"]?.jsonPrimitive?.content)
+
+        commands(isOnline = true).closeLoanAsRescheduled(
+            loanId = 1,
+            request = closeAsRescheduledRequest.copy(note = null),
+        )
+        val noNote = wireJson.encodeToJsonElement(
+            LoanCloseAsRescheduledRequestDto.serializer(),
+            assertNotNull(closeAsRescheduledBody),
+        ).jsonObject
+        assertFalse("note" in noNote)
     }
 
     // ---- the gateway's guarantees ----
