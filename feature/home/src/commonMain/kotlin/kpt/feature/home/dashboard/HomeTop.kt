@@ -291,11 +291,15 @@ private fun DayLine(greeting: HomeGreeting) {
                 dueText != null && due != null -> {
                     append(SEPARATOR)
                     val at = dueText.indexOf(due)
-                    append(dueText.take(at))
-                    withStyle(amountStyle) {
-                        append(due)
+                    if (at >= 0) {
+                        append(dueText.take(at))
+                        withStyle(amountStyle) {
+                            append(due)
+                        }
+                        append(dueText.drop(at + due.length))
+                    } else {
+                        append(dueText)
                     }
-                    append(dueText.drop(at + due.length))
                 }
                 greeting.meetingsToday == 0 -> append(SEPARATOR + none)
             }
