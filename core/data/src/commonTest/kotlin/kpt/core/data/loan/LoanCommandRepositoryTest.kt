@@ -259,10 +259,9 @@ class LoanCommandRepositoryTest {
         override suspend fun closeLoanAsRescheduled(
             loanId: Int,
             request: LoanCloseAsRescheduledRequestDto,
-        ): GenericResponse {
+        ) {
             sent += "closeAsRescheduled:$loanId"
             serverLoans[loanId] = serverLoans.getValue(loanId).copy(principal = 0.0)
-            return GenericResponse()
         }
 
         private fun unused(): Nothing = error("not exercised; reads go through the stores")

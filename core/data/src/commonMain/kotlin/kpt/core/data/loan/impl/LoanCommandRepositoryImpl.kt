@@ -93,7 +93,6 @@ internal class LoanCommandRepositoryImpl(
         request: LoanCloseAsRescheduledRequestDto,
     ): MutationResult<Unit> = online(request, endpoint = {
         api.closeLoanAsRescheduled(loanId, it)
-        Unit
     }) { ingestLoan(loanId) }
 
     // The request carries only the new officer's id; the name the profile renders comes back with

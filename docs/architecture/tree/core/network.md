@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=752a9210c39b350890a23416a1e1e8426c58096a -->
+<!-- api-docs:begin module=core/network sha=a805832ed16f4ca2d00e3c0333a0e19f019ac223 -->
 ## API reference
 
-_Generated from `core/network` at tree `752a9210c39b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `a805832ed16f` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -1682,7 +1682,7 @@ data class LoanDisburseRequestDto(
 ```
 Request body for a loan disburse.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:250</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:249</code></summary>
 
 ```kotlin
 
@@ -1989,7 +1989,7 @@ data class LoansPayload(
 ```
 Created by nellyk on 2/20/2016.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:270</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:269</code></summary>
 
 ```kotlin
  * [withDatatables] is false for the schedule preview, which takes the loan terms only.

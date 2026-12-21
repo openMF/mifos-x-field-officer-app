@@ -30,7 +30,6 @@ import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
 import kpt.core.model.objects.responses.SaveResponse
-import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.loan.dto.GuarantorAccountTemplateDto
 import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanChargeOffTemplateDto
@@ -142,7 +141,7 @@ interface LoanServicingApi {
     suspend fun closeLoanAsRescheduled(
         @Path("loanId") loanId: Int,
         @Body request: LoanCloseAsRescheduledRequestDto,
-    ): GenericResponse
+    )
 
     /**
      * Modifies a Submitted-&-pending loan application (UPDATE_LOAN). Fineract answers the same
