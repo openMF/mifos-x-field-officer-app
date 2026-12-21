@@ -224,10 +224,10 @@ class LoanProfileViewModelTest {
 
     @Test
     fun recoverGuaranteesTapEmitsOpenRecoverGuaranteesWithLoanId() = runTest(dispatcher) {
-        val vm = viewModel(loanId = 7)
+        val vm = viewModel(loanId = 42)
         vm.eventFlow.test {
             vm.actionChannel.trySend(LoanProfileAction.OnRecoverGuaranteesClick)
-            assertEquals(LoanProfileEvent.OpenRecoverGuarantees(loanId = 7), awaitItem())
+            assertEquals(LoanProfileEvent.OpenRecoverGuarantees(loanId = 42), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
