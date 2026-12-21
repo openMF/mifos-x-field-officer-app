@@ -108,8 +108,31 @@ class FakeLoanCommandRepository(
     /** Every individual loan application sent — a test asserts the PAYLOAD, not merely a send. */
     val loanApplications: MutableList<LoanApplicationInput> = mutableListOf()
 
-    override suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit> {
+    override suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?> {
         loanApplications += input
+        gate?.await()
+        return when (val result = createLoanResult()) {
+            is MutationResult.Applied -> MutationResult.Applied(FAKE_CREATED_LOAN_ID, result.synced)
+            is MutationResult.Blocked -> result
+            is MutationResult.Failed -> result
+            is MutationResult.Conflicted -> MutationResult.Conflicted(result.conflictId, FAKE_CREATED_LOAN_ID)
+        }
+    }
+
+    /** Every (loanId, input) modification sent — a test asserts the PAYLOAD and the target loan. */
+    val modifications: MutableList<Pair<Int, LoanApplicationInput>> = mutableListOf()
+
+    override suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit> {
+        modifications += loanId to input
+        gate?.await()
+        return createLoanResult()
+    }
+
+    /** Every loanId deleted — a test asserts which pending application was removed. */
+    val deletions: MutableList<Int> = mutableListOf()
+
+    override suspend fun deleteApplication(loanId: Int): MutationResult<Unit> {
+        deletions += loanId
         gate?.await()
         return createLoanResult()
     }
@@ -192,4 +215,9 @@ class FakeLoanCommandRepository(
      */
     private fun unused(): Nothing =
         error("FakeLoanCommandRepository: this command is not exercised by any ported screen yet")
+
+    private companion object {
+        /** The id a faked create reports back, standing in for Fineract's assigned `resourceId`. */
+        const val FAKE_CREATED_LOAN_ID = 1001
+    }
 }

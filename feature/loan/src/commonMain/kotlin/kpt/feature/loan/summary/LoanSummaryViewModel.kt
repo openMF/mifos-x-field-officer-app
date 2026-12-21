@@ -21,6 +21,7 @@ import kpt.core.common.utils.CurrencyFormatter
 import kpt.core.common.utils.DateHelper
 import kpt.core.data.loan.LoanRepository
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanStatus
+import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 
 /**
  * A loan account's SUMMARY — ported from
@@ -74,57 +75,9 @@ internal class LoanSummaryViewModel(
     private val stream = repository.loanStream(state.loanId, viewModelScope)
 
     val summary: StateFlow<ScreenState<LoanSummaryUi>> = stream.state
-        .mapContent { loan, _ ->
-            val status = loan.status.toSummaryStatus()
-            // The original's `shouldInflateLoanSummary`, applied by NULLING the summary rather
-            // than by hiding each row — so every figure below is blank together or populated
-            // together, and no row can be left showing a stale value.
-            val figures = loan.summary?.takeIf { status.showsFigures }
-            val code = loan.currency?.code
-            val places = loan.currency?.decimalPlaces
-
-            // Before disbursal a figure is "—", not blank: the server sends no `summary` then, and a
-            // screen of empty cards read as broken (loan 38, device 2026-10-26).
-            val absent = if (status.showsFigures) "" else NOT_YET
-            fun money(value: Double?) = value?.let { CurrencyFormatter.format(it, code, places) } ?: absent
-
-            LoanSummaryUi(
-                clientName = loan.clientName.orEmpty(),
-                accountNo = loan.accountNo.orEmpty(),
-                loanProductName = loan.loanProductName.orEmpty(),
-                loanOfficerName = loan.loanOfficerName?.takeIf { it.isNotBlank() } ?: absent,
-                status = status,
-                // A pending loan has no repayment total yet, so the card shows what was asked for —
-                // and once approved, what was approved. Its label says which (`totalLoanBasis`).
-                totalLoan = when (status) {
-                    LoanSummaryStatus.PENDING -> money(loan.principal)
-                    LoanSummaryStatus.AWAITING_DISBURSAL -> money(loan.approvedPrincipal ?: loan.principal)
-                    else -> money(figures?.totalExpectedRepayment)
-                },
-                amountPaid = money(figures?.totalRepayment),
-                outstanding = money(figures?.totalOutstanding),
-                overdue = money(figures?.totalOverdue),
-                principalDisbursed = money(figures?.principalDisbursed),
-                principalPaid = money(figures?.principalPaid),
-                principalOutstanding = money(figures?.principalOutstanding),
-                interestCharged = money(figures?.interestCharged),
-                interestPaid = money(figures?.interestPaid),
-                interestOutstanding = money(figures?.interestOutstanding),
-                feeChargesCharged = money(figures?.feeChargesCharged),
-                feeChargesPaid = money(figures?.feeChargesPaid),
-                feeChargesOutstanding = money(figures?.feeChargesOutstanding),
-                penaltyChargesCharged = money(figures?.penaltyChargesCharged),
-                penaltyChargesPaid = money(figures?.penaltyChargesPaid),
-                penaltyChargesOutstanding = money(figures?.penaltyChargesOutstanding),
-                // The disbursement date is only shown when the figures are, for the same reason —
-                // an expected date on an undisbursed loan reads as an actual one.
-                disbursedOn = loan.timeline?.actualDisbursementDate
-                    ?.takeIf { status.showsFigures }
-                    ?.let { parts -> parts.filterNotNull().takeIf { it.size >= DATE_PARTS } }
-                    ?.let { DateHelper.getDateAsString(it) }
-                    ?: absent,
-            )
-        }
+        // The mapping is a top-level `toSummaryUi()` so the loan PROFILE can render the same figure
+        // block from one set of numbers — see [kpt.feature.loan.summary.toSummaryUi].
+        .mapContent { loan, _ -> loan.toSummaryUi() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanSummaryAction) {
@@ -157,9 +110,66 @@ internal class LoanSummaryViewModel(
     private companion object {
         const val LOAN_ID_KEY = "loanId"
         const val STATE_TIMEOUT_MS = 5_000L
-        const val DATE_PARTS = 3
-        const val NOT_YET = "—"
     }
+}
+
+private const val DATE_PARTS = 3
+private const val NOT_YET = "—"
+
+/**
+ * Formats a loan into the display strings the summary — and the loan profile's figure block — render,
+ * so both show ONE set of numbers derived one way. A loan that has not disbursed shows "—" for every
+ * figure except the amount it asked for (or, once approved, the amount approved), which a reviewer
+ * needs to see while the loan is still pending.
+ */
+internal fun LoanWithAssociations.toSummaryUi(): LoanSummaryUi {
+    val uiStatus = status.toSummaryStatus()
+    // The original's `shouldInflateLoanSummary`, applied by NULLING the summary rather than by hiding
+    // each row — so every figure is blank together or populated together, never left stale.
+    val figures = summary?.takeIf { uiStatus.showsFigures }
+    val code = currency?.code
+    val places = currency?.decimalPlaces
+    // Before disbursal a figure is "—", not blank: the server sends no `summary` then, and a screen
+    // of empty cards read as broken (loan 38, device 2026-10-26).
+    val absent = if (uiStatus.showsFigures) "" else NOT_YET
+    fun money(value: Double?) = value?.let { CurrencyFormatter.format(it, code, places) } ?: absent
+
+    return LoanSummaryUi(
+        clientName = clientName.orEmpty(),
+        accountNo = accountNo.orEmpty(),
+        loanProductName = loanProductName.orEmpty(),
+        loanOfficerName = loanOfficerName?.takeIf { it.isNotBlank() } ?: absent,
+        status = uiStatus,
+        // A pending loan has no repayment total yet, so the card shows what was asked for — and once
+        // approved, what was approved. Its label (set in the card) says which.
+        totalLoan = when (uiStatus) {
+            LoanSummaryStatus.PENDING -> money(principal)
+            LoanSummaryStatus.AWAITING_DISBURSAL -> money(approvedPrincipal ?: principal)
+            else -> money(figures?.totalExpectedRepayment)
+        },
+        amountPaid = money(figures?.totalRepayment),
+        outstanding = money(figures?.totalOutstanding),
+        overdue = money(figures?.totalOverdue),
+        principalDisbursed = money(figures?.principalDisbursed),
+        principalPaid = money(figures?.principalPaid),
+        principalOutstanding = money(figures?.principalOutstanding),
+        interestCharged = money(figures?.interestCharged),
+        interestPaid = money(figures?.interestPaid),
+        interestOutstanding = money(figures?.interestOutstanding),
+        feeChargesCharged = money(figures?.feeChargesCharged),
+        feeChargesPaid = money(figures?.feeChargesPaid),
+        feeChargesOutstanding = money(figures?.feeChargesOutstanding),
+        penaltyChargesCharged = money(figures?.penaltyChargesCharged),
+        penaltyChargesPaid = money(figures?.penaltyChargesPaid),
+        penaltyChargesOutstanding = money(figures?.penaltyChargesOutstanding),
+        // The disbursement date is shown only when the figures are — an expected date on an
+        // undisbursed loan reads as an actual one.
+        disbursedOn = timeline?.actualDisbursementDate
+            ?.takeIf { uiStatus.showsFigures }
+            ?.let { parts -> parts.filterNotNull().takeIf { it.size >= DATE_PARTS } }
+            ?.let { DateHelper.getDateAsString(it) }
+            ?: absent,
+    )
 }
 
 /**
@@ -211,8 +221,20 @@ internal fun LoanSummaryStatus.primaryAction(): LoanSummaryAct? = when (this) {
 
 internal enum class LoanSummaryAct { MakeRepayment, Approve, Disburse, Transfer }
 
-/** The overflow menu's five entries, in the original's order. */
-internal enum class LoanSummaryMenuItem { MoreInfo, Transactions, RepaymentSchedule, Documents, Charges }
+/**
+ * The overflow menu's entries. The first five are the original's, in its order; ModifyApplication and
+ * DeleteApplication are the loan-application lifecycle triggers, shown ONLY for a Submitted-&-pending
+ * loan (the screen applies that status gate; access is gated by their FlowEntry).
+ */
+internal enum class LoanSummaryMenuItem {
+    MoreInfo,
+    Transactions,
+    RepaymentSchedule,
+    Documents,
+    Charges,
+    ModifyApplication,
+    DeleteApplication,
+}
 
 /** Everything the screen renders, formatted once. */
 internal data class LoanSummaryUi(

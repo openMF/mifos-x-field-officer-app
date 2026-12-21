@@ -21,7 +21,7 @@ import kpt.feature.client.directory.DirectoryTab
 import kpt.feature.client.navigation.navigateToClientProfile
 import kpt.feature.groups.navigation.navigateToGroupsDetail
 import kpt.feature.home.search.SearchScreen
-import kpt.feature.loan.navigation.navigateToLoanSummary
+import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.savings.navigation.navigateToSavingsSummary
 
 /**
@@ -70,7 +70,7 @@ internal fun NavController.navigateToSearchResult(type: SearchType, id: Long) {
         SearchType.CLIENT -> navigateToClientProfile(id.toInt())
         SearchType.GROUP -> navigateToGroupsDetail(id.toInt())
         SearchType.CENTRE -> navigateToCenterDetail(id.toInt())
-        SearchType.LOAN -> navigateToLoanSummary(id.toInt())
+        SearchType.LOAN -> navigateToLoanProfile(id.toInt())
         // The hit carries no deposit type, so this is the plain-savings summary (see SavingsSummary).
         SearchType.SAVINGS -> navigateToSavingsSummary(id.toInt())
     }

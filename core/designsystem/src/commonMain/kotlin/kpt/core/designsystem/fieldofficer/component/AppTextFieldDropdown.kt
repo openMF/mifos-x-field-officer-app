@@ -21,7 +21,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -110,10 +109,7 @@ fun AppTextFieldDropdown(
                 )
                 .clickable(enabled = readOnly && enabled) { isExpanded = true },
             shape = DesignToken.shapes.medium,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-                unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            ),
+            colors = appOutlinedFieldColors(),
             maxLines = 1,
             textStyle = AppTypography.bodyLarge,
             keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),

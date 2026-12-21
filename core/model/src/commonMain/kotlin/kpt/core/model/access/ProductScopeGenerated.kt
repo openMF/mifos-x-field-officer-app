@@ -2146,7 +2146,7 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.LOAN,
         UserAction.DELETE,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(
@@ -2344,7 +2344,7 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.LOAN,
         UserAction.UPDATE,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(

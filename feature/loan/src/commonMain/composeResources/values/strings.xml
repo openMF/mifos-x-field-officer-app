@@ -15,6 +15,8 @@
     <string name="feature_loan_profile_item_general_subtitle">Basic Loan Information</string>
     <string name="feature_loan_profile_item_dashboard_title">Dashboard</string>
     <string name="feature_loan_profile_item_dashboard_subtitle">Account dashboard overview</string>
+    <string name="feature_loan_profile_item_details_title">Details</string>
+    <string name="feature_loan_profile_item_details_subtitle">Full loan summary and account detail</string>
     <string name="feature_loan_profile_item_account_details_title">Account Details</string>
     <string name="feature_loan_profile_item_account_details_subtitle">Detailed account metadata</string>
     <string name="feature_loan_profile_item_repayment_schedule_title">Repayment Schedule</string>
@@ -35,6 +37,10 @@
     <string name="feature_loan_profile_item_documents_subtitle">Contracts and attachments</string>
     <string name="feature_loan_profile_item_notes_title">Notes</string>
     <string name="feature_loan_profile_item_notes_subtitle">Additional internal comments</string>
+    <!-- Rows folded in from the former loan summary, so the client loan list has the full action surface. -->
+    <string name="feature_loan_profile_item_more_info_subtitle">Datatables and extra loan fields</string>
+    <string name="feature_loan_profile_item_modify_subtitle">Change this pending application</string>
+    <string name="feature_loan_profile_item_delete_subtitle">Remove this pending application</string>
     <string name="feature_loan_profile_item_standing_instructions_title">Standing Instructions</string>
     <string name="feature_loan_profile_item_standing_instructions_subtitle">Automated payment settings</string>
     <string name="feature_loan_profile_status_active">Active</string>
@@ -338,6 +344,9 @@
     <string name="feature_loan_summary_principal">Principal</string>
     <string name="feature_loan_summary_interest">Interest</string>
     <string name="feature_loan_summary_total">Total repayment</string>
+    <string name="feature_loan_summary_product">Loan product</string>
+    <string name="feature_loan_summary_repayments">Repayments</string>
+    <string name="feature_loan_summary_contact_details">Contact details</string>
     <string name="feature_loan_external_id">External Id</string>
     <!--
         Added by the port (S5d). Two screens had an `OnRetrySubmit` action the ViewModel handled
@@ -356,6 +365,47 @@
     -->
     <string name="feature_loan_application_no_products_title">No loan products</string>
     <string name="feature_loan_application_no_products">This office has no loan products set up yet, so there is nothing to apply for. An administrator has to add one first.</string>
+    <string name="feature_loan_application_pending_chip">Pending approval</string>
+    <string name="feature_loan_application_view">View application</string>
+    <string name="feature_loan_application_back_home">Back to home</string>
+    <string name="feature_loanapp_back_to_accounts">Back to loan accounts</string>
+    <string name="feature_loanapp_view_application">View application</string>
+    <string name="feature_loan_application_saved_offline_title">Saved on this phone</string>
+    <string name="feature_loan_application_saved_offline_message">This application will be sent automatically when you reconnect.</string>
+    <string name="feature_loan_application_saved_offline_chip">Pending to send</string>
+    <string name="feature_loan_application_view_drafts">View drafts</string>
     <string name="feature_loan_summary_requested_amount">Requested Amount</string>
     <string name="feature_loan_summary_approved_amount">Approved Amount</string>
+
+    <!-- loanApplication lifecycle wizard — product landing, change-product, modify / delete -->
+    <string name="feature_loanapp_product_landing_title">Choose a loan product</string>
+    <string name="feature_loanapp_product_landing_subtitle">The application steps are built from the product you pick.</string>
+    <string name="feature_loanapp_new_title">New loan application</string>
+    <string name="feature_loanapp_resume">Resume draft</string>
+    <string name="feature_loan_step_product">Product</string>
+    <string name="feature_loanapp_product_search">Search products</string>
+    <string name="feature_loanapp_product_continue">Continue</string>
+    <string name="feature_loanapp_modify_title">Modify application</string>
+    <string name="feature_loanapp_edit">Edit</string>
+    <string name="feature_loanapp_review_product">Product</string>
+    <!-- How a datatable yes/no (BOOLEAN) field reads in the Review, instead of "true"/"false". -->
+    <string name="feature_loanapp_datatable_yes">Yes</string>
+    <string name="feature_loanapp_datatable_no">No</string>
+    <string name="feature_loanapp_switch_title">Change product?</string>
+    <string name="feature_loanapp_switch_message">Changing the product rebuilds the form for the new product. What should happen to the details you’ve already entered?</string>
+    <string name="feature_loanapp_switch_keep">Keep current</string>
+    <string name="feature_loanapp_switch_save">Save as draft &amp; switch</string>
+    <string name="feature_loanapp_switch_clear">Switch &amp; clear</string>
+    <string name="feature_loanapp_delete">Delete application</string>
+    <string name="feature_loanapp_delete_confirm_title">Delete this application?</string>
+    <string name="feature_loanapp_delete_confirm_message">This pending loan application will be deleted. This can’t be undone.</string>
+    <string name="feature_loanapp_delete_confirm_cta">Delete</string>
+    <string name="feature_loanapp_modified_title">Application updated</string>
+    <string name="feature_loanapp_modified_message">Your changes were saved and are awaiting approval.</string>
+    <string name="feature_loanapp_deleted_title">Application deleted</string>
+    <string name="feature_loanapp_deleted_message">The pending loan application has been deleted.</string>
+    <string name="feature_loanapp_delete_queued_title">Delete queued</string>
+    <string name="feature_loanapp_delete_queued_message">This phone will delete the application when it reconnects.</string>
+    <string name="feature_loanapp_no_results">No products match your search</string>
+    <string name="feature_loanapp_step_count">Step %1$d of %2$d</string>
 </resources>
