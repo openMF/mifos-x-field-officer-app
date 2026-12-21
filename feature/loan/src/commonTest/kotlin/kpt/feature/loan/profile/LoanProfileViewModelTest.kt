@@ -90,15 +90,10 @@ class LoanProfileViewModelTest {
     }
 
     @Test
-    fun aNullStatusAndEveryOtherFineractStateAreUNKNOWN() {
+    fun aNullStatusAndEveryClosedFineractStateAreUNKNOWN() {
         assertEquals(LoanProfileStatus.UNKNOWN, null.toProfileStatus())
-        // Carried over deliberately: `waitingForDisbursal` and the three `closed*` flags all fall
-        // through to UNKNOWN, so a closed loan reads "Unknown" with a "View Action" button. That
-        // is the original's behaviour; widening it is a product question.
-        assertEquals(
-            LoanProfileStatus.UNKNOWN,
-            LoanStatus(waitingForDisbursal = true).toProfileStatus(),
-        )
+        // The three `closed*` flags fall through to UNKNOWN, so a closed loan reads "Unknown" with a
+        // "View Action" button. That is the original's behaviour; widening it is a product question.
         assertEquals(LoanProfileStatus.UNKNOWN, LoanStatus(closed = true).toProfileStatus())
         assertEquals(
             LoanProfileStatus.UNKNOWN,
@@ -107,10 +102,22 @@ class LoanProfileViewModelTest {
     }
 
     @Test
+    fun aWaitingForDisbursalLoanOffersDisburse() {
+        // Folded in when the loan summary and profile unified: an approved-but-undisbursed loan now
+        // resolves to AWAITING_DISBURSAL (not UNKNOWN) and its primary button disburses.
+        assertEquals(
+            LoanProfileStatus.AWAITING_DISBURSAL,
+            LoanStatus(waitingForDisbursal = true).toProfileStatus(),
+        )
+        assertEquals(LoanPrimaryAction.Disburse, LoanProfileStatus.AWAITING_DISBURSAL.primaryAction())
+    }
+
+    @Test
     fun eachStatusOffersExactlyOnePrimaryActionAndUnknownOffersNone() {
         assertEquals(LoanPrimaryAction.Approve, LoanProfileStatus.PENDING.primaryAction())
         assertEquals(LoanPrimaryAction.Transfer, LoanProfileStatus.OVERPAID.primaryAction())
         assertEquals(LoanPrimaryAction.Repayment, LoanProfileStatus.ACTIVE.primaryAction())
+        assertEquals(LoanPrimaryAction.Disburse, LoanProfileStatus.AWAITING_DISBURSAL.primaryAction())
         // UNKNOWN falls through to the account-details screen rather than offering an action.
         assertNull(LoanProfileStatus.UNKNOWN.primaryAction())
     }
@@ -204,10 +211,15 @@ class LoanProfileViewModelTest {
     }
 
     @Test
-    fun allThirteenDetailItemsAreDeclaredInTheOriginalsOrder() {
-        assertEquals(13, loanProfileActionItems.size)
+    fun allDetailItemsAreDeclaredInOrder() {
+        // The original's thirteen, plus the three folded in from the loan summary (MoreInfo and the
+        // Modify/Delete lifecycle triggers) and the "Details" drill-down into that summary — all added
+        // when the two detail screens were unified onto the profile.
+        assertEquals(17, loanProfileActionItems.size)
         assertEquals(LoanProfileActionItem.General, loanProfileActionItems.first())
-        assertEquals(LoanProfileActionItem.StandingInstructions, loanProfileActionItems.last())
+        // "Details" sits right after General as the top drill-down.
+        assertEquals(LoanProfileActionItem.Details, loanProfileActionItems[1])
+        assertEquals(LoanProfileActionItem.DeleteApplication, loanProfileActionItems.last())
     }
 
     @Test

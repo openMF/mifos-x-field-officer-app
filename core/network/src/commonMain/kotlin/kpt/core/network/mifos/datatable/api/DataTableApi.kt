@@ -22,6 +22,7 @@ import kpt.core.model.datatable.DeleteDataTablesDatatableAppTableIdDatatableIdRe
 import kpt.core.model.objects.users.UserLocation
 import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.datatable.dto.GetDataTablesResponse
+import kpt.core.network.mifos.datatable.dto.GetEntityDatatableChecksResponse
 
 /** Fineract endpoints for data table. */
 @ApiBinding("mifos")
@@ -62,6 +63,13 @@ interface DataTableApi {
     /** Reads the data tables registered against an application table. */
     @GET("datatables")
     suspend fun getTableOf(@Query("apptable") table: String?): List<DataTable>
+
+    /** Reads the entity-datatable checks — which datatable a product/entity requires. */
+    @GET("entityDatatableChecks")
+    suspend fun getEntityDatatableChecks(
+        @Query("offset") offset: Int = 0,
+        @Query("limit") limit: Int = -1,
+    ): GetEntityDatatableChecksResponse
 
     /** Reads an entity's rows in a data table. */
     @GET("datatables/{dataTableName}/{entityId}/")

@@ -44,6 +44,13 @@ data class LoanTemplateKey(val clientId: Int, val productId: Int?)
  *
  * Cached because the officer fills this form in the field: without it, an application cannot be
  * started out of signal, which defeats the offline capture queue that would otherwise hold it.
+ *
+ * Fineract's `loans/template` response does NOT carry the entity datatables (a separate
+ * registration, `GET /datatables?apptable=m_loan`, gated per product by `GET /entityDatatableChecks`).
+ * This store caches the raw template only; the required datatables are read from their own
+ * offline-first `DataTable` + `EntityDatatableChecks` stores and composed — filtered by the chosen
+ * product — in `LoanRepositoryImpl.loanTemplate`, so the new-loan wizard shows the right steps
+ * (MIFOSAC-706) even offline.
  */
 @StoreProvider(id = "loanTemplates", ttl = "12h")
 @CacheKey(
@@ -57,7 +64,9 @@ fun provideLoanTemplateStore(
 ): Store<LoanTemplateKey, LoanTemplateModel> = StoreFactory.createStore(
     fetcher = Fetcher.of { key: LoanTemplateKey ->
         // NO_PRODUCT is the API's own "no product chosen yet" value, and the same sentinel the
-        // composite primary key stores — one meaning, one constant.
+        // composite primary key stores — one meaning, one constant. The product's required
+        // datatables are NOT merged here: they come through their own offline-first DataTable +
+        // EntityDatatableChecks stores and are composed, filtered by product, in LoanRepositoryImpl.
         service.getLoansAccountTemplate(
             clientId = key.clientId,
             productId = key.productId ?: NO_PRODUCT,

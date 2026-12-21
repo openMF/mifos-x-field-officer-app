@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 452 Kotlin files, 12 test files
+> **Measured:** 453 Kotlin files, 12 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 397 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 398 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=c41c56183bf2fd63c113bb838e540191a02fb5ee -->
+<!-- api-docs:begin module=core/model sha=304ef9c415b5e7175c73674c332b14fd00caaeb7 -->
 ## API reference
 
-_Generated from `core/model` at tree `c41c56183bf2` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `304ef9c415b5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -1992,16 +1992,16 @@ data class DatatableForm(
 ```
 A datatable an officer fills in: its registered name and the fields that take input.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:739</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:984</code></summary>
 
 ```kotlin
+    val isSubmitting: Boolean = false,
     val dialogState: DialogState? = null,
-    /** The forms for the datatables the chosen product's entity checks require, in server order. */
     val datatables: List<DatatableForm> = emptyList(),
-    /** Raw input by datatable name, then field name. */
     val datatableValues: Map<String, Map<String, String>> = emptyMap(),
-    /** Refused fields by datatable name, then field name. */
     val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
 ```
 
 </details>
@@ -2011,16 +2011,16 @@ data class DatatableField(
 ```
 One fillable column of a `DatatableForm`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:430</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt:40</code></summary>
 
 ```kotlin
-        const val MANY_TABLES = 30
-
-        fun field(name: String, type: DatatableFieldType, maxLength: Int?) = DatatableField(
-            name = name,
-            label = name,
-            type = type,
-            required = false,
+ * `RANGO_ANIOS (EXPERIENCIA_EN_ANIOS)`.
+ */
+private fun List<DatatableField>.withDistinctLabels(): List<DatatableField> {
+    val shared = groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys
+    return map { field ->
+        if (field.label in shared && CODE_SUFFIX in field.name) {
+            field.copy(label = "${field.label} (${field.name.substringAfter(CODE_SUFFIX)})")
 ```
 
 </details>
@@ -2030,16 +2030,16 @@ enum class DatatableFieldType
 ```
 The kinds of input a datatable column takes.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:77</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationReview.kt:86</code></summary>
 
 ```kotlin
-        name = CONTACTO,
-        fields = listOf(
-            field("TELEFONO_CELULAR", DatatableFieldType.TEXT_LINE, maxLength = 10),
-            field("CASA_PROPIA", DatatableFieldType.BOOLEAN, maxLength = null),
-            field("FECHA_ALTA", DatatableFieldType.DATE, maxLength = null),
-            field("DONDE_VIVE_cd_DONDE_VIVE", DatatableFieldType.CODE, maxLength = null).copy(
-                options = listOf(DatatableOption(15, "PROPIA"), DatatableOption(16, "RENTADA")),
+                        val label = field.name.humanized()
+                        val value = when (field.type) {
+                            DatatableFieldType.CODE ->
+                                field.options.firstOrNull { it.id.toString() == raw }?.label ?: raw
+                            DatatableFieldType.BOOLEAN -> if (raw.toBoolean()) yes else no
+                            DatatableFieldType.DATE ->
+                                raw.toLongOrNull()?.let { DateHelper.getDateAsStringFromLong(it) } ?: raw
 ```
 
 </details>
@@ -2049,15 +2049,15 @@ data class DatatableOption(
 ```
 One choice of a `DatatableFieldType.CODE` field.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:81</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt:154</code></summary>
 
 ```kotlin
-            field("FECHA_ALTA", DatatableFieldType.DATE, maxLength = null),
-            field("DONDE_VIVE_cd_DONDE_VIVE", DatatableFieldType.CODE, maxLength = null).copy(
-                options = listOf(DatatableOption(15, "PROPIA"), DatatableOption(16, "RENTADA")),
-            ),
-        ),
-    )
+        column.lowercase() in AUDIT_COLUMNS
+
+private fun ColumnValue.toOption(): DatatableOption? {
+    val id = id ?: return null
+    return DatatableOption(id = id, label = value ?: id.toString())
+}
 ```
 
 </details>
@@ -2067,16 +2067,16 @@ enum class DatatableFieldError
 ```
 Why a datatable field value is refused.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:743</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:986</code></summary>
 
 ```kotlin
+    val datatables: List<DatatableForm> = emptyList(),
     val datatableValues: Map<String, Map<String, String>> = emptyMap(),
-    /** Refused fields by datatable name, then field name. */
     val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
+    val resultLoanId: Int? = null,
 ) {
-    /** The wizard's pages: Details, Terms, Schedule, one per datatable with fields to fill, then Preview. */
-    val steps: List<WizardStep>
-        get() = buildList {
 ```
 
 </details>
@@ -2098,6 +2098,27 @@ DeleteDataTablesDatatableAppTableIdDatatableIdResponse
     /** Adds a row for an entity to a data table. */
     suspend fun createEntryInDataTable(
         dataTableName: String,
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/EntityDatatableCheck.kt`
+
+```kotlin
+data class EntityDatatableCheck(
+```
+One Fineract entity-datatable check: a rule that an entity (e.g. `m_loan`) must have a datatable filled in, optionally only for one product. These decide WHICH `m_loan` datatables a loan application for a chosen product must show.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt:31</code></summary>
+
+```kotlin
+ * client, is the authority, and dropping one would hide a field the loan needs.
+ */
+fun List<DataTable>.forProduct(checks: List<EntityDatatableCheck>, productId: Int): List<DataTable> {
+    val loanChecks = checks.filter { it.entity == Constants.DATA_TABLE_NAME_LOANS }
+    if (loanChecks.isEmpty()) return this
+    val productScoped = loanChecks.filter { (it.productId ?: 0) > 0 }.mapNotNull { it.datatableName }.toSet()
+    val allowedForProduct = loanChecks.filter { it.productId == productId }.mapNotNull { it.datatableName }.toSet()
 ```
 
 </details>
@@ -2271,16 +2292,16 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2334,7 +2355,7 @@ data class CreateGuarantorResponseDto(
 ```
 Server response to a create guarantor request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
 
 ```kotlin
 
@@ -2354,7 +2375,7 @@ data class GuarantorRequestDto(
 ```
 Request body for a guarantor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
 
 ```kotlin
 
@@ -2637,7 +2658,7 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:213</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:226</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -2843,16 +2864,16 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2926,16 +2947,16 @@ data class InterestCalculationPeriodType(
 ```
 Kind of an interest calculation period.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:58</code></summary>
 
 ```kotlin
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
-            amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
+    /** Stores a `InterestCalculationPeriodType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromInterestCalculationPeriodType(type: InterestCalculationPeriodType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `InterestCalculationPeriodType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2968,16 +2989,16 @@ class InterestType(
 ```
 Kind of an interest.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -2989,7 +3010,7 @@ data class LoanApplicationInput(
 ```
 A new INDIVIDUAL loan application, as the new-application wizard assembles it.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:127</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:101</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),
@@ -3154,16 +3175,16 @@ data class RepaymentFrequencyType(
 ```
 Kind of a repayment frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:79</code></summary>
 
 ```kotlin
-            interestRatePerPeriod = 2.5,
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
+    /** Stores a `RepaymentFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromRepaymentFrequencyType(type: RepaymentFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `RepaymentFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -3196,16 +3217,16 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:323</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:737</code></summary>
 
 ```kotlin
-private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
-    when (item) {
-        LoanProfileActionItem.RepaymentSchedule ->
-            navigate(LoanScheduleRoute(loanId))
-        LoanProfileActionItem.Transactions ->
-            navigate(LoanTransactionsRoute(loanId))
-        // The ONE charge module, scoped to this loan — list, add, edit, delete.
+private suspend fun LoanCommandRepository.calculateScheduleWithRetry(
+    payload: LoanApplicationInput,
+): MutationResult<RepaymentSchedule> {
+    var result = calculateLoanSchedule(payload)
+    var attempt = 0
+    while (attempt < SCHEDULE_RETRIES && result.isTransientScheduleFailure()) {
+        delay(SCHEDULE_RETRY_DELAY_MS)
 ```
 
 </details>
@@ -3236,7 +3257,7 @@ data class RepaymentScheduleRowData(
 ```
 A repayment schedule row data.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:275</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:282</code></summary>
 
 ```kotlin
 }
@@ -3255,7 +3276,7 @@ data class RepaymentScheduleTotalsData(
 ```
 A repayment schedule totals data.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:281</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:288</code></summary>
 
 ```kotlin
 )
@@ -3317,16 +3338,16 @@ data class TermPeriodFrequencyType(
 ```
 Kind of a term period frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:401</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:67</code></summary>
 
 ```kotlin
-            repaymentEvery = 1,
-            interestRatePerPeriod = 2.5,
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+    /** Stores a `TermPeriodFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromTermPeriodFrequencyType(type: TermPeriodFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `TermPeriodFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -3527,7 +3548,7 @@ data class LoanWithAssociations(
 ```
 A loan with associations.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:139</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:138</code></summary>
 
 ```kotlin
 @Composable
@@ -4730,16 +4751,16 @@ data class InterestType(
 ```
 Created by rajan on 13/3/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -5452,16 +5473,16 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -5556,16 +5577,16 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:58</code></summary>
 
 ```kotlin
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
-            amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
+    /** Stores a `InterestCalculationPeriodType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromInterestCalculationPeriodType(type: InterestCalculationPeriodType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `InterestCalculationPeriodType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -5619,16 +5640,16 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -5682,16 +5703,16 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:79</code></summary>
 
 ```kotlin
-            interestRatePerPeriod = 2.5,
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
+    /** Stores a `RepaymentFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromRepaymentFrequencyType(type: RepaymentFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `RepaymentFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -6244,16 +6265,16 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:403</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -6554,16 +6575,16 @@ data class FundOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:61</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:137</code></summary>
 
 ```kotlin
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
-    )
-
-    private fun onStep(step: LoanStep, schedule: RepaymentSchedule? = null) =
-        NewLoanApplicationState(
+    val loanPurposeOptions: List<LoanPurposeOptions> = emptyList(),
+    /** The funds that may be chosen. */
+    val fundOptions: List<FundOptions> = emptyList(),
+    /** The term unit choices. */
+    val termFrequencyTypeOptions: List<TermFrequencyTypeOptions> = emptyList(),
+    /** The repayment frequency choices. */
+    val repaymentFrequencyTypeOptions: List<RepaymentFrequencyTypeOptions> = emptyList(),
 ```
 
 </details>
@@ -6635,16 +6656,16 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:405</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:58</code></summary>
 
 ```kotlin
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
-            amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
+    /** Stores a `InterestCalculationPeriodType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromInterestCalculationPeriodType(type: InterestCalculationPeriodType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `InterestCalculationPeriodType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -6738,16 +6759,16 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:404</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
-            termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-            repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -6987,16 +7008,16 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:402</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:79</code></summary>
 
 ```kotlin
-            interestRatePerPeriod = 2.5,
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-            transactionProcessingStrategyCode = "mifos-standard-strategy",
+    /** Stores a `RepaymentFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromRepaymentFrequencyType(type: RepaymentFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `RepaymentFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -7129,16 +7150,16 @@ data class TermPeriodFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:401</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:67</code></summary>
 
 ```kotlin
-            repaymentEvery = 1,
-            interestRatePerPeriod = 2.5,
-            termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-            repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-            amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-            interestType = InterestType(id = 0, value = "Declining balance"),
-            interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+    /** Stores a `TermPeriodFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromTermPeriodFrequencyType(type: TermPeriodFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `TermPeriodFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -7171,16 +7192,16 @@ data class TransactionProcessingStrategyOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationDatatableTest.kt:413</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:155</code></summary>
 
 ```kotlin
-            interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-            transactionProcessingStrategyOptions = listOf(
-                TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-            ),
-            dataTables = datatables,
-        )
-    }
+    val interestCalculationPeriodTypeOptions: List<InterestCalculationPeriodType> = emptyList(),
+    /** The repayment strategies that may be chosen. */
+    val transactionProcessingStrategyOptions: List<TransactionProcessingStrategyOptions> = emptyList(),
+    /** The charges that may be added. */
+    val chargeOptions: List<ChargeOptions> = emptyList(),
+    /** The collateral types that may be pledged. */
+    val loanCollateralOptions: List<LoanCollateralOptions> = emptyList(),
 ```
 
 </details>
@@ -10230,6 +10251,11 @@ fun shortDate(iso: String): String
 ```
 Compact weekday label for an ISO date string: `2026-12-06` → `Tue 6 Dec`. The single source of truth for the dashboard/collection-sheet day label.
 
+```kotlin
+fun apiDateMillis(iso: String): Long =
+```
+Epoch milliseconds at the start of `iso`'s day in the system zone. The inverse of `formatDate``(millis)` (which reads millis in the system zone), so a value from here round-trips back to the same calendar day.
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ServerConfig.kt`
 
 ```kotlin
@@ -10310,5 +10336,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_503 type(s), 67 function(s)/property(ies); 548 carry KDoc at source; 2 authored example(s); 490 live call site(s)._
+_504 type(s), 68 function(s)/property(ies); 550 carry KDoc at source; 2 authored example(s); 491 live call site(s)._
 <!-- api-docs:end -->

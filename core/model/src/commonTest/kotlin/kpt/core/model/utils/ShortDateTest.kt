@@ -47,4 +47,11 @@ class ShortDateTest {
         assertEquals("not-a-date", shortDate("not-a-date"))
         assertEquals("", shortDate(""))
     }
+
+    @Test
+    fun apiDateMillis_roundTripsBackToTheSameCalendarDay() {
+        // The inverse of formatDate(millis): seeding a date field from an ISO string and formatting it
+        // back for the API must land on the same day (both read millis in the system zone).
+        assertEquals("05 March 2026", formatDate(apiDateMillis("2026-03-05")))
+    }
 }

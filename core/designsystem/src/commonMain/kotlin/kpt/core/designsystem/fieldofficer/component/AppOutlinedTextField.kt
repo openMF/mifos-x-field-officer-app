@@ -65,6 +65,26 @@ import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * The app's outlined-field colors — ONE M3-correct source for every text field, date field and
+ * dropdown in the field-officer design system.
+ *
+ * The focus affordance is load-bearing: the border is [KptTheme] `primary` while the field is
+ * focused, `outline` while it is idle and `error` when invalid, with the label, leading icon and
+ * cursor following — so a tapped field is visibly distinct from an idle one. Every field previously
+ * set BOTH the focused and unfocused border to `secondaryContainer`, so focusing a field produced
+ * no visible change at all and the whole form read as flat.
+ */
+@Composable
+fun appOutlinedFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = KptTheme.colorScheme.primary,
+    unfocusedBorderColor = KptTheme.colorScheme.outline,
+    errorBorderColor = KptTheme.colorScheme.error,
+    focusedLabelColor = KptTheme.colorScheme.primary,
+    focusedLeadingIconColor = KptTheme.colorScheme.primary,
+    cursorColor = KptTheme.colorScheme.primary,
+)
+
 /** Outlined text field over a [TextFieldValue], with an optional leading icon and error text. */
 @Composable
 fun AppOutlinedTextField(
@@ -82,12 +102,9 @@ fun AppOutlinedTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChanged,
-        label = {
-            Text(
-                text = label,
-                style = AppTypography.bodySmall,
-            )
-        },
+        // No forced style: M3 animates the label between its resting (bodyLarge) and floated
+        // (bodySmall) sizes — forcing a size leaves the resting hint at the tiny floated size.
+        label = { Text(text = label) },
         modifier = modifier
             .fillMaxWidth()
             .padding(start = KptTheme.spacing.md, end = KptTheme.spacing.md),
@@ -104,9 +121,7 @@ fun AppOutlinedTextField(
         trailingIcon = trailingIcon,
         maxLines = maxLines,
         singleLine = singleLine,
-        textStyle = LocalDensity.current.run {
-            TextStyle(fontSize = 18.sp)
-        },
+        textStyle = LocalTextStyle.current,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         visualTransformation = visualTransformation,
         isError = error != null,
@@ -119,10 +134,7 @@ fun AppOutlinedTextField(
                 )
             }
         },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
     )
 }
 
@@ -168,10 +180,12 @@ fun AppOutlinedTextField(
         enabled = enabled,
         readOnly = readOnly,
         textStyle = LocalTextStyle.current,
+        // No forced style: M3 OutlinedTextField animates the label between bodyLarge (resting,
+        // inside the field) and bodySmall (floated) — forcing a size breaks that and leaves the
+        // resting hint at the tiny floated size.
         label = {
             Text(
                 text = label,
-                style = KptTheme.typography.bodySmall,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -241,10 +255,7 @@ fun AppOutlinedTextField(
         maxLines = maxLines,
         interactionSource = interactionSource,
         shape = OutlinedTextFieldDefaults.shape,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
     )
 }
 
@@ -264,12 +275,12 @@ fun AppOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     enabled: Boolean = true,
+    prefix: String? = null,
+    suffix: String? = null,
+    helper: String? = null,
 ) {
     OutlinedTextField(
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -288,6 +299,8 @@ fun AppOutlinedTextField(
         },
         shape = DesignToken.shapes.medium,
         trailingIcon = trailingIcon,
+        prefix = prefix?.let { { Text(it) } },
+        suffix = suffix?.let { { Text(it) } },
         maxLines = maxLines,
         singleLine = singleLine,
         textStyle = TextStyle(
@@ -300,16 +313,28 @@ fun AppOutlinedTextField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next, keyboardType = keyboardType),
         visualTransformation = visualTransformation,
         isError = error != null,
-        supportingText = if (error != null) {
-            {
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = error,
-                    color = KptTheme.colorScheme.error,
-                )
+        supportingText = when {
+            error != null -> {
+                {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = error,
+                        color = KptTheme.colorScheme.error,
+                    )
+                }
             }
-        } else {
-            null
+
+            helper != null -> {
+                {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = helper,
+                        color = KptTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            else -> null
         },
     )
 }
@@ -381,10 +406,7 @@ fun AppDatePickerTextField(
 ) {
     OutlinedTextField(
         enabled = enabled,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        ),
+        colors = appOutlinedFieldColors(),
         value = value,
         onValueChange = { },
         label = { Text(text = label?.let { label } ?: "") },
@@ -434,11 +456,7 @@ fun AppOutlinedTextField(
     label: String,
     modifier: Modifier = Modifier,
     shape: Shape = DesignToken.shapes.medium,
-    colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-        errorBorderColor = KptTheme.colorScheme.error,
-    ),
+    colors: TextFieldColors = appOutlinedFieldColors(),
     textStyle: TextStyle = AppTypography.bodyLarge,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     config: AppTextFieldConfig = AppTextFieldConfig(),

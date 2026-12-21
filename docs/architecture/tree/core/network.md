@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 115 Kotlin files, 21 test files
+> **Measured:** 117 Kotlin files, 21 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 121 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 123 more
 
 <!-- scaffold:end -->
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=5f9a6dae7e585bf944334fe963f38a5aecd6463f -->
+<!-- api-docs:begin module=core/network sha=9cddfb251f2306d2e54d60b67057fc5dc2114bf3 -->
 ## API reference
 
-_Generated from `core/network` at tree `5f9a6dae7e58` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `9cddfb251f23` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -1290,6 +1290,7 @@ internal class DataTableCommandRepositoryImpl(
 - `suspend fun getDatatables(@Query("apptable") apptable: String? = null): List<GetDataTablesResponse>` — List Data Tables Lists registered data tables and the Apache Fineract Core application table they are registered to. ARGUMENTS apptable - optional The Apache Fineract core application table.
 - `suspend fun deleteDatatableEntry(` — Delete Entry in Datatable (One to Many) Deletes the entry (if it exists) for data tables that are one to many with the application table.
 - `suspend fun getTableOf(@Query("apptable") table: String?): List<DataTable>` — Reads the data tables registered against an application table.
+- `suspend fun getEntityDatatableChecks(` — Reads the entity-datatable checks — which datatable a product/entity requires.
 - `suspend fun getDataOfDataTable(` — Reads an entity's rows in a data table.
 - `suspend fun createEntryInDataTable(` — Adds a row for an entity to a data table.
 - `suspend fun deleteEntryOfDataTableManyToMany(` — Deletes one row of a multi-row data table.
@@ -1303,19 +1304,66 @@ data class GetDataTablesResponse(
 ```
 GetDataTablesResponse
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt:74</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt:75</code></summary>
 
 ```kotlin
 
     private val api = object : DataTableApi {
         override suspend fun getDatatables(apptable: String?): List<GetDataTablesResponse> = error("not used")
         override suspend fun getTableOf(table: String?): List<DataTable> = error("not used")
+        override suspend fun getEntityDatatableChecks(offset: Int, limit: Int): GetEntityDatatableChecksResponse =
+            error("not used")
+        override suspend fun getDataOfDataTable(dataTableName: String, entityId: Int): JsonArray =
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/dto/GetEntityDatatableChecksResponse.kt`
+
+```kotlin
+data class GetEntityDatatableChecksResponse(
+```
+Fineract's paged `GET /entityDatatableChecks` response. Only the fields the product filter needs are modelled; the rest (`status`, `order`, `systemDefined`, …) are ignored by the JSON reader.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt:77</code></summary>
+
+```kotlin
+        override suspend fun getDatatables(apptable: String?): List<GetDataTablesResponse> = error("not used")
+        override suspend fun getTableOf(table: String?): List<DataTable> = error("not used")
+        override suspend fun getEntityDatatableChecks(offset: Int, limit: Int): GetEntityDatatableChecksResponse =
+            error("not used")
         override suspend fun getDataOfDataTable(dataTableName: String, entityId: Int): JsonArray =
             error("reads go through the store")
         override suspend fun getUserPathTracking(userId: Int): List<UserLocation> = error("reads go through the store")
 ```
 
 </details>
+
+```kotlin
+data class EntityDatatableCheckData(
+```
+One row of `GetEntityDatatableChecksResponse.pageItems`.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/EntityDatatableCheckMapper.kt:16</code></summary>
+
+```kotlin
+
+/** Maps one `entityDatatableChecks` page item to its [EntityDatatableCheck] model. */
+fun EntityDatatableCheckData.toDomain(): EntityDatatableCheck = EntityDatatableCheck(
+    entity = entity,
+    datatableName = datatableName,
+    productId = productId,
+)
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/EntityDatatableCheckMapper.kt`
+
+```kotlin
+fun EntityDatatableCheckData.toDomain(): EntityDatatableCheck = EntityDatatableCheck(
+```
+Maps one `entityDatatableChecks` page item to its `EntityDatatableCheck` model.
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/GetDataTablesResponseMapper.kt`
 
@@ -1558,7 +1606,7 @@ data class GuarantorTemplateDto(
 ```
 Server template for a guarantor: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:197</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:210</code></summary>
 
 ```kotlin
         override suspend fun getLoanRepaymentSchedule(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1582,7 +1630,7 @@ data class GuarantorAccountTemplateDto(
 ```
 Server template for a guarantor account: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:210</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:223</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1608,7 +1656,7 @@ data class LoanChargeOffTemplateDto(
 ```
 Server template for a loan charge off: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:189</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:202</code></summary>
 
 ```kotlin
         override suspend fun getLoanByIdWithAllAssociations(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1634,7 +1682,7 @@ data class LoanDisburseRequestDto(
 ```
 Request body for a loan disburse.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:233</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:247</code></summary>
 
 ```kotlin
 
@@ -1676,7 +1724,7 @@ data class LoanDisburseTemplateDto(
 ```
 Server template for a loan disburse: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:248</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:261</code></summary>
 
 ```kotlin
             request: AssignLoanOfficerRequestDto,
@@ -1696,7 +1744,7 @@ data class LoanOfficerOptionsTemplateDto(
 ```
 Server template for assigning a loan officer: the officers on offer.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:242</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:255</code></summary>
 
 ```kotlin
             staffInSelectedOfficeOnly: Boolean,
@@ -1722,7 +1770,7 @@ data class LoanWithAssociationsDto(
 ```
 Wire shape of a loan with associations.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:187</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:200</code></summary>
 
 ```kotlin
         }
@@ -1940,7 +1988,7 @@ data class LoansPayload(
 ```
 Created by nellyk on 2/20/2016.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:253</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:267</code></summary>
 
 ```kotlin
  * [withDatatables] is false for the schedule preview, which takes the loan terms only.
@@ -2602,5 +2650,5 @@ Created by Nasim Banu on 28,January,2016.
 
 ---
 
-_132 type(s), 202 function(s)/property(ies); 312 carry KDoc at source; 2 authored example(s); 99 live call site(s)._
+_134 type(s), 204 function(s)/property(ies); 316 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
 <!-- api-docs:end -->

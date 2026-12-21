@@ -16,11 +16,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kpt.core.data.datatable.toEntry
 import kpt.core.data.datatable.validate
+import kpt.core.model.datatable.DataTable
 import kpt.core.model.datatable.DatatableEntry
 import kpt.core.model.datatable.DatatableField
 import kpt.core.model.datatable.DatatableFieldError
 import kpt.core.model.datatable.DatatableFieldType
 import kpt.core.model.datatable.DatatableForm
+import kpt.core.model.datatable.EntityDatatableCheck
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.store.mapping.toEntity
 import kotlin.test.Test
@@ -38,6 +40,36 @@ class LoanDatatablesTest {
     fun everyCheckedDatatableBecomesAFormInServerOrder() {
         assertEquals(TABLES, forms.map { it.name })
     }
+
+    @Test
+    fun forProduct_dropsAProductScopedDatatableForAProductItIsNotListedFor() {
+        val tables = listOf(dt("contactInfo"), dt("extraForProduct1"))
+        // "extraForProduct1" is scoped to product 1 only; "contactInfo" is scoped to every product.
+        val checks = listOf(
+            loanCheck(datatable = "extraForProduct1", productId = 1),
+            loanCheck(datatable = "contactInfo", productId = 0),
+        )
+        // Product 1 gets both; a product the scoped datatable is not listed for gets only the shared one.
+        assertEquals(listOf("contactInfo", "extraForProduct1"), tables.forProduct(checks, productId = 1).names())
+        assertEquals(listOf("contactInfo"), tables.forProduct(checks, productId = 2).names())
+    }
+
+    @Test
+    fun forProduct_keepsEveryDatatableWhenNoLoanChecksApply() {
+        val tables = listOf(dt("a"), dt("b"))
+        // Only a CLIENT check — nothing scopes a loan datatable to a product, so none is dropped.
+        val clientOnly = listOf(EntityDatatableCheck(entity = "m_client", datatableName = "a", productId = 1))
+        assertEquals(listOf("a", "b"), tables.forProduct(clientOnly, productId = 1).names())
+        // And with no checks at all: fail-open, keep everything.
+        assertEquals(listOf("a", "b"), tables.forProduct(emptyList(), productId = 1).names())
+    }
+
+    private fun dt(name: String) = DataTable(registeredTableName = name)
+
+    private fun loanCheck(datatable: String, productId: Int) =
+        EntityDatatableCheck(entity = "m_loan", datatableName = datatable, productId = productId)
+
+    private fun List<DataTable>.names() = mapNotNull { it.registeredTableName }
 
     @Test
     fun serverFilledColumnsAreNotOffered() {

@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1200 tracked files — 596× `.kt`, 286× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
+> **Measured:** 1200 tracked files — 595× `.kt`, 287× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
 
 ## Shape
 
@@ -51,7 +51,7 @@
 | `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
 | `feature:groups` | 21 Kotlin files — [guide](feature/groups.md) |
 | `feature:home` | 38 Kotlin files — [guide](feature/home.md) |
-| `feature:loan` | 73 Kotlin files — [guide](feature/loan.md) |
+| `feature:loan` | 72 Kotlin files — [guide](feature/loan.md) |
 | `feature:note` | 17 Kotlin files — [guide](feature/note.md) |
 | `feature:notification` | 7 Kotlin files — [guide](feature/notification.md) |
 | `feature:offlinesync` | 35 Kotlin files — [guide](feature/offlinesync.md) |

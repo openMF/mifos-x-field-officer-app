@@ -122,6 +122,8 @@ internal class LoanProfileViewModel(
                     LoanProfileStatus.PENDING -> LoanProfileEvent.OpenAction(LoanPrimaryAction.Approve, loanId)
                     LoanProfileStatus.OVERPAID -> LoanProfileEvent.OpenAction(LoanPrimaryAction.Transfer, loanId)
                     LoanProfileStatus.ACTIVE -> LoanProfileEvent.OpenAction(LoanPrimaryAction.Repayment, loanId)
+                    LoanProfileStatus.AWAITING_DISBURSAL ->
+                        LoanProfileEvent.OpenAction(LoanPrimaryAction.Disburse, loanId)
                     LoanProfileStatus.UNKNOWN -> LoanProfileEvent.OpenAccountDetails(loanId)
                 },
             )
@@ -143,7 +145,7 @@ internal class LoanProfileViewModel(
  * "Unknown" with a "View Action" button. Recorded in CAPABILITY_GAPS rather than widened, because
  * deciding what a closed or awaiting-disbursal loan should OFFER is a product question.
  */
-internal enum class LoanProfileStatus { ACTIVE, PENDING, OVERPAID, UNKNOWN }
+internal enum class LoanProfileStatus { ACTIVE, PENDING, OVERPAID, AWAITING_DISBURSAL, UNKNOWN }
 
 /**
  * The original's precedence, carried over exactly: pending beats overpaid beats active.
@@ -156,6 +158,9 @@ internal fun LoanStatus?.toProfileStatus(): LoanProfileStatus = when {
     pendingApproval == true -> LoanProfileStatus.PENDING
     overpaid == true -> LoanProfileStatus.OVERPAID
     active == true -> LoanProfileStatus.ACTIVE
+    // Folded in with the summary: an approved-but-undisbursed loan now offers Disburse rather than
+    // collapsing into UNKNOWN (the summary was its only entry point before the two screens merged).
+    waitingForDisbursal == true -> LoanProfileStatus.AWAITING_DISBURSAL
     else -> LoanProfileStatus.UNKNOWN
 }
 
@@ -164,11 +169,12 @@ internal fun LoanProfileStatus.primaryAction(): LoanPrimaryAction? = when (this)
     LoanProfileStatus.PENDING -> LoanPrimaryAction.Approve
     LoanProfileStatus.OVERPAID -> LoanPrimaryAction.Transfer
     LoanProfileStatus.ACTIVE -> LoanPrimaryAction.Repayment
+    LoanProfileStatus.AWAITING_DISBURSAL -> LoanPrimaryAction.Disburse
     // UNKNOWN offers no action of its own — the button falls through to account details.
     LoanProfileStatus.UNKNOWN -> null
 }
 
-internal enum class LoanPrimaryAction { Approve, Repayment, Transfer }
+internal enum class LoanPrimaryAction { Approve, Repayment, Transfer, Disburse }
 
 internal sealed interface LoanProfileEvent {
     data object NavigateBack : LoanProfileEvent

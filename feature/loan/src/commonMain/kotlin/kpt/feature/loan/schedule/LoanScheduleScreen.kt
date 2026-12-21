@@ -181,6 +181,11 @@ internal fun ScheduleTable(tableData: RepaymentScheduleTableData) {
                         .fillMaxWidth()
                         .horizontalScroll(scrollState),
                 ) {
+                    // Group-tier header: the FIRST four spans are intentionally blank (they sit over
+                    // #, Days, Date, Paid-date, which belong to no group). Drawing per-cell borders
+                    // here turned those blanks into empty boxes floating above the column headers, so
+                    // this tier carries NO borders — the three real group labels read as tinted bands
+                    // and the blank spans simply disappear into the surface.
                     AppTableRow(
                         cells = groupHeaders.mapIndexed { index, (text, _) ->
                             {
@@ -200,6 +205,8 @@ internal fun ScheduleTable(tableData: RepaymentScheduleTableData) {
                         backgroundColor = KptTheme.colorScheme.background,
                         edgeOffset = DesignToken.padding.medium,
                         cornerShape = DesignToken.shapes.topMedium,
+                        showSideBorders = false,
+                        showBottomBorder = false,
                     )
 
                     AppTableRow(

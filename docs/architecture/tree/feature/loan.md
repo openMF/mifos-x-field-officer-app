@@ -1,15 +1,15 @@
 # `feature/loan/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 103 tracked files — 73× `.kt`, 26× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 103 tracked files — 72× `.kt`, 27× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**73 Kotlin files** — 13 screen(s), 13 ViewModel(s).
+**72 Kotlin files** — 13 screen(s), 13 ViewModel(s).
 
-Screens: `GroupLoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRecoverGuaranteesScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`, `NewLoanApplicationScreen`
+Screens: `GroupLoanApplicationScreen`, `LoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRecoverGuaranteesScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`
 
-ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRecoverGuaranteesViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`, `NewLoanApplicationViewModel`
+ViewModels: `GroupLoanApplicationViewModel`, `LoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbursementViewModel`, `LoanProfileViewModel`, `LoanRecoverGuaranteesViewModel`, `LoanRepaymentViewModel`, `LoanRescheduleFormViewModel`, `LoanReschedulesViewModel`, `LoanScheduleViewModel`, `LoanSummaryViewModel`, `LoanTransactionsViewModel`, `LoanTransferViewModel`
 
-**Consumes:** `core/store/datatable`, `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
+**Consumes:** `core/store/dashboard`, `core/store/datatable`, `core/store/loan`, `core/store/recent`, `core/store/sync`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApprovalViewModel`, `LoanDisbu
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/loan sha=a1584f48686c843c04a4e160611af2b7c9f20e47 -->
+<!-- api-docs:begin module=feature/loan sha=ecf015c5927cdd3107aef3cb3d0819707bdff81d -->
 ## API reference
 
-_Generated from `feature/loan` at tree `a1584f48686c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `ecf015c5927c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -71,7 +71,7 @@ Record a repayment.
 ```kotlin
 data class LoanSummaryRoute(val loanId: Int)
 ```
-A loan account's SUMMARY — the screen a loan hit in SEARCH and a loan on GROUP detail open in the original, as distinct from `LoanProfileRoute`, which the client's loan LIST opens.
+A loan account's fuller SUMMARY — the detail screen search and group detail launched before the profile became the single entry point.
 
 ```kotlin
 data class LoanDisbursementRoute(val loanId: Int)
@@ -109,14 +109,14 @@ fun NavController.navigateToLoanRecoverGuarantees(loanId: Int) =
 Opens the recover-from-guarantor screen for loan `loanId`.
 
 ```kotlin
-data class NewLoanApplicationRoute(val clientId: Int)
+data class LoanApplicationRoute(
 ```
-Apply for a new INDIVIDUAL loan. Reached from the client's loan-accounts list "add account" affordance, whose whole chain was already ported and `null`-gated — the original's `clientLoanAccountsDestination(createAccount = …)` edge.
+The loan-application LIFECYCLE wizard. Reached from the client's loan-accounts list "add account" affordance. Create a NEW application for a client, or — with a `loanId` — modify a Submitted-&-pending one.
 
 ```kotlin
-fun NavController.navigateToNewLoanApplication(clientId: Int, navOptions: NavOptions? = null) =
+fun NavController.navigateToLoanApplication(
 ```
-Opens the new-loan application for client `clientId`.
+Opens the loan-application wizard. For CREATE pass `clientId`; for MODIFY/DELETE of a pending application pass `loanId` (the ViewModel reads the client from the loan itself) and, for delete, `startDelete`.
 
 ```kotlin
 data class GroupLoanApplicationRoute(val groupId: Int)
@@ -136,7 +136,7 @@ Opens loan `loanId`'s profile.
 ```kotlin
 fun NavController.navigateToLoanSummary(loanId: Int, navOptions: NavOptions? = null) =
 ```
-Opens loan `loanId`'s summary.
+Opens loan `loanId`'s fuller summary — the profile's "Details" drill-down.
 
 ```kotlin
 fun NavController.navigateToLoanRepayment(loanId: Int, navOptions: NavOptions? = null) =
@@ -160,16 +160,16 @@ sealed class LoanProfileActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/loan/loanAccountProfile/components/LoanAccountProfileActionItem.kt` — all thirteen items, same titles, subtitles and icons.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:321</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:347</code></summary>
 
 ```kotlin
 }
 
 private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int, links: LoanLinks) {
     when (item) {
-        LoanProfileActionItem.RepaymentSchedule ->
-            navigate(LoanScheduleRoute(loanId))
-        LoanProfileActionItem.Transactions ->
+        // The "Details" drill-down into the fuller loan summary.
+        LoanProfileActionItem.Details ->
+            navigateToLoanSummary(loanId)
 ```
 
 </details>

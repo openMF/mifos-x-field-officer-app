@@ -12,7 +12,7 @@ package kpt.feature.loan.di
 import kpt.feature.loan.approval.LoanApprovalViewModel
 import kpt.feature.loan.disbursement.LoanDisbursementViewModel
 import kpt.feature.loan.grouploan.GroupLoanApplicationViewModel
-import kpt.feature.loan.newloan.NewLoanApplicationViewModel
+import kpt.feature.loan.loanapplication.LoanApplicationViewModel
 import kpt.feature.loan.profile.LoanProfileViewModel
 import kpt.feature.loan.recoverguarantees.LoanRecoverGuaranteesViewModel
 import kpt.feature.loan.repayment.LoanRepaymentViewModel
@@ -31,16 +31,16 @@ import org.koin.dsl.module
  */
 val LoanModule = module {
     viewModelOf(::LoanProfileViewModel)
+    viewModelOf(::LoanSummaryViewModel)
     viewModelOf(::LoanScheduleViewModel)
     viewModelOf(::LoanTransactionsViewModel)
     viewModelOf(::LoanApprovalViewModel)
     viewModelOf(::LoanRepaymentViewModel)
-    viewModelOf(::LoanSummaryViewModel)
     viewModelOf(::LoanDisbursementViewModel)
     viewModelOf(::LoanRecoverGuaranteesViewModel)
     viewModelOf(::LoanTransferViewModel)
     viewModelOf(::LoanReschedulesViewModel)
     viewModelOf(::LoanRescheduleFormViewModel)
     viewModelOf(::GroupLoanApplicationViewModel)
-    viewModelOf(::NewLoanApplicationViewModel)
+    viewModelOf(::LoanApplicationViewModel)
 }

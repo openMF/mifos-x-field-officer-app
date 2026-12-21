@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATABASE.md`
-> **Measured:** 184 Kotlin files, 16 test files
+> **Measured:** 186 Kotlin files, 16 test files
 
 ## Codegen contracts owned here
 
@@ -16,7 +16,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`ActualDisbursementDateEntity`, `AddressConfiguration`, `AddressTemplate`, `ApiResponseCacheDao`, `ApiResponseCacheEntity`, `CenterAccounts`, `CenterDao`, `CenterDateEntity`, `CenterDetail`, `CenterDetailEntity`, `CenterEntity`, `CenterPayloadEntity`, `CenterTypeConverters`, `CenterWithAssociations`  …and 144 more
+`ActualDisbursementDateEntity`, `AddressConfiguration`, `AddressTemplate`, `ApiResponseCacheDao`, `ApiResponseCacheEntity`, `CenterAccounts`, `CenterDao`, `CenterDateEntity`, `CenterDetail`, `CenterDetailEntity`, `CenterEntity`, `CenterPayloadEntity`, `CenterTypeConverters`, `CenterWithAssociations`  …and 146 more
 
 <!-- scaffold:end -->
 
@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=9e88cc1cd28d67d24d84a8738cb46253ceb9a441 -->
+<!-- api-docs:begin module=core/database sha=bd79eede5d823a0fa22634b93bf6601f4d368235 -->
 ## API reference
 
-_Generated from `core/database` at tree `9e88cc1cd28d` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `bd79eede5d82` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -1236,7 +1236,7 @@ The fork's Room schema version. `owner: fork` — PRESERVED across `/kmp-project
 
 </details>
 
-- `const val VERSION = 22` — The Room schema version of the fork's database.
+- `const val VERSION = 23` — The Room schema version of the fork's database.
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/converter/DueDateConverter.kt`
 
@@ -1315,6 +1315,32 @@ fun provideDataTableStore(
 - `suspend fun insertAll(tables: List<DataTableEntity>)` — Saves `tables`, replacing rows with the same key.
 - `suspend fun replaceForAppTable(appTable: String, tables: List<DataTableEntity>)` — Replace rather than upsert: the primary key is auto-generated, so re-inserting a fetched list would append a second copy of every row instead of refreshing it.
 - `suspend fun deleteAll()` — Deletes every `DataTable` row.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/EntityDatatableCheckDao.kt`
+
+```kotlin
+interface EntityDatatableCheckDao
+```
+Offline cache of the tenant's entity-datatable checks — a single global list, so a loan can be started with the right datatables for its product out of signal.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/datatable/EntityDatatableChecksStore.kt:38</code></summary>
+
+```kotlin
+fun provideEntityDatatableChecksStore(
+    service: DataTableApi,
+    dao: EntityDatatableCheckDao,
+): Store<Unit, List<EntityDatatableCheck>> = StoreFactory.createStore(
+    fetcher = Fetcher.of { _: Unit ->
+        service.getEntityDatatableChecks().pageItems.map { it.toDomain() }
+    },
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<EntityDatatableCheckEntity>>` — Observes every cached check.
+- `suspend fun insertAll(checks: List<EntityDatatableCheckEntity>)` — Saves `checks`.
+- `suspend fun replaceAll(checks: List<EntityDatatableCheckEntity>)` — Replace rather than upsert: the primary key is auto-generated, so re-inserting a fetched list would append a second copy of every row instead of refreshing it.
+- `suspend fun deleteAll()` — Deletes every cached check.
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/ColumnHeader.kt`
 
@@ -1395,6 +1421,27 @@ Request body for a data-table row.
     val data = buildMap<String, Any> {
         // A DATE column is read with the payload's own format, so it is declared with it.
         put("dateFormat", ApiDateFormatter.DATE_FORMAT)
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/EntityDatatableCheckEntity.kt`
+
+```kotlin
+data class EntityDatatableCheckEntity(
+```
+Room row for one entity-datatable check, cached so a loan can be started offline.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/EntityDatatableCheckDao.kt:31</code></summary>
+
+```kotlin
+    /** Observes every cached check. */
+    @Query("SELECT * FROM EntityDatatableCheck")
+    fun observeAll(): Flow<List<EntityDatatableCheckEntity>>
+
+    /** Saves `checks`. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(checks: List<EntityDatatableCheckEntity>)
 ```
 
 </details>
@@ -2082,7 +2129,7 @@ data class LoanTransactionTemplate(
 ```
 Created by Rajan Maurya on 14/02/17.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:213</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:226</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -3197,5 +3244,5 @@ The current wall-clock time, in milliseconds since the Unix epoch.
 
 ---
 
-_151 type(s), 283 function(s)/property(ies); 421 carry KDoc at source; 1 authored example(s); 124 live call site(s)._
+_153 type(s), 287 function(s)/property(ies); 427 carry KDoc at source; 1 authored example(s); 126 live call site(s)._
 <!-- api-docs:end -->

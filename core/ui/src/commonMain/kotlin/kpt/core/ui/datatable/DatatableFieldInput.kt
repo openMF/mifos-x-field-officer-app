@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -24,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,7 +38,6 @@ import kpt.core.model.datatable.DatatableFieldError
 import kpt.core.model.datatable.DatatableFieldType
 import kpt.core.model.datatable.DatatableForm
 import kpt.core.model.utils.ApiDateFormatter
-import kpt.core.ui.components.AppCheckBox
 import kpt.core.ui.generated.resources.Res
 import kpt.core.ui.generated.resources.core_ui_datatable_cancel
 import kpt.core.ui.generated.resources.core_ui_datatable_clear
@@ -95,12 +96,21 @@ fun DatatableFieldInput(
     val errorText = error?.let { errorMessage(it, field) }
 
     when (field.type) {
-        DatatableFieldType.BOOLEAN -> AppCheckBox(
-            text = label,
-            checked = value == "true",
-            onCheckChanged = { onValueChange(it.toString()) },
-            modifier = modifier,
-        )
+        DatatableFieldType.BOOLEAN -> Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = KptTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = value == "true",
+                onCheckedChange = { onValueChange(it.toString()) },
+            )
+        }
 
         DatatableFieldType.CODE -> CodeInput(field, value, label, errorText, onValueChange, modifier)
 
@@ -232,8 +242,12 @@ private fun DatatableFieldType.keyboardType(): KeyboardType = when (this) {
     else -> KeyboardType.Text
 }
 
-/** `NOMBRE_RAZON_SOCIAL` becomes `NOMBRE RAZON SOCIAL`; datatable column names are snake_case identifiers. */
-private fun String.humanize(): String = replace('_', ' ').trim()
+/** `NOMBRE_RAZON_SOCIAL` -> `Nombre razon social` — M3 sentence case for an UPPER snake_case name. */
+private fun String.humanize(): String {
+    val spaced = replace('_', ' ').trim()
+    if (spaced.isEmpty()) return spaced
+    return spaced.lowercase().replaceFirstChar { it.uppercase() }
+}
 
 /** Appended to the label of a field that must be filled in. */
 private const val REQUIRED_MARK = " *"

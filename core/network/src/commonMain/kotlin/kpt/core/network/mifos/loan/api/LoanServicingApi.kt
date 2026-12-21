@@ -10,8 +10,10 @@
 package kpt.core.network.mifos.loan.api
 
 import de.jensklingenberg.ktorfit.http.Body
+import de.jensklingenberg.ktorfit.http.DELETE
 import de.jensklingenberg.ktorfit.http.GET
 import de.jensklingenberg.ktorfit.http.POST
+import de.jensklingenberg.ktorfit.http.PUT
 import de.jensklingenberg.ktorfit.http.Path
 import de.jensklingenberg.ktorfit.http.Query
 import io.ktor.client.statement.HttpResponse
@@ -26,6 +28,7 @@ import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRe
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
+import kpt.core.model.objects.responses.SaveResponse
 import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.loan.dto.GuarantorAccountTemplateDto
 import kpt.core.network.mifos.loan.dto.GuarantorTemplateDto
@@ -34,6 +37,7 @@ import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseResponseDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
+import kpt.core.network.mifos.loan.dto.LoansPayload
 
 /**
  * Guarantors, reschedules, officer assignment, disbursement and charge-off — split from [LoanApi],
@@ -137,4 +141,21 @@ interface LoanServicingApi {
     suspend fun recoverLoanGuarantees(
         @Path("loanId") loanId: Int,
     ): GenericResponse
+
+    /**
+     * Modifies a Submitted-&-pending loan application (UPDATE_LOAN). Fineract answers the same
+     * `{"loanId": N, "resourceId": N}` as create, which the command repository re-ingests by.
+     */
+    @PUT("loans/{loanId}")
+    suspend fun modifyLoanApplication(
+        @Path("loanId") loanId: Int,
+        @Body loansPayload: LoansPayload?,
+    ): SaveResponse
+
+    /**
+     * Deletes a Submitted-&-pending loan application (DELETE_LOAN). The command repository evicts
+     * the loan from the cache on success.
+     */
+    @DELETE("loans/{loanId}")
+    suspend fun deleteLoanApplication(@Path("loanId") loanId: Int): SaveResponse
 }
