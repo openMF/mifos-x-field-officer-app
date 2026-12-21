@@ -23,10 +23,10 @@ ViewModels: `GroupLoanApplicationViewModel`, `LoanApplicationViewModel`, `LoanAp
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/loan sha=ecf015c5927cdd3107aef3cb3d0819707bdff81d -->
+<!-- api-docs:begin module=feature/loan sha=bf7c48d6d208040882a35c58d4bef0d50283fa0c -->
 ## API reference
 
-_Generated from `feature/loan` at tree `ecf015c5927c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `bf7c48d6d208` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
