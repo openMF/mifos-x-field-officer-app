@@ -277,6 +277,24 @@ class ClientRosterStoreTest {
     }
 
     @Test
+    fun aOneShotRefreshUsesAStaffRecordChangedOnTheServer() = runTest {
+        savedUsers.value = mapOf(OFFICER to staffed(OFFICER_STAFF))
+        officerStaff = OTHER_STAFF
+
+        assertEquals(listOf(theirs), store.fresh(Unit))
+        assertEquals(staffed(OTHER_STAFF), savedUsers.value[OFFICER])
+    }
+
+    @Test
+    fun aOneShotRefreshOfflineStillFailsWithoutTouchingTheSavedStaffRecord() = runTest {
+        savedUsers.value = mapOf(OFFICER to staffed(OFFICER_STAFF))
+        online = false
+
+        assertTrue(runCatching { store.fresh(Unit) }.isFailure)
+        assertEquals(staffed(OFFICER_STAFF), savedUsers.value[OFFICER])
+    }
+
+    @Test
     fun aRosterRefreshOfflineKeepsTheSavedStaffRecord() = runTest {
         savedUsers.value = mapOf(OFFICER to staffed(OFFICER_STAFF))
         savedClients.value = server.associateBy { it.id }

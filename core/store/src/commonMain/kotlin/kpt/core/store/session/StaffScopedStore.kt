@@ -13,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -49,11 +50,15 @@ internal class StaffScopedStore<T : Any>(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun stream(request: StoreReadRequest<Unit>): Flow<StoreReadResponse<T>> = flow {
+        // A read that takes only the first answer stops before a background refresh of the user is saved, so it waits.
+        val once = request == StoreReadRequest.fresh(Unit)
+        if (once) staff.refresh()
         var shown: StaffScope? = null
-        val responses = staff.observe(refresh = request.refresh)
+        val responses = staff.observe(refresh = request.refresh && !once)
             .distinctUntilChanged { old, new -> old.scope() != null && old.scope() == new.scope() }
             .flatMapLatest { user ->
-                val scope = user.scope() ?: return@flatMapLatest flowOf(user as StoreReadResponse.Error)
+                val scope = user.scope()
+                    ?: return@flatMapLatest (user as? StoreReadResponse.Error)?.let { flowOf(it) } ?: emptyFlow()
                 val changed = (shown ?: fetched).let { it != null && it != scope }
                 shown = scope
                 byStaff.stream(request.of(scope, changed)).onEach { response ->

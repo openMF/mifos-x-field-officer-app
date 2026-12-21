@@ -52,6 +52,12 @@ internal class SignedInStaff(
         .distinctUntilChanged()
         .flatMapLatest { userId -> if (userId > 0) user(userId, refresh) else flowOf(nobody) }
 
+    /** Asks the server for the signed-in user and waits for the answer. A failed request keeps the saved user. */
+    suspend fun refresh() {
+        val userId = session.observe().first().userId
+        if (userId > 0) users.stream(StoreReadRequest.fresh(userId)).first { it.isAnswer() }
+    }
+
     /**
      * The saved user comes first, so the user is known offline. With [refresh] the server is then asked once: its
      * answer replaces the saved user through the store, and a failed request keeps the saved one.
