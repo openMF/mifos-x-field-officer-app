@@ -45,11 +45,10 @@ import kpt.feature.groups.navigation.navigateToGroupsDetail
 import kpt.feature.loan.navigation.LoanLinks
 import kpt.feature.loan.navigation.loanDestinations
 import kpt.feature.loan.navigation.navigateToGroupLoanApplication
+import kpt.feature.loan.navigation.navigateToLoanApplication
 import kpt.feature.loan.navigation.navigateToLoanProfile
 import kpt.feature.loan.navigation.navigateToLoanRepayment
 import kpt.feature.loan.navigation.navigateToLoanReschedules
-import kpt.feature.loan.navigation.navigateToLoanSummary
-import kpt.feature.loan.navigation.navigateToNewLoanApplication
 import kpt.feature.note.navigation.navigateToClientNotes
 import kpt.feature.note.navigation.navigateToNotes
 import kpt.feature.notification.navigation.NotificationLinks
@@ -151,7 +150,8 @@ object ForkFeatureRegistry {
                     navController.navigateToSavingsApplication(owner, isGroup)
                 },
                 openNotes = AppFlow.GROUP_NOTES.gate { type, id -> navController.navigateToNotes(type, id) },
-                openLoanSummary = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanSummary(it) },
+                // The loan summary and profile were unified onto the profile: this opens it too.
+                openLoanSummary = AppFlow.OPEN_LOAN.gate { navController.navigateToLoanProfile(it) },
                 openSavingsSummary = AppFlow.OPEN_SAVINGS.gate { id, type ->
                     navController.navigateToSavingsSummary(id, type)
                 },
@@ -239,7 +239,9 @@ object ForkFeatureRegistry {
                     navController.navigateToAddCharge(resource, id)
                 },
                 openSearchRecord = { navController.navigateToSearchRecord(it) },
-                openNewLoanApplication = AppFlow.NEW_LOAN.gate { navController.navigateToNewLoanApplication(it) },
+                openNewLoanApplication = AppFlow.NEW_LOAN.gate {
+                    navController.navigateToLoanApplication(clientId = it)
+                },
                 openSavingsApplication = AppFlow.NEW_SAVINGS.gate { owner, isGroup ->
                     navController.navigateToSavingsApplication(owner, isGroup)
                 },

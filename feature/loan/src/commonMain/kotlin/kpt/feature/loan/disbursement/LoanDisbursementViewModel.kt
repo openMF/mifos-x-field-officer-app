@@ -34,9 +34,9 @@ import kotlin.time.ExperimentalTime
  * Disburse an approved loan — ported from
  * `6b66e8a43:feature/loan/loanDisbursement/{LoanAccountDisbursementViewModel,Screen}.kt`.
  *
- * Reached from the loan SUMMARY's primary button when the loan is `waitingForDisbursal`. That
- * status is one of the two the loan PROFILE collapses into "Unknown", so the summary is its only
- * entry point — see [kpt.feature.loan.summary.LoanSummaryViewModel].
+ * Reached from the loan PROFILE's primary button when the loan is `waitingForDisbursal` — the
+ * action folded in when the loan summary and profile were unified onto the profile (the summary
+ * was this screen's only entry point before).
  *
  * ## FIXED: the date contradicted its own declared format — the FOURTH occurrence
  *

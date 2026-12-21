@@ -160,6 +160,19 @@ class LoanCommandRepositoryTest {
             return SaveResponse(resourceId = 78)
         }
 
+        override suspend fun modifyLoanApplication(loanId: Int, loansPayload: LoansPayload?): SaveResponse {
+            sent += "modify"
+            createdPayload = loansPayload
+            serverLoans[loanId] = serverLoans.getValue(loanId).copy(principal = 350.0)
+            return SaveResponse(resourceId = loanId)
+        }
+
+        override suspend fun deleteLoanApplication(loanId: Int): SaveResponse {
+            sent += "delete"
+            serverLoans.remove(loanId)
+            return SaveResponse(resourceId = loanId)
+        }
+
         override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule {
             schedulePayload = loansPayload
             return RepaymentSchedule()

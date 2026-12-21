@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=9626f01f22478cf6a94ae4231052b22b8ab77d00 -->
+<!-- api-docs:begin module=core/data sha=0a3d3eadc655a35b4f4fdbcd8a42e8eede33b675 -->
 ## API reference
 
-_Generated from `core/data` at tree `9626f01f2247` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `0a3d3eadc655` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1001,13 +1001,13 @@ internal class LoanApprovalViewModel(
 - `suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>` — Charges off a loan.
 - `suspend fun closeLoanAsRescheduled(` — Closes an active loan as rescheduled.
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
-- `suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit>` — Submit a new INDIVIDUAL loan application.
+- `suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?>` — Submit a new INDIVIDUAL loan application. `MutationResult<Int?>`, not `MutationResult<HttpResponse>`: a feature module must not depend on `core:network`.
+- `suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit>` — Modifies a Submitted-&-pending loan application (UPDATE_LOAN) — the same offline-resilient write path as `createLoanAccount`.
+- `suspend fun deleteApplication(loanId: Int): MutationResult<Unit>` — Deletes a Submitted-&-pending loan application (DELETE_LOAN). Valid ONLY while pending (same gating as `modifyApplication`); evicts the loan from the cache on success so the detail and list stop showing it.
 - `suspend fun createGroupLoanAccount(payload: GroupLoanPayload): MutationResult<Loan>` — Opens a group loan account.
 - `suspend fun calculateLoanSchedule(input: LoanApplicationInput): MutationResult<RepaymentSchedule>` — Preview the repayment schedule for an application that has NOT been submitted. Returns the schedule itself — the preview page renders it, so handing back an `HttpResponse` would make the one caller parse a body from a feature module.
 - `suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>` — Adds a guarantor to a loan.
 - `suspend fun submitAccountTransfer(request: AccountTransferRequest): MutationResult<Unit>` — Move money between two accounts.
-- `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
-- `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
   _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`
@@ -1016,6 +1016,11 @@ internal class LoanApprovalViewModel(
 fun LoanTemplate.requiredDatatables(): List<DatatableForm> = dataTables.mapNotNull { it.toForm(LOAN_FOREIGN_KEY) }
 ```
 The forms for the datatables this template's product requires at loan creation, in server order.
+
+```kotlin
+fun List<DataTable>.forProduct(checks: List<EntityDatatableCheck>, productId: Int): List<DataTable>
+```
+Keep only the `m_loan` datatables that apply to `productId`, by the tenant's entity-datatable `checks` — the mobile twin of the web-app's `filterDatatablesByProduct`.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt`
 
@@ -1044,6 +1049,7 @@ internal class LoanApprovalViewModel(
 - `fun disburseTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanDisburseTemplate>` — Expected amounts, payment types and dates for a disbursement, per loan.
 - `suspend fun accountTransferTemplate(` — The account-transfer template: which offices, clients, account types and accounts the officer may transfer TO, given what they have chosen so far. ## A suspend one-shot, not a `ScreenDataStream` This is a cascading QUERY, not a subscription.
 - `fun loanProductsStream(scope: CoroutineScope): ScreenDataStream<List<LoanProducts>>` — The tenant's loan PRODUCTS — a catalog, shared across every loan, hence no key.
+- `suspend fun prefetchProductTemplates(clientId: Int): Int` — Warm the offline cache with EVERY loan product's application template for this client, so the whole new-loan wizard — the product choice AND the chosen product's terms (and its required datatables) — works with no signal for ANY product the officer might pick, not just the one selected first. Reads the products catalog (`NETWORK_WITH_CACHE`), then fetches + caches each `(client, product)` template through the per-key template store (same path as `loanTemplate`). Best-effort: a product whose template read fails is skipped so the rest still cache. Returns the number of templates successfully warmed.
 - `suspend fun groupLoanTemplate(groupId: Int, productId: Int): GroupLoanTemplate?` — The group-loan template for one (group, product) pair. A suspend one-shot: the create screen asks again each time the officer picks a different product, which is the same cascading shape as `accountTransferTemplate`.
 - `suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate?` — The INDIVIDUAL loan-application template for one (client, product) pair.
 - `fun loanReschedulesStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<List<LoanRescheduleResponse>>` — Every reschedule proposed on one loan, with its status and timeline. A STREAM, unlike the two template reads: the list is the screen's subject and changes when the officer approves or rejects a row, so it has to re-read.
@@ -2611,5 +2617,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_107 type(s), 243 function(s)/property(ies); 350 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
+_107 type(s), 245 function(s)/property(ies); 352 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

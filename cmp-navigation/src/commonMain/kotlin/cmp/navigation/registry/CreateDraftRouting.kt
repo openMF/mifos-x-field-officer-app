@@ -40,7 +40,7 @@ import kpt.feature.client.navigation.navigateToFixedDepositApplication
 import kpt.feature.client.navigation.navigateToShareApplication
 import kpt.feature.groups.navigation.navigateToCreateGroup
 import kpt.feature.loan.navigation.navigateToGroupLoanApplication
-import kpt.feature.loan.navigation.navigateToNewLoanApplication
+import kpt.feature.loan.navigation.navigateToLoanApplication
 import kpt.feature.savings.navigation.navigateToRecurringDepositApplication
 import kpt.feature.savings.navigation.navigateToSavingsApplication
 import kpt.feature.settings.DraftRowExtras
@@ -87,7 +87,7 @@ internal fun NavController.openCreateDraft(form: CreateForm, saved: SavedFormDra
 /** The forms that hang off an existing owner (client or group) — [owner] is its id. */
 private fun NavController.openOwnedDraft(form: CreateForm, owner: Int, saved: SavedFormDraft) {
     when (form) {
-        CreateForm.LOAN -> navigateToNewLoanApplication(owner)
+        CreateForm.LOAN -> navigateToLoanApplication(clientId = owner)
         CreateForm.GROUP_LOAN -> navigateToGroupLoanApplication(owner)
         CreateForm.SAVINGS ->
             navigateToSavingsApplication(owner, isGroup = saved.draft.ownerKind == "group")

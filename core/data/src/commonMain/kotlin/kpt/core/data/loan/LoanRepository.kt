@@ -75,6 +75,17 @@ interface LoanRepository {
     fun loanProductsStream(scope: CoroutineScope): ScreenDataStream<List<LoanProducts>>
 
     /**
+     * Warm the offline cache with EVERY loan product's application template for this client, so the
+     * whole new-loan wizard — the product choice AND the chosen product's terms (and its required
+     * datatables) — works with no signal for ANY product the officer might pick, not just the one
+     * selected first. Reads the products catalog (`NETWORK_WITH_CACHE`), then fetches + caches each
+     * `(client, product)` template through the per-key template store (same path as [loanTemplate]).
+     * Best-effort: a product whose template read fails is skipped so the rest still cache. Returns
+     * the number of templates successfully warmed.
+     */
+    suspend fun prefetchProductTemplates(clientId: Int): Int
+
+    /**
      * The group-loan template for one (group, product) pair.
      *
      * A suspend one-shot: the create screen asks again each time the officer picks a different

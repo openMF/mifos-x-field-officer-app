@@ -27,6 +27,7 @@ import kpt.core.model.objects.users.UserLocation
 import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.datatable.api.DataTableApi
 import kpt.core.network.mifos.datatable.dto.GetDataTablesResponse
+import kpt.core.network.mifos.datatable.dto.GetEntityDatatableChecksResponse
 import kpt.core.store.datatable.DataTableDataKey
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.SourceOfTruth
@@ -73,6 +74,8 @@ class DataTableRepositoryTest {
     private val api = object : DataTableApi {
         override suspend fun getDatatables(apptable: String?): List<GetDataTablesResponse> = error("not used")
         override suspend fun getTableOf(table: String?): List<DataTable> = error("not used")
+        override suspend fun getEntityDatatableChecks(offset: Int, limit: Int): GetEntityDatatableChecksResponse =
+            error("not used")
         override suspend fun getDataOfDataTable(dataTableName: String, entityId: Int): JsonArray =
             error("reads go through the store")
         override suspend fun getUserPathTracking(userId: Int): List<UserLocation> = error("reads go through the store")
