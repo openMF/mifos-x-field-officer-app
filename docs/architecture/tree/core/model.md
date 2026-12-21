@@ -1992,7 +1992,7 @@ data class DatatableForm(
 ```
 A datatable an officer fills in: its registered name and the fields that take input.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:968</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:984</code></summary>
 
 ```kotlin
     val isSubmitting: Boolean = false,
@@ -2067,7 +2067,7 @@ enum class DatatableFieldError
 ```
 Why a datatable field value is refused.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:970</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:986</code></summary>
 
 ```kotlin
     val datatables: List<DatatableForm> = emptyList(),
@@ -3012,7 +3012,7 @@ data class LoanApplicationInput(
 ```
 A new INDIVIDUAL loan application, as the new-application wizard assembles it.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:100</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:101</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),
@@ -3219,7 +3219,7 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:721</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:737</code></summary>
 
 ```kotlin
 private suspend fun LoanCommandRepository.calculateScheduleWithRetry(

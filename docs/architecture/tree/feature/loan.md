@@ -1,9 +1,9 @@
 # `feature/loan/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 94 tracked files — 66× `.kt`, 24× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 95 tracked files — 67× `.kt`, 24× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**66 Kotlin files** — 12 screen(s), 12 ViewModel(s).
+**67 Kotlin files** — 12 screen(s), 12 ViewModel(s).
 
 Screens: `GroupLoanApplicationScreen`, `LoanApplicationScreen`, `LoanApprovalScreen`, `LoanDisbursementScreen`, `LoanProfileScreen`, `LoanRepaymentScreen`, `LoanRescheduleFormScreen`, `LoanReschedulesScreen`, `LoanScheduleScreen`, `LoanSummaryScreen`, `LoanTransactionsScreen`, `LoanTransferScreen`
 
@@ -40,10 +40,10 @@ the forms are cached with the template.
   be posted after creation.
 * The inputs are drawn by `DatatableFormFields` in `core/ui`. Datatable input is part of the draft.
 
-<!-- api-docs:begin module=feature/loan sha=fc4386041a252a2c0337992fa04de0d9099eef30 -->
+<!-- api-docs:begin module=feature/loan sha=c90110bfeb5b92a7cd294b43644558d1a39c16a2 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `fc4386041a25` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `c90110bfeb5b` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

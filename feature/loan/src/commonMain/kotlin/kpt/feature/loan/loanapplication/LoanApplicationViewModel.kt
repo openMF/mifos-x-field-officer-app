@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -113,8 +114,8 @@ internal class LoanApplicationViewModel(
         // submittedOnDate in its future — which is what made the Schedule step fail to load.
         loadBusinessDate(dashboard)
         // MODIFY opens straight into the pre-filled wizard: read the pending loan, resolve its client
-        // and product, pre-fill the editable terms, then load the product template (which fills the
-        // option defaults). CREATE opens on the product landing instead.
+        // and product, pre-fill the editable terms, then load that product's template. CREATE opens on
+        // the product landing, which warms every product's template as its [products] stream loads.
         if (state.mode == Mode.MODIFY) prefillFromExistingLoan()
     }
 
@@ -180,8 +181,23 @@ internal class LoanApplicationViewModel(
 
     private val productsStream = repository.loanProductsStream(viewModelScope)
 
+    /** CREATE warms every product's template once, when the product catalog first lands (see [products]). */
+    private var productTemplatesWarmed = false
+
     /** The tenant's loan products. Choosing one is what starts the form. */
     val products: StateFlow<ScreenState<List<LoanProductOption>>> = productsStream.state
+        .onEach {
+            // Warm every product's (client, product) template on the SAME stream the picker's list comes
+            // from, the moment the catalog lands — so picking a product is a cache hit, not a network
+            // wait. CREATE only (MODIFY loads just its one product); once per VM; fire-and-forget, so a
+            // warm failure just means the on-pick loadTemplate() fetches that product normally.
+            if (it is ScreenState.Content && !productTemplatesWarmed && state.mode != Mode.MODIFY) {
+                state.clientId.takeIf { c -> c > 0 }?.let { clientId ->
+                    productTemplatesWarmed = true
+                    viewModelScope.launch { repository.prefetchProductTemplates(clientId) }
+                }
+            }
+        }
         .mapContent { products, _ ->
             products.mapNotNull { product ->
                 // A product with no id cannot be applied for, so it is not offered.
