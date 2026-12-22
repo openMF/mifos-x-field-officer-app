@@ -11,7 +11,6 @@ package kpt.core.model.objects.account.loan.reage
 
 import kotlinx.serialization.Serializable
 import kpt.core.model.objects.account.loan.Currency
-import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 
 /** Server template for a loan re-age: field defaults and allowed dropdown options. */
 @Serializable
@@ -55,26 +54,3 @@ data class ReAgeReasonOption(
     /** True when this option is marked mandatory. */
     val mandatory: Boolean? = null,
 )
-
-/** Snapshot of re-age transactions on a loan used to reconcile an unconfirmed submission. */
-data class ReAgeTransactionBaseline(
-    /** Number of re-age transactions observed on the loan. */
-    val count: Int,
-    /** Server transaction IDs for any re-age transactions already present. */
-    val ids: Set<Int>,
-)
-
-/** Captures the re-age transactions currently recorded on this loan. */
-fun LoanWithAssociations.reAgeTransactionBaseline(): ReAgeTransactionBaseline {
-    val reAgeTxs = transactions.orEmpty().filter { it.type?.reAge == true }
-    return ReAgeTransactionBaseline(
-        count = reAgeTxs.size,
-        ids = reAgeTxs.mapNotNull { it.id }.toSet(),
-    )
-}
-
-/** True when this loan now contains a re-age transaction not present in [before]. */
-fun LoanWithAssociations.hasNewReAgeTransactionSince(before: ReAgeTransactionBaseline): Boolean {
-    val after = reAgeTransactionBaseline()
-    return after.count > before.count || (after.ids - before.ids).isNotEmpty()
-}

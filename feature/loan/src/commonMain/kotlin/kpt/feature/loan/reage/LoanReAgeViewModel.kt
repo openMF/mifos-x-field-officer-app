@@ -37,10 +37,6 @@ import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reage.LoanReAgeTemplate
 import kpt.core.model.objects.account.loan.reage.ReAgeInterestHandlingOption
 import kpt.core.model.objects.account.loan.reage.ReAgeReasonOption
-import kpt.core.model.objects.account.loan.reage.ReAgeTransactionBaseline
-import kpt.core.model.objects.account.loan.reage.hasNewReAgeTransactionSince
-import kpt.core.model.objects.account.loan.reage.reAgeTransactionBaseline
-import kpt.core.model.objects.error.isClientRejectionError
 import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.utils.ApiDateFormatter
 import kotlin.time.Clock
@@ -70,8 +66,6 @@ internal class LoanReAgeViewModel(
 
     private val templateStream = repository.reAgeTemplateStream(state.loanId, viewModelScope)
     private val loanStream = repository.loanStream(state.loanId, viewModelScope)
-    private var lastReAgeBaseline: ReAgeTransactionBaseline? = null
-    private var uncertainReAgeBaseline: ReAgeTransactionBaseline? = null
 
     /** Server options and defaults for the re-age form. */
     val template: StateFlow<ScreenState<LoanReAgeTemplate>> = combine(
@@ -137,9 +131,7 @@ internal class LoanReAgeViewModel(
 
     private fun retrySubmit() {
         val failed = state.dialogState as? LoanReAgeState.DialogState.SubmitFailed
-        if (failed?.retryable == true && !state.uncertainSubmitPendingReconcile) {
-            state.draft?.let(::submit)
-        }
+        if (failed?.retryable == true) state.draft?.let(::submit)
     }
 
     private fun handleFormInput(action: LoanReAgeAction) {
@@ -180,27 +172,12 @@ internal class LoanReAgeViewModel(
         val disbursementMillis = loan.timeline?.actualDisbursementDate
             ?.filterNotNull()
             ?.toDateMillis()
-        lastReAgeBaseline = loan.reAgeTransactionBaseline()
-        val uncertainBaseline = uncertainReAgeBaseline
-        val reconciledReAgeCommitted = state.uncertainSubmitPendingReconcile &&
-            uncertainBaseline != null &&
-            loan.hasNewReAgeTransactionSince(uncertainBaseline)
-        val nextState = state.copy(
+        mutableStateFlow.value = state.copy(
             disbursementDateMillis = disbursementMillis,
             loanContextLoaded = true,
             currencyCode = state.currencyCode ?: loan.currency?.code,
             decimalPlaces = state.decimalPlaces ?: loan.currency?.decimalPlaces,
         ).recomputeStartDateError()
-        mutableStateFlow.value = if (reconciledReAgeCommitted) {
-            uncertainReAgeBaseline = null
-            nextState.copy(
-                uncertainSubmitPendingReconcile = false,
-                refreshFailedAfterSubmit = false,
-                dialogState = LoanReAgeState.DialogState.Submitted,
-            )
-        } else {
-            nextState
-        }
     }
 
     private fun applyTemplateDefaults(tpl: LoanReAgeTemplate) {
@@ -334,11 +311,7 @@ internal class LoanReAgeViewModel(
 
     private fun validateAndSubmit() {
         val allErrors = state.allValidationErrors()
-        val canSubmit = state.loanContextLoaded &&
-            !state.uncertainSubmitPendingReconcile &&
-            !state.isSubmitting &&
-            !state.isPreviewing
-        if (canSubmit) {
+        if (state.loanContextLoaded && !state.isSubmitting && !state.isPreviewing) {
             if (allErrors.isNotEmpty()) {
                 mutableStateFlow.value = state.copy(errors = allErrors)
             } else {
@@ -348,8 +321,7 @@ internal class LoanReAgeViewModel(
     }
 
     private fun submit(draft: ReAgeDraft) {
-        if (state.isSubmitting || state.uncertainSubmitPendingReconcile) return
-        val attemptBaseline = lastReAgeBaseline
+        if (state.isSubmitting) return
         mutableStateFlow.value = state.copy(isSubmitting = true, draft = draft, dialogState = null)
 
         viewModelScope.launch {
@@ -369,10 +341,8 @@ internal class LoanReAgeViewModel(
 
             when (val result = commands.reAgeLoan(state.loanId, request)) {
                 is MutationResult.Applied -> {
-                    uncertainReAgeBaseline = null
                     mutableStateFlow.value = state.copy(
                         isSubmitting = false,
-                        uncertainSubmitPendingReconcile = false,
                         refreshFailedAfterSubmit = false,
                         dialogState = LoanReAgeState.DialogState.Submitted,
                     )
@@ -389,27 +359,14 @@ internal class LoanReAgeViewModel(
 
                 is MutationResult.Failed -> {
                     Logger.e(tag = TAG, throwable = result.cause) { "re-age submit failed" }
-                    val confirmedNoWrite = result.rolledBack || result.cause.isClientRejectionError()
-                    if (confirmedNoWrite) {
-                        mutableStateFlow.value = state.copy(
-                            isSubmitting = false,
-                            dialogState = LoanReAgeState.DialogState.SubmitFailed(
-                                msg = result.cause.serverErrorMessage() ?: SUBMIT_FAILED_MSG,
-                                retryable = true,
-                            ),
-                        )
-                    } else {
-                        uncertainReAgeBaseline = attemptBaseline
-                        mutableStateFlow.value = state.copy(
-                            isSubmitting = false,
-                            uncertainSubmitPendingReconcile = true,
-                            dialogState = LoanReAgeState.DialogState.SubmitFailed(
-                                msg = uncertainSubmitMessage(result.cause),
-                                retryable = false,
-                            ),
-                        )
-                        loanStream.retry()
-                    }
+                    mutableStateFlow.value = state.copy(
+                        isSubmitting = false,
+                        dialogState = LoanReAgeState.DialogState.SubmitFailed(
+                            msg = result.cause.serverErrorMessage() ?: SUBMIT_FAILED_MSG,
+                            retryable = false, // non-idempotent write: don't auto-offer retry; refresh and let the user re-check
+                        ),
+                    )
+                    loanStream.retry() // surface the true post-submit loan state
                 }
 
                 is MutationResult.Conflicted -> mutableStateFlow.value = state.copy(
@@ -480,16 +437,6 @@ internal class LoanReAgeViewModel(
         const val OFFLINE_SUBMIT_MSG = "No connection — the loan was not re-aged."
         const val SUBMIT_FAILED_MSG = "Could not re-age this loan."
     }
-}
-
-private const val UNCERTAIN_SUBMIT_MSG =
-    "Connection was lost before confirmation. Check the updated loan schedule before submitting again."
-private const val UNCERTAIN_SUBMIT_NOTE =
-    "Unable to confirm whether the re-age was applied. Check the loan schedule before submitting again."
-
-private fun uncertainSubmitMessage(cause: Throwable): String {
-    val serverMsg = cause.serverErrorMessage()
-    return if (serverMsg != null) "$serverMsg\n$UNCERTAIN_SUBMIT_NOTE" else UNCERTAIN_SUBMIT_MSG
 }
 
 private fun mergeTemplateAndLoanState(
@@ -618,7 +565,6 @@ internal data class LoanReAgeState(
     val previewSchedule: RepaymentSchedule? = null,
     val draft: ReAgeDraft? = null,
     val refreshFailedAfterSubmit: Boolean = false,
-    val uncertainSubmitPendingReconcile: Boolean = false,
     val dialogState: DialogState? = null,
 ) {
     /** True when the four mandatory fields required for a schedule preview are valid. */
@@ -627,7 +573,7 @@ internal data class LoanReAgeState(
 
     /** True when all required validations (including optional enabled transaction amount) pass. */
     val isFormValid: Boolean
-        get() = loanContextLoaded && !uncertainSubmitPendingReconcile && allValidationErrors().isEmpty()
+        get() = loanContextLoaded && allValidationErrors().isEmpty()
 
     sealed interface DialogState {
         data object Submitted : DialogState

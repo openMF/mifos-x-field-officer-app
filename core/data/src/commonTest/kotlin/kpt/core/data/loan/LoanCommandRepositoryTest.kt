@@ -39,8 +39,6 @@ import kpt.core.model.loan.RejectLoanResponseDto
 import kpt.core.model.objects.account.loan.LoanApplicationInput
 import kpt.core.model.objects.account.loan.LoanApproval
 import kpt.core.model.objects.account.loan.RepaymentSchedule
-import kpt.core.model.objects.account.loan.Transaction
-import kpt.core.model.objects.account.loan.Type
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseInput
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.model.objects.account.loan.reage.LoanReAgePreviewRequest
@@ -66,14 +64,12 @@ import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseResponseDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
-import kpt.core.network.mifos.loan.dto.LoanReAgePreviewDto
 import kpt.core.network.mifos.loan.dto.LoanReAgeTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanWithAssociationsDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.SourceOfTruth
 import org.mobilenativefoundation.store.store5.StoreBuilder
-import org.mobilenativefoundation.store.store5.impl.extensions.fresh
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -91,8 +87,6 @@ class LoanCommandRepositoryTest {
     /** The server. Its loan changes only when an endpoint below says so, as Fineract's would. */
     private var online = true
     private var ingestFails = false
-    private var reAgeCommitThenFail: Throwable? = null
-    private var reAgeFailWithoutCommit: Throwable? = null
     private val serverLoans = mutableMapOf(1 to loan(1, principal = 5_000.0), 2 to loan(2, principal = 800.0))
     private val serverReschedules = mutableMapOf(1 to listOf(LoanRescheduleResponse(id = 30, loanId = 1)))
     private val sent = mutableListOf<String>()
@@ -215,21 +209,14 @@ class LoanCommandRepositoryTest {
             dateFormat: String,
             locale: String,
             reAgeInterestHandling: String?,
-        ): LoanReAgePreviewDto {
+        ): RepaymentSchedule {
             sent += "reAgePreview"
-            return LoanReAgePreviewDto(loanTermInDays = numberOfInstallments * 30)
+            return RepaymentSchedule(loanTermInDays = numberOfInstallments * 30)
         }
 
         override suspend fun reAge(loanId: Int, request: LoanReAgeRequest): SaveResponse {
             sent += "reAge"
-            reAgeFailWithoutCommit?.let { throw it }
-            val current = serverLoans.getValue(loanId)
-            val nextTx = Transaction(id = 99, type = Type(reAge = true))
-            serverLoans[loanId] = current.copy(
-                numberOfRepayments = request.numberOfInstallments,
-                transactions = current.transactions.orEmpty() + nextTx,
-            )
-            reAgeCommitThenFail?.let { throw it }
+            serverLoans[loanId] = serverLoans.getValue(loanId).copy(numberOfRepayments = request.numberOfInstallments)
             return SaveResponse(resourceId = 55)
         }
 
@@ -410,47 +397,6 @@ class LoanCommandRepositoryTest {
 
         assertIs<MutationResult.Applied<Unit>>(result)
         assertEquals(12, loans.value.getValue(1).numberOfRepayments)
-    }
-
-    @Test
-    fun reAgeResponseLossAfterCommitReconcilesAndReturnsApplied() = runTest {
-        loanStore.fresh(1)
-        reAgeCommitThenFail = IllegalStateException("Socket timeout after commit")
-
-        val result = commands().reAgeLoan(
-            loanId = 1,
-            request = LoanReAgeRequest(
-                numberOfInstallments = 12,
-                frequencyNumber = 1,
-                frequencyType = "MONTHS",
-                startDate = "16 December 2026",
-                dateFormat = "dd MMMM yyyy",
-                locale = "en",
-            ),
-        )
-
-        assertIs<MutationResult.Applied<Unit>>(result)
-        assertEquals(12, loans.value.getValue(1).numberOfRepayments)
-    }
-
-    @Test
-    fun reAgeFailureWithoutCommitStillReconcilesWithoutFalselyReportingApplied() = runTest {
-        loanStore.fresh(1)
-        reAgeFailWithoutCommit = IllegalStateException("Connection reset")
-
-        val result = commands().reAgeLoan(
-            loanId = 1,
-            request = LoanReAgeRequest(
-                numberOfInstallments = 12,
-                frequencyNumber = 1,
-                frequencyType = "MONTHS",
-                startDate = "16 December 2026",
-                dateFormat = "dd MMMM yyyy",
-                locale = "en",
-            ),
-        )
-
-        assertIs<MutationResult.Failed>(result)
     }
 
     // ---- the gateway's guarantees ----

@@ -23,6 +23,7 @@ import kpt.core.model.loan.CreateGuarantorResponseDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
+import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
@@ -37,7 +38,6 @@ import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseResponseDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
-import kpt.core.network.mifos.loan.dto.LoanReAgePreviewDto
 import kpt.core.network.mifos.loan.dto.LoanReAgeTemplateDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
 
@@ -172,7 +172,7 @@ interface LoanServicingApi {
         @Query("dateFormat") dateFormat: String,
         @Query("locale") locale: String,
         @Query("reAgeInterestHandling") reAgeInterestHandling: String? = null,
-    ): LoanReAgePreviewDto
+    ): RepaymentSchedule
 
     /** Re-ages an active loan. */
     @POST("loans/{loanId}/transactions?command=reAge")

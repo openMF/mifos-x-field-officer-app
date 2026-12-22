@@ -10,7 +10,7 @@
 package kpt.core.network.mifos.loan.mapper
 
 import kotlinx.serialization.json.Json
-import kpt.core.network.mifos.loan.dto.LoanReAgePreviewDto
+import kpt.core.model.objects.account.loan.RepaymentSchedule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -53,7 +53,7 @@ class LoanReAgePreviewMapperTest {
             }
         """.trimIndent()
 
-        val domain = json.decodeFromString<LoanReAgePreviewDto>(raw).toDomain()
+        val domain = json.decodeFromString<RepaymentSchedule>(raw)
 
         assertEquals("USD", domain.currency?.code)
         assertEquals(531, domain.loanTermInDays)

@@ -255,16 +255,10 @@ class LoanReAgeViewModelTest {
     }
 
     @Test
-    fun submitWithTransactionAmountIncludesAmountAndRetryResendsDraft() = runTest(dispatcher) {
-        var attempt = 0
+    fun submitWithTransactionAmountIncludesAmountAndFailedSubmitIsNotRetryable() = runTest(dispatcher) {
         val commands = FakeLoanCommandRepository(
             reAgeResult = {
-                attempt++
-                if (attempt == 1) {
-                    MutationResult.Failed(fineractRejection("Loan cannot be re-aged"), rolledBack = true)
-                } else {
-                    MutationResult.Applied(Unit, synced = true)
-                }
+                MutationResult.Failed(fineractRejection("Loan cannot be re-aged"), rolledBack = true)
             },
         )
         val vm = viewModel(commands = commands)
@@ -278,15 +272,14 @@ class LoanReAgeViewModelTest {
 
         val failed = assertIs<LoanReAgeState.DialogState.SubmitFailed>(vm.stateFlow.value.dialogState)
         assertEquals("Loan cannot be re-aged", failed.msg)
-        assertTrue(failed.retryable)
+        assertFalse(failed.retryable)
+        assertEquals(1, commands.reAges.size)
+        assertEquals(500.0, commands.reAges[0].second.transactionAmount)
 
         vm.actionChannel.trySend(LoanReAgeAction.OnRetrySubmit)
         testScheduler.advanceUntilIdle()
 
-        assertEquals(2, commands.reAges.size)
-        assertEquals(500.0, commands.reAges[0].second.transactionAmount)
-        assertEquals(commands.reAges[0], commands.reAges[1])
-        assertEquals(LoanReAgeState.DialogState.Submitted, vm.stateFlow.value.dialogState)
+        assertEquals(1, commands.reAges.size)
     }
 
     @Test
