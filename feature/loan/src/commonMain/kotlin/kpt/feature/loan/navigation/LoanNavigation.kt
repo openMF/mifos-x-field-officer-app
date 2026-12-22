@@ -31,6 +31,7 @@ import kpt.feature.loan.loanapplication.LoanApplicationScreen
 import kpt.feature.loan.profile.LoanPrimaryAction
 import kpt.feature.loan.profile.LoanProfileScreen
 import kpt.feature.loan.profile.components.LoanProfileActionItem
+import kpt.feature.loan.reage.LoanReAgeScreen
 import kpt.feature.loan.repayment.LoanRepaymentScreen
 import kpt.feature.loan.rescheduleform.LoanRescheduleFormScreen
 import kpt.feature.loan.reschedules.LoanReschedulesScreen
@@ -148,6 +149,14 @@ fun NavController.navigateToLoanReschedules(loanId: Int) = navigate(LoanReschedu
  */
 @Serializable
 data class LoanRescheduleFormRoute(val loanId: Int)
+
+/**
+ * Re-age an active loan's repayment schedule (`MIFOSAC-691`).
+ *
+ * @property loanId the Fineract loan id
+ */
+@Serializable
+data class LoanReAgeRoute(val loanId: Int)
 
 /**
  * The loan-application LIFECYCLE wizard. Reached from the client's loan-accounts list "add account"
@@ -291,6 +300,10 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
         LoanRescheduleFormScreen(onBackPressed = navController::popBackStackSafely)
     }
 
+    composableWithPushTransitions<LoanReAgeRoute> {
+        LoanReAgeScreen(onBackPressed = navController::popBackStackSafely)
+    }
+
     composableWithPushTransitions<GroupLoanApplicationRoute> {
         GroupLoanApplicationScreen(onBackPressed = navController::popBackStackSafely)
     }
@@ -337,6 +350,8 @@ private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, l
             links.openCharges.open(ChargeResource.LOAN, loanId)
         LoanProfileActionItem.Reschedules ->
             navigate(LoanReschedulesRoute(loanId))
+        LoanProfileActionItem.ReAge ->
+            navigate(LoanReAgeRoute(loanId))
         // The GENERIC document list, which is entity-agnostic and already ported —
         // the original passed `Constants.ENTITY_TYPE_LOANS` to the same screen.
         LoanProfileActionItem.Documents ->
@@ -411,6 +426,7 @@ private val PORTED_DETAILS = listOf(
     LoanProfileActionItem.Transactions,
     LoanProfileActionItem.Charges,
     LoanProfileActionItem.Reschedules,
+    LoanProfileActionItem.ReAge,
     LoanProfileActionItem.Documents,
     LoanProfileActionItem.Notes,
     // Folded in from the loan summary when the two screens were unified onto the profile.
@@ -465,6 +481,7 @@ private fun LoanProfileActionItem.entry(links: LoanLinks): FlowEntry = when (thi
     // The loan-application lifecycle triggers (the pending-status gate is applied in the screen).
     LoanProfileActionItem.ModifyApplication -> FlowEntry(AppFeature.LOAN, UserAction.UPDATE)
     LoanProfileActionItem.DeleteApplication -> FlowEntry(AppFeature.LOAN, UserAction.DELETE)
+    LoanProfileActionItem.ReAge -> FlowEntry(AppFeature.LOAN, UserAction.REAGE)
     else -> FlowEntry(AppFeature.LOAN)
 }
 

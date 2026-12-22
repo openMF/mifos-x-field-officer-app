@@ -23,6 +23,7 @@ data class Period(
     var daysInPeriod: Int? = null,
 
     /** The date the amount is due. */
+    @Serializable(with = FineractDateListSerializer::class)
     var dueDate: List<Int>? = null,
 
     /** The fees due for the installment. */
@@ -41,6 +42,7 @@ data class Period(
     var feeChargesWrittenOff: Double? = null,
 
     /** The date this starts from. */
+    @Serializable(with = FineractDateListSerializer::class)
     var fromDate: List<Int>? = null,
 
     /** The interest due. */
@@ -62,6 +64,7 @@ data class Period(
     var interestWrittenOff: Double? = null,
 
     /** The date the installment was fully paid. */
+    @Serializable(with = FineractDateListSerializer::class)
     var obligationsMetOnDate: List<Int>? = null,
 
     /** The penalties due for the installment. */

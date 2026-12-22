@@ -275,7 +275,6 @@ LOAN	LOAN_WITHDRAWAL_UNDO	backlog
 LOAN	MANUAL_INTEREST_REFUND_TRANSACTION	not-in-app	accounting / back-office loan operation
 LOAN	MERCHANTISSUEDREFUND	not-in-app	accounting / back-office loan operation
 LOAN	PAYOUTREFUND	not-in-app	accounting / back-office loan operation
-LOAN	REAGE	planned	MIFOSAC-691
 LOAN	REAMORTIZE	planned	MIFOSAC-692
 LOAN	RECALCULATE	not-in-app	accounting / back-office loan operation
 LOAN	RECOVERGUARANTEES	planned	MIFOSAC-697

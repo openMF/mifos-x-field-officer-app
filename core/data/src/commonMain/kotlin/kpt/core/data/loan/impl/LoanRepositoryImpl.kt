@@ -25,6 +25,7 @@ import kpt.core.model.loan.LoanRepaymentTemplate
 import kpt.core.model.loan.LoanTemplate
 import kpt.core.model.objects.account.loan.loanDisburse.LoanDisburseTemplate
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
+import kpt.core.model.objects.account.loan.reage.LoanReAgeTemplate
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleResponse
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleTemplate
 import kpt.core.model.objects.account.loan.transfer.AccountTransferTemplate
@@ -57,6 +58,8 @@ internal class LoanRepositoryImpl(
     @FromStore(AppStoreIds.DataTables) private val dataTableStore: Store<String, List<DataTable>>,
     @FromStore(AppStoreIds.EntityDatatableChecks)
     private val entityDatatableChecksStore: Store<Unit, List<EntityDatatableCheck>>,
+    @FromStore(AppStoreIds.LoanReAgeTemplates)
+    private val reAgeTemplateStore: Store<Int, LoanReAgeTemplate>,
 ) : LoanRepository {
 
     // NETWORK_WITH_CACHE, not the CACHE_FIRST_SWR default: SWR's read path is
@@ -191,6 +194,17 @@ internal class LoanRepositoryImpl(
 
     override suspend fun loanRescheduleReasons(): LoanRescheduleTemplate? =
         rescheduleTemplateStore.freshOrCached(Unit)
+
+    override fun reAgeTemplateStream(
+        loanId: Int,
+        scope: CoroutineScope,
+    ): ScreenDataStream<LoanReAgeTemplate> = reAgeTemplateStore.asScreenStream(
+        key = loanId,
+        cacheKey = AppCacheKeys.LoanReAgeTemplates.forKey(loanId.toString()),
+        scope = scope,
+        fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+        ttl = AppStoreRegistry.Ttl.LOAN_RE_AGE_TEMPLATES,
+    )
 
     private companion object {
         /** Mirrors the store's sentinel for "no product chosen yet". */

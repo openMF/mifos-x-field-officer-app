@@ -3715,7 +3715,8 @@
 |    |    |    +--- org.jetbrains.compose.ui:ui:1.13.0 (*)
 |    |    |    +--- org.jetbrains.compose.foundation:foundation:1.13.0 (*)
 |    |    |    +--- org.jetbrains.compose.material3:material3:1.13.0 (*)
-|    |    |    \--- org.jetbrains.compose.components:components-resources:1.13.0 (*)
+|    |    |    +--- org.jetbrains.compose.components:components-resources:1.13.0 (*)
+|    |    |    \--- org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0 (*)
 |    |    +--- project ':feature:savings'
 |    |    |    +--- io.insert-koin:koin-bom:4.2.2 (*)
 |    |    |    +--- io.insert-koin:koin-android:4.2.2 (*)

@@ -23,6 +23,8 @@ import kpt.core.model.loan.CreateGuarantorResponseDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
+import kpt.core.model.objects.account.loan.RepaymentSchedule
+import kpt.core.model.objects.account.loan.reage.LoanReAgeRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
@@ -36,6 +38,7 @@ import kpt.core.network.mifos.loan.dto.LoanDisburseRequestDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseResponseDto
 import kpt.core.network.mifos.loan.dto.LoanDisburseTemplateDto
 import kpt.core.network.mifos.loan.dto.LoanOfficerOptionsTemplateDto
+import kpt.core.network.mifos.loan.dto.LoanReAgeTemplateDto
 import kpt.core.network.mifos.loan.dto.LoansPayload
 
 /**
@@ -151,4 +154,30 @@ interface LoanServicingApi {
      */
     @DELETE("loans/{loanId}")
     suspend fun deleteLoanApplication(@Path("loanId") loanId: Int): SaveResponse
+
+    /** Reads the re-age template of a loan: allowed frequency, interest handling and reason options. */
+    @GET("loans/{loanId}/transactions/template?command=reAge")
+    suspend fun getReAgeTemplate(
+        @Path("loanId") loanId: Int,
+    ): LoanReAgeTemplateDto
+
+    /** Previews the repayment schedule for a proposed loan re-age without persisting changes. */
+    @GET("loans/{loanId}/transactions/reage-preview")
+    suspend fun getReAgePreview(
+        @Path("loanId") loanId: Int,
+        @Query("frequencyNumber") frequencyNumber: Int,
+        @Query("frequencyType") frequencyType: String,
+        @Query("startDate") startDate: String,
+        @Query("numberOfInstallments") numberOfInstallments: Int,
+        @Query("dateFormat") dateFormat: String,
+        @Query("locale") locale: String,
+        @Query("reAgeInterestHandling") reAgeInterestHandling: String? = null,
+    ): RepaymentSchedule
+
+    /** Re-ages an active loan. */
+    @POST("loans/{loanId}/transactions?command=reAge")
+    suspend fun reAge(
+        @Path("loanId") loanId: Int,
+        @Body request: LoanReAgeRequest,
+    ): SaveResponse
 }

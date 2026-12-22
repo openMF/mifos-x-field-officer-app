@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
@@ -71,10 +72,18 @@ internal class LoanProfileViewModel(
 
     private val stream = repository.loanStream(loanId, viewModelScope)
 
+    private var latestProfileStatus: LoanProfileStatus = LoanProfileStatus.UNKNOWN
+
     val loan: StateFlow<ScreenState<LoanWithAssociations>> = stream.state
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     init {
+        stream.state
+            .onEach { state ->
+                latestProfileStatus = (state as? ScreenState.Content)?.data?.status.toProfileStatus()
+            }
+            .launchIn(viewModelScope)
+
         // Home's "Recently opened": record this visit once, when the record first loads.
         loan.filterIsInstance<ScreenState.Content<LoanWithAssociations>>().take(1)
             .onEach { content ->
@@ -97,6 +106,11 @@ internal class LoanProfileViewModel(
         .mapContent { loan, _ -> loan.status.toProfileStatus() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
+    /** True only when the loaded loan is active, enabling the Re-Age option. */
+    val isReAgeEnabled: StateFlow<Boolean> = status
+        .map { (it as? ScreenState.Content)?.data == LoanProfileStatus.ACTIVE }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), false)
+
     override fun handleAction(action: LoanProfileAction) {
         when (action) {
             LoanProfileAction.NavigateBack -> sendEvent(LoanProfileEvent.NavigateBack)
@@ -105,8 +119,11 @@ internal class LoanProfileViewModel(
             // offline, and showed "details not found" instead.
             LoanProfileAction.OnRetry -> stream.retry()
 
-            is LoanProfileAction.OnDetailItemClick ->
-                sendEvent(LoanProfileEvent.OpenDetail(action.item, loanId))
+            is LoanProfileAction.OnDetailItemClick -> {
+                if (action.item != LoanProfileActionItem.ReAge || latestProfileStatus == LoanProfileStatus.ACTIVE) {
+                    sendEvent(LoanProfileEvent.OpenDetail(action.item, loanId))
+                }
+            }
 
             LoanProfileAction.OnAccountClick ->
                 sendEvent(LoanProfileEvent.OpenAccountDetails(loanId))
