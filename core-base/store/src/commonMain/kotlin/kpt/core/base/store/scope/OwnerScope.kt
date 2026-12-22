@@ -24,4 +24,7 @@ package kpt.core.base.store.scope
  * the source-of-truth read per owner: a different signed-in user reads a different cache entry and
  * can never observe the previous user's rows.
  */
-data class OwnerScope(val ownerId: Long?)
+data class OwnerScope(
+    /** The owner id (here a Fineract `officeId`); `null` means UNSCOPED — the whole set (an office/admin principal). */
+    val ownerId: Long?,
+)
