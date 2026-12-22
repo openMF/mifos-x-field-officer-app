@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 457 Kotlin files, 13 test files
+> **Measured:** 457 Kotlin files, 12 test files
 
 ## Principal types
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=3d547bb53aabb83020930bdfc87f577d28752117 -->
+<!-- api-docs:begin module=core/model sha=647c001a9e2920aa339f909282177b2d9a4c350e -->
 ## API reference
 
-_Generated from `core/model` at tree `3d547bb53aab` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `647c001a9e29` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -2660,7 +2660,7 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:257</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:244</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -2941,6 +2941,29 @@ Created by nellyk on 2/21/2016.
 ```
 
 </details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/FineractDateListSerializer.kt`
+
+```kotlin
+object FineractDateListSerializer : JsonTransformingSerializer<List<Int>>(
+```
+Normalizes Fineract date fields that arrive as either `[year, month, day]` arrays or `"yyyy-MM-dd"` ISO strings into a `List<Int>`.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/Period.kt:26</code></summary>
+
+```kotlin
+
+    /** The date the amount is due. */
+    @Serializable(with = FineractDateListSerializer::class)
+    var dueDate: List<Int>? = null,
+
+    /** The fees due for the installment. */
+    var feeChargesDue: Double? = null,
+```
+
+</details>
+
+- `val parts = element.content.split('-').mapNotNull { it.toIntOrNull() }`
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/InterestCalculationPeriodType.kt`
 
@@ -3591,7 +3614,7 @@ data class LoanReAgePreviewRequest(
 ```
 Query parameters for previewing a re-aged loan repayment schedule via `GET loans/{loanId}/transactions/reage-preview`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:295</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:272</code></summary>
 
 ```kotlin
     }
@@ -3612,7 +3635,7 @@ data class LoanReAgeRequest(
 ```
 Request body for `POST loans/{loanId}/transactions?command=reAge`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:356</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:328</code></summary>
 
 ```kotlin
 
@@ -3684,35 +3707,6 @@ One re-age reason choice offered by a template.
 ```
 
 </details>
-
-```kotlin
-data class ReAgeTransactionBaseline(
-```
-Snapshot of re-age transactions on a loan used to reconcile an unconfirmed submission.
-
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/reage/LoanReAgeViewModel.kt:73</code></summary>
-
-```kotlin
-    private val templateStream = repository.reAgeTemplateStream(state.loanId, viewModelScope)
-    private val loanStream = repository.loanStream(state.loanId, viewModelScope)
-    private var lastReAgeBaseline: ReAgeTransactionBaseline? = null
-    private var uncertainReAgeBaseline: ReAgeTransactionBaseline? = null
-
-    /** Server options and defaults for the re-age form. */
-    val template: StateFlow<ScreenState<LoanReAgeTemplate>> = combine(
-```
-
-</details>
-
-```kotlin
-fun LoanWithAssociations.reAgeTransactionBaseline(): ReAgeTransactionBaseline
-```
-Captures the re-age transactions currently recorded on this loan.
-
-```kotlin
-fun LoanWithAssociations.hasNewReAgeTransactionSince(before: ReAgeTransactionBaseline): Boolean
-```
-True when this loan now contains a re-age transaction not present in `before`.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/objects/account/loan/reschedules/LoanRescheduleApprovalRequest.kt`
 
@@ -5237,12 +5231,6 @@ Parses Fineract error responses into `AppError` — the ONE place a server error
 - `fun parse(body: String): AppError?` — The `AppError` in `body` — a bare JSON body, or text that contains one after Ktor's prefix.
 - `val json = extractJsonObject(body) ?: return null`
 - `fun parse(error: Throwable?): AppError? =` — The `AppError` carried by `error` or by one of its causes — a repository that wraps the transport exception does not hide the server's answer.
-- `fun isClientRejection(error: Throwable?): Boolean` — True when `error` is a confirmed pre-commit HTTP 4xx rejection from Fineract (for example `400`, `401`, `403`, `404`, or `422`) carrying a Fineract `AppError` body.
-- `val parsed = parse(error)`
-- `val bodyCode = parsed?.httpStatusCode?.trim()?.toIntOrNull()`
-- `val causes = generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).toList()`
-- `val hasServerError = causes.any { cause ->`
-- `val code = cause.message`
 - `val bodyStart = text.indexOf(KTOR_BODY_MARKER).let { if (it < 0) 0 else it }`
 - `val start = text.indexOf('{', bodyStart)`
 - `val end = text.lastIndexOf('}')`
@@ -5256,25 +5244,6 @@ The text to show an officer: the per-field `AppError.errors` messages (they say 
 fun Throwable?.serverErrorMessage(): String? = ServerErrorParser.parse(this)?.userMessage
 ```
 The server's user-facing message for this failure, or null when it sent none — in which case show the screen's own generic copy, never this throwable's `message` (a diagnostic, not copy).
-
-<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:326</code></summary>
-
-```kotlin
-)
-
-private fun Throwable.httpStatus(): Int? = when (val category = categorize(this)) {
-    is ErrorCategory.ClientError -> category.httpCode
-    is ErrorCategory.Server -> category.httpCode
-    else -> null
-}
-```
-
-</details>
-
-```kotlin
-fun Throwable?.isClientRejectionError(): Boolean = ServerErrorParser.isClientRejection(this)
-```
-True when this failure is a confirmed pre-commit Fineract 4xx rejection; false for network drops, timeouts, 5xx errors, or untyped failures where the server may have committed the write.
 
 <details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:326</code></summary>
 
@@ -10493,5 +10462,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_510 type(s), 77 function(s)/property(ies); 560 carry KDoc at source; 2 authored example(s); 498 live call site(s)._
+_510 type(s), 69 function(s)/property(ies); 556 carry KDoc at source; 2 authored example(s); 497 live call site(s)._
 <!-- api-docs:end -->

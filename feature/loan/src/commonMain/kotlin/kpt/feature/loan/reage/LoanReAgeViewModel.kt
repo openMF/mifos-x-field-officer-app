@@ -363,7 +363,8 @@ internal class LoanReAgeViewModel(
                         isSubmitting = false,
                         dialogState = LoanReAgeState.DialogState.SubmitFailed(
                             msg = result.cause.serverErrorMessage() ?: SUBMIT_FAILED_MSG,
-                            retryable = false, // non-idempotent write: don't auto-offer retry; refresh and let the user re-check
+                            // Non-idempotent write: don't auto-offer retry; refresh and let the user re-check.
+                            retryable = false,
                         ),
                     )
                     loanStream.retry() // surface the true post-submit loan state
