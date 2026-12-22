@@ -44,6 +44,17 @@ interface ClientDao :
     @Query("SELECT * FROM Client WHERE groupId = :groupId")
     fun getClientsByGroupId(groupId: Int): Flow<List<ClientEntity>>
 
+    /**
+     * Observes the `Client` rows in office `officeId` — the records-scoping read path.
+     *
+     * `officeId` is the dimension Fineract data-scopes a user's records by, and the `/clients` list
+     * carries it on every row, so this narrows the cached roster to the signed-in user's office (see
+     * `SignedInOwner` → `OwnerScope(officeId)`). An unscoped principal reads the whole set via
+     * [getAllClients] instead. No index (one user's roster on-device); a full scan is cheap.
+     */
+    @Query("SELECT * FROM Client WHERE officeId = :officeId")
+    fun getClientsByOfficeId(officeId: Int): Flow<List<ClientEntity>>
+
     /** Observes the `Client` row whose `id` is `clientId`. */
     @Query("SELECT * FROM Client WHERE id = :clientId LIMIT 1")
     fun getClientByClientId(clientId: Int): Flow<ClientEntity?>

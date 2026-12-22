@@ -29,10 +29,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,9 +40,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.serialization.Serializable
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
-import kpt.core.base.store.screen.combineScreenStates
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
@@ -55,16 +51,16 @@ import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.FileKitUtil
 import kpt.core.data.client.ClientCommandRepository
 import kpt.core.data.client.ClientRepository
-import kpt.core.data.office.OfficeRepository
-import kpt.core.data.staff.StaffRepository
+import kpt.core.data.session.SessionRepository
 import kpt.core.model.client.ClientPayload
+import kpt.core.model.client.ClientsTemplate
 import kpt.core.model.client.Options
 import kpt.core.model.datatable.DataTable
 import kpt.core.model.draft.CreateForm
 import kpt.core.model.objects.clients.Address
 import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.objects.noncoreobjects.DocumentUpload
-import kpt.core.model.staff.Staff
+import kpt.core.model.objects.users.User
 import kpt.core.model.utils.ApiDateFormatter
 import kpt.core.ui.util.getMimeTypeFromPlatformFile
 import kotlin.time.Clock
@@ -197,13 +193,16 @@ import kotlin.time.ExperimentalTime
 @OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
 internal class CreateNewClientViewModel(
     clients: ClientRepository,
-    offices: OfficeRepository,
-    private val staff: StaffRepository,
     private val commands: ClientCommandRepository,
     drafts: FormDraftRepository,
+    private val sessionRepository: SessionRepository,
 ) : BaseViewModel<CreateNewClientState, CreateNewClientEvent, CreateNewClientAction>(
     CreateNewClientState(),
 ) {
+
+    init {
+        seedSignedInOfficer()
+    }
 
     /** A create that did not land is kept here — resumable on this form, listed in Sync & Drafts. */
     private val draft = FormDraftSlot(
@@ -227,7 +226,6 @@ internal class CreateNewClientViewModel(
     }
 
     private val templateStream = clients.clientsTemplateStream(viewModelScope)
-    private val officesStream = offices.officesStream(viewModelScope)
     private val addressConfigStream = clients.addressConfigurationStream(viewModelScope)
     private val addressTemplateStream = clients.addressTemplateStream(viewModelScope)
 
@@ -251,21 +249,19 @@ internal class CreateNewClientViewModel(
      * form back over the error. Office is mandatory on the payload, so it is a prerequisite here
      * rather than a race.
      */
-    val form: StateFlow<ScreenState<CreateClientForm>> = combineScreenStates(
-        templateStream.state,
-        officesStream.state,
-    ) { template, officeList ->
-        CreateClientForm(
-            genders = template.genderOptions.orEmpty().toOptions(sorted = false),
-            clientTypes = template.clientTypeOptions.orEmpty().toOptions(),
-            classifications = template.clientClassificationOptions.orEmpty().toOptions(),
-            serverActivationDate = template.activationDate.toPickerMillis(),
-            dataTables = template.dataTables.orEmpty().withEntryColumns(),
-            offices = officeList
-                .map { ClientOption(id = it.id, label = it.name.orEmpty()) }
-                .sortedBy { it.label },
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val form: StateFlow<ScreenState<CreateClientForm>> = templateStream.state
+        .mapContent { template, _ ->
+            CreateClientForm(
+                genders = template.genderOptions.orEmpty().toOptions(sorted = false),
+                clientTypes = template.clientTypeOptions.orEmpty().toOptions(),
+                classifications = template.clientClassificationOptions.orEmpty().toOptions(),
+                serverActivationDate = template.activationDate.toPickerMillis(),
+                dataTables = template.dataTables.orEmpty().withEntryColumns(),
+                offices = template.officeOptions.orEmpty()
+                    .map { ClientOption(id = it.id, label = it.name) }
+                    .sortedBy { it.label },
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * The address block's options, or `null` when the tenant has the address module off.
@@ -304,48 +300,58 @@ internal class CreateNewClientViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), null)
 
     /**
-     * One [ScreenDataStream] per office id the officer has visited.
-     *
-     * `staffStream` is keyed by office, so a new stream is needed each time the office changes.
-     * Memoised rather than rebuilt: every stream `stateIn`s on `viewModelScope`, so re-creating one
-     * per selection would accumulate live collectors for the lifetime of the screen. Re-selecting
-     * an office also then shows its staff immediately.
+     * The staff the officer can assign — straight from the client template (`staffOptions`), exactly
+     * like the Mifos web Create Client form, rather than a separate per-office fetch. The signed-in
+     * officer is pre-selected by [seedSignedInOfficer]. A staff row with no id cannot be sent, so it
+     * is dropped.
      */
-    private val staffStreams = mutableMapOf<Int, ScreenDataStream<List<Staff>>>()
-
-    private fun staffStreamFor(officeId: Int): ScreenDataStream<List<Staff>> =
-        staffStreams.getOrPut(officeId) { staff.staffStream(officeId, viewModelScope) }
+    val staffOptions: StateFlow<ScreenState<List<ClientOption>>> = templateStream.state
+        .mapContent { template, _ ->
+            template.staffOptions.orEmpty()
+                .filter { it.id > 0 }
+                .map { ClientOption(id = it.id, label = it.displayName) }
+                .sortedBy { it.label }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
-     * The chosen office's staff.
-     *
-     * `ScreenState.Empty` is meaningful here and the screen renders it as "this office has no loan
-     * officers" — the message the original showed, but only when it is true. Before an office is
-     * chosen there is nothing to load, so the flow sits at `Empty` and the screen keeps the
-     * dropdown disabled on `state.choice(OFFICE) == null`.
+     * Pre-select the signed-in officer's own office and staff — as the Mifos web Create Client form
+     * does from the client template. Without it a client created in the natural flow is filed with
+     * `staffId = null` (unassigned) and never appears in the officer's own staff-scoped roster.
+     * Mirrors the loan-application seed: read each source's `.state` once and fold into the form,
+     * never through the action handler. Fills blanks only — a manual pick wins, and an admin with no
+     * staff link (`staffId == null`) gets only the office default.
      */
-    val staffOptions: StateFlow<ScreenState<List<ClientOption>>> = stateFlow
-        .map { it.choice(CreateClientField.OFFICE)?.id }
-        .distinctUntilChanged()
-        .flatMapLatest { officeId ->
-            if (officeId == null) {
-                flowOf<ScreenState<List<ClientOption>>>(ScreenState.Empty)
-            } else {
-                staffStreamFor(officeId).state.mapContent { list, _ ->
-                    list
-                        // A staff member with no id cannot be sent, so it is not offered — the
-                        // same `mapNotNull` guard the savings application port applies to products.
-                        .mapNotNull { member ->
-                            ClientOption(
-                                id = member.id ?: return@mapNotNull null,
-                                label = member.displayName.orEmpty(),
-                            )
-                        }
-                        .sortedBy { it.label }
+    private fun seedSignedInOfficer() {
+        viewModelScope.launch {
+            val user = sessionRepository.sessionStream(viewModelScope).state
+                .firstOrNull { it is ScreenState.Content }
+                ?.let { (it as ScreenState.Content<User>).data }
+                ?.takeIf { it.userId > 0 } ?: return@launch
+            val template = templateStream.state
+                .firstOrNull { it is ScreenState.Content }
+                ?.let { (it as ScreenState.Content<ClientsTemplate>).data } ?: return@launch
+
+            val office = template.officeId.takeIf { it > 0 }
+                ?.let { id -> template.officeOptions?.firstOrNull { it.id == id } }
+                ?.let { ClientOption(it.id, it.name) }
+            val staff = user.staffId?.toInt()?.takeIf { it > 0 }
+                ?.let { id -> template.staffOptions?.firstOrNull { it.id == id } }
+                ?.let { ClientOption(it.id, it.displayName) }
+
+            val defaults = buildMap {
+                if (office != null && CreateClientField.OFFICE !in state.choices) {
+                    put(CreateClientField.OFFICE, office)
+                }
+                if (staff != null && CreateClientField.STAFF !in state.choices) {
+                    put(CreateClientField.STAFF, staff)
                 }
             }
+            if (defaults.isNotEmpty()) {
+                mutableStateFlow.value = state.copy(choices = state.choices + defaults)
+            }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Empty)
+    }
 
     override fun handleAction(action: CreateNewClientAction) {
         when (action) {
@@ -422,15 +428,12 @@ internal class CreateNewClientViewModel(
     }
 
     private fun retryAll() {
+        // Office and staff now ride on the client template, so retrying it reloads them too.
         templateStream.retry()
-        officesStream.retry()
         // Retried too: a failed address read is silently a disabled address block, so this
         // is the only way back from one.
         addressConfigStream.retry()
         addressTemplateStream.retry()
-        // And the chosen office's staff, if one has been chosen — the original's retry
-        // reloaded the template and the offices and left the staff read with no way back.
-        state.choice(CreateClientField.OFFICE)?.id?.let { staffStreamFor(it).retry() }
     }
 
     private fun openImagePicker() {
@@ -453,21 +456,9 @@ internal class CreateNewClientViewModel(
             ?: sendEvent(CreateNewClientEvent.NavigateBack)
     }
 
-    /**
-     * Choosing an office clears the staff choice.
-     *
-     * A loan officer belongs to one office, so a staff member selected under the previous office is
-     * not merely stale — sending it files the client against a loan officer who does not work
-     * there. The original left `selectedStaffId` untouched across an office change.
-     */
     private fun onOptionSelected(action: CreateNewClientAction.OnOptionSelected) {
-        val cleared = if (action.field == CreateClientField.OFFICE) {
-            state.choices - CreateClientField.STAFF
-        } else {
-            state.choices
-        }
         mutableStateFlow.value = state.copy(
-            choices = cleared + (action.field to action.option),
+            choices = state.choices + (action.field to action.option),
             errors = state.errors - action.field,
         )
     }

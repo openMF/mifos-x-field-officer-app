@@ -19,10 +19,15 @@ import kpt.core.store.config.AppCacheKeys
 import org.mobilenativefoundation.store.store5.Store
 
 /**
- * Keyed reads for staff with no table of their own — cached through the shared read cache so the
- * last-known answer still renders with no signal.
+ * Staff reference catalogues — the all-staff and field-staff-for-office lists used for assignment
+ * (e.g. choosing a loan officer). Cached through the shared read cache, with no table of their own,
+ * so the last-known answer still renders with no signal. Reference data, never the officer's own
+ * records (see the per-store `owner-scope: global` notes). Named for the `*CatalogStores` convention
+ * (LoanCatalogStores / SavingsCatalogStores / ClientCatalogStores), not a versioned `*2` file.
  */
 
+// owner-scope: global -- staff reference list (assignment dropdowns), not the officer's own records;
+// cached through the shared read cache with no table of its own, server-scoped by office, logout-purged.
 @StoreProvider(id = "staffAllStaff", ttl = "12h")
 @CacheKey(fn = "forKey", key = "staffAllStaff:{key}", params = ["key:String"])
 fun provideAllStaffStore(
@@ -35,6 +40,8 @@ fun provideAllStaffStore(
 )
 
 /** Store reading the field staff for office. */
+// owner-scope: global -- staff reference list (assignment dropdowns), not the officer's own records;
+// cached through the shared read cache with no table of its own, server-scoped by office, logout-purged.
 @StoreProvider(id = "staffFieldStaffForOffice", ttl = "12h")
 @CacheKey(fn = "forKey", key = "staffFieldStaffForOffice:{key}", params = ["key:String"])
 fun provideFieldStaffForOfficeStore(

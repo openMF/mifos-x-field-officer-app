@@ -33,6 +33,7 @@ private data class StoreSpec(
     val qualifier: String,
     val ttl: String,
     val logout: Boolean,
+    val ownerScoped: Boolean,
     val pkg: String,
     val providerFqn: String,
     val providerName: String,
@@ -117,6 +118,20 @@ class StoreProviderProcessor(
         val qualifier = a.str("qualifier").ifEmpty { id.replaceFirstChar { it.uppercaseChar() } }
         val logout = a.arguments.firstOrNull { it.name?.asString() == "logout" }?.value as? Boolean ?: true
 
+        // scope = Owner (default Global). The arg is an enum reference, so its toString may be the
+        // entry name or a fully-qualified path — compare the last segment. An owner-scoped store MUST
+        // be purged on sign-out, else the previous owner's rows survive on a shared device; reject the
+        // incoherent combination as a build error rather than binding an un-purged owner-scoped store.
+        val ownerScoped = a.str("scope").substringAfterLast('.') == "Owner"
+        if (ownerScoped && !logout) {
+            logger.error(
+                "@StoreProvider(scope = Owner) requires logout = true — an owner-scoped read store " +
+                    "must be purged on sign-out, or the previous owner's rows survive on a shared device",
+                fn,
+            )
+            return null
+        }
+
         // The payoff: dependencies are READ from the signature, never restated.
         // A `@FromQualifier("x")` parameter resolves by name, like a data-ksp dependency — so a store can
         // fetch from the self-service binding of an API served by several access points.
@@ -134,7 +149,7 @@ class StoreProviderProcessor(
             null
         } else {
             StoreSpec(
-                id = id, qualifier = qualifier, ttl = ttl, logout = logout, pkg = pkg,
+                id = id, qualifier = qualifier, ttl = ttl, logout = logout, ownerScoped = ownerScoped, pkg = pkg,
                 providerFqn = fn.qualifiedName?.asString().orEmpty(),
                 providerName = fn.simpleName.asString(), deps = deps, keys = keys,
             )
@@ -357,6 +372,12 @@ class StoreProviderProcessor(
             add("org.koin.core.module.Module")
             add("org.koin.dsl.module")
             if (specs.any { s -> s.deps.any { !it.second.isNullOrBlank() } }) add("org.koin.core.qualifier.named")
+            // scope = Owner stores are bound behind the records-scoping decorator, UNDER the `Store`
+            // supertype (an explicit `single<Store<Unit, *>>`) so qualifier lookups still resolve.
+            if (specs.any { it.ownerScoped }) {
+                add("kpt.core.base.store.scope.OwnerScopedStore")
+                add("org.mobilenativefoundation.store.store5.Store")
+            }
         }.filter { it.isNotBlank() }.distinct().sorted()
 
         val sb = StringBuilder()
@@ -375,7 +396,7 @@ class StoreProviderProcessor(
         sb.append("val GeneratedStoreBindings: Module = module {\n")
         specs.forEach { s ->
             val args = s.deps.joinToString(", ") { (name, qualifier) -> storeDependencyArg(name, qualifier) }
-            sb.append("    single(AppStoreRegistry.${s.qualifier}) { ${s.providerName}($args) }\n")
+            sb.append("    ").append(storeBindingLine(s.qualifier, s.providerName, args, s.ownerScoped)).append("\n")
         }
         if (purged.isNotEmpty()) {
             sb.append("\n    single(createdAtStart = true) {\n")
@@ -412,3 +433,27 @@ class StoreProviderProcessorProvider : SymbolProcessorProvider {
  */
 internal fun storeDependencyArg(name: String, qualifier: String?): String =
     if (qualifier.isNullOrBlank()) "$name = get()" else "$name = get(named(\"$qualifier\"))"
+
+/**
+ * The generated Koin `single` for one `@StoreProvider`.
+ *
+ * A `Global` store binds its provider's result directly. An `ownerScoped` store (`scope = Owner`) is
+ * wrapped in `OwnerScopedStore(owner = get(), byOwner = <provider>(...))`: store-ksp injects the
+ * fork's `CurrentOwner` and presents the inner `Store<OwnerScope, T>` as the `Store<Unit, T>` features
+ * consume — the records-scoping is default, out-of-box, and written in exactly one place. The logout
+ * purge is unchanged: `register(get(<qualifier>))` resolves the wrapper, whose `clear()` wipes every
+ * owner's rows.
+ */
+internal fun storeBindingLine(qualifier: String, providerName: String, args: String, ownerScoped: Boolean): String {
+    val provided = "$providerName($args)"
+    // An owner-scoped store is bound with an EXPLICIT `Store<Unit, *>` type, not inferred. Koin infers
+    // a `single { }` binding's type from the lambda's return expression; `OwnerScopedStore(...)` would
+    // register under the concrete `OwnerScopedStore`, so a consumer's `get<Store<Unit, …>>(qualifier)`
+    // — including the generated logout-purge `register(get(qualifier))` — finds no `Store`. A `Global`
+    // store needs no annotation here because the provider's own return type already IS that `Store`.
+    return if (ownerScoped) {
+        "single<Store<Unit, *>>(AppStoreRegistry.$qualifier) { OwnerScopedStore(owner = get(), byOwner = $provided) }"
+    } else {
+        "single(AppStoreRegistry.$qualifier) { $provided }"
+    }
+}

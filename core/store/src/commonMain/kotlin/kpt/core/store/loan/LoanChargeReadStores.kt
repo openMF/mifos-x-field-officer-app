@@ -20,10 +20,12 @@ import kpt.core.store.config.AppCacheKeys
 import org.mobilenativefoundation.store.store5.Store
 
 /**
- * Keyed reads for loan with no table of their own — cached through the shared read cache so the
- * last-known answer still renders with no signal.
+ * The charges on a loan — the loan's own charge list and the paged charge list. Keyed reads with no
+ * table of their own, cached through the shared read cache so the last-known answer still renders
+ * with no signal.
  */
 
+/** Store reading the list of loan charges. */
 @StoreProvider(id = "loanGetListOfLoanCharges", ttl = "12h")
 @CacheKey(fn = "forKey", key = "loanGetListOfLoanCharges:{key}", params = ["key:String"])
 fun provideGetListOfLoanChargesStore(

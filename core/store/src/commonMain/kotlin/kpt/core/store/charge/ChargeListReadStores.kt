@@ -20,8 +20,9 @@ import kpt.core.store.config.AppCacheKeys
 import org.mobilenativefoundation.store.store5.Store
 
 /**
- * Keyed reads for charge with no table of their own — cached through the shared read cache so the
- * last-known answer still renders with no signal.
+ * Reading the charges on a resource (loan / client / savings) — the paged list, the other-account
+ * list, and a single charge. Keyed reads with no table of their own, cached through the shared read
+ * cache so the last-known answer still renders with no signal.
  */
 
 /** Addresses one `getListOfPagingCharges` read. */

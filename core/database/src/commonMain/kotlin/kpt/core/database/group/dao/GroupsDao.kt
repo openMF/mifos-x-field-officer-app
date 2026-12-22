@@ -46,6 +46,16 @@ interface GroupsDao :
     @Query("SELECT * FROM GroupTable")
     fun getAllGroups(): Flow<List<GroupEntity>>
 
+    /**
+     * Observes the `GroupTable` rows for one office — the signed-in officer's roster scope.
+     *
+     * Read by the owner-scoped `groups` store (`@StoreProvider(scope = Owner)`): it narrows the cached
+     * roster to the officer's office (the dimension Fineract scopes by) as defense-in-depth with the
+     * logout purge. A null owner id falls back to [getAllGroups] (the unscoped principal).
+     */
+    @Query("SELECT * FROM GroupTable WHERE officeId = :officeId")
+    fun getGroupsByOfficeId(officeId: Int): Flow<List<GroupEntity>>
+
     /** Reads one page of groups. */
     @Query("SELECT * FROM GroupTable LIMIT :limit OFFSET :offset")
     suspend fun getAllGroups(offset: Int, limit: Int): List<GroupEntity>

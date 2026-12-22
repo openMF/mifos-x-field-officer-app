@@ -62,6 +62,16 @@ interface CenterDao {
     @Query("SELECT * FROM Center")
     fun readAllCenters(): Flow<List<CenterEntity>>
 
+    /**
+     * Observes the `Center` rows for one office — the signed-in officer's roster scope.
+     *
+     * Read by the owner-scoped `centers` store (`@StoreProvider(scope = Owner)`): it narrows the cached
+     * roster to the officer's office (the dimension Fineract scopes by) as defense-in-depth with the
+     * logout purge. A null owner id falls back to [readAllCenters] (the unscoped principal).
+     */
+    @Query("SELECT * FROM Center WHERE officeId = :officeId")
+    fun getCentersByOfficeId(officeId: Int): Flow<List<CenterEntity>>
+
     /** Observes the `CenterPayload` rows. */
     @Query("SELECT * FROM CenterPayload")
     fun readAllCenterPayload(): Flow<List<CenterPayloadEntity>>
