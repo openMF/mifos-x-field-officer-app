@@ -94,6 +94,22 @@ class StoreProviderProcessor(
     private fun KSAnnotation.str(name: String): String =
         arguments.firstOrNull { it.name?.asString() == name }?.value?.toString().orEmpty()
 
+    // scope = Owner — the arg is an enum reference whose toString may be the entry name or a FQ path.
+    private fun KSAnnotation.isOwnerScoped(): Boolean = str("scope").substringAfterLast('.') == "Owner"
+
+    /** An owner-scoped read store MUST be purged on sign-out; logs the breach and returns whether it breached. */
+    private fun rejectIfOwnerScopedUnpurged(ownerScoped: Boolean, logout: Boolean, fn: KSFunctionDeclaration): Boolean {
+        val breached = ownerScoped && !logout
+        if (breached) {
+            logger.error(
+                "@StoreProvider(scope = Owner) requires logout = true — an owner-scoped read store " +
+                    "must be purged on sign-out, or the previous owner's rows survive on a shared device",
+                fn,
+            )
+        }
+        return breached
+    }
+
     private fun toSpec(fn: KSFunctionDeclaration): StoreSpec? {
         val a = ann(fn, "StoreProvider").firstOrNull()
         val id = a?.str("id").orEmpty()
@@ -118,19 +134,11 @@ class StoreProviderProcessor(
         val qualifier = a.str("qualifier").ifEmpty { id.replaceFirstChar { it.uppercaseChar() } }
         val logout = a.arguments.firstOrNull { it.name?.asString() == "logout" }?.value as? Boolean ?: true
 
-        // scope = Owner (default Global). The arg is an enum reference, so its toString may be the
-        // entry name or a fully-qualified path — compare the last segment. An owner-scoped store MUST
-        // be purged on sign-out, else the previous owner's rows survive on a shared device; reject the
-        // incoherent combination as a build error rather than binding an un-purged owner-scoped store.
-        val ownerScoped = a.str("scope").substringAfterLast('.') == "Owner"
-        if (ownerScoped && !logout) {
-            logger.error(
-                "@StoreProvider(scope = Owner) requires logout = true — an owner-scoped read store " +
-                    "must be purged on sign-out, or the previous owner's rows survive on a shared device",
-                fn,
-            )
-            return null
-        }
+        // scope = Owner (default Global); see `isOwnerScoped`. An owner-scoped store MUST be purged on
+        // sign-out (else the previous owner's rows survive on a shared device) — the incoherent
+        // combination is logged + folded into the final guard below so it is never bound.
+        val ownerScoped = a.isOwnerScoped()
+        val ownerScopedNotPurged = rejectIfOwnerScopedUnpurged(ownerScoped, logout, fn)
 
         // The payoff: dependencies are READ from the signature, never restated.
         // A `@FromQualifier("x")` parameter resolves by name, like a data-ksp dependency — so a store can
@@ -145,7 +153,9 @@ class StoreProviderProcessor(
         // Providers live in `<domain>.impl`; their keys belong beside the domain, not inside impl.
         val pkg = fn.packageName.asString().removeSuffix(".impl")
         // A short `keys` list means toKeySpec already logged the reason; reject without more noise.
-        return if (keys.size != cacheKeyAnns.size) {
+        // `ownerScopedNotPurged` (logged above) rejects here too — kept in this one guard so toSpec
+        // stays within ReturnCount.
+        return if (keys.size != cacheKeyAnns.size || ownerScopedNotPurged) {
             null
         } else {
             StoreSpec(

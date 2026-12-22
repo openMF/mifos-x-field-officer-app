@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=fb58f9413c050fcae56bf12300bbc9ccb8b7e273 -->
+<!-- api-docs:begin module=core/ui sha=f02d60bf74a81bb8c73d1a92fe0b37664ed17870 -->
 ## API reference
 
-_Generated from `core/ui` at tree `fb58f9413c05` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `f02d60bf74a8` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -1271,7 +1271,7 @@ fun AppProgressIndicatorOverlay(
 ```
 Loading indicator over the content, blocking touches.
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:150</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:156</code></summary>
 
 ```kotlin
         // signing_out: the app's one progress indicator (NFR-PROG-01) while the session is cleared.
@@ -1841,7 +1841,7 @@ fun BrandBand(width: WindowWidth, modifier: Modifier = Modifier, download: Boole
 ```
 The indigo brand band at the top of sign-in and the app lock below the expanded size class (D2 + D3 frames, the same `aside`): bg primary-container, h-`240px` md:h-`280px`, px-4 md:px-6, the partner's brand at the start and the D1 field officer at the end. Runs to the top edge; its height sits below the status bar.
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:135</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:141</code></summary>
 
 ```kotlin
             Column(Modifier.fillMaxSize()) {
@@ -1860,7 +1860,7 @@ fun BrandPane(modifier: Modifier = Modifier, download: Boolean = false)
 ```
 The same brand at the expanded size class: a 40% (max 560dp, sized by the caller) indigo start pane, px-8 py-7 — brand, the field officer at 70%, three fact rows.
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:119</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:125</code></summary>
 
 ```kotlin
             // lg:flex-row — aside lg:w-[40%] lg:max-w-[560px], main flex-1.
@@ -2096,7 +2096,7 @@ fun <T> DirectoryList(
 ```
 An A–Z sectioned directory list with an auto-hide fast-scroll rail — the shared body of the Clients · Groups · Centres tabs.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:448</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:449</code></summary>
 
 ```kotlin
             )
@@ -2117,7 +2117,7 @@ fun DirectoryRow(
 ```
 One directory row — the clean two-line shape locked for Clients · Groups · Centres.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:454</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:455</code></summary>
 
 ```kotlin
                 listState = effectiveState,
@@ -2132,11 +2132,35 @@ One directory row — the clean two-line shape locked for Clients · Groups · C
 </details>
 
 ```kotlin
+fun DirectoryRowSkeleton(modifier: Modifier = Modifier)
+```
+The `DirectoryRow` shape as a shimmer, for the first-page load: the avatar circle, the name and subtitle lines, and the same hairline divider, at the row's EXACT gaps, padding and avatar size — so when the real rows arrive they fill in with no layout shift. Animated via `KptShimmerLoadingBox`, never a spinner (data loading is always a screen-shaped shimmer). Lives beside `DirectoryRow` so the two layouts cannot drift apart.
+
+```kotlin
+fun DirectoryListSkeleton(rowCount: Int, modifier: Modifier = Modifier)
+```
+A column of `rowCount` `DirectoryRowSkeleton`s — the roster's first-page loading placeholder.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:622</code></summary>
+
+```kotlin
+@Composable
+private fun DirectorySkeleton() {
+    DirectoryListSkeleton(
+        rowCount = SKELETON_ROWS,
+        modifier = Modifier.fillMaxSize().testTag(DirectoryScreenTestTags.SKELETON),
+    )
+}
+```
+
+</details>
+
+```kotlin
 fun DirectoryCallButton(onCall: () -> Unit, modifier: Modifier = Modifier)
 ```
 The outlined circular Call button on a client row. The phone number is not shown as text — the button is the whole affordance (the directory row's one action).
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:475</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:476</code></summary>
 
 ```kotlin
     val phone = entry.phone
@@ -2155,7 +2179,7 @@ fun DirectoryChevron(modifier: Modifier = Modifier)
 ```
 The trailing chevron on group and centre rows (which open a detail but have no quick action).
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:476</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:477</code></summary>
 
 ```kotlin
     when {
@@ -3367,5 +3391,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_44 type(s), 253 function(s)/property(ies); 272 carry KDoc at source; 3 authored example(s); 144 live call site(s)._
+_44 type(s), 255 function(s)/property(ies); 274 carry KDoc at source; 3 authored example(s); 145 live call site(s)._
 <!-- api-docs:end -->

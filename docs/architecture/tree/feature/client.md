@@ -1,15 +1,15 @@
 # `feature/client/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 155 tracked files — 115× `.kt`, 32× `.xml`, 3× `.png`, 2× `.md`, 2× `.js`
+> **Measured:** 158 tracked files — 117× `.kt`, 32× `.xml`, 4× `.png`, 2× `.md`, 2× `.js`
 
-**115 Kotlin files** — 26 screen(s), 26 ViewModel(s).
+**117 Kotlin files** — 26 screen(s), 26 ViewModel(s).
 
 Screens: `ClientAddAddressScreen`, `ClientAddIdentifierScreen`, `ClientAddressScreen`, `ClientApplyNewScreen`, `ClientClosureScreen`, `ClientCollateralDetailsScreen`, `ClientCollateralScreen`, `ClientDefaultAccountScreen`, `ClientDepositAccountsScreen`, `ClientDetailsScreen`, `ClientDirectoryScreen`, `ClientDocumentPreviewScreen`, `ClientEditDetailsScreen`, `ClientEditProfileScreen`, `ClientGeneralScreen`, `ClientIdentifiersScreen`, `ClientListScreen`, `ClientLoanAccountsScreen`, `ClientProfileScreen`, `ClientShareAccountsScreen`, `ClientSignatureScreen`, `ClientStaffScreen`, `ClientTransferScreen`, `CreateNewClientScreen`, `FixedDepositApplicationScreen`, `ShareApplicationScreen`
 
 ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `ClientAddressViewModel`, `ClientApplyNewViewModel`, `ClientClosureViewModel`, `ClientCollateralDetailsViewModel`, `ClientCollateralViewModel`, `ClientDefaultAccountViewModel`, `ClientDepositAccountsViewModel`, `ClientDetailsViewModel`, `ClientDocumentPreviewViewModel`, `ClientEditDetailsViewModel`, `ClientEditProfileViewModel`, `ClientGeneralViewModel`, `ClientIdentifiersViewModel`, `ClientListViewModel`, `ClientLoanAccountsViewModel`, `ClientProfileViewModel`, `ClientShareAccountsViewModel`, `ClientSignatureViewModel`, `ClientStaffViewModel`, `ClientTransferViewModel`, `CreateNewClientViewModel`, `DirectoryViewModel`, `FixedDepositApplicationViewModel`, `ShareApplicationViewModel`
 
-**Consumes:** `core/store/center`, `core/store/client`, `core/store/document`, `core/store/group`, `core/store/office`, `core/store/recent`, `core/store/savings`, `core/store/staff`, `core/store/testing`
+**Consumes:** `core/store/center`, `core/store/client`, `core/store/document`, `core/store/group`, `core/store/office`, `core/store/recent`, `core/store/savings`, `core/store/session`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `ClientAddAddressViewModel`, `ClientAddIdentifierViewModel`, `Client
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/client sha=ac734d7e3c193c5001bced384e63c055d330eb32 -->
+<!-- api-docs:begin module=feature/client sha=6bc7411cb04688ab6acabd5996c9fab434e46fb6 -->
 ## API reference
 
-_Generated from `feature/client` at tree `ac734d7e3c19` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/client` at tree `6bc7411cb046` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -90,7 +90,7 @@ object DirectoryScreenTestTags
 ```
 Stable tags for the Clients directory screen, so tests address it without string drift.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:274</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:275</code></summary>
 
 ```kotlin
     val initials = avatarInitials?.invoke()?.takeIf { accountOverlay != null }
@@ -142,7 +142,7 @@ enum class DirectoryTab
 ```
 The three scope tabs of the directory.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:112</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:113</code></summary>
 
 ```kotlin
 internal fun ClientDirectoryScreen(
@@ -161,7 +161,7 @@ data class DirectoryEntry(
 ```
 One directory row, derived from the list response alone — the common shape of a client, group or centre. `phone` is non-null only for a client that has a mobile on file; it drives the Call action.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:225</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:226</code></summary>
 
 ```kotlin
 @Composable

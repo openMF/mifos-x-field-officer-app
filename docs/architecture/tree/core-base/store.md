@@ -2,7 +2,7 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_STORE.md`
-> **Measured:** 113 Kotlin files, 51 test files
+> **Measured:** 120 Kotlin files, 53 test files
 
 **Defines annotations:** `@CacheKey`, `@ExperimentalScreenDataStreamTestingApi`, `@FromQualifier`, `@StoreProvider`
 
@@ -10,7 +10,7 @@
 
 ## Principal types
 
-`BatchResult`, `BatchSubmitHandler`, `BatchSubmitMode`, `BlockReason`, `CacheKey`, `CombinedState`, `CommandSpec`, `ConflictEntry`, `ConflictInbox`, `ConflictReport`, `ConflictResolution`, `ConflictStrategy`, `DataOrigin`, `DecisionEngine`  …and 59 more
+`BatchResult`, `BatchSubmitHandler`, `BatchSubmitMode`, `BlockReason`, `CacheKey`, `CombinedState`, `CommandSpec`, `ConflictEntry`, `ConflictInbox`, `ConflictReport`, `ConflictResolution`, `ConflictStrategy`, `CurrentOwner`, `DataOrigin`  …and 65 more
 
 <!-- scaffold:end -->
 
@@ -18,10 +18,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/store sha=cbcf23721297b7987304a161d8e3eb9cbff24188 -->
+<!-- api-docs:begin module=core-base/store sha=1456a6c84ed6ab32a9e1f9e652df5cc6d8c6f9e8 -->
 ## API reference
 
-_Generated from `core-base/store` at tree `cbcf23721297` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/store` at tree `1456a6c84ed6` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -67,6 +67,25 @@ Marks a Store5 provider function.
 fun provideGetCenterAccountsStore(
     centerApi: CenterApi,
     cache: ApiResponseCacheDao,
+```
+
+</details>
+
+```kotlin
+enum class StoreScope
+```
+Whose records a `@StoreProvider` serves — the records-scoping facet that makes owner-partitioning the default, out-of-box behaviour for owned-record stores rather than a per-store hand-wiring.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:44</code></summary>
+
+```kotlin
+ * `Store<OwnerScope, …>`; the wrap + logout purge are generated, not hand-written.
+ */
+@StoreProvider(id = "centers", ttl = "1h", scope = StoreScope.Owner)
+@CacheKey(name = "LIST", key = "centers")
+fun provideCenterStore(
+    service: CenterApi,
+    dao: CenterDao,
 ```
 
 </details>
@@ -1099,6 +1118,97 @@ Bridges a transport-side `Flow` of `PushEvent`s into a Store5 `MutableStore`, ap
             events = flowOf<PushEvent<String, String>>(PushEvent.Insert("k1", "v1")),
             scope = TestScope(testScheduler),
         )
+```
+
+</details>
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/scope/CurrentOwner.kt`
+
+```kotlin
+fun interface CurrentOwner
+```
+The records-scoping SoT: who is signed in, as an `OwnerScope`, re-emitted on every change. A PORT — the fork binds the implementation (as it binds its session source), resolving the stored session into an `OwnerScope`.
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/scope/OwnerKey.kt`
+
+```kotlin
+data class OwnerKey<out K>(
+```
+The composite Store5 key of an owner-partitioned KEYED store — the signed-in `owner` paired with the caller's own key `key`.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt:49</code></summary>
+
+```kotlin
+    owner = owner,
+    byOwner = StoreFactory.createStore(
+        fetcher = Fetcher.of { key: OwnerKey<Int> -> service.getLoanByIdWithAllAssociations(key.key) },
+        sourceOfTruth = SourceOfTruth.of(
+            reader = { key: OwnerKey<Int> ->
+                dao.getLoanById(key.key).map { row -> row?.let(LoanAccountMapper::mapFromEntity) }
+            },
+```
+
+</details>
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/scope/OwnerKeyedStore.kt`
+
+```kotlin
+class OwnerKeyedStore<K : Any, V : Any>(
+```
+Presents an owner-partitioned KEYED `Store` as an ordinary `Store<K, V>`, folding the signed-in owner from `CurrentOwner` into the inner store's `OwnerKey`.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt:46</code></summary>
+
+```kotlin
+    dao: LoanDao,
+    owner: CurrentOwner,
+): Store<Int, LoanWithAssociations> = OwnerKeyedStore(
+    owner = owner,
+    byOwner = StoreFactory.createStore(
+        fetcher = Fetcher.of { key: OwnerKey<Int> -> service.getLoanByIdWithAllAssociations(key.key) },
+        sourceOfTruth = SourceOfTruth.of(
+```
+
+</details>
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/scope/OwnerScope.kt`
+
+```kotlin
+data class OwnerScope(val ownerId: Long?)
+```
+WHOSE records a scoped store should read — the key of an owner-partitioned `Store<OwnerScope, T>`. `ownerId` `null` means UNSCOPED: a principal entitled to the whole set (an office-level or admin user).
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:49</code></summary>
+
+```kotlin
+    service: CenterApi,
+    dao: CenterDao,
+): Store<OwnerScope, List<Center>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
+    fetcher = Fetcher.of { _: OwnerScope ->
+        fetchAllPages { offset, limit -> service.getCenters(b = true, offset = offset, limit = limit) }
+```
+
+</details>
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/scope/OwnerScopedStore.kt`
+
+```kotlin
+class OwnerScopedStore<T : Any>(
+```
+Presents an owner-partitioned `Store` as an unscoped `Store<Unit, T>`, injecting the signed-in owner from `CurrentOwner` as the inner store's key.
+
+<details><summary>Used in the template — <code>core-base/store/src/commonTest/kotlin/kpt/core/base/store/scope/OwnerScopedStoreTest.kt:76</code></summary>
+
+```kotlin
+    fun aResolvedOfficerReadsOnlyTheirOwnRows() = runTest {
+        val inner = FakeOwnerStore(mapOf(5L to "officer-5 clients"))
+        val store = OwnerScopedStore(ownerEmitting(data(OwnerScope(5L))), inner)
+
+        store.stream(StoreReadRequest.cached(Unit, refresh = false)).test {
+            firstData("officer-5 clients")(awaitItem())
+            cancelAndIgnoreRemainingEvents()
 ```
 
 </details>
@@ -2328,5 +2438,5 @@ Why a write did not land, for a FAILED draft. `reasonOf` extracts the server's o
 
 ---
 
-_72 type(s), 127 function(s)/property(ies); 184 carry KDoc at source; 22 authored example(s); 82 live call site(s)._
+_77 type(s), 128 function(s)/property(ies); 190 carry KDoc at source; 22 authored example(s); 87 live call site(s)._
 <!-- api-docs:end -->

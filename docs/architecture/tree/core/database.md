@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=bd79eede5d823a0fa22634b93bf6601f4d368235 -->
+<!-- api-docs:begin module=core/database sha=3293fc73a169bb9b69e2d246f4ab34e47906f43b -->
 ## API reference
 
-_Generated from `core/database` at tree `bd79eede5d82` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `3293fc73a169` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -93,16 +93,16 @@ interface CenterDao
 ```
 Room queries for center rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:41</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:48</code></summary>
 
 ```kotlin
 fun provideCenterStore(
     service: CenterApi,
     dao: CenterDao,
-): Store<Unit, List<Center>> = StoreFactory.createStore(
+): Store<OwnerScope, List<Center>> = StoreFactory.createStore(
     // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
     // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
-    fetcher = Fetcher.of { _: Unit ->
+    fetcher = Fetcher.of { _: OwnerScope ->
 ```
 
 </details>
@@ -115,12 +115,12 @@ fun provideCenterStore(
 - `suspend fun updateCenterPayload(centerPayload: CenterPayloadEntity)` — Updates the stored row of `centerPayload`.
 - `suspend fun deleteCenterPayloadById(id: Int)` — Deletes the `CenterPayload` rows whose `id` is `id`.
 - `fun readAllCenters(): Flow<List<CenterEntity>>` — Observes the `Center` rows.
+- `fun getCentersByOfficeId(officeId: Int): Flow<List<CenterEntity>>` — Observes the `Center` rows for one office — the signed-in officer's roster scope.
 - `fun readAllCenterPayload(): Flow<List<CenterPayloadEntity>>` — Observes the `CenterPayload` rows.
 - `fun getCenterAssociateGroups(centerId: Int): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows whose `centerId` is `centerId`.
 - `suspend fun saveCenterWithDate(center: CenterEntity)` — Persist a center, deriving its split date columns from `activationDate`. Was `CenterDaoHelper.saveCenter`.
 - `val id = center.id`
 - `val date = if (center.activationDate.size >= 3 && id != null)`
-- `suspend fun saveCenterAccounts(centerAccounts: CenterAccounts, centerId: Int)` — Persist a center's accounts across three tables, stamping the owning center onto each.
   _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/center/entity/CenterAccounts.kt`
@@ -472,16 +472,16 @@ interface ClientDao :
 ```
 Room queries for client rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:53</code></summary>
 
 ```kotlin
 fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
-): Store<Unit, List<Client>> = StoreFactory.createStore(
+): Store<OwnerScope, List<Client>> = StoreFactory.createStore(
     // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
     // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
-    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
+    // roster for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages. The
 ```
 
 </details>
@@ -489,6 +489,7 @@ fun provideClientStore(
 - `suspend fun insertClient(client: ClientEntity)` — Saves `client`, replacing any row with the same key.
 - `fun getAllClients(): Flow<List<ClientEntity>>` — Observes the `Client` rows.
 - `fun getClientsByGroupId(groupId: Int): Flow<List<ClientEntity>>` — Observes the `Client` rows whose `groupId` is `groupId`.
+- `fun getClientsByOfficeId(officeId: Int): Flow<List<ClientEntity>>` — Observes the `Client` rows in office `officeId` — the records-scoping read path.
 - `fun getClientByClientId(clientId: Int): Flow<ClientEntity?>` — Observes the `Client` row whose `id` is `clientId`.
 - `suspend fun deleteClientById(clientId: Int)` — Per-key clear for the `clientRow` write store.
 - `suspend fun deleteAllClients()` — The roster store's `deleteAll` — what the logout purge reaches the `Client` table through.
@@ -499,7 +500,6 @@ fun provideClientStore(
 - `const val GENDER_OPTIONS = "genderOptions"` — The option type of genders.
 - `const val CLIENT_TYPE_OPTIONS = "clientTypeOptions"` — The option type of client types.
 - `const val CLIENT_CLASSIFICATION_OPTIONS = "clientClassificationOptions"` — The option type of client classifications.
-- `suspend fun saveClientWithDate(client: ClientEntity)` — Persist a client, deriving its split date columns. Was `ClientDaoHelper.saveClient`.
   _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDataTableDao.kt`
@@ -626,15 +626,16 @@ data class AddressConfiguration(
 ```
 An address configuration.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/client/ClientRepository.kt:107</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/createnew/CreateNewClientPrefillTest.kt:68</code></summary>
 
 ```kotlin
-     * validation made client creation impossible on such a tenant.
-     */
-    fun addressConfigurationStream(scope: CoroutineScope): ScreenDataStream<AddressConfiguration>
-
-    /** The address template: address types and the fields each one takes. */
-    fun addressTemplateStream(scope: CoroutineScope): ScreenDataStream<AddressTemplate>
+            clientsTemplate = MutableStateFlow(ScreenState.Content(template)),
+            // Address block off — not under test, but the VM reads both streams.
+            addressConfiguration = MutableStateFlow(ScreenState.Content(AddressConfiguration(enabled = false))),
+            addressTemplate = MutableStateFlow(ScreenState.Content(AddressTemplate())),
+        ),
+        commands = FakeClientCommandRepository(),
+        drafts = FakeFormDraftRepository(),
 ```
 
 </details>
@@ -854,7 +855,7 @@ data class ClientsTemplateEntity(
 ```
 Room row for the new-client template.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:142</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:153</code></summary>
 
 ```kotlin
      */
@@ -1638,16 +1639,16 @@ interface GroupsDao :
 ```
 Created by Pronay Sarker on 15/02/2025 (1:07 PM)
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:44</code></summary>
 
 ```kotlin
 fun provideGroupStore(
     service: GroupApi,
     dao: GroupsDao,
-): Store<Unit, List<Group>> = StoreFactory.createStore(
+): Store<OwnerScope, List<Group>> = StoreFactory.createStore(
     // Walks EVERY page, not just the first — a single `limit = 100` call hid every group past the first
     // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
-    fetcher = Fetcher.of { _: Unit ->
+    fetcher = Fetcher.of { _: OwnerScope ->
 ```
 
 </details>
@@ -1656,6 +1657,7 @@ fun provideGroupStore(
 - `suspend fun insertLoanAccount(loanAccount: LoanAccountEntity)` — Saves `loanAccount`, replacing any row with the same key.
 - `suspend fun insertSavingsAccount(savingsAccount: SavingsAccountEntity)` — Saves `savingsAccount`, replacing any row with the same key.
 - `fun getAllGroups(): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows.
+- `fun getGroupsByOfficeId(officeId: Int): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows for one office — the signed-in officer's roster scope.
 - `suspend fun getAllGroups(offset: Int, limit: Int): List<GroupEntity>` — Reads one page of groups.
 - `fun getGroupById(groupId: Int): Flow<GroupEntity>` — Observes the `GroupTable` row whose `id` is `groupId`.
 - `fun getLoanAccountsByGroupId(groupId: Int): Flow<List<LoanAccountEntity>>` — Observes the `LoanAccountEntity` rows whose `groupId` is `groupId`.
@@ -1665,7 +1667,6 @@ fun provideGroupStore(
 - `val date = if (group.activationDate.size >= 3 && id != null)`
 - `fun observeGroupWithDate(groupId: Int): Flow<GroupEntity> =` — Read a group back with `activationDate` rebuilt from its columns — the inverse of `saveGroupWithDate`, so a stored group round-trips. Was `GroupsDaoHelper.getGroup`.
 - `suspend fun saveGroupAccounts(groupAccounts: GroupAccounts, groupId: Int)` — Was `GroupsDaoHelper.saveGroupAccounts` — now atomic across both tables.
-- `val owner = groupId.toLong()`
   _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/group/entity/GroupAccounts.kt`
@@ -1716,7 +1717,7 @@ data class GroupEntity(
 ```
 Room row for a group.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/center/dao/CenterDao.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/center/dao/CenterDao.kt:81</code></summary>
 
 ```kotlin
     /** Observes the `GroupTable` rows whose `centerId` is `centerId`. */
@@ -1800,16 +1801,16 @@ interface LoanDao :
 ```
 Room queries for loan rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt:35</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt:44</code></summary>
 
 ```kotlin
 fun provideLoanStore(
     service: LoanApi,
     dao: LoanDao,
-): Store<Int, LoanWithAssociations> = StoreFactory.createStore(
-    fetcher = Fetcher.of { loanId: Int -> service.getLoanByIdWithAllAssociations(loanId) },
-    sourceOfTruth = SourceOfTruth.of(
-        reader = { loanId: Int ->
+    owner: CurrentOwner,
+): Store<Int, LoanWithAssociations> = OwnerKeyedStore(
+    owner = owner,
+    byOwner = StoreFactory.createStore(
 ```
 
 </details>
@@ -3244,5 +3245,5 @@ The current wall-clock time, in milliseconds since the Unix epoch.
 
 ---
 
-_153 type(s), 287 function(s)/property(ies); 427 carry KDoc at source; 1 authored example(s); 126 live call site(s)._
+_153 type(s), 287 function(s)/property(ies); 428 carry KDoc at source; 1 authored example(s); 126 live call site(s)._
 <!-- api-docs:end -->

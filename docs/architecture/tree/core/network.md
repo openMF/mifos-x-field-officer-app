@@ -2590,7 +2590,7 @@ interface StaffApi
 ```
 Fineract endpoints for staff.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffKeyedReadStores2.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffCatalogStores.kt:34</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "staffAllStaff:{key}", params = ["key:String"])
