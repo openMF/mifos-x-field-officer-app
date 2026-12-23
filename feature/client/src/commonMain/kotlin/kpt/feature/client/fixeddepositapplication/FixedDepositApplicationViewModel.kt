@@ -35,6 +35,8 @@ import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.savings.FixedDepositPayload
 import kpt.core.model.savings.FixedDepositTemplate
 import kpt.core.model.utils.ApiDateFormatter
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /**
  * Open a FIXED DEPOSIT account for a client — ported from
@@ -85,6 +87,7 @@ import kpt.core.model.utils.ApiDateFormatter
  * coincidental, and keeps the wire format byte-identical. See the share wizard for why that
  * matters while two different `SHORT_MONTH` constants exist.
  */
+@OptIn(ExperimentalTime::class)
 internal class FixedDepositApplicationViewModel(
     repository: SavingsAccountRepository,
     private val commands: SavingsCommandRepository,
@@ -95,7 +98,10 @@ internal class FixedDepositApplicationViewModel(
     FixedDepositApplicationEvent,
     FixedDepositApplicationAction,
     >(
-    FixedDepositApplicationState(clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1),
+    FixedDepositApplicationState(
+        clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1,
+        submissionDateMillis = Clock.System.now().toEpochMilliseconds(),
+    ),
 ) {
 
     /** This client's application that did not land — resumable here, listed in Sync & Drafts. */
@@ -123,7 +129,12 @@ internal class FixedDepositApplicationViewModel(
 
     override fun handleAction(action: FixedDepositApplicationAction) {
         when (action) {
-            FixedDepositApplicationAction.ResumeDraft -> formDraft.resume()?.let { mutableStateFlow.value = it }
+            FixedDepositApplicationAction.ResumeDraft -> formDraft.resume()?.let { restored ->
+                mutableStateFlow.value = restored.copy(
+                    submissionDateMillis = restored.submissionDateMillis.takeIf { it != 0L }
+                        ?: Clock.System.now().toEpochMilliseconds(),
+                )
+            }
             FixedDepositApplicationAction.DiscardDraft -> formDraft.discard()
             FixedDepositApplicationAction.SaveDraft -> {
                 keepDraft(failure = state.serverMessage ?: "Not accepted by the server.")

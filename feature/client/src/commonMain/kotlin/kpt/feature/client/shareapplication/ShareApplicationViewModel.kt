@@ -35,6 +35,8 @@ import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.savings.ShareAccountPayload
 import kpt.core.model.savings.ShareTemplate
 import kpt.core.model.utils.ApiDateFormatter
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /**
  * Open a SHARE account for a client — ported from
@@ -80,13 +82,20 @@ import kpt.core.model.utils.ApiDateFormatter
  * Here the CHOICE is the option (`ShareOption(id, label)`), so there is no index to go stale and
  * nothing to force-unwrap.
  */
+@OptIn(ExperimentalTime::class)
 internal class ShareApplicationViewModel(
     private val repository: SavingsAccountRepository,
     private val commands: SavingsCommandRepository,
     savedStateHandle: SavedStateHandle,
     drafts: FormDraftRepository,
 ) : BaseViewModel<ShareApplicationState, ShareApplicationEvent, ShareApplicationAction>(
-    ShareApplicationState(clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1),
+    Clock.System.now().toEpochMilliseconds().let { now ->
+        ShareApplicationState(
+            clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1,
+            submissionDateMillis = now,
+            applicationDateMillis = now,
+        )
+    },
 ) {
 
     /** This client's application that did not land — resumable here, listed in Sync & Drafts. */
@@ -122,7 +131,13 @@ internal class ShareApplicationViewModel(
 
     override fun handleAction(action: ShareApplicationAction) {
         when (action) {
-            ShareApplicationAction.ResumeDraft -> formDraft.resume()?.let { mutableStateFlow.value = it }
+            ShareApplicationAction.ResumeDraft -> formDraft.resume()?.let { restored ->
+                val now = Clock.System.now().toEpochMilliseconds()
+                mutableStateFlow.value = restored.copy(
+                    submissionDateMillis = restored.submissionDateMillis.takeIf { it != 0L } ?: now,
+                    applicationDateMillis = restored.applicationDateMillis.takeIf { it != 0L } ?: now,
+                )
+            }
             ShareApplicationAction.DiscardDraft -> formDraft.discard()
             ShareApplicationAction.SaveDraft -> {
                 keepDraft(failure = state.serverMessage ?: "Not accepted by the server.")

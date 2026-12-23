@@ -3361,16 +3361,16 @@ data class Transaction(
 ```
 A transaction.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/transactions/LoanTransactionsScreenPreview.kt:25</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModelTest.kt:81</code></summary>
 
 ```kotlin
+        override suspend fun createFixedDepositAccount(fixedDepositPayload: FixedDepositPayload) = error("unused")
 
-// i18n:skip — preview fixtures below
-private fun previewTransaction(
-    n: Int,
-    type: TransactionType,
-    amount: String,
-    balance: String,
+        override suspend fun processTransaction(
+            savingsAccountType: String,
+            savingsAccountId: Int,
+            transactionType: String,
+            input: SavingsTransactionInput,
 ```
 
 </details>
@@ -4074,16 +4074,15 @@ data class SavingsApprovalInput(
 ```
 Typed inputs for the three savings writes an officer performs in the field.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/statuschange/SavingsStatusChangeViewModel.kt:111</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModelTest.kt:90</code></summary>
 
 ```kotlin
-                SavingsStatusChange.APPROVE -> commands.approveSavingsApplication(
-                    savingsAccountId = state.accountId,
-                    input = SavingsApprovalInput(
-                        approvedOnDate = date,
-                        locale = ApiDateFormatter.LOCALE,
-                        dateFormat = ApiDateFormatter.DATE_FORMAT,
-                        // Blank omitted. The original sent the empty string, which Fineract stores
+        override suspend fun activateSavings(savingsAccountId: Int, input: SavingsActivationInput) = error("unused")
+
+        override suspend fun approveSavingsApplication(savingsAccountId: Int, input: SavingsApprovalInput) =
+            error("unused")
+
+        override suspend fun createSavingsAccount(input: SavingsApplicationInput) = error("unused")
 ```
 
 </details>
@@ -4093,16 +4092,15 @@ data class SavingsActivationInput(
 ```
 Activate an approved savings account. See `SavingsApprovalInput` for the date-pairing rule.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/statuschange/SavingsStatusChangeViewModel.kt:123</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModelTest.kt:88</code></summary>
 
 ```kotlin
-                SavingsStatusChange.ACTIVATE -> commands.activateSavings(
-                    savingsAccountId = state.accountId,
-                    input = SavingsActivationInput(
-                        activatedOnDate = date,
-                        locale = ApiDateFormatter.LOCALE,
-                        dateFormat = ApiDateFormatter.DATE_FORMAT,
-                    ),
+        ) = error("unused")
+
+        override suspend fun activateSavings(savingsAccountId: Int, input: SavingsActivationInput) = error("unused")
+
+        override suspend fun approveSavingsApplication(savingsAccountId: Int, input: SavingsApprovalInput) =
+            error("unused")
 ```
 
 </details>
@@ -4112,16 +4110,15 @@ data class SavingsTransactionInput(
 ```
 A deposit or a withdrawal.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/transaction/SavingsTransactionViewModel.kt:164</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModelTest.kt:85</code></summary>
 
 ```kotlin
-                savingsAccountId = state.accountId,
-                transactionType = state.kind.command,
-                input = SavingsTransactionInput(
-                    // The date and the format built together, by the helper that owns both. The
-                    // original paired `DateHelper.getDateAsStringFromLong` with
-                    // `DateHelper.SHORT_MONTH`, which DID agree — but only because both came from
-                    // the same object; pairing them here is what keeps that true.
+            savingsAccountId: Int,
+            transactionType: String,
+            input: SavingsTransactionInput,
+        ) = error("unused")
+
+        override suspend fun activateSavings(savingsAccountId: Int, input: SavingsActivationInput) = error("unused")
 ```
 
 </details>
@@ -4131,16 +4128,15 @@ data class SavingsApplicationInput(
 ```
 A new savings application, for a CLIENT or a GROUP. `ownerId` + `isGroup` replace the original route's `(groupId, clientId, isGroupAccount)` triple — of which the wizard's ViewModel read only `clientId`, dropping the other two.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationViewModel.kt:119</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModelTest.kt:93</code></summary>
 
 ```kotlin
-        ownerId = state.ownerId.toLong(),
-        SavingsFormSnapshot.serializer(),
-        SavingsApplicationInput.serializer(),
-        ownerKind = if (state.isGroup) "group" else "client",
-    )
+            error("unused")
 
-    val offeredDraft: StateFlow<SavedFormDraft?> = formDraft.offered
+        override suspend fun createSavingsAccount(input: SavingsApplicationInput) = error("unused")
+
+        override suspend fun createShareAccount(shareAccountPayload: ShareAccountPayload) = error("unused")
+    }
 ```
 
 </details>
@@ -9113,7 +9109,7 @@ data class FixedDepositPayload(
 ```
 Request body for a fixed deposit.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModel.kt:108</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModel.kt:114</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),
@@ -9425,7 +9421,7 @@ data class ShareAccountPayload(
 ```
 Request body for a share account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/shareapplication/ShareApplicationViewModel.kt:99</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/shareapplication/ShareApplicationViewModel.kt:108</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),

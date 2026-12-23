@@ -23,10 +23,10 @@ ViewModels: `CreateGroupViewModel`, `GroupsDetailViewModel`, `GroupsListViewMode
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/groups sha=4d2a351549b9be786ff24d0973f28d68658fcefb -->
+<!-- api-docs:begin module=feature/groups sha=457853989ddd086dc3a1143297e712fdd523b3b5 -->
 ## API reference
 
-_Generated from `feature/groups` at tree `4d2a351549b9` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/groups` at tree `457853989ddd` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

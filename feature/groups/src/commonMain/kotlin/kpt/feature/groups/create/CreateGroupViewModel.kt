@@ -35,6 +35,8 @@ import kpt.core.model.group.GroupPayload
 import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.office.Office
 import kpt.core.model.utils.ApiDateFormatter
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /**
  * Create a group — ported from
@@ -76,11 +78,16 @@ import kpt.core.model.utils.ApiDateFormatter
  *
  * As on the share and fixed-deposit wizards — see [SUBMIT_DATE_FORMAT].
  */
+@OptIn(ExperimentalTime::class)
 internal class CreateGroupViewModel(
     officeRepository: OfficeRepository,
     private val commands: GroupCommandRepository,
     drafts: FormDraftRepository,
-) : BaseViewModel<CreateGroupState, CreateGroupEvent, CreateGroupAction>(CreateGroupState()) {
+) : BaseViewModel<CreateGroupState, CreateGroupEvent, CreateGroupAction>(
+    Clock.System.now().toEpochMilliseconds().let { now ->
+        CreateGroupState(submissionDateMillis = now, activationDateMillis = now)
+    },
+) {
 
     /** A create that did not land is kept here — resumable on this form, listed in Sync & Drafts. */
     private val draft = FormDraftSlot(
@@ -127,7 +134,7 @@ internal class CreateGroupViewModel(
             CreateGroupAction.DismissError ->
                 mutableStateFlow.value = state.copy(error = null)
 
-            CreateGroupAction.ResumeDraft -> draft.resume()?.let { mutableStateFlow.value = it }
+            CreateGroupAction.ResumeDraft -> resumeDraft()
             CreateGroupAction.DiscardDraft -> draft.discard()
             CreateGroupAction.SaveDraft -> {
                 draft.keep(state.name, state, state.toPayload(), failure = state.failureReason)
@@ -136,12 +143,31 @@ internal class CreateGroupViewModel(
         }
     }
 
+    private fun resumeDraft() {
+        val restored = draft.resume() ?: return
+        val now = Clock.System.now().toEpochMilliseconds()
+        mutableStateFlow.value = restored.copy(
+            submissionDateMillis = restored.submissionDateMillis.takeIf { it != 0L } ?: now,
+            activationDateMillis = if (restored.isActive) {
+                restored.activationDateMillis.takeIf { it != 0L } ?: now
+            } else {
+                0L
+            },
+        )
+    }
+
     /**
      * An inactive group has no activation date to send; clearing it here means the payload cannot
      * carry a date for a group that is not being activated.
      */
-    private fun withActive(active: Boolean): CreateGroupState =
-        state.copy(isActive = active, activationDateMillis = if (active) state.activationDateMillis else 0L)
+    private fun withActive(active: Boolean): CreateGroupState = state.copy(
+        isActive = active,
+        activationDateMillis = if (active) {
+            state.activationDateMillis.takeIf { it != 0L } ?: Clock.System.now().toEpochMilliseconds()
+        } else {
+            0L
+        },
+    )
 
     private fun failedState(result: MutationResult<*>): CreateGroupState = state.copy(
         isSubmitting = false,
