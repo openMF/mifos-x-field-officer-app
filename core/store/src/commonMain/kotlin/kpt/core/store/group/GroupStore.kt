@@ -52,7 +52,7 @@ fun provideGroupStore(
         // Keyed by OwnerScope(officeId): the reader narrows the cached roster to the signed-in office
         // (defense-in-depth with the logout purge). A null owner id reads the whole table.
         reader = { scope: OwnerScope ->
-            val rows = scope.ownerId?.let { dao.getGroupsByOfficeId(it.toInt()) } ?: dao.getAllGroups()
+            val rows = scope.ownerId?.let { dao.getGroupsByOwner(it.toInt()) } ?: dao.getAllGroups()
             rows.map { list -> list.map { it.toModel() } }
         },
         writer = { _: OwnerScope, groups: List<Group> ->

@@ -45,15 +45,18 @@ interface ClientDao :
     fun getClientsByGroupId(groupId: Int): Flow<List<ClientEntity>>
 
     /**
-     * Observes the `Client` rows in office `officeId` — the records-scoping read path.
+     * Observes the `Client` rows owned by `ownerId` — the records-scoping read path.
      *
-     * `officeId` is the dimension Fineract data-scopes a user's records by, and the `/clients` list
-     * carries it on every row, so this narrows the cached roster to the signed-in user's office (see
-     * `SignedInOwner` → `OwnerScope(officeId)`). An unscoped principal reads the whole set via
-     * [getAllClients] instead. No index (one user's roster on-device); a full scan is cheap.
+     * `ownerId` is the `OwnerScope` id (see `SignedInOwner`). It is bound to the `officeId` column
+     * because office is the dimension Fineract data-scopes a user's records by, and the `/clients`
+     * list carries it on every row — so this narrows the cached roster to the signed-in owner. The
+     * owner axis lives in THIS one `WHERE` clause: if the axis ever changes (e.g. to `staffId`), only
+     * the bound column here changes, and `SignedInOwner` resolves a different id — nothing else moves.
+     * An unscoped principal reads the whole set via [getAllClients] instead. No index (one user's
+     * roster on-device); a full scan is cheap.
      */
-    @Query("SELECT * FROM Client WHERE officeId = :officeId")
-    fun getClientsByOfficeId(officeId: Int): Flow<List<ClientEntity>>
+    @Query("SELECT * FROM Client WHERE officeId = :ownerId")
+    fun getClientsByOwner(ownerId: Int): Flow<List<ClientEntity>>
 
     /** Observes the `Client` row whose `id` is `clientId`. */
     @Query("SELECT * FROM Client WHERE id = :clientId LIMIT 1")

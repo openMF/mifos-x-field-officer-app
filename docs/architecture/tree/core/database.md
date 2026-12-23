@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=3293fc73a169bb9b69e2d246f4ab34e47906f43b -->
+<!-- api-docs:begin module=core/database sha=efa755e715c5f0651c4dbef4c74afa8d128d4cbf -->
 ## API reference
 
-_Generated from `core/database` at tree `3293fc73a169` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `efa755e715c5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -115,7 +115,7 @@ fun provideCenterStore(
 - `suspend fun updateCenterPayload(centerPayload: CenterPayloadEntity)` — Updates the stored row of `centerPayload`.
 - `suspend fun deleteCenterPayloadById(id: Int)` — Deletes the `CenterPayload` rows whose `id` is `id`.
 - `fun readAllCenters(): Flow<List<CenterEntity>>` — Observes the `Center` rows.
-- `fun getCentersByOfficeId(officeId: Int): Flow<List<CenterEntity>>` — Observes the `Center` rows for one office — the signed-in officer's roster scope.
+- `fun getCentersByOwner(ownerId: Int): Flow<List<CenterEntity>>` — Observes the `Center` rows owned by `ownerId` — the signed-in officer's roster scope. Read by the owner-scoped `centers` store (`@StoreProvider(scope = Owner)`).
 - `fun readAllCenterPayload(): Flow<List<CenterPayloadEntity>>` — Observes the `CenterPayload` rows.
 - `fun getCenterAssociateGroups(centerId: Int): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows whose `centerId` is `centerId`.
 - `suspend fun saveCenterWithDate(center: CenterEntity)` — Persist a center, deriving its split date columns from `activationDate`. Was `CenterDaoHelper.saveCenter`.
@@ -489,7 +489,7 @@ fun provideClientStore(
 - `suspend fun insertClient(client: ClientEntity)` — Saves `client`, replacing any row with the same key.
 - `fun getAllClients(): Flow<List<ClientEntity>>` — Observes the `Client` rows.
 - `fun getClientsByGroupId(groupId: Int): Flow<List<ClientEntity>>` — Observes the `Client` rows whose `groupId` is `groupId`.
-- `fun getClientsByOfficeId(officeId: Int): Flow<List<ClientEntity>>` — Observes the `Client` rows in office `officeId` — the records-scoping read path.
+- `fun getClientsByOwner(ownerId: Int): Flow<List<ClientEntity>>` — Observes the `Client` rows owned by `ownerId` — the records-scoping read path. `ownerId` is the `OwnerScope` id (see `SignedInOwner`).
 - `fun getClientByClientId(clientId: Int): Flow<ClientEntity?>` — Observes the `Client` row whose `id` is `clientId`.
 - `suspend fun deleteClientById(clientId: Int)` — Per-key clear for the `clientRow` write store.
 - `suspend fun deleteAllClients()` — The roster store's `deleteAll` — what the logout purge reaches the `Client` table through.
@@ -855,7 +855,7 @@ data class ClientsTemplateEntity(
 ```
 Room row for the new-client template.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:153</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:156</code></summary>
 
 ```kotlin
      */
@@ -1657,7 +1657,7 @@ fun provideGroupStore(
 - `suspend fun insertLoanAccount(loanAccount: LoanAccountEntity)` — Saves `loanAccount`, replacing any row with the same key.
 - `suspend fun insertSavingsAccount(savingsAccount: SavingsAccountEntity)` — Saves `savingsAccount`, replacing any row with the same key.
 - `fun getAllGroups(): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows.
-- `fun getGroupsByOfficeId(officeId: Int): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows for one office — the signed-in officer's roster scope.
+- `fun getGroupsByOwner(ownerId: Int): Flow<List<GroupEntity>>` — Observes the `GroupTable` rows owned by `ownerId` — the signed-in officer's roster scope. Read by the owner-scoped `groups` store (`@StoreProvider(scope = Owner)`).
 - `suspend fun getAllGroups(offset: Int, limit: Int): List<GroupEntity>` — Reads one page of groups.
 - `fun getGroupById(groupId: Int): Flow<GroupEntity>` — Observes the `GroupTable` row whose `id` is `groupId`.
 - `fun getLoanAccountsByGroupId(groupId: Int): Flow<List<LoanAccountEntity>>` — Observes the `LoanAccountEntity` rows whose `groupId` is `groupId`.
@@ -1717,7 +1717,7 @@ data class GroupEntity(
 ```
 Room row for a group.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/center/dao/CenterDao.kt:81</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/center/dao/CenterDao.kt:83</code></summary>
 
 ```kotlin
     /** Observes the `GroupTable` rows whose `centerId` is `centerId`. */

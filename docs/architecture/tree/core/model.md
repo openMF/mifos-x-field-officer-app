@@ -1184,7 +1184,7 @@ data class SavingProductOptions(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingProductOptionsEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:157</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:160</code></summary>
 
 ```kotlin
         clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }
@@ -6927,7 +6927,7 @@ data class ProductOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:157</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:160</code></summary>
 
 ```kotlin
         clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }

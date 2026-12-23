@@ -64,7 +64,7 @@ fun provideClientStore(
         // office — the dimension Fineract scopes by, and the one column the `/clients` list actually
         // carries. A null owner id reads the whole table (the unscoped principal).
         reader = { scope: OwnerScope ->
-            val rows = scope.ownerId?.let { dao.getClientsByOfficeId(it.toInt()) } ?: dao.getAllClients()
+            val rows = scope.ownerId?.let { dao.getClientsByOwner(it.toInt()) } ?: dao.getAllClients()
             rows.map { list -> list.map { it.toModel() } }
         },
         writer = { _: OwnerScope, clients: List<Client> ->

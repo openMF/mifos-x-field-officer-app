@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 105 Kotlin files, 14 test files
+> **Measured:** 106 Kotlin files, 15 test files
 
 ## Codegen contracts owned here
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=a34e445591b3acc090507a4c3ce316e607a07b16 -->
+<!-- api-docs:begin module=core/store sha=5ff8f8f9acb1e5ce419aa159d67517bedf9f0ce7 -->
 ## API reference
 
-_Generated from `core/store` at tree `a34e445591b3` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `5ff8f8f9acb1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -2559,7 +2559,7 @@ Global search (D5) — NETWORK_WITH_CACHE: the device answers first, the server 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/searchrecord/SearchRecordStore.kt`
 
 ```kotlin
-fun provideSearchRecordStore(cache: ApiResponseCacheDao): Store<SearchRecordKey, List<GenericSearchRecord>> =
+fun provideSearchRecordStore(
 ```
 _No KDoc at source._
 

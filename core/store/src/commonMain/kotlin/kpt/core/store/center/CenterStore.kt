@@ -56,7 +56,7 @@ fun provideCenterStore(
         // Keyed by OwnerScope(officeId): the reader narrows the cached roster to the signed-in office
         // (defense-in-depth with the logout purge). A null owner id reads the whole table.
         reader = { scope: OwnerScope ->
-            val rows = scope.ownerId?.let { dao.getCentersByOfficeId(it.toInt()) } ?: dao.readAllCenters()
+            val rows = scope.ownerId?.let { dao.getCentersByOwner(it.toInt()) } ?: dao.readAllCenters()
             rows.map { list -> list.map { it.toModel() } }
         },
         writer = { _: OwnerScope, centers: List<Center> ->
