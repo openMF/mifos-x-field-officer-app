@@ -57,86 +57,75 @@ class StandingInstructionApiTest {
         }
     }
 
-    private suspend fun StandingInstructionApi.list(accountId: Long? = null, accountType: Int? = null) =
+    private suspend fun StandingInstructionApi.listSavingsInstructions() =
         getStandingInstructions(
             clientId = 3L,
-            clientName = "Test Client",
-            fromAccountId = accountId,
-            fromAccountType = accountType,
+            fromAccountId = 42L,
+            fromAccountType = 2,
             limit = 14,
             offset = 0,
         )
 
     @Test
-    fun loanRequestIncludesAccountAndListParameters() = runTest {
+    fun savingsRequestIncludesAccountAndListParameters() = runTest {
         withApi(checkRequest = { request ->
             assertEquals(HttpMethod.Get, request.method)
             assertEquals("/api/v1/standinginstructions", request.url.encodedPath)
             val query = request.url.parameters
             assertEquals("3", query["clientId"])
-            assertEquals("Test Client", query["clientName"])
-            assertEquals("1462", query["fromAccountId"])
-            assertEquals("1", query["fromAccountType"])
+            assertNull(query["clientName"])
+            assertEquals("42", query["fromAccountId"])
+            assertEquals("2", query["fromAccountType"])
             assertEquals("en", query["locale"])
             assertEquals("dd MMMM yyyy", query["dateFormat"])
             assertEquals("14", query["limit"])
             assertEquals("0", query["offset"])
         }) {
-            list(1462L, 1)
+            listSavingsInstructions()
         }
     }
 
     @Test
-    fun savingsRequestIncludesSavingsAccountType() = runTest {
+    fun missingAccountFiltersAreOmitted() = runTest {
         withApi(checkRequest = { request ->
-            assertEquals("42", request.url.parameters["fromAccountId"])
-            assertEquals("2", request.url.parameters["fromAccountType"])
-        }) {
-            list(42L, 2)
-        }
-    }
-
-    @Test
-    fun clientRequestOmitsBothAccountFilters() = runTest {
-        withApi(checkRequest = { request ->
-            assertEquals("3", request.url.parameters["clientId"])
             assertNull(request.url.parameters["fromAccountId"])
             assertNull(request.url.parameters["fromAccountType"])
         }) {
-            list()
+            getStandingInstructions(3L, fromAccountId = null, fromAccountType = null, limit = 14, offset = 0)
         }
     }
 
     @Test
     fun decodesInstructionAndPreservesLeadingZeroes() = runTest {
-        // Synthetic example using the original DTO's string date format.
+        // Fineract returns date parts on reads and accepts formatted dates on updates.
         val page = """
             {
               "totalFilteredRecords": 1,
               "pageItems": [{
-                "id": 7, "amount": 125.5, "validFrom": "01 June 2026",
+                "id": 3000000000, "amount": 125.5, "validFrom": [2026, 6, 1],
                 "fromAccount": {"id": 42, "accountNo": "000042"},
-                "toAccount": {"id": 1462}, "toAccountType": {"id": 1}
+                "toAccount": {"id": 43, "accountNo": "000043"},
+                "recurrenceOnMonthDay": [6, 1]
               }]
             }
         """.trimIndent()
         withApi(body = page) {
-            val result = list()
+            val result = listSavingsInstructions()
             assertEquals(1, result.totalFilteredRecords)
             val instruction = result.pageItems.single()
-            assertEquals(7, instruction.id)
+            assertEquals(3_000_000_000L, instruction.id)
             assertEquals(125.5, instruction.amount)
-            assertEquals("01 June 2026", instruction.validFrom)
+            assertEquals(listOf(2026, 6, 1), instruction.validFrom)
             assertEquals("000042", instruction.fromAccount?.accountNo)
-            assertEquals(1462, instruction.toAccount?.id)
-            assertEquals(1, instruction.toAccountType?.id)
+            assertEquals(43L, instruction.toAccount?.id)
+            assertEquals("000043", instruction.toAccount?.accountNo)
         }
     }
 
     @Test
     fun decodesEmptyPage() = runTest {
         withApi {
-            val page = list()
+            val page = listSavingsInstructions()
             assertEquals(0, page.totalFilteredRecords)
             assertTrue(page.pageItems.isEmpty())
         }
@@ -167,6 +156,15 @@ class StandingInstructionApiTest {
     }
 
     @Test
+    fun amountOnlyUpdateOmitsNullFields() = runTest {
+        withApi(body = """{"resourceId":7}""", checkRequest = { request ->
+            assertEquals("""{"amount":"125"}""", request.body.toByteArray().decodeToString())
+        }) {
+            updateStandingInstruction(7L, UpdateStandingInstructionDto(amount = "125"))
+        }
+    }
+
+    @Test
     fun deleteUsesPutWithDeleteCommand() = runTest {
         withApi(body = """{"resourceId":7}""", checkRequest = { request ->
             assertEquals(HttpMethod.Put, request.method)
@@ -181,7 +179,7 @@ class StandingInstructionApiTest {
     @Test
     fun unauthorizedListFailsInsteadOfReturningAnEmptyPage() = runTest {
         withApi(body = """{"status":401}""", status = HttpStatusCode.Unauthorized) {
-            val error = assertFailsWith<ClientRequestException> { list() }
+            val error = assertFailsWith<ClientRequestException> { listSavingsInstructions() }
             assertEquals(HttpStatusCode.Unauthorized, error.response.status)
         }
     }

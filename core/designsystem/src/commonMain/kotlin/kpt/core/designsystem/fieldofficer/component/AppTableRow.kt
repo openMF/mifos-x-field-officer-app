@@ -46,7 +46,7 @@ fun AppTableRow(
     showSideBorders: Boolean = true,
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
     borderThickness: Dp = DesignToken.strokes.dpPoint5,
-    onClick: () -> Unit = {},
+    onClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -65,7 +65,7 @@ fun AppTableRow(
                 .padding(horizontal = edgeOffset)
                 .clip(cornerShape)
                 .background(backgroundColor)
-                .clickable { onClick() },
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         ) {
             cells.forEachIndexed { index, content ->
                 val cellWidth = widths.getOrElse(index) { DesignToken.sizes.tableCellWidthMedium }

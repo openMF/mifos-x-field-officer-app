@@ -11,13 +11,21 @@ package kpt.core.model.standinginstruction
 
 import kotlinx.serialization.Serializable
 
+/** A scheduled transfer between accounts. */
 @Serializable
 data class StandingInstruction(
-    val id: Int,
+    /** Instruction identifier used for edits and deletions. */
+    val id: Long,
+    /** Transfer amount before currency formatting. */
     val amount: Double? = null,
-    val validFrom: String? = null,
+    /** Start date in year, month, day order. */
+    val validFrom: List<Int>? = null,
+    /** Client funding the transfer. */
     val fromClient: StandingInstructionClient? = null,
+    /** Client receiving the transfer. */
     val toClient: StandingInstructionClient? = null,
+    /** Account debited on each transfer. */
     val fromAccount: StandingInstructionAccount? = null,
+    /** Account credited on each transfer. */
     val toAccount: StandingInstructionAccount? = null,
 )

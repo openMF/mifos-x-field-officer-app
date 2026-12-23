@@ -68,6 +68,7 @@ import kpt.feature.savings.navigation.navigateToSavingsSummary
 import kpt.feature.savings.navigation.savingsDestination
 import kpt.feature.searchrecord.navigation.navigateToSearchRecord
 import kpt.feature.searchrecord.navigation.searchRecordDestination
+import kpt.feature.standinginstruction.navigation.navigateToStandingInstructions
 import org.koin.core.module.Module
 
 /**
@@ -178,6 +179,21 @@ object ForkFeatureRegistry {
             links = SavingsLinks(
                 openCharges = AppFlow.SAVINGS_CHARGES.gate { resource, id ->
                     navController.navigateToCharges(resource, id)
+                },
+                openStandingInstructions = AppFlow.STANDING_INSTRUCTIONS.gate {
+                        clientId,
+                        accountId,
+                        accountType,
+                        currencyCode,
+                        decimalPlaces,
+                    ->
+                    navController.navigateToStandingInstructions(
+                        clientId = clientId,
+                        accountId = accountId,
+                        accountType = accountType,
+                        currencyCode = currencyCode,
+                        decimalPlaces = decimalPlaces,
+                    )
                 },
                 openDocumentList = AppFlow.DOCUMENTS.gate { type, id ->
                     navController.navigateToDocumentList(type, id)

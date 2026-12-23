@@ -7,8 +7,6 @@
  *
  * See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
  */
-@file:Suppress("MatchingDeclarationName")
-
 package kpt.feature.standinginstruction.navigation
 
 import androidx.navigation.NavController
@@ -21,15 +19,25 @@ import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.model.standinginstruction.StandingInstructionAccountType
 import kpt.feature.standinginstruction.list.StandingInstructionListScreen
 
-/** A client's standing instructions, optionally restricted to one loan or savings account. */
+/**
+ * Standing instructions scoped to the selected account when both account filters are supplied.
+ *
+ * @property clientId Owner of the source account.
+ * @property accountId Source account identifier.
+ * @property accountType Fineract portfolio account type ID.
+ * @property currencyCode ISO currency code used for display.
+ * @property decimalPlaces Maximum fractional digits supported by the source account.
+ */
 @Serializable
-internal data class StandingInstructionListRoute(
+data class StandingInstructionListRoute(
     val clientId: Long,
     val accountId: Long? = null,
     val accountType: Int? = null,
     val currencyCode: String? = null,
+    val decimalPlaces: Int = 2,
 ) {
     init {
+        require(decimalPlaces in 0..20) { "Unsupported currency precision: $decimalPlaces" }
         require((accountId == null) == (accountType == null)) {
             "Account ID and account type must be supplied together."
         }
@@ -42,6 +50,7 @@ fun NavController.navigateToStandingInstructions(
     accountId: Long? = null,
     accountType: StandingInstructionAccountType? = null,
     currencyCode: String? = null,
+    decimalPlaces: Int = 2,
     navOptions: NavOptions? = null,
 ) = navigate(
     StandingInstructionListRoute(
@@ -49,6 +58,7 @@ fun NavController.navigateToStandingInstructions(
         accountId = accountId,
         accountType = accountType?.id,
         currencyCode = currencyCode,
+        decimalPlaces = decimalPlaces,
     ),
     navOptions,
 )

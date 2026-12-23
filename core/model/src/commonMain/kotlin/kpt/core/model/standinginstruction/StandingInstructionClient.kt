@@ -11,8 +11,11 @@ package kpt.core.model.standinginstruction
 
 import kotlinx.serialization.Serializable
 
+/** Client funding or receiving a scheduled transfer. */
 @Serializable
 data class StandingInstructionClient(
-    val id: Int? = null,
+    /** Client identifier. */
+    val id: Long? = null,
+    /** Client name shown in the list. */
     val displayName: String? = null,
 )

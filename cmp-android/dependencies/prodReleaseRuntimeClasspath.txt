@@ -50,6 +50,7 @@
 :feature:searchrecord
 :feature:settings
 :feature:signin
+:feature:standinginstruction
 :sync
 androidx.activity:activity-compose:1.13.0
 androidx.activity:activity-ktx:1.13.0

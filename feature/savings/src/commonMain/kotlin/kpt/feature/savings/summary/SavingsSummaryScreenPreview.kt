@@ -23,6 +23,7 @@ import kpt.core.designsystem.theme.KptTheme
 
 // i18n:skip — preview fixtures below
 private val previewAccount = SavingsSummary(
+    clientId = 3,
     accountNo = "000000009",
     clientName = "Nusrat Jahan Chowdhury",
     productName = "Voluntary Savings",
@@ -77,6 +78,7 @@ internal fun SavingsSummaryContentPreview() {
             canTransact = true,
             canOpenDocuments = true,
             canOpenCharges = true,
+            canOpenStandingInstructions = true,
         )
     }
 }

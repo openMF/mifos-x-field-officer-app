@@ -10,15 +10,15 @@
 package kpt.feature.standinginstruction.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.feature.standinginstruction.list.StandingInstructionListContent
 import kpt.feature.standinginstruction.list.StandingInstructionListState
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 internal fun previewStandingInstruction(
-    id: Int = 1,
+    id: Long = 1,
     // i18n:skip — preview fixture
     client: String = "John Doe",
     amount: String = "INR 1,500.00",
@@ -30,7 +30,7 @@ internal fun previewStandingInstruction(
     beneficiary = "Alex Smith",
     toAccount = "000001520",
     amount = amount,
-    validity = "19 December 2026",
+    validity = "19 Dec 2026",
     rawAmount = 1500.0,
     rawValidFrom = "2026-12-19",
 )

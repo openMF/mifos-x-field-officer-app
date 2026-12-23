@@ -11,20 +11,18 @@ package kpt.core.network.mifos.standinginstruction.dto
 
 import kotlinx.serialization.Serializable
 
+/**
+ * Changes supported by the standing instruction editor.
+ *
+ * @property amount Decimal text without currency symbols or grouping separators.
+ * @property validFrom Start date formatted according to [dateFormat].
+ * @property locale Locale used by Fineract to parse the submitted values.
+ * @property dateFormat Pattern used for [validFrom].
+ */
 @Serializable
 data class UpdateStandingInstructionDto(
     val amount: String? = null,
-    val dateFormat: String? = null,
-    val instructionType: String? = null,
-    val locale: String? = null,
-    val monthDayFormat: String? = null,
-    val name: String? = null,
-    val priority: String? = null,
-    val recurrenceFrequency: String? = null,
-    val recurrenceInterval: String? = null,
-    val recurrenceOnMonthDay: String? = null,
-    val recurrenceType: String? = null,
-    val status: String? = null,
     val validFrom: String? = null,
-    val validTill: String? = null,
+    val locale: String? = null,
+    val dateFormat: String? = null,
 )

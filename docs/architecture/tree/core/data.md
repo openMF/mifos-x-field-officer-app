@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 201 Kotlin files, 43 test files
+> **Measured:** 208 Kotlin files, 44 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 107 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 112 more
 
 <!-- scaffold:end -->
 
@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=b3af5b3fa0700783a0568e229f379539101295cd -->
+<!-- api-docs:begin module=core/data sha=1c42d00e2e455d71a6324a3711acdde943d0e729 -->
 ## API reference
 
-_Generated from `core/data` at tree `b3af5b3fa070` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `1c42d00e2e45` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1645,6 +1645,72 @@ Reads staff and loan officers.
 
 - `fun staffStream(officeId: Int, scope: CoroutineScope): ScreenDataStream<List<Staff>>` — Loan officers attached to one office.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/StandingInstructionCommandRepository.kt`
+
+```kotlin
+interface StandingInstructionCommandRepository
+```
+Online edits and deletions for the selected standing instruction list.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:44</code></summary>
+
+```kotlin
+internal class StandingInstructionListViewModel(
+    repository: StandingInstructionRepository,
+    private val commands: StandingInstructionCommandRepository,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<
+    StandingInstructionListState,
+    StandingInstructionListEvent,
+```
+
+</details>
+
+- `suspend fun updateStandingInstruction(` — Updates the instruction and refreshes its list after server acceptance.
+- `suspend fun deleteStandingInstruction(` — Deletes the instruction and refreshes its list after server acceptance.
+
+```kotlin
+enum class StandingInstructionRefresh
+```
+Whether the list reflects a change already accepted by the server.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:127</code></summary>
+
+```kotlin
+    }
+
+    private fun submit(command: suspend () -> MutationResult<StandingInstructionRefresh>) {
+        mutableStateFlow.value = state.copy(dialogState = DialogState.Loading)
+        viewModelScope.launch {
+            try {
+                mutableStateFlow.value = state.copy(dialogState = command().dialogAfterWrite())
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepository.kt`
+
+```kotlin
+interface StandingInstructionRepository
+```
+Reads standing instructions for clients, loans and savings accounts.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:43</code></summary>
+
+```kotlin
+
+internal class StandingInstructionListViewModel(
+    repository: StandingInstructionRepository,
+    private val commands: StandingInstructionCommandRepository,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<
+    StandingInstructionListState,
+```
+
+</details>
+
+- `fun instructionsStream(` — Observes the first page of instructions originating from `clientId` within `scope`. Supply `accountId` and `accountType` together to restrict the list to one account.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/survey/SurveyCommandRepository.kt`
 
 ```kotlin
@@ -2457,6 +2523,48 @@ Test double for `SessionRepository`: `session` is the stored user; an empty `Use
 
 </details>
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeStandingInstructionCommandRepository.kt`
+
+```kotlin
+class FakeStandingInstructionCommandRepository(
+```
+Records writes and returns a scripted outcome for screen tests.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonTest/kotlin/kpt/feature/standinginstruction/StandingInstructionListViewModelTest.kt:77</code></summary>
+
+```kotlin
+        decimalPlaces: Int = 2,
+        currencyCode: String? = null,
+        commands: FakeStandingInstructionCommandRepository = FakeStandingInstructionCommandRepository(),
+    ) = StandingInstructionListViewModel(
+        repository = repository,
+        commands = commands,
+        savedStateHandle = SavedStateHandle(
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeStandingInstructionRepository.kt`
+
+```kotlin
+class FakeStandingInstructionRepository(
+```
+Lets ViewModel tests control the list state and observe account and refresh requests.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonTest/kotlin/kpt/feature/standinginstruction/StandingInstructionListViewModelTest.kt:72</code></summary>
+
+```kotlin
+
+    private fun viewModel(
+        repository: FakeStandingInstructionRepository,
+        clientId: Long = 3L,
+        accountId: Long = 42L,
+        decimalPlaces: Int = 2,
+        currencyCode: String? = null,
+```
+
+</details>
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FineractRejection.kt`
 
 ```kotlin
@@ -2617,5 +2725,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_107 type(s), 245 function(s)/property(ies); 352 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
+_112 type(s), 248 function(s)/property(ies); 360 carry KDoc at source; 2 authored example(s); 107 live call site(s)._
 <!-- api-docs:end -->

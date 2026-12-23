@@ -1392,16 +1392,16 @@ class ScreenStreamContext(
 ```
 Bundles the app-infra dependencies that `asScreenStream` needs — the `NetworkMonitor` and the `FetchedAtRepository` — so a repository injects ONE screen-stream context instead of threading two framework singletons through every read method. Homed here in `core-base/store` next to `asScreenStream` and DI-provided once (a single). Note: with Koin constructor injection, one injected param is the floor — a repository can't reach zero without a `KoinComponent` service-locator (an anti-pattern). This collapses the two scattered infra params into one clearly-named context owned by `core-base/store`.
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/di/StoreModule.kt:56</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepositoryTest.kt:149</code></summary>
 
 ```kotlin
-    single<FetchedAtRepository> { RoomFetchedAtRepository(get()) }
-
-    single { ScreenStreamContext(networkMonitor = get(), fetchedAtRepository = get()) }
-
-    // Moved DOWN from core/store's appStoreModule. Both the TYPE and the IMPL are core-base
-    // (`kpt.core.base.store.infra`), and both dependencies arrive through `get()` — so this binding
-    // never needed to sit in the fork-facing layer. It sat there only because that is where it was
+        val monitor = onlineNetworkMonitor()
+        startKoin {
+            modules(module { single { ScreenStreamContext(monitor, InMemoryFetchedAtRepository()) } })
+        }
+        try {
+            block()
+        } finally {
 ```
 
 </details>

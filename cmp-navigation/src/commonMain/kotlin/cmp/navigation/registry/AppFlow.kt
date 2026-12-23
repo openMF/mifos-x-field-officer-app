@@ -89,6 +89,9 @@ enum class AppFlow(
     /** A savings account's charges. */
     SAVINGS_CHARGES(AppFeature.SAVINGSACCOUNTCHARGE),
 
+    /** A savings account's standing instructions. */
+    STANDING_INSTRUCTIONS(AppFeature.STANDINGINSTRUCTION),
+
     /** A client's charges. */
     CLIENT_CHARGES(AppFeature.CLIENTCHARGE),
 

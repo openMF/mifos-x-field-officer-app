@@ -38,8 +38,10 @@ import kpt.feature.profile.ProfileRoute
 import kpt.feature.settings.NotificationRoute
 import kpt.feature.settings.SettingsRoute
 import kpt.feature.signin.SignInRoute
+import kpt.feature.standinginstruction.navigation.StandingInstructionListRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -107,6 +109,13 @@ class NavigationGraphSmokeTest {
         ClientAddressRoute(clientId = 1),
         ChargeListRoute(resourceType = "clients", resourceId = 1),
         ChargeDetailRoute(resourceType = "loans", resourceId = 1, chargeId = 1),
+        StandingInstructionListRoute(
+            clientId = 3L,
+            accountId = 42L,
+            accountType = 2,
+            currencyCode = "KWD",
+            decimalPlaces = 3,
+        ),
         ClientStaffRoute(clientId = 1),
         ClientClosureRoute(clientId = 1),
         ClientTransferRoute(clientId = 1),
@@ -115,6 +124,25 @@ class NavigationGraphSmokeTest {
         ClientSignatureRoute(clientId = 1, clientName = "n", accountNo = "a"),
         ActivateRoute(id = 1, type = Constants.ACTIVATE_GROUP),
     )
+
+    @Test
+    fun standingInstructionRouteRejectsUnsupportedCurrencyPrecision() {
+        for (precision in listOf(-1, 21)) {
+            assertFailsWith<IllegalArgumentException> {
+                StandingInstructionListRoute(clientId = 3L, accountId = 42L, accountType = 2, decimalPlaces = precision)
+            }
+        }
+    }
+
+    @Test
+    fun standingInstructionRouteRequiresBothSavingsFiltersTogether() {
+        assertFailsWith<IllegalArgumentException> {
+            StandingInstructionListRoute(clientId = 3L, accountId = 42L)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            StandingInstructionListRoute(clientId = 3L, accountType = 2)
+        }
+    }
 
     @Test
     fun everyArgCarryingRouteRequiresItsArguments() {
@@ -135,6 +163,7 @@ class NavigationGraphSmokeTest {
     // at all. The asserts remain so the intent is legible in the test report rather than implicit.
     @Test
     fun everyRouteIsKotlinxSerializable() {
+        assertNotNull(serializer<StandingInstructionListRoute>())
         assertNotNull(serializer<RootNavNavigation>())
         assertNotNull(serializer<SplashRoute>())
         assertNotNull(serializer<AuthenticatedGraphRoute>())

@@ -30,9 +30,9 @@
     <string name="feature_standing_instructions_ok">Ok</string>
     <string name="feature_standing_instructions_edit">Edit</string>
     <string name="feature_standing_instructions_delete">Delete</string>
-    <string name="feature_standing_instructions_select_action">Select Action</string>
     <string name="feature_standing_instructions_write_error">Could not change standing instruction</string>
     <string name="feature_standing_instructions_offline">Connect to the internet to edit or delete instructions.</string>
     <string name="feature_standing_instructions_failed">Refresh the list to check the instruction before trying again.</string>
     <string name="feature_standing_instructions_invalid_date">Select a valid date</string>
+    <string name="feature_standing_instructions_stale">Change saved. Refresh to see the latest instructions.</string>
 </resources>

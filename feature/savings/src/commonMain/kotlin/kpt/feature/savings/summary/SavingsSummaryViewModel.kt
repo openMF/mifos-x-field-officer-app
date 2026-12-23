@@ -105,15 +105,25 @@ internal class SavingsSummaryViewModel(
             SavingsSummaryAction.ChargesClicked ->
                 sendEvent(SavingsSummaryEvent.OpenCharges(accountId))
 
-            SavingsSummaryAction.StandingInstructionsClicked -> {
-                if (!canOpenStandingInstructions) return
-                val summary = (account.value as? ScreenState.Content)?.data ?: return
-                val clientId = summary.clientId ?: return
-                sendEvent(SavingsSummaryEvent.OpenStandingInstructions(accountId, clientId, summary.currencyCode))
-            }
+            SavingsSummaryAction.StandingInstructionsClicked -> openStandingInstructions()
 
             is SavingsSummaryAction.TransactionClicked ->
                 sendEvent(SavingsSummaryEvent.ShowTransaction(action.transaction))
+        }
+    }
+
+    private fun openStandingInstructions() {
+        val summary = (account.value as? ScreenState.Content)?.data ?: return
+        val clientId = summary.clientId ?: return
+        if (canOpenStandingInstructions) {
+            sendEvent(
+                SavingsSummaryEvent.OpenStandingInstructions(
+                    accountId = accountId,
+                    clientId = clientId,
+                    currencyCode = summary.currencyCode,
+                    decimalPlaces = summary.decimalPlaces,
+                ),
+            )
         }
     }
 
@@ -213,7 +223,7 @@ private fun SavingsAccountWithAssociations.toSummary(): SavingsSummary {
     // The ACCOUNT's currency, used for every figure on the screen including the four totals. The
     // original read `summary.currency` for the totals and the account's for the rows.
     val code = currency?.code.orEmpty()
-    val digits = currency?.decimalPlaces ?: DEFAULT_DECIMALS
+    val digits = currency?.decimalPlaces?.takeIf { it in 0..MAX_DECIMALS } ?: DEFAULT_DECIMALS
 
     return SavingsSummary(
         accountNo = accountNo.orEmpty(),
@@ -277,6 +287,9 @@ private fun transactionDate(tx: SavingsAccountTransaction): String {
 /** Fineract's own default when a currency declares no precision. */
 private const val DEFAULT_DECIMALS = 2
 
+// Keep the precision within the range supported by all platform currency formatters.
+private const val MAX_DECIMALS = 20
+
 internal sealed interface SavingsSummaryEvent {
     data object NavigateBack : SavingsSummaryEvent
 
@@ -303,6 +316,7 @@ internal sealed interface SavingsSummaryEvent {
         val accountId: Int,
         val clientId: Int,
         val currencyCode: String,
+        val decimalPlaces: Int,
     ) : SavingsSummaryEvent
 
     /** The transaction detail dialog — the original's `DialogBoxRowItem` sheet. */

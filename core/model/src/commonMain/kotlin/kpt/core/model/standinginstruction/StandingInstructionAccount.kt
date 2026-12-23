@@ -11,9 +11,13 @@ package kpt.core.model.standinginstruction
 
 import kotlinx.serialization.Serializable
 
+/** Source or destination account of a scheduled transfer. */
 @Serializable
 data class StandingInstructionAccount(
-    val id: Int? = null,
+    /** Internal account identifier. */
+    val id: Long? = null,
+    /** Display number including leading zeroes. */
     val accountNo: String? = null,
+    /** Name of the account product. */
     val productName: String? = null,
 )

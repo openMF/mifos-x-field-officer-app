@@ -12,6 +12,7 @@ package kpt.core.data.testing
 import kotlinx.coroutines.CompletableDeferred
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.standinginstruction.StandingInstructionCommandRepository
+import kpt.core.data.standinginstruction.StandingInstructionRefresh
 import kpt.core.model.standinginstruction.StandingInstructionAccountType
 import kpt.core.model.standinginstruction.StandingInstructionUpdate
 
@@ -19,14 +20,21 @@ import kpt.core.model.standinginstruction.StandingInstructionUpdate
 @ExperimentalDataTestingApi
 class FakeStandingInstructionCommandRepository(
     private val gate: CompletableDeferred<Unit>? = null,
-    private val result: () -> MutationResult<Unit> = { MutationResult.Applied(Unit, synced = true) },
+    private val result: () -> MutationResult<StandingInstructionRefresh> = {
+        MutationResult.Applied(StandingInstructionRefresh.UPDATED, synced = true)
+    },
 ) : StandingInstructionCommandRepository {
     /** One request and the list it refreshes. */
     data class Write(
+        /** Client whose instructions are requested. */
         val clientId: Long,
+        /** Source account identifier, omitted for a client-wide list. */
         val accountId: Long?,
+        /** Portfolio type of the source account. */
         val accountType: StandingInstructionAccountType?,
+        /** Identifier of the instruction being changed. */
         val standingInstructionId: Long,
+        /** Changes for an update, or null for a deletion. */
         val payload: StandingInstructionUpdate? = null,
     )
 
@@ -42,7 +50,7 @@ class FakeStandingInstructionCommandRepository(
         accountType: StandingInstructionAccountType?,
         standingInstructionId: Long,
         payload: StandingInstructionUpdate,
-    ): MutationResult<Unit> = record(
+    ): MutationResult<StandingInstructionRefresh> = record(
         updated,
         Write(clientId, accountId, accountType, standingInstructionId, payload),
     )
@@ -52,12 +60,12 @@ class FakeStandingInstructionCommandRepository(
         accountId: Long?,
         accountType: StandingInstructionAccountType?,
         standingInstructionId: Long,
-    ): MutationResult<Unit> = record(
+    ): MutationResult<StandingInstructionRefresh> = record(
         deleted,
         Write(clientId, accountId, accountType, standingInstructionId),
     )
 
-    private suspend fun record(into: MutableList<Write>, write: Write): MutationResult<Unit> {
+    private suspend fun record(into: MutableList<Write>, write: Write): MutationResult<StandingInstructionRefresh> {
         into += write
         gate?.await()
         return result()

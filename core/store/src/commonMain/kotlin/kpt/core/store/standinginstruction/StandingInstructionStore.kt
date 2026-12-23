@@ -20,13 +20,17 @@ import kpt.core.store.config.AppCacheKeys
 import kpt.core.store.mapping.toDomain
 import org.mobilenativefoundation.store.store5.Store
 
+private const val DELETED_STATUS = 3L
 private const val LIMIT = 14
 private const val OFFSET = 0
 
 /** Identifies a client's standing instructions, optionally scoped to one loan or savings account. */
 data class StandingInstructionKey(
+    /** Client whose instructions are requested. */
     val clientId: Long,
+    /** Source account identifier, omitted for a client-wide list. */
     val accountId: Long? = null,
+    /** Portfolio type of the source account. */
     val accountType: StandingInstructionAccountType? = null,
 ) {
     init {
@@ -58,7 +62,11 @@ fun provideStandingInstructionsStore(
             offset = OFFSET,
         )
     },
-    map = { page -> page.pageItems.map { it.toDomain() } },
+    map = { page ->
+        page.pageItems.filterNot {
+            it.status?.id == DELETED_STATUS || it.status?.code == "standingInstructionStatus.deleted"
+        }.map { it.toDomain() }
+    },
 )
 
 /** Shared by the Room response cache and the repository's freshness tracking. */

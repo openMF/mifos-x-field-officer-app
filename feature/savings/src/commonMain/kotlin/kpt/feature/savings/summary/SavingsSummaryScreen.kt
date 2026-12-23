@@ -105,7 +105,7 @@ internal fun SavingsSummaryScreen(
     onActivate: ((Int) -> Unit)? = null,
     onDocuments: ((Int) -> Unit)? = null,
     onCharges: ((Int) -> Unit)? = null,
-    onStandingInstructions: ((Int, Int, String) -> Unit)? = null,
+    onStandingInstructions: ((Int, Int, String, Int) -> Unit)? = null,
     onMoreInfo: ((Int) -> Unit)? = null,
     viewModel: SavingsSummaryViewModel = koinViewModel(),
 ) {
@@ -123,7 +123,7 @@ internal fun SavingsSummaryScreen(
             is SavingsSummaryEvent.OpenMoreInfo -> onMoreInfo?.invoke(event.accountId)
             is SavingsSummaryEvent.OpenCharges -> onCharges?.invoke(event.accountId)
             is SavingsSummaryEvent.OpenStandingInstructions ->
-                onStandingInstructions?.invoke(event.accountId, event.clientId, event.currencyCode)
+                onStandingInstructions?.invoke(event.accountId, event.clientId, event.currencyCode, event.decimalPlaces)
             is SavingsSummaryEvent.ShowTransaction -> detail = event.transaction
         }
     }
@@ -250,7 +250,8 @@ private fun AccountHeader(
             }
 
             // Hide the overflow when no destination is available for this account.
-            if (canOpenMoreInfo || canOpenDocuments || canOpenCharges || canOpenStandingInstructions) {
+            val hasAccountActions = canOpenMoreInfo || canOpenDocuments
+            if (hasAccountActions || canOpenCharges || canOpenStandingInstructions) {
                 var expanded by remember { mutableStateOf(false) }
                 IconButton(
                     onClick = { expanded = !expanded },

@@ -39,6 +39,6 @@ object TestTags {
         const val WRITE_ERROR: String = "standing_instruction_list_write_error"
 
         /** One row keyed by the standing instruction ID. */
-        fun row(id: Int): String = "standing_instruction_list_row_$id"
+        fun row(id: Long): String = "standing_instruction_list_row_$id"
     }
 }

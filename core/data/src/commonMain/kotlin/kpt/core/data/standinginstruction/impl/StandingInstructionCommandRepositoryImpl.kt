@@ -18,6 +18,7 @@ import kpt.core.base.store.mutation.MutationGateway
 import kpt.core.base.store.mutation.MutationPolicy
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.standinginstruction.StandingInstructionCommandRepository
+import kpt.core.data.standinginstruction.StandingInstructionRefresh
 import kpt.core.model.standinginstruction.StandingInstruction
 import kpt.core.model.standinginstruction.StandingInstructionAccountType
 import kpt.core.model.standinginstruction.StandingInstructionUpdate
@@ -43,7 +44,7 @@ internal class StandingInstructionCommandRepositoryImpl(
         accountType: StandingInstructionAccountType?,
         standingInstructionId: Long,
         payload: StandingInstructionUpdate,
-    ): MutationResult<Unit> = online(
+    ): MutationResult<StandingInstructionRefresh> = online(
         key = StandingInstructionKey(clientId, accountId, accountType),
         payload = payload.toDto(),
         endpoint = { api.updateStandingInstruction(standingInstructionId, it) },
@@ -54,7 +55,7 @@ internal class StandingInstructionCommandRepositoryImpl(
         accountId: Long?,
         accountType: StandingInstructionAccountType?,
         standingInstructionId: Long,
-    ): MutationResult<Unit> = online(
+    ): MutationResult<StandingInstructionRefresh> = online(
         key = StandingInstructionKey(clientId, accountId, accountType),
         payload = standingInstructionId,
         endpoint = { api.deleteStandingInstruction(it) },
@@ -64,11 +65,13 @@ internal class StandingInstructionCommandRepositoryImpl(
         key: StandingInstructionKey,
         payload: P,
         endpoint: suspend (P) -> Unit,
-    ): MutationResult<Unit> = gateway.command(
+    ): MutationResult<StandingInstructionRefresh> = gateway.command(
         CommandSpec(
             payload = payload,
-            endpoint = endpoint,
-            localApply = { result -> if (result != null) ingest(key) },
+            endpoint = {
+                endpoint(it)
+                ingest(key)
+            },
         ),
         policy = MutationPolicy.OnlineRequired,
     ).also { result ->
@@ -80,15 +83,17 @@ internal class StandingInstructionCommandRepositoryImpl(
 
     // The write already succeeded. A failed read must never prompt a second write.
     @OptIn(ExperimentalStoreApi::class)
-    private suspend fun ingest(key: StandingInstructionKey) {
-        try {
+    private suspend fun ingest(key: StandingInstructionKey): StandingInstructionRefresh {
+        return try {
             store.fresh(key)
+            StandingInstructionRefresh.UPDATED
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (e: Exception) {
             Logger.w(tag = "StandingInstructionCommandRepository", throwable = e) {
                 "Standing instruction saved, but the list could not be refreshed"
             }
+            StandingInstructionRefresh.STALE
         }
     }
 }

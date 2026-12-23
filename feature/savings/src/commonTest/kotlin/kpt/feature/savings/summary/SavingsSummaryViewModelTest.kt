@@ -314,14 +314,25 @@ class SavingsSummaryViewModelTest {
 
     @Test
     fun `standing instructions opens for the savings account and its client`() = runTest(dispatcher) {
-        val vm = viewModel(repo(account().copy(clientId = 3)))
+        val currency = SavingAccountCurrency(code = "KWD", decimalPlaces = 3)
+        val vm = viewModel(repo(account().copy(clientId = 3, currency = currency)))
         vm.account.test {
             awaitItem()
             assertIs<ScreenState.Content<SavingsSummary>>(awaitItem())
             vm.eventFlow.test {
                 vm.trySendAction(SavingsSummaryAction.StandingInstructionsClicked)
-                assertEquals(SavingsSummaryEvent.OpenStandingInstructions(55, 3, "USD"), awaitItem())
+                assertEquals(SavingsSummaryEvent.OpenStandingInstructions(55, 3, "KWD", 3), awaitItem())
             }
+        }
+    }
+
+    @Test
+    fun `invalid currency precision falls back to two digits`() = runTest(dispatcher) {
+        val currency = SavingAccountCurrency(code = "USD", decimalPlaces = -1)
+        val vm = viewModel(repo(account().copy(clientId = 3, currency = currency)))
+        vm.account.test {
+            awaitItem()
+            assertEquals(2, assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.decimalPlaces)
         }
     }
 

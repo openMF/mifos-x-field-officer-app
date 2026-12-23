@@ -12,13 +12,13 @@ package kpt.feature.standinginstruction.list
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.format.MonthNames
-import kotlinx.datetime.format.char
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
@@ -27,6 +27,7 @@ import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.DateFormatPattern
 import kpt.core.data.standinginstruction.StandingInstructionCommandRepository
+import kpt.core.data.standinginstruction.StandingInstructionRefresh
 import kpt.core.data.standinginstruction.StandingInstructionRepository
 import kpt.core.model.objects.error.serverErrorMessage
 import kpt.core.model.standinginstruction.StandingInstructionAccountType
@@ -35,6 +36,7 @@ import kpt.core.model.utils.ApiDateFormatter
 import kpt.feature.standinginstruction.list.StandingInstructionListState.DialogState
 import kpt.feature.standinginstruction.navigation.StandingInstructionListRoute
 import kpt.feature.standinginstruction.ui.StandingInstructionUi
+import kpt.feature.standinginstruction.ui.toPlainAmount
 import kpt.feature.standinginstruction.ui.toUi
 
 internal class StandingInstructionListViewModel(
@@ -50,7 +52,9 @@ internal class StandingInstructionListViewModel(
     private val route = savedStateHandle.toRoute<StandingInstructionListRoute>()
 
     private val accountType = route.accountType?.let { id ->
-        StandingInstructionAccountType.entries.first { it.id == id }
+        requireNotNull(StandingInstructionAccountType.entries.firstOrNull { it.id == id }) {
+            "Unknown standing instruction account type: $id"
+        }
     }
 
     private val stream = repository.instructionsStream(
@@ -61,12 +65,12 @@ internal class StandingInstructionListViewModel(
     )
 
     val instructions: StateFlow<ScreenState<List<StandingInstructionUi>>> = stream.state
-        .mapContent { rows, _ -> rows.map { it.toUi(route.currencyCode) } }
+        .mapContent { rows, _ -> rows.map { it.toUi(route.currencyCode, route.decimalPlaces) } }
         .emptyIfContent { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: StandingInstructionListAction) {
-        if (state.dialogState == DialogState.Loading) return
+        if (state.dialogState == DialogState.Loading && action != StandingInstructionListAction.NavigateBack) return
         when (action) {
             StandingInstructionListAction.NavigateBack -> sendEvent(StandingInstructionListEvent.NavigateBack)
             StandingInstructionListAction.OnRefresh -> stream.refresh(forceFresh = true)
@@ -86,9 +90,7 @@ internal class StandingInstructionListViewModel(
                 mutableStateFlow.value = state.copy(dialogState = edit.copy(isDatePickerShown = action.show))
             }
 
-            StandingInstructionListAction.DismissDialog,
-            StandingInstructionListAction.DismissErrorDialog,
-            -> mutableStateFlow.value = state.copy(dialogState = null)
+            StandingInstructionListAction.DismissDialog -> mutableStateFlow.value = state.copy(dialogState = null)
 
             StandingInstructionListAction.OnConfirmDelete -> confirmDelete()
             StandingInstructionListAction.OnConfirmEdit -> confirmEdit()
@@ -98,7 +100,7 @@ internal class StandingInstructionListViewModel(
     private fun confirmDelete() {
         val dialog = state.dialogState as? DialogState.ConfirmDelete ?: return
         submit {
-            commands.deleteStandingInstruction(route.clientId, route.accountId, accountType, dialog.rowData.id.toLong())
+            commands.deleteStandingInstruction(route.clientId, route.accountId, accountType, dialog.rowData.id)
         }
     }
 
@@ -106,7 +108,7 @@ internal class StandingInstructionListViewModel(
         val edit = state.dialogState as? DialogState.Edit ?: return
         if (!edit.canSubmit) return
         val payload = StandingInstructionUpdate(
-            amount = edit.amount,
+            amount = edit.amount.normalizedAmount(),
             validFrom = edit.validFrom.ifBlank { null },
             dateFormat = DateFormatPattern.ISO.pattern,
             locale = ApiDateFormatter.LOCALE,
@@ -116,34 +118,48 @@ internal class StandingInstructionListViewModel(
                 route.clientId,
                 route.accountId,
                 accountType,
-                edit.rowData.id.toLong(),
+                edit.rowData.id,
                 payload,
             )
         }
     }
 
-    private fun submit(command: suspend () -> MutationResult<Unit>) {
+    private fun submit(command: suspend () -> MutationResult<StandingInstructionRefresh>) {
         mutableStateFlow.value = state.copy(dialogState = DialogState.Loading)
         viewModelScope.launch {
-            val dialog = when (val result = command()) {
-                is MutationResult.Applied -> null
-                is MutationResult.Blocked -> DialogState.Error(offline = result.reason == BlockReason.OFFLINE)
-                is MutationResult.Failed -> DialogState.Error(serverMessage = result.cause.serverErrorMessage())
-                is MutationResult.Conflicted -> DialogState.Error()
+            try {
+                mutableStateFlow.value = state.copy(dialogState = command().dialogAfterWrite())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                mutableStateFlow.value = state.copy(dialogState = writeError(error))
+            } finally {
+                if (state.dialogState == DialogState.Loading) {
+                    mutableStateFlow.value = state.copy(dialogState = null)
+                }
             }
-            mutableStateFlow.value = state.copy(dialogState = dialog)
         }
+    }
+
+    private fun MutationResult<StandingInstructionRefresh>.dialogAfterWrite(): DialogState? = when (this) {
+        is MutationResult.Applied -> if (value == StandingInstructionRefresh.STALE) DialogState.Stale else null
+        is MutationResult.Blocked -> DialogState.Error(offline = reason == BlockReason.OFFLINE)
+        is MutationResult.Failed -> writeError(cause)
+        is MutationResult.Conflicted -> DialogState.Error()
+    }
+
+    private fun writeError(error: Throwable): DialogState.Error {
+        Logger.e(tag = TAG, throwable = error) { "Standing instruction change failed" }
+        return DialogState.Error(serverMessage = error.serverErrorMessage())
     }
 
     private fun openEditor(row: StandingInstructionUi) {
         mutableStateFlow.value = state.copy(
             dialogState = DialogState.Edit(
                 rowData = row,
-                amount = row.rawAmount?.toString().orEmpty(),
-                validFrom = row.rawValidFrom?.let { apiDate.parseOrNull(it)?.toString() ?: it }.orEmpty(),
-                beneficiary = row.beneficiary,
-                fromAccount = row.fromAccount,
-                toAccount = row.toAccount,
+                amount = row.rawAmount?.toPlainAmount().orEmpty(),
+                decimalPlaces = route.decimalPlaces,
+                validFrom = row.rawValidFrom.orEmpty(),
             ),
         )
     }
@@ -151,36 +167,39 @@ internal class StandingInstructionListViewModel(
     private fun updateEditField(field: EditField, value: String) {
         val edit = state.dialogState as? DialogState.Edit ?: return
         val updated = when (field) {
-            EditField.AMOUNT -> {
-                val amount = value.toDoubleOrNull()
-                edit.copy(amount = value, amountError = amount == null || !amount.isFinite() || amount <= 0)
-            }
+            EditField.AMOUNT -> edit.copy(amount = value)
             EditField.VALID_FROM -> edit.copy(validFrom = value)
-            EditField.BENEFICIARY -> edit.copy(beneficiary = value)
-            EditField.FROM_ACCOUNT -> edit.copy(fromAccount = value)
-            EditField.TO_ACCOUNT -> edit.copy(toAccount = value)
         }
         mutableStateFlow.value = state.copy(dialogState = updated)
     }
 
     private companion object {
-        val apiDate = LocalDate.Format {
-            dayOfMonth()
-            char(' ')
-            monthName(MonthNames.ENGLISH_FULL)
-            char(' ')
-            year()
-        }
+        const val TAG = "StandingInstructionListViewModel"
         const val STATE_TIMEOUT_MS = 5_000L
     }
+}
+
+private val decimalAmount = Regex("[0-9]+(?:[.][0-9]+)?")
+
+private fun String.normalizedAmount(): String {
+    val text = trim()
+    return when {
+        text.startsWith('.') -> "0$text"
+        text.endsWith('.') && text.count { it == '.' } == 1 -> text.dropLast(1)
+        else -> text
+    }
+}
+
+private fun String.isValidAmount(decimalPlaces: Int): Boolean {
+    val text = normalizedAmount()
+    val value = text.toDoubleOrNull() ?: return false
+    val fraction = text.substringAfter('.', "")
+    return value.isFinite() && value > 0 && decimalAmount.matches(text) && fraction.length <= decimalPlaces
 }
 
 internal enum class EditField {
     AMOUNT,
     VALID_FROM,
-    BENEFICIARY,
-    FROM_ACCOUNT,
-    TO_ACCOUNT,
 }
 
 internal data class StandingInstructionListState(
@@ -197,19 +216,20 @@ internal data class StandingInstructionListState(
             val rowData: StandingInstructionUi,
             val amount: String,
             val validFrom: String,
-            val beneficiary: String,
-            val fromAccount: String,
-            val toAccount: String,
-            val amountError: Boolean = false,
+            val decimalPlaces: Int,
             val isDatePickerShown: Boolean = false,
         ) : DialogState {
+            val amountError: Boolean
+                get() = (amount.isNotEmpty() || rowData.rawAmount != null) && !amount.isValidAmount(decimalPlaces)
+
             val dateError: Boolean
                 get() = validFrom.isNotBlank() && LocalDate.Formats.ISO.parseOrNull(validFrom) == null
 
             val canSubmit: Boolean
-                get() = amount.toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true &&
-                    !dateError
+                get() = amount.isNotBlank() && !amountError && !dateError
         }
+
+        data object Stale : DialogState
 
         data object Loading : DialogState
     }
@@ -223,7 +243,6 @@ internal sealed interface StandingInstructionListAction {
     data object NavigateBack : StandingInstructionListAction
     data object OnRefresh : StandingInstructionListAction
     data object DismissDialog : StandingInstructionListAction
-    data object DismissErrorDialog : StandingInstructionListAction
     data class OnRowClick(val rowData: StandingInstructionUi) : StandingInstructionListAction
     data class OnDeleteClick(val rowData: StandingInstructionUi) : StandingInstructionListAction
     data class OnEditClick(val rowData: StandingInstructionUi) : StandingInstructionListAction

@@ -19,17 +19,6 @@ kotlin {
             implementation(projects.core.data)
             implementation(projects.core.model)
             implementation(projects.core.ui)
-            // feature/document — the summary's "Documents" row opens the GENERIC document list
-            // (`DocumentListRoute(entityType, entityId)`), already ported and entity-agnostic. The
-            // original passed `Constants.ENTITY_TYPE_SAVINGS` to the same screen, so this is a
-            // wiring edge rather than a new screen. One-directional: document knows nothing about
-            // savings.
-            implementation(projects.feature.document)
-            // feature/charge — the summary's "Charges" entry opens the ONE charge module, scoped
-            // to the account. One-directional, like document.
-            implementation(projects.feature.charge)
-            implementation(projects.feature.datatable)
-            implementation(projects.feature.standinginstruction)
             implementation(libs.koin.compose.navigation)
             implementation(libs.jb.compose.ui)
             implementation(libs.jb.compose.foundation)

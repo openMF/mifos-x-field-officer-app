@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -58,6 +59,9 @@ import kpt.core.designsystem.fieldofficer.component.AppTableRow
 import kpt.core.designsystem.fieldofficer.component.AppTextFieldConfig
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.AppEmptyUi
 import kpt.core.ui.components.AppProgressIndicatorOverlay
 import kpt.feature.standinginstruction.generated.resources.Res
@@ -76,6 +80,7 @@ import kpt.feature.standinginstruction.generated.resources.feature_standing_inst
 import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_offline
 import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_ok
 import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_refresh
+import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_stale
 import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_standing_instructions
 import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_table_header_amount
 import kpt.feature.standinginstruction.generated.resources.feature_standing_instructions_table_header_beneficiary
@@ -111,6 +116,8 @@ internal fun StandingInstructionListScreen(
     StandingInstructionListContent(
         instructions = instructions,
         ui = ui,
+        canEdit = isAllowed(AppFeature.STANDINGINSTRUCTION, UserAction.UPDATE),
+        canDelete = isAllowed(AppFeature.STANDINGINSTRUCTION, UserAction.DELETE),
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
     )
@@ -123,6 +130,8 @@ internal fun StandingInstructionListContent(
     ui: StandingInstructionListState,
     onAction: (StandingInstructionListAction) -> Unit,
     modifier: Modifier = Modifier,
+    canEdit: Boolean = true,
+    canDelete: Boolean = true,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_standing_instructions_standing_instructions),
@@ -155,7 +164,7 @@ internal fun StandingInstructionListContent(
                     )
                 },
             ) { rows, _ ->
-                StandingInstructionTable(rows, ui.dialogState as? DialogState.Options, onAction)
+                StandingInstructionTable(rows, ui.dialogState as? DialogState.Options, canEdit, canDelete, onAction)
             }
             StandingInstructionDialogs(ui.dialogState, onAction)
             if (ui.dialogState == DialogState.Loading) {
@@ -170,6 +179,8 @@ internal fun StandingInstructionListContent(
 private fun StandingInstructionTable(
     rows: List<StandingInstructionUi>,
     options: DialogState.Options?,
+    canEdit: Boolean,
+    canDelete: Boolean,
     onAction: (StandingInstructionListAction) -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -197,19 +208,22 @@ private fun StandingInstructionTable(
             }
         }
         items(rows, key = { it.id }) { row ->
-            Box(Modifier.fillMaxWidth().horizontalScroll(scrollState)) {
-                StandingInstructionRow(row, widths) {
-                    onAction(StandingInstructionListAction.OnRowClick(row))
+            Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().horizontalScroll(scrollState)) {
+                    val click = { onAction(StandingInstructionListAction.OnRowClick(row)) }
+                    StandingInstructionRow(row, widths, if (canEdit || canDelete) click else null)
                 }
-                if (options?.rowData?.id == row.id) {
-                    DropdownMenu(
-                        expanded = true,
-                        onDismissRequest = { onAction(StandingInstructionListAction.DismissDialog) },
-                    ) {
+                DropdownMenu(
+                    expanded = options?.rowData?.id == row.id && (canEdit || canDelete),
+                    onDismissRequest = { onAction(StandingInstructionListAction.DismissDialog) },
+                ) {
+                    if (canEdit) {
                         AppMenuDropDownItem(
                             option = stringResource(Res.string.feature_standing_instructions_edit),
                             onClick = { onAction(StandingInstructionListAction.OnEditClick(row)) },
                         )
+                    }
+                    if (canDelete) {
                         AppMenuDropDownItem(
                             option = stringResource(Res.string.feature_standing_instructions_delete),
                             onClick = { onAction(StandingInstructionListAction.OnDeleteClick(row)) },
@@ -252,7 +266,7 @@ private fun StandingInstructionTableHeader(widths: List<Dp>) {
 }
 
 @Composable
-private fun StandingInstructionRow(row: StandingInstructionUi, widths: List<Dp>, onClick: () -> Unit) {
+private fun StandingInstructionRow(row: StandingInstructionUi, widths: List<Dp>, onClick: (() -> Unit)?) {
     val values = listOf(
         row.id.toString(),
         row.client,
@@ -287,7 +301,7 @@ private fun StandingInstructionDialogs(
 ) {
     when (dialogState) {
         is DialogState.Error -> {
-            val dismiss = { onAction(StandingInstructionListAction.DismissErrorDialog) }
+            val dismiss = { onAction(StandingInstructionListAction.DismissDialog) }
             AlertDialog(
                 onDismissRequest = dismiss,
                 modifier = Modifier.testTag(TestTags.StandingInstructionList.WRITE_ERROR),
@@ -303,6 +317,22 @@ private fun StandingInstructionDialogs(
                 confirmButton = {
                     TextButton(onClick = dismiss) {
                         Text(stringResource(Res.string.feature_standing_instructions_ok))
+                    }
+                },
+            )
+        }
+
+        DialogState.Stale -> {
+            val dismiss = { onAction(StandingInstructionListAction.DismissDialog) }
+            AlertDialog(
+                onDismissRequest = dismiss,
+                text = { Text(stringResource(Res.string.feature_standing_instructions_stale)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        dismiss()
+                        onAction(StandingInstructionListAction.OnRefresh)
+                    }) {
+                        Text(stringResource(Res.string.feature_standing_instructions_refresh))
                     }
                 },
             )
@@ -338,7 +368,7 @@ private fun StandingInstructionDialogs(
                 isConfirmEnabled = dialogState.canSubmit,
                 title = stringResource(Res.string.feature_standing_instructions_edit_instruction),
                 content = {
-                    Column {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         if (dialogState.isDatePickerShown) {
                             InstructionDatePicker(dialogState.validFrom, onAction)
                         }

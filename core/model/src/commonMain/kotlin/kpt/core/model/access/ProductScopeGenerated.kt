@@ -3874,19 +3874,19 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.STANDINGINSTRUCTION,
         UserAction.DELETE,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(
         AppFeature.STANDINGINSTRUCTION,
         UserAction.READ,
-        ScopeStatus.PLANNED,
-        "MIFOSAC-672 · PR #2694",
+        ScopeStatus.IMPLEMENTED,
+        "",
     ),
     ScopeEntry(
         AppFeature.STANDINGINSTRUCTION,
         UserAction.UPDATE,
-        ScopeStatus.BACKLOG,
+        ScopeStatus.IMPLEMENTED,
         "",
     ),
     ScopeEntry(

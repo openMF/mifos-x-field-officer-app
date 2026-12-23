@@ -25,13 +25,22 @@ import kpt.core.model.standinginstruction.StandingInstructionAccountType
 class FakeStandingInstructionRepository(
     initial: ScreenState<List<StandingInstruction>> = ScreenState.Loading,
 ) : StandingInstructionRepository {
+    /** Screen state emitted to collectors. */
     val instructions = MutableStateFlow(initial)
+
+    /** Refresh requests received from the screen. */
     val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    /** List subscriptions in request order. */
     val streamRequests = mutableListOf<StreamRequest>()
 
+    /** Account filters passed to one list subscription. */
     data class StreamRequest(
+        /** Client whose instructions are requested. */
         val clientId: Long,
+        /** Source account identifier, omitted for a client-wide list. */
         val accountId: Long?,
+        /** Portfolio type of the source account. */
         val accountType: StandingInstructionAccountType?,
     )
 

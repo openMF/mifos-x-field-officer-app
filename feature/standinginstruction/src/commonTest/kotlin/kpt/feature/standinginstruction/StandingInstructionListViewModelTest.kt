@@ -13,6 +13,7 @@ package kpt.feature.standinginstruction
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,6 +23,8 @@ import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.common.utils.CurrencyFormatter
+import kpt.core.data.standinginstruction.StandingInstructionRefresh
 import kpt.core.data.testing.FakeStandingInstructionCommandRepository
 import kpt.core.data.testing.FakeStandingInstructionRepository
 import kpt.core.data.testing.FakeStandingInstructionRepository.StreamRequest
@@ -34,6 +37,7 @@ import kpt.feature.standinginstruction.list.StandingInstructionListEvent
 import kpt.feature.standinginstruction.list.StandingInstructionListState.DialogState
 import kpt.feature.standinginstruction.list.StandingInstructionListViewModel
 import kpt.feature.standinginstruction.ui.StandingInstructionUi
+import kpt.feature.standinginstruction.ui.toUi
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -53,7 +57,7 @@ class StandingInstructionListViewModelTest {
         beneficiary = "Alex",
         toAccount = "000456",
         amount = "₹1,500.00",
-        validity = "19 December 2026",
+        validity = "19 Dec 2026",
         rawAmount = 1500.0,
         rawValidFrom = "2026-12-19",
     )
@@ -67,8 +71,8 @@ class StandingInstructionListViewModelTest {
     private fun viewModel(
         repository: FakeStandingInstructionRepository,
         clientId: Long = 3L,
-        accountId: Long? = null,
-        accountType: Int? = null,
+        accountId: Long = 42L,
+        decimalPlaces: Int = 2,
         currencyCode: String? = null,
         commands: FakeStandingInstructionCommandRepository = FakeStandingInstructionCommandRepository(),
     ) = StandingInstructionListViewModel(
@@ -78,41 +82,18 @@ class StandingInstructionListViewModelTest {
             mapOf(
                 "clientId" to clientId,
                 "accountId" to accountId,
-                "accountType" to accountType,
+                "accountType" to StandingInstructionAccountType.SAVINGS.id,
+                "decimalPlaces" to decimalPlaces,
                 "currencyCode" to currencyCode,
             ),
         ),
     )
 
     @Test
-    fun clientRouteRequestsAllClientInstructions() = runTest(dispatcher) {
-        val repository = FakeStandingInstructionRepository()
-
-        viewModel(repository)
-
-        assertEquals(
-            listOf(StreamRequest(3L, null, null)),
-            repository.streamRequests,
-        )
-    }
-
-    @Test
-    fun loanRouteRequestsLoanInstructions() = runTest(dispatcher) {
-        val repository = FakeStandingInstructionRepository()
-
-        viewModel(repository = repository, accountId = 1462L, accountType = 1)
-
-        assertEquals(
-            listOf(StreamRequest(3L, 1462L, StandingInstructionAccountType.LOAN)),
-            repository.streamRequests,
-        )
-    }
-
-    @Test
     fun savingsRouteRequestsSavingsInstructions() = runTest(dispatcher) {
         val repository = FakeStandingInstructionRepository()
 
-        viewModel(repository = repository, accountId = 1520L, accountType = 2)
+        viewModel(repository = repository, accountId = 1520L)
 
         assertEquals(
             listOf(StreamRequest(3L, 1520L, StandingInstructionAccountType.SAVINGS)),
@@ -142,21 +123,75 @@ class StandingInstructionListViewModelTest {
                     StandingInstruction(
                         id = 1,
                         amount = 1500.0,
-                        validFrom = "2026-12-19",
+                        validFrom = listOf(2026, 12, 19),
                     ),
                 ),
             )
 
             val content = assertIs<ScreenState.Content<List<StandingInstructionUi>>>(awaitItem())
             val row = content.data.single()
-            assertEquals(1, row.id)
-            assertEquals("1500.0", row.amount)
+            assertEquals(1L, row.id)
+            assertEquals("1500", row.amount)
             assertEquals(1500.0, row.rawAmount)
-            assertEquals("2026-12-19", row.validity)
+            assertEquals("19 Dec 2026", row.validity)
             assertEquals("2026-12-19", row.rawValidFrom)
             assertEquals("--", row.beneficiary)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun formatsUsingSavingsCurrencyPrecisionAndPreservesTheRawValue() = runTest(dispatcher) {
+        for ((code, places) in listOf("JPY" to 0, "KWD" to 3)) {
+            val repository = FakeStandingInstructionRepository()
+            val vm = viewModel(repository, currencyCode = code, decimalPlaces = places)
+            vm.instructions.test {
+                assertEquals(ScreenState.Loading, awaitItem())
+                val value = 1234.567
+                repository.instructions.value = ScreenState.Content(listOf(StandingInstruction(id = 1, amount = value)))
+                val row = assertIs<ScreenState.Content<List<StandingInstructionUi>>>(awaitItem()).data.single()
+                assertEquals(CurrencyFormatter.format(value, code, places), row.amount)
+                assertEquals(value, row.rawAmount)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+    }
+
+    @Test
+    fun largeAndSmallAmountsRemainPlainDecimalsThroughSubmission() = runTest(dispatcher) {
+        val commands = FakeStandingInstructionCommandRepository()
+        val vm = viewModel(FakeStandingInstructionRepository(), decimalPlaces = 4, commands = commands)
+        for ((value, expected) in listOf(10_000_000.50 to "10000000.5", 0.0001 to "0.0001")) {
+            val row = sampleRow.copy(rawAmount = value)
+            val edit = assertIs<DialogState.Edit>(vm.dispatch(StandingInstructionListAction.OnEditClick(row)))
+            assertEquals(expected, edit.amount)
+            vm.dispatch(StandingInstructionListAction.OnConfirmEdit)
+            assertEquals(expected, commands.updated.last().payload?.amount)
+        }
+    }
+
+    @Test
+    fun acceptsDecimalShorthandWithoutSendingAnIncompleteNumber() = runTest(dispatcher) {
+        val commands = FakeStandingInstructionCommandRepository()
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
+        for ((input, expected) in listOf(".5" to "0.5", "1." to "1", " 12.30 " to "12.30")) {
+            vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow))
+            vm.dispatch(StandingInstructionListAction.OnEditFieldChanged(EditField.AMOUNT, input))
+            vm.dispatch(StandingInstructionListAction.OnConfirmEdit)
+            assertEquals(expected, commands.updated.last().payload?.amount)
+        }
+    }
+
+    @Test
+    fun zeroDecimalAccountRejectsFractionalInput() = runTest(dispatcher) {
+        val commands = FakeStandingInstructionCommandRepository()
+        val vm = viewModel(FakeStandingInstructionRepository(), decimalPlaces = 0, commands = commands)
+        vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow))
+        for (amount in listOf("1.50", "1.00")) {
+            vm.dispatch(StandingInstructionListAction.OnEditFieldChanged(EditField.AMOUNT, amount))
+            assertIs<DialogState.Edit>(vm.dispatch(StandingInstructionListAction.OnConfirmEdit))
+        }
+        assertTrue(commands.updated.isEmpty())
     }
 
     @Test
@@ -239,11 +274,8 @@ class StandingInstructionListViewModelTest {
         val edit = assertIs<DialogState.Edit>(vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow)))
 
         assertEquals(sampleRow, edit.rowData)
-        assertEquals("1500.0", edit.amount)
+        assertEquals("1500", edit.amount)
         assertEquals("2026-12-19", edit.validFrom)
-        assertEquals("Alex", edit.beneficiary)
-        assertEquals("000123", edit.fromAccount)
-        assertEquals("000456", edit.toAccount)
     }
 
     @Test
@@ -257,11 +289,20 @@ class StandingInstructionListViewModelTest {
     }
 
     @Test
+    fun missingAmountStartsBlankWithoutEnablingSubmit() = runTest(dispatcher) {
+        val vm = viewModel(FakeStandingInstructionRepository())
+        val action = StandingInstructionListAction.OnEditClick(sampleRow.copy(rawAmount = null))
+        val edit = assertIs<DialogState.Edit>(vm.dispatch(action))
+        assertFalse(edit.amountError)
+        assertFalse(edit.canSubmit)
+    }
+
+    @Test
     fun invalidAmountsShowValidationError() = runTest(dispatcher) {
         val vm = viewModel(FakeStandingInstructionRepository())
         vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow))
 
-        for (value in listOf("", "abc", "0", "-100", "NaN", "Infinity")) {
+        for (value in listOf("", "abc", "0", "-100", "NaN", "Infinity", "1e7", "+1", "0.001", "1.500")) {
             val dialog = vm.dispatch(StandingInstructionListAction.OnEditFieldChanged(EditField.AMOUNT, value))
             val edit = assertIs<DialogState.Edit>(dialog)
             assertEquals(value, edit.amount)
@@ -314,16 +355,27 @@ class StandingInstructionListViewModelTest {
     }
 
     @Test
+    fun missingOrInvalidStartDatesLeaveTheEditorBlank() {
+        for (date in listOf(null, listOf(2026), listOf(2026, 13, 1), listOf(2026, 2, 30))) {
+            val row = StandingInstruction(id = 1, validFrom = date).toUi(null, 2)
+            assertEquals("--", row.validity)
+            assertNull(row.rawValidFrom)
+        }
+    }
+
+    @Test
     fun editSendsRawAmountAndConvertsTheUnchangedServerDate() = runTest(dispatcher) {
         val commands = FakeStandingInstructionCommandRepository()
-        val vm = viewModel(FakeStandingInstructionRepository(), accountId = 42L, accountType = 1, commands = commands)
-        vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow.copy(rawValidFrom = "01 June 2026")))
-        vm.dispatch(StandingInstructionListAction.OnEditFieldChanged(EditField.AMOUNT, "250.50"))
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
+        val row = StandingInstruction(id = 1, validFrom = listOf(2026, 6, 1)).toUi(null, 2)
+        assertEquals("1 Jun 2026", row.validity)
+        vm.dispatch(StandingInstructionListAction.OnEditClick(row))
+        vm.dispatch(StandingInstructionListAction.OnEditFieldChanged(EditField.AMOUNT, " 250.50 "))
         assertNull(vm.dispatch(StandingInstructionListAction.OnConfirmEdit))
         val write = commands.updated.single()
         assertEquals(3L, write.clientId)
         assertEquals(42L, write.accountId)
-        assertEquals(StandingInstructionAccountType.LOAN, write.accountType)
+        assertEquals(StandingInstructionAccountType.SAVINGS, write.accountType)
         assertEquals(1L, write.standingInstructionId)
         assertEquals(StandingInstructionUpdate("250.50", "2026-06-01", "en", "yyyy-MM-dd"), write.payload)
     }
@@ -336,7 +388,7 @@ class StandingInstructionListViewModelTest {
         vm.dispatch(StandingInstructionListAction.OnEditFieldChanged(EditField.VALID_FROM, "2027-01-15"))
         vm.dispatch(StandingInstructionListAction.OnConfirmEdit)
         assertEquals(
-            StandingInstructionUpdate("1500.0", "2027-01-15", "en", "yyyy-MM-dd"),
+            StandingInstructionUpdate("1500", "2027-01-15", "en", "yyyy-MM-dd"),
             commands.updated.single().payload,
         )
     }
@@ -360,9 +412,13 @@ class StandingInstructionListViewModelTest {
     fun duplicateTapsAndDismissalDuringDeleteCannotReplayTheWrite() = runTest(dispatcher) {
         val gate = CompletableDeferred<Unit>()
         val commands = FakeStandingInstructionCommandRepository(gate)
-        val vm = viewModel(FakeStandingInstructionRepository(), accountId = 42L, accountType = 1, commands = commands)
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
         vm.dispatch(StandingInstructionListAction.OnDeleteClick(sampleRow))
         assertEquals(DialogState.Loading, vm.dispatch(StandingInstructionListAction.OnConfirmDelete))
+        vm.eventFlow.test {
+            vm.dispatch(StandingInstructionListAction.NavigateBack)
+            assertEquals(StandingInstructionListEvent.NavigateBack, awaitItem())
+        }
         assertEquals(DialogState.Loading, vm.dispatch(StandingInstructionListAction.DismissDialog))
         vm.dispatch(StandingInstructionListAction.OnConfirmDelete)
         gate.complete(Unit)
@@ -372,7 +428,66 @@ class StandingInstructionListViewModelTest {
         val write = commands.deleted.single()
         assertEquals(1L, write.standingInstructionId)
         assertEquals(42L, write.accountId)
-        assertEquals(StandingInstructionAccountType.LOAN, write.accountType)
+        assertEquals(StandingInstructionAccountType.SAVINGS, write.accountType)
+    }
+
+    @Test
+    fun failedReadAfterSuccessfulDeleteOffersRefreshWithoutRepeatingDelete() = runTest(dispatcher) {
+        val commands = FakeStandingInstructionCommandRepository {
+            MutationResult.Applied(StandingInstructionRefresh.STALE, synced = true)
+        }
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
+        vm.dispatch(StandingInstructionListAction.OnDeleteClick(sampleRow))
+        assertEquals(DialogState.Stale, vm.dispatch(StandingInstructionListAction.OnConfirmDelete))
+        vm.dispatch(StandingInstructionListAction.DismissDialog)
+        vm.dispatch(StandingInstructionListAction.OnRefresh)
+        assertEquals(1, commands.deleted.size)
+    }
+
+    @Test
+    fun cancelledCommandClearsLoading() = runTest(dispatcher) {
+        val commands = FakeStandingInstructionCommandRepository { throw CancellationException() }
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
+        vm.dispatch(StandingInstructionListAction.OnDeleteClick(sampleRow))
+        assertNull(vm.dispatch(StandingInstructionListAction.OnConfirmDelete))
+        assertIs<DialogState.Options>(vm.dispatch(StandingInstructionListAction.OnRowClick(sampleRow)))
+    }
+
+    @Test
+    fun unexpectedCommandFailureReleasesLoading() = runTest(dispatcher) {
+        val commands = FakeStandingInstructionCommandRepository { error("Connection failed") }
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
+        vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow))
+        assertIs<DialogState.Error>(vm.dispatch(StandingInstructionListAction.OnConfirmEdit))
+    }
+
+    @Test
+    fun rejectedDeleteShowsServerReason() = runTest(dispatcher) {
+        val body = """Client request(PUT x) invalid: 403. Text: "{"errors":[{"defaultUserMessage":"Access denied"}]}""""
+        val commands = FakeStandingInstructionCommandRepository {
+            MutationResult.Failed(IllegalStateException(body), rolledBack = false)
+        }
+        val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
+        vm.dispatch(StandingInstructionListAction.OnDeleteClick(sampleRow))
+        val error = assertIs<DialogState.Error>(vm.dispatch(StandingInstructionListAction.OnConfirmDelete))
+        assertEquals("Access denied", error.serverMessage)
+    }
+
+    @Test
+    fun deletingLastRowShowsEmptyList() = runTest(dispatcher) {
+        val repository = FakeStandingInstructionRepository(ScreenState.Content(listOf(StandingInstruction(id = 1))))
+        val commands = FakeStandingInstructionCommandRepository {
+            repository.instructions.value = ScreenState.Content(emptyList())
+            MutationResult.Applied(StandingInstructionRefresh.UPDATED, synced = true)
+        }
+        val vm = viewModel(repository, commands = commands)
+        vm.instructions.test {
+            assertEquals(ScreenState.Loading, awaitItem())
+            assertIs<ScreenState.Content<*>>(awaitItem())
+            vm.dispatch(StandingInstructionListAction.OnDeleteClick(sampleRow))
+            vm.dispatch(StandingInstructionListAction.OnConfirmDelete)
+            assertEquals(ScreenState.Empty, awaitItem())
+        }
     }
 
     @Test
@@ -381,14 +496,14 @@ class StandingInstructionListViewModelTest {
         val vm = viewModel(FakeStandingInstructionRepository(), commands = commands)
         vm.dispatch(StandingInstructionListAction.OnEditClick(sampleRow))
         assertEquals(DialogState.Error(offline = true), vm.dispatch(StandingInstructionListAction.OnConfirmEdit))
-        assertNull(vm.dispatch(StandingInstructionListAction.DismissErrorDialog))
+        assertNull(vm.dispatch(StandingInstructionListAction.DismissDialog))
     }
 
     @Test
     fun failedOrConflictedDeleteShowsErrorWithoutRetry() = runTest(dispatcher) {
         val outcomes = listOf(
             MutationResult.Failed(IllegalStateException(), rolledBack = false),
-            MutationResult.Conflicted("conflict", Unit),
+            MutationResult.Conflicted("conflict", StandingInstructionRefresh.UPDATED),
         )
         outcomes.forEach { outcome ->
             val commands = FakeStandingInstructionCommandRepository { outcome }

@@ -10,64 +10,54 @@
 package kpt.core.network.mifos.standinginstruction.dto
 
 import kotlinx.serialization.Serializable
+import kpt.core.model.shared.EnumOptionData
 
+/**
+ * Fields used by the standing instruction list and editor.
+ *
+ * @property id Identifier used to update or delete the instruction.
+ * @property status Lifecycle state, including soft deletion.
+ * @property amount Unformatted transfer amount.
+ * @property validFrom Start date in year, month, day order.
+ * @property fromClient Client funding the transfer.
+ * @property fromAccount Account debited by the instruction.
+ * @property toClient Beneficiary of the transfer.
+ * @property toAccount Account credited by the instruction.
+ */
 @Serializable
 data class StandingInstructionDto(
-    val id: Int,
-    val accountDetailId: Int? = null,
-    val name: String? = null,
+    val id: Long,
+    val status: EnumOptionData? = null,
     val amount: Double? = null,
-    val validFrom: String? = null,
-    val recurrenceInterval: Int? = null,
-    val recurrenceOnMonthDay: String? = null,
-
-    val instructionType: CodeDescriptionDto? = null,
-    val priority: CodeDescriptionDto? = null,
-    val recurrenceFrequency: CodeDescriptionDto? = null,
-    val recurrenceType: CodeDescriptionDto? = null,
-    val status: CodeDescriptionDto? = null,
-    val transferType: CodeDescriptionDto? = null,
-
-    // From
-    val fromOffice: OfficeDto? = null,
+    val validFrom: List<Int>? = null,
     val fromClient: ClientDto? = null,
-    val fromAccountType: CodeDescriptionDto? = null,
     val fromAccount: StandingInstructionAccountDto? = null,
-
-    // To
-    val toOffice: OfficeDto? = null,
     val toClient: ClientDto? = null,
-    val toAccountType: CodeDescriptionDto? = null,
     val toAccount: StandingInstructionAccountDto? = null,
 )
 
-// --- Sub DTOs ---
-
-@Serializable
-data class CodeDescriptionDto(
-    val id: Int? = null,
-    val code: String? = null,
-    val description: String? = null,
-)
-
-@Serializable
-data class OfficeDto(
-    val id: Int? = null,
-    val name: String? = null,
-)
-
+/**
+ * A client participating in the transfer.
+ *
+ * @property id Client identifier.
+ * @property displayName Name shown in the client or beneficiary column.
+ */
 @Serializable
 data class ClientDto(
-    val id: Int? = null,
+    val id: Long? = null,
     val displayName: String? = null,
-    val officeId: Int? = null,
-    val officeName: String? = null,
 )
 
+/**
+ * Account reference embedded in a standing instruction.
+ *
+ * @property id Internal account identifier.
+ * @property accountNo Display number, including any leading zeroes.
+ * @property productName Name of the account product.
+ */
 @Serializable
 data class StandingInstructionAccountDto(
-    val id: Int? = null,
+    val id: Long? = null,
     val accountNo: String? = null,
-    val productId: Int? = null,
     val productName: String? = null,
 )

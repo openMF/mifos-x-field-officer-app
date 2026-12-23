@@ -10,7 +10,13 @@
 package kpt.core.model.standinginstruction
 
 /** Account type IDs used by Fineract's standing instruction filters. */
-enum class StandingInstructionAccountType(val id: Int) {
+enum class StandingInstructionAccountType(
+    /** Numeric value sent as the source account type. */
+    val id: Int,
+) {
+    /** Loan account filter. */
     LOAN(1),
+
+    /** Savings account filter. */
     SAVINGS(2),
 }

@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/designsystem sha=0b6de1d1f369bd712f96f083288295b278a7f79b -->
+<!-- api-docs:begin module=core/designsystem sha=1604692c8917d559d166758dc92b359f6c8caf21 -->
 ## API reference
 
-_Generated from `core/designsystem` at tree `0b6de1d1f369` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/designsystem` at tree `1604692c8917` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/chart/ChartTokens.kt`
@@ -902,16 +902,16 @@ data class AppTextFieldConfig(
 ```
 Behaviour and decoration of an `AppOutlinedTextField`.
 
-<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/components/AddChargeDialog.kt:128</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListScreen.kt:382</code></summary>
 
 ```kotlin
-                    onValueChange = onAmountChange,
-                    label = stringResource(Res.string.amount),
-                    config = AppTextFieldConfig(
-                        isError = amountError != null,
-                        errorText = amountError,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
+                            },
+                            label = stringResource(Res.string.feature_standing_instructions_amount),
+                            config = AppTextFieldConfig(
+                                isError = dialogState.amountError,
+                                errorText = if (dialogState.amountError) {
+                                    stringResource(Res.string.feature_standing_instructions_invalid_amount)
+                                } else {
 ```
 
 </details>
