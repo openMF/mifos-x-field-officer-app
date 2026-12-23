@@ -12,9 +12,9 @@ package kpt.feature.loan.profile
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
@@ -56,9 +56,11 @@ class LoanProfileScreenUiTest {
 
         // The five with destinations: two from S4b, Charges from S4f, Reschedules and Documents
         // from S4i. Documents reuses the GENERIC already-ported document list.
-        onNodeWithText("Repayment Schedule").assertIsDisplayed()
-        onNodeWithText("Transactions").assertIsDisplayed()
-        onNodeWithText("Charges").assertIsDisplayed()
+        // The figure block (shared with the summary) renders above the rows, so the rows sit below
+        // the fold on the test surface — scroll to each, exactly as the officer does on the phone.
+        onNodeWithText("Repayment Schedule").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Transactions").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Charges").performScrollTo().assertIsDisplayed()
         // And none of the eight that have no destination yet — not greyed, not inert: ABSENT.
         onNodeWithText("Standing Instructions").assertDoesNotExist()
         onNodeWithText("Notes").assertDoesNotExist()
@@ -78,7 +80,7 @@ class LoanProfileScreenUiTest {
         }
         // The original draws the header unconditionally; keeping it means the shape of the screen
         // is the original's even while the rows arrive one slice at a time.
-        onNodeWithText("ACTIONS & DETAILS").assertIsDisplayed()
+        onNodeWithText("ACTIONS & DETAILS").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -95,11 +97,11 @@ class LoanProfileScreenUiTest {
             }
         }
         onNodeWithTag(LoanProfileTestTags.PRIMARY_ACTION).assertIsEnabled()
-        onNodeWithText("Approve Account").assertIsDisplayed()
+        onNodeWithText("Approve Account").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun anUnportedActionRendersItsRealLabelDisabledRatherThanDoingNothing() = runComposeUiTest {
+    fun anActionTheUserMayNotTakeIsNotShown() = runComposeUiTest {
         setContent {
             KptTheme {
                 LoanProfileContent(
@@ -111,11 +113,10 @@ class LoanProfileScreenUiTest {
                 )
             }
         }
-        // Disabled, not hidden: this is the screen's one call to action and the original always
-        // draws it. The label still names the action that belongs to this loan's status, which is
-        // true and useful; a live button that silently did nothing would not be.
-        onNodeWithTag(LoanProfileTestTags.PRIMARY_ACTION).assertIsNotEnabled()
-        onNodeWithText("Make Repayment").assertIsDisplayed()
+        // Hidden, not disabled (MIFOSAC-792): a user does not see an action they cannot take — e.g.
+        // a field officer without REPAYMENT_LOAN on an active loan.
+        onNodeWithTag(LoanProfileTestTags.PRIMARY_ACTION).assertDoesNotExist()
+        onNodeWithText("Make Repayment").assertDoesNotExist()
     }
 
     @Test
@@ -126,6 +127,9 @@ class LoanProfileScreenUiTest {
                     loan = loan,
                     status = ScreenState.Content(LoanProfileStatus.OVERPAID),
                     onAction = {},
+                    // Allowed, so the button is drawn: what is checked is that its label follows
+                    // the same status as the chip.
+                    availableActions = setOf(LoanPrimaryAction.Transfer),
                 )
             }
         }
@@ -133,7 +137,7 @@ class LoanProfileScreenUiTest {
         // same field differently and could describe different states at once.
         onNodeWithTag(LoanProfileTestTags.STATUS).assertIsDisplayed()
         onNodeWithText("Overpaid").assertIsDisplayed()
-        onNodeWithText("Transfer Funds").assertIsDisplayed()
+        onNodeWithText("Transfer Funds").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -155,23 +159,24 @@ class LoanProfileScreenUiTest {
     }
 
     @Test
-    fun anApprovedLoanNamesTheServersStatusRatherThanUnknown() = runComposeUiTest {
-        // Approved / waiting-for-disbursal derives to UNKNOWN; the chip shows what the server calls it.
-        val approved = LoanWithAssociations(
+    fun aClosedLoanNamesTheServersStatusRatherThanUnknown() = runComposeUiTest {
+        // A closed loan still derives to UNKNOWN (waiting-for-disbursal now has its own status); the
+        // chip shows what the server calls it rather than the literal word "Unknown".
+        val closed = LoanWithAssociations(
             id = 7,
             clientName = "Asha",
-            status = LoanStatus(value = "Approved", waitingForDisbursal = true),
+            status = LoanStatus(value = "Closed (obligations met)", closed = true),
         )
         setContent {
             KptTheme {
                 LoanProfileContent(
-                    loan = ScreenState.Content(approved),
-                    status = ScreenState.Content(approved.status.toProfileStatus()),
+                    loan = ScreenState.Content(closed),
+                    status = ScreenState.Content(closed.status.toProfileStatus()),
                     onAction = {},
                 )
             }
         }
-        onNodeWithText("Approved").assertIsDisplayed()
+        onNodeWithText("Closed (obligations met)").assertIsDisplayed()
         onNodeWithText("Unknown").assertDoesNotExist()
     }
 }

@@ -16,8 +16,11 @@ import kpt.core.ui.generated.resources.autorenew
 import kpt.core.ui.generated.resources.charges
 import kpt.core.ui.generated.resources.collateral
 import kpt.core.ui.generated.resources.dashboard
+import kpt.core.ui.generated.resources.delete
 import kpt.core.ui.generated.resources.design_services
 import kpt.core.ui.generated.resources.documents
+import kpt.core.ui.generated.resources.edit
+import kpt.core.ui.generated.resources.more_info
 import kpt.core.ui.generated.resources.notes
 import kpt.core.ui.generated.resources.originators
 import kpt.core.ui.generated.resources.repayment_schedule
@@ -25,6 +28,7 @@ import kpt.core.ui.generated.resources.reschedules
 import kpt.core.ui.generated.resources.term_variations
 import kpt.core.ui.generated.resources.transaction
 import kpt.feature.loan.generated.resources.Res
+import kpt.feature.loan.generated.resources.feature_loan_more_info
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_account_details_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_account_details_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_charges_subtitle
@@ -33,10 +37,15 @@ import kpt.feature.loan.generated.resources.feature_loan_profile_item_collateral
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_collateral_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_dashboard_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_dashboard_title
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_delete_subtitle
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_details_subtitle
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_details_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_documents_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_documents_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_general_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_general_title
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_modify_subtitle
+import kpt.feature.loan.generated.resources.feature_loan_profile_item_more_info_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_notes_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_notes_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_originators_subtitle
@@ -51,6 +60,8 @@ import kpt.feature.loan.generated.resources.feature_loan_profile_item_term_varia
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_term_variations_title
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_transactions_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_profile_item_transactions_title
+import kpt.feature.loan.generated.resources.feature_loanapp_delete
+import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import kpt.core.ui.generated.resources.Res as UiRes
@@ -77,6 +88,16 @@ sealed class LoanProfileActionItem(
         title = Res.string.feature_loan_profile_item_general_title,
         subTitle = Res.string.feature_loan_profile_item_general_subtitle,
         icon = UiRes.drawable.design_services,
+    )
+
+    /**
+     * Opens the fuller loan SUMMARY — the detail screen search and group-detail launched before the
+     * profile became the single entry point. Kept reachable from the profile as a "Details" drill-down.
+     */
+    data object Details : LoanProfileActionItem(
+        title = Res.string.feature_loan_profile_item_details_title,
+        subTitle = Res.string.feature_loan_profile_item_details_subtitle,
+        icon = UiRes.drawable.account_details,
     )
 
     /** The loan's dashboard: balances and arrears at a glance. */
@@ -162,11 +183,35 @@ sealed class LoanProfileActionItem(
         subTitle = Res.string.feature_loan_profile_item_standing_instructions_subtitle,
         icon = UiRes.drawable.autorenew,
     )
+
+    /** The loan's datatables (the original's "More Loan Info"). Folded in from the loan summary. */
+    data object MoreInfo : LoanProfileActionItem(
+        title = Res.string.feature_loan_more_info,
+        subTitle = Res.string.feature_loan_profile_item_more_info_subtitle,
+        icon = UiRes.drawable.more_info,
+    )
+
+    /** Reopen the wizard to modify this pending application — shown only while Submitted & pending. */
+    data object ModifyApplication : LoanProfileActionItem(
+        title = Res.string.feature_loanapp_modify_title,
+        subTitle = Res.string.feature_loan_profile_item_modify_subtitle,
+        icon = UiRes.drawable.edit,
+    )
+
+    /** Delete this pending application — shown only while Submitted & pending. */
+    data object DeleteApplication : LoanProfileActionItem(
+        title = Res.string.feature_loanapp_delete,
+        subTitle = Res.string.feature_loan_profile_item_delete_subtitle,
+        icon = UiRes.drawable.delete,
+    )
 }
 
 /** The original's list and order — all thirteen. */
 internal val loanProfileActionItems: ImmutableList<LoanProfileActionItem> = persistentListOf(
     LoanProfileActionItem.General,
+    // The "Details" drill-down into the fuller loan summary, folded in when the two detail screens
+    // were unified onto the profile.
+    LoanProfileActionItem.Details,
     LoanProfileActionItem.Dashboard,
     LoanProfileActionItem.AccountDetails,
     LoanProfileActionItem.RepaymentSchedule,
@@ -178,5 +223,9 @@ internal val loanProfileActionItems: ImmutableList<LoanProfileActionItem> = pers
     LoanProfileActionItem.Reschedules,
     LoanProfileActionItem.Documents,
     LoanProfileActionItem.Notes,
+    LoanProfileActionItem.MoreInfo,
     LoanProfileActionItem.StandingInstructions,
+    // The loan-application lifecycle triggers sit last and draw only for a pending application.
+    LoanProfileActionItem.ModifyApplication,
+    LoanProfileActionItem.DeleteApplication,
 )

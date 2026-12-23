@@ -20,14 +20,16 @@ kotlin {
             api(project(":core-base:crypto"))
             implementation(libs.kotlinx.coroutines.core)
             api(libs.koin.core)
-            implementation(compose.runtime)
-            implementation(compose.foundation)
+            implementation(libs.jb.composeRuntime)
+            implementation(libs.jb.compose.foundation)
             implementation(libs.jb.lifecycle.compose)
             implementation(libs.koin.compose)
         }
 
         androidMain.dependencies {
             implementation(libs.androidx.security.crypto)
+            // The system fingerprint / face prompt (BiometricAuthenticator's Android actual).
+            implementation(libs.androidx.biometric)
         }
 
         desktopMain.dependencies {

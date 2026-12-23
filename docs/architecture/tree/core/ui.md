@@ -2,13 +2,13 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_UI.md`
-> **Measured:** 92 Kotlin files, 1 test files
+> **Measured:** 116 Kotlin files, 3 test files
 
 **Defines annotations:** `@DevicePreview`, `@FeatureTab`
 
 ## Principal types
 
-`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DevicePreview`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`, `ImageUtil`, `KptPullToRefreshState`, `LottieConstants`  …and 17 more
+`Actions`, `AppStatusDialogTestTags`, `BackgroundEvent`, `BaseViewModel`, `DatatableTestTags`, `DevicePreview`, `DirectorySections`, `DirectoryTestTags`, `DocumentKind`, `FabButton`, `FabButtonState`, `FabType`, `FeatureTab`, `FloatingActionButtonContent`  …and 25 more
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=9194bb0dfbd10386b927311c380618acd8fb05ad -->
+<!-- api-docs:begin module=core/ui sha=fb58f9413c050fcae56bf12300bbc9ccb8b7e273 -->
 ## API reference
 
-_Generated from `core/ui` at tree `9194bb0dfbd1` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `fb58f9413c05` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -189,6 +189,37 @@ Contains standard "transition providers" that may be used to specify the `EnterT
 - `val slideWithoutDelayMs = totalTransitionDurationMs - delayMs`
   _…more members; read the file._
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/access/LocalAccess.kt`
+
+```kotlin
+val LocalAccess = compositionLocalOf { Access.NONE }
+```
+What the signed-in user may do, for composables. The app shell provides it once at the root from `AccessControl.access`, so it changes with sign-in and sign-out and every reader recomposes.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:108</code></summary>
+
+```kotlin
+@Composable
+internal fun AllFeaturesScreen(links: AppFlowLinks, onBack: () -> Unit) {
+    val access = LocalAccess.current
+    val features = remember(access) { AppFlowMap.visibleTo(access) }
+    val opens = links.opens.mapNotNull { (feature, link) -> link.ifAllowed()?.let { feature to it } }.toMap()
+    AllFeaturesContent(features = features, opens = opens, onBack = onBack)
+}
+```
+
+</details>
+
+```kotlin
+fun <T> GatedLink<T>.ifAllowed(): T? = open.takeIf { LocalAccess.current.isAllowed(entry) }
+```
+`GatedLink.open` when the user may use the link, otherwise null — so the caller hides its button.
+
+```kotlin
+fun isAllowed(feature: AppFeature, action: UserAction, asChecker: Boolean = false): Boolean =
+```
+True when the user may do `action` on `feature`.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/bottombar/KptBottomBar.kt`
 
 ```kotlin
@@ -278,7 +309,7 @@ fun AppActionsIdentifierListingComponent(
 ```
 Identifier card with its actions menu.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/ClientIdentifiersScreen.kt:209</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/ClientIdentifiersScreen.kt:215</code></summary>
 
 ```kotlin
                         val status = getClientIdentifierStatus(identifier.status)
@@ -315,20 +346,6 @@ Collateral card with its actions menu.
 fun AppActionsClientDocumentListingComponent(
 ```
 Client document card with its actions menu.
-
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/documents/ClientDocumentsScreen.kt:195</code></summary>
-
-```kotlin
-                LazyColumn {
-                    items(list, key = { it.id }) { document ->
-                        AppActionsClientDocumentListingComponent(
-                            documentName = document.name ?: "",
-                            documentDescription = document.description ?: "",
-                            fileName = document.fileName ?: "",
-                            isExpanded = expandedId == document.id,
-```
-
-</details>
 
 ```kotlin
 fun AppActionsLoanListingComponent(
@@ -373,7 +390,7 @@ fun AppActionsChargeListingComponent(
 ```
 Charge card with its actions menu, expandable for the details.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:223</code></summary>
 
 ```kotlin
 ) {
@@ -430,14 +447,14 @@ sealed class Actions(open val icon: ImageVector, open val text: StringResource)
 ```
 An entry of a listing card's actions menu.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:219</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/list/ChargeListScreen.kt:230</code></summary>
 
 ```kotlin
             amount = charge.amount,
             menuList = buildList {
                 add(Actions.ViewDetails())
                 if (canEdit) add(Actions.Edit())
-                add(Actions.Delete())
+                if (canDelete) add(Actions.Delete())
             },
             onActionClicked = { action ->
 ```
@@ -496,7 +513,7 @@ fun AppAlertDialog(
 ```
 Alert dialog with a message, a confirm button and an optional dismiss button.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:232</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:250</code></summary>
 
 ```kotlin
     }
@@ -585,7 +602,7 @@ fun AppEmptyCard(
 ```
 Card shown when a list is empty, with an optional action button.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:421</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxScreen.kt:455</code></summary>
 
 ```kotlin
 @Composable
@@ -606,7 +623,7 @@ fun AppEmptyUi(
 ```
 Centred icon and message for an empty screen.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:123</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:125</code></summary>
 
 ```kotlin
             // Deleted elsewhere, or a link to a charge the account no longer carries.
@@ -710,16 +727,55 @@ fun AppFilePickerBottomSheet(
 ```
 Bottom sheet for choosing a file from the gallery, the files app or more sources.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentScreen.kt:205</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierScreen.kt:270</code></summary>
 
 ```kotlin
 
-        if (state.isSourceSheetOpen) {
-            AppFilePickerBottomSheet(
-                onDismiss = { onAction(ClientAddDocumentAction.DismissFileSource) },
-                onGalleryClick = { onAction(ClientAddDocumentAction.PickFromGallery) },
-                onFilesClick = { onAction(ClientAddDocumentAction.PickFromFiles) },
-                // Dead in the original (`UseMoreOptions -> {}`). Kept — see the KDoc.
+    if (state.isSourceSheetOpen) {
+        AppFilePickerBottomSheet(
+            onDismiss = { onAction(ClientAddIdentifierAction.DismissFileSource) },
+            onGalleryClick = { onAction(ClientAddIdentifierAction.PickFromGallery) },
+            onFilesClick = { onAction(ClientAddIdentifierAction.PickFromFiles) },
+            // Dead in the original, kept — see `client-signature-more-option-inert`.
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppFormShimmer.kt`
+
+```kotlin
+fun AppFormShimmer(
+```
+A form-shaped shimmer placeholder: a column of field skeletons (a short label bar above a full-width input box).
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt:101</code></summary>
+
+```kotlin
+
+        if (state.isLoadingTemplate) {
+            AppFormShimmer(
+                fieldCount = 7,
+                modifier = Modifier.testTag(LoanApplicationTestTags.TEMPLATE_LOADING),
+            )
+        }
+```
+
+</details>
+
+```kotlin
+fun AppTableShimmer(
+```
+A table-shaped shimmer placeholder: a header bar above several evenly spaced rows. Shown while a server-calculated table (such as a repayment schedule) is being fetched.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt:350</code></summary>
+
+```kotlin
+
+        when {
+            state.isLoadingSchedule -> AppTableShimmer(
+                rowCount = 10,
+                modifier = Modifier.testTag(LoanApplicationTestTags.SCHEDULE_LOADING),
+            )
 ```
 
 </details>
@@ -769,7 +825,7 @@ fun AppImageCropperDialog(
 ```
 Dialog for cropping an image at `aspectRatio`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:715</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:714</code></summary>
 
 ```kotlin
             // uploaded whatever aspect the camera produced.
@@ -963,7 +1019,7 @@ fun AppDefaultListingComponentFromStringResources(
 ```
 Listing card of `data`'s key/value rows, keys from string resources.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:296</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:309</code></summary>
 
 ```kotlin
             // Derived from the client rather than written into the state on load.
@@ -1077,16 +1133,16 @@ enum class Status(val color: Color)
 ```
 Status of a listed item.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -1148,6 +1204,47 @@ private fun PreviewAppSellLoanListingComponent() {
 
 </details>
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppLottieHero.kt`
+
+```kotlin
+fun AppLottieHero(
+```
+An illustration with a calm Lottie overlay: the still `keyframe` is always drawn, and the `overlay` animation (Compottie) plays on top of it, looping, while the app is in the foreground.
+
+<details><summary>Example</summary>
+
+```kotlin
+AppLottieHero(
+    keyframe = painterResource(Res.drawable.onboarding_offline_hero),
+    overlay = { LottieCompositionSpec.JsonString(Res.readBytes("files/onboarding/offline.json").decodeToString()) },
+    animate = !reduceMotion,
+    alignment = Alignment.BottomCenter,
+)
+```
+
+</details>
+
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingParts.kt:157</code></summary>
+
+```kotlin
+) {
+    val overlay = page.overlayFile()
+    AppLottieHero(
+        keyframe = painterResource(page.keyframe()),
+        overlay = overlay?.let { file ->
+            { LottieCompositionSpec.JsonString(Res.readBytes("files/onboarding/$file.json").decodeToString()) }
+        },
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppPillSearch.kt`
+
+```kotlin
+fun AppPillSearch(
+```
+An inline M3 pill search field: a leading search glyph, the query text, and a trailing clear button when non-empty, on a tonal surface-container pill.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppProgressIndicator.kt`
 
 ```kotlin
@@ -1174,15 +1271,14 @@ fun AppProgressIndicatorOverlay(
 ```
 Loading indicator over the content, blocking touches.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/form/ChargeFormScreen.kt:149</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:150</code></summary>
 
 ```kotlin
-    // The original's `MifosProgressIndicatorOverlay` while the write is in flight.
-    if (state.isSubmitting) {
-        AppProgressIndicatorOverlay(Modifier.fillMaxSize().testTag(TestTags.ChargeForm.SUBMITTING))
+        // signing_out: the app's one progress indicator (NFR-PROG-01) while the session is cleared.
+        if (state.signingOut) {
+            AppProgressIndicatorOverlay(modifier = Modifier.fillMaxSize().testTag(AppLockTestTags.PROGRESS))
+        }
     }
-
-    state.dialogState?.let { dialog -> StatusDialog(dialog, state.isEdit, onAction) }
 }
 ```
 
@@ -1198,7 +1294,7 @@ fun AppProgressIndicatorMini(
 ```
 Small loading indicator.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:278</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:277</code></summary>
 
 ```kotlin
                 // resources and is rendered here.
@@ -1261,7 +1357,7 @@ fun AppRowCard(
 ```
 Clickable card with a title and two columns of text.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:351</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:364</code></summary>
 
 ```kotlin
 
@@ -1280,7 +1376,7 @@ fun AppRowCard(
 ```
 Card with an image, a title and two columns of text.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:351</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:364</code></summary>
 
 ```kotlin
 
@@ -1358,16 +1454,16 @@ fun AppRowWithTextAndButton(
 ```
 Row with text and a button.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentScreen.kt:159</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierScreen.kt:262</code></summary>
 
 ```kotlin
-        )
-
-        AppRowWithTextAndButton(
-            // The picked file's name, or the original's "No file selected".
-            text = state.fileName ?: stringResource(Res.string.feature_client_adddocument_no_file),
-            btnText = stringResource(Res.string.feature_client_adddocument_pick),
-            onBtnClick = { onAction(ClientAddDocumentAction.OpenFileSource) },
+    onAction: (ClientAddIdentifierAction) -> Unit,
+) {
+    AppRowWithTextAndButton(
+        text = state.fileName ?: stringResource(Res.string.feature_client_addidentifier_no_file),
+        btnText = stringResource(Res.string.feature_client_addidentifier_pick),
+        onBtnClick = { onAction(ClientAddIdentifierAction.OpenFileSource) },
+        modifier = Modifier.testTag(ClientAddIdentifierTestTags.FILE_ROW),
 ```
 
 </details>
@@ -1400,7 +1496,7 @@ fun AppSignatureDrawDialog(
 ```
 Dialog for drawing a signature; saving returns it as an image.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:283</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:291</code></summary>
 
 ```kotlin
         ClientSignatureState.DialogState.ShowUploadOptions -> UploadOptions(onAction)
@@ -1458,8 +1554,81 @@ object AppStatusDialogTestTags
 ```
 Test tags of `AppStatusDialog`.
 
+<details><summary>Used in the template — <code>feature/client/src/desktopTest/kotlin/kpt/feature/client/createnew/CreateNewClientFailedDialogTest.kt:53</code></summary>
+
+```kotlin
+        onNodeWithText("Could not create client").assertDoesNotExist()
+        // Already kept offline → no "Save as draft" action to offer.
+        onNodeWithTag(AppStatusDialogTestTags.SECONDARY).assertDoesNotExist()
+    }
+
+    @Test
+    fun aGenuineServerRefusalKeepsTheFailureTitleAndOffersSaveAsDraft() = runComposeUiTest {
+```
+
+</details>
+
 - `const val SECONDARY = "status-dialog:secondary"` — The secondary action under the button.
 - `const val NOTE = "status-dialog:note"` — The note under the message.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStepChips.kt`
+
+```kotlin
+data class StepChip(
+```
+One chip in an `AppStepChips` row.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:534</code></summary>
+
+```kotlin
+            else -> StepChipStatus.UPCOMING
+        }
+        StepChip(label = label, status = status)
+    }
+    AppStepChips(
+        steps = chips,
+        currentIndex = current,
+```
+
+</details>
+
+```kotlin
+enum class StepChipStatus
+```
+The visual state of a wizard step chip.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:529</code></summary>
+
+```kotlin
+        }
+        val status = when {
+            index == current -> StepChipStatus.CURRENT
+            index < current -> StepChipStatus.DONE
+            index <= state.furthestStepIndex -> StepChipStatus.ATTENTION
+            else -> StepChipStatus.UPCOMING
+        }
+```
+
+</details>
+
+```kotlin
+fun AppStepChips(
+```
+A horizontally scrollable wizard step chip row (Material-themed) that AUTO-CENTERS the current step.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt:536</code></summary>
+
+```kotlin
+        StepChip(label = label, status = status)
+    }
+    AppStepChips(
+        steps = chips,
+        currentIndex = current,
+        onStepClick = { onAction(LoanApplicationAction.OnStepSelected(it)) },
+        modifier = Modifier
+```
+
+</details>
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStepper.kt`
 
@@ -1630,7 +1799,7 @@ fun AppUserImage(
 ```
 Round profile picture from image bytes, or a placeholder.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:331</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:330</code></summary>
 
 ```kotlin
 ) {
@@ -1651,7 +1820,7 @@ fun AppUserSignatureImage(
 ```
 Signature image from image bytes, or `emptyMessage` when there is none.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:183</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/signature/ClientSignatureScreen.kt:189</code></summary>
 
 ```kotlin
             Spacer(Modifier.height(DesignToken.padding.largeIncreased))
@@ -1664,6 +1833,51 @@ Signature image from image bytes, or `emptyMessage` when there is none.
 ```
 
 </details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/BrandBand.kt`
+
+```kotlin
+fun BrandBand(width: WindowWidth, modifier: Modifier = Modifier, download: Boolean = false)
+```
+The indigo brand band at the top of sign-in and the app lock below the expanded size class (D2 + D3 frames, the same `aside`): bg primary-container, h-`240px` md:h-`280px`, px-4 md:px-6, the partner's brand at the start and the D1 field officer at the end. Runs to the top edge; its height sits below the status bar.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:135</code></summary>
+
+```kotlin
+            Column(Modifier.fillMaxSize()) {
+                if (band) {
+                    BrandBand(width = width, modifier = Modifier.testTag(AppLockTestTags.BRAND_BAND))
+                }
+                MainPane(
+                    state = state,
+                    width = width,
+```
+
+</details>
+
+```kotlin
+fun BrandPane(modifier: Modifier = Modifier, download: Boolean = false)
+```
+The same brand at the expanded size class: a 40% (max 560dp, sized by the caller) indigo start pane, px-8 py-7 — brand, the field officer at 70%, three fact rows.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:119</code></summary>
+
+```kotlin
+            // lg:flex-row — aside lg:w-[40%] lg:max-w-[560px], main flex-1.
+            Row(Modifier.fillMaxSize()) {
+                BrandPane(
+                    Modifier.fillMaxHeight().width(min(windowWidth * 0.4f, 560.dp)).testTag(AppLockTestTags.BRAND_BAND),
+                )
+                MainPane(
+                    state = state,
+```
+
+</details>
+
+```kotlin
+fun BrandMarkTile(tile: Dp, mark: Dp, modifier: Modifier = Modifier)
+```
+The partner's launcher-derived mark on its white rounded tile (FR-BRAND-01) — shared by the brand band and the wide navigation drawer's header. `p-1.5 rounded-md bg-light-surface-container-lowest`, the mark `rounded-sm`.
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/DocumentKind.kt`
 
@@ -1779,59 +1993,26 @@ No-internet message with an optional retry.
 
 </details>
 
-### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/OfflineDownload.kt`
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/PoweredByMifos.kt`
 
 ```kotlin
-fun OfflineSelectionBar(
+fun PoweredByMifos(modifier: Modifier = Modifier)
 ```
-Shown while list rows are selected: how many, a download action, and a way out of selection.
+"Powered by Mifos Initiative" — the one piece of branding a partner build cannot change (FR-BRAND-02).
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:129</code></summary>
-
-```kotlin
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-            if (ui.selected.isNotEmpty()) {
-                OfflineSelectionBar(
-                    count = ui.selected.size,
-                    onDownload = { onAction(CenterListAction.DownloadSelected) },
-                    onClear = { onAction(CenterListAction.SelectionCleared) },
-                    modifier = Modifier.padding(vertical = KptTheme.spacing.sm),
-```
-
-</details>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/LockColumns.kt:385</code></summary>
 
 ```kotlin
-fun OfflineDownloadDialog(
-```
-Progress of a download. While running it can be cancelled (what is already downloaded stays); once finished it says what could not be downloaded, by name and with the server's reason when it gave one.
+            }
+        }
+        PoweredByMifos(modifier = Modifier.testTag(AppLockTestTags.POWERED_BY))
+    }
+}
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:235</code></summary>
-
-```kotlin
-
-    ui.download?.let { progress ->
-        OfflineDownloadDialog(
-            progress = progress,
-            onCancel = { onAction(CenterListAction.DownloadCancelled) },
-            onDone = { onAction(CenterListAction.DownloadDismissed) },
-        )
+/** avatar: a 64dp primary-container circle with the officer's initials in title-lg. */
 ```
 
 </details>
-
-```kotlin
-object OfflineDownloadTestTags
-```
-Test tags of the offline download screen.
-
-- `const val SELECTION_BAR = "offline:selectionBar"` — The selection bar.
-- `const val CLEAR = "offline:clear"` — The clear-selection button.
-- `const val DOWNLOAD = "offline:download"` — The download button.
-- `const val DIALOG = "offline:dialog"` — The download dialog.
-- `const val PROGRESS = "offline:progress"` — The progress indicator.
-- `const val FAILURES = "offline:failures"` — The failure list.
-- `const val CANCEL = "offline:cancel"` — The cancel button.
-- `const val DONE = "offline:done"` — The done button.
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/components/PrintTextUtil.kt`
 
@@ -1861,19 +2042,159 @@ data class Step(
 ```
 One step of an `AppStepper`.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionReview.kt:463</code></summary>
 
 ```kotlin
-    )
-
-    private fun onStep(step: LoanStep, schedule: RepaymentSchedule? = null) =
-        NewLoanApplicationState(
-            clientId = 77,
-            step = step,
-            template = template,
+                    isError = error,
+                    supportingText = if (error) {
+                        { Text(amountError(editor.offStep[l.loanId], l.code)) }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
 ```
 
 </details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/datatable/DatatableFieldInput.kt`
+
+```kotlin
+fun DatatableFormFields(
+```
+Every field of `form`, one below another. `values` and `errors` are keyed by field name; `onValueChange` receives a field name and its new raw value in the format `kpt.core.data.datatable.validate` reads.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt:549</code></summary>
+
+```kotlin
+    ) {
+        FieldGap()
+        DatatableFormFields(
+            form = form,
+            values = state.datatableValues(table),
+            errors = state.datatableErrors[table].orEmpty(),
+            onValueChange = { column, value ->
+```
+
+</details>
+
+```kotlin
+fun DatatableFieldInput(
+```
+The input for one datatable `field`: a text field, number field, date picker, checkbox or dropdown.
+
+```kotlin
+object DatatableTestTags
+```
+Test tags for datatable inputs.
+
+- `fun field(table: String, column: String): String = "datatable:$table:$column"` — The tag of the input for `column` of datatable `table`, e.g. `datatable:DATOS_CONTACTO:TELEFONO_FIJO`.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryList.kt`
+
+```kotlin
+fun <T> DirectoryList(
+```
+An A–Z sectioned directory list with an auto-hide fast-scroll rail — the shared body of the Clients · Groups · Centres tabs.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:448</code></summary>
+
+```kotlin
+            )
+        } else {
+            DirectoryList(
+                items = shown,
+                letterOf = { it.sectionLetter },
+                key = { it.id },
+                listState = effectiveState,
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryRow.kt`
+
+```kotlin
+fun DirectoryRow(
+```
+One directory row — the clean two-line shape locked for Clients · Groups · Centres.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:454</code></summary>
+
+```kotlin
+                listState = effectiveState,
+            ) { entry ->
+                DirectoryRow(
+                    name = entry.name,
+                    status = entry.status,
+                    statusLabel = entry.statusLabel,
+                    subtitle = entry.subtitle,
+```
+
+</details>
+
+```kotlin
+fun DirectoryCallButton(onCall: () -> Unit, modifier: Modifier = Modifier)
+```
+The outlined circular Call button on a client row. The phone number is not shown as text — the button is the whole affordance (the directory row's one action).
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:475</code></summary>
+
+```kotlin
+    val phone = entry.phone
+    when {
+        showCall && phone != null -> DirectoryCallButton(onCall = { onCall(phone) })
+        clickable -> DirectoryChevron()
+        else -> Unit
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun DirectoryChevron(modifier: Modifier = Modifier)
+```
+The trailing chevron on group and centre rows (which open a detail but have no quick action).
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:476</code></summary>
+
+```kotlin
+    when {
+        showCall && phone != null -> DirectoryCallButton(onCall = { onCall(phone) })
+        clickable -> DirectoryChevron()
+        else -> Unit
+    }
+}
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryTestTags.kt`
+
+```kotlin
+object DirectoryTestTags
+```
+Stable tags for the shared A–Z directory list, so tests address it without string drift.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryList.kt:116</code></summary>
+
+```kotlin
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().testTag(DirectoryTestTags.LIST),
+        ) {
+            sections.groups.forEach { (letter, rows) ->
+                stickyHeader(key = "header-$letter") { SectionHeader(letter) }
+                items(rows, key = { key(it) }) { row(it) }
+```
+
+</details>
+
+- `const val LIST = "directory:list"` — The A–Z sectioned list.
+- `const val SECTION_HEADER = "directory:section-header"` — A sticky section-letter header.
+- `const val RAIL = "directory:rail"` — The fast-scroll A–Z rail on the trailing edge.
+- `const val BUBBLE = "directory:bubble"` — The large letter bubble shown while the rail is dragged.
+- `const val ROW = "directory:row"` — One directory row.
+- `const val ROW_CALL = "directory:row-call"` — The trailing Call button on a client row.
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/fieldofficer/utils/IdentifierStatus.kt`
 
@@ -1943,16 +2264,16 @@ public annotation class FeatureTab
 ```
 Marks a `NavigationItem` object as a bottom-navigation tab contributed by a feature.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt:35</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/navigation/InboxTab.kt:39</code></summary>
 
 ```kotlin
- * tabs in the bar, one of them dead.
- */
+
+/** The Inbox navigation tab (checker rights, gated in ForkTabRegistry.tabAccess). */
 @FeatureTab
-object CenterTab : NavigationItem {
-    override val selectedIcon: ImageVector get() = Icons.Filled.Business
-    override val icon: ImageVector get() = Icons.Outlined.Business
-    override val labelRes: StringResource get() = Res.string.feature_center_tab
+object InboxTab : NavigationItem {
+    override val selectedIcon: ImageVector get() = AppIcons.InboxFilled
+    override val icon: ImageVector get() = AppIcons.InboxOutlined
+    override val labelRes: StringResource get() = Res.string.feature_checkerinbox_tab
 ```
 
 </details>
@@ -1964,16 +2285,16 @@ interface NavigationItem
 ```
 Represents a user-interactable item to navigate a user via the bottom app bar or navigation rail.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/navigation/CenterTab.kt:36</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/navigation/InboxTab.kt:40</code></summary>
 
 ```kotlin
- */
+/** The Inbox navigation tab (checker rights, gated in ForkTabRegistry.tabAccess). */
 @FeatureTab
-object CenterTab : NavigationItem {
-    override val selectedIcon: ImageVector get() = Icons.Filled.Business
-    override val icon: ImageVector get() = Icons.Outlined.Business
-    override val labelRes: StringResource get() = Res.string.feature_center_tab
-    override val contentDescriptionRes: StringResource get() = Res.string.feature_center_tab
+object InboxTab : NavigationItem {
+    override val selectedIcon: ImageVector get() = AppIcons.InboxFilled
+    override val icon: ImageVector get() = AppIcons.InboxOutlined
+    override val labelRes: StringResource get() = Res.string.feature_checkerinbox_tab
+    override val contentDescriptionRes: StringResource get() = Res.string.feature_checkerinbox_tab
 ```
 
 </details>
@@ -1998,6 +2319,509 @@ The navigation route string for a `@Serializable` route object.
 fun <T : Any> KClass<T>.toObjectKClassNavigationRoute(): String = this.serializer().descriptor.serialName
 ```
 The route string for a route object's `KClass` — its serial name.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt`
+
+```kotlin
+fun portfolioColumns(maxWidth: Dp): Int = when
+```
+One column on a phone, two from 600dp, three from 840dp — the window size classes.
+
+```kotlin
+fun PortfolioCard(
+```
+The card all three lists share: a leading tile, the name with its status pill, the account line, then whatever detail rows the list adds. The whole card is the tap target.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:299</code></summary>
+
+```kotlin
+    highlight: String = "",
+) {
+    PortfolioCard(
+        title = center.name ?: stringResource(Res.string.feature_center_unnamed),
+        status = center.recordStatus,
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+```
+
+</details>
+
+```kotlin
+fun StatusPill(status: RecordStatus, serverLabel: String?, modifier: Modifier = Modifier)
+```
+Status as a word in a tinted pill — never colour alone. `serverLabel` names an `RecordStatus.Other` state.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectParts.kt:38</code></summary>
+
+```kotlin
+/** A status pill: `px-3 py-1 rounded-full label-md`. */
+@Composable
+internal fun StatusPill(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = content,
+```
+
+</details>
+
+```kotlin
+fun statusLabel(status: RecordStatus, serverLabel: String?): String = when (status)
+```
+The localized word for `status`; an unknown state keeps the server's label.
+
+```kotlin
+fun StatusFilterRow(
+```
+All · Active · Pending · Closed with counts. Single-select; `counts` null while loading hides the numbers.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:255</code></summary>
+
+```kotlin
+private fun ListHeader(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+        StatusFilterRow(
+            selected = ui.status,
+            counts = view.counts,
+            onSelect = { onAction(CenterListAction.StatusSelected(it)) },
+        )
+```
+
+</details>
+
+```kotlin
+fun MetaRow(modifier: Modifier = Modifier, content: @Composable () -> Unit)
+```
+One wrapping row of small icon + text items: officer, date, phone, center, office.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:310</code></summary>
+
+```kotlin
+        highlight = highlight,
+    ) {
+        MetaRow {
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+```
+
+</details>
+
+```kotlin
+fun MetaItem(
+```
+A small icon and its label, muted. `description` replaces the label for screen readers when given.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:313</code></summary>
+
+```kotlin
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun OfficerItem(staffName: String?)
+```
+The loan officer, first name first.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:311</code></summary>
+
+```kotlin
+    ) {
+        MetaRow {
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+    }
+```
+
+</details>
+
+```kotlin
+fun RecordDateItem(date: RecordDate?)
+```
+"Active since …" or, for a record never activated, "Submitted …" in the pending tone.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:312</code></summary>
+
+```kotlin
+        MetaRow {
+            OfficerItem(center.staffName)
+            RecordDateItem(recordDateOf(center.activationDate, center.timeline?.submittedOnDate, center.recordStatus))
+            if (showOffice) center.officeName?.let { MetaItem(AppIcons.Business, it) }
+        }
+    }
+}
+```
+
+</details>
+
+```kotlin
+fun InitialsAvatar(initials: String, modifier: Modifier = Modifier, status: RecordStatus = RecordStatus.Active)
+```
+A circular avatar with a person's initials, tinted amber while the record is pending.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/list/ClientListScreen.kt:316</code></summary>
+
+```kotlin
+                )
+            } else {
+                InitialsAvatar(
+                    initialsOf(client.firstname, client.lastname, client.displayName),
+                    status = client.recordStatus,
+                )
+            }
+```
+
+</details>
+
+```kotlin
+fun IconTile(
+```
+A rounded square holding an icon — groups, centers and business clients.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:304</code></summary>
+
+```kotlin
+        serverStatusLabel = center.status?.value,
+        accountLine = listOfNotNull("#${center.accountNo.orEmpty()}", center.externalId).joinToString(" · "),
+        leading = { IconTile(AppIcons.LocationOn) },
+        onClick = onClick,
+        modifier = modifier.testTag(CenterListTestTags.ROW),
+        synced = center.sync,
+        highlight = highlight,
+```
+
+</details>
+
+```kotlin
+fun OfflineListBanner(modifier: Modifier = Modifier)
+```
+The tertiary strip shown above a list rendered from the saved copy.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:142</code></summary>
+
+```kotlin
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (!isOnline) Box(Modifier.testTag(CenterListTestTags.OFFLINE)) { OfflineListBanner() }
+            // No TopAppBar: Centers is a TAB ROOT and the dashboard shell draws one bar above every
+            // tab root. Only the pill search stays pinned; the chips and the summary line are the
+            // first item of the list's own scroll, and sort + office live in a bottom sheet.
+            if (rows !is ScreenState.Empty) {
+```
+
+</details>
+
+```kotlin
+val PortfolioCardShape = RoundedCornerShape(16.dp)
+```
+The list card's shape — 16dp corners, shared with the skeleton so loading matches content.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioStates.kt:77</code></summary>
+
+```kotlin
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = PortfolioCardShape,
+        colors = CardDefaults.cardColors(containerColor = KptTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(
+            modifier = Modifier.padding(KptTheme.spacing.md),
+```
+
+</details>
+
+```kotlin
+fun highlightMatch(text: String, query: String, color: Color): AnnotatedString = buildAnnotatedString
+```
+`text` with every case-insensitive occurrence of `query` in bold `color` — the search match on a card name ("Dulce **Maria** Garcia"). A blank query returns the text unstyled.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioFilters.kt`
+
+```kotlin
+fun PortfolioSearchBar(
+```
+The pinned pill search: search icon, the query, a clear button once typed, and the sort-and-filter button with a badge counting the filters in force (sort + offices).
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:152</code></summary>
+
+```kotlin
+                        .testTag(CenterListTestTags.SEARCH),
+                ) {
+                    PortfolioSearchBar(
+                        query = ui.query,
+                        onQueryChange = { onAction(CenterListAction.QueryChanged(it)) },
+                        activeFilters = ui.activeFilters,
+                        onOpenFilters = { onAction(CenterListAction.FilterVisibilityToggled) },
+```
+
+</details>
+
+```kotlin
+fun ActiveOfficeChips(offices: Set<String>, onRemove: (String) -> Unit, modifier: Modifier = Modifier)
+```
+One removable chip per office in force — "Office: CENTRAL ✕". Draws nothing when none are.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:260</code></summary>
+
+```kotlin
+            onSelect = { onAction(CenterListAction.StatusSelected(it)) },
+        )
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(CenterListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(CenterListAction.FilterVisibilityToggled) },
+```
+
+</details>
+
+```kotlin
+fun SummaryLine(
+```
+"42 of 100 clients" on the left, "Sort: Activation date ▾" on the right; the sort opens the sheet. A null `sortLabel` reads "Sort: Default order".
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:261</code></summary>
+
+```kotlin
+        )
+        ActiveOfficeChips(ui.selectedOffices, onRemove = { onAction(CenterListAction.OfficeFilterToggled(it)) })
+        SummaryLine(
+            count = { ResultCount(ui, view) },
+            sortLabel = ui.sort?.let { stringResource(it.labelRes()) },
+            onSortClick = { onAction(CenterListAction.FilterVisibilityToggled) },
+        )
+```
+
+</details>
+
+```kotlin
+fun SortFilterSheet(
+```
+Sort and office in one bottom sheet. Choices apply as they are tapped, so `showCount` ("42 clients") is always the live result; Show closes the sheet, Reset clears sort and offices.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:219</code></summary>
+
+```kotlin
+@Composable
+private fun FilterSheet(ui: CenterListState, view: CenterListView, onAction: (CenterListAction) -> Unit) {
+    SortFilterSheet(
+        sortOptions = CenterSort.entries.map { stringResource(it.labelRes()) },
+        selectedSort = ui.sort?.ordinal ?: -1,
+        onSortSelected = { onAction(CenterListAction.SortChanged(CenterSort.entries.getOrNull(it))) },
+        // Derived from the loaded rows, never a second fetch.
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioGrid.kt`
+
+```kotlin
+fun <T> PortfolioGrid(
+```
+The cards of a client / group / center list, 1 / 2 / 3 columns by width, with `header` (status chips, the open filter panel, the result count) as the first, full-width item of the SAME scroll. The header scrolls away with the cards.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:177</code></summary>
+
+```kotlin
+                modifier = Modifier.fillMaxSize().testTag(CenterListTestTags.REFRESH),
+            ) { loaded, _ ->
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id ?: it.hashCode() },
+                    modifier = Modifier.testTag(CenterListTestTags.GRID),
+                    header = {
+```
+
+</details>
+
+```kotlin
+val FAB_CLEARANCE: Dp = 96.dp
+```
+Room under the last card so the extended Create FAB never covers it.
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:286</code></summary>
+
+```kotlin
+                top = KptTheme.spacing.md,
+                end = KptTheme.spacing.md,
+                bottom = FAB_CLEARANCE,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(if (preferences.grid) KptTheme.spacing.md else 0.dp),
+            modifier = Modifier
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioRecord.kt`
+
+```kotlin
+enum class RecordStatus
+```
+A record's lifecycle state, read from its Fineract status code.
+
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/DirectoryViewModel.kt:139</code></summary>
+
+```kotlin
+    val name: String,
+    /** Lifecycle state for the status indicator and the avatar tint. */
+    val status: RecordStatus,
+    /** The server's own status label, shown only for [RecordStatus.Other]. */
+    val statusLabel: String?,
+    /** The muted "account · office" caption line. */
+    val subtitle: String,
+```
+
+</details>
+
+```kotlin
+fun recordStatusOf(code: String?): RecordStatus = when (code?.substringAfterLast('.')?.lowercase())
+```
+Reads the state from a Fineract status code; groups use `clientStatusType.*`, centers `groupingStatusType.*`.
+
+```kotlin
+enum class StatusFilter
+```
+The status chip row. Closed covers every end state; `RecordStatus.Other` shows only under All.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:104</code></summary>
+
+```kotlin
+            CenterListAction.FiltersCleared ->
+                mutableStateFlow.value = state.copy(
+                    status = StatusFilter.All,
+                    selectedOffices = emptySet(),
+                    query = "",
+                )
+```
+
+</details>
+
+```kotlin
+fun <T> statusCounts(rows: List<T>, status: (T) -> RecordStatus): Map<StatusFilter, Int> =
+```
+How many `rows` each chip would show. Pass rows already narrowed by search and office, never by status.
+
+```kotlin
+fun flipStaffName(staffName: String?): String?
+```
+"Zepeda, Irving" → "Irving Zepeda"; a name without a comma is shown as sent; blank → null.
+
+```kotlin
+sealed interface RecordDate
+```
+The card's date line: when the record became active, or when it was submitted if it never did.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt:300</code></summary>
+
+```kotlin
+/** "Active since …" or, for a record never activated, "Submitted …" in the pending tone. */
+@Composable
+fun RecordDateItem(date: RecordDate?) {
+    when (date) {
+        is RecordDate.ActiveSince -> MetaItem(
+            AppIcons.Calendar,
+            stringResource(Res.string.core_ui_record_active_since, date.date),
+```
+
+</details>
+
+```kotlin
+fun recordDateOf(
+```
+The activation date when there is one, else the submitted date, else null (no date line).
+
+```kotlin
+fun activationSortKey(activationDate: List<Int?>?): Int =
+```
+Sort key for "Activation date, newest first": pending records (no date) sort last.
+
+```kotlin
+fun initialsOf(firstname: String?, lastname: String?, displayName: String?): String
+```
+Two letters for the avatar: first letter of the first name and of the last name, else of the first two words.
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioStates.kt`
+
+```kotlin
+fun ListMessage(
+```
+A centred icon, title, one muted line and an optional button — the empty and filtered-empty states.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:167</code></summary>
+
+```kotlin
+                loading = { SkeletonGrid(ui, onAction) },
+                empty = {
+                    ListMessage(
+                        icon = AppIcons.LocationOn,
+                        title = stringResource(Res.string.feature_center_empty_title),
+                        body = stringResource(Res.string.feature_center_empty_body),
+                        modifier = Modifier.testTag(CenterListTestTags.EMPTY),
+```
+
+</details>
+
+```kotlin
+fun SkeletonCard(modifier: Modifier = Modifier)
+```
+A card-shaped placeholder while the list loads: a circle, two bars and a pill.
+
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:283</code></summary>
+
+```kotlin
+            )
+        },
+    ) { SkeletonCard() }
+}
+
+/**
+ * One center — everything on it comes from the list response, no per-row request. The tick marks a
+```
+
+</details>
+
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioTestTags.kt`
+
+```kotlin
+object PortfolioTestTags
+```
+Test tags shared by the client, group and center list cards.
+
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/portfolio/PortfolioCard.kt:174</code></summary>
+
+```kotlin
+            .background(container)
+            .padding(horizontal = KptTheme.spacing.sm, vertical = 2.dp)
+            .testTag(PortfolioTestTags.STATUS_PILL),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(12.dp))
+```
+
+</details>
+
+- `const val STATUS_ROW = "portfolio:status-row"` — The status chip row.
+- `const val STATUS_CHIP = "portfolio:status-chip:"` — One status chip, suffixed with the filter name in lower case.
+- `const val STATUS_PILL = "portfolio:status-pill"` — The status pill on a card.
+- `const val OFFLINE_BANNER = "portfolio:offline-banner"` — The offline banner above a list.
+- `const val SEARCH = "portfolio:search"` — The pill search field.
+- `const val FILTER_BUTTON = "portfolio:filter-button"` — The sort-and-filter button inside the search pill.
+- `const val SORT_BUTTON = "portfolio:sort-button"` — The "Sort: …" button on the summary line.
+- `const val SHEET = "portfolio:sheet"` — The sort-and-filter bottom sheet.
+- `const val SHEET_SHOW = "portfolio:sheet-show"` — The sheet's Show button.
+- `const val SHEET_RESET = "portfolio:sheet-reset"` — The sheet's Reset button.
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/scaffold/KptForkScaffold.kt`
 
@@ -2244,6 +3068,13 @@ internal class AboutViewModel(
 - `val actionChannel: SendChannel<A> = internalActionChannel` — A `SendChannel` for sending actions to the ViewModel for processing.
 - `fun trySendAction(action: A)` — Convenience method for sending an action to the `actionChannel`.
 
+### `core/ui/src/commonMain/kotlin/kpt/core/ui/util/DeviceLocation.kt`
+
+```kotlin
+expect fun rememberLastKnownLocation(): GeoPoint?
+```
+Where the phone last knew it was, without asking for a fix: null when location permission was not granted (it is asked during onboarding), when the platform has no reading yet, or on a platform without one. Never prompts.
+
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/util/DevicePreview.kt`
 
 ```kotlin
@@ -2412,7 +3243,7 @@ data class TextUtil(
 ```
 Text with an optional style and colour.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:355</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:368</code></summary>
 
 ```kotlin
                     imageVector = item.icon,
@@ -2536,5 +3367,5 @@ Converts the given `PasswordStrength` to an `Int`.
 
 ---
 
-_37 type(s), 199 function(s)/property(ies); 211 carry KDoc at source; 2 authored example(s); 107 live call site(s)._
+_44 type(s), 253 function(s)/property(ies); 272 carry KDoc at source; 3 authored example(s); 144 live call site(s)._
 <!-- api-docs:end -->

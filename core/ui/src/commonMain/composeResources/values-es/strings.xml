@@ -112,4 +112,40 @@
     <string name="core_ui_document_viewer_open_failed">No se pudo abrir este PDF.</string>
     <string name="core_ui_document_viewer_unsupported">Este tipo de archivo no se puede previsualizar. Use Compartir para abrirlo en otra aplicación.</string>
     <string name="core_ui_document_viewer_image_description">Imagen del documento</string>
+
+    <!-- Tarjetas de las listas de clientes / grupos / centros -->
+    <string name="core_ui_status_active">Activo</string>
+    <string name="core_ui_status_pending">Pendiente</string>
+    <string name="core_ui_status_closed">Cerrado</string>
+    <string name="core_ui_status_rejected">Rechazado</string>
+    <string name="core_ui_status_withdrawn">Retirado</string>
+    <string name="core_ui_status_all">Todos</string>
+    <string name="core_ui_status_filter_count">%1$s %2$d</string>
+    <string name="core_ui_status_filter">Filtrar por estado</string>
+    <string name="core_ui_record_active_since">Activo desde %1$s</string>
+    <string name="core_ui_record_submitted">Enviado %1$s</string>
+    <string name="core_ui_record_officer">Oficial de crédito %1$s</string>
+    <string name="core_ui_record_synced">Guardado sin conexión</string>
+    <string name="core_ui_list_offline">Sin conexión. Se muestra la copia guardada en este dispositivo.</string>
+    <string name="core_ui_list_clear_filters">Borrar filtros</string>
+    <string name="core_ui_list_search_hint">Buscar nombre, cuenta o ID</string>
+    <string name="core_ui_list_clear_search">Borrar búsqueda</string>
+    <string name="core_ui_list_sort_filter">Ordenar y filtrar</string>
+    <string name="core_ui_list_sort_filter_active">Ordenar y filtrar, %1$d activos</string>
+    <string name="core_ui_list_sort_by">Ordenar por</string>
+    <string name="core_ui_list_sort_label">Orden: %1$s</string>
+    <string name="core_ui_list_sort_default">Orden predeterminado</string>
+    <string name="core_ui_list_office">Oficina</string>
+    <string name="core_ui_list_office_chip">Oficina: %1$s</string>
+    <string name="core_ui_list_remove_filter">Quitar %1$s</string>
+    <string name="core_ui_list_reset">Restablecer</string>
+    <string name="core_ui_list_show">Mostrar %1$s</string>
+    <!-- FR-BRAND-02: the fixed credit. "Mifos Initiative" is a proper name and is never translated. -->
+    <string name="core_ui_powered_by">Con la tecnología de Mifos Initiative</string>
+    <string name="core_ui_brand_fact_offline">Funciona sin conexión</string>
+    <string name="core_ui_brand_fact_sync">Se sincroniza al conectarse</string>
+    <string name="core_ui_brand_fact_secure">Seguro en este dispositivo</string>
+    <string name="core_ui_brand_cd_hero">Oficial de campo con un sari índigo sosteniendo su teléfono</string>
+    <!-- D4 shell (MIFOSAC-860): the rail / drawer Create button. -->
+    <string name="core_ui_nav_create">Crear</string>
 </resources>

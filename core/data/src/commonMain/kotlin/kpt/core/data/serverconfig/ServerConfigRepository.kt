@@ -10,8 +10,10 @@
 package kpt.core.data.serverconfig
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenDataStream
+import kpt.core.model.utils.ConnectionTestResult
 import kpt.core.model.utils.ServerConfig
 import kpt.core.model.utils.ServerInstance
 
@@ -35,4 +37,19 @@ interface ServerConfigRepository {
 
     /** Persists [config]; the stream re-emits it. */
     suspend fun updateServerConfig(config: ServerConfig): MutationResult<Unit>
+
+    /**
+     * The servers the officer added on this device (D2a "Your servers"), oldest first, as [ServerInstance]s with no
+     * demo accounts and their [ServerInstance.testedAtMs]. Local only; no credential is ever stored with them.
+     */
+    val ownServers: Flow<List<ServerInstance>>
+
+    /** Saves [server] (a new id adds, an existing id edits). Only call after a passing [testConnection]. */
+    suspend fun saveOwnServer(server: ServerInstance): MutationResult<Unit>
+
+    /** Deletes the saved server [id] from this device. The caller refuses it for the server in use while signed in. */
+    suspend fun deleteOwnServer(id: String): MutationResult<Unit>
+
+    /** Test connection: is a Mifos X server at [config], and does it know its tenant? Sends no credentials. */
+    suspend fun testConnection(config: ServerConfig): ConnectionTestResult
 }

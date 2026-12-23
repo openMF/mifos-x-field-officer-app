@@ -25,11 +25,11 @@ kotlin {
             // AppOrgLinks — the org links declared in app-profile/app.yaml#org.links (community, product).
             implementation(projects.core.model)
             implementation(libs.koin.compose.navigation)
-            implementation(compose.ui)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {

@@ -10,7 +10,6 @@
 package kpt.feature.client.di
 
 import kpt.feature.client.addaddress.ClientAddAddressViewModel
-import kpt.feature.client.adddocument.ClientAddDocumentViewModel
 import kpt.feature.client.addidentifier.ClientAddIdentifierViewModel
 import kpt.feature.client.address.ClientAddressViewModel
 import kpt.feature.client.applynew.ClientApplyNewViewModel
@@ -21,8 +20,9 @@ import kpt.feature.client.createnew.CreateNewClientViewModel
 import kpt.feature.client.defaultaccount.ClientDefaultAccountViewModel
 import kpt.feature.client.depositaccounts.ClientDepositAccountsViewModel
 import kpt.feature.client.details.ClientDetailsViewModel
+import kpt.feature.client.directory.DirectoryUiState
+import kpt.feature.client.directory.DirectoryViewModel
 import kpt.feature.client.documentpreview.ClientDocumentPreviewViewModel
-import kpt.feature.client.documents.ClientDocumentsViewModel
 import kpt.feature.client.editdetails.ClientEditDetailsViewModel
 import kpt.feature.client.editprofile.ClientEditProfileViewModel
 import kpt.feature.client.fixeddepositapplication.FixedDepositApplicationViewModel
@@ -44,8 +44,12 @@ import org.koin.dsl.module
  * which scans each feature module's `di` package — no registry edit (spec §4).
  */
 val ClientModule = module {
+    // Session-lived directory view state (filter, tab, scroll) — a single so it survives the Clients
+    // tab being torn down and rebuilt across bottom-nav switches. See DirectoryUiState.
+    single { DirectoryUiState() }
     viewModelOf(::ClientApplyNewViewModel)
     viewModelOf(::ClientListViewModel)
+    viewModelOf(::DirectoryViewModel)
     viewModelOf(::ClientProfileViewModel)
     viewModelOf(::ClientIdentifiersViewModel)
     viewModelOf(::ClientStaffViewModel)
@@ -55,7 +59,6 @@ val ClientModule = module {
     viewModelOf(::ClientGeneralViewModel)
     viewModelOf(::ClientDetailsViewModel)
     viewModelOf(::ClientAddressViewModel)
-    viewModelOf(::ClientDocumentsViewModel)
     viewModelOf(::ClientDocumentPreviewViewModel)
     viewModelOf(::ClientCollateralDetailsViewModel)
     viewModelOf(::ClientSignatureViewModel)
@@ -65,7 +68,6 @@ val ClientModule = module {
     viewModelOf(::ClientEditDetailsViewModel)
     viewModelOf(::ClientEditProfileViewModel)
     viewModelOf(::ClientDefaultAccountViewModel)
-    viewModelOf(::ClientAddDocumentViewModel)
     viewModelOf(::ClientAddAddressViewModel)
     viewModelOf(::ClientAddIdentifierViewModel)
     viewModelOf(::ClientShareAccountsViewModel)

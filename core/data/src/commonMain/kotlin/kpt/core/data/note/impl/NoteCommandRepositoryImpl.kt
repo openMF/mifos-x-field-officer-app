@@ -9,6 +9,7 @@
  */
 package kpt.core.data.note.impl
 
+import io.github.mobilebytelabs.kmptoolkit.networkmonitor.NetworkMonitor
 import kotlinx.coroutines.CancellationException
 import kpt.core.base.data.annotation.FromStore
 import kpt.core.base.data.annotation.RepositoryBinding
@@ -54,6 +55,7 @@ import org.mobilenativefoundation.store.store5.impl.extensions.fresh
 internal class NoteCommandRepositoryImpl(
     private val noteApi: NoteApi,
     private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
 ) : NoteCommandRepository {
@@ -172,6 +174,14 @@ internal class NoteCommandRepositoryImpl(
      * free-text observations, and an exact repeat of a queued one is far rarer than a replay.
      */
     private suspend fun alreadyOnServer(draft: NoteDraft): Boolean {
+        // Replay-dedup is an ONLINE-ONLY concern: it asks the server's list whether this exact create
+        // already landed. Offline there is nothing to ask, and the `fresh` read below is network-forced —
+        // it BLOCKS on a socket that never connects, long enough that `isSubmitting` never clears and the
+        // Submit button stays dead with the note unsaved (device, 2026-12-12). This read runs BEFORE the
+        // `OnlineRequired` gateway (which fast-fails offline), so skipping it offline is what lets a note
+        // reach the outbox at all. The dedup still runs when the syncer replays the draft on reconnect —
+        // which is exactly when the server is reachable and a duplicate could occur.
+        if (!networkMonitor.isOnline.value) return false
         return orFalse {
             notesStore.fresh(
                 NoteKey(

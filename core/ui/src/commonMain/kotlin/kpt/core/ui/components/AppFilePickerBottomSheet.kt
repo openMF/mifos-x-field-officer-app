@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.KptTheme
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.fieldofficer.component.AppBottomSheet
@@ -24,7 +25,6 @@ import kpt.core.ui.generated.resources.file_picker_bottom_sheet_files
 import kpt.core.ui.generated.resources.file_picker_bottom_sheet_gallery
 import kpt.core.ui.generated.resources.file_picker_bottom_sheet_more
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Bottom sheet for choosing a file from the gallery, the files app or more sources. */
 @Composable

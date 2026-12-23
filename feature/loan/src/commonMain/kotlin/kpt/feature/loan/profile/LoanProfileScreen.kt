@@ -12,7 +12,6 @@ package kpt.feature.loan.profile
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +31,6 @@ import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.screen.ScreenContent
-import kpt.core.common.utils.CurrencyFormatter
 import kpt.core.designsystem.fieldofficer.component.AppButton
 import kpt.core.designsystem.fieldofficer.component.AppCard
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
@@ -43,22 +41,23 @@ import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociat
 import kpt.core.ui.components.AppRowCard
 import kpt.core.ui.util.TextUtil
 import kpt.feature.loan.generated.resources.Res
+import kpt.feature.loan.generated.resources.feature_loan_disburse_loan
 import kpt.feature.loan.generated.resources.feature_loan_profile_account
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_approve
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_repayment
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_transfer
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_view
-import kpt.feature.loan.generated.resources.feature_loan_profile_label_arrears
-import kpt.feature.loan.generated.resources.feature_loan_profile_label_balance
 import kpt.feature.loan.generated.resources.feature_loan_profile_label_client_name_placeholder
-import kpt.feature.loan.generated.resources.feature_loan_profile_section_account_overview
 import kpt.feature.loan.generated.resources.feature_loan_profile_section_actions_details
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_active
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_overpaid
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_pending
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_unknown
+import kpt.feature.loan.generated.resources.feature_loan_status_awaiting_disbursal
 import kpt.feature.loan.profile.components.LoanProfileActionItem
 import kpt.feature.loan.profile.components.loanProfileActionItems
+import kpt.feature.loan.summary.LoanFinancialDetail
+import kpt.feature.loan.summary.toSummaryUi
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -168,22 +167,33 @@ internal fun LoanProfileContent(
 
                 Spacer(Modifier.height(KptTheme.spacing.md))
 
-                AppButton(
-                    // Carries the status the card just rendered, so the button and the chip cannot
-                    // describe different loans.
-                    onClick = { onAction(LoanProfileAction.OnPrimaryActionClick(profileStatus)) },
-                    // UNKNOWN has no action of its own — it falls through to account details, so
-                    // it is live only when THAT is wired. See this file's header.
-                    enabled = profileStatus.primaryAction()
-                        ?.let { it in availableActions }
-                        ?: accountDetailsAvailable,
-                    modifier = Modifier.fillMaxWidth().testTag(LoanProfileTestTags.PRIMARY_ACTION),
-                ) {
-                    Text(
-                        text = stringResource(profileStatus.primaryActionLabel()),
-                        style = AppTypography.labelMediumEmphasized,
-                        color = KptTheme.colorScheme.onPrimary,
-                    )
+                // The loan's figures, shown on the profile itself so a reviewer sees the amount and
+                // terms and can act (approve / disburse / repay) without opening another screen. The
+                // SAME block the summary renders — one set of numbers (see [LoanFinancialDetail]). A
+                // not-yet-disbursed loan shows "—" for paid/outstanding and the amount requested.
+                LoanFinancialDetail(account.toSummaryUi())
+
+                Spacer(Modifier.height(KptTheme.spacing.md))
+
+                // An action the user may not take (or that has nowhere to go) is not drawn at all —
+                // the role rule (MIFOSAC-792): a user does not see what they cannot do.
+                val primaryAction = profileStatus.primaryAction()
+                if (primaryAction == null || primaryAction in availableActions) {
+                    AppButton(
+                        // Carries the status the card just rendered, so the button and the chip
+                        // cannot describe different loans.
+                        onClick = { onAction(LoanProfileAction.OnPrimaryActionClick(profileStatus)) },
+                        // UNKNOWN has no action of its own — it falls through to account details,
+                        // so it is live only when THAT is wired. See this file's header.
+                        enabled = primaryAction != null || accountDetailsAvailable,
+                        modifier = Modifier.fillMaxWidth().testTag(LoanProfileTestTags.PRIMARY_ACTION),
+                    ) {
+                        Text(
+                            text = stringResource(profileStatus.primaryActionLabel()),
+                            style = AppTypography.labelMediumEmphasized,
+                            color = KptTheme.colorScheme.onPrimary,
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(KptTheme.spacing.lg))
@@ -195,8 +205,18 @@ internal fun LoanProfileContent(
 
                 Spacer(Modifier.height(DesignToken.padding.medium))
 
-                // Only the ported rows — see this file's header.
-                availableDetails.forEach { item ->
+                // Only the ported rows — see this file's header. The loan-application lifecycle
+                // triggers (Modify/Delete) are ALSO gated on the loan being Submitted & pending:
+                // access is filtered upstream, this is the status gate the summary applied.
+                val detailRows = availableDetails.filter { item ->
+                    when (item) {
+                        LoanProfileActionItem.ModifyApplication,
+                        LoanProfileActionItem.DeleteApplication,
+                        -> profileStatus == LoanProfileStatus.PENDING
+                        else -> true
+                    }
+                }
+                detailRows.forEach { item ->
                     AppRowCard(
                         title = stringResource(item.title),
                         imageVector = item.icon,
@@ -226,13 +246,9 @@ private fun AccountCard(
     status: LoanProfileStatus,
     onClick: (() -> Unit)?,
 ) {
-    val currencyCode = account.currency?.code
-    val decimalPlaces = account.currency?.decimalPlaces
-    val balance = CurrencyFormatter.format(account.summary?.totalOutstanding, currencyCode, decimalPlaces)
-    val arrears = CurrencyFormatter.format(account.summary?.totalOverdue, currencyCode, decimalPlaces)
-
     // `onClick` is AppCard's own parameter (the fork's card, formerly MifosCard) — not a
-    // `clickable` modifier, which would not get the card's ripple.
+    // `clickable` modifier, which would not get the card's ripple. The money overview lives on the
+    // "Details" drill-down (the Loan Summary screen), which shows the full figure cards and table.
     AppCard(
         modifier = Modifier.fillMaxWidth().testTag(LoanProfileTestTags.CARD),
         onClick = onClick,
@@ -260,27 +276,7 @@ private fun AccountCard(
                 color = status.color(),
                 modifier = Modifier.testTag(LoanProfileTestTags.STATUS),
             )
-
-            Spacer(Modifier.height(KptTheme.spacing.sm))
-
-            Text(
-                text = stringResource(Res.string.feature_loan_profile_section_account_overview),
-                style = AppTypography.labelMediumEmphasized,
-            )
-            OverviewRow(stringResource(Res.string.feature_loan_profile_label_balance), balance)
-            OverviewRow(stringResource(Res.string.feature_loan_profile_label_arrears), arrears)
         }
-    }
-}
-
-@Composable
-private fun OverviewRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = AppTypography.bodySmall, color = KptTheme.colorScheme.secondary)
-        Text(value, style = AppTypography.bodySmall)
     }
 }
 
@@ -289,14 +285,16 @@ internal fun LoanProfileStatus.labelRes() = when (this) {
     LoanProfileStatus.ACTIVE -> Res.string.feature_loan_profile_status_active
     LoanProfileStatus.PENDING -> Res.string.feature_loan_profile_status_pending
     LoanProfileStatus.OVERPAID -> Res.string.feature_loan_profile_status_overpaid
+    LoanProfileStatus.AWAITING_DISBURSAL -> Res.string.feature_loan_status_awaiting_disbursal
     LoanProfileStatus.UNKNOWN -> Res.string.feature_loan_profile_status_unknown
 }
 
-/** The original's status → colour mapping, from `AppColors`' four loan-status colours. */
+/** The original's status → colour mapping, from `AppColors`' loan-status colours. */
 internal fun LoanProfileStatus.color(): Color = when (this) {
     LoanProfileStatus.ACTIVE -> AppColors.loanActiveStatus
     LoanProfileStatus.PENDING -> AppColors.loanPendingStatus
     LoanProfileStatus.OVERPAID -> AppColors.loanOverpaidStatus
+    LoanProfileStatus.AWAITING_DISBURSAL -> AppColors.loanIndicatorWaitingForDisbursal
     LoanProfileStatus.UNKNOWN -> AppColors.loanUnknownStatus
 }
 
@@ -305,6 +303,7 @@ internal fun LoanProfileStatus.primaryActionLabel() = when (this) {
     LoanProfileStatus.PENDING -> Res.string.feature_loan_profile_action_approve
     LoanProfileStatus.OVERPAID -> Res.string.feature_loan_profile_action_transfer
     LoanProfileStatus.ACTIVE -> Res.string.feature_loan_profile_action_repayment
+    LoanProfileStatus.AWAITING_DISBURSAL -> Res.string.feature_loan_disburse_loan
     LoanProfileStatus.UNKNOWN -> Res.string.feature_loan_profile_action_view
 }
 
@@ -315,4 +314,7 @@ internal object LoanProfileTestTags {
     const val CARD = "loanProfile:card"
     const val STATUS = "loanProfile:status"
     const val PRIMARY_ACTION = "loanProfile:primaryAction"
+    const val OUTSTANDING = "loanProfile:outstanding"
+    const val OVERVIEW = "loanProfile:overview"
+    const val TABLE = "loanProfile:table"
 }

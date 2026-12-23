@@ -12,9 +12,9 @@ package kpt.feature.settings
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.theme.KptTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * @Preview siblings for the device-free CMP render tier — see SettingsScreenPreview.kt for the

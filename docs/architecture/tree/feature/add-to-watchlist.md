@@ -24,10 +24,10 @@ The add-to-watchlist sheet, split out as its own module so the watchlist and the
 present it without depending on each other. Small on purpose: a shared UI surface that lives in one
 feature is a dependency the other feature cannot remove.
 
-<!-- api-docs:begin module=feature/add-to-watchlist sha=3937fd2762a94da8f67634cb9bc3e98cf9cfb049 -->
+<!-- api-docs:begin module=feature/add-to-watchlist sha=3945eb4024d4bec3973ea51e38eea3fb994ae170 -->
 ## API reference
 
-_Generated from `feature/add-to-watchlist` at tree `3937fd2762a9` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/add-to-watchlist` at tree `3945eb4024d4` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -48,19 +48,6 @@ Koin module for the embedded add-to-watchlist star (`submit_offline_write` demo)
 fun AddToWatchlistStar(
 ```
 The embedded WRITE-side widget of the Personal Crypto Watchlist — a single star icon-button, NOT a navigable screen. Host it on any coin surface (`feature/crypto` CoinMarkets rows + Coin Detail) by passing the row's `coinId`.
-
-<details><summary>Used in the template — <code>feature/crypto/src/commonMain/kotlin/kpt/feature/crypto/ui/CoinMarketsScreen.kt:160</code></summary>
-
-```kotlin
-            // Embedded write-side widget — toggles this coin's watchlist membership.
-            // The IconButton consumes its own tap, so it does NOT trigger the row's nav onClick.
-            AddToWatchlistStar(coinId = coin.id)
-        }
-    }
-}
-```
-
-</details>
 
 ### `feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistViewModel.kt`
 
@@ -111,5 +98,5 @@ Stable test tags for the embedded add-to-watchlist star toggle.
 
 ---
 
-_3 type(s), 3 function(s)/property(ies); 6 carry KDoc at source; 0 authored example(s); 3 live call site(s)._
+_3 type(s), 3 function(s)/property(ies); 6 carry KDoc at source; 0 authored example(s); 2 live call site(s)._
 <!-- api-docs:end -->

@@ -55,7 +55,8 @@ import org.koin.compose.viewmodel.koinViewModel
 /** Ported from `6b66e8a43:feature/report/runReport/RunReportScreen.kt` — see [ReportListViewModel]. */
 @Composable
 internal fun ReportListScreen(
-    onNavigateBack: () -> Unit,
+    /** Null when the screen is a navigation tab root: no back arrow. */
+    onNavigateBack: (() -> Unit)?,
     onOpenReport: (reportName: String) -> Unit,
     viewModel: ReportListViewModel = koinViewModel(),
 ) {
@@ -64,12 +65,13 @@ internal fun ReportListScreen(
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
-            ReportListEvent.NavigateBack -> onNavigateBack()
+            ReportListEvent.NavigateBack -> onNavigateBack?.invoke()
             is ReportListEvent.OpenReport -> onOpenReport(event.reportName)
         }
     }
 
     ReportListContent(
+        canGoBack = onNavigateBack != null,
         state = state,
         reports = reports,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
@@ -84,11 +86,12 @@ internal fun ReportListContent(
     reports: ScreenState<List<ClientReportTypeItem>>,
     onAction: (ReportListAction) -> Unit,
     modifier: Modifier = Modifier,
+    canGoBack: Boolean = true,
     onRetry: () -> Unit = {},
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_report_run_reports),
-        onBackPressed = { onAction(ReportListAction.NavigateBack) },
+        onBackPressed = { onAction(ReportListAction.NavigateBack) }.takeIf { canGoBack },
         modifier = modifier,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).testTag(ReportListTestTags.SCREEN)) {

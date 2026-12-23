@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -24,8 +25,11 @@ import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.access.AccessControl
 import kpt.core.data.checkerinbox.CheckerInboxCommandRepository
 import kpt.core.data.checkerinbox.CheckerInboxRepository
+import kpt.core.model.access.Access
+import kpt.core.model.access.AppFeature
 import kpt.core.model.objects.checkerinboxtask.CheckerInboxSearchTemplate
 import kpt.core.model.objects.checkerinboxtask.CheckerTask
 import kpt.core.model.objects.checkerinboxtask.RescheduleLoansTask
@@ -49,32 +53,50 @@ import kotlin.time.Instant
 internal class CheckerInboxViewModel(
     repository: CheckerInboxRepository,
     private val commands: CheckerInboxCommandRepository,
-) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(CheckerInboxState()) {
+    private val accessControl: AccessControl,
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
+) {
 
-    private val taskStream = repository.checkerTasksStream(viewModelScope)
-    private val rescheduleStream = repository.rescheduleRequestsStream(viewModelScope)
+    // A tab the role may not see is never requested — the server would refuse it.
+    private val taskStream =
+        if (InboxTab.APPROVALS in state.tabs) repository.checkerTasksStream(viewModelScope) else null
+    private val rescheduleStream =
+        if (InboxTab.RESCHEDULES in state.tabs) repository.rescheduleRequestsStream(viewModelScope) else null
 
-    val inbox: StateFlow<ScreenState<InboxView>> = taskStream.state
-        .combineContent(stateFlow) { all, ui, _ ->
+    val inbox: StateFlow<ScreenState<InboxView>> = (
+        taskStream?.state?.combineContent(stateFlow) { all, ui, _ ->
             InboxView(tasks = all.matching(ui.query, ui.filter).sortedByDescending { it.madeOnDate }, total = all.size)
-        }
+        } ?: flowOf(ScreenState.Empty)
+        )
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
-    val reschedules: StateFlow<ScreenState<List<RescheduleLoansTask>>> = rescheduleStream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val reschedules: StateFlow<ScreenState<List<RescheduleLoansTask>>> =
+        (rescheduleStream?.state ?: flowOf(ScreenState.Empty))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+
+    /** True when the user may approve, reject or delete [task] (its own `_CHECKER` code, or a super grant). */
+    fun canDecide(task: CheckerTask): Boolean = accessControl.access.value.canCheck(task.actionName, task.entityName)
+
+    private fun isDecidable(id: Int): Boolean =
+        inbox.value.dataOrNull?.tasks?.firstOrNull { it.id == id }?.let(::canDecide) == true
 
     /** The filter's action and entity choices; empty until read, and the filter still works by text. */
     val template: StateFlow<CheckerInboxSearchTemplate> = flow { repository.searchTemplate()?.let { emit(it) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), CheckerInboxSearchTemplate())
 
-    fun onRetry() = when (state.tab) {
-        InboxTab.APPROVALS -> taskStream.retry()
-        InboxTab.RESCHEDULES -> rescheduleStream.retry()
+    fun onRetry() {
+        when (state.tab) {
+            InboxTab.APPROVALS -> taskStream?.retry()
+            InboxTab.RESCHEDULES -> rescheduleStream?.retry()
+        }
     }
 
-    fun onRefresh() = when (state.tab) {
-        InboxTab.APPROVALS -> taskStream.refresh(forceFresh = true)
-        InboxTab.RESCHEDULES -> rescheduleStream.refresh(forceFresh = true)
+    fun onRefresh() {
+        when (state.tab) {
+            InboxTab.APPROVALS -> taskStream?.refresh(forceFresh = true)
+            InboxTab.RESCHEDULES -> rescheduleStream?.refresh(forceFresh = true)
+        }
     }
 
     override fun handleAction(action: CheckerInboxAction) {
@@ -106,7 +128,8 @@ internal class CheckerInboxViewModel(
 
     private fun handleBrowse(action: CheckerInboxAction) {
         when (action) {
-            is CheckerInboxAction.TabSelected -> update { copy(tab = action.tab, selected = emptySet()) }
+            is CheckerInboxAction.TabSelected ->
+                if (action.tab in state.tabs) update { copy(tab = action.tab, selected = emptySet()) }
             is CheckerInboxAction.QueryChanged -> update { copy(query = action.query) }
             is CheckerInboxAction.TaskClicked -> update {
                 when {
@@ -114,8 +137,9 @@ internal class CheckerInboxViewModel(
                     else -> copy(expanded = if (expanded == action.id) null else action.id)
                 }
             }
+            // Only a task the user may decide can be selected for a bulk decision.
             is CheckerInboxAction.TaskLongPressed ->
-                update { copy(selected = selected.toggle(action.id), expanded = null) }
+                if (isDecidable(action.id)) update { copy(selected = selected.toggle(action.id), expanded = null) }
             CheckerInboxAction.SelectionCleared -> update { copy(selected = emptySet()) }
             else -> Unit
         }
@@ -124,7 +148,7 @@ internal class CheckerInboxViewModel(
     private fun handleDecision(action: CheckerInboxAction) {
         when (action) {
             is CheckerInboxAction.DecideRequested -> update {
-                val ids = action.id?.let { setOf(it) } ?: selected
+                val ids = (action.id?.let { setOf(it) } ?: selected).filterTo(mutableSetOf(), ::isDecidable)
                 if (ids.isEmpty()) this else copy(confirm = PendingDecision(action.decision, ids))
             }
             CheckerInboxAction.DecideCancelled -> update { copy(confirm = null) }
@@ -261,6 +285,8 @@ internal data class DecisionOutcome(
 )
 
 internal data class CheckerInboxState(
+    /** The tabs this role may see: Approvals needs a checker right, Reschedules needs READ_RESCHEDULELOAN. */
+    val tabs: List<InboxTab> = InboxTab.entries,
     val tab: InboxTab = InboxTab.APPROVALS,
     val query: String = "",
     val filter: InboxFilter = InboxFilter(),
@@ -300,4 +326,13 @@ internal sealed interface CheckerInboxAction {
     data object FilterCleared : CheckerInboxAction
     data class RescheduleClicked(val request: RescheduleLoansTask) : CheckerInboxAction
     data object NavigateBack : CheckerInboxAction
+}
+
+/** The inbox for [access]: only the tabs the role may see, starting on the first of them. */
+internal fun inboxStateFor(access: Access): CheckerInboxState {
+    val tabs = buildList {
+        if (access.hasAnyCheckerRight()) add(InboxTab.APPROVALS)
+        if (access.canView(AppFeature.RESCHEDULELOAN)) add(InboxTab.RESCHEDULES)
+    }
+    return CheckerInboxState(tabs = tabs, tab = tabs.firstOrNull() ?: InboxTab.APPROVALS)
 }

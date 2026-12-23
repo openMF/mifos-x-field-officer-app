@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_onboarding_skip">Atla</string>
+    <string name="feature_onboarding_skip_a11y">Gizlilik tercihlerine geç</string>
+    <string name="feature_onboarding_next">İleri</string>
+    <string name="feature_onboarding_page_of">Sayfa %1$d / %2$d</string>
+    <string name="feature_onboarding_offline_title">Her yerde, çevrimdışı bile çalışın</string>
+    <string name="feature_onboarding_offline_body">Sinyal olmayan köylerde tahsilat yapın, kayıt açın ve not alın. Tekrar çevrimiçi olduğunuzda her şey eşitlenir.</string>
+    <string name="feature_onboarding_privacy_title">Gizliliğiniz</string>
+    <string name="feature_onboarding_privacy_lead">Bu uygulamanın iyileştirilmesine yardımcı olmak için neyi paylaşabileceğini seçin. Bunu istediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="feature_onboarding_analytics_label">Kullanım analizlerini paylaş</string>
+    <string name="feature_onboarding_analytics_body">Hangi ekranların ve özelliklerin ne sıklıkla kullanıldığı. Müşteri adı, hesap numarası veya tutar içermez.</string>
+    <string name="feature_onboarding_crash_label">Çökme raporları gönder</string>
+    <string name="feature_onboarding_crash_body">Uygulama çöktüğünde: hatayı düzeltebilmemiz için hata, uygulama sürümü ve cihaz modeli. Müşteri verisi içermez.</string>
+    <string name="feature_onboarding_no_client_data">Müşterileriniz, kredileriniz veya birikimleriniz hakkında hiçbir bilgi asla gönderilmez.</string>
+    <string name="feature_onboarding_settings_later">Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.</string>
+    <string name="feature_onboarding_connect_instance">Mifos sunucunuza bağlanın</string>
+    <string name="feature_onboarding_agreement">Hizmetimizi kullanarak %1$s ile %2$s metinlerimizi kabul etmiş olursunuz.</string>
+    <string name="feature_onboarding_terms">Şartlar ve Koşullar</string>
+    <string name="feature_onboarding_privacy_policy">Gizlilik Politikası</string>
+    <string name="feature_onboarding_allow_get_started">İzin ver ve başla</string>
+    <string name="feature_onboarding_continue_without">Paylaşmadan devam et</string>
+    <string name="feature_onboarding_continue_choices">Seçimlerimle devam et</string>
+    <string name="feature_onboarding_save_failed">Tercihleriniz kaydedilemedi. Lütfen tekrar deneyin.</string>
+    <!-- D1 redesign 2026-12-07 (MIFOSAC-857) -->
+    <string name="feature_onboarding_back">Geri</string>
+    <string name="feature_onboarding_get_started">Başlayın</string>
+    <string name="feature_onboarding_step_of">Adım %1$d / %2$d</string>
+    <string name="feature_onboarding_powered_by">Mifos tarafından desteklenmektedir</string>
+    <string name="feature_onboarding_planned_title">Gününüz planlandı</string>
+    <string name="feature_onboarding_planned_body">Bugünün toplantıları, rotanız ve mesafe, ödemesi gelen ve gecikenler.</string>
+    <string name="feature_onboarding_capture_title">Yerinde kaydedin</string>
+    <string name="feature_onboarding_capture_body">Müşterinin kapısında kamerayla KYC fotoğrafları ve belgeler çekin.</string>
+    <string name="feature_onboarding_role_title">Yalnızca rolünüzün ihtiyacı olan</string>
+    <string name="feature_onboarding_role_body">Yalnızca izin verilen işlemleri görürsünüz: fazlası yok, engel yok.</string>
+    <string name="feature_onboarding_permissions_title">Başlamadan önce</string>
+    <string name="feature_onboarding_perm_location">Konum</string>
+    <string name="feature_onboarding_perm_location_reason">Her toplantıya rotanızı ve mesafeyi gösterir.</string>
+    <string name="feature_onboarding_perm_camera">Kamera</string>
+    <string name="feature_onboarding_perm_camera_reason">KYC fotoğrafları ve belgeleri çeker.</string>
+    <string name="feature_onboarding_perm_notifications">Bildirimler</string>
+    <string name="feature_onboarding_perm_notifications_reason">Onaylar ve eşitleme hakkında bilgi verir.</string>
+    <string name="feature_onboarding_allow">İzin ver</string>
+    <string name="feature_onboarding_allowed">İzin verildi</string>
+    <string name="feature_onboarding_perm_denied">İzin verilmedi. Bunu daha sonra Ayarlar’dan açabilirsiniz.</string>
+    <string name="feature_onboarding_open_settings">Ayarlar</string>
+    <string name="feature_onboarding_permissions_later">Bunları daha sonra Ayarlar’dan değiştirebilirsiniz.</string>
+    <string name="feature_onboarding_continue">Devam</string>
+    <string name="feature_onboarding_not_now">Şimdi değil</string>
+    <string name="feature_onboarding_desk_glance_title">Şubeniz tek bakışta</string>
+    <string name="feature_onboarding_desk_glance_body">Onaylar, portföy ve tahsilatlar büyük ekranda.</string>
+    <string name="feature_onboarding_desk_approve_title">Daha hızlı inceleyin ve onaylayın</string>
+    <string name="feature_onboarding_desk_approve_body">Sizi bekleyen her şey tek bir gelen kutusunda.</string>
+    <string name="feature_onboarding_desk_offline_title">Çevrimdışı da çalışır</string>
+    <string name="feature_onboarding_desk_offline_body">Bağlantı olmadan çalışmaya devam edin; döndüğünüzde eşitlenir.</string>
+    <string name="feature_onboarding_desk_notifications_reason">Onaylar ve eşitleme hakkında bana bildir</string>
+    <string name="feature_onboarding_desk_notifications_denied">İzin verilmedi. Bunu daha sonra Ayarlar › Bildirimler’den açabilirsiniz.</string>
+    <string name="feature_onboarding_web_browser_title">Herhangi bir tarayıcıdan açın</string>
+    <string name="feature_onboarding_web_browser_body">Kurulacak bir şey yok, oturum açın ve başlayın.</string>
+    <string name="feature_onboarding_web_role_title">Rolünüz, araçlarınız</string>
+    <string name="feature_onboarding_web_role_body">Yetkiniz dahilindeki onaylar, müşteriler ve raporlar.</string>
+    <string name="feature_onboarding_web_app_title">Sahada mısınız? Uygulamayı kullanın</string>
+    <string name="feature_onboarding_web_app_body">Saha tahsilatı ve çevrimdışı çalışma mobil uygulamadadır.</string>
+    <string name="feature_onboarding_get_it_on_google_play">Google Play’den edinin</string>
+    <string name="feature_onboarding_download_on_app_store">App Store’dan indirin</string>
+    <string name="feature_onboarding_scan_to_install">Yüklemek için tarayın</string>
+    <string name="feature_onboarding_scan_to_install_a11y">Mobil uygulamanın yükleme sayfasını açan QR kodu</string>
+</resources>

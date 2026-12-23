@@ -16,6 +16,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.base.network.AccessPoint
+import kpt.core.base.network.AccessPointKind
+import kpt.core.base.network.AccessPointRegistry
+import kpt.core.base.network.HeaderSpec
+import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.store.infra.StoreCacheManager
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.auth.impl.AuthCommandRepositoryImpl
@@ -25,6 +30,7 @@ import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
 import kpt.core.model.auth.ChangePasswordRequest
 import kpt.core.model.auth.PostAuthenticationRequest
 import kpt.core.model.auth.PostAuthenticationResponse
+import kpt.core.model.shared.RoleData
 import kpt.core.network.mifos.auth.api.AuthApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,10 +71,11 @@ class AuthCommandRepositoryTest {
     private val passwordChanges = mutableListOf<Pair<Long, ChangePasswordRequest>>()
     private var passwordChangeError: Throwable? = null
     private val refusedPasswords = mutableSetOf<String>()
+    private var signInError: Throwable? = null
 
     private fun api(authenticated: Boolean) = object : AuthApi {
         override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
-            PostAuthenticationResponse(
+            signInError?.let { throw it } ?: PostAuthenticationResponse(
                 authenticated = authenticated && postAuthenticationRequest.password !in refusedPasswords,
                 username = postAuthenticationRequest.username,
                 userId = 7,
@@ -81,6 +88,8 @@ class AuthCommandRepositoryTest {
                 },
                 officeId = 1,
                 officeName = "Head Office",
+                roles = listOf(RoleData(id = 12, name = "Field officer")),
+                permissions = listOf("READ_LOAN", "CREATE_CLIENT"),
             )
 
         override suspend fun changePassword(userId: Long, request: ChangePasswordRequest) {
@@ -107,9 +116,58 @@ class AuthCommandRepositoryTest {
         online: Boolean = true,
         cacheManager: StoreCacheManager = cache,
     ) =
-        AuthCommandRepositoryImpl(api(authenticated), testMutationGateway(isOnline = online), preferences, cacheManager)
+        AuthCommandRepositoryImpl(
+            api(authenticated),
+            testMutationGateway(isOnline = online),
+            preferences,
+            cacheManager,
+            servers,
+        )
+
+    // The server the app talks to: one main access point, switched with `servers.update(...)`.
+    private val servers = NetworkConfigRepository(
+        AccessPointRegistry(
+            listOf(
+                AccessPoint(
+                    id = "mifos",
+                    kind = AccessPointKind.REST,
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
+                    headers = listOf(HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1")),
+                    isMain = true,
+                ),
+            ),
+        ),
+    )
 
     private val request = PostAuthenticationRequest(username = "officer", password = "s3cret!")
+
+    @Test
+    fun signingInAsSomeoneElseClearsTheDataThePreviousOfficerLeftOnTheDevice() = runTest {
+        // A rejected session signs out but KEEPS local data (same officer, unsynced work). The next sign-in
+        // decides: the same officer on the same server keeps it; anyone else must never see it.
+        repository().authenticate(request)
+        assertEquals(0, cache.cleared, "the first sign-in on a clean device has nothing to clear")
+        repository().authenticate(request)
+        assertEquals(0, cache.cleared, "the same officer on the same server keeps their data")
+        repository().authenticate(request.copy(username = "supervisor"))
+        assertEquals(1, cache.cleared, "a different user must not see the previous officer's clients")
+    }
+
+    @Test
+    fun theSameUsernameOnAnotherServerIsSomeoneElse() = runTest {
+        repository().authenticate(request)
+        servers.update("mifos", baseUrl = "https://sandbox.mifos.community/")
+        repository().authenticate(request)
+        assertEquals(1, cache.cleared, "another server's records never mix with this one's")
+    }
+
+    @Test
+    fun aRefusedSignInClearsNothing() = runTest {
+        repository().authenticate(request)
+        repository(authenticated = false).authenticate(request.copy(username = "intruder"))
+        assertEquals(0, cache.cleared)
+    }
 
     @Test
     fun aGrantedSignInIsPersistedWhenTheCommandReturns() = runTest {
@@ -129,6 +187,16 @@ class AuthCommandRepositoryTest {
         // Cited as the lock in the original port's comment, but it never existed until now.
         repository().authenticate(request)
         assertNull(preferences.fineractUser.value.password)
+    }
+
+    @Test
+    fun theRolesAndPermissionsOfTheSignInAreKept() = runTest {
+        // Roles used to be parsed and then dropped here, leaving `User.roles` always empty.
+        repository().authenticate(request)
+
+        val user = preferences.fineractUser.value
+        assertEquals(listOf(12 to "Field officer"), user.roles.map { it.id to it.name })
+        assertEquals(listOf("READ_LOAN", "CREATE_CLIENT"), user.permissions)
     }
 
     @Test
@@ -245,6 +313,21 @@ class AuthCommandRepositoryTest {
         val result = repository().changePassword(newPassword, newPassword)
 
         assertIs<PasswordChangedSignInFailed>(assertIs<MutationResult.Failed>(result).cause)
+        assertFalse(preferences.fineractUser.value.isAuthenticated)
+        assertEquals(0, cache.cleared)
+    }
+
+    @Test
+    fun aSignInThatCannotReachTheServerAfterTheChangeAlsoEndsTheSession() = runTest {
+        repository().authenticate(request)
+        // The change landed, then the connection dropped: the stored key is the OLD password's.
+        signInError = IllegalStateException("connection reset")
+
+        val result = repository().changePassword(newPassword, newPassword)
+
+        assertEquals(listOf(7L to ChangePasswordRequest(newPassword, newPassword)), passwordChanges)
+        val failure = assertIs<PasswordChangedSignInFailed>(assertIs<MutationResult.Failed>(result).cause)
+        assertEquals("connection reset", failure.cause?.message)
         assertFalse(preferences.fineractUser.value.isAuthenticated)
         assertEquals(0, cache.cleared)
     }

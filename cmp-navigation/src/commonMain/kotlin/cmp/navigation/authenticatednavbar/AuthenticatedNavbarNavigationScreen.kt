@@ -16,11 +16,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -31,9 +34,11 @@ import androidx.navigation.navOptions
 import cmp.navigation.registry.DashboardTopBar
 import cmp.navigation.registry.ForkBackboneRegistry
 import cmp.navigation.registry.ForkTabRegistry
-import cmp.navigation.registry.navigateToCreate
+import cmp.navigation.registry.SearchRoute
+import cmp.navigation.registry.navigateToRecentRecord
 import cmp.navigation.registry.navigateToSearch
 import cmp.navigation.registry.navigateToSearchResult
+import cmp.navigation.registry.rememberSignedInInitials
 import cmp.navigation.registry.searchDestination
 import cmp.navigation.ui.KptRootScaffold
 import cmp.navigation.ui.ScaffoldNavigationData
@@ -46,6 +51,7 @@ import kpt.core.base.designsystem.theme.motion
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.base.ui.util.RootTransitionProviders
+import kpt.core.ui.access.LocalAccess
 import kpt.feature.home.HomeDestination
 import kpt.feature.home.homeGraph
 import kpt.feature.home.navigateToHome
@@ -107,10 +113,14 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     // Tabs from the fork-owned ForkTabRegistry seam (backbone Home/Profile + fork extraTabs) — the
-    // navbar renders the list generically instead of a hardcoded item list (S6 heal, T7).
-    val navigationItems = ForkTabRegistry.tabs.toImmutableList()
+    // navbar renders the list generically instead of a hardcoded item list (S6 heal, T7). Only the
+    // tabs the signed-in user may see: LocalAccess changes with the session, and the bar with it.
+    val access = LocalAccess.current
+    val navigationItems = remember(access) { ForkTabRegistry.visibleTabs(access).toImmutableList() }
     // The top bar's connection pill reads the app's own NetworkMonitor (Stitch shell: "● Online").
     val online by koinInject<NetworkMonitor>().isOnline.collectAsState(initial = true)
+    // The rail's and drawer's Create (D4): the fork's All actions sheet over the current tab.
+    var createOpen by remember { mutableStateOf(false) }
 
     // The dashboard chrome belongs to TAB ROOTS, and to exactly the destinations the bottom bar
     // also serves — one condition for both bars, so they can never disagree. A drill-down (client
@@ -147,12 +157,18 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
                 }
             },
             shouldShowNavigation = isTabRoot,
+            keepsSideNavigation = navBackStackEntry.isOnSearch(),
             // Named tabs. The app being ported labels all four (Home · Clients · Centers · Groups)
             // and a field officer picks between them by name, not by a monochrome glyph.
             showLabels = true,
+            onCreate = { createOpen = true }.takeIf { ForkBackboneRegistry.canCreate(access) },
         ),
+        overlay = {
+            if (createOpen) ForkBackboneRegistry.createSheet(outerNavController) { createOpen = false }
+        },
         topBar = {
-            if (!isTabRoot) return@KptRootScaffold
+            val selected = navigationItems.find { navBackStackEntry.isCurrentRoute(it.startDestinationRoute) }
+            if (selected?.testTag !in ForkTabRegistry.tabsWithShellTopBar) return@KptRootScaffold
             DashboardTopBar(
                 online = online,
                 onSearchIconClick = { navController.navigateToSearch() },
@@ -160,6 +176,11 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
                 // notificationDestination), but it hangs off the OUTER graph, so it is reached the
                 // same way Settings is.
                 onNotificationIconClick = { ForkBackboneRegistry.navigateToNotification(outerNavController) },
+                // The avatar (with its Profile / Settings menu) moved here from Home's greeting
+                // (2026-11-28 redesign), so every tab root reaches both the same way.
+                avatarInitials = rememberSignedInInitials(),
+                onProfileClick = { ForkBackboneRegistry.navigateToProfile(outerNavController) },
+                onSettingsClick = navigateToSettingsScreen,
             )
         },
         snackbarHost = {
@@ -194,14 +215,10 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
 
             // Search, reached from the top bar's magnifier rather than from a tab.
             searchDestination(
-                onBackClick = { navController.popBackStackSafely() },
-                // Both on the OUTER controller: search sits in this INNER (bottom-bar) host, but every
-                // destination it opens — the five entity details and the three create forms — is a
-                // feature destination registered on the outer graph (`ForkFeatureRegistry`). On the
-                // inner controller `navigate()` threw "Destination … cannot be found" and crashed
-                // the app (device, 2026-10-25: the FAB's Create centre).
-                onResultClick = outerNavController::navigateToSearchResult,
-                onCreate = outerNavController::navigateToCreate,
+                onBack = { navController.popBackStackSafely() },
+                // Records live on the OUTER graph: opened full-screen, as every drill-down is.
+                onOpen = outerNavController::navigateToSearchResult,
+                onOpenRecent = outerNavController::navigateToRecentRecord,
             )
 
             // Fork INLINE extra-tab top screens (ForkTabRegistry.extraInlineTabDestinations). Registered in
@@ -253,6 +270,10 @@ private fun NavController.navigateToTabOrRoot(
         )
     }
 }
+
+/** On the Search destination (any SearchRoute arg), to keep the rail or drawer beside it. */
+private fun NavBackStackEntry?.isOnSearch(): Boolean =
+    this?.destination?.hierarchy?.any { it.hasRoute<SearchRoute>() } == true
 
 private fun NavBackStackEntry?.isCurrentRoute(route: String): Boolean = this
     ?.destination

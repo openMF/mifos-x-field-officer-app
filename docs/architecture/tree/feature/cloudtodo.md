@@ -23,10 +23,10 @@ a write that fails offline is recorded by the RoomBookkeeper and retried on reco
 prove that path works, which is why it is deliberately trivial in every other respect — one boolean on
 one entity. A richer demo would hide the mechanism it is meant to demonstrate.
 
-<!-- api-docs:begin module=feature/cloudtodo sha=7a6f1adbf1125fbd7e467d9de774958cd490fea8 -->
+<!-- api-docs:begin module=feature/cloudtodo sha=a4357dfb0e591102f3b66f05952b80cbbed7c0c6 -->
 ## API reference
 
-_Generated from `feature/cloudtodo` at tree `7a6f1adbf112` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/cloudtodo` at tree `a4357dfb0e59` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

@@ -19,12 +19,12 @@ kotlin {
             implementation(libs.androidx.compose.ui.tooling)
         }
         commonMain.dependencies {
-            implementation(compose.ui)
-            implementation(compose.material3)
-            implementation(compose.foundation)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
-            implementation(compose.materialIconsExtended)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
+            implementation(libs.jb.compose.materialIconsExtended)
 
             // Backs KptToastHost. The DI binding lives in core-base/platform (platformModule),
             // which already owns the manager singles and has Koin; this module only renders.
@@ -32,13 +32,13 @@ kotlin {
             // `@Composable (ToastData) -> Unit` slot — a caller must be able to name both.
             api(libs.cmp.toast)
 
-            api(compose.material3AdaptiveNavigationSuite)
+            api(libs.jb.compose.material3AdaptiveNavigationSuite)
             api(libs.jetbrains.compose.material3.adaptive)
             api(libs.jetbrains.compose.material3.adaptive.layout)
             api(libs.jetbrains.compose.material3.adaptive.navigation)
 
             implementation(libs.jb.lifecycleViewmodel)
-            implementation(libs.ui.backhandler)
+            implementation(libs.jb.navigationevent.compose)
         }
     }
 }
@@ -55,7 +55,7 @@ dependencies {
     val composeVersion = libs.versions.compose.plugin.get()
     add("commonTestImplementation", "org.jetbrains.compose.ui:ui-test:$composeVersion")
     add("desktopTestImplementation", "org.jetbrains.compose.ui:ui-test-junit4:$composeVersion")
-    add("desktopTestImplementation", compose.desktop.currentOs)
+    add("desktopTestImplementation", libs.jb.compose.desktop)
 }
 
 compose.resources {

@@ -120,6 +120,29 @@ class DraftInventoryImplTest {
     }
 
     @Test
+    fun retryGivesADraftThatSpentItsAttemptsAFreshStart() = runTest {
+        // Found on a device: a draft FAILED after its 3 automatic attempts kept attemptCount=3 on Retry, so the
+        // syncer's cap check marked it FAILED again without sending — the Retry button did nothing. A manual
+        // Retry is the person asking for another go: the count starts over (the automatic requeue keeps it).
+        val dao = FakeDraftDao()
+        val id = dao.insert(entity(status = "FAILED", error = "400").copy(attemptCount = 3))
+
+        DraftInventoryImpl(dao).retry(id)
+
+        assertEquals(0, dao.getAllPending().single { it.id == id }.attemptCount)
+    }
+
+    @Test
+    fun theAutomaticRequeueKeepsTheAttemptCount() = runTest {
+        val dao = FakeDraftDao()
+        val id = dao.insert(entity(status = "RETRYING").copy(attemptCount = 2))
+
+        dao.requeue(id, 200L)
+
+        assertEquals(2, dao.getAllPending().single { it.id == id }.attemptCount)
+    }
+
+    @Test
     fun pruneExpiredKeepsPendingDraftsForever() = runTest {
         // PENDING is unsent user work — it is never pruned, no matter how old. Only terminal
         // SUBMITTED/FAILED rows age out.

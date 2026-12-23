@@ -37,9 +37,14 @@ class FakeCheckerInboxRepository(
     /** The reschedule requests the stream emits. */
     val reschedules = MutableStateFlow<ScreenState<List<RescheduleLoansTask>>>(ScreenState.Content(reschedules))
 
-    override fun checkerTasksStream(scope: CoroutineScope) = screenDataStreamForTesting(tasks)
+    /** The streams asked for, in order (`tasks`, `reschedules`). */
+    val requested = mutableListOf<String>()
 
-    override fun rescheduleRequestsStream(scope: CoroutineScope) = screenDataStreamForTesting(reschedules)
+    override fun checkerTasksStream(scope: CoroutineScope) =
+        screenDataStreamForTesting(tasks).also { requested += "tasks" }
+
+    override fun rescheduleRequestsStream(scope: CoroutineScope) =
+        screenDataStreamForTesting(reschedules).also { requested += "reschedules" }
 
     override suspend fun searchTemplate() = template
 

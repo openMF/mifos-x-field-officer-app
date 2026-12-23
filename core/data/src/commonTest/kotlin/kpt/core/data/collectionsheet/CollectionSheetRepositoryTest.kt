@@ -10,26 +10,34 @@
 package kpt.core.data.collectionsheet
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.collectionsheet.impl.CollectionSheetCommandRepositoryImpl
 import kpt.core.data.collectionsheet.impl.CollectionSheetRepositoryImpl
 import kpt.core.data.infra.testMutationGateway
+import kpt.core.datastore.collect.CollectionLogStore
 import kpt.core.model.center.CenterWithAssociations
 import kpt.core.model.collectionsheet.CenterDetail
+import kpt.core.model.collectionsheet.ClientCollectionSheet
+import kpt.core.model.collectionsheet.CollectionRunDraft
 import kpt.core.model.collectionsheet.CollectionSheetPayload
 import kpt.core.model.collectionsheet.CollectionSheetResponse
 import kpt.core.model.collectionsheet.IndividualCollectionSheet
 import kpt.core.model.collectionsheet.IndividualCollectionSheetPayload
 import kpt.core.model.collectionsheet.ProductiveCollectionSheetPayload
 import kpt.core.model.collectionsheet.RequestCollectionSheetPayload
+import kpt.core.model.collectionsheet.RunKind
+import kpt.core.model.collectionsheet.RunRepayment
 import kpt.core.model.objects.collectionsheets.CollectionSheetRequestPayload
+import kpt.core.model.objects.collectionsheets.LoanCollectionSheet
 import kpt.core.model.shared.GenericResponse
 import kpt.core.network.mifos.collectionsheet.api.CollectionSheetApi
 import kpt.core.store.collectionsheet.CollectionSheetKey
 import kpt.core.store.collectionsheet.GeneratedSheetKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -53,6 +61,12 @@ class CollectionSheetRepositoryTest {
     private var regenerateFails = false
     private var saves = 0
 
+    /** What the server owes on the individual sheet, now. */
+    private var owed: ArrayList<ClientCollectionSheet>? = null
+
+    /** Individual saves the server received. */
+    private val sentIndividual = mutableListOf<IndividualCollectionSheetPayload?>()
+
     private fun generate(): Int {
         check(online && !regenerateFails) { "offline" }
         return saves
@@ -60,12 +74,13 @@ class CollectionSheetRepositoryTest {
 
     private val api = object : CollectionSheetApi {
         override suspend fun getIndividualCollectionSheet(payload: RequestCollectionSheetPayload?) =
-            IndividualCollectionSheet(dueDate = "sheet-${generate()}")
+            IndividualCollectionSheet(dueDate = "sheet-${generate()}", clients = owed)
 
         override suspend fun saveIndividualCollectionSheet(
             payload: IndividualCollectionSheetPayload?,
         ): GenericResponse {
             saves++
+            sentIndividual += payload
             return GenericResponse()
         }
 
@@ -128,7 +143,19 @@ class CollectionSheetRepositoryTest {
             individualStore,
             productiveStore,
             groupStore,
+            repository,
+            log,
         )
+
+    /** The day's record, in memory. */
+    private val log = object : CollectionLogStore {
+        val days = mutableMapOf<String, List<RunRepayment>>()
+        override fun visits(date: String) = days[date].orEmpty()
+        override fun add(date: String, visits: List<RunRepayment>) {
+            days[date] = visits(date) + visits
+        }
+        override fun clear() = days.clear()
+    }
 
     private val individual = RequestCollectionSheetPayload(
         officeId = 1,
@@ -215,5 +242,63 @@ class CollectionSheetRepositoryTest {
         assertIs<MutationResult.Blocked>(commands(isOnline = false).submitProductiveSheet(1, save))
         assertEquals(0, saves)
         assertEquals(0, productiveCache.value.values.single().dueDate?.single())
+    }
+
+    // ---- collection runs (online first, kept on the phone only when the network fails) ----
+
+    private val run = CollectionRunDraft(
+        kind = RunKind.INDIVIDUAL,
+        officeId = 1,
+        staffId = 2,
+        date = "2026-10-01",
+        place = "Individual clients",
+        repayments = listOf(
+            RunRepayment(loanId = 3, clientId = 5, amount = 100.0, due = 100.0, paymentTypeId = 1),
+            RunRepayment(loanId = 4, clientId = 5, amount = 50.0, due = 50.0, paymentTypeId = 1),
+        ),
+        idempotencyKey = "k1",
+    )
+
+    @Test
+    fun aRunIsSentAtOnceAndLeavesOutWhatIsNoLongerOwed() = runTest {
+        // Loan 4 was paid elsewhere since the run was marked: the server no longer lists it.
+        owed = arrayListOf(
+            ClientCollectionSheet(
+                clientId = 5,
+                loans = arrayListOf(LoanCollectionSheet(loanId = 3, principalDue = 100.0)),
+            ),
+        )
+
+        val result = commands().submitRun(run)
+
+        assertEquals(1, result.posted)
+        assertEquals(listOf(4), result.dropped.map { it.loanId })
+        assertEquals(listOf(3), sentIndividual.single()?.bulkRepaymentTransactions?.map { it.loanId })
+    }
+
+    @Test
+    fun aSentRunIsRecordedForTheDayWithWhoWasNotPaid() = runTest {
+        owed = arrayListOf(
+            ClientCollectionSheet(
+                clientId = 5,
+                loans = arrayListOf(LoanCollectionSheet(loanId = 3, principalDue = 100.0)),
+            ),
+        )
+        val notPaid = RunRepayment(loanId = 9, clientId = 6, amount = 0.0, due = 40.0, clientName = "Meena")
+        val commands = commands()
+
+        commands.submitRun(run.copy(notPaid = listOf(notPaid)))
+
+        // Loan 4 was not posted, so it is not recorded; the Not paid visit is.
+        assertEquals(listOf(3, 9), commands.visitsOn("2026-10-01").first().map { it.loanId })
+    }
+
+    @Test
+    fun aRunWithNoNetworkIsOfflineSoItIsKeptOnThePhone() = runTest {
+        // No network: the sheet cannot be re-read either, so nothing is left out — the save decides, and is blocked.
+        online = false
+        assertFailsWith<CollectionRunException.Offline> { commands(isOnline = false).submitRun(run) }
+        assertEquals(0, saves)
+        assertTrue(log.visits("2026-10-01").isEmpty(), "a run kept on the phone is not recorded as sent")
     }
 }

@@ -91,4 +91,23 @@ class SettingsScreenUiTest {
         assertEquals(1, opened)
         assertEquals(0, drafts)
     }
+
+    /** D3 (MIFOSAC-859): Settings › Security — the auto-lock timer, fingerprint / face and Change passcode. */
+    @Test
+    fun securityRowOpensSecurity() = runComposeUiTest {
+        var opened = 0
+        setContent {
+            KptTheme {
+                SettingsScreenContent(
+                    onBackClick = {},
+                    onThemeCardClick = {},
+                    onLanguageCardClick = {},
+                    onSyncAndDraftsClick = {},
+                    onSecurityClick = { opened++ },
+                )
+            }
+        }
+        onNodeWithTag(TestTags.Settings.SECURITY_ROW).performScrollTo().performClick()
+        assertEquals(1, opened)
+    }
 }

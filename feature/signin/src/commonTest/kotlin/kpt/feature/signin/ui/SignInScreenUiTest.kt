@@ -9,17 +9,30 @@
  */
 package kpt.feature.signin.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kpt.core.base.designsystem.layout.AdaptivePreview
+import kpt.core.base.designsystem.layout.WindowWidth
+import kpt.core.base.ui.AppInfo
 import kpt.core.designsystem.theme.KptTheme
+import kpt.core.model.config.AppOrg
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * RENDER-level cover for what the ViewModel cannot see.
@@ -54,39 +67,62 @@ class SignInScreenUiTest {
         onNodeWithTag(SignInTestTags.PROGRESS_OVERLAY).assertDoesNotExist()
     }
 
+    /** Variant C: "Sign in" over "{app} · {organisation}", both from app-profile — never a literal brand. */
     @Test
-    fun biometricUnlockIsOfferedOnlyWhenItCanActuallySucceed() = runComposeUiTest {
-        // No stored session: the control would dead-end, so it must not render at all. Hidden, not
-        // disabled — a permanently greyed button reads as a broken feature rather than an absent one.
+    fun theHeaderNamesTheAppAndItsOrganisation() = runComposeUiTest {
         setContent(content(SignInState()))
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertDoesNotExist()
-
-        // A stored session on hardware that cannot perform the check is the same answer. This is
-        // the half a device test cannot show you: the emulator or phone you happen to run on has
-        // ONE enrolment state, and the other branch never gets exercised.
-        setContent(content(SignInState(hasStoredSession = true, biometricAvailable = false)))
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertDoesNotExist()
+        onNodeWithTag(SignInTestTags.TITLE, useUnmergedTree = true).assertTextContains("Sign in")
+        onNodeWithTag(SignInTestTags.BRAND_LINE, useUnmergedTree = true)
+            .assertTextEquals(brandLine(AppInfo.appDisplayName, AppOrg.NAME))
     }
 
     @Test
-    fun biometricUnlockRendersForAReturningOfficerAndIsWithdrawnOnLockout() = runComposeUiTest {
-        setContent(content(SignInState(hasStoredSession = true, biometricAvailable = true)))
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertIsDisplayed()
+    fun aProfileWithNoOrganisationShowsTheAppNameAlone() {
+        assertEquals("MifosXDroid", brandLine("MifosXDroid", ""))
+        assertEquals("MifosXDroid · Mifos Initiative", brandLine("MifosXDroid", "Mifos Initiative"))
+    }
 
-        // Lockout is a throttle on SIGNING IN, not on one credential path. Leaving biometrics live
-        // during a lockout would make the throttle trivially bypassable by the same person who just
-        // failed five password attempts.
-        setContent(
-            content(
-                SignInState(
-                    hasStoredSession = true,
-                    biometricAvailable = true,
-                    isLockedOut = true,
-                    failedAttempts = 5,
-                ),
-            ),
-        )
-        onNodeWithTag(SignInTestTags.BIOMETRIC).assertDoesNotExist()
+    /** FR-BRAND-02: the credit is fixed — present in every state, never the partner's name. */
+    @Test
+    fun poweredByMifosIsAlwaysShown() = runComposeUiTest {
+        setContent(content(SignInState(isLockedOut = true, failedAttempts = 5)))
+        onNodeWithText("Powered by Mifos Initiative", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun theServerRowShowsTenantOverHostAndOpensServerConfig() = runComposeUiTest {
+        var opened = 0
+        setContent {
+            KptTheme {
+                SignInContent(
+                    state = SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1"),
+                    onAction = {},
+                    onUpdateServerConfig = { opened++ },
+                )
+            }
+        }
+        onNodeWithText("mifos-bank-1", useUnmergedTree = true).assertExists()
+        onNodeWithText("apis.mifos.community", useUnmergedTree = true).assertExists()
+        onNodeWithTag(SignInTestTags.INSTANCE_CHIP).performScrollTo().performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun offlineShowsTheFirstSignInNotice() = runComposeUiTest {
+        setContent(content(SignInState(isOffline = true)))
+        onNodeWithTag(SignInTestTags.OFFLINE_NOTICE, useUnmergedTree = true).assertExists()
+
+        setContent(content(SignInState()))
+        onNodeWithTag(SignInTestTags.OFFLINE_NOTICE, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSignOutFromTheAppLockIsExplained() = runComposeUiTest {
+        setContent(content(SignInState(showSignedOutNotice = true)))
+        onNodeWithTag(SignInTestTags.SIGNED_OUT_NOTICE, useUnmergedTree = true).assertExists()
+
+        setContent(content(SignInState()))
+        onNodeWithTag(SignInTestTags.SIGNED_OUT_NOTICE, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -160,7 +196,7 @@ class SignInScreenUiTest {
     }
 
     @Test
-    fun theInstanceChipStatesWhereTheSignInWillGo() = runComposeUiTest {
+    fun theServerRowStatesWhereTheSignInWillGo() = runComposeUiTest {
         setContent(content(SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1")))
 
         // THE POINT. On 2026-10-01 every call 404'd against a wrong base path, sign-in reported
@@ -176,6 +212,31 @@ class SignInScreenUiTest {
         // Absent in v1 entirely. Pinned, never behind a scroll: a consent the user cannot read is
         // not a consent.
         onNodeWithTag(SignInTestTags.CONSENT, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun theConsentLineLinksBothDocumentsItAccepts() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        setContent {
+            KptTheme {
+                SignInContent(
+                    state = SignInState(),
+                    onAction = {},
+                    onUpdateServerConfig = {},
+                    onOpenTerms = { opened += "terms" },
+                    onOpenPrivacyPolicy = { opened += "privacy" },
+                )
+            }
+        }
+        val text = onNodeWithTag(SignInTestTags.CONSENT, useUnmergedTree = true)
+            .fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        assertEquals("By signing in you accept our Terms & Conditions and Privacy Policy.", text.text)
+
+        // Each link covers exactly its document's name, and tapping it opens that document.
+        val links = text.getLinkAnnotations(0, text.length)
+        assertEquals(listOf("Terms & Conditions", "Privacy Policy"), links.map { text.substring(it.start, it.end) })
+        links.forEach { (it.item as LinkAnnotation.Clickable).linkInteractionListener?.onClick(it.item) }
+        assertEquals(listOf("terms", "privacy"), opened)
     }
 
     @Test
@@ -197,8 +258,35 @@ class SignInScreenUiTest {
         onNodeWithTag(SignInTestTags.LOCKOUT_NOTICE, useUnmergedTree = true).assertDoesNotExist()
     }
 
+    // Responsive (ui.yaml#layout.responsive): compact fills the phone inside 16dp margins; medium is a centred
+    // 480dp column under the banner; expanded puts the form in a 400dp column beside the brand pane.
+    @Test
+    fun theFormFollowsTheWindowSizeClass() {
+        formWidthAt(WindowWidth.Compact, expected = WindowWidth.Compact.previewWidth - 32.dp)
+        formWidthAt(WindowWidth.Medium, expected = 480.dp)
+        formWidthAt(WindowWidth.Expanded, expected = 400.dp)
+    }
+
+    @Test
+    fun onlyTheExpandedLayoutHasTheBrandPane() {
+        brandPaneAt(WindowWidth.Compact, exists = false)
+        brandPaneAt(WindowWidth.Medium, exists = false)
+        brandPaneAt(WindowWidth.Expanded, exists = true)
+    }
+
+    private fun formWidthAt(width: WindowWidth, expected: Dp) = runComposeUiTest {
+        setContent { AdaptivePreview(width) { content(SignInState())() } }
+        onNodeWithTag(SignInTestTags.USERNAME).assertWidthIsEqualTo(expected)
+    }
+
+    private fun brandPaneAt(width: WindowWidth, exists: Boolean) = runComposeUiTest {
+        setContent { AdaptivePreview(width) { content(SignInState())() } }
+        val node = onNodeWithTag(SignInTestTags.BRAND_PANE)
+        if (exists) node.assertExists() else node.assertDoesNotExist()
+    }
+
     private companion object {
-        const val VISIBILITY_ON = "VisibilityOn"
-        const val VISIBILITY_OFF = "VisibilityOff"
+        const val VISIBILITY_ON = "Show password"
+        const val VISIBILITY_OFF = "Hide password"
     }
 }

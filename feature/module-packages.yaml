@@ -74,6 +74,8 @@ fork:
   # feature/ migration, and the first feature->feature edge (client -> note), which the original
   # also declared.
   - { id: note,             status: exists }
+  # MIFOSAC-793: the All features screen — the app flow over the whole permission catalogue.
+  - { id: appflow,          status: exists }
   # The ONE charge module for every owner (client / loan / savings): list, detail, add, edit,
   # delete. Consolidated 2026-10-23 from feature/client `charges/` and feature/loan
   # `charges/` + `chargeform/` — see feature/charge/MIGRATION.md.
@@ -98,8 +100,10 @@ fork:
   - { id: center, status: exists }
   - { id: client, status: exists }
   - { id: datatable, status: exists }
-  - { id: document, status: exists }
+  - { id: documents, status: exists }
   - { id: groups, status: exists }
   - { id: loan, status: exists }
   - { id: savings, status: exists }
   - { id: signin, status: exists }
+  # D3 app lock (MIFOSAC-859, 2026-12-09): set passcode, unlock over the app, Settings › Security.
+  - { id: applock, status: exists }

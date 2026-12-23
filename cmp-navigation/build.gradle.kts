@@ -13,6 +13,8 @@ plugins {
     alias(libs.plugins.cmp.feature.convention)
     alias(libs.plugins.kmp.koin.convention)
     id("org.convention.feature.aggregate")
+    alias(libs.plugins.aboutLibraries)
+    id("org.convention.third-party-licenses")
 }
 
 kotlin {
@@ -45,6 +47,8 @@ kotlin {
             implementation(projects.feature.home)
             implementation(projects.feature.profile)
             implementation(projects.feature.settings)
+            // First-run onboarding, installed by RootNavScreen (shown only when first_run_onboarding is on).
+            implementation(projects.feature.onboarding)
             // Fork feature-module deps come from the fork-owned `feature-deps.gradle.kts` seam
             // (applied at the bottom of this file, S7/F4). A fork adds a feature there, never here.
             implementation(projects.sync)
@@ -54,12 +58,12 @@ kotlin {
             // commonMain). Android capture is auto-init (ContentProvider); RootNavScreen collects
             // DeepLinkHandler.lastReceived and dispatches through the fork-owned ForkDeepLinkRegistry seam.
             implementation(libs.cmp.deep.link)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.foundation)
-            implementation(compose.ui)
-            implementation(compose.components.uiToolingPreview)
-            implementation(compose.components.resources)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.materialIconsExtended)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.uiToolingPreview)
+            implementation(libs.jb.compose.componentsResources)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             // Phase 3 (store5-screen-state-persistence 03-vm-scoping) — enables
@@ -98,3 +102,20 @@ compose.resources {
 // .gradle.kts as it does not exist"), which blocks even `syncForkConfig`. Guarding the apply keeps
 // cmp-navigation configurable in that window; the fork wires its features by creating the seam file.
 rootProject.file("feature-deps.gradle.kts").takeIf { it.exists() }?.let { apply(from = it) }
+
+// Third-party licence notices. Apache-2.0, MIT and BSD dependencies require their licence and copyright
+// notice to travel with every binary copy, so each build exports the dependency list (name, version,
+// copyright, licence text) into this module's compose resources and Settings → Licenses renders it
+// (ForkBackboneRegistry → feature/settings LicensesScreen). Generated, never committed: a fork's own
+// dependencies (feature-deps.gradle.kts) land in its own list with no step to remember.
+// `org.convention.third-party-licenses` (build-logic) turns the same export into the committed
+// THIRD_PARTY_LICENSES.md inventory and the CI check that keeps it current.
+// ponytail: lists what the shared app graph pulls in; a library used ONLY by a platform shell
+// (cmp-android / cmp-desktop / cmp-web) is not listed — move the export there if a shell gains one.
+aboutLibraries {
+    export {
+        outputFile = file("src/commonMain/composeResources/files/aboutlibraries.json")
+    }
+}
+tasks.matching { it.name.endsWith("ResourcesForCommonMain") || it.name.endsWith("ResourceAccessorsForCommonMain") }
+    .configureEach { dependsOn("exportLibraryDefinitions") }

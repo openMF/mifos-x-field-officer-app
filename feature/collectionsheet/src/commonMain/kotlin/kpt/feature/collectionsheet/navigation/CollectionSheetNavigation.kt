@@ -11,46 +11,98 @@ package kpt.feature.collectionsheet.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import kpt.core.base.ui.nav.FeatureDestination
 import kpt.core.base.ui.nav.composableWithPushTransitions
-import kpt.feature.collectionsheet.ui.details.CollectionSheetDetailsScreen
-import kpt.feature.collectionsheet.ui.newsheet.NewCollectionSheetScreen
+import kpt.core.model.collectionsheet.RunKind
+import kpt.feature.collectionsheet.ui.run.CollectionRunScreen
+import kpt.feature.collectionsheet.ui.run.RunArgs
+import kpt.feature.collectionsheet.ui.run.RunRequest
+import kpt.feature.collectionsheet.ui.today.CollectScope
+import kpt.feature.collectionsheet.ui.today.CollectTodayScreen
+import kpt.feature.collectionsheet.ui.today.MeetingStop
 
-/** The drawer's "Collection Sheet" — the original's `IndividualCollectionSheetScreenRoute`. */
+/** Collect's Today list: the Collect tab's start, and pushed from Home's "Start collection". */
 @Serializable
-data object IndividualCollectionSheetRoute
+data object CollectTodayRoute
 
 /**
- * One generated sheet, addressed by the REQUEST that selects it — never the sheet itself. The
- * original put the whole sheet (and later the whole payload) into the route as JSON; the details
- * screen now streams the sheet for these three values, so a process restart reopens it from cache.
+ * One collection run. Property names are the keys [kpt.feature.collectionsheet.ui.run.CollectionRunViewModel]
+ * reads from its `SavedStateHandle`.
  */
 @Serializable
-data class CollectionSheetDetailsRoute(
-    /** The office the sheet is generated for. */
+data class CollectionRunRoute(
+    /** [RunKind] name: INDIVIDUAL, CENTRE or GROUP. */
+    val kind: String,
+    /** The centre or group of a meeting run. */
+    val id: Int? = null,
+    /** The meeting's calendar. */
+    val calendarId: Int? = null,
+    /** The office of an individual run. */
     val officeId: Int,
-    /** The loan officer to narrow the sheet to; null for the whole office. */
+    /** The officer an individual run is narrowed to; null for the whole office. */
     val staffId: Int? = null,
-    /** The meeting date, `dd MMMM yyyy` as Fineract expects it. */
-    val transactionDate: String,
+    /** The day, `yyyy-MM-dd`. */
+    val date: String,
+    /** The centre's name; empty for individual clients. */
+    val place: String = "",
+    /** Scroll to this person on open. */
+    val focusClientId: Int? = null,
 )
 
-/** Registers the collection-sheet search and details screens in the nav graph. */
-@FeatureDestination
-fun NavGraphBuilder.collectionSheetDestinations(navController: NavController) {
-    composableWithPushTransitions<IndividualCollectionSheetRoute> {
-        NewCollectionSheetScreen(
-            onNavigateBack = { navController.popBackStack() },
-            onOpenSheet = { officeId, staffId, date ->
-                navController.navigate(CollectionSheetDetailsRoute(officeId, staffId, date))
-            },
+/**
+ * Where Collect leads outside its own feature.
+ *
+ * @property openDrafts open Sync & drafts, where a run kept on this phone waits to send
+ */
+class CollectLinks(val openDrafts: () -> Unit)
+
+/** Collect's pushed destinations: Today (from Home) and the run. Registered by the fork's feature registry. */
+fun NavGraphBuilder.collectDestinations(navController: NavController, links: CollectLinks) {
+    composableWithPushTransitions<CollectTodayRoute> {
+        CollectTodayScreen(
+            onBack = { navController.popBackStack() },
+            onOpenRun = { navController.navigate(it.toRoute()) },
         )
     }
-    composableWithPushTransitions<CollectionSheetDetailsRoute> {
-        CollectionSheetDetailsScreen(onNavigateBack = { navController.popBackStack() })
+    composableWithPushTransitions<CollectionRunRoute> { entry ->
+        val route = entry.toRoute<CollectionRunRoute>()
+        CollectionRunScreen(
+            args = route.toArgs(),
+            onBack = { navController.popBackStack() },
+            onOpenDrafts = links.openDrafts,
+        )
     }
 }
 
-/** Opens the individual collection sheet search. */
-fun NavController.navigateToIndividualCollectionSheet() = navigate(IndividualCollectionSheetRoute)
+/** The run a route opens. */
+fun CollectionRunRoute.toArgs() = RunArgs(
+    request = RunRequest(RunKind.valueOf(kind), id, calendarId, officeId, staffId, date, place),
+    focusClientId = focusClientId,
+)
+
+/** The route that opens [args]. */
+fun RunArgs.toRoute() = CollectionRunRoute(
+    kind = request.kind.name,
+    id = request.id,
+    calendarId = request.calendarId,
+    officeId = request.officeId,
+    staffId = request.staffId,
+    date = request.date,
+    place = request.place,
+    focusClientId = focusClientId,
+)
+
+/** Open Collect's Today list. */
+fun NavController.navigateToIndividualCollectionSheet() = navigate(CollectTodayRoute)
+
+/** The run for a centre meeting on the scope's day. */
+fun meetingRun(scope: CollectScope, stop: MeetingStop) = RunArgs(
+    RunRequest(RunKind.CENTRE, stop.centreId, stop.calendarId, scope.officeId, null, scope.date, stop.name),
+)
+
+/** The individual clients' run for the scope, at [focusClientId] when one was tapped. */
+fun individualRun(scope: CollectScope, focusClientId: Int?) = RunArgs(
+    RunRequest(RunKind.INDIVIDUAL, null, null, scope.officeId, scope.staffId, scope.date, ""),
+    focusClientId,
+)

@@ -159,6 +159,11 @@ gradlePlugin {
             implementationClass = "SyncForkConfigPlugin"
             description = "Registers syncForkConfig task — syncs libs.versions.toml identity to iOS xcconfig, local.properties, gradle.properties"
         }
+        register("thirdPartyLicenses") {
+            id = "org.convention.third-party-licenses"
+            implementationClass = "ThirdPartyLicensesPlugin"
+            description = "Registers thirdPartyLicenses / checkThirdPartyLicenses — the committed THIRD_PARTY_LICENSES.md inventory, generated from the module's AboutLibraries export"
+        }
         register("workerCompose") {
             id = "org.convention.worker.compose"
             implementationClass = "WorkerComposeConventionPlugin"

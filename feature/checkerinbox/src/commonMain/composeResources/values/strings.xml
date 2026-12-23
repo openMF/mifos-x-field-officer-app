@@ -48,4 +48,6 @@
     <string name="feature_checkerinbox_ok">OK</string>
     <string name="feature_checkerinbox_reschedule_from">From %1$s</string>
     <string name="feature_checkerinbox_resource">Resource %1$s</string>
+    <!-- D4 shell (MIFOSAC-860): the navigation tab label. -->
+    <string name="feature_checkerinbox_tab">Inbox</string>
 </resources>

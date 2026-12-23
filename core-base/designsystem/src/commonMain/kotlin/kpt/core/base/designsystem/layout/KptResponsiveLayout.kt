@@ -12,9 +12,9 @@ package kpt.core.base.designsystem.layout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
  * A responsive layout composable that adapts content based on screen size breakpoints.
@@ -138,17 +138,23 @@ class ResponsiveLayoutInfo(
  */
 @Composable
 fun rememberResponsiveLayoutInfo(): ResponsiveLayoutInfo {
-    val configuration = LocalWindowInfo.current
-    val width = configuration.containerSize.width
-    val height = configuration.containerSize.height.dp
+    // containerSize is in PIXELS: convert with the density before comparing with dp breakpoints
+    // (comparing raw pixels classed a 393dp phone at density 2.75 as Expanded — KMPPT-96). The
+    // breakpoints come from the official window size class via currentWindowWidth(), and the
+    // result is keyed on the size itself so a resized window recomputes it.
+    val containerSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val width = currentWindowWidth()
 
-    return remember(configuration) {
-        ResponsiveLayoutInfo(
-            screenWidthDp = width.dp,
-            screenHeightDp = height,
-            isCompact = width < 600,
-            isMedium = width >= 600 && width < 840,
-            isExpanded = width >= 840,
-        )
+    return remember(containerSize, density, width) {
+        with(density) {
+            ResponsiveLayoutInfo(
+                screenWidthDp = containerSize.width.toDp(),
+                screenHeightDp = containerSize.height.toDp(),
+                isCompact = width == WindowWidth.Compact,
+                isMedium = width == WindowWidth.Medium,
+                isExpanded = width == WindowWidth.Expanded,
+            )
+        }
     }
 }

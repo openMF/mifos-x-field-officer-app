@@ -349,4 +349,55 @@ class OfflineSubmitSyncerTest {
 
             assertEquals(SubmitOutboxStatus.PENDING, outbox.entries.single().status)
         }
+
+    @Test
+    fun `a network failure right after reconnecting waits and sends instead of failing`() =
+        runTest(UnconfinedTestDispatcher()) {
+            // Airplane mode off: online at once, DNS a few seconds later. Before, the three attempts went in about
+            // seven seconds and the kept run was FAILED for good (device 2026-12-10).
+            val outbox = FakeSubmitOutbox<String>()
+            outbox.save(formKey, "kept offline")
+            val networkStatus = MutableStateFlow<NetworkStatus>(NetworkStatus.Unavailable)
+            var calls = 0
+            val syncer = backgroundScope.offlineSubmitSyncer<String, Unit>(
+                outbox = outbox,
+                networkStatusFlow = networkStatus,
+                submitBlock = {
+                    if (++calls <= 4) throw UnknownHostException()
+                },
+                retryPolicy = RetryPolicy(maxAttempts = 3),
+            )
+            syncer.start()
+            networkStatus.value = onlineWifi
+            testScheduler.advanceTimeBy(5 * 60_000) // past the network waits (5s, 10s, 20s, 40s)
+
+            assertEquals(5, calls, "four network failures spend no attempts; the fifth lands")
+            assertEquals(SubmitOutboxStatus.SUBMITTED, outbox.entries.single().status)
+        }
+
+    @Test
+    fun `a server refusal still goes FAILED after its attempts`() = runTest(UnconfinedTestDispatcher()) {
+        val outbox = FakeSubmitOutbox<String>()
+        outbox.save(formKey, "payload")
+        val networkStatus = MutableStateFlow<NetworkStatus>(NetworkStatus.Unavailable)
+        var calls = 0
+        val syncer = backgroundScope.offlineSubmitSyncer<String, Unit>(
+            outbox = outbox,
+            networkStatusFlow = networkStatus,
+            submitBlock = {
+                calls++
+                throw RuntimeException("HTTP 403 Forbidden")
+            },
+            retryPolicy = RetryPolicy(maxAttempts = 3),
+        )
+        syncer.start()
+        networkStatus.value = onlineWifi
+        testScheduler.advanceTimeBy(60_000)
+
+        assertEquals(3, calls)
+        assertEquals(SubmitOutboxStatus.FAILED, outbox.entries.single().status)
+    }
 }
+
+/** Named like the JVM's: [kpt.core.base.store.error.categorize] reads the class name. */
+private class UnknownHostException : Exception("Unable to resolve host")

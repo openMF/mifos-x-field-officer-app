@@ -11,13 +11,14 @@ package cmp.navigation.viewmodel
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
-import org.koin.compose.viewmodel.koinNavViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * NavBackStackEntry-scoped ViewModel acquisition. The VM is retained across
  * recomposition AND across sibling nav destinations, cleared only when the
- * enclosing destination pops off the back-stack. Screens call this instead of
- * [org.koin.compose.viewmodel.koinViewModel] when they want their VM to survive
+ * enclosing destination pops off the back-stack. Since Koin 4.1, `koinViewModel` resolves the
+ * nav back-stack entry's ViewModelStoreOwner itself (`koinNavViewModel` is deprecated into it), so
+ * this is `koinViewModel` under the name the call sites use when they want their VM to survive
  * a tab switch or a forward-then-back nav return. VMs are still `viewModel { }`
  * factory bindings in feature Koin modules — this is a scope change at the
  * acquisition site, NOT a Koin binding-kind change (the D14 fence still holds).
@@ -59,14 +60,14 @@ import org.koin.compose.viewmodel.koinNavViewModel
  * lines), so a features → `:cmp-navigation` edge would be cyclic. The features
  * therefore consume the underlying symbol directly via
  *
- *   `import org.koin.compose.viewmodel.koinNavViewModel as retainedKoinViewModel`
+ *   `import org.koin.compose.viewmodel.koinViewModel as retainedKoinViewModel`
  *
  * which preserves the sub-plan's call-site naming contract (`viewModel: X =
  * retainedKoinViewModel()`) without introducing the illegal edge. This helper
- * (a) compile-time-verifies that `koinNavViewModel` resolves on every KMP
+ * (a) compile-time-verifies that `koinViewModel` resolves on every KMP
  * target `:cmp-navigation` compiles, and (b) is the single canonical location
  * of the migration enumeration above.
  */
 @Suppress("unused")
 @Composable
-inline fun <reified VM : ViewModel> retainedKoinViewModel(): VM = koinNavViewModel()
+inline fun <reified VM : ViewModel> retainedKoinViewModel(): VM = koinViewModel()

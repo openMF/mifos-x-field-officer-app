@@ -20,14 +20,14 @@ kotlin {
             implementation(projects.core.store)
             implementation(projects.core.ui)
 
-            implementation(compose.ui)
-            implementation(compose.material3)
-            implementation(compose.foundation)
-            implementation(compose.materialIconsExtended)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.materialIconsExtended)
             // compose-resources — for stringResource()-based UI copy (i18n) per
             // RULE-IMPL-NO-HARDCODED-STRING-001 (W2 of store5-superbrain-v2).
             // Mirrors `feature/loans/build.gradle.kts` wiring.
-            implementation(compose.components.resources)
+            implementation(libs.jb.compose.componentsResources)
 
             // Phase 3 (store5-screen-state-persistence 03-vm-scoping) — koinNavViewModel()
             // for NavBackStackEntry-scoped VM acquisition on the HomeScreen bottom-nav-tab
@@ -43,7 +43,6 @@ kotlin {
         commonTest.dependencies {
             // screenDataStreamForTesting — the sanctioned test factory, so the fake repository
             // hands back real ScreenDataStreams rather than a parallel fake of the state machine.
-            implementation(projects.coreBase.store)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)

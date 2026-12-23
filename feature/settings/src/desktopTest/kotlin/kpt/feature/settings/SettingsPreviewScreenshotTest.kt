@@ -11,15 +11,15 @@ package kpt.feature.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
-import sergio.sastre.composable.preview.scanner.common.CommonComposablePreviewScanner
+import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreviewScanner
 import kotlin.test.assertTrue
 
 /**
  * Device-free CMP render tier (SCREENSHOT_TEST.md CMP-PRIMARY). Auto-discovers every commonMain
- * `@Preview` in this feature via `CommonComposablePreviewScanner`, then renders each one off
+ * `@Preview` in this feature via `AndroidComposablePreviewScanner`, then renders each one off
  * `desktopTest` (JVM — no emulator, no Robolectric) and captures via roborazzi-compose-desktop.
  * Drives `recordRoborazziDesktop` / `verifyRoborazziDesktop`.
  *
@@ -37,7 +37,7 @@ class SettingsPreviewScreenshotTest {
 
     @Test
     fun captureAllPreviews() {
-        val previews = CommonComposablePreviewScanner()
+        val previews = AndroidComposablePreviewScanner()
             .scanPackageTrees("kpt.feature.settings")
             .getPreviews()
 
@@ -54,7 +54,13 @@ class SettingsPreviewScreenshotTest {
         )
 
         previews.forEach { preview ->
-            runDesktopComposeUiTest {
+            // The window is the preview's declared size when it has one (`@Preview(widthDp, heightDp)` — each
+            // server-config preview is a Stitch frame's size), so the golden holds the whole frame. Previews without
+            // a size keep the 1024x768 default, so their goldens are unchanged.
+            val info = preview.previewInfo
+            val width = info.widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH
+            val height = info.heightDp.takeIf { it > 0 } ?: DEFAULT_HEIGHT
+            runDesktopComposeUiTest(width = width, height = height) {
                 setContent { preview() }
                 // Golden under src/desktopTest/resources (committed) so CI `verifyRoborazziDesktop`
                 // has a baseline to compare a fresh render against — not a throwaway build/ dir.
@@ -68,5 +74,10 @@ class SettingsPreviewScreenshotTest {
                 )
             }
         }
+    }
+
+    private companion object {
+        const val DEFAULT_WIDTH = 1024
+        const val DEFAULT_HEIGHT = 768
     }
 }

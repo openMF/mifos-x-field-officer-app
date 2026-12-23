@@ -9,12 +9,18 @@
  */
 package kpt.core.data.testing
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.data.collectionsheet.CollectionSheetCommandRepository
+import kpt.core.model.collectionsheet.CollectionRunDraft
+import kpt.core.model.collectionsheet.CollectionRunResult
 import kpt.core.model.collectionsheet.CollectionSheetPayload
 import kpt.core.model.collectionsheet.IndividualCollectionSheetPayload
 import kpt.core.model.collectionsheet.ProductiveCollectionSheetPayload
 import kpt.core.model.collectionsheet.RequestCollectionSheetPayload
+import kpt.core.model.collectionsheet.RunRepayment
 import kpt.core.model.shared.GenericResponse
 
 /** Records each individual-sheet save — what was sent, for which request — and answers [result]. */
@@ -53,4 +59,20 @@ class FakeCollectionSheetCommandRepository(
     override suspend fun submitProductiveSheet(centerId: Int, payload: ProductiveCollectionSheetPayload?) = result()
 
     override suspend fun submitCollectionSheet(groupId: Int, payload: CollectionSheetPayload?) = result()
+
+    /** The runs sent through [submitRun], in order. */
+    val runs = mutableListOf<CollectionRunDraft>()
+
+    /** What [submitRun] does next: return a result, or throw (an Offline or Rejected run). */
+    var runOutcome: (CollectionRunDraft) -> CollectionRunResult = { CollectionRunResult(posted = it.repayments.size) }
+
+    override suspend fun submitRun(draft: CollectionRunDraft): CollectionRunResult {
+        runs += draft
+        return runOutcome(draft)
+    }
+
+    /** What [visitsOn] answers, per date. */
+    val visits = MutableStateFlow<Map<String, List<RunRepayment>>>(emptyMap())
+
+    override fun visitsOn(date: String): Flow<List<RunRepayment>> = visits.map { it[date].orEmpty() }
 }

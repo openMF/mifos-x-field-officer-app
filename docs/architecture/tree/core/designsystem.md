@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DESIGNSYSTEM.md`
-> **Measured:** 67 Kotlin files, 4 test files
+> **Measured:** 69 Kotlin files, 6 test files
 
 ## Principal types
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/designsystem sha=3830a6625b423297d32899d00cb9a0067c3bd7f2 -->
+<!-- api-docs:begin module=core/designsystem sha=0b6de1d1f369bd712f96f083288295b278a7f79b -->
 ## API reference
 
-_Generated from `core/designsystem` at tree `3830a6625b42` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/designsystem` at tree `0b6de1d1f369` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/chart/ChartTokens.kt`
@@ -197,16 +197,16 @@ fun SectionHeader(
 ```
 Section header — title (+ optional supporting text) + optional trailing action button. Use to break dashboards into scannable groups (Loans, Bills, Rates, Currencies).
 
-<details><summary>Used in the template — <code>feature/notification/src/commonMain/kotlin/kpt/feature/notification/ui/NotificationsScreen.kt:152</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:360</code></summary>
 
 ```kotlin
-    ) {
-        if (fresh.isNotEmpty()) {
-            item(key = "new") { SectionHeader(Res.string.feature_notification_section_new) }
-            items(fresh, key = { it.id }) { NotificationRow(it, onOpen) }
-        }
-        if (earlier.isNotEmpty()) {
-            item(key = "earlier") { SectionHeader(Res.string.feature_notification_section_earlier) }
+) {
+    Column(modifier.testTag(HomeTags.YOUR_ACTIONS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(
+            title = stringResource(Res.string.feature_home_d4_your_actions),
+            link = stringResource(Res.string.feature_home_d4_more),
+            onLink = onMore,
+            linkTag = HomeTags.ACTIONS_MORE,
 ```
 
 </details>
@@ -218,16 +218,16 @@ fun StatusChip(text: String, intent: StatusChipIntent, modifier: Modifier = Modi
 ```
 Compact colored pill used to convey state at a glance — bill status, loan stage, rate direction, sync state. Stays one line; no icons (use `UrgencyDot` when you want a leading accent).
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPicker.kt:230</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:573</code></summary>
 
 ```kotlin
-        }
-        if (onDevice) {
-            StatusChip(
-                AppIcons.RightTick,
-                stringResource(Res.string.feature_offlinesync_on_device),
-                MaterialTheme.colorScheme.secondaryContainer,
-                MaterialTheme.colorScheme.onSecondaryContainer,
+                        onClick = { onOpen(HomeNavigation.Record(RecentKind.LOAN, item.loanId)) },
+                    ) {
+                        StatusChip(
+                            stringResource(Res.string.feature_home_d4_chip_pending),
+                            finance.dueContainer,
+                            finance.onDueContainer,
+                        )
 ```
 
 </details>
@@ -344,6 +344,20 @@ fun RowLoadingShimmer(modifier: Modifier = Modifier)
 ```
 Single-row shimmer placeholder. Use inside LazyColumn `items()` while paged data loads, or as a one-off row placeholder for a single record waiting on a network response. Layout: circle avatar + 2 stacked text bars (title + subtitle).
 
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunScreen.kt:265</code></summary>
+
+```kotlin
+    when (val sheet = state.sheet) {
+        ScreenState.Loading -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            repeat(LOADING_ROWS) { RowLoadingShimmer() }
+        }
+        is ScreenState.Content -> {
+            FilterPills(
+                entries = RunFilter.entries,
+```
+
+</details>
+
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/fieldofficer/component/AppAlertDialog.kt`
 
 ```kotlin
@@ -429,7 +443,7 @@ fun AppBasicDialog(
 ```
 Message dialog with a single dismiss button; nothing is shown while `visibilityState` is hidden.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:425</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:438</code></summary>
 
 ```kotlin
         null -> Unit
@@ -448,7 +462,7 @@ fun AppBasicDialog(
 ```
 Message dialog with confirm and dismiss buttons; nothing is shown while `visibilityState` is hidden.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:425</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:438</code></summary>
 
 ```kotlin
         null -> Unit
@@ -467,7 +481,7 @@ fun AppBasicDialog(
 ```
 Titled dialog around caller-supplied content, with confirm and dismiss buttons.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:425</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:438</code></summary>
 
 ```kotlin
         null -> Unit
@@ -486,7 +500,7 @@ sealed class BasicDialogState
 ```
 Models display of a `AppBasicDialog`.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:426</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/details/ClientDetailsScreen.kt:439</code></summary>
 
 ```kotlin
 
@@ -526,7 +540,7 @@ fun AppBottomSheet(
 ```
 Modal bottom sheet around caller-supplied content.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:811</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:807</code></summary>
 
 ```kotlin
 @Composable
@@ -545,7 +559,7 @@ fun AppBottomSheetOptionItem(
 ```
 Bottom-sheet option: an icon on a tinted tile above its label.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:820</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:816</code></summary>
 
 ```kotlin
             horizontalArrangement = Arrangement.Start,
@@ -564,7 +578,7 @@ fun AppBottomSheetOptionItem(
 ```
 Bottom-sheet option: an icon on an elevated tile above its label.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:820</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:816</code></summary>
 
 ```kotlin
             horizontalArrangement = Arrangement.Start,
@@ -583,7 +597,7 @@ fun AppBottomSheetOptionItem(
 ```
 Bottom-sheet option: an icon beside its label, in one row.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:820</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:816</code></summary>
 
 ```kotlin
             horizontalArrangement = Arrangement.Start,
@@ -604,7 +618,7 @@ fun AppButton(
 ```
 App button with generic content slot. Wraps Material 3 `Button`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:184</code></summary>
 
 ```kotlin
             Spacer(modifier = Modifier.height(KptTheme.spacing.md))
@@ -623,7 +637,7 @@ fun AppButton(
 ```
 App button with generic content slot. Wraps Material 3 `Button`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:184</code></summary>
 
 ```kotlin
             Spacer(modifier = Modifier.height(KptTheme.spacing.md))
@@ -727,16 +741,16 @@ fun AppCard(
 ```
 Card with the app's default shape, elevation and colours; clickable when `onClick` is set.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/profile/components/ProfileCard.kt:61</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:162</code></summary>
 
 ```kotlin
-    onGroupClick: () -> Unit = {},
-) {
-    AppCard(
-        modifier = modifier.clickable { onClick() },
-        colors = CardDefaults.cardColors(
-            containerColor = KptTheme.colorScheme.primary,
-            contentColor = KptTheme.colorScheme.onPrimary,
+                }
+                item(key = "card:${area.name}") {
+                    AppCard(modifier = Modifier.fillMaxWidth()) {
+                        inArea.forEachIndexed { index, feature ->
+                            if (index > 0) HorizontalDivider(color = KptTheme.colorScheme.outlineVariant)
+                            FeatureRow(feature, area.icon, opens[feature.flow.feature])
+                        }
 ```
 
 </details>
@@ -763,6 +777,11 @@ One text option of a dropdown menu.
 </details>
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/fieldofficer/component/AppOutlinedTextField.kt`
+
+```kotlin
+fun appOutlinedFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
+```
+The app's outlined-field colors — ONE M3-correct source for every text field, date field and dropdown in the field-officer design system.
 
 ```kotlin
 fun AppOutlinedTextField(
@@ -826,7 +845,7 @@ fun AppDatePickerTextField(
 ```
 Read-only field showing a date; tapping it calls `openDatePicker`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:157</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:175</code></summary>
 
 ```kotlin
             }
@@ -864,16 +883,16 @@ data class AppPasswordToggle(
 ```
 Password visibility toggle state. `isDisplayed` left null shows the toggle for password fields (`KeyboardType.Password`) only.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:367</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/fieldofficer/component/AppDesignSystemAllPreviewsPart2.kt:96</code></summary>
 
 ```kotlin
-        // while there is no error, an error icon instead when there is one. Disabling
-        // the toggle is what hands the slot over.
-        passwordToggle = AppPasswordToggle(
-            isVisible = passwordVisible,
-            onClick = { onVisibleChange(it) },
-            isDisplayed = !passwordInvalid,
-        ),
+            label = "Password",
+            keyboardType = KeyboardType.Password,
+            passwordToggle = AppPasswordToggle(
+                isVisible = passwordVisible,
+                onClick = { passwordVisible = it },
+            ),
+            showClearIcon = true,
 ```
 
 </details>
@@ -902,7 +921,7 @@ Behaviour and decoration of an `AppOutlinedTextField`.
 ```kotlin
 fun AppScaffold(
 ```
-Screen scaffold with a titled top bar and back button, optional FAB, snackbar host and pull-to-refresh.
+Screen scaffold with a titled top bar and back button, optional FAB, snackbar host and pull-to-refresh. A null `onBackPressed` drops the back arrow — for a screen shown as a navigation tab root.
 
 <details><summary>Used in the template — <code>feature/about/src/commonMain/kotlin/kpt/feature/about/ui/AboutScreen.kt:115</code></summary>
 
@@ -1013,11 +1032,11 @@ fun AppTableRow(
 ```
 One table row: `cells` laid out at `widths`, with optional borders.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:184</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:189</code></summary>
 
 ```kotlin
-                        .horizontalScroll(scrollState),
-                ) {
+                    // this tier carries NO borders — the three real group labels read as tinted bands
+                    // and the blank spans simply disappear into the surface.
                     AppTableRow(
                         cells = groupHeaders.mapIndexed { index, (text, _) ->
                             {
@@ -1113,7 +1132,7 @@ val Calender: ImageVector
 ```
 Hand-drawn `Calender` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:463</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:488</code></summary>
 
 ```kotlin
 
@@ -1131,12 +1150,12 @@ val Edit: ImageVector
 ```
 Hand-drawn `Edit` vector glyph.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:87</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:89</code></summary>
 
 ```kotlin
     ChargeDetailContent(
         charge = charge,
-        canEdit = viewModel.canEdit,
+        canEdit = viewModel.canEdit && viewModel.permissions.update?.let(access::isAllowed) == true,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
     )
@@ -1150,15 +1169,16 @@ val Folder: ImageVector
 ```
 Hand-drawn `Folder` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:466</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:461</code></summary>
 
 ```kotlin
-
-    /** `Folder` icon (Folder). */
-    val Folder = kpt.core.designsystem.icon.Folder
-
-    /** `GrowthChart` icon (GrownChart). */
-    val GrowthChart = GrownChart
+        verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.md, Alignment.CenterVertically),
+    ) {
+        IconDisc(AppIcons.Folder, KptTheme.colorScheme.primaryContainer, KptTheme.colorScheme.primary)
+        Text(
+            stringResource(Res.string.feature_document_empty_title),
+            style = KptTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
 ```
 
 </details>
@@ -1168,7 +1188,7 @@ val ShieldOutlined: ImageVector
 ```
 Hand-drawn `ShieldOutlined` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:475</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:500</code></summary>
 
 ```kotlin
 
@@ -1186,7 +1206,7 @@ val GrownChart: ImageVector
 ```
 Hand-drawn `GrownChart` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:469</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:494</code></summary>
 
 ```kotlin
 
@@ -1223,7 +1243,7 @@ val GalleryIcon: ImageVector
 ```
 Hand-drawn `GalleryIcon` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:273</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:295</code></summary>
 
 ```kotlin
 
@@ -1241,7 +1261,7 @@ val ClipDocument: ImageVector
 ```
 Hand-drawn `ClipDocument` vector glyph.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:472</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/icon/AppIcons.kt:497</code></summary>
 
 ```kotlin
 
@@ -1317,16 +1337,16 @@ object AccentColors
 ```
 Icon-tile accents the Stitch home markup uses beyond the MD3 scheme (`mockups/home/stitch/0*`): Tailwind `blue-50/700` and `purple-50/700` — the "Clients pending activation" / "New centre" and "Pending reschedule" / "Run reports" tiles.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:251</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncRecords.kt:319</code></summary>
 
 ```kotlin
-    val pct = percent(fraction.toDouble())
-    val on = KptTheme.colorScheme.onPrimary
-    val muted = AccentColors.heroText
-    val shape = KptTheme.shapes.large
-    Box(
-        Modifier
-            .fillMaxWidth()
+    val (container, content) = when (record.kind) {
+        RecordKind.CENTRE -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        RecordKind.GROUP -> AccentColors.purpleContainer to AccentColors.purple
+        RecordKind.CLIENT ->
+            MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val size: Dp = if (small) KptTheme.spacing.xl else KptTheme.spacing.xl + KptTheme.spacing.sm
 ```
 
 </details>
@@ -1461,17 +1481,17 @@ val onPrimaryLight = Color(0xFFFFFFFF)
 Material `onPrimary` colour role, light scheme.
 
 ```kotlin
-val primaryContainerLight = Color(0xFFE0E7FF)
+val primaryContainerLight = Color(0xFFE3DFFF)
 ```
 Material `primaryContainer` colour role, light scheme.
 
 ```kotlin
-val onPrimaryContainerLight = Color(0xFF1F1D75)
+val onPrimaryContainerLight = Color(0xFF100069)
 ```
 Material `onPrimaryContainer` colour role, light scheme.
 
 ```kotlin
-val secondaryLight = Color(0xFF059669)
+val secondaryLight = Color(0xFF5B5D72)
 ```
 Material `secondary` colour role, light scheme.
 
@@ -1481,17 +1501,17 @@ val onSecondaryLight = Color(0xFFFFFFFF)
 Material `onSecondary` colour role, light scheme.
 
 ```kotlin
-val secondaryContainerLight = Color(0xFFD1FAE5)
+val secondaryContainerLight = Color(0xFFE0E1FA)
 ```
 Material `secondaryContainer` colour role, light scheme.
 
 ```kotlin
-val onSecondaryContainerLight = Color(0xFF064E3B)
+val onSecondaryContainerLight = Color(0xFF181A2C)
 ```
 Material `onSecondaryContainer` colour role, light scheme.
 
 ```kotlin
-val tertiaryLight = Color(0xFFD97706)
+val tertiaryLight = Color(0xFF904D00)
 ```
 Material `tertiary` colour role, light scheme.
 
@@ -1501,17 +1521,17 @@ val onTertiaryLight = Color(0xFFFFFFFF)
 Material `onTertiary` colour role, light scheme.
 
 ```kotlin
-val tertiaryContainerLight = Color(0xFFFEF3C7)
+val tertiaryContainerLight = Color(0xFFFFEDE3)
 ```
 Material `tertiaryContainer` colour role, light scheme.
 
 ```kotlin
-val onTertiaryContainerLight = Color(0xFF78350F)
+val onTertiaryContainerLight = Color(0xFF2F1500)
 ```
 Material `onTertiaryContainer` colour role, light scheme.
 
 ```kotlin
-val errorLight = Color(0xFFF87171)
+val errorLight = Color(0xFFBF0715)
 ```
 Material `error` colour role, light scheme.
 
@@ -1521,52 +1541,52 @@ val onErrorLight = Color(0xFFFFFFFF)
 Material `onError` colour role, light scheme.
 
 ```kotlin
-val errorContainerLight = Color(0xFFFFE4E1)
+val errorContainerLight = Color(0xFFFFDAD6)
 ```
 Material `errorContainer` colour role, light scheme.
 
 ```kotlin
-val onErrorContainerLight = Color(0xFF9F1239)
+val onErrorContainerLight = Color(0xFF410002)
 ```
 Material `onErrorContainer` colour role, light scheme.
 
 ```kotlin
-val backgroundLight = Color(0xFFFAFAFB)
+val backgroundLight = Color(0xFFFAF8F5)
 ```
 Material `background` colour role, light scheme.
 
 ```kotlin
-val onBackgroundLight = Color(0xFF0F172A)
+val onBackgroundLight = Color(0xFF1B1B21)
 ```
 Material `onBackground` colour role, light scheme.
 
 ```kotlin
-val surfaceLight = Color(0xFFFAFAFB)
+val surfaceLight = Color(0xFFFAF8F5)
 ```
 Material `surface` colour role, light scheme.
 
 ```kotlin
-val onSurfaceLight = Color(0xFF0F172A)
+val onSurfaceLight = Color(0xFF1B1B21)
 ```
 Material `onSurface` colour role, light scheme.
 
 ```kotlin
-val surfaceVariantLight = Color(0xFFE2E8F0)
+val surfaceVariantLight = Color(0xFFE4E0EC)
 ```
 Material `surfaceVariant` colour role, light scheme.
 
 ```kotlin
-val onSurfaceVariantLight = Color(0xFF475569)
+val onSurfaceVariantLight = Color(0xFF464554)
 ```
 Material `onSurfaceVariant` colour role, light scheme.
 
 ```kotlin
-val outlineLight = Color(0xFF94A3B8)
+val outlineLight = Color(0xFF777586)
 ```
 Material `outline` colour role, light scheme.
 
 ```kotlin
-val outlineVariantLight = Color(0xFFCBD5E1)
+val outlineVariantLight = Color(0xFFC7C4D0)
 ```
 Material `outlineVariant` colour role, light scheme.
 
@@ -1576,12 +1596,12 @@ val scrimLight = Color(0xFF000000)
 Material `scrim` colour role, light scheme.
 
 ```kotlin
-val inverseSurfaceLight = Color(0xFF1E293B)
+val inverseSurfaceLight = Color(0xFF303036)
 ```
 Material `inverseSurface` colour role, light scheme.
 
 ```kotlin
-val inverseOnSurfaceLight = Color(0xFFF1F5F9)
+val inverseOnSurfaceLight = Color(0xFFF3EFF8)
 ```
 Material `inverseOnSurface` colour role, light scheme.
 
@@ -1591,12 +1611,12 @@ val inversePrimaryLight = Color(0xFFA5B4FC)
 Material `inversePrimary` colour role, light scheme.
 
 ```kotlin
-val surfaceDimLight = Color(0xFFE2E8F0)
+val surfaceDimLight = Color(0xFFDCD8D0)
 ```
 Material `surfaceDim` colour role, light scheme.
 
 ```kotlin
-val surfaceBrightLight = Color(0xFFFAFAFB)
+val surfaceBrightLight = Color(0xFFFFFFFF)
 ```
 Material `surfaceBright` colour role, light scheme.
 
@@ -1606,22 +1626,22 @@ val surfaceContainerLowestLight = Color(0xFFFFFFFF)
 Material `surfaceContainerLowest` colour role, light scheme.
 
 ```kotlin
-val surfaceContainerLowLight = Color(0xFFF8FAFC)
+val surfaceContainerLowLight = Color(0xFFF4F1EA)
 ```
 Material `surfaceContainerLow` colour role, light scheme.
 
 ```kotlin
-val surfaceContainerLight = Color(0xFFF1F5F9)
+val surfaceContainerLight = Color(0xFFEDE9E0)
 ```
 Material `surfaceContainer` colour role, light scheme.
 
 ```kotlin
-val surfaceContainerHighLight = Color(0xFFE2E8F0)
+val surfaceContainerHighLight = Color(0xFFE6E1D6)
 ```
 Material `surfaceContainerHigh` colour role, light scheme.
 
 ```kotlin
-val surfaceContainerHighestLight = Color(0xFFCBD5E1)
+val surfaceContainerHighestLight = Color(0xFFDFDAD0)
 ```
 Material `surfaceContainerHighest` colour role, light scheme.
 
@@ -1799,6 +1819,26 @@ Material `surfaceContainerHigh` colour role, dark scheme.
 val surfaceContainerHighestDark = Color(0xFF374558)
 ```
 Material `surfaceContainerHighest` colour role, dark scheme.
+
+```kotlin
+val shimmerBaseLight = Color(0xFFEAE7E0)
+```
+The D1 `skeleton-shimmer` base colour, light scheme.
+
+```kotlin
+val shimmerHighlightLight = Color(0xFFF7F5F0)
+```
+The D1 `skeleton-shimmer` highlight, light scheme.
+
+```kotlin
+val shimmerBaseDark = surfaceContainerHighDark
+```
+Shimmer base, dark scheme (D1 has no dark palette: the dark surfaceContainerHigh).
+
+```kotlin
+val shimmerHighlightDark = surfaceContainerDark
+```
+Shimmer highlight, dark scheme (the dark surfaceContainer).
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/DesignToken.kt`
 
@@ -2009,7 +2049,7 @@ val LocalElevation = staticCompositionLocalOf { Elevation() }
 ```
 Provides the current `Elevation`.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:77</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:76</code></summary>
 
 ```kotlin
             LocalMotion provides Motion(),
@@ -2045,7 +2085,7 @@ CompositionLocalProvider(LocalFinanceColors provides myForkFinanceColors()) {
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:60</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:59</code></summary>
 
 ```kotlin
 
@@ -2074,16 +2114,16 @@ val LocalFinanceColors = staticCompositionLocalOf<FinanceColors>
 ```
 CompositionLocal for the active `FinanceColors`. Provided by `KptTheme`. Direct access discouraged — use `MaterialTheme.finance` extension instead.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:74</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModules.kt:240</code></summary>
 
 ```kotlin
-        // core/store/KptScreenStateDefaults.kt — that's the single fork seam.
-        CompositionLocalProvider(
-            LocalFinanceColors provides financeColors,
-            LocalMotion provides Motion(),
-            LocalSpacing provides Spacing(),
-            LocalElevation provides Elevation(),
-            LocalScreenStateDefaults provides screenStateDefaults,
+private fun RouteThumbnail(centre: String, onClick: () -> Unit) {
+    val route = MaterialTheme.colorScheme.primary
+    val pin = LocalFinanceColors.current.urgencyToday
+    val label = stringResource(Res.string.feature_home_d4_cd_directions, centre)
+    Canvas(
+        Modifier
+            .size(80.dp)
 ```
 
 </details>
@@ -2131,6 +2171,18 @@ expect fun platformColorScheme(useDarkTheme: Boolean, dynamicColor: Boolean): Co
 ```
 Resolves the active colour scheme per platform. `dynamicColor` is honoured only where the OS supplies one (Android 12+); every other target falls back to `lightScheme`/`darkScheme`, so a caller can request it unconditionally.
 
+### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/ShimmerColors.kt`
+
+```kotlin
+data class ShimmerColors(
+```
+The loading shimmer's two colours (design-tokens.yaml#shimmer): the D1 frames' `skeleton-shimmer` gradient runs base → highlight → base. Pass them to `KptShimmerLoadingBox(shimmerColor = base, highlightColor = highlight)`.
+
+```kotlin
+fun shimmerColors(): ShimmerColors = if (MaterialTheme.colorScheme.surface.luminance() > LIGHT_SURFACE)
+```
+The shimmer for the scheme in use — light or dark is read from the theme's surface, not the system setting.
+
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/Spacing.kt`
 
 ```kotlin
@@ -2138,16 +2190,16 @@ data class Spacing(
 ```
 Shared spacing scale — replaces raw `.dp` literals scattered across features with a disciplined 4 / 8 / 12 / 16 / 24 / 32 / 48 progression. Access from any Composable via `MaterialTheme.spacing`.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:283</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectDesign.kt:81</code></summary>
 
 ```kotlin
-                        style = KptTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = WIDER,
-                        color = muted,
-                    )
-                }
-                Chip(
+            lineHeight = line.sp,
+            fontWeight = weight,
+            letterSpacing = tracking.sp,
+        )
+}
+
+/** How a person or a meeting stands, and the frames' colours for it. */
 ```
 
 </details>
@@ -2157,7 +2209,7 @@ val LocalSpacing = staticCompositionLocalOf { Spacing() }
 ```
 Provides the current `Spacing`.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:76</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:75</code></summary>
 
 ```kotlin
             LocalFinanceColors provides financeColors,
@@ -2209,6 +2261,11 @@ val fontFamily: FontFamily
 ```
 Outfit — `design-tokens.yaml#typography.font_family`, the face every Stitch mockup is set in (`kmp-designsystem-gen --project-theme`).
 
+```kotlin
+val appTypography: KptTypography
+```
+The D1 type scale of the approved Release 1 Stitch frames (`fontSize` tokens of their tailwind config), applied by `KptTheme`.
+
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/utils/ModifierExt.kt`
 
 ```kotlin
@@ -2226,14 +2283,7 @@ fun Modifier.onClick(
 ```
 Click handling with the app's ripple and accessibility semantics already attached, so a clickable element is announced correctly without each call site remembering to say so.
 
-### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/utils/NonLetterColorVisualTransformation.kt`
-
-```kotlin
-fun nonLetterColorVisualTransformation(): VisualTransformation
-```
-Tints digits and symbols differently from letters in a text field — used for passwords and codes, where character class is hard to read at a glance. Presentation only: it never alters the field's value.
-
 ---
 
-_31 type(s), 235 function(s)/property(ies); 264 carry KDoc at source; 6 authored example(s); 71 live call site(s)._
+_32 type(s), 241 function(s)/property(ies); 271 carry KDoc at source; 6 authored example(s); 72 live call site(s)._
 <!-- api-docs:end -->

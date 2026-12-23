@@ -121,6 +121,9 @@ class RoomSubmitOutbox<P>(
     override suspend fun requeue(id: Long, error: String?) =
         dao.requeue(id, currentTimeMillis())
 
+    override suspend fun requeueNetworkFailure(id: Long, error: String?) =
+        dao.requeue(id, currentTimeMillis(), resetAttempts = true)
+
     override suspend fun deleteByFormKey(formKey: String) =
         dao.deleteByFormKey(formKey)
 

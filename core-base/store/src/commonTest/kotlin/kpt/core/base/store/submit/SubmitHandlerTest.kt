@@ -118,7 +118,7 @@ class SubmitHandlerTest {
     fun `reset returns to Idle from Submitted`() = runTest {
         val handler = submitHandler<Unit>()
 
-        handler.submit { Unit }
+        handler.submit { }
         testScheduler.advanceUntilIdle()
         assertIs<SubmitState.Submitted<Unit>>(handler.state.value)
 

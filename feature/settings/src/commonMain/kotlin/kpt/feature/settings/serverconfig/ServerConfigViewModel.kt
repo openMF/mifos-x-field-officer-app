@@ -16,300 +16,575 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kpt.core.base.data.infra.NetworkMonitor
+import kpt.core.base.store.infra.DraftInventory
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.submit.SubmitOutboxStatus
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.serverconfig.ServerConfigRepository
+import kpt.core.data.serverconfig.SignInPrefill
 import kpt.core.data.session.SessionRepository
 import kpt.core.domain.validation.ServerConfigRules
 import kpt.core.domain.validation.ValidationFailure
 import kpt.core.domain.validation.ValidationResult
-import kpt.core.model.objects.users.User
+import kpt.core.model.utils.ConnectionTestResult
 import kpt.core.model.utils.ServerConfig
 import kpt.core.model.utils.ServerInstance
-import kpt.core.model.utils.matching
+import kpt.core.model.utils.sameServerAs
+import kpt.core.model.utils.serverConfigOf
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
- * Editor for the Fineract server configuration.
+ * Server configuration (D2a, MIFOSAC-877): the server in use, the officer's own servers, and the published demo
+ * instances with "Try as {role}".
  *
- * Ported from `6b66e8a43:feature/settings/.../updateServer/UpdateServerConfigViewModel.kt`. Reached
- * from the sign-in screen, because a first-run user has no server URL and therefore cannot sign in
- * until this exists — which is why S1 restores it alongside login rather than leaving it to S7.
+ * Choosing a server writes the app's runtime network config ([ServerConfigRepository.updateServerConfig]), which the
+ * very next request follows. Three rules keep that safe:
+ *  - a server is saved only after Test connection passed for exactly the values being saved (and plain http only
+ *    after its warning is acknowledged);
+ *  - signed in, switching first asks — the session belongs to the old server — and signs out keeping local data;
+ *  - while changes wait to sync, the switch is refused and the officer is sent to Sync & Drafts. Nothing is lost
+ *    unless they discard it on purpose.
  *
- * Two changes from the original, both consequences of the validator rewrite (spec §2):
- *
- *  - The original exposed five `StateFlow<String?>` error streams, one per field, each built from
- *    `snapshotFlow { … }.mapLatest { validator.validateX(it).message }`. The message came
- *    pre-localized out of the domain layer, which is what forced `getString` into `core/domain`.
- *    Here validation is a pure function over state and the failures are TYPED — the screen maps them
- *    to strings, so no Compose resource is touched below the UI.
- *  - Validation runs on SUBMIT as well as per keystroke. The original validated only reactively, so
- *    nothing stopped `UpdateServerConfig` being dispatched while a field was invalid; it wrote
- *    whatever was in the fields.
- *
- * The stored config is read through `ServerConfigRepository.serverConfigStream` — the same
- * store-backed read path as every other screen — and written through its `updateServerConfig`,
- * never by reaching into `core/datastore`.
- *
- * **What the form shows is derived, not seeded** (no `init {}` collector): [form] is the officer's
- * [ServerConfigState.draft] when they have edited a field, else the STORED config. A draft is never
- * overwritten by a re-emission of the preference, and nothing can submit a placeholder: before the
- * stored config arrives there is no draft and nothing to submit.
- *
- * **Saving a DIFFERENT server signs the officer out** — as the original did (`prefManager.logOut()`
- * before `updateServerConfig`): a session belongs to the server that issued it. The original then asked
- * for an app restart, because its server was read once at start-up; requests now follow the saved
- * config immediately (`ServerConfigBaseUrlOverride`), so no restart. Reached before sign-in (from the
- * sign-in screen) there is no session and the sign-out is a no-op. Local data is kept, as the original
- * kept it — unsynced work must not be lost to a server change.
+ * The demo list is the existing `serverInstances` store (network with a Room cache); the officer's servers are the
+ * local `own_servers` table. Neither stores a credential.
  */
+@OptIn(ExperimentalUuidApi::class)
 class ServerConfigViewModel(
     private val repository: ServerConfigRepository,
     private val auth: AuthCommandRepository,
     session: SessionRepository,
-) : BaseViewModel<ServerConfigState, ServerConfigEvent, ServerConfigAction>(ServerConfigState()) {
+    drafts: DraftInventory,
+    networkMonitor: NetworkMonitor,
+    private val prefill: SignInPrefill,
+) : BaseViewModel<ServerConfigEdits, ServerConfigEvent, ServerConfigAction>(ServerConfigEdits()) {
 
-    /** The saved config. Eager: a submit must compare against it even with no screen collecting. */
     private val stored: StateFlow<ServerConfig?> = repository.serverConfigStream(viewModelScope).state
         .map { (it as? ScreenState.Content<ServerConfig>)?.data }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /**
-     * Whether an officer is signed in — the same screen serves sign-in (nobody yet: save directly) and
-     * Settings (a session on the OLD server: changing it signs out, so confirm first). Eager, like
-     * [stored]: submit reads it with no screen collecting.
-     */
-    private val signedInUser: StateFlow<User?> = session.sessionStream(viewModelScope).state
-        .map { state -> (state as? ScreenState.Content)?.data?.takeIf { it.isAuthenticated } }
+    private val signedInAs: StateFlow<String?> = session.sessionStream(viewModelScope).state
+        .map { state -> (state as? ScreenState.Content)?.data?.takeIf { it.isAuthenticated }?.username }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val signedIn: Boolean get() = signedInUser.value != null
+    private val demoStream = repository.instancesStream(viewModelScope)
 
-    /** The instance list read — retained so [ServerConfigAction.RetryInstances] re-runs it. */
-    private val instancesStream = repository.instancesStream(viewModelScope)
+    private val demo: StateFlow<ScreenState<List<ServerInstance>>> =
+        demoStream.state.stateIn(viewModelScope, SharingStarted.Eagerly, ScreenState.Loading)
 
-    /**
-     * The picker's own state — Loading (progress) until the first list lands, then Content; Error /
-     * NoNetwork with nothing cached. The five fields stay usable throughout: a custom server needs no list.
-     */
-    val instances: StateFlow<ScreenState<List<ServerInstance>>> =
-        instancesStream.state.stateIn(viewModelScope, SharingStarted.Eagerly, ScreenState.Loading)
+    private val demoUpdatedAt: StateFlow<Instant?> = demoStream.freshness.map { it.lastSyncedAt }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** What the screen renders: the draft over the stored config, with the instances to pick from. */
-    val form: StateFlow<ServerConfigState> = combine(
-        stateFlow,
-        stored,
-        instances,
-        signedInUser,
-    ) { ui, saved, list, user ->
-        ui.copy(
-            config = ui.draft ?: saved ?: repository.defaultConfig,
-            instances = (list as? ScreenState.Content<List<ServerInstance>>)?.data.orEmpty(),
-            // The server this session runs on — the SAVED config, never the draft being edited.
-            live = saved?.takeIf { user != null },
-            liveUsername = user?.username,
+    private val own: StateFlow<List<ServerInstance>> =
+        repository.ownServers.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val waiting: StateFlow<Int> = drafts.observeAll()
+        .map { rows -> rows.count { it.status == SubmitOutboxStatus.PENDING } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    private val online: StateFlow<Boolean> = networkMonitor.isOnline
+
+    /** Everything the screen renders. */
+    val ui: StateFlow<ServerConfigUiState> = combine(
+        combine(stateFlow, stored, signedInAs) { edits, inUse, user -> Triple(edits, inUse, user) },
+        combine(demo, demoUpdatedAt, own) { list, updated, mine -> Triple(list, updated, mine) },
+        online,
+    ) { (edits, inUse, user), (list, updated, mine), isOnline ->
+        ServerConfigUiState(
+            inUse = inUse,
+            inUseName = inUse?.let { config -> (mine + list.dataOrEmpty()).nameOf(config) },
+            signedInAs = user,
+            own = mine,
+            demo = list,
+            demoUpdatedAt = updated,
+            demoExpanded = edits.demoExpanded ?: mine.isEmpty(),
+            isOffline = !isOnline,
+            form = edits.form?.copy(online = isOnline),
+            dialog = edits.dialog,
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, ServerConfigState(config = repository.defaultConfig))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ServerConfigUiState())
 
     override fun handleAction(action: ServerConfigAction) {
+        if (!handleList(action) && !handleForm(action) && !handleField(action)) handleDelete(action)
+    }
+
+    private fun handleField(action: ServerConfigAction): Boolean {
         when (action) {
-            is ServerConfigAction.ProtocolChanged -> edit { copy(protocol = action.value) }
-            is ServerConfigAction.EndPointChanged -> edit { copy(endPoint = action.value) }
-            is ServerConfigAction.ApiPathChanged -> edit { copy(apiPath = action.value) }
-            is ServerConfigAction.PortChanged -> edit { copy(port = action.value) }
-            is ServerConfigAction.TenantChanged -> edit { copy(tenant = action.value) }
-            is ServerConfigAction.InstanceSelected ->
-                form.value.instances.firstOrNull { it.id == action.id }?.let { replace(it.config) }
-            ServerConfigAction.Submit -> submit(confirmed = false)
-            ServerConfigAction.SwitchConfirmed -> submit(confirmed = true)
-            ServerConfigAction.SwitchCancelled -> mutableStateFlow.value = state.copy(confirmingSwitch = false)
-            ServerConfigAction.RetryInstances -> instancesStream.retry()
+            is ServerConfigAction.FormName -> editForm { copy(name = action.value) }
+            is ServerConfigAction.FormAddress -> editForm { copy(address = action.value, httpAcknowledged = false) }
+            is ServerConfigAction.FormTenant -> editForm { copy(tenant = action.value) }
+            is ServerConfigAction.FormPort -> editForm { copy(port = action.value) }
+            is ServerConfigAction.FormApiPath -> editForm { copy(apiPath = action.value) }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleList(action: ServerConfigAction): Boolean {
+        when (action) {
+            ServerConfigAction.ToggleDemo -> update { copy(demoExpanded = !ui.value.demoExpanded) }
+            ServerConfigAction.RetryDemo -> demoStream.retry()
+            is ServerConfigAction.Use -> findServer(action.id)?.let { use(it, offerAfter = null) }
+            is ServerConfigAction.TryAs -> tryAs(action.instanceId, action.role)
+            ServerConfigAction.ConfirmSwitch -> confirmSwitch()
+            ServerConfigAction.DismissDialog -> update { copy(dialog = null, pendingSwitch = null) }
+            ServerConfigAction.OpenSyncAndDrafts -> {
+                update { copy(dialog = null, pendingSwitch = null) }
+                sendEvent(ServerConfigEvent.OpenSyncAndDrafts)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleForm(action: ServerConfigAction): Boolean {
+        when (action) {
+            ServerConfigAction.AddServer -> update { copy(form = ServerFormState()) }
+            is ServerConfigAction.ViewDemo -> demo.value.dataOrEmpty().firstOrNull { it.id == action.id }
+                ?.let { instance -> update { copy(form = ServerFormState.fromDemo(instance)) } }
+            is ServerConfigAction.EditServer -> own.value.firstOrNull { it.id == action.id }?.let { server ->
+                update { copy(form = ServerFormState.editing(server)) }
+            }
+            ServerConfigAction.CloseForm -> update { copy(form = null) }
+            ServerConfigAction.ToggleAdvanced -> update { copy(form = form?.copy(advanced = !form.advanced)) }
+            ServerConfigAction.AcknowledgeHttp -> update { copy(form = form?.copy(httpAcknowledged = true)) }
+            ServerConfigAction.TestConnection -> state.form?.let(::testConnection)
+            ServerConfigAction.SaveServer -> state.form?.let(::saveServer)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleDelete(action: ServerConfigAction) {
+        when (action) {
+            is ServerConfigAction.RequestDelete -> own.value.firstOrNull { it.id == action.id }
+                ?.takeIf { ui.value.canDelete(it) }
+                ?.let { update { copy(dialog = ServerDialog.DeleteConfirm(it.id, it.name)) } }
+            ServerConfigAction.ConfirmDelete -> confirmDelete()
+            else -> Unit
         }
     }
 
-    private fun edit(mutate: ServerConfig.() -> ServerConfig) = replace(form.value.config.mutate())
-
-    private fun replace(config: ServerConfig) {
-        mutableStateFlow.value = state.copy(draft = config, failures = validate(config))
+    private fun update(change: ServerConfigEdits.() -> ServerConfigEdits) {
+        mutableStateFlow.value = state.change()
     }
 
-    private fun submit(confirmed: Boolean) {
-        mutableStateFlow.value = state.copy(confirmingSwitch = false)
-        val saved = stored.value
-        // Nothing loaded and nothing typed: the fields hold a placeholder, not the user's config.
-        val config = state.draft ?: saved
-        if (config != null && isValid(config)) {
-            val switching = saved != null && saved != config
-            // A signed-in officer changing server loses the session (it belongs to the old server) —
-            // ask first. Signed out (from sign-in) there is nothing to lose: save directly.
-            if (switching && signedIn && !confirmed) {
-                mutableStateFlow.value = state.copy(confirmingSwitch = true)
-            } else {
-                save(config, switching)
+    // Any edit invalidates the last test: Save needs a pass for exactly the values being saved.
+    private fun editForm(change: ServerFormState.() -> ServerFormState) =
+        update { copy(form = form?.change()?.copy(result = null, testedFor = null)) }
+
+    private fun findServer(id: String): ServerInstance? =
+        (own.value + demo.value.dataOrEmpty()).firstOrNull { it.id == id }
+
+    private fun use(server: ServerInstance, offerAfter: String?) {
+        if (!online.value) return
+        val inUse = stored.value
+        when {
+            // Use on the server already in use changes nothing; a demo login on it (offerAfter) is a change of user.
+            inUse != null && inUse.sameServerAs(server.config) && signedInAs.value != null && offerAfter == null -> Unit
+            signedInAs.value == null -> apply(server, offerAfter, signOut = false)
+            waiting.value > 0 -> update { copy(dialog = ServerDialog.SwitchBlocked(waiting.value)) }
+            else -> update {
+                copy(
+                    dialog = ServerDialog.SwitchConfirm(server.name),
+                    pendingSwitch = PendingSwitch(server.id, offerAfter),
+                )
             }
         }
     }
 
-    private fun isValid(config: ServerConfig): Boolean {
-        val failures = validate(config)
-        if (failures.isNotEmpty()) {
-            // Re-publish so a user who never touched a field still sees why submit refused.
-            mutableStateFlow.value = state.copy(failures = failures)
-            sendEvent(ServerConfigEvent.Invalid)
-        }
-        return failures.isEmpty()
+    private fun tryAs(instanceId: String, role: String) {
+        val instance = demo.value.dataOrEmpty().firstOrNull { it.id == instanceId } ?: return
+        use(instance, offerAfter = role)
     }
 
-    private fun save(config: ServerConfig, switching: Boolean) {
+    private fun confirmSwitch() {
+        val pending = state.pendingSwitch ?: return
+        update { copy(dialog = null, pendingSwitch = null) }
+        findServer(pending.serverId)?.let { apply(it, pending.offerRole, signOut = true) }
+    }
+
+    private fun apply(server: ServerInstance, offerRole: String?, signOut: Boolean) {
         viewModelScope.launch {
-            when (repository.updateServerConfig(config)) {
-                is MutationResult.Failed -> sendEvent(ServerConfigEvent.SaveFailed)
-                else -> {
-                    if (switching) auth.signOut(clearLocalData = false)
-                    sendEvent(ServerConfigEvent.Saved)
-                }
+            if (signOut) auth.signOut(clearLocalData = false)
+            if (repository.updateServerConfig(server.config) is MutationResult.Failed) {
+                sendEvent(ServerConfigEvent.SaveFailed)
+                return@launch
+            }
+            val offered = offerRole?.let { role -> server.demoAccounts.firstOrNull { it.role == role } }
+            if (offered != null) {
+                prefill.offer(offered)
+                sendEvent(ServerConfigEvent.ReturnToSignIn)
+            } else {
+                sendEvent(ServerConfigEvent.NowUsing(server.name))
             }
         }
     }
 
-    /**
-     * Every field's failure, keyed by field.
-     *
-     * A map rather than five properties: the screen needs per-field attribution, and submit needs to
-     * know whether ANY field is invalid. Both read the same computation, so the two cannot disagree —
-     * the original computed them in five independent flows and had no combined view at all.
-     */
-    private fun validate(config: ServerConfig): Map<ServerConfigField, ValidationFailure> = buildMap {
-        putFailure(ServerConfigField.Protocol, ServerConfigRules.protocol(config.protocol))
-        putFailure(ServerConfigField.EndPoint, ServerConfigRules.endpoint(config.endPoint))
-        putFailure(ServerConfigField.ApiPath, ServerConfigRules.apiPath(config.apiPath))
-        putFailure(ServerConfigField.Port, ServerConfigRules.port(config.port))
-        putFailure(ServerConfigField.Tenant, ServerConfigRules.tenant(config.tenant))
+    private fun testConnection(form: ServerFormState) {
+        val config = form.config()?.takeIf { form.copy(online = online.value).canTest } ?: return
+        // Not the server being edited, nor the demo these details came from — testing those is the point.
+        val others = own.value.filterNot { it.id == form.editingId } +
+            demo.value.dataOrEmpty().filterNot { it.id == form.demoId }
+        if (others.any { it.config.sameServerAs(config) }) {
+            update { copy(form = form.copy(result = ConnectionTestResult.Duplicate, testedFor = config)) }
+        } else {
+            update { copy(form = form.copy(testing = true, result = null)) }
+            viewModelScope.launch {
+                val result = repository.testConnection(config)
+                update { copy(form = this.form?.copy(testing = false, result = result, testedFor = config)) }
+            }
+        }
     }
 
-    private fun MutableMap<ServerConfigField, ValidationFailure>.putFailure(
-        field: ServerConfigField,
-        result: ValidationResult,
-    ) {
-        if (result is ValidationResult.Invalid) put(field, result.failure)
+    private fun saveServer(form: ServerFormState) {
+        val config = form.config()?.takeIf { form.canSave } ?: return
+        val server = ServerInstance(
+            id = form.editingId ?: Uuid.random().toString(),
+            name = form.name.trim(),
+            config = config,
+            testedAtMs = Clock.System.now().toEpochMilliseconds(),
+        )
+        viewModelScope.launch {
+            when (repository.saveOwnServer(server)) {
+                is MutationResult.Failed -> sendEvent(ServerConfigEvent.SaveFailed)
+                else -> update { copy(form = null) }
+            }
+        }
+    }
+
+    private fun confirmDelete() {
+        val dialog = state.dialog as? ServerDialog.DeleteConfirm ?: return
+        update { copy(dialog = null) }
+        viewModelScope.launch { repository.deleteOwnServer(dialog.id) }
     }
 }
 
-/** The five editable fields, so failures can be attributed to one. */
-enum class ServerConfigField {
-    /** `http` or `https`. */
-    Protocol,
+private fun List<ServerInstance>.nameOf(config: ServerConfig): String? =
+    firstOrNull { it.config.sameServerAs(config) }?.name
 
-    /** The server's host name or address. */
-    EndPoint,
+private fun <T> ScreenState<List<T>>.dataOrEmpty(): List<T> = (this as? ScreenState.Content<List<T>>)?.data.orEmpty()
 
-    /** The Fineract API path on the server (`/fineract-provider/api/v1`). */
-    ApiPath,
+/** What the officer has changed on this screen; the rest of [ServerConfigUiState] comes from the repositories. */
+data class ServerConfigEdits(
+    /** The officer's own choice for the demo section; null follows the default (open only with no own servers). */
+    val demoExpanded: Boolean? = null,
+    /** The Add / Edit server form, or null when closed. */
+    val form: ServerFormState? = null,
+    /** The dialog showing, if any. */
+    val dialog: ServerDialog? = null,
+    /** The switch waiting for the officer's confirmation. */
+    val pendingSwitch: PendingSwitch? = null,
+)
 
-    /** The TCP port. */
+/**
+ * A switch waiting for confirmation.
+ *
+ * @property serverId the server to switch to
+ * @property offerRole for "Try as {role}", the role whose published sign-in to hand to sign-in afterwards
+ */
+data class PendingSwitch(val serverId: String, val offerRole: String?)
+
+/** Everything the server configuration screen renders. */
+data class ServerConfigUiState(
+    /** The server requests go to now. */
+    val inUse: ServerConfig? = null,
+    /** Its name when it is a saved or demo server; null shows the host. */
+    val inUseName: String? = null,
+    /** Who is signed in, or null when nobody is. */
+    val signedInAs: String? = null,
+    /** The officer's own servers, oldest first. */
+    val own: List<ServerInstance> = emptyList(),
+    /** The published demo instances. */
+    val demo: ScreenState<List<ServerInstance>> = ScreenState.Loading,
+    /** When the demo list was last fetched. */
+    val demoUpdatedAt: Instant? = null,
+    /** Whether the demo section is open. */
+    val demoExpanded: Boolean = true,
+    /** No connection: testing and switching are disabled. */
+    val isOffline: Boolean = false,
+    /** The Add / Edit server form, or null. */
+    val form: ServerFormState? = null,
+    /** The dialog showing, if any. */
+    val dialog: ServerDialog? = null,
+) {
+    /** True when [server] is the server requests go to now. */
+    fun isInUse(server: ServerInstance): Boolean = inUse?.sameServerAs(server.config) == true
+
+    /** The server in use cannot be deleted while signed in to it. */
+    fun canDelete(server: ServerInstance): Boolean = !(isInUse(server) && signedInAs != null)
+}
+
+/** The Add / Edit server form (full screen on phones, a dialog from 600dp). */
+data class ServerFormState(
+    /** The server being edited, or null when adding. */
+    val editingId: String? = null,
+    /** The officer's label for the server. */
+    val name: String = "",
+    /** `https://host` (protocol + host). */
+    val address: String = "https://",
+    /** The Fineract tenant identifier. */
+    val tenant: String = "",
+    /** The port (Advanced). */
+    val port: String = DEFAULT_PORT,
+    /** The API path (Advanced). */
+    val apiPath: String = DEFAULT_API_PATH,
+    /** Whether the Advanced fields are shown. */
+    val advanced: Boolean = false,
+    /** The officer accepted that a plain-http server is not encrypted. */
+    val httpAcknowledged: Boolean = false,
+    /** A connection test is running. */
+    val testing: Boolean = false,
+    /** The last test's outcome for [testedFor]; null when untested since the last edit. */
+    val result: ConnectionTestResult? = null,
+    /** The values [result] was measured for. */
+    val testedFor: ServerConfig? = null,
+    /** Whether the device is online (set by the ViewModel). */
+    val online: Boolean = true,
+    /** The shared demo instance these details came from; saving keeps a copy as the officer's own server. */
+    val fromDemo: String? = null,
+    /** That demo instance's id, so its own details don't count as a duplicate. */
+    val demoId: String? = null,
+) {
+    /** The server these fields describe, or null while the address is not an http(s) URL. */
+    fun config(): ServerConfig? = serverConfigOf(address, tenant)?.let {
+        it.copy(port = port.trim(), apiPath = apiPath.trim())
+    }
+
+    /** Each invalid field and why. */
+    val failures: Map<ServerFormField, ValidationFailure?> get() = buildMap {
+        if (name.isBlank() || name.trim().length > NAME_MAX) put(ServerFormField.Name, null)
+        val parsed = config()
+        if (parsed == null) {
+            put(ServerFormField.Address, ValidationFailure.MalformedHostname)
+        } else {
+            invalid(ServerConfigRules.endpoint(parsed.endPoint))?.let { put(ServerFormField.Address, it) }
+        }
+        invalid(ServerConfigRules.tenant(tenant))?.let { put(ServerFormField.Tenant, it) }
+        invalid(ServerConfigRules.port(port))?.let { put(ServerFormField.Port, it) }
+        invalid(ServerConfigRules.apiPath(apiPath))?.let { put(ServerFormField.ApiPath, it) }
+    }
+
+    /** The address is plain http — allowed only after the warning is acknowledged. */
+    val showsHttpWarning: Boolean get() = address.trim().startsWith("http://")
+
+    /** Test connection can run. */
+    val canTest: Boolean get() = online && !testing && failures.isEmpty()
+
+    /** Save is offered only after a passing test for exactly these values. */
+    val canSave: Boolean
+        get() = !testing && failures.isEmpty() && result == ConnectionTestResult.Ok &&
+            testedFor == config() && (!showsHttpWarning || httpAcknowledged)
+
+    /** Fixtures and defaults. */
+    companion object {
+        /** The default HTTPS port. */
+        const val DEFAULT_PORT = "443"
+
+        /** Fineract's default API path. */
+        const val DEFAULT_API_PATH = "/fineract-provider/api/v1/"
+
+        /** The longest name the list shows on one line. */
+        const val NAME_MAX = 40
+
+        /** The Add form filled with a demo [instance]'s details, to see them or save an edited copy, untested. */
+        fun fromDemo(instance: ServerInstance) = ServerFormState(
+            name = instance.name,
+            address = "${instance.config.protocol}${instance.config.endPoint}",
+            tenant = instance.config.tenant,
+            port = instance.config.port,
+            apiPath = instance.config.apiPath,
+            fromDemo = instance.name,
+            demoId = instance.id,
+        )
+
+        /** The form filled with a saved [server], untested. */
+        fun editing(server: ServerInstance) = ServerFormState(
+            editingId = server.id,
+            name = server.name,
+            address = "${server.config.protocol}${server.config.endPoint}",
+            tenant = server.config.tenant,
+            port = server.config.port,
+            apiPath = server.config.apiPath,
+        )
+    }
+}
+
+private fun invalid(result: ValidationResult): ValidationFailure? = (result as? ValidationResult.Invalid)?.failure
+
+/** The form's fields, so a failure can be shown on its own field. */
+enum class ServerFormField {
+    /** The label. */
+    Name,
+
+    /** Protocol + host. */
+    Address,
+
+    /** The tenant. */
+    Tenant,
+
+    /** The port. */
     Port,
 
-    /** The Fineract tenant identifier. */
-    Tenant,
+    /** The API path. */
+    ApiPath,
 }
 
-/** What the server-config screen shows: the fields, their validation, the named servers and the live session. */
-data class ServerConfigState(
-    /** What the fields show — set by [ServerConfigViewModel.form]; read it from there. */
-    val config: ServerConfig = ServerConfig.LOCALHOST,
-    /** The officer's edits; null until a field is changed. */
-    val draft: ServerConfig? = null,
-    /** Why each invalid field fails validation; empty when every field is valid. */
-    val failures: Map<ServerConfigField, ValidationFailure> = emptyMap(),
-    /** The named servers to pick from — set by [ServerConfigViewModel.form]. */
-    val instances: List<ServerInstance> = emptyList(),
-    /** A signed-in officer asked to save a different server; the screen confirms the sign-out. */
-    val confirmingSwitch: Boolean = false,
+/** The dialogs this screen shows. */
+sealed interface ServerDialog {
     /**
-     * The server the current session is signed in to; null when nobody is signed in (sign-in's copy of this
-     * screen).
+     * Signed in and choosing another server: confirm signing out.
+     *
+     * @property target the server's name
      */
-    val live: ServerConfig? = null,
-    /** Who is signed in to [live]; null when nobody is. */
-    val liveUsername: String? = null,
-) {
-    /** The named instance the session runs on, or null for a custom server. */
-    val liveInstance: ServerInstance? get() = live?.let { instances.matching(it) }
+    data class SwitchConfirm(val target: String) : ServerDialog
 
-    /** True when no field fails validation. */
-    val isValid: Boolean get() = failures.isEmpty()
+    /**
+     * Signed in with changes waiting to sync: the switch is refused.
+     *
+     * @property waiting how many changes wait
+     */
+    data class SwitchBlocked(val waiting: Int) : ServerDialog
 
-    /** The instance the fields match exactly, or null when the officer typed a custom server. */
-    val selectedInstance: ServerInstance? get() = instances.matching(config)
+    /**
+     * Delete a saved server after naming it.
+     *
+     * @property id the server's id
+     * @property name the server's name
+     */
+    data class DeleteConfirm(val id: String, val name: String) : ServerDialog
 }
 
-/** What the officer did on the server-config screen. */
+/** What the officer did on the server configuration screen. */
 sealed interface ServerConfigAction {
-    /**
-     * The protocol field changed.
-     *
-     * @property value the new text
-     */
-    data class ProtocolChanged(val value: String) : ServerConfigAction
+    /** Open or close the demo instances section. */
+    data object ToggleDemo : ServerConfigAction
+
+    /** Fetch the demo instance list again. */
+    data object RetryDemo : ServerConfigAction
 
     /**
-     * The end-point (host) field changed.
+     * Use a saved or demo server.
      *
-     * @property value the new text
+     * @property id the server's id
      */
-    data class EndPointChanged(val value: String) : ServerConfigAction
+    data class Use(val id: String) : ServerConfigAction
 
     /**
-     * The API-path field changed.
+     * Try a demo instance as one of its published roles.
      *
-     * @property value the new text
+     * @property instanceId the demo instance
+     * @property role the role to sign in as
      */
-    data class ApiPathChanged(val value: String) : ServerConfigAction
+    data class TryAs(val instanceId: String, val role: String) : ServerConfigAction
+
+    /** Confirm signing out to switch. */
+    data object ConfirmSwitch : ServerConfigAction
+
+    /** Close the dialog without changing anything. */
+    data object DismissDialog : ServerConfigAction
+
+    /** Leave for Sync & Drafts from the blocked-switch dialog. */
+    data object OpenSyncAndDrafts : ServerConfigAction
+
+    /** Open the Add server form. */
+    data object AddServer : ServerConfigAction
 
     /**
-     * The port field changed.
+     * A demo instance's row: its details in the Add form, to look at or save an edited copy as the officer's own.
+     *
+     * @property id the demo instance
+     */
+    data class ViewDemo(val id: String) : ServerConfigAction
+
+    /**
+     * Open the form filled with a saved server.
+     *
+     * @property id the server's id
+     */
+    data class EditServer(val id: String) : ServerConfigAction
+
+    /** Close the form without saving. */
+    data object CloseForm : ServerConfigAction
+
+    /**
+     * The name field changed.
      *
      * @property value the new text
      */
-    data class PortChanged(val value: String) : ServerConfigAction
+    data class FormName(val value: String) : ServerConfigAction
+
+    /**
+     * The address field changed.
+     *
+     * @property value the new text
+     */
+    data class FormAddress(val value: String) : ServerConfigAction
 
     /**
      * The tenant field changed.
      *
      * @property value the new text
      */
-    data class TenantChanged(val value: String) : ServerConfigAction
+    data class FormTenant(val value: String) : ServerConfigAction
 
     /**
-     * Fill every field from a named instance. Replaces the original's "Use default config" and the
-     * port's "Use localhost" buttons — both are now instances, beside the demo servers.
+     * The port field changed.
      *
-     * @property id the chosen instance's id
+     * @property value the new text
      */
-    data class InstanceSelected(val id: String) : ServerConfigAction
+    data class FormPort(val value: String) : ServerConfigAction
 
-    /** Save the fields as the server to use. */
-    data object Submit : ServerConfigAction
+    /**
+     * The API path field changed.
+     *
+     * @property value the new text
+     */
+    data class FormApiPath(val value: String) : ServerConfigAction
 
-    /** The officer confirmed signing out to switch server. */
-    data object SwitchConfirmed : ServerConfigAction
+    /** Show or hide the Advanced fields. */
+    data object ToggleAdvanced : ServerConfigAction
 
-    /** The officer kept the current server instead of signing out. */
-    data object SwitchCancelled : ServerConfigAction
+    /** Accept the plain-http warning. */
+    data object AcknowledgeHttp : ServerConfigAction
 
-    /** Re-fetch the instance list after a failed load. */
-    data object RetryInstances : ServerConfigAction
+    /** Run Test connection. */
+    data object TestConnection : ServerConfigAction
+
+    /** Save the tested server. */
+    data object SaveServer : ServerConfigAction
+
+    /**
+     * Ask to delete a saved server.
+     *
+     * @property id the server's id
+     */
+    data class RequestDelete(val id: String) : ServerConfigAction
+
+    /** Delete the server named in the dialog. */
+    data object ConfirmDelete : ServerConfigAction
 }
 
-/** One-off effects of the server-config screen, for the screen to act on. */
+/** One-off effects of the server configuration screen. */
 sealed interface ServerConfigEvent {
-    /** The server was saved. */
-    data object Saved : ServerConfigEvent
+    /** Go back to sign-in — its form now holds the chosen role's published sign-in. */
+    data object ReturnToSignIn : ServerConfigEvent
 
-    /** Save was pressed with an invalid field; nothing was written. */
-    data object Invalid : ServerConfigEvent
+    /** Open Sync & Drafts. */
+    data object OpenSyncAndDrafts : ServerConfigEvent
 
-    /** The write itself failed. Reported, not swallowed: the screen must not claim it was saved. */
+    /**
+     * Requests now go to this server.
+     *
+     * @property name the server's name
+     */
+    data class NowUsing(val name: String) : ServerConfigEvent
+
+    /** A write failed; nothing changed. */
     data object SaveFailed : ServerConfigEvent
 }

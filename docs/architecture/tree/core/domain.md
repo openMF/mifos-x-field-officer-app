@@ -27,16 +27,16 @@ sealed interface ValidationFailure
 ```
 Why a value failed validation — a TYPED reason, never a message. The screen maps a failure to a localized string; the rule does not.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:398</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt:360</code></summary>
 
 ```kotlin
-    onChange: (String) -> Unit,
-    label: String,
-    failure: ValidationFailure?,
-    tag: String,
-    keyboardType: KeyboardType = KeyboardType.Text,
-) {
-    AppOutlinedTextField(
+
+    /** Each invalid field and why. */
+    val failures: Map<ServerFormField, ValidationFailure?> get() = buildMap {
+        if (name.isBlank() || name.trim().length > NAME_MAX) put(ServerFormField.Name, null)
+        val parsed = config()
+        if (parsed == null) {
+            put(ServerFormField.Address, ValidationFailure.MalformedHostname)
 ```
 
 </details>
@@ -46,16 +46,16 @@ sealed interface ValidationResult
 ```
 The outcome of one rule.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt:193</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt:418</code></summary>
 
 ```kotlin
-    private fun MutableMap<ServerConfigField, ValidationFailure>.putFailure(
-        field: ServerConfigField,
-        result: ValidationResult,
-    ) {
-        if (result is ValidationResult.Invalid) put(field, result.failure)
-    }
 }
+
+private fun invalid(result: ValidationResult): ValidationFailure? = (result as? ValidationResult.Invalid)?.failure
+
+/** The form's fields, so a failure can be shown on its own field. */
+enum class ServerFormField {
+    /** The label. */
 ```
 
 </details>
@@ -72,16 +72,16 @@ object CredentialRules
 ```
 Sign-in credential rules.
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:258</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:378</code></summary>
 
 ```kotlin
-
-    private fun validate(username: String, password: String): SignInError? = when {
-        CredentialRules.username(username) is ValidationResult.Invalid -> SignInError.UsernameTooShort
-        CredentialRules.password(password) is ValidationResult.Invalid -> SignInError.PasswordTooShort
-        else -> null
-    }
-}
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                error = if (usernameInvalid) {
+                    stringResource(Res.string.feature_signin_error_username_length, CredentialRules.MIN_USERNAME_LENGTH)
+                } else {
+                    null
+                },
+                errorIconDescription = stringResource(Res.string.feature_signin_cd_username_error),
 ```
 
 </details>
@@ -96,16 +96,16 @@ object ServerConfigRules
 ```
 Fineract server-configuration rules — the five fields the server-config screen edits.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt:184</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt:366</code></summary>
 
 ```kotlin
-     */
-    private fun validate(config: ServerConfig): Map<ServerConfigField, ValidationFailure> = buildMap {
-        putFailure(ServerConfigField.Protocol, ServerConfigRules.protocol(config.protocol))
-        putFailure(ServerConfigField.EndPoint, ServerConfigRules.endpoint(config.endPoint))
-        putFailure(ServerConfigField.ApiPath, ServerConfigRules.apiPath(config.apiPath))
-        putFailure(ServerConfigField.Port, ServerConfigRules.port(config.port))
-        putFailure(ServerConfigField.Tenant, ServerConfigRules.tenant(config.tenant))
+            put(ServerFormField.Address, ValidationFailure.MalformedHostname)
+        } else {
+            invalid(ServerConfigRules.endpoint(parsed.endPoint))?.let { put(ServerFormField.Address, it) }
+        }
+        invalid(ServerConfigRules.tenant(tenant))?.let { put(ServerFormField.Tenant, it) }
+        invalid(ServerConfigRules.port(port))?.let { put(ServerFormField.Port, it) }
+        invalid(ServerConfigRules.apiPath(apiPath))?.let { put(ServerFormField.ApiPath, it) }
 ```
 
 </details>

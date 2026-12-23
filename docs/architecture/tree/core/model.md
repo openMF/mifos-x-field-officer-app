@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 425 Kotlin files, 2 test files
+> **Measured:** 453 Kotlin files, 12 test files
 
 ## Principal types
 
-`Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`, `AddressDraftPayload`  …and 354 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 398 more
 
 <!-- scaffold:end -->
 
@@ -14,11 +14,364 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=a774c761f490f323f9186f3a60f77c6e170ab813 -->
+<!-- api-docs:begin module=core/model sha=d5f881560fb391d0cdafee6b230fd54a2978b78f -->
 ## API reference
 
-_Generated from `core/model` at tree `a774c761f490` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `d5f881560fb3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
+
+```kotlin
+class Access(private val granted: Set<String>)
+```
+What the signed-in user may do, as a set of yes/no questions.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:80</code></summary>
+
+```kotlin
+
+    /** What [access] holds, feature by feature. A feature with nothing allowed is left out. */
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+```
+
+</details>
+
+```kotlin
+data class FlowEntry(
+```
+One entry point of the app flow — a tab, a menu entry, a link between features or an action — and the permission it needs, named by its feature and action from `PermissionCatalogue`.
+
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/ui/ChargePermissions.kt:19</code></summary>
+
+```kotlin
+/** The permissions behind a charge list's add, edit and delete. [update] is null where Fineract has no edit. */
+internal data class ChargePermissions(
+    val create: FlowEntry,
+    val update: FlowEntry?,
+    val delete: FlowEntry,
+)
+```
+
+</details>
+
+```kotlin
+class GatedLink<T>(
+```
+A link from one feature to another, handed to a feature by the app shell: `open` runs it, and `entry` is the permission it needs.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/navigation/AllFeaturesNavigation.kt:32</code></summary>
+
+```kotlin
+data class AppFlowLinks(
+    /** A feature's own screen, where it has one outside the tabs. */
+    val opens: Map<AppFeature, GatedLink<() -> Unit>> = emptyMap(),
+)
+
+/** Opens All features. */
+fun NavController.navigateToAllFeatures() = navigate(AllFeaturesRoute)
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/access/AppPermission.kt`
+
+```kotlin
+data class AppPermission(
+```
+One row of the Fineract permission catalogue (`GET /v1/permissions`), in the server's own shape. `code` is kept as the server sends it rather than derived from `action` and `feature`: most codes are `ACTION_ENTITY`, but not all of them.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionCatalogueGenerated.kt:1281</code></summary>
+
+```kotlin
+
+/** Every server catalogue row with an entity, as the server lists them (mislabels corrected). */
+internal val GENERATED_PERMISSIONS: List<AppPermission> = listOf(
+    AppPermission(
+        grouping = PermissionGrouping.ACCOUNTING,
+        feature = AppFeature.ACCOUNTINGRULE,
+        action = UserAction.CREATE,
+```
+
+</details>
+
+```kotlin
+object PermissionCatalogue
+```
+The permission catalogue for every feature the app covers — the single source of truth for which (feature, action) pairs exist and which permission each needs. Generated from the server's catalogue; see `core/model/permission-catalogue/`.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:71</code></summary>
+
+```kotlin
+    val features: List<FeatureFlow> = buildList {
+        FEATURE_LABELS.forEach { (feature, labelled) -> add(flow(feature, labelled.first, labelled.second)) }
+        PermissionCatalogue.rows
+            .filter { it.grouping == PermissionGrouping.REPORT && it.feature != AppFeature.REPORT }
+            .map { it.feature }
+            .distinct()
+            .sortedBy { it.entityName.trim().lowercase() }
+```
+
+</details>
+
+- `val rows: List<AppPermission> = GENERATED_PERMISSIONS` — Every row, as the server lists them.
+- `fun find(feature: AppFeature, action: UserAction): AppPermission? = byPair[feature to action]` — The row for `action` on `feature`, or null when the server defines no such permission.
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionCatalogueGenerated.kt`
+
+```kotlin
+enum class PermissionGrouping(
+```
+A Fineract permission `grouping`, as `GET /v1/permissions` names it.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:72</code></summary>
+
+```kotlin
+        FEATURE_LABELS.forEach { (feature, labelled) -> add(flow(feature, labelled.first, labelled.second)) }
+        PermissionCatalogue.rows
+            .filter { it.grouping == PermissionGrouping.REPORT && it.feature != AppFeature.REPORT }
+            .map { it.feature }
+            .distinct()
+            .sortedBy { it.entityName.trim().lowercase() }
+            .forEach { add(flow(it, AppFlowArea.REPORTS, null)) }
+```
+
+</details>
+
+```kotlin
+enum class AppFeature(
+```
+A feature of the app: one Fineract permission `entityName`.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowArea.kt:386</code></summary>
+
+```kotlin
+
+/** Each field feature's area and label, in screen order. */
+internal val FEATURE_LABELS: Map<AppFeature, Pair<AppFlowArea, StringResource>> = mapOf(
+    AppFeature.CLIENT to Pair(
+        AppFlowArea.CLIENTS,
+        Res.string.app_flow_feature_client,
+    ),
+```
+
+</details>
+
+```kotlin
+enum class UserAction(
+```
+Something a user does to a feature: one Fineract permission `actionName`.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowArea.kt:958</code></summary>
+
+```kotlin
+
+/** Each action's label. */
+internal val ACTION_LABELS: Map<UserAction, StringResource> = mapOf(
+    UserAction.ACCEPTTRANSFER to Res.string.app_flow_action_accepttransfer,
+    UserAction.ACTIVATE to Res.string.app_flow_action_activate,
+    UserAction.ADJUST to Res.string.app_flow_action_adjust,
+    UserAction.ADJUSTBYDELTA to Res.string.app_flow_action_adjustbydelta,
+```
+
+</details>
+
+```kotlin
+enum class SpecialPermission(
+```
+A grant that spans every feature: a server row with no entity.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt:28</code></summary>
+
+```kotlin
+object PermissionRules {
+
+    private val ALL_FUNCTIONS = SpecialPermission.ALL_FUNCTIONS.code
+    private val ALL_FUNCTIONS_READ = SpecialPermission.ALL_FUNCTIONS_READ.code
+    private val CHECKER_SUPER_USER = SpecialPermission.CHECKER_SUPER_USER.code
+    private val REPORTING_SUPER_USER = SpecialPermission.REPORTING_SUPER_USER.code
+    private const val CHECKER_SUFFIX = "_CHECKER"
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/access/PermissionRules.kt`
+
+```kotlin
+object PermissionRules
+```
+How Fineract decides whether a permission list allows an action — the same rules the server applies, so the app hides exactly what the server would refuse: - an action needs its own code, or `ALL_FUNCTIONS`; - a READ also passes with `ALL_FUNCTIONS_READ`; - approving someone else's request (maker-checker) needs `<code>_CHECKER`, `CHECKER_SUPER_USER` or `ALL_FUNCTIONS` — the maker code alone is not enough. A (feature, action) pair the catalogue does not define is always denied. The only caller holding a real permission list is `core/data`'s access control; features ask it with a feature and an action and get a yes or no, never the list.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt:23</code></summary>
+
+```kotlin
+    /** True when the user may do [action] on [feature] (as the maker-checker checker when [asChecker]). */
+    fun isAllowed(feature: AppFeature, action: UserAction, asChecker: Boolean = false): Boolean =
+        PermissionRules.isAllowed(granted, feature, action, asChecker)
+
+    /** True when the user may use [entry]. */
+    fun isAllowed(entry: FlowEntry): Boolean = isAllowed(entry.feature, entry.action, entry.asChecker)
+```
+
+</details>
+
+- `fun isAllowed(` — True when `granted` allows `action` on `feature` (as the checker when `asChecker`).
+- `val permission = PermissionCatalogue.find(feature, action) ?: return false`
+- `fun canView(granted: Set<String>, feature: AppFeature): Boolean =` — True when `granted` lets the user see `feature` at all: its READ permission. A feature the server gives no READ permission is not gated on reading.
+- `fun hasAnyCheckerRight(granted: Set<String>): Boolean =` — True when `granted` can approve at least one kind of maker-checker request.
+- `fun canRunReports(granted: Set<String>): Boolean =` — True when `granted` can run reports: `READ_REPORT` plus at least one report to read (report permissions are `READ_<report name>`, the only codes with a space) or `REPORTING_SUPER_USER`.
+- `fun canCheck(granted: Set<String>, actionName: String, entityName: String): Boolean =` — True when `granted` may approve, reject or delete someone else's maker-checker command `actionName` on `entityName`: its `<ACTION>_<ENTITY>_CHECKER`, `CHECKER_SUPER_USER` or `ALL_FUNCTIONS` — the same rule the server applies to `makercheckers`.
+- `fun canRunReport(granted: Set<String>, reportName: String): Boolean =` — True when `granted` may run the report `reportName`: its own `READ_<report name>` (the report's catalogue row, or the same code for a report this server added), `REPORTING_SUPER_USER`, or a grant on every function.
+- `fun isAllowedOnDataTable(granted: Set<String>, tableName: String, action: UserAction): Boolean = when` — True when `granted` allows `action` on the data table `tableName`. Fineract creates `<ACTION>_<table>` for every registered data table, so these codes differ per server and are not in the catalogue.
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/access/ProductScope.kt`
+
+```kotlin
+enum class ScopeStatus
+```
+What the app does about one catalogue permission — the product scope list, at run time.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:33</code></summary>
+
+```kotlin
+    val label: StringResource?,
+    /** Its actions, each with what the app does about it. */
+    val actions: List<Pair<UserAction, ScopeStatus>>,
+) {
+    /** A report's own name, as the server lists it. */
+    val serverName: String get() = feature.entityName.trim()
+}
+```
+
+</details>
+
+```kotlin
+data class ScopeEntry(
+```
+One catalogue permission's status, and the ticket or note behind it.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/access/ProductScopeGenerated.kt:15</code></summary>
+
+```kotlin
+
+/** Every catalogue permission's status (SCOPE.md). */
+internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
+    ScopeEntry(
+        AppFeature.ACCOUNTINGRULE,
+        UserAction.CREATE,
+        ScopeStatus.NOT_IN_APP,
+```
+
+</details>
+
+```kotlin
+object ProductScope
+```
+The product scope list of `core/model/permission-catalogue/SCOPE.md`, at run time: every catalogue permission with its `ScopeStatus`.
+
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:102</code></summary>
+
+```kotlin
+        area = area,
+        label = label,
+        actions = ProductScope.entries.filter { it.feature == feature }.map { it.action to it.status },
+    )
+
+    /**
+     * Reports: the Reports entry is running one (`READ_REPORT` alone shows an empty list), and each
+```
+
+</details>
+
+- `val entries: List<ScopeEntry> = GENERATED_SCOPE` — One entry per catalogue permission.
+- `fun status(feature: AppFeature, action: UserAction): ScopeStatus? = byPair[feature to action]?.status` — The status of `action` on `feature`; null for a pair the catalogue does not define.
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/applock/AppLock.kt`
+
+```kotlin
+enum class AutoLockTimer(val millis: Long)
+```
+How long the app may sit unused before it locks (Settings › Security, FR-LOCK-05).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockPreviews.kt:43</code></summary>
+
+```kotlin
+    biometricAvailable = true,
+    biometricEnabled = true,
+    autoLock = AutoLockTimer.M1,
+    maxAutoLock = AutoLockTimer.M1,
+)
+
+@Composable
+```
+
+</details>
+
+```kotlin
+object AppLockPolicy
+```
+The institution's app-lock policy (FR-LOCK-05/06). A stricter policy wins over the officer's choice.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockState.kt:103</code></summary>
+
+```kotlin
+    val step: LockStep,
+    val entered: Int = 0,
+    val length: Int = AppLockPolicy.DEFAULT_PASSCODE_LENGTH,
+    val message: PadMessage? = null,
+    val shake: Int = 0,
+    val officer: Officer = Officer(),
+    val method: BiometricMethod = BiometricMethod.FINGERPRINT,
+```
+
+</details>
+
+- `val MAX_AUTO_LOCK: AutoLockTimer = AutoLockTimer.M5` — The longest auto-lock timer an officer may choose.
+- `const val MAX_ATTEMPTS: Int = 5` — Wrong passcodes that sign the officer out (SecurityPolicy.lockAfterFailedAttempts).
+- `val PASSCODE_LENGTHS: List<Int> = listOf(4, 6, 8)` — The passcode lengths an officer may choose from when creating one.
+- `const val DEFAULT_PASSCODE_LENGTH: Int = 4` — The length offered first, and assumed when none is stored.
+- `const val BACKGROUND_LOCK_MILLIS: Long = 5_000L` — Time in the background after which the app locks on return, whatever the timer says.
+
+```kotlin
+data class AppLockSettings(
+```
+The app lock's stored settings. The passcode itself is never here — only whether one is set.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockRepository.kt:46</code></summary>
+
+```kotlin
+) {
+    /** The current settings. */
+    val settings: StateFlow<AppLockSettings> = store.settings
+
+    /** Stores [digits] as a new salted hash; the digits themselves are never stored (MIFOSAC-718). */
+    fun setPasscode(digits: String) {
+        store.setPasscode(hasher.hash(digits), length = digits.length)
+```
+
+</details>
+
+```kotlin
+data class PasscodeRecord(val hash: String, val salt: String)
+```
+A stored passcode: a salted, stretched hash (MIFOSAC-718). The digits are never stored.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/PasscodeHasher.kt:32</code></summary>
+
+```kotlin
+
+    /** A new record for [digits] with a fresh salt. */
+    fun hash(digits: String): PasscodeRecord {
+        val salt = randomBytes(SALT_BYTES).toByteString()
+        return PasscodeRecord(hash = derive(digits, salt).hex(), salt = salt.hex())
+    }
+```
+
+</details>
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/auth/ChangePasswordRequest.kt`
 
@@ -27,16 +380,16 @@ data class ChangePasswordRequest(
 ```
 `POST users/{userId}/pwd` — the signed-in user changes their own password. The server checks the policy AND that the two match (measured on the gateway 2026-10-27), so the screen's own match check only saves a round trip.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:93</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:125</code></summary>
 
 ```kotlin
-        val changed = gateway.command(
+        val result = gateway.command(
             CommandSpec(
                 payload = ChangePasswordRequest(password = newPassword, repeatPassword = repeatPassword),
-                endpoint = { authApi.changePassword(userId = user.userId, request = it) },
-            ),
-            policy = MutationPolicy.OnlineRequired,
-        )
+                endpoint = {
+                    authApi.changePassword(userId = user.userId, request = it)
+                    changed = true
+                    authApi.authenticate(PostAuthenticationRequest(password = newPassword, username = username))
 ```
 
 </details>
@@ -48,10 +401,10 @@ data class PostAuthenticationRequest(
 ```
 PostAuthenticationRequest
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:135</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:122</code></summary>
 
 ```kotlin
-        mutableStateFlow.value = state.copy(isSubmitting = true, error = null)
+        mutableStateFlow.value = state.copy(isSubmitting = true, error = null, showSignedOutNotice = false)
         viewModelScope.launch {
             when (val result = auth.authenticate(PostAuthenticationRequest(username = username, password = password))) {
                 is MutationResult.Applied -> onAuthenticated(result.value)
@@ -69,7 +422,7 @@ data class PostAuthenticationResponse(
 ```
 PostAuthenticationResponse
 
-<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:204</code></summary>
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInViewModel.kt:151</code></summary>
 
 ```kotlin
      * a successful CALL is not a successful LOGIN — the flag has to be checked explicitly.
@@ -111,16 +464,16 @@ data class CenterAccounts(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `CenterAccounts`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:100</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:107</code></summary>
 
 ```kotlin
-internal class EntityStores(
+    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
     val centre: Store<Int, CenterWithAssociations>,
-    val centreAccounts: Store<Int, CenterAccounts>,
-    val centreItem: MutableStore<Int, Center>,
-    val group: Store<Int, GroupWithAssociations>,
-    val groupRow: Store<Int, Group>,
-    val groupAccounts: Store<Int, GroupAccounts>,
+    @FromStore(AppStoreIds.CenterGetCenterAccounts) val centreAccounts: Store<Int, CenterAccounts>,
+    @FromStore(AppStoreIds.CenterItem) val centreItem: MutableStore<Int, Center>,
+    @FromStore(AppStoreIds.CenterGetCentrePinpointLocations) val centreLocation: Store<Int, List<CentreLocation>>,
+    @FromStore(AppStoreIds.GroupGetGroupWithAssociations) val group: Store<Int, GroupWithAssociations>,
+    @FromStore(AppStoreIds.GroupGetGroup) val groupRow: Store<Int, Group>,
 ```
 
 </details>
@@ -153,7 +506,7 @@ data class CenterPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `CenterPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:278</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:302</code></summary>
 
 ```kotlin
     ) = error("not used by these tests")
@@ -188,6 +541,46 @@ GENERATED twin — what every layer above `core/store` sees of `core/database`'s
 
 </details>
 
+### `core/model/src/commonMain/kotlin/kpt/core/model/center/CentreLocation.kt`
+
+```kotlin
+data class GeoPoint(val latitude: Double, val longitude: Double)
+```
+A point on the earth, in degrees.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:75</code></summary>
+
+```kotlin
+        val due: List<Money>,
+        val clients: Int?,
+        val place: GeoPoint? = null,
+    ) : NextStop
+
+    /**
+     * No meeting today (state no_meetings).
+```
+
+</details>
+
+```kotlin
+data class CentreLocation(
+```
+One row of the `centre_pinpoint_location` datatable (apptable `m_center`, multi-row) — a centre's saved meeting place: `place_id`, `place_address`, `latitude`, `longitude`, the client pinpoint table's columns.
+
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:70</code></summary>
+
+```kotlin
+        screenDataStreamForTesting(summaryState)
+
+    val locationState = MutableStateFlow<ScreenState<List<CentreLocation>>>(ScreenState.Content(emptyList()))
+
+    override fun centreLocationStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CentreLocation>> =
+        screenDataStreamForTesting(locationState)
+}
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/center/PostCentersCenterIdRequest.kt`
 
 ```kotlin
@@ -195,7 +588,7 @@ data class PostCentersCenterIdRequest(
 ```
 PostCentersCenterIdRequest
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:264</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:288</code></summary>
 
 ```kotlin
     override suspend fun activate2(
@@ -362,7 +755,7 @@ data class Client(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:228</code></summary>
 
 ```kotlin
         ActivateResult.Succeeded -> stringResource(
@@ -524,16 +917,16 @@ data class ClientStatus(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientStatusEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/applynew/ClientApplyNewViewModel.kt:103</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:30</code></summary>
 
 ```kotlin
- */
-internal fun Client.canApplyForNewAccount(): Boolean =
-    status?.value == ClientStatus.STATUS_ACTIVE
 
-internal sealed interface ClientApplyNewEvent {
-    data object NavigateBack : ClientApplyNewEvent
-    data class OpenApplication(val item: ApplyNewItem, val clientId: Int) : ClientApplyNewEvent
+// i18n:skip — preview fixtures
+private fun status(state: String) = ClientStatus(code = "groupingStatusType.$state", value = state)
+
+// i18n:skip — preview fixtures
+internal val previewCenters = listOf(
+    Center(
 ```
 
 </details>
@@ -604,15 +997,16 @@ data class ClientsAttendance(
 ```
 One client's attendance on a collection sheet.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/collectionsheet/CollectionSheetPayload.kt:35</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:96</code></summary>
 
 ```kotlin
-
-    /** The attendance recorded for each client. */
-    var clientsAttendance: MutableList<ClientsAttendance> = ArrayList(),
-
-    /** The pattern Fineract parses this request's dates with (e.g. `dd MMMM yyyy`). */
-    var dateFormat: String = ApiDateFormatter.DATE_FORMAT,
+        val bulk = send.map { it.toBulk() }
+        val attendance = draft.attendance.map {
+            ClientsAttendance(attendanceType = it.attendanceTypeId, clientId = it.clientId)
+        }
+        val result = when (draft.kind) {
+            RunKind.INDIVIDUAL -> saveIndividualCollectionSheet(
+                draft.individualRequest(),
 ```
 
 </details>
@@ -810,16 +1204,16 @@ data class Savings(
 ```
 Created by nellyk on 2/19/2016.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:58</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:468</code></summary>
 
 ```kotlin
-    listOf(
-        MeetingToday(centerId = 10, name = "Centro Arin", groups = 3, time = "09:30"),
-        MeetingToday(centerId = 18, name = "Arin Savings", groups = 2, time = "14:00"),
-    ),
-)
-
-private val demoPortfolio = HomeCard.Portfolio(
+        AppFlowArea.GROUPS -> Icons.Outlined.Groups
+        AppFlowArea.LOANS -> Icons.Outlined.AccountBalance
+        AppFlowArea.SAVINGS -> Icons.Outlined.Savings
+        AppFlowArea.SHARES -> Icons.Outlined.PieChart
+        AppFlowArea.COLLECTIONS -> Icons.Outlined.EventNote
+        AppFlowArea.RECORDS -> Icons.Outlined.Description
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
 ```
 
 </details>
@@ -894,28 +1288,125 @@ data class ClientCollectionSheet(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientCollectionSheet`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:33</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:308</code></summary>
 
 ```kotlin
-private val previewSheet = IndividualCollectionSheet(
-    clients = arrayListOf(
-        ClientCollectionSheet(
-            clientId = 1,
-            clientName = "Asha Rahman",
-            loans = arrayListOf(
-                LoanCollectionSheet(
+}
+
+private fun List<kpt.core.model.collectionsheet.ClientCollectionSheet>.toPeople() = mapNotNull { c ->
+    val loans = c.loans.orEmpty().filter { it.amountDue > 0.0 }.map { it.toLoanDue() }
+    if (loans.isEmpty()) null else PersonDue(c.clientId, c.clientName.orEmpty().toNameCase(), loans)
+}
 ```
 
 </details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/collectionsheet/CollectionRunDraft.kt`
+
+```kotlin
+enum class RunKind
+```
+Which Fineract collection sheet a run saves through.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/navigation/CollectionSheetNavigation.kt:80</code></summary>
+
+```kotlin
+/** The run a route opens. */
+fun CollectionRunRoute.toArgs() = RunArgs(
+    request = RunRequest(RunKind.valueOf(kind), id, calendarId, officeId, staffId, date, place),
+    focusClientId = focusClientId,
+)
+
+/** The route that opens [args]. */
+```
+
+</details>
+
+```kotlin
+data class RunRepayment(
+```
+One loan's repayment in a run, as the officer recorded it.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunModels.kt:45</code></summary>
+
+```kotlin
+    /** The saved form of this run. */
+    fun draft(
+        repayments: List<RunRepayment>,
+        attendance: List<RunAttendance>,
+        key: String,
+        notPaid: List<RunRepayment> = emptyList(),
+    ) = CollectionRunDraft(
+```
+
+</details>
+
+```kotlin
+data class RunAttendance(val clientId: Int, val attendanceTypeId: Int)
+```
+A person's attendance at a meeting.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunModels.kt:46</code></summary>
+
+```kotlin
+    fun draft(
+        repayments: List<RunRepayment>,
+        attendance: List<RunAttendance>,
+        key: String,
+        notPaid: List<RunRepayment> = emptyList(),
+    ) = CollectionRunDraft(
+        kind = kind,
+```
+
+</details>
+
+```kotlin
+data class CollectionRunDraft(
+```
+A collection run, as saved: sent to the server at once, and kept on the phone (the outbox) only when the network fails. Self-contained so a late send needs nothing but this payload.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunModels.kt:49</code></summary>
+
+```kotlin
+        key: String,
+        notPaid: List<RunRepayment> = emptyList(),
+    ) = CollectionRunDraft(
+        kind = kind,
+        groupOrCentreId = id,
+        calendarId = calendarId,
+        officeId = officeId,
+```
+
+</details>
+
+```kotlin
+data class CollectionRunResult(val posted: Int, val dropped: List<RunRepayment> = emptyList())
+```
+What a send did.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectPreviews.kt:186</code></summary>
+
+```kotlin
+@Composable
+internal fun CollectSentPreview() =
+    Run(partlyDone.copy(stage = RunStage.DONE, outcome = RunOutcome.Sent(CollectionRunResult(posted = 3))))
+```
+
+</details>
+
+```kotlin
+fun CollectionRunDraft.stillDue(currentDue: Map<Int, Double>?): Pair<List<RunRepayment>, List<RunRepayment>>
+```
+The repayments of `draft` still owed according to `currentDue` (loanId → amount the server says is due now). A loan missing from `currentDue` is no longer due and is dropped; with no current sheet at all (`currentDue` null, e.g.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/collectionsheet/CollectionSheetPayload.kt`
 
 ```kotlin
 data class CollectionSheetPayload(
 ```
-Created by Tarun on 31-07-17.
+_No KDoc at source._
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:270</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:294</code></summary>
 
 ```kotlin
     override suspend fun saveCollectionSheet(
@@ -936,16 +1427,16 @@ data class CollectionSheetResponse(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `CollectionSheetResponse`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetRepository.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:130</code></summary>
 
 ```kotlin
-
-    /** Generates a centre's productive collection sheet, or null when there is none. */
-    suspend fun productiveSheet(centerId: Int, request: CollectionSheetRequestPayload): CollectionSheetResponse?
-
-    /** Generates a group's collection sheet, or null when there is none. */
-    suspend fun groupCollectionSheet(groupId: Int, request: CollectionSheetRequestPayload): CollectionSheetResponse?
-}
+                    copy(
+                        sheet = sheet.fold(
+                            onSuccess = { ScreenState.Content((it ?: CollectionSheetResponse()).toRunSheet()) },
+                            onFailure = { ScreenState.Error(it) },
+                        ),
+                    )
+                }
 ```
 
 </details>
@@ -957,15 +1448,16 @@ data class GroupCollectionSheet(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupCollectionSheet`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/collectionsheet/entity/CollectionSheetResponse.kt:29</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:210</code></summary>
 
 ```kotlin
-
-    /** The groups. */
-    var groups: List<GroupCollectionSheet> = ArrayList(),
-
-    /** The loan products the sheet covers. */
-    var loanProducts: List<kpt.core.model.objects.organisations.LoanProducts> = ArrayList(),
+        val sheet = CollectionSheetResponse(
+            groups = listOf(
+                GroupCollectionSheet(
+                    clients = mutableListOf(
+                        ClientCollectionSheet(clientId = 5, loans = arrayListOf(loanDue(1200.0))),
+                        ClientCollectionSheet(clientId = 6, loans = arrayListOf(loanDue(800.0))),
+                        ClientCollectionSheet(clientId = 7, loans = arrayListOf(loanDue(0.0))),
 ```
 
 </details>
@@ -977,16 +1469,16 @@ data class IndividualCollectionSheet(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `IndividualCollectionSheet`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:31</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:106</code></summary>
 
 ```kotlin
-
-// i18n:skip — preview fixtures
-private val previewSheet = IndividualCollectionSheet(
-    clients = arrayListOf(
-        ClientCollectionSheet(
-            clientId = 1,
-            clientName = "Asha Rahman",
+                        sheet = when (s) {
+                            is ScreenState.Content -> ScreenState.Content(s.data.toRunSheet(), s.fetchedAt)
+                            ScreenState.Empty -> ScreenState.Content(IndividualCollectionSheet().toRunSheet())
+                            else -> s.withoutData()
+                        },
+                    )
+                }
 ```
 
 </details>
@@ -996,18 +1488,18 @@ private val previewSheet = IndividualCollectionSheet(
 ```kotlin
 data class IndividualCollectionSheetPayload(
 ```
-Created by Tarun on 11-07-2017.
+_No KDoc at source._
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsViewModel.kt:137</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetCommandRepository.kt:45</code></summary>
 
 ```kotlin
-        if (state.isSubmitting) return
-        mutableStateFlow.value = state.copy(isSubmitting = true)
-        val payload = IndividualCollectionSheetPayload(
-            bulkRepaymentTransactions = ArrayList(view.rows.map { it.collect }),
-            dateFormat = ApiDateFormatter.DATE_FORMAT,
-            locale = ApiDateFormatter.LOCALE,
-            transactionDate = request.transactionDate,
+    suspend fun saveIndividualCollectionSheet(
+        request: RequestCollectionSheetPayload,
+        payload: IndividualCollectionSheetPayload?,
+    ): MutationResult<GenericResponse>
+
+    /** Submits a centre's productive collection sheet. */
+    suspend fun submitProductiveSheet(
 ```
 
 </details>
@@ -1038,9 +1530,9 @@ GENERATED twin — what every layer above `core/store` sees of `core/database`'s
 ```kotlin
 data class ProductiveCollectionSheetPayload(
 ```
-Created by Tarun on 25-07-2017.
+_No KDoc at source._
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetCommandRepository.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetCommandRepository.kt:51</code></summary>
 
 ```kotlin
     suspend fun submitProductiveSheet(
@@ -1061,16 +1553,16 @@ data class RequestCollectionSheetPayload(
 ```
 Created by Tarun on 06-07-2017.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsViewModel.kt:71</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/today/CollectTodayViewModel.kt:271</code></summary>
 
 ```kotlin
-    // Keys are CollectionSheetDetailsRoute's property names; read directly (not toRoute) so the
-    // Android host tests, whose Bundle is a stub, see the same arguments as the device.
-    private val request = RequestCollectionSheetPayload(
-        dateFormat = ApiDateFormatter.DATE_FORMAT,
-        locale = ApiDateFormatter.LOCALE,
-        officeId = requireNotNull(savedStateHandle.get<Int>("officeId")),
-        staffId = savedStateHandle.get<Int>("staffId"),
+
+    /** The individual sheet's generate request. */
+    fun request() = RequestCollectionSheetPayload(
+        dateFormat = RUN_DATE_FORMAT,
+        locale = DateConstants.LOCALE,
+        officeId = officeId,
+        staffId = staffId,
 ```
 
 </details>
@@ -1100,7 +1592,7 @@ class CollectionSheetPayload : Payload()
 ```
 Request body for a collection sheet.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:270</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:294</code></summary>
 
 ```kotlin
     override suspend fun saveCollectionSheet(
@@ -1113,6 +1605,29 @@ Request body for a collection sheet.
 ```
 
 </details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/config/AppOrg.kt`
+
+```kotlin
+object AppOrg
+```
+The fork's organisation, for brand lines such as "{app} · {organisation}". **SoT: `app-profile/app.yaml#org.name`.** The constant below is GENERATED by `./gradlew syncForkConfig`; change the YAML, not this file.
+
+<details><summary>Used in the template — <code>feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInScreen.kt:338</code></summary>
+
+```kotlin
+            )
+            Text(
+                text = brandLine(AppInfo.appDisplayName, AppOrg.NAME),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag(SignInTestTags.BRAND_LINE),
+            )
+```
+
+</details>
+
+- `const val NAME: String = "Mifos Initiative"` — `org.name` — the organisation shown beside the app name; empty when the profile names none.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/config/AppOrgLinks.kt`
 
@@ -1152,16 +1667,16 @@ object AppPrivacyConfig
 ```
 Consent defaults a fresh install starts with — analytics and crash reporting. **SoT: `app-profile/app.yaml#privacy`.** The block below is GENERATED by `./gradlew syncForkConfig`; change the YAML, not this file.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/user/UserData.kt:63</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:118</code></summary>
 
 ```kotlin
-     * declares otherwise — rather than failing to load.
-     */
-    val analyticsConsent: Boolean = AppPrivacyConfig.ANALYTICS_ENABLED_BY_DEFAULT,
-    /** The user's consent to send crash reports. Defaulted for the same reason as [analyticsConsent]. */
-    val crashReportingConsent: Boolean = AppPrivacyConfig.CRASH_REPORTING_ENABLED_BY_DEFAULT,
-) {
-    /** Factory holder. */
+            onOpenAppSettings = permissions::openSettings,
+            onOpenServerConfig = onOpenServerConfig,
+            onOpenPrivacyPolicy = { urlLauncher.launchInApp(AppPrivacyConfig.PRIVACY_POLICY_URL) },
+            onOpenTerms = { AppOrgLinks["terms"]?.let(urlLauncher::launchInApp) },
+            // Store listings open in the browser (a new tab on web), never in-app.
+            onOpenUrl = { url -> urlLauncher.launchInBrowser(url) },
+        ),
 ```
 
 </details>
@@ -1193,6 +1708,7 @@ Security defaults a fresh install starts with. **SoT: `app-profile/app.yaml#secu
 
 - `const val SCREEN_CAPTURE_ALLOWED_BY_DEFAULT: Boolean = false` — `security.screen_capture_allowed_by_default` — whether a fresh install allows screenshots + recording.
 - `const val SIGNED_IN_BY_DEFAULT: Boolean = false` — `security.signed_in_by_default` — whether a fresh install starts signed in (false = the app has a login).
+- `const val FIRST_RUN_ONBOARDING: Boolean = true` — `security.first_run_onboarding` — whether a fresh install shows onboarding once (false = skip it).
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/dashboard/Dashboard.kt`
 
@@ -1201,10 +1717,10 @@ data class DashboardScope(val officeId: Long, val staffId: Long?, val username: 
 ```
 Whose book the dashboard shows. A user linked to a staff record sees their own portfolio; an unlinked user (the gateway demo user) sees their office, and "own" loans fall back to the ones they submitted.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:135</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:196</code></summary>
 
 ```kotlin
-        ).on(HomeCardId.entries, key = "user")
+        val userStream = dashboardRepository.userStream(user.userId, viewModelScope).tracked()
         // The staff link scopes the book. Until it answers, wait; if it cannot be read, fall back to the office.
         val scope: Flow<DashboardScope> = userStream.state.mapNotNull { state ->
             when (state) {
@@ -1220,16 +1736,16 @@ data class DashboardUser(
 ```
 The signed-in user's own Fineract record — the fields the dashboard and Profile read.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:169</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:63</code></summary>
 
 ```kotlin
-    private fun header(
-        user: User,
-        userStream: ScreenDataStream<DashboardUser>,
-        businessDate: ScreenDataStream<String>,
-    ) {
-        combine(
-            userStream.state,
+                mutableStateFlow.value = state.copy(officer = officerOf(null, user.username.orEmpty(), state.officer))
+                dashboard.userStream(user.userId, viewModelScope).state
+                    .filterIsInstance<ScreenState.Content<DashboardUser>>()
+                    .collect { me ->
+                        mutableStateFlow.value =
+                            state.copy(officer = officerOf(me.data, user.username.orEmpty(), state.officer))
+                    }
 ```
 
 </details>
@@ -1239,16 +1755,35 @@ data class DashboardLoan(
 ```
 One loan as the dashboard needs it: ownership, arrears and the summary sums.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:429</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/today/CollectTodayViewModel.kt:281</code></summary>
 
 ```kotlin
-    }
 
-    private fun collectionsFrom(rows: List<DueTodayLoan>, owned: List<DashboardLoan>): HomeCard {
-        val dueRows = rows.filter { it.due > 0.0 }
-        val dueClients = dueRows.mapNotNull { it.clientId }.toSet()
-        val inArrears = owned.filter { it.inArrears }.mapNotNull { it.clientId }.toSet()
-        fun money(list: List<DueTodayLoan>, amount: (DueTodayLoan) -> Double) =
+/** Days late per loan id on [date] (`yyyy-MM-dd`), from each active loan's oldest unpaid installment. */
+internal fun List<DashboardLoan>.lateDays(date: String): Map<Int, Int> {
+    val today = runCatching { LocalDate.parse(date) }.getOrNull() ?: return emptyMap()
+    return mapNotNull { loan ->
+        val (y, m, d) = loan.overdueSinceDate?.takeIf { it.size >= DATE_PARTS } ?: return@mapNotNull null
+        val since = runCatching { LocalDate(y, m, d) }.getOrNull() ?: return@mapNotNull null
+```
+
+</details>
+
+```kotlin
+data class DashboardClient(
+```
+One client in a work-queue list (pending activation): who they are and where they are.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/PendingClients.kt:114</code></summary>
+
+```kotlin
+    dashboardRepository: DashboardRepository,
+) : ViewModel() {
+    private var clients: ScreenDataStream<List<DashboardClient>>? = null
+
+    /** The clients, or empty when every one has an identifier. */
+    val state: StateFlow<ScreenState<List<DashboardClient>>> =
+        sessionRepository.sessionStream(viewModelScope).state
 ```
 
 </details>
@@ -1258,7 +1793,7 @@ data class DashboardSavings(
 ```
 One savings account's balance, for the portfolio total.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardRepository.kt:35</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardRepository.kt:40</code></summary>
 
 ```kotlin
 
@@ -1276,54 +1811,26 @@ data class CurrencyTotals(
 ```
 Money sums for one currency — never mixed across currencies.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:722</code></summary>
-
-```kotlin
-/** col-span-2 bg-primary-container/40 — total outstanding per currency under a bank glyph (03 #portfolio_card). */
-@Composable
-private fun OutstandingTile(t: List<CurrencyTotals>) {
-    val c = KptTheme.colorScheme
-    Box(
-        Modifier.fillMaxWidth().clip(
-            KptTheme.shapes.medium,
-```
-
-</details>
-
 ```kotlin
 data class LoanPortfolio(val activeLoans: Int, val inArrears: Int, val byCurrency: List<CurrencyTotals>)
 ```
 The officer's loan portfolio totals.
-
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:388</code></summary>
-
-```kotlin
-        return combineScreenStates(parts).mapContent { values, _ ->
-            val byKey = values.asKeyed()
-            val loans = byKey[LOANS] as? LoanPortfolio
-            HomeCard.Portfolio(
-                activeClients = byKey[CLIENTS] as? Int,
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-```
-
-</details>
 
 ```kotlin
 data class DueTodayLoan(
 ```
 A loan's installment due on the business date, read from its repayment schedule: `due` is what is still outstanding on it, `paid` what has already been paid against it.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:429</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:653</code></summary>
 
 ```kotlin
-    }
+}
 
-    private fun collectionsFrom(rows: List<DueTodayLoan>, owned: List<DashboardLoan>): HomeCard {
-        val dueRows = rows.filter { it.due > 0.0 }
-        val dueClients = dueRows.mapNotNull { it.clientId }.toSet()
-        val inArrears = owned.filter { it.inArrears }.mapNotNull { it.clientId }.toSet()
-        fun money(list: List<DueTodayLoan>, amount: (DueTodayLoan) -> Double) =
+internal fun todayFrom(rows: List<DueTodayLoan>): Today {
+    fun money(list: List<DueTodayLoan>, amount: (DueTodayLoan) -> Double) =
+        list.groupBy { it.currencyCode }
+            .map { (code, group) -> Money(group.sumOf(amount), code, group.first().currencySymbol) }
+            .filter { it.amount > 0.0 }
 ```
 
 </details>
@@ -1338,20 +1845,41 @@ fun portfolioOf(activeLoans: List<DashboardLoan>): LoanPortfolio = LoanPortfolio
 ```
 Computed from the active-loan list, not from a stretchy report: the Portfolio at Risk / Active Loans reports fail on some Fineract databases (BadSqlGrammar on the PostgreSQL sandbox).
 
-```kotlin
-fun User.can(code: String): Boolean =
-```
-True when the user holds permission `code`, directly or through a covering super-permission.
+### `core/model/src/commonMain/kotlin/kpt/core/model/dashboard/PortfolioBook.kt`
 
 ```kotlin
-fun User.canAnyChecker(): Boolean =
+data class PortfolioBook(
 ```
-Any maker-checker approval right.
+One currency's share of a loan book. Amounts are never added across currencies, so a book in two currencies is two of these.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeModels.kt:217</code></summary>
 
 ```kotlin
-fun User.canRunReports(): Boolean =
+ *   Active Loans - Summary report
+ */
+data class Portfolio(val office: Boolean, val books: List<PortfolioBook>, val fromDevice: Boolean) {
+    /** Active loans across currencies — a count, so it adds up. */
+    val activeLoans: Int get() = books.sumOf { it.activeLoans }
+
+    /** Clients across currencies; one with loans in two currencies counts in each. */
 ```
-Running reports needs READ_REPORT plus at least one report read (or the reporting super user).
+
+</details>
+
+```kotlin
+fun DashboardLoan.isAtRisk30(today: LocalDate): Boolean
+```
+Whether `this` loan is in PAR30 on `today`: its oldest unpaid installment is more than `PAR_DAYS` days late.
+
+```kotlin
+fun List<DashboardLoan>.portfolioBooks(today: LocalDate?): List<PortfolioBook> =
+```
+The book of `this` active loans, one `PortfolioBook` per currency, largest outstanding first. PAR30 is worked out against `today` (the business date); with no date it is left unknown.
+
+```kotlin
+fun List<PortfolioBook>.withPar30(loans: List<DashboardLoan>, today: LocalDate?): List<PortfolioBook>
+```
+`this` report's books with PAR30 filled in from `loans` (the same scope's active loans), matched by currency code. The report gives the totals; only the loans know how late each one is.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/ColumnHeader.kt`
 
@@ -1436,6 +1964,123 @@ GENERATED twin — what every layer above `core/store` sees of `core/database`'s
 
 </details>
 
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/DatatableEntry.kt`
+
+```kotlin
+data class DatatableEntry(
+```
+One datatable row sent inside a create request's `datatables` array.
+
+<details><summary>Used in the template — <code>feature/datatable/src/commonTest/kotlin/kpt/feature/datatable/rows/DataTableRowsTest.kt:145</code></summary>
+
+```kotlin
+        }
+
+        override suspend fun deleteDatatableEntry(
+            datatable: String,
+            apptableId: Long,
+            datatableId: Long,
+        ) = error("not used here")
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/DatatableForm.kt`
+
+```kotlin
+data class DatatableForm(
+```
+A datatable an officer fills in: its registered name and the fields that take input.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:984</code></summary>
+
+```kotlin
+    val isSubmitting: Boolean = false,
+    val dialogState: DialogState? = null,
+    val datatables: List<DatatableForm> = emptyList(),
+    val datatableValues: Map<String, Map<String, String>> = emptyMap(),
+    val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
+```
+
+</details>
+
+```kotlin
+data class DatatableField(
+```
+One fillable column of a `DatatableForm`.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt:40</code></summary>
+
+```kotlin
+ * `RANGO_ANIOS (EXPERIENCIA_EN_ANIOS)`.
+ */
+private fun List<DatatableField>.withDistinctLabels(): List<DatatableField> {
+    val shared = groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys
+    return map { field ->
+        if (field.label in shared && CODE_SUFFIX in field.name) {
+            field.copy(label = "${field.label} (${field.name.substringAfter(CODE_SUFFIX)})")
+```
+
+</details>
+
+```kotlin
+enum class DatatableFieldType
+```
+The kinds of input a datatable column takes.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationReview.kt:86</code></summary>
+
+```kotlin
+                        val label = field.name.humanized()
+                        val value = when (field.type) {
+                            DatatableFieldType.CODE ->
+                                field.options.firstOrNull { it.id.toString() == raw }?.label ?: raw
+                            DatatableFieldType.BOOLEAN -> if (raw.toBoolean()) yes else no
+                            DatatableFieldType.DATE ->
+                                raw.toLongOrNull()?.let { DateHelper.getDateAsStringFromLong(it) } ?: raw
+```
+
+</details>
+
+```kotlin
+data class DatatableOption(
+```
+One choice of a `DatatableFieldType.CODE` field.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt:154</code></summary>
+
+```kotlin
+        column.lowercase() in AUDIT_COLUMNS
+
+private fun ColumnValue.toOption(): DatatableOption? {
+    val id = id ?: return null
+    return DatatableOption(id = id, label = value ?: id.toString())
+}
+```
+
+</details>
+
+```kotlin
+enum class DatatableFieldError
+```
+Why a datatable field value is refused.
+
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:986</code></summary>
+
+```kotlin
+    val datatables: List<DatatableForm> = emptyList(),
+    val datatableValues: Map<String, Map<String, String>> = emptyMap(),
+    val datatableErrors: Map<String, Map<String, DatatableFieldError>> = emptyMap(),
+    val result: ApplicationResult? = null,
+    /** The loan the result screen's "View application" opens — set on a successful create/modify. */
+    val resultLoanId: Int? = null,
+) {
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/DeleteDataTablesDatatableAppTableIdDatatableIdResponse.kt`
 
 ```kotlin
@@ -1453,6 +2098,27 @@ DeleteDataTablesDatatableAppTableIdDatatableIdResponse
     /** Adds a row for an entity to a data table. */
     suspend fun createEntryInDataTable(
         dataTableName: String,
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/datatable/EntityDatatableCheck.kt`
+
+```kotlin
+data class EntityDatatableCheck(
+```
+One Fineract entity-datatable check: a rule that an entity (e.g. `m_loan`) must have a datatable filled in, optionally only for one product. These decide WHICH `m_loan` datatables a loan application for a chosen product must show.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt:31</code></summary>
+
+```kotlin
+ * client, is the authority, and dropping one would hide a field the loan needs.
+ */
+fun List<DataTable>.forProduct(checks: List<EntityDatatableCheck>, productId: Int): List<DataTable> {
+    val loanChecks = checks.filter { it.entity == Constants.DATA_TABLE_NAME_LOANS }
+    if (loanChecks.isEmpty()) return this
+    val productScoped = loanChecks.filter { (it.productId ?: 0) > 0 }.mapNotNull { it.datatableName }.toSet()
+    val allowedForProduct = loanChecks.filter { it.productId == productId }.mapNotNull { it.datatableName }.toSet()
 ```
 
 </details>
@@ -1503,7 +2169,7 @@ data class Group(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:230</code></summary>
 
 ```kotlin
                 ActivateType.Client -> Res.string.feature_activate_client
@@ -1524,7 +2190,7 @@ data class GroupAccounts(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupAccounts`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:83</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:92</code></summary>
 
 ```kotlin
     /** Members / accounts — Loading until a test sets them. */
@@ -1565,7 +2231,7 @@ data class GroupPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:297</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:321</code></summary>
 
 ```kotlin
     }
@@ -1584,7 +2250,7 @@ data class GroupWithAssociations(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `GroupWithAssociations`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:82</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:91</code></summary>
 
 ```kotlin
 
@@ -1626,16 +2292,16 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -1689,7 +2355,7 @@ data class CreateGuarantorResponseDto(
 ```
 Server response to a create guarantor request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
 
 ```kotlin
 
@@ -1710,7 +2376,7 @@ data class GuarantorRequestDto(
 ```
 Request body for a guarantor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:119</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
 
 ```kotlin
 
@@ -1731,16 +2397,16 @@ data class Loan(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `Loan`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/loanaccounts/ClientLoanAccountsScreen.kt:298</code></summary>
 
 ```kotlin
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
+        accountNo = loan.accountNo ?: notAvailable,
+        loanProduct = loan.productName ?: notAvailable,
+        originalLoan = loan.originalLoan?.let(money) ?: notAvailable,
+        // A pending loan has no amounts yet, so the original showed "N/A" rather than a formatted
+        // zero on both of these — kept, for the same reason the summary blanks its figures.
+        amountPaid = loan.amountPaid.forPendingAware(loan, money, notAvailable),
+        loanBalance = loan.loanBalance.forPendingAware(loan, money, notAvailable),
 ```
 
 </details>
@@ -1973,16 +2639,16 @@ data class LoanTimeline(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTimelineEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/approval/LoanApprovalViewModelTest.kt:233</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:60</code></summary>
 
 ```kotlin
-            LoanWithAssociations(
-                id = 7,
-                timeline = LoanTimeline(expectedDisbursementDate = listOf(2026)),
-            ),
-        )
+        officeName = "Branch A",
+        status = status("pending"),
+        timeline = LoanTimeline(submittedOnDate = listOf(2025, 3, 10)),
+    ),
+)
 
-        vm.prefill.test {
+private fun content(ui: CenterListState = CenterListState()) = ScreenState.Content(previewCenters.viewFor(ui))
 ```
 
 </details>
@@ -1994,10 +2660,10 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
+        override suspend fun getAllLoans(): List<LoanProducts> = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
             loanId: Int,
@@ -2099,16 +2765,16 @@ data class AppNotification(
 ```
 One Fineract notification. `objectType` (`loan`, `client`, `group`, `center`, `savingsAccount` …) and `objectId` name the record it is about; `createdAt` is the server's ISO local date-time.
 
-<details><summary>Used in the template — <code>feature/notification/src/commonMain/kotlin/kpt/feature/notification/navigation/NotificationsRoute.kt:46</code></summary>
+<details><summary>Used in the template — <code>feature/notification/src/commonMain/kotlin/kpt/feature/notification/navigation/NotificationsRoute.kt:79</code></summary>
 
 ```kotlin
-
-/** Opens the record a notification is about; the screen only offers the tap for these kinds. */
-private fun NavController.openRecordOf(notification: AppNotification) {
-    val id = notification.objectId?.toInt() ?: return
-    when (notification.target) {
-        NotificationTarget.LOAN -> navigateToLoanProfile(id)
-        NotificationTarget.CLIENT -> navigateToClientProfile(id)
+) {
+    /** Opens the record a notification is about; the screen only offers the tap for these kinds. */
+    fun recordOf(notification: AppNotification) {
+        val id = notification.objectId?.toInt() ?: return
+        when (notification.target) {
+            NotificationTarget.LOAN -> loan?.invoke(id)
+            NotificationTarget.CLIENT -> client?.invoke(id)
 ```
 
 </details>
@@ -2120,7 +2786,7 @@ data class Changes(
 ```
 The fields a command changed, as the server echoes them.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:197</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:181</code></summary>
 
 ```kotlin
 
@@ -2141,16 +2807,16 @@ enum class LanguageConfig(
 ```
 A language the app can be shown in.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/LanguageDialog.kt:64</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonTest/kotlin/kpt/feature/onboarding/ui/OnboardingViewModelTest.kt:73</code></summary>
 
 ```kotlin
-    onDismiss: () -> Unit,
-    onRetry: () -> Unit,
-    onChangeLanguage: (language: LanguageConfig) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AlertDialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        override val authToken: String? get() = unused()
+        override val passcode: String get() = unused()
+        override val observeLanguage: Flow<LanguageConfig> get() = unused()
+        override val observeDarkThemeConfig: Flow<DarkThemeConfig> get() = unused()
+        override val observeDynamicColorPreference: Flow<Boolean> get() = unused()
+        override val observeScreenCapturePreference: Flow<Boolean> get() = unused()
+        override val observeAnalyticsConsent: Flow<Boolean> get() = unused()
 ```
 
 </details>
@@ -2162,16 +2828,13 @@ data class SearchedEntity(
 ```
 Created by ishankhanna on 14/02/14.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchBody.kt:74</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/search/api/SearchApi.kt:29</code></summary>
 
 ```kotlin
-     * types have one. See [SearchResultRow].
-     */
-    onResultClick: ((SearchedEntity) -> Unit)? = null,
-    viewModel: SearchViewModel = koinViewModel(),
-) {
-    val results by viewModel.results.collectAsStateWithLifecycle()
-    val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+        @Query("resource") resource: String?,
+        @Query("exactMatch") exactMatch: Boolean?,
+    ): List<SearchedEntity>
+}
 ```
 
 </details>
@@ -2183,7 +2846,7 @@ data class AccountLinkingOptions(
 ```
 Created by Tarun on 12/16/2016.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:189</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:191</code></summary>
 
 ```kotlin
     val maximumGap: Int? = null,
@@ -2203,16 +2866,16 @@ class AmortizationType(
 ```
 Kind of an amortization.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2224,16 +2887,16 @@ data class Currency(
 ```
 Created by mayankjindal on 22/10/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -2245,7 +2908,7 @@ data class DaysInMonthType(
 ```
 Created by nellyk on 2/21/2016.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:173</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
 
 ```kotlin
     val product: Product? = null,
@@ -2266,7 +2929,7 @@ data class DaysInYearType(
 ```
 Created by nellyk on 2/21/2016.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:177</code></summary>
 
 ```kotlin
     val daysInMonthType: DaysInMonthType? = null,
@@ -2286,16 +2949,16 @@ data class InterestCalculationPeriodType(
 ```
 Kind of an interest calculation period.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:58</code></summary>
 
 ```kotlin
-        amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
-        interestTypeOptions = listOf(InterestTypeOptions(id = 0, value = "Declining balance")),
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
+    /** Stores a `InterestCalculationPeriodType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromInterestCalculationPeriodType(type: InterestCalculationPeriodType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `InterestCalculationPeriodType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2328,16 +2991,16 @@ class InterestType(
 ```
 Kind of an interest.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -2349,7 +3012,7 @@ data class LoanApplicationInput(
 ```
 A new INDIVIDUAL loan application, as the new-application wizard assembles it.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt:122</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:101</code></summary>
 
 ```kotlin
         ownerId = state.clientId.toLong(),
@@ -2452,16 +3115,16 @@ data class PaymentType(
 ```
 Kind of a payment.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/disbursement/LoanDisbursementViewModelTest.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectPreviews.kt:130</code></summary>
 
 ```kotlin
-                currency = Currency(code = "INR", decimalPlaces = 2),
-                paymentTypeOptions = listOf(
-                    PaymentType(id = 1, name = "Cash"),
-                    PaymentType(id = 4, name = "Mobile Money"),
-                ),
-            ),
-        ),
+    request = RunRequest(RunKind.CENTRE, 1, 11, 1, null, DAY, "Rampur Centre"),
+    sheet = ScreenState.Content(
+        RunSheet(people, listOf(PaymentType(1, "Cash"), PaymentType(2, "Cheque")), meeting = true),
+    ),
+    canSave = true,
+    canAttend = true,
+    lateByLoan = mapOf(6 to 45),
 ```
 
 </details>
@@ -2473,15 +3136,15 @@ data class PaymentTypeOptions(
 ```
 Created by nellyk on 3/3/2016.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:56</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:79</code></summary>
 
 ```kotlin
-    ),
-    paymentTypeOptions = arrayListOf(
-        PaymentTypeOptions(id = 1, name = "Cash"),
-        PaymentTypeOptions(id = 2, name = "Cheque"),
-    ),
-)
+        // The server lists a transfer first; cash is known by its name.
+        paymentTypeOptions = arrayListOf(
+            PaymentTypeOptions(2, "Transferencia Electrònica"),
+            PaymentTypeOptions(1, "Efectivo"),
+        ),
+    )
 ```
 
 </details>
@@ -2514,16 +3177,16 @@ data class RepaymentFrequencyType(
 ```
 Kind of a repayment frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:88</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:79</code></summary>
 
 ```kotlin
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
+    /** Stores a `RepaymentFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromRepaymentFrequencyType(type: RepaymentFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `RepaymentFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2556,16 +3219,16 @@ data class RepaymentSchedule(
 ```
 Created by ishankhanna on 19/06/14.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:275</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt:737</code></summary>
 
 ```kotlin
-private fun NavController.navigateToProfileDetail(item: LoanProfileActionItem, loanId: Int) {
-    when (item) {
-        LoanProfileActionItem.RepaymentSchedule ->
-            navigate(LoanScheduleRoute(loanId))
-        LoanProfileActionItem.Transactions ->
-            navigate(LoanTransactionsRoute(loanId))
-        // The ONE charge module, scoped to this loan — list, add, edit, delete.
+private suspend fun LoanCommandRepository.calculateScheduleWithRetry(
+    payload: LoanApplicationInput,
+): MutationResult<RepaymentSchedule> {
+    var result = calculateLoanSchedule(payload)
+    var attempt = 0
+    while (attempt < SCHEDULE_RETRIES && result.isTransientScheduleFailure()) {
+        delay(SCHEDULE_RETRY_DELAY_MS)
 ```
 
 </details>
@@ -2596,7 +3259,7 @@ data class RepaymentScheduleRowData(
 ```
 A repayment schedule row data.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:275</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:282</code></summary>
 
 ```kotlin
 }
@@ -2615,7 +3278,7 @@ data class RepaymentScheduleTotalsData(
 ```
 A repayment schedule totals data.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:281</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/schedule/LoanScheduleScreen.kt:288</code></summary>
 
 ```kotlin
 )
@@ -2636,16 +3299,15 @@ data class SavingsApproval(
 ```
 The wire body for `POST savingsaccounts/{id}?command=approve`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/savings/impl/SavingsCommandRepositoryImpl.kt:144</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:364</code></summary>
 
 ```kotlin
-                savingsAccountApi.approveSavingsApplication(
-                    savingsAccountId = savingsAccountId,
-                    savingsApproval = SavingsApproval(
-                        approvedOnDate = it.approvedOnDate,
-                        locale = it.locale,
-                        dateFormat = it.dateFormat,
-                        note = it.note,
+    val openLoanRepayment: GatedLink<(loanId: Int) -> Unit>,
+    val openSavingsSummary: GatedLink<(accountId: Int, accountType: String) -> Unit>,
+    val openSavingsApproval: GatedLink<(accountId: Int) -> Unit>,
+    /** The shared documents screen (feature/documents) — the same one loans, savings and groups open. */
+    val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
+)
 ```
 
 </details>
@@ -2678,16 +3340,16 @@ data class TermPeriodFrequencyType(
 ```
 Kind of a term period frequency.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:67</code></summary>
 
 ```kotlin
-        repaymentEvery = 1,
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+    /** Stores a `TermPeriodFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromTermPeriodFrequencyType(type: TermPeriodFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `TermPeriodFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -2699,15 +3361,16 @@ data class Transaction(
 ```
 A transaction.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsViewModel.kt:128</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/transactions/LoanTransactionsScreenPreview.kt:25</code></summary>
 
 ```kotlin
-        }
-        mutableStateFlow.value = state.copy(
-            drafts = state.drafts + (editor.loanId to editor.toTransaction(amount)),
-            editor = null,
-        )
-    }
+
+// i18n:skip — preview fixtures below
+private fun previewTransaction(
+    n: Int,
+    type: TransactionType,
+    amount: String,
+    balance: String,
 ```
 
 </details>
@@ -2719,7 +3382,7 @@ data class Type(
 ```
 A Fineract code value: an id, a code and its display text.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:73</code></summary>
 
 ```kotlin
 internal fun ChargeDetailScreen(
@@ -2845,16 +3508,16 @@ data class LoanTimeline(
 ```
 A loan timeline.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/approval/LoanApprovalViewModelTest.kt:233</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:60</code></summary>
 
 ```kotlin
-            LoanWithAssociations(
-                id = 7,
-                timeline = LoanTimeline(expectedDisbursementDate = listOf(2026)),
-            ),
-        )
+        officeName = "Branch A",
+        status = status("pending"),
+        timeline = LoanTimeline(submittedOnDate = listOf(2025, 3, 10)),
+    ),
+)
 
-        vm.prefill.test {
+private fun content(ui: CenterListState = CenterListState()) = ScreenState.Content(previewCenters.viewFor(ui))
 ```
 
 </details>
@@ -2887,7 +3550,7 @@ data class LoanWithAssociations(
 ```
 A loan with associations.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:131</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt:130</code></summary>
 
 ```kotlin
 @Composable
@@ -3180,7 +3843,7 @@ data class ClientOption(
 ```
 One client choice offered by a template.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:216</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:215</code></summary>
 
 ```kotlin
     state: CreateNewClientState,
@@ -3568,16 +4231,16 @@ enum class ChargeResource(val path: String)
 ```
 What a charge is levied ON. `path` is the Fineract path segment of `/{resource}/{resourceId}/charges`.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:44</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:46</code></summary>
 
 ```kotlin
 ) : BaseViewModel<Unit, ChargeDetailEvent, ChargeDetailAction>(Unit) {
 
     private val resource: ChargeResource = savedStateHandle.chargeResource()
-    private val resourceId: Int = savedStateHandle.chargeResourceId()
-    private val chargeId: Int = savedStateHandle.get<Int>(CHARGE_ID_KEY) ?: -1
 
-    val canEdit: Boolean = resource.canUpdate
+    /** The permissions behind this owner's charge actions; the screen hides what the user may not do. */
+    val permissions: ChargePermissions = resource.permissions()
+    private val resourceId: Int = savedStateHandle.chargeResourceId()
 ```
 
 </details>
@@ -3670,7 +4333,7 @@ data class ActivatePayload(
 ```
 Created by Rajan Maurya on 09/02/17.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:173</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:191</code></summary>
 
 ```kotlin
                             // the formatter that owns the format constant, which closure and
@@ -3843,15 +4506,16 @@ data class Page<T>(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/center/CenterRepositoryTest.kt:100</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:171</code></summary>
 
 ```kotlin
-        }
-
-        override suspend fun getCenters(b: Boolean, offset: Int, limit: Int): Page<Center> {
-            check(online) { "offline" }
-            return Page(pageItems = records.values.map { Center(id = it.id, name = it.name) })
-        }
+            statusFilter = statusFilter,
+            onStatusFilterChange = viewModel::setStatusFilter,
+            selectedPage = selectedTab,
+            onPageChange = viewModel::setSelectedTab,
+            savedScroll = viewModel.savedScroll,
+            onScrollChanged = viewModel::saveScroll,
+        ),
 ```
 
 </details>
@@ -3863,16 +4527,16 @@ data class Permission(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>core/firebase/src/commonMain/kotlin/kpt/core/firebase/config/analytics/KptAnalyticsExtensions.kt:117</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingPermissions.kt:59</code></summary>
 
 ```kotlin
-
-/** A runtime permission decision. */
-fun AnalyticsHelper.trackPermission(permissionName: String, granted: Boolean) {
-    logEvent(
-        AnalyticsEvent(
-            if (granted) KptEventTypes.PERMISSION_GRANTED else KptEventTypes.PERMISSION_DENIED,
-            listOf(Param(KptParamKeys.PERMISSION_NAME, permissionName)),
+    val asked = remember { mutableStateMapOf<OnboardingPermission, Boolean>() }
+    val states = mapOf(
+        OnboardingPermission.Location to rememberPermissionStateFor(Permission.FineLocation),
+        OnboardingPermission.Camera to rememberPermissionStateFor(Permission.Camera),
+        OnboardingPermission.Notifications to rememberPermissionStateFor(Permission.Notification),
+    )
+    states.forEach { (permission, state) ->
 ```
 
 </details>
@@ -3905,16 +4569,16 @@ data class Role(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardErrors.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesPreviews.kt:29</code></summary>
 
 ```kotlin
-                        .clip(KptTheme.shapes.small)
-                        .background(f.moneyNegative)
-                        .clickable(role = Role.Button, onClick = onRetry)
-                        .padding(horizontal = 3.tw, vertical = 1.5f.tw),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(1.5f.tw),
-                ) {
+ */
+
+private val previewRole = AppFlowMap.visibleTo(
+    Access(
+        listOf(
+            AppFeature.CLIENT to UserAction.READ,
+            AppFeature.CLIENT to UserAction.CREATE,
 ```
 
 </details>
@@ -3967,7 +4631,7 @@ data class BulkSavingsDueTransaction(
 ```
 Created by Tarun on 31-07-17.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/collectionsheet/CollectionSheetPayload.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/collectionsheet/CollectionSheetPayload.kt:34</code></summary>
 
 ```kotlin
     var bulkRepaymentTransactions: MutableList<BulkRepaymentTransactions> = ArrayList(),
@@ -3975,7 +4639,7 @@ Created by Tarun on 31-07-17.
     var bulkSavingsDueTransactions: MutableList<BulkSavingsDueTransaction> = ArrayList(),
 
     /** The server id of the meeting calendar. */
-    var calendarId: Int? = 0,
+    var calendarId: Int? = null,
 ```
 
 </details>
@@ -3987,13 +4651,16 @@ data class CollectionMeetingCalendar(
 ```
 Created by ishankhanna on 16/07/14.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/center/entity/CenterWithAssociations.kt:65</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:96</code></summary>
 
 ```kotlin
-    var groupMembers: List<GroupEntity> = ArrayList(),
-    /** The calendar of the collection meetings. */
-    var collectionMeetingCalendar: CollectionMeetingCalendar = CollectionMeetingCalendar(),
-)
+        id = id,
+        name = "Centre $id",
+        collectionMeetingCalendar = CollectionMeetingCalendar(
+            nextTenRecurringDates = dates,
+            meetingTime = JsonPrimitive(time),
+        ),
+    )
 ```
 
 </details>
@@ -4003,18 +4670,18 @@ Created by ishankhanna on 16/07/14.
 ```kotlin
 data class CollectionSheetRequestPayload(
 ```
-Created by Tarun on 25-07-2017.
+_No KDoc at source._
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetRepository.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:113</code></summary>
 
 ```kotlin
-
-    /** Generates a centre's productive collection sheet, or null when there is none. */
-    suspend fun productiveSheet(centerId: Int, request: CollectionSheetRequestPayload): CollectionSheetResponse?
-
-    /** Generates a group's collection sheet, or null when there is none. */
-    suspend fun groupCollectionSheet(groupId: Int, request: CollectionSheetRequestPayload): CollectionSheetResponse?
-}
+            }.launchIn(viewModelScope)
+            RunKind.CENTRE, RunKind.GROUP -> viewModelScope.launch {
+                val request = CollectionSheetRequestPayload(
+                    calendarId = r.calendarId,
+                    dateFormat = RUN_DATE_FORMAT,
+                    locale = DateConstants.LOCALE,
+                    transactionDate = r.draft(emptyList(), emptyList(), "").transactionDate,
 ```
 
 </details>
@@ -4026,16 +4693,16 @@ data class EntityType(
 ```
 Created by ishankhanna on 16/07/14.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -4047,16 +4714,16 @@ data class LoanCollectionSheet(
 ```
 A loan collection sheet.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:37</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/today/CollectModels.kt:260</code></summary>
 
 ```kotlin
-            clientName = "Asha Rahman",
-            loans = arrayListOf(
-                LoanCollectionSheet(
-                    loanId = 11,
-                    accountId = "000000011",
-                    productShortName = "GL",
-                    totalDue = 1200.0,
+}
+
+internal fun LoanCollectionSheet.toLoanDue() = LoanDue(
+    loanId = loanId,
+    product = productShortName.orEmpty(),
+    accountNo = accountId.orEmpty(),
+    due = amountDue,
 ```
 
 </details>
@@ -4086,16 +4753,16 @@ data class InterestType(
 ```
 Created by rajan on 13/3/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -4169,7 +4836,7 @@ data class Client(
 ```
 A client.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:228</code></summary>
 
 ```kotlin
         ActivateResult.Succeeded -> stringResource(
@@ -4190,13 +4857,16 @@ data class CollectionMeetingCalendar(
 ```
 A collection meeting calendar.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/center/entity/CenterWithAssociations.kt:65</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:96</code></summary>
 
 ```kotlin
-    var groupMembers: List<GroupEntity> = ArrayList(),
-    /** The calendar of the collection meetings. */
-    var collectionMeetingCalendar: CollectionMeetingCalendar = CollectionMeetingCalendar(),
-)
+        id = id,
+        name = "Centre $id",
+        collectionMeetingCalendar = CollectionMeetingCalendar(
+            nextTenRecurringDates = dates,
+            meetingTime = JsonPrimitive(time),
+        ),
+    )
 ```
 
 </details>
@@ -4208,7 +4878,7 @@ data class CollectionSheet(
 ```
 A collection sheet.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:268</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:292</code></summary>
 
 ```kotlin
     ) = error("not used by these tests")
@@ -4228,16 +4898,16 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -4249,16 +4919,16 @@ data class EntityType(
 ```
 Kind of an entity.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -4270,16 +4940,16 @@ data class Loan(
 ```
 A loan.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/loanaccounts/ClientLoanAccountsScreen.kt:298</code></summary>
 
 ```kotlin
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
+        accountNo = loan.accountNo ?: notAvailable,
+        loanProduct = loan.productName ?: notAvailable,
+        originalLoan = loan.originalLoan?.let(money) ?: notAvailable,
+        // A pending loan has no amounts yet, so the original showed "N/A" rather than a formatted
+        // zero on both of these — kept, for the same reason the summary blanks its figures.
+        amountPaid = loan.amountPaid.forPendingAware(loan, money, notAvailable),
+        loanBalance = loan.loanBalance.forPendingAware(loan, money, notAvailable),
 ```
 
 </details>
@@ -4309,15 +4979,16 @@ data class MeetingDate(
 ```
 A meeting date.
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/objects/databaseobjects/CollectionMeetingCalendar.kt:36</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:252</code></summary>
 
 ```kotlin
-
-    /** The date of the meeting. */
-    var meetingCalendarDate: MeetingDate? = null,
-
-    /** True when the meeting repeats. */
-    var isRepeating: Boolean = false,
+                .takeIf { HomeQuickAction.COLLECT in state.actions },
+        )
+        is NextStop.NoMeetings -> NoMeetingsRow(stop.nextMeetingDate)
+        null -> Unit
+    }
+    (state.approvals as? ScreenState.Content)?.data?.takeIf { it.total > 0 }?.let { approvals ->
+        NeedsYourApproval(
 ```
 
 </details>
@@ -4329,7 +5000,7 @@ data class OfflineCenter(
 ```
 An offline center.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/center/api/CenterApi.kt:172</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/center/api/CenterApi.kt:181</code></summary>
 
 ```kotlin
         @Query("officeId") officeId: Int,
@@ -4350,16 +5021,16 @@ data class Status(
 ```
 Lifecycle status flags of an account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -4450,16 +5121,16 @@ fun Throwable?.serverErrorMessage(): String? = ServerErrorParser.parse(this)?.us
 ```
 The server's user-facing message for this failure, or null when it sent none — in which case show the screen's own generic copy, never this throwable's `message` (a diagnostic, not copy).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardErrors.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:326</code></summary>
 
 ```kotlin
- */
-@Composable
-internal fun errorKind(error: Throwable?, offline: Boolean): String {
-    if (offline || error == null) {
-        return stringResource(
-            if (offline) {
-                Res.string.feature_home_dashboard_error_kind_offline
+)
+
+private fun Throwable.httpStatus(): Int? = when (val category = categorize(this)) {
+    is ErrorCategory.ClientError -> category.httpCode
+    is ErrorCategory.Server -> category.httpCode
+    else -> null
+}
 ```
 
 </details>
@@ -4492,16 +5163,56 @@ data class Document(
 ```
 Created by ishankhanna on 02/07/14.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentViewModel.kt:138</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierViewModel.kt:129</code></summary>
 
 ```kotlin
-                description = state.description.trim(),
-            )
-            when (val result = commands.createDocument(ENTITY_TYPE, state.clientId, body)) {
-                is MutationResult.Applied -> {
-                    mutableStateFlow.value = state.copy(isSubmitting = false)
-                    sendEvent(ClientAddDocumentEvent.Uploaded)
-                }
+            ClientAddIdentifierAction.PickFromFiles -> pick(fromGallery = false)
+
+            ClientAddIdentifierAction.UploadDocument -> uploadDocument()
+
+            // Finishing WITHOUT a document is a legitimate end to the flow: the identifier is
+            // already created, and an identity document is optional in Fineract.
+            ClientAddIdentifierAction.Finish -> sendEvent(ClientAddIdentifierEvent.Finished)
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/objects/noncoreobjects/DocumentListPreferences.kt`
+
+```kotlin
+data class DocumentListPreferences(
+```
+How the officer last left the documents list — remembered on this device for every record (MIFOSAC-785: "view and sort are remembered").
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:164</code></summary>
+
+```kotlin
+    state: DocumentListState,
+    documents: ScreenState<List<DocumentItem>>,
+    preferences: DocumentListPreferences,
+    isOnline: Boolean,
+    categories: List<String>,
+    onAction: (DocumentListAction) -> Unit,
+    onUpload: () -> Unit,
+```
+
+</details>
+
+```kotlin
+enum class DocumentSort
+```
+Sort orders for the documents list.
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListScreen.kt:374</code></summary>
+
+```kotlin
+            }
+            DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
+                DocumentSort.entries.forEach { sort ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(sort.labelRes())) },
+                        trailingIcon = {
+                            if (sort == preferences.sort) Icon(AppIcons.Check, contentDescription = null)
 ```
 
 </details>
@@ -4616,16 +5327,15 @@ data class CreateNoteResponseDto(
 ```
 Server response to a create note request.
 
-<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/testing/FakeNoteRepository.kt:110</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt:39</code></summary>
 
 ```kotlin
         noteRequestDto: NoteRequestDto,
         idempotencyKey: String,
-    ): MutationResult<CreateNoteResponseDto> {
-        added += Written(resourceType, resourceId, text = noteRequestDto.note)
-        createKeys += idempotencyKey
-        return outcome().map { CreateNoteResponseDto() }
-    }
+    ): MutationResult<CreateNoteResponseDto>
+
+    /** Deletes a note of a resource. */
+    suspend fun deleteNote(resourceType: String, resourceId: Long, noteId: Long): MutationResult<DeleteNoteResponseDto>
 ```
 
 </details>
@@ -4637,15 +5347,16 @@ data class DeleteNoteResponseDto(
 ```
 Server response to a delete note request.
 
-<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/testing/FakeNoteRepository.kt:130</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt:42</code></summary>
 
 ```kotlin
-        resourceId: Long,
-        noteId: Long,
-    ): MutationResult<DeleteNoteResponseDto> {
-        deleted += Written(resourceType, resourceId, noteId)
-        return outcome().map { DeleteNoteResponseDto() }
-    }
+
+    /** Deletes a note of a resource. */
+    suspend fun deleteNote(resourceType: String, resourceId: Long, noteId: Long): MutationResult<DeleteNoteResponseDto>
+
+    /** Updates a note of a resource. */
+    suspend fun updateNote(
+        resourceType: String,
 ```
 
 </details>
@@ -4678,16 +5389,16 @@ data class NoteRequestDto(
 ```
 Request body for a note.
 
-<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/testing/FakeNoteRepository.kt:108</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt:37</code></summary>
 
 ```kotlin
         resourceType: String,
         resourceId: Long,
         noteRequestDto: NoteRequestDto,
         idempotencyKey: String,
-    ): MutationResult<CreateNoteResponseDto> {
-        added += Written(resourceType, resourceId, text = noteRequestDto.note)
-        createKeys += idempotencyKey
+    ): MutationResult<CreateNoteResponseDto>
+
+    /** Deletes a note of a resource. */
 ```
 
 </details>
@@ -4699,15 +5410,16 @@ data class UpdateNoteResponseDto(
 ```
 Server response to an update note request.
 
-<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/testing/FakeNoteRepository.kt:121</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt:50</code></summary>
 
 ```kotlin
         noteId: Long,
         noteRequestDto: NoteRequestDto,
-    ): MutationResult<UpdateNoteResponseDto> {
-        updated += Written(resourceType, resourceId, noteId, noteRequestDto.note)
-        return outcome().map { UpdateNoteResponseDto() }
-    }
+    ): MutationResult<UpdateNoteResponseDto>
+
+    /**
+     * Send one [NoteDraft] — create or update, decided by `noteId`.
+     *
 ```
 
 </details>
@@ -4763,16 +5475,16 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -4784,16 +5496,16 @@ data class Currency(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -4805,7 +5517,7 @@ data class DaysInMonthType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:173</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
 
 ```kotlin
     val product: Product? = null,
@@ -4826,7 +5538,7 @@ data class DaysInYearType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:177</code></summary>
 
 ```kotlin
     val daysInMonthType: DaysInMonthType? = null,
@@ -4867,16 +5579,16 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:58</code></summary>
 
 ```kotlin
-        amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
-        interestTypeOptions = listOf(InterestTypeOptions(id = 0, value = "Declining balance")),
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
+    /** Stores a `InterestCalculationPeriodType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromInterestCalculationPeriodType(type: InterestCalculationPeriodType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `InterestCalculationPeriodType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -4930,16 +5642,16 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -4993,16 +5705,16 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 15/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:88</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:79</code></summary>
 
 ```kotlin
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
+    /** Stores a `RepaymentFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromRepaymentFrequencyType(type: RepaymentFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `RepaymentFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -5229,16 +5941,16 @@ data class GenericSearchRecord(
 ```
 One search hit: a client, group, centre or account.
 
-<details><summary>Used in the template — <code>feature/searchrecord/src/commonMain/kotlin/kpt/feature/searchrecord/navigation/SearchRecordRoute.kt:37</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:809</code></summary>
 
 ```kotlin
-fun NavGraphBuilder.searchRecordDestination(
-    onBackClick: () -> Unit,
-    onRecordSelected: (GenericSearchRecord) -> Unit,
-) {
-    composableWithPushTransitions<SearchRecordRoute> {
-        SearchRecordScreen(
-            onBackClick = onBackClick,
+ * routes its results here, since both ends of the search are client screens.
+ */
+fun NavController.openClientRecord(record: GenericSearchRecord) {
+    val clientId = record.metadata[Constants.CLIENT_ID]?.toIntOrNull()
+    if (clientId == null) {
+        Logger.w(TAG) { "search result ${record.type}/${record.id} has no client id; not navigating" }
+    } else if (record.type.equals(RecordType.ADDRESS.name, ignoreCase = true)) {
 ```
 
 </details>
@@ -5250,16 +5962,16 @@ enum class RecordType
 ```
 Kind of a record.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:494</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/navigation/ClientNavigation.kt:356</code></summary>
 
 ```kotlin
-            // landed.
-            onAddNewIdentifier = navController::navigateToClientAddIdentifier,
-            onNavigateToSearch = { navController.navigateToSearchRecord(RecordType.IDENTIFIER) },
-            // The original form's VIEW_DOCUMENT phase, now the shared in-app preview. The scan
-            // is a `client_identifiers` document keyed by the CLIENT's id — the original's
-            // storage convention, kept so scans it uploaded are still found.
-            onViewDocument = { event ->
+    val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
+    val openAddCharge: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
+    val openSearchRecord: (type: RecordType) -> Unit,
+    val openNewLoanApplication: GatedLink<(clientId: Int) -> Unit>,
+    val openSavingsApplication: GatedLink<(ownerId: Int, isGroup: Boolean) -> Unit>,
+    val openRecurringDepositApplication: GatedLink<(clientId: Int) -> Unit>,
+    val activateClient: GatedLink<(clientId: Int) -> Unit>,
 ```
 
 </details>
@@ -5328,16 +6040,16 @@ class Code
 ```
 Created by ishankhanna on 16/06/14.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addaddress/ClientAddAddressScreen.kt:243</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:179</code></summary>
 
 ```kotlin
-
-        AppOutlinedTextField(
-            value = state.postalCode,
-            onValueChange = { onAction(ClientAddAddressAction.UpdatePostalCode(it)) },
-            label = stringResource(Res.string.feature_client_postal_code),
-            isError = state.errors.postalCode,
-            errorText = state.errors.postalCode
+                PortfolioGrid(
+                    items = loaded.rows,
+                    key = { it.id ?: it.hashCode() },
+                    modifier = Modifier.testTag(CenterListTestTags.GRID),
+                    header = {
+                        Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm)) {
+                            ListHeader(ui, loaded, onAction)
 ```
 
 </details>
@@ -5474,16 +6186,16 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -5555,16 +6267,16 @@ data class AmortizationType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:89</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:34</code></summary>
 
 ```kotlin
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
+    /** Stores a `AmortizationType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromAmortizationType(type: AmortizationType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `AmortizationType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -5761,16 +6473,16 @@ data class Currency(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -5782,7 +6494,7 @@ class DaysInMonthType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:173</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
 
 ```kotlin
     val product: Product? = null,
@@ -5803,7 +6515,7 @@ data class DaysInYearType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:175</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:177</code></summary>
 
 ```kotlin
     val daysInMonthType: DaysInMonthType? = null,
@@ -5823,16 +6535,16 @@ data class EntityType(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -5865,16 +6577,16 @@ data class FundOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:49</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:137</code></summary>
 
 ```kotlin
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
-    )
-
-    private fun onStep(step: LoanStep, schedule: RepaymentSchedule? = null) =
-        NewLoanApplicationState(
+    val loanPurposeOptions: List<LoanPurposeOptions> = emptyList(),
+    /** The funds that may be chosen. */
+    val fundOptions: List<FundOptions> = emptyList(),
+    /** The term unit choices. */
+    val termFrequencyTypeOptions: List<TermFrequencyTypeOptions> = emptyList(),
+    /** The repayment frequency choices. */
+    val repaymentFrequencyTypeOptions: List<RepaymentFrequencyTypeOptions> = emptyList(),
 ```
 
 </details>
@@ -5886,7 +6598,7 @@ data class Group(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:212</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:230</code></summary>
 
 ```kotlin
                 ActivateType.Client -> Res.string.feature_activate_client
@@ -5946,16 +6658,16 @@ data class InterestCalculationPeriodType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTermTypeConverters.kt:58</code></summary>
 
 ```kotlin
-        amortizationTypeOptions = listOf(AmortizationTypeOptions(id = 1, value = "Equal instalments")),
-        interestTypeOptions = listOf(InterestTypeOptions(id = 0, value = "Declining balance")),
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
+    /** Stores a `InterestCalculationPeriodType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromInterestCalculationPeriodType(type: InterestCalculationPeriodType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `InterestCalculationPeriodType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -5988,7 +6700,7 @@ data class InterestRateFrequencyTypeOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:145</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:147</code></summary>
 
 ```kotlin
     val repaymentFrequencyDaysOfWeekTypeOptions: List<RepaymentFrequencyDaysOfWeekTypeOptions> = emptyList(),
@@ -6049,16 +6761,16 @@ data class InterestType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/application/SavingsApplicationPages.kt:392</code></summary>
 
 ```kotlin
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
-        termFrequencyTypeOptions = listOf(TermFrequencyTypeOptions(id = 2, value = "Months")),
-        repaymentFrequencyTypeOptions = listOf(RepaymentFrequencyTypeOptions(id = 1, value = "Weeks")),
+ * No id means unsendable, so not selectable.
+ */
+private fun List<InterestType>.toOptions(): List<SavingsOption> =
+    mapNotNull { o -> SavingsOption(id = o.id ?: return@mapNotNull null, label = o.value.orEmpty()) }
+
+@Composable
+private fun SavingsDropdown(
 ```
 
 </details>
@@ -6091,7 +6803,7 @@ data class LoanCollateralOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:157</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:159</code></summary>
 
 ```kotlin
     val chargeOptions: List<ChargeOptions> = emptyList(),
@@ -6111,7 +6823,7 @@ data class LoanOfficerOption(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:131</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:133</code></summary>
 
 ```kotlin
     val dataTables: ArrayList<DataTableEntity> = ArrayList(),
@@ -6256,7 +6968,7 @@ data class RepaymentFrequencyDaysOfWeekTypeOptions(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:143</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:145</code></summary>
 
 ```kotlin
     val repaymentFrequencyNthDayTypeOptions: List<RepaymentFrequencyNthDayTypeOptions> = emptyList(),
@@ -6277,7 +6989,7 @@ data class RepaymentFrequencyNthDayTypeOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:141</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:143</code></summary>
 
 ```kotlin
     val repaymentFrequencyTypeOptions: List<RepaymentFrequencyTypeOptions> = emptyList(),
@@ -6298,16 +7010,16 @@ data class RepaymentFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:88</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:79</code></summary>
 
 ```kotlin
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
-        transactionProcessingStrategyCode = "mifos-standard-strategy",
+    /** Stores a `RepaymentFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromRepaymentFrequencyType(type: RepaymentFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `RepaymentFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -6380,16 +7092,16 @@ data class Status(
 ```
 Created by mayankjindal on 02/10/16.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -6440,16 +7152,16 @@ data class TermPeriodFrequencyType(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/converter/LoanTypeConverters.kt:67</code></summary>
 
 ```kotlin
-        repaymentEvery = 1,
-        interestRatePerPeriod = 2.5,
-        termPeriodFrequencyType = TermPeriodFrequencyType(id = 2, value = "Months"),
-        repaymentFrequencyType = RepaymentFrequencyType(id = 1, value = "Weeks"),
-        amortizationType = AmortizationType(id = 1, value = "Equal instalments"),
-        interestType = InterestType(id = 0, value = "Declining balance"),
-        interestCalculationPeriodType = InterestCalculationPeriodType(id = 1, value = "Daily"),
+    /** Stores a `TermPeriodFrequencyType?` in a JSON column. */
+    @ColumnTypeConverter
+    fun fromTermPeriodFrequencyType(type: TermPeriodFrequencyType?): String? {
+        return type?.let { Json.encodeToString(it) }
+    }
+
+    /** Reads a `TermPeriodFrequencyType?` back from the JSON column it is stored in. */
 ```
 
 </details>
@@ -6482,15 +7194,16 @@ data class TransactionProcessingStrategyOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/loan/entity/LoanTemplate.kt:155</code></summary>
 
 ```kotlin
-        interestCalculationPeriodTypeOptions = listOf(InterestCalculationPeriodType(id = 1, value = "Daily")),
-        transactionProcessingStrategyOptions = listOf(
-            TransactionProcessingStrategyOptions(id = 4, code = "mifos-standard-strategy", name = "Standard"),
-        ),
-        fundOptions = listOf(FundOptions(id = 9, name = "Donor fund")),
-    )
+    val interestCalculationPeriodTypeOptions: List<InterestCalculationPeriodType> = emptyList(),
+    /** The repayment strategies that may be chosen. */
+    val transactionProcessingStrategyOptions: List<TransactionProcessingStrategyOptions> = emptyList(),
+    /** The charges that may be added. */
+    val chargeOptions: List<ChargeOptions> = emptyList(),
+    /** The collateral types that may be pledged. */
+    val loanCollateralOptions: List<LoanCollateralOptions> = emptyList(),
 ```
 
 </details>
@@ -6502,7 +7215,7 @@ data class Type(
 ```
 A Fineract code value: an id, a code and its display text.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:73</code></summary>
 
 ```kotlin
 internal fun ChargeDetailScreen(
@@ -6670,16 +7383,16 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -6691,16 +7404,16 @@ data class EntityType(
 ```
 Kind of an entity.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -7391,17 +8104,18 @@ A savings transaction tag.
 ```kotlin
 data class User(
 ```
-A signed-in user.
+A signed-in user. The password, the auth key, the roles and the permissions are sensitive: the record lives only in the encrypted secure settings, and `toString` leaves them out so a log line or a crash report never carries them.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:131</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:59</code></summary>
 
 ```kotlin
-        """"httpStatusCode":"403","defaultUserMessage":"Insufficient privileges to perform this action.",""" +
-        """"userMessageGlobalisationCode":"error.msg.not.authorized",""" +
-        """"errors":[{"developerMessage":"User has no authority to READ collectionsheets",""" +
-        """"defaultUserMessage":"User has no authority to READ collectionsheets",""" +
-        """"userMessageGlobalisationCode":"error.msg.not.authorized","parameterName":"id","args":[]}]}""" + "\"",
-)
+        // The name Home greets the officer by — the cached user record (firstname / lastname), so it shows offline.
+        viewModelScope.launch {
+            session.sessionStream(viewModelScope).state.filterIsInstance<ScreenState.Content<User>>().collectLatest {
+                val user = it.data
+                mutableStateFlow.value = state.copy(officer = officerOf(null, user.username.orEmpty(), state.officer))
+                dashboard.userStream(user.userId, viewModelScope).state
+                    .filterIsInstance<ScreenState.Content<DashboardUser>>()
 ```
 
 </details>
@@ -7497,16 +8211,16 @@ data class DownloadProgress(
 ```
 Progress of an offline download — centers or groups the officer selected, walked down to every client and active account they hold, so those screens open with no connection.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:84</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:128</code></summary>
 
 ```kotlin
-            ui = CenterListState(
-                // i18n:skip — preview fixture
-                download = kpt.core.model.offline.DownloadProgress(
-                    completed = 2,
-                    total = 2,
-                    records = 37,
-                    finished = true,
+ * @property current what is downloading now, when the engine names it
+ */
+data class DownloadProgress(val done: Int, val total: Int, val current: String?)
+
+/** The running download in [job]; null when no download runs. */
+fun SyncJob?.runningDownload(): DownloadProgress? =
+    this?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { DownloadProgress(it.done, it.total, it.currentLabel) }
 ```
 
 </details>
@@ -7516,16 +8230,16 @@ data class DownloadFailure(val item: String, val reason: String?)
 ```
 One thing that could not be downloaded: what it was, and the server's reason when it gave one.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:181</code></summary>
 
 ```kotlin
-                    finished = true,
-                    failures = listOf(
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
+            reads = 1037,
+            failures = listOf(
+                DownloadFailure(
+                    "Loan 000001475 · documents",
+                    "Access denied (403): User has no authority to: READ_DOCUMENT",
+                ),
+                DownloadFailure(
 ```
 
 </details>
@@ -7542,16 +8256,16 @@ enum class RecordKind
 ```
 The three levels an officer can keep on the device (Settings → Offline sync).
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunViewModel.kt:103</code></summary>
 
 ```kotlin
-        val rows = (screenState.value as? ScreenState.Content)?.data.orEmpty()
-        val targets = rows.mapNotNull { c ->
-            c.id?.takeIf { it in state.selected }?.let { SyncTarget(RecordKind.CENTRE, it, c.name ?: "#$it") }
+        viewModelScope.launch {
+            clients.clientsStream(viewModelScope).state.filterIsInstance<ScreenState.Content<List<Client>>>().collect {
+                roster = it.data.map { c -> SyncTarget(RecordKind.CLIENT, c.id, c.displayName.orEmpty()) }
+                mutableStateFlow.value = state.copy(clientCount = roster.size)
+            }
         }
-        if (targets.isEmpty() || watch?.isActive == true) return
-        mutableStateFlow.value = state.copy(selected = emptySet(), download = DownloadProgress(total = targets.size))
-        val requestedAt = nowMs()
+        viewModelScope.launch {
 ```
 
 </details>
@@ -7561,16 +8275,16 @@ data class SyncTarget(val kind: RecordKind, val id: Int, val name: String)
 ```
 One record the officer chose to keep on the device.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:96</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/firstrun/FirstRunViewModel.kt:93</code></summary>
 
 ```kotlin
-        val rows = (screenState.value as? ScreenState.Content)?.data.orEmpty()
-        val targets = rows.mapNotNull { c ->
-            c.id?.takeIf { it in state.selected }?.let { SyncTarget(RecordKind.CENTRE, it, c.name ?: "#$it") }
-        }
-        if (targets.isEmpty() || watch?.isActive == true) return
-        mutableStateFlow.value = state.copy(selected = emptySet(), download = DownloadProgress(total = targets.size))
-        val requestedAt = nowMs()
+) : BaseViewModel<FirstRunState, FirstRunEvent, FirstRunAction>(FirstRunState()) {
+
+    private var roster: List<SyncTarget> = emptyList()
+
+    init {
+        viewModelScope.launch {
+            session.sessionStream(viewModelScope).state.filterIsInstance<ScreenState.Content<User>>().collect {
 ```
 
 </details>
@@ -7599,16 +8313,16 @@ data class OfflineRecord(
 ```
 A record held on the device — chosen directly (`chosen`) or brought in through a parent (`parentKind`/`parentId`, "via Centro Arin"). Counts describe what came down under it.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPicker.kt:251</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:109</code></summary>
 
 ```kotlin
 
-@Composable
-internal fun RemoveDialog(record: OfflineRecord, onAction: (OfflineSyncAction) -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onAction(OfflineSyncAction.DismissRemove) },
-        text = { Text(stringResource(Res.string.feature_offlinesync_remove_confirm, record.name)) },
-        confirmButton = {
+/** The offline summary of [records] at [nowMs] under [refresh] (business_logic.rules.stale_download). */
+fun offlineSummary(records: List<OfflineRecord>, refresh: RefreshSettings, nowMs: Long): OfflineSummary {
+    val chosen = records.filter { it.chosen }
+    val last = chosen.mapNotNull { it.refreshedAtMs }.maxOrNull()
+    return OfflineSummary(
+        centres = chosen.count { it.kind == RecordKind.CENTRE },
 ```
 
 </details>
@@ -7618,16 +8332,15 @@ enum class SyncJobStatus
 ```
 Lifecycle status of a sync job.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:168</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:170</code></summary>
 
 ```kotlin
-            downloads.latestJob.value = SyncJob(
-                1,
-                SyncJobStatus.FINISHED,
-                listOf(SyncTarget(RecordKind.CENTRE, 2, "x")),
-                done = 1,
-                startedAtMs = 1,
+                failed = drafts.count { it.status == SubmitOutboxStatus.FAILED },
+                online = online,
+                firstSync = job?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { Progress(it.done, it.total) },
             )
+        }.onEach { sync -> updateState { copy(sync = sync) } }.launchIn(viewModelScope)
+    }
 ```
 
 </details>
@@ -7637,16 +8350,16 @@ data class SyncJob(
 ```
 One background download. `done`/`total` count the chosen records; `reads` every server read so far (the job discovers a record's tree as it walks it, so a read total is not known up front).
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/SyncModels.kt:131</code></summary>
 
 ```kotlin
-            testScheduler.advanceUntilIdle()
-            // The background job finishes; the dialog follows its durable row.
-            downloads.latestJob.value = SyncJob(
-                1,
-                SyncJobStatus.FINISHED,
-                listOf(SyncTarget(RecordKind.CENTRE, 2, "x")),
-                done = 1,
+
+/** The running download in [job]; null when no download runs. */
+fun SyncJob?.runningDownload(): DownloadProgress? =
+    this?.takeIf { it.status == SyncJobStatus.RUNNING }?.let { DownloadProgress(it.done, it.total, it.currentLabel) }
+
+/**
+ * What an app adds to one change row: a readable [title] in place of the raw form key, a [subtitle], and [onOpen] —
 ```
 
 </details>
@@ -7661,16 +8374,16 @@ enum class RefreshMode
 ```
 Refresh mode.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/DefaultOfflineSyncScheduler.kt:50</code></summary>
 
 ```kotlin
-            startedAtMs = NOW,
-        ),
-        refresh = RefreshSettings(mode = RefreshMode.AUTOMATIC, intervalHours = 6, wifiOnly = true),
-    ),
-)
 
-@Preview @Composable
+    override suspend fun schedule(settings: RefreshSettings) {
+        if (settings.mode == RefreshMode.MANUAL) {
+            workScheduler.cancelWorkByTag(PERIODIC_NAME)
+            return
+        }
+        workScheduler.schedulePeriodicData<OfflineSyncWorker>(
 ```
 
 </details>
@@ -7680,16 +8393,16 @@ data class RefreshSettings(
 ```
 How the chosen records are kept current. Only the CHOSEN records ever sync, in either mode.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncPreviews.kt:166</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/DefaultOfflineSyncScheduler.kt:49</code></summary>
 
 ```kotlin
-            startedAtMs = NOW,
-        ),
-        refresh = RefreshSettings(mode = RefreshMode.AUTOMATIC, intervalHours = 6, wifiOnly = true),
-    ),
-)
+    }
 
-@Preview @Composable
+    override suspend fun schedule(settings: RefreshSettings) {
+        if (settings.mode == RefreshMode.MANUAL) {
+            workScheduler.cancelWorkByTag(PERIODIC_NAME)
+            return
+        }
 ```
 
 </details>
@@ -7844,16 +8557,16 @@ data class Currency(
 ```
 A currency.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:393</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:63</code></summary>
 
 ```kotlin
-                activeLoans = loans?.activeLoans,
-                inArrears = loans?.inArrears,
-                loanTotals = loans?.byCurrency,
-                savings = (byKey[SAVINGS] as? List<*>)?.filterIsInstance<Money>(),
-                groups = byKey[GROUPS] as? Int,
-                centers = byKey[CENTERS] as? Int,
-            )
+        loanId = id,
+        principalDue = due,
+        currency = Currency(code = code),
+        productShortName = "GL",
+    )
+
+    private val sheet = IndividualCollectionSheet(
 ```
 
 </details>
@@ -7865,16 +8578,16 @@ data class EntityType(
 ```
 Kind of an entity.
 
-<details><summary>Used in the template — <code>feature/document/src/commonMain/kotlin/kpt/feature/document/list/DocumentListScreenPreview.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentCommandRepositoryImpl.kt:99</code></summary>
 
 ```kotlin
-    Document(
-        id = 1,
-        parentEntityType = "groups",
-        parentEntityId = 11,
-        name = "Meeting minutes",
-        fileName = "minutes-oct.pdf",
-        size = 182_000,
+                value = Document(
+                    id = documentId,
+                    parentEntityType = entityType,
+                    parentEntityId = entityId,
+                    name = upload.name,
+                    fileName = upload.fileName,
+                    size = upload.bytes.size.toLong(),
 ```
 
 </details>
@@ -8068,16 +8781,16 @@ data class Status(
 ```
 Lifecycle status flags of an account.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/identifiers/IdentifierDocumentKey.kt:30</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/AppFlowMap.kt:82</code></summary>
 
 ```kotlin
- * including `"null"` for an absent part, so documents uploaded by the original app still match.
- */
-internal fun identifierDocumentKey(documentTypeName: String?, documentKey: String?, status: Status?): String =
-    "$documentTypeName$documentKey$status"
-
-/** The key without its status — what still names the identifier after its status changes. */
-internal fun identifierDocumentKeyPrefix(documentTypeName: String?, documentKey: String?): String =
+    fun visibleTo(access: Access): List<VisibleFeature> = features.mapNotNull { flow ->
+        val allowed = flow.actions.filter { (action, _) -> access.allows(flow, action) }
+        val byStatus = { test: (ScopeStatus) -> Boolean -> allowed.filter { test(it.second) }.map { it.first } }
+        VisibleFeature(
+            flow = flow,
+            available = byStatus { it == ScopeStatus.IMPLEMENTED },
+            comingSoon = byStatus { it.isComingSoon },
 ```
 
 </details>
@@ -8089,16 +8802,16 @@ data class Summary(
 ```
 A summary.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsScreen.kt:132</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionReview.kt:305</code></summary>
 
 ```kotlin
-        ) { view, _ ->
-            Column(Modifier.fillMaxSize()) {
-                Summary(view)
-                LazyColumn(
-                    modifier = Modifier.weight(1f).testTag(CollectionSheetDetailsTestTags.LIST),
-                    verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
-                ) {
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(doneSummary(state), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                DoneStatus(sent)
+            }
+        }
+    }
 ```
 
 </details>
@@ -8786,26 +9499,108 @@ internal fun ChargeOptions.toChargeType(resource: ChargeResource): ChargeType? {
 
 </details>
 
+### `core/model/src/commonMain/kotlin/kpt/core/model/search/SearchHit.kt`
+
+```kotlin
+enum class SearchType(val resource: String, val entityType: String)
+```
+The kinds of record global search finds (D5, search ui.yaml#type_chips), in the order their groups show.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/AllActions.kt:111</code></summary>
+
+```kotlin
+            // Search-bound actions act on a client (the officer finds the borrower first), so they open
+            // pre-filtered to clients instead of all kinds.
+            REQUEST_RE_AGE -> HomeNavigation.Search(SearchType.LOAN)
+            else -> HomeNavigation.Search(SearchType.CLIENT)
+        }
+}
+```
+
+</details>
+
+```kotlin
+enum class SearchStatus
+```
+The status chip on a search row (Active, Pending, Closed).
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchResults.kt:126</code></summary>
+
+```kotlin
+    title: String,
+    supporting: String,
+    status: SearchStatus?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+```
+
+</details>
+
+```kotlin
+data class SearchHit(
+```
+One row of search results, from the device or from the server.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchResults.kt:106</code></summary>
+
+```kotlin
+
+@Composable
+private fun HitRow(hit: SearchHit, onAction: (SearchAction) -> Unit) {
+    ResultRow(
+        leading = { RecordLeading(hit.type, hit.name) },
+        title = hit.name,
+        // Office only for a record on the device (GET /search has none), and never twice.
+```
+
+</details>
+
+```kotlin
+data class GlobalSearchKey(val query: String, val types: Set<SearchType>)
+```
+One global search: the text and the kinds of record to look in (the `globalSearch` store's key).
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:137</code></summary>
+
+```kotlin
+    private suspend fun run(r: Request) {
+        update { copy(searched = r.query, hits = null, serverState = ServerState.Waiting) }
+        val stream = search.searchStream(GlobalSearchKey(r.query, r.types), viewModelScope)
+        current = stream
+        // A failed fetch with rows on screen is not on the Content — DecisionEngine keeps network state off it and
+        // reports it on the sibling freshness flow (device-found 2026-12-09: no offline line in airplane mode).
+        combine(stream.state, stream.freshness.onStart { emit(FreshnessSignal.initial()) }) { found, signal ->
+```
+
+</details>
+
+```kotlin
+data class SearchScope(val id: String, val types: Set<SearchType>)
+```
+Where global search is opened from (D5): the kinds of record it may look in and whose Recent searches it keeps. Home searches `Everything`; a section's search bar narrows to its own kind, e.g.
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:90</code></summary>
+
+```kotlin
+            GlobalSearchOverlay(
+                state = search,
+                scope = SearchScope.Everything,
+                onOpen = { type, id -> onNavigate(HomeNavigation.SearchResult(type, id)) },
+                onOpenRecent = { onNavigate(HomeNavigation.Record(it.kind, it.id)) },
+            )
+        },
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/search/SearchResourcesKey.kt`
 
 ```kotlin
 data class SearchResourcesKey(
 ```
 Addresses one `searchResources` read: what a search screen asks `SearchRepository` for. In core/model, not beside the store that uses it as a key: a feature builds it, and a feature depends on core/data + core/model only.
-
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:48</code></summary>
-
-```kotlin
-     * so typing must not fire requests. `null` means nothing has been submitted yet.
-     */
-    private val submitted = MutableStateFlow<SearchResourcesKey?>(null)
-
-    /**
-     * Results for the submitted query.
-     *
-```
-
-</details>
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/shared/BulkRepaymentTransactions.kt`
 
@@ -8814,16 +9609,16 @@ data class BulkRepaymentTransactions(
 ```
 One repayment row of a collection sheet.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:63</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:265</code></summary>
 
 ```kotlin
-// i18n:skip — preview fixture
-private val previewDrafts = mapOf(
-    12 to BulkRepaymentTransactions(loanId = 12, transactionAmount = 300.0, paymentTypeId = 1),
 )
 
-@Preview
-@Composable
+private fun RunRepayment.toBulk() = BulkRepaymentTransactions(
+    loanId = loanId,
+    transactionAmount = amount,
+    accountNumber = accountNumber,
+    bankNumber = bankNumber,
 ```
 
 </details>
@@ -8835,7 +9630,7 @@ data class Changes(
 ```
 The fields a command changed, as the server echoes them.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:197</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:181</code></summary>
 
 ```kotlin
 
@@ -8937,7 +9732,7 @@ data class GenericResponse(
 ```
 Server response to a generic request.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:248</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:272</code></summary>
 
 ```kotlin
 private class FakeCenterCommands(
@@ -8957,7 +9752,7 @@ open class Payload
 ```
 Request body for creating an entity.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:255</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:279</code></summary>
 
 ```kotlin
     override suspend fun activateCenter(
@@ -9085,16 +9880,16 @@ data class RoleData(
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/auth/PostAuthenticationResponse.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:91</code></summary>
 
 ```kotlin
-    val permissions: List<String>? = null,
+                officeId = 1,
+                officeName = "Head Office",
+                roles = listOf(RoleData(id = 12, name = "Field officer")),
+                permissions = listOf("READ_LOAN", "CREATE_CLIENT"),
+            )
 
-    val roles: List<RoleData>? = null,
-
-    val staffDisplayName: String? = null,
-
-    val staffId: Long? = null,
+        override suspend fun changePassword(userId: Long, request: ChangePasswordRequest) {
 ```
 
 </details>
@@ -9127,7 +9922,7 @@ data class Staff(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `StaffEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:915</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientScreen.kt:911</code></summary>
 
 ```kotlin
     const val CLIENT_ACTIVE = "createNewClient:clientActive"
@@ -9236,16 +10031,16 @@ enum class DarkThemeConfig(val configName: String, val osValue: Int)
 ```
 The user's dark-mode preference: follow the system, or force light/dark. `osValue` maps to the platform's own night-mode constant, so the choice can be handed straight to the OS rather than re-interpreted per platform.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsDialog.kt:69</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonTest/kotlin/kpt/feature/onboarding/ui/OnboardingViewModelTest.kt:74</code></summary>
 
 ```kotlin
-        onChangeThemeBrand = viewModel::updateThemeBrand,
-        onChangeDynamicColorPreference = viewModel::updateDynamicColorPreference,
-        onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
-    )
-}
-
-/** The stateless theme settings dialog: brand, dark mode and dynamic colour. */
+        override val passcode: String get() = unused()
+        override val observeLanguage: Flow<LanguageConfig> get() = unused()
+        override val observeDarkThemeConfig: Flow<DarkThemeConfig> get() = unused()
+        override val observeDynamicColorPreference: Flow<Boolean> get() = unused()
+        override val observeScreenCapturePreference: Flow<Boolean> get() = unused()
+        override val observeAnalyticsConsent: Flow<Boolean> get() = unused()
+        override val observeCrashReportingConsent: Flow<Boolean> get() = unused()
 ```
 
 </details>
@@ -9257,16 +10052,16 @@ enum class LanguageConfig(
 ```
 Every language the app can be switched to, in the user's OWN language. GENERATED from core/registries/LOCALE_REGISTRY.yaml by `core/scripts/language-picker-sync.sh --write` — DO NOT HAND-EDIT.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/LanguageDialog.kt:64</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonTest/kotlin/kpt/feature/onboarding/ui/OnboardingViewModelTest.kt:73</code></summary>
 
 ```kotlin
-    onDismiss: () -> Unit,
-    onRetry: () -> Unit,
-    onChangeLanguage: (language: LanguageConfig) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AlertDialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        override val authToken: String? get() = unused()
+        override val passcode: String get() = unused()
+        override val observeLanguage: Flow<LanguageConfig> get() = unused()
+        override val observeDarkThemeConfig: Flow<DarkThemeConfig> get() = unused()
+        override val observeDynamicColorPreference: Flow<Boolean> get() = unused()
+        override val observeScreenCapturePreference: Flow<Boolean> get() = unused()
+        override val observeAnalyticsConsent: Flow<Boolean> get() = unused()
 ```
 
 </details>
@@ -9278,16 +10073,16 @@ enum class ThemeBrand(val brandName: String)
 ```
 The selected colour brand. A fork extends this to offer its own palettes.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsDialog.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonTest/kotlin/kpt/feature/onboarding/ui/OnboardingViewModelTest.kt:80</code></summary>
 
 ```kotlin
-        settingsState = settingsState,
-        onRetry = viewModel::onRetry,
-        onChangeThemeBrand = viewModel::updateThemeBrand,
-        onChangeDynamicColorPreference = viewModel::updateDynamicColorPreference,
-        onChangeDarkThemeConfig = viewModel::updateDarkThemeConfig,
-    )
-}
+        override val observeCrashReportingConsent: Flow<Boolean> get() = unused()
+        override suspend fun setLanguage(language: LanguageConfig) = unused()
+        override suspend fun setThemeBrand(themeBrand: ThemeBrand) = unused()
+        override suspend fun setDarkThemeConfig(darkThemeConfig: DarkThemeConfig) = unused()
+        override suspend fun setDynamicColorPreference(useDynamicColor: Boolean) = unused()
+        override suspend fun setIsAuthenticated(isAuthenticated: Boolean) = unused()
+        override suspend fun setIsUnlocked(isUnlocked: Boolean) = unused()
 ```
 
 </details>
@@ -9306,16 +10101,16 @@ data class UserData(
 ```
 Everything the app persists about the current user — theme, language, onboarding progress and the lock state.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonTest/kotlin/kpt/feature/settings/SettingsViewModelTest.kt:78</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonTest/kotlin/kpt/feature/onboarding/ui/OnboardingViewModelTest.kt:69</code></summary>
 
 ```kotlin
-     */
-    private class FakeUserDataRepository(
-        private val initial: UserData,
-        private val stateFlowOverride: Flow<ScreenState<UserData>>? = null,
-        private val refreshTrigger: MutableSharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1),
-    ) : UserDataRepository {
-        val current = MutableStateFlow(initial)
+        }
+
+        override val userData: StateFlow<UserData> get() = unused()
+        override fun userDataStream(scope: CoroutineScope): ScreenDataStream<UserData> = unused()
+        override val authToken: String? get() = unused()
+        override val passcode: String get() = unused()
+        override val observeLanguage: Flow<LanguageConfig> get() = unused()
 ```
 
 </details>
@@ -9339,7 +10134,7 @@ val payload = ClientPayload(
 
 </details>
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:174</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateScreen.kt:192</code></summary>
 
 ```kotlin
                             // transfer did NOT (see their ViewModels).
@@ -9356,6 +10151,7 @@ val payload = ClientPayload(
 - `const val DATE_FORMAT = DateConstants.DATE_FORMAT` — Standard date format for Fineract API: "dd MMMM yyyy" Example: "18 February 2026"
 - `const val LOCALE = DateConstants.LOCALE` — Standard locale for Fineract API
 - `fun formatForApi(millis: Long): String` — Format epoch milliseconds to API date string using standard format.
+- `fun formatUtcDayForApi(millis: Long): String =` — The UTC calendar day of `millis` in the API format, e.g. `01 January 2020` for a date picker's value.
 - `fun formatForApi(millis: Long, pattern: DateFormatPattern): String` — Format epoch milliseconds to date string using specified pattern.
 - `val dateTime = Instant`
 - `fun formatForApi(date: LocalDate): String` — Format LocalDate to API date string using standard format.
@@ -9366,8 +10162,33 @@ val payload = ClientPayload(
 - `val year = date.year`
 - `fun formatForApi(day: Int, month: Int, year: Int): String` — Format date components (day, month, year) to API date string.
 - `val dayStr = day.toString().padStart(2, '0')`
-- `val monthName = getMonthName(month)`
   _…more members; read the file._
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ConnectionTestResult.kt`
+
+```kotlin
+enum class ConnectionTestResult
+```
+The outcome of Test connection (api.yaml#testConnection); each failure names a cause the officer can act on.
+
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreenPreview.kt:75</code></summary>
+
+```kotlin
+    tenant = "arin",
+    advanced = true,
+    result = ConnectionTestResult.Ok,
+    testedFor = arinConfig,
+)
+
+/** One frame at its Stitch size in the light theme the frames are drawn in, with the frames' clock. */
+```
+
+</details>
+
+```kotlin
+fun ServerConfig.sameServerAs(other: ServerConfig): Boolean =
+```
+The same server (host, port, API path and tenant), whatever its name or protocol spelling.
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/DateConstants.kt`
 
@@ -9376,15 +10197,16 @@ object DateConstants
 ```
 Standard date format constants for Fineract API. These constants ensure consistency between the date strings sent to the API and the dateFormat parameter that specifies how they should be parsed.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:146</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:116</code></summary>
 
 ```kotlin
-    CollectionSheetRequestPayload(
-        calendarId = calendarId,
-        dateFormat = dateFormat ?: DateConstants.DATE_FORMAT,
-        locale = locale ?: DateConstants.LOCALE,
-        transactionDate = transactionDate,
-    )
+                    calendarId = r.calendarId,
+                    dateFormat = RUN_DATE_FORMAT,
+                    locale = DateConstants.LOCALE,
+                    transactionDate = r.draft(emptyList(), emptyList(), "").transactionDate,
+                )
+                val id = requireNotNull(r.id)
+                val sheet = runCatching {
 ```
 
 </details>
@@ -9392,6 +10214,27 @@ Standard date format constants for Fineract API. These constants ensure consiste
 - `const val DATE_FORMAT = "dd MMMM yyyy"` — Standard date format for Fineract API: "dd MMMM yyyy" Example: "18 February 2026"
 - `const val LOCALE = "en"` — Standard locale for Fineract API
 - `const val DATE_FORMAT_WITH_TIME = "dd MMMM yyyy HH:mm"` — Date format with time: "dd MMMM yyyy HH:mm" Example: "18 February 2026 14:30"
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/utils/DropNullsListSerializer.kt`
+
+```kotlin
+class DropNullsListSerializer<T : Any>(element: KSerializer<T>) : KSerializer<List<T>>
+```
+A list serializer that skips `null` elements when reading and writes the list unchanged.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/loan/LoanTemplate.kt:112</code></summary>
+
+```kotlin
+    /** The data tables the chosen product's entity checks require an entry in when the loan is created. */
+    @SerialName("datatables")
+    @Serializable(with = DropNullsListSerializer::class)
+    val dataTables: List<DataTable> = emptyList(),
+    /** The loan officers that may be assigned. */
+    val loanOfficerOptions: List<LoanOfficerOption> = emptyList(),
+    /** The loan purposes that may be chosen. */
+```
+
+</details>
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/FormatDate.kt`
 
@@ -9405,6 +10248,16 @@ fun formatDate(millis: Long, pattern: DateFormatPattern): String
 ```
 Format epoch milliseconds to date string using specified pattern.
 
+```kotlin
+fun shortDate(iso: String): String
+```
+Compact weekday label for an ISO date string: `2026-12-06` → `Tue 6 Dec`. The single source of truth for the dashboard/collection-sheet day label.
+
+```kotlin
+fun apiDateMillis(iso: String): Long =
+```
+Epoch milliseconds at the start of `iso`'s day in the system zone. The inverse of `formatDate``(millis)` (which reads millis in the system zone), so a value from here round-trips back to the same calendar day.
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/utils/ServerConfig.kt`
 
 ```kotlin
@@ -9412,16 +10265,15 @@ data class ServerConfig(
 ```
 A server config.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileViewModel.kt:77</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:72</code></summary>
 
 ```kotlin
-        serverConfigs.instancesStream(viewModelScope).state,
-    ) { config, instances ->
-        val cfg = (config as? ScreenState.Content<ServerConfig>)?.data
-        val instance = cfg?.let { c -> (instances as? ScreenState.Content)?.data?.matching(c) }
-        ServerSession(
-            instanceName = instance?.name ?: cfg?.endPoint.orEmpty(),
-            known = instance != null,
+        viewModelScope.launch {
+            serverConfig.serverConfigStream(viewModelScope).state
+                .filterIsInstance<ScreenState.Content<ServerConfig>>()
+                .collect { mutableStateFlow.value = state.copy(officer = state.officer.copy(tenant = it.data.tenant)) }
+        }
+    }
 ```
 
 </details>
@@ -9446,16 +10298,16 @@ data class ServerInstance(
 ```
 A server the officer picks by name instead of typing five fields. `demoAccounts` is non-empty for a PUBLIC demo instance — the Mifos community publishes those sign-ins, so showing them is the point.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:491</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigList.kt:203</code></summary>
 
 ```kotlin
-/** "Signed in to …": the session's server, its address and tenant, and who is signed in. */
 @Composable
-private fun LiveServerCard(live: ServerConfig, instance: ServerInstance?, username: String?) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.fillMaxWidth().testTag(ServerConfigTestTags.LIVE),
+internal fun OwnServerRow(
+    server: ServerInstance,
+    state: ServerConfigUiState,
+    onAction: (ServerConfigAction) -> Unit,
+    wide: Boolean,
+) {
 ```
 
 </details>
@@ -9465,16 +10317,16 @@ data class DemoCredentials(val role: String, val username: String, val password:
 ```
 One published sign-in of a demo `ServerInstance` — `role` says what it can do. Never a real account.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreen.kt:359</code></summary>
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigScreenPreview.kt:56</code></summary>
 
 ```kotlin
-/** The selected demo instance's PUBLISHED sign-ins, one line per role — so a tester knows what to type. */
-@Composable
-private fun DemoCredentialsHint(accounts: List<DemoCredentials>) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.fillMaxWidth().testTag(ServerConfigTestTags.DEMO_HINT),
+        name = "Mifos demo bank 2",
+        config = gateway.copy(tenant = "mifos-bank-2"),
+        demoAccounts = listOf("Field officer", "Supervisor", "Cashier").map { DemoCredentials(it, "", "") },
+    ),
+)
+
+private val content = ServerConfigUiState(
 ```
 
 </details>
@@ -9486,5 +10338,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_461 type(s), 45 function(s)/property(ies); 488 carry KDoc at source; 2 authored example(s); 451 live call site(s)._
+_504 type(s), 68 function(s)/property(ies); 550 carry KDoc at source; 2 authored example(s); 491 live call site(s)._
 <!-- api-docs:end -->

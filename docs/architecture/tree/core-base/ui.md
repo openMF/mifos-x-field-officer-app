@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/ui sha=401a8d9b378807f018895a5926c5a38863e1701c -->
+<!-- api-docs:begin module=core-base/ui sha=c4ef1f9581360c3d6a1032d85c82a4b6899ba30c -->
 ## API reference
 
-_Generated from `core-base/ui` at tree `401a8d9b3788` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/ui` at tree `c4ef1f958136` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -223,15 +223,16 @@ data class DashboardProgressState(
 ```
 Aggregate progress snapshot for a multi-card dashboard.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:73</code></summary>
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/dashboard/DashboardLoadingProgress.kt:45</code></summary>
 
 ```kotlin
-) {
-    val states = state.cards.map { it.state }
-    val progress = states.toDashboardProgressState()
-    val allLoading = states.isNotEmpty() && states.all { it == ScreenState.Loading }
-    val allFailed = states.isNotEmpty() && states.all { it is ScreenState.Error || it is ScreenState.NoNetwork }
-    val offline = states.any { it is ScreenState.NoNetwork }
+ * ```
+ */
+fun Flow<List<ScreenState<*>>>.aggregateDashboardProgress(): Flow<DashboardProgressState> =
+    map { states -> states.toDashboardProgressState() }
+
+/**
+ * Pure conversion from a list of per-card states to a single [DashboardProgressState].
 ```
 
 </details>
@@ -242,20 +243,6 @@ Aggregate progress snapshot for a multi-card dashboard.
 fun <T> IndependentCardLayout(
 ```
 Renders a vertical stack of cards where each card carries its OWN `ScreenState` — so a slow card can still spin while a fast one shows content, and a single failed fetch only ruins one card instead of blanking the whole dashboard.
-
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:139</code></summary>
-
-```kotlin
-    Column(verticalArrangement = Arrangement.spacedBy(6.tw)) {
-        if (states.isNotEmpty()) {
-            IndependentCardLayout(
-                states = states,
-                onRetry = { index -> onRetry(state.cards[index].id) },
-                cardChrome = { index, card ->
-                    Section(state.cards[index], state.draftCount, state.header.businessDate, onNavigate, {
-```
-
-</details>
 
 ```kotlin
 fun <T> IndependentCardLayout(
@@ -272,40 +259,12 @@ IndependentCardLayout(
 
 </details>
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreen.kt:139</code></summary>
-
-```kotlin
-    Column(verticalArrangement = Arrangement.spacedBy(6.tw)) {
-        if (states.isNotEmpty()) {
-            IndependentCardLayout(
-                states = states,
-                onRetry = { index -> onRetry(state.cards[index].id) },
-                cardChrome = { index, card ->
-                    Section(state.cards[index], state.draftCount, state.header.businessDate, onNavigate, {
-```
-
-</details>
-
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/draft/DraftPicker.kt`
 
 ```kotlin
 fun DraftPickerList(
 ```
 Full-screen picker for the **multi-pending** case — a form that can hold N concurrent drafts (one per `uniqueKey`, e.g. per-loan or per-bill).
-
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsPreview.kt:102</code></summary>
-
-```kotlin
-internal fun DraftPickerListPreview() {
-    KptTheme {
-        DraftPickerList(
-            items = listOf(
-                DraftPickerItem(1, "Rent · ₹1,200", "Saved offline — failed to sync", isFailed = true),
-                DraftPickerItem(2, "Electricity", "Pending sync"),
-                DraftPickerItem(3, "Internet · ₹800", "Pending sync"),
-```
-
-</details>
 
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/draft/DraftPickerItem.kt`
 
@@ -314,16 +273,16 @@ data class DraftPickerItem(
 ```
 One selectable draft in the `DraftPickerList` — a **UI value object**, deliberately independent of the store/database types so this framework primitive never leaks `core-base/store` into its public API (consumers map their `DraftRecord` / outbox entry to this).
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsPreview.kt:104</code></summary>
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/draft/DraftPicker.kt:52</code></summary>
 
 ```kotlin
-        DraftPickerList(
-            items = listOf(
-                DraftPickerItem(1, "Rent · ₹1,200", "Saved offline — failed to sync", isFailed = true),
-                DraftPickerItem(2, "Electricity", "Pending sync"),
-                DraftPickerItem(3, "Internet · ₹800", "Pending sync"),
-            ),
-            onResume = {},
+@Composable
+fun DraftPickerList(
+    items: List<DraftPickerItem>,
+    onResume: (Long) -> Unit,
+    onDiscard: (Long) -> Unit,
+    onStartFresh: () -> Unit,
+    resumeLabel: String,
 ```
 
 </details>
@@ -510,16 +469,16 @@ object KptSharedAxis
 ```
 Shared-axis-X enter/exit factories, per Material Motion. Use for **forward/back navigation in a single stack** — pushing onto the stack slides left-and-fades, popping reverses.
 
-<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/motion/NavTransitions.kt:43</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingScreen.kt:308</code></summary>
 
 ```kotlin
-    // Snapshot @Composable-resolved transitions at graph-build time so the non-Composable
-    // enterTransition lambdas can capture them as plain data.
-    val enterFwd = KptSharedAxis.enterForward()
-    val exitFwd = KptSharedAxis.exitForward()
-    val enterBack = KptSharedAxis.enterBack()
-    val exitBack = KptSharedAxis.exitBack()
-    composable<T>(
+    when {
+        reduceMotion -> fadeIn(tween(motion.durationMedium1)) togetherWith fadeOut(tween(motion.durationMedium1))
+        targetState > initialState -> KptSharedAxis.enterForward(motion) togetherWith KptSharedAxis.exitForward(motion)
+        else -> KptSharedAxis.enterBack(motion) togetherWith KptSharedAxis.exitBack(motion)
+    }
+
+/** The intro pages swipe forward; Before you start and privacy move on only through their own buttons. */
 ```
 
 </details>
@@ -797,16 +756,16 @@ RefreshableScreenContent(stream = viewModel.rates) { rates, _ -> RatesList(rates
 
 </details>
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:117</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:162</code></summary>
 
 ```kotlin
-        },
-    ) { padding ->
-        RefreshableScreenContent(
-            state = charge,
-            onRefresh = { onAction(ChargeDetailAction.OnRefresh) },
-            modifier = Modifier.fillMaxSize().padding(padding),
-            // Deleted elsewhere, or a link to a charge the account no longer carries.
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
+
+            RefreshableScreenContent(
+                state = rows,
+                onRefresh = { onAction(CenterListAction.Refresh) },
+                loading = { SkeletonGrid(ui, onAction) },
+                empty = {
 ```
 
 </details>
@@ -824,16 +783,16 @@ RefreshableScreenContent(state = uiState, onRefresh = viewModel::onRefresh) { da
 
 </details>
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:117</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:162</code></summary>
 
 ```kotlin
-        },
-    ) { padding ->
-        RefreshableScreenContent(
-            state = charge,
-            onRefresh = { onAction(ChargeDetailAction.OnRefresh) },
-            modifier = Modifier.fillMaxSize().padding(padding),
-            // Deleted elsewhere, or a link to a charge the account no longer carries.
+            if (ui.filtersVisible && view != null) FilterSheet(ui, view, onAction)
+
+            RefreshableScreenContent(
+                state = rows,
+                onRefresh = { onAction(CenterListAction.Refresh) },
+                loading = { SkeletonGrid(ui, onAction) },
+                empty = {
 ```
 
 </details>
@@ -963,16 +922,16 @@ fun DefaultErrorContent(
 ```
 The framework's error rendering, with the retry affordance wired to the screen's stream.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/list/ClientListScreen.kt:199</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreen.kt:174</code></summary>
 
 ```kotlin
-                state = rows,
-                onRefresh = { onAction(ClientListAction.Refresh) },
-                error = { DefaultErrorContent(it, retry) },
-                modifier = Modifier.fillMaxSize().testTag(ClientListTestTags.REFRESH),
-            ) { clients, _ ->
-                LazyColumn(modifier = Modifier.testTag(ClientListTestTags.LIST)) {
-                    items(clients) { client ->
+                    )
+                },
+                error = { DefaultErrorContent(it, { onAction(CenterListAction.Retry) }) },
+                modifier = Modifier.fillMaxSize().testTag(CenterListTestTags.REFRESH),
+            ) { loaded, _ ->
+                PortfolioGrid(
+                    items = loaded.rows,
 ```
 
 </details>
@@ -1010,7 +969,7 @@ fun KptTheme(content: @Composable () -> Unit) {
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:59</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:58</code></summary>
 
 ```kotlin
     )
@@ -1161,7 +1120,7 @@ CompositionLocalProvider(LocalScreenStateDefaults provides myDefaults) { App() }
 
 </details>
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:78</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:77</code></summary>
 
 ```kotlin
             LocalSpacing provides Spacing(),
@@ -2023,5 +1982,5 @@ How a `BaseMutationViewModel` handles its submit — the single knob that replac
 
 ---
 
-_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 63 live call site(s)._
+_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 60 live call site(s)._
 <!-- api-docs:end -->

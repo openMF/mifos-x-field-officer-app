@@ -16,10 +16,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardSavings
 import kpt.core.model.dashboard.DashboardUser
 import kpt.core.model.dashboard.DueTodayLoan
+import kpt.core.model.dashboard.PortfolioBook
 
 /** Scripted dashboard sources; every stream is a [MutableStateFlow] a test can move. [requested] records each call. */
 @ExperimentalDataTestingApi
@@ -28,9 +30,18 @@ class FakeDashboardRepository(
     businessDate: String = "2026-10-26",
     loansByStatus: Map<Int, List<DashboardLoan>> = emptyMap(),
     clientCounts: Map<String, Int> = emptyMap(),
+    clientsByStatus: Map<String, List<DashboardClient>> = emptyMap(),
     savings: List<DashboardSavings> = emptyList(),
     dueToday: List<DueTodayLoan> = emptyList(),
+    missingKyc: List<DashboardClient> = emptyList(),
+    portfolio: List<PortfolioBook> = emptyList(),
 ) : DashboardRepository {
+
+    /** The report's books the portfolio stream emits. */
+    val portfolio = MutableStateFlow<ScreenState<List<PortfolioBook>>>(ScreenState.Content(portfolio))
+
+    /** The clients without an identifier the stream emits. */
+    val missingKyc = MutableStateFlow<ScreenState<List<DashboardClient>>>(ScreenState.Content(missingKyc))
 
     /** The signed-in user the stream emits. */
     val user = MutableStateFlow<ScreenState<DashboardUser>>(ScreenState.Content(user))
@@ -73,6 +84,22 @@ class FakeDashboardRepository(
     override fun clientCountStream(officeId: Long, status: String, scope: CoroutineScope) =
         screenDataStreamForTesting(clientCounts.getOrPut(status) { MutableStateFlow(ScreenState.Content(0)) })
             .also { requested += "clients:$status" }
+
+    /** The clients each status lists. */
+    val clients = clientsByStatus
+        .mapValues { MutableStateFlow<ScreenState<List<DashboardClient>>>(ScreenState.Content(it.value)) }
+        .toMutableMap()
+
+    override fun portfolioStream(officeId: Long, staffId: Long?, currencies: List<String>, scope: CoroutineScope) =
+        screenDataStreamForTesting(portfolio)
+            .also { requested += "portfolio:$officeId:$staffId:${currencies.sorted().joinToString(",")}" }
+
+    override fun missingKycStream(officeId: Long, staffId: Long?, scope: CoroutineScope) =
+        screenDataStreamForTesting(missingKyc).also { requested += "missingKyc:$officeId:$staffId" }
+
+    override fun clientsStream(officeId: Long, status: String, scope: CoroutineScope) =
+        screenDataStreamForTesting(clients.getOrPut(status) { MutableStateFlow(ScreenState.Content(emptyList())) })
+            .also { requested += "clientList:$status" }
 
     override fun savingsStream(
         scope: CoroutineScope,

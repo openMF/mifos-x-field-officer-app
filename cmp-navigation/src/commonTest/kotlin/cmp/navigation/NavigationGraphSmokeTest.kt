@@ -26,7 +26,6 @@ import kpt.feature.client.navigation.ClientClosureRoute
 import kpt.feature.client.navigation.ClientCollateralDetailsRoute
 import kpt.feature.client.navigation.ClientCollateralRoute
 import kpt.feature.client.navigation.ClientDetailsRoute
-import kpt.feature.client.navigation.ClientDocumentsRoute
 import kpt.feature.client.navigation.ClientGeneralRoute
 import kpt.feature.client.navigation.ClientIdentifiersRoute
 import kpt.feature.client.navigation.ClientProfileRoute
@@ -34,10 +33,10 @@ import kpt.feature.client.navigation.ClientSignatureRoute
 import kpt.feature.client.navigation.ClientStaffRoute
 import kpt.feature.client.navigation.ClientTransferRoute
 import kpt.feature.home.HomeRoute
+import kpt.feature.onboarding.OnboardingRoute
 import kpt.feature.profile.ProfileRoute
 import kpt.feature.settings.NotificationRoute
 import kpt.feature.settings.SettingsRoute
-import kpt.feature.settings.SyncAndDraftsRoute
 import kpt.feature.signin.SignInRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,12 +81,12 @@ class NavigationGraphSmokeTest {
         AuthenticatedGraphRoute,
         AuthenticatedNavbarRoute,
         // features
-        SignInRoute,
+        OnboardingRoute,
+        SignInRoute(),
         HomeRoute,
         ProfileRoute,
         SettingsRoute,
         NotificationRoute,
-        SyncAndDraftsRoute,
     )
 
     /**
@@ -106,7 +105,6 @@ class NavigationGraphSmokeTest {
         ClientGeneralRoute(clientId = 1),
         ClientIdentifiersRoute(clientId = 1),
         ClientAddressRoute(clientId = 1),
-        ClientDocumentsRoute(clientId = 1),
         ChargeListRoute(resourceType = "clients", resourceId = 1),
         ChargeDetailRoute(resourceType = "loans", resourceId = 1, chargeId = 1),
         ClientStaffRoute(clientId = 1),
@@ -146,7 +144,6 @@ class NavigationGraphSmokeTest {
         assertNotNull(serializer<ProfileRoute>())
         assertNotNull(serializer<SettingsRoute>())
         assertNotNull(serializer<NotificationRoute>())
-        assertNotNull(serializer<SyncAndDraftsRoute>())
     }
 
     /**
@@ -176,17 +173,12 @@ class NavigationGraphSmokeTest {
     }
 
     @Test
-    fun theBottomBarIsTheFourPortedTabsInTheOriginalsOrder() {
-        // ORDER is the assertion, not just membership. Clients, Centers and Groups all arrive
-        // through @FeatureTab, so without an explicit order in ForkTabRegistry the bar would show
-        // whatever sequence `generateFeatureTabs` happened to scan the modules in — and tab order
-        // is muscle memory for a field officer, not a code-generation detail.
-        //
-        // Home is FIRST by product decision (the original's first tab was Search, which now lives
-        // on the top bar's magnifier). ProfileTab is absent: the original has no Profile tab, its
-        // account surface is the Home avatar.
+    fun theBottomBarIsTheD4TabsInOrder() {
+        // ORDER is the assertion, not just membership: every tab but Home arrives through @FeatureTab, so
+        // without the explicit order in ForkTabRegistry the bar would follow the generator's scan order.
+        // D4 (MIFOSAC-860): Home · Clients · Collect · Inbox · Reports; Centers and Groups left the bar.
         assertEquals(
-            listOf("HomeTab", "ClientTab", "CentersTab", "GroupsTab"),
+            listOf("HomeTab", "ClientTab", "CollectTab", "InboxTab", "ReportsTab"),
             ForkTabRegistry.tabs.map { it.testTag },
         )
     }

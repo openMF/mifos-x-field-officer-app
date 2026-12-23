@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATABASE.md`
-> **Measured:** 177 Kotlin files, 11 test files
+> **Measured:** 186 Kotlin files, 16 test files
 
 ## Codegen contracts owned here
 
@@ -16,7 +16,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`ActualDisbursementDateEntity`, `AddressConfiguration`, `AddressTemplate`, `ApiResponseCacheDao`, `ApiResponseCacheEntity`, `CenterAccounts`, `CenterDao`, `CenterDateEntity`, `CenterDetail`, `CenterDetailEntity`, `CenterEntity`, `CenterPayloadEntity`, `CenterTypeConverters`, `CenterWithAssociations`  …and 142 more
+`ActualDisbursementDateEntity`, `AddressConfiguration`, `AddressTemplate`, `ApiResponseCacheDao`, `ApiResponseCacheEntity`, `CenterAccounts`, `CenterDao`, `CenterDateEntity`, `CenterDetail`, `CenterDetailEntity`, `CenterEntity`, `CenterPayloadEntity`, `CenterTypeConverters`, `CenterWithAssociations`  …and 146 more
 
 <!-- scaffold:end -->
 
@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=193fdcc9a60abfb2ad0e67e2c5e0f9f73b17c2c5 -->
+<!-- api-docs:begin module=core/database sha=bd79eede5d823a0fa22634b93bf6601f4d368235 -->
 ## API reference
 
-_Generated from `core/database` at tree `193fdcc9a60a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `bd79eede5d82` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -53,7 +53,7 @@ Room queries for api response cache rows.
 
 - `fun observe(cacheKey: String): Flow<ApiResponseCacheEntity?>` — Observes the `api_response_cache` row whose `cacheKey` is `cacheKey`.
 - `fun observeByPrefix(prefix: String): Flow<List<ApiResponseCacheEntity>>` — Every cached response under one prefix, re-emitting on any write to the table — the read side of `deleteByPrefix`.
-- `suspend fun upsert(row: ApiResponseCacheEntity)` — Inserts `row`, or replaces the row with the same key.
+- `suspend fun save(cacheKey: String, payload: String, fetchedAtMs: Long)` — Caches `payload` under `cacheKey`, fetched at `fetchedAtMs`: inserts the row, or updates it in place. One SQL upsert (`ON CONFLICT … DO UPDATE`), not Room `@Upsert`, which runs an INSERT that fails on the existing key and then an UPDATE.
 - `suspend fun delete(cacheKey: String)` — Deletes the `api_response_cache` rows whose `cacheKey` is `cacheKey`.
 - `suspend fun deleteByPrefix(prefix: String)` — Drop every cached response under one prefix — the seam a feature uses to invalidate its own reads after a write, without knowing which keys exist.
 - `suspend fun deleteAll()` — Deletes every `api_response_cache` row.
@@ -93,16 +93,16 @@ interface CenterDao
 ```
 Room queries for center rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:41</code></summary>
 
 ```kotlin
 fun provideCenterStore(
     service: CenterApi,
     dao: CenterDao,
 ): Store<Unit, List<Center>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getCenters(b = true, offset = 0, limit = CENTER_PAGE_LIMIT).pageItems
-    },
 ```
 
 </details>
@@ -130,16 +130,16 @@ data class CenterAccounts(
 ```
 Created by mayankjindal on 11/07/17.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:100</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:107</code></summary>
 
 ```kotlin
-internal class EntityStores(
+    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
     val centre: Store<Int, CenterWithAssociations>,
-    val centreAccounts: Store<Int, CenterAccounts>,
-    val centreItem: MutableStore<Int, Center>,
-    val group: Store<Int, GroupWithAssociations>,
-    val groupRow: Store<Int, Group>,
-    val groupAccounts: Store<Int, GroupAccounts>,
+    @FromStore(AppStoreIds.CenterGetCenterAccounts) val centreAccounts: Store<Int, CenterAccounts>,
+    @FromStore(AppStoreIds.CenterItem) val centreItem: MutableStore<Int, Center>,
+    @FromStore(AppStoreIds.CenterGetCentrePinpointLocations) val centreLocation: Store<Int, List<CentreLocation>>,
+    @FromStore(AppStoreIds.GroupGetGroupWithAssociations) val group: Store<Int, GroupWithAssociations>,
+    @FromStore(AppStoreIds.GroupGetGroup) val groupRow: Store<Int, Group>,
 ```
 
 </details>
@@ -472,16 +472,16 @@ interface ClientDao :
 ```
 Room queries for client rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/client/ClientStore.kt:38</code></summary>
 
 ```kotlin
 fun provideClientStore(
     service: ClientApi,
     dao: ClientDao,
 ): Store<Unit, List<Client>> = StoreFactory.createStore(
-    fetcher = Fetcher.of { _: Unit ->
-        service.getAllClients(b = true, offset = 0, limit = CLIENT_PAGE_LIMIT).pageItems
-    },
+    // Walks EVERY page, not just the first. `getAllClients(offset=0, limit=100)` kept one page, so an
+    // office with >100 clients showed only 100 (mifos-bank-1 has 1,113). The directory needs the whole
+    // roster in memory for the A–Z fast-scroll rail and a complete offline cache, so we assemble all pages.
 ```
 
 </details>
@@ -1064,16 +1064,15 @@ data class ClientCollectionSheet(
 ```
 Created by Tarun on 06-07-2017.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:33</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:308</code></summary>
 
 ```kotlin
-private val previewSheet = IndividualCollectionSheet(
-    clients = arrayListOf(
-        ClientCollectionSheet(
-            clientId = 1,
-            clientName = "Asha Rahman",
-            loans = arrayListOf(
-                LoanCollectionSheet(
+}
+
+private fun List<kpt.core.model.collectionsheet.ClientCollectionSheet>.toPeople() = mapNotNull { c ->
+    val loans = c.loans.orEmpty().filter { it.amountDue > 0.0 }.map { it.toLoanDue() }
+    if (loans.isEmpty()) null else PersonDue(c.clientId, c.clientName.orEmpty().toNameCase(), loans)
+}
 ```
 
 </details>
@@ -1085,16 +1084,16 @@ data class CollectionSheetResponse(
 ```
 Created by Tarun on 25-07-2017.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetRepository.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:130</code></summary>
 
 ```kotlin
-
-    /** Generates a centre's productive collection sheet, or null when there is none. */
-    suspend fun productiveSheet(centerId: Int, request: CollectionSheetRequestPayload): CollectionSheetResponse?
-
-    /** Generates a group's collection sheet, or null when there is none. */
-    suspend fun groupCollectionSheet(groupId: Int, request: CollectionSheetRequestPayload): CollectionSheetResponse?
-}
+                    copy(
+                        sheet = sheet.fold(
+                            onSuccess = { ScreenState.Content((it ?: CollectionSheetResponse()).toRunSheet()) },
+                            onFailure = { ScreenState.Error(it) },
+                        ),
+                    )
+                }
 ```
 
 </details>
@@ -1106,15 +1105,16 @@ data class GroupCollectionSheet(
 ```
 Created by Tarun on 25-07-2017.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/collectionsheet/entity/CollectionSheetResponse.kt:29</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:210</code></summary>
 
 ```kotlin
-
-    /** The groups. */
-    var groups: List<GroupCollectionSheet> = ArrayList(),
-
-    /** The loan products the sheet covers. */
-    var loanProducts: List<kpt.core.model.objects.organisations.LoanProducts> = ArrayList(),
+        val sheet = CollectionSheetResponse(
+            groups = listOf(
+                GroupCollectionSheet(
+                    clients = mutableListOf(
+                        ClientCollectionSheet(clientId = 5, loans = arrayListOf(loanDue(1200.0))),
+                        ClientCollectionSheet(clientId = 6, loans = arrayListOf(loanDue(800.0))),
+                        ClientCollectionSheet(clientId = 7, loans = arrayListOf(loanDue(0.0))),
 ```
 
 </details>
@@ -1126,16 +1126,16 @@ data class IndividualCollectionSheet(
 ```
 Created by Tarun on 06-07-2017.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetPreviews.kt:31</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:106</code></summary>
 
 ```kotlin
-
-// i18n:skip — preview fixtures
-private val previewSheet = IndividualCollectionSheet(
-    clients = arrayListOf(
-        ClientCollectionSheet(
-            clientId = 1,
-            clientName = "Asha Rahman",
+                        sheet = when (s) {
+                            is ScreenState.Content -> ScreenState.Content(s.data.toRunSheet(), s.fetchedAt)
+                            ScreenState.Empty -> ScreenState.Content(IndividualCollectionSheet().toRunSheet())
+                            else -> s.withoutData()
+                        },
+                    )
+                }
 ```
 
 </details>
@@ -1222,21 +1222,21 @@ object ForkDatabaseConfig
 ```
 The fork's Room schema version. `owner: fork` — PRESERVED across `/kmp-project-template-sync`. GENERATED from `app-profile/migration-ledger.yaml#version` by `./gradlew syncForkConfig`; do not hand-edit.
 
-<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/config/AppDatabaseTest.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/database/src/desktopTest/kotlin/kpt/core/database/migration/LatestMigrationUpgradeTest.kt:46</code></summary>
 
 ```kotlin
-        // ForkDatabaseConfig.VERSION, the one constant a fork bumps. The template's own v13 schema is
-        // pinned in alerts/DemoDatabaseTest.
-        assertEquals(ForkDatabaseConfig.VERSION, AppDatabase.VERSION)
-    }
-
     @Test
-    fun databaseNameIsCorrect() {
+    fun theNewestSchemaExportDiffersFromThePreviousOne() {
+        val previous = ForkDatabaseConfig.VERSION - 1
+        // An identical pair means the older export was overwritten by the newer schema (re-exported after an entity
+        // was added at the old version): the migration between them is generated empty and upgraded devices crash.
+        // Only the newest edge is checked — 13.json and 14.json are already identical in the shipped history.
+        assertNotEquals(
 ```
 
 </details>
 
-- `const val VERSION = 20` — The Room schema version of the fork's database.
+- `const val VERSION = 23` — The Room schema version of the fork's database.
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/converter/DueDateConverter.kt`
 
@@ -1315,6 +1315,32 @@ fun provideDataTableStore(
 - `suspend fun insertAll(tables: List<DataTableEntity>)` — Saves `tables`, replacing rows with the same key.
 - `suspend fun replaceForAppTable(appTable: String, tables: List<DataTableEntity>)` — Replace rather than upsert: the primary key is auto-generated, so re-inserting a fetched list would append a second copy of every row instead of refreshing it.
 - `suspend fun deleteAll()` — Deletes every `DataTable` row.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/EntityDatatableCheckDao.kt`
+
+```kotlin
+interface EntityDatatableCheckDao
+```
+Offline cache of the tenant's entity-datatable checks — a single global list, so a loan can be started with the right datatables for its product out of signal.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/datatable/EntityDatatableChecksStore.kt:38</code></summary>
+
+```kotlin
+fun provideEntityDatatableChecksStore(
+    service: DataTableApi,
+    dao: EntityDatatableCheckDao,
+): Store<Unit, List<EntityDatatableCheck>> = StoreFactory.createStore(
+    fetcher = Fetcher.of { _: Unit ->
+        service.getEntityDatatableChecks().pageItems.map { it.toDomain() }
+    },
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<EntityDatatableCheckEntity>>` — Observes every cached check.
+- `suspend fun insertAll(checks: List<EntityDatatableCheckEntity>)` — Saves `checks`.
+- `suspend fun replaceAll(checks: List<EntityDatatableCheckEntity>)` — Replace rather than upsert: the primary key is auto-generated, so re-inserting a fetched list would append a second copy of every row instead of refreshing it.
+- `suspend fun deleteAll()` — Deletes every cached check.
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/ColumnHeader.kt`
 
@@ -1395,6 +1421,27 @@ Request body for a data-table row.
     val data = buildMap<String, Any> {
         // A DATE column is read with the payload's own format, so it is declared with it.
         put("dateFormat", ApiDateFormatter.DATE_FORMAT)
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/EntityDatatableCheckEntity.kt`
+
+```kotlin
+data class EntityDatatableCheckEntity(
+```
+Room row for one entity-datatable check, cached so a loan can be started offline.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/EntityDatatableCheckDao.kt:31</code></summary>
+
+```kotlin
+    /** Observes every cached check. */
+    @Query("SELECT * FROM EntityDatatableCheck")
+    fun observeAll(): Flow<List<EntityDatatableCheckEntity>>
+
+    /** Saves `checks`. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(checks: List<EntityDatatableCheckEntity>)
 ```
 
 </details>
@@ -1591,16 +1638,16 @@ interface GroupsDao :
 ```
 Created by Pronay Sarker on 15/02/2025 (1:07 PM)
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/group/GroupStore.kt:37</code></summary>
 
 ```kotlin
 fun provideGroupStore(
     service: GroupApi,
     dao: GroupsDao,
 ): Store<Unit, List<Group>> = StoreFactory.createStore(
+    // Walks EVERY page, not just the first — a single `limit = 100` call hid every group past the first
+    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
     fetcher = Fetcher.of { _: Unit ->
-        service.getGroups(b = true, offset = 0, limit = GROUP_PAGE_LIMIT).pageItems
-    },
 ```
 
 </details>
@@ -1628,7 +1675,7 @@ data class GroupAccounts(
 ```
 The loan and savings accounts of a group.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:83</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:92</code></summary>
 
 ```kotlin
     /** Members / accounts — Loading until a test sets them. */
@@ -1711,7 +1758,7 @@ data class GroupWithAssociations(
 ```
 Created by ishankhanna on 29/06/14.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:82</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:91</code></summary>
 
 ```kotlin
 
@@ -1868,16 +1915,16 @@ data class Loan(
 ```
 A loan.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListScreenPreview.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/loanaccounts/ClientLoanAccountsScreen.kt:298</code></summary>
 
 ```kotlin
-                        kpt.core.model.offline.DownloadFailure(
-                            "Riverside Centre · loan #42",
-                            "Loan with identifier 42 does not exist",
-                        ),
-                    ),
-                ),
-            ),
+        accountNo = loan.accountNo ?: notAvailable,
+        loanProduct = loan.productName ?: notAvailable,
+        originalLoan = loan.originalLoan?.let(money) ?: notAvailable,
+        // A pending loan has no amounts yet, so the original showed "N/A" rather than a formatted
+        // zero on both of these — kept, for the same reason the summary blanks its figures.
+        amountPaid = loan.amountPaid.forPendingAware(loan, money, notAvailable),
+        loanBalance = loan.loanBalance.forPendingAware(loan, money, notAvailable),
 ```
 
 </details>
@@ -2082,10 +2129,10 @@ data class LoanTransactionTemplate(
 ```
 Created by Rajan Maurya on 14/02/17.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:192</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
 
 ```kotlin
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
+        override suspend fun getAllLoans(): List<LoanProducts> = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
             loanId: Int,
@@ -2269,16 +2316,16 @@ interface OfflineSyncDao
 ```
 Room queries for offline sync rows.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:60</code></summary>
 
 ```kotlin
-@OptIn(ExperimentalCoroutinesApi::class)
+@RepositoryBinding(binds = OfflineSyncRepository::class)
 internal class OfflineSyncRepositoryImpl(
     private val dao: OfflineSyncDao,
-    private val engine: OfflineSyncEngine,
-    private val scheduler: OfflineSyncScheduler,
-    private val settingsStore: OfflineSyncSettingsStore,
-    private val preferences: ForkPreferencesRepository,
+    @FromStore(AppStoreIds.OfflineRecord) private val recordStore: MutableStore<OfflineRecordKey, OfflineRecord>,
+    @FromStore(AppStoreIds.OfflineRecordStatus)
+    private val statusStore: MutableStore<OfflineRecordKey, RecordSyncStatus>,
+    @FromStore(AppStoreIds.SyncJob) private val jobStore: MutableStore<SyncJobKey, SyncJob>,
 ```
 
 </details>
@@ -2287,6 +2334,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun records(userId: Long): List<OfflineRecordEntity>` — Reads the `offline_records` rows whose `userId` is `userId`.
 - `suspend fun record(userId: Long, kind: String, id: Int): OfflineRecordEntity?` — Reads the `offline_records` row whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
 - `suspend fun upsertRecord(record: OfflineRecordEntity)` — Inserts `record`, or replaces the row with the same key.
+- `suspend fun insertRecord(record: OfflineRecordEntity)` — Saves `record`, replacing any row with the same `(userId, kind, id)` key, as a single `INSERT OR REPLACE` statement.
 - `suspend fun setStatus(userId: Long, kind: String, id: Int, status: String)` — Sets the sync status of one record.
 - `suspend fun moveStatus(userId: Long, from: String, to: String)` — Moves every record of the user in status `from` to status `to`.
 - `suspend fun deleteRecord(userId: Long, kind: String, id: Int)` — Deletes the `offline_records` rows whose `userId` is `userId` and `kind` is `kind` and `id` is `id`.
@@ -2296,7 +2344,7 @@ internal class OfflineSyncRepositoryImpl(
 - `suspend fun runningJob(userId: Long): SyncJobEntity?` — Reads the user's newest running sync job, if any.
 - `suspend fun insertJob(job: SyncJobEntity): Long` — Saves `job`, replacing any row with the same key.
 - `suspend fun updateJob(job: SyncJobEntity)` — Inserts `job`, or replaces the row with the same key.
-- `suspend fun trimJobs(userId: Long, keep: Int)` — Keep the newest few jobs per user — the screen shows the running or the last one.
+  _…more members; read the file._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/offline/entity/OfflineSyncEntities.kt`
 
@@ -2305,16 +2353,16 @@ data class OfflineRecordEntity(
 ```
 A centre, group or client held on the device for Offline sync — chosen by the officer or brought in through a parent. Keyed by user as well as record, so on a shared field device one officer's inventory is never shown to the next.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:230</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:326</code></summary>
 
 ```kotlin
-}
+        val broken = object : OfflineSyncDao by dao {
+            // download() persists via insertRecord (see OfflineSyncStores writer); inject the failure there.
+            override suspend fun insertRecord(record: OfflineRecordEntity) = error("disk full")
+        }
 
-private fun OfflineRecord.toEntity(userId: Long) = OfflineRecordEntity(
-    userId = userId, kind = kind.name, id = id, name = name,
-    parentKind = parentKind?.name, parentId = parentId, parentName = parentName, chosen = chosen,
-    groups = groups, clients = clients, loans = loans, savings = savings, documents = documents,
-    status = status.name, refreshedAtMs = refreshedAtMs, failedCount = failedCount,
+        val failure = assertFailsWith<Exception> {
+            repository(broken).download(listOf(SyncTarget(RecordKind.CENTRE, 1, "North")))
 ```
 
 </details>
@@ -2324,16 +2372,16 @@ data class SyncJobEntity(
 ```
 One background download — durable so its progress survives the screen and the process. `targets` and `failures` are line-encoded (`KIND\tid\tname`, `item\treason`): they are only ever read back whole, so a child table would be ceremony.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:149</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:249</code></summary>
 
 ```kotlin
-    private suspend fun runJob(user: Long, targets: List<SyncTarget>) {
-        val started = nowMs()
-        var job = SyncJobEntity(
-            userId = user, status = SyncJobStatus.RUNNING.name, targets = targets.encodeTargets(),
-            done = 0, total = targets.size, reads = 0, currentLabel = null, failures = "",
-            startedAtMs = started, finishedAtMs = null,
-        )
+        repository.download(listOf(SyncTarget(RecordKind.CENTRE, 1, "North")))
+        dao.insertJob(
+            SyncJobEntity(
+                userId = USER,
+                status = "RUNNING",
+                targets = "",
+                done = 0,
 ```
 
 </details>
@@ -2366,10 +2414,10 @@ interface RecentRecordDao
 ```
 Room queries for recent record rows.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/recent/RecentRecordsRepository.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/recent/RecentRecordsRepository.kt:38</code></summary>
 
 ```kotlin
-@OptIn(ExperimentalCoroutinesApi::class)
+@RepositoryBinding(binds = RecentRecordsRepository::class)
 class RecentRecordsRepositoryImpl(
     private val dao: RecentRecordDao,
     private val preferences: ForkPreferencesRepository,
@@ -2392,7 +2440,7 @@ data class RecentRecordEntity(
 ```
 A record the signed-in officer opened, for Home's "Recently opened". Keyed by user as well as record, so on a shared field device one officer's history is never shown to the next.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/recent/RecentRecordsRepository.kt:56</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/recent/RecentRecordsRepository.kt:58</code></summary>
 
 ```kotlin
 
@@ -2461,7 +2509,7 @@ interface ReportDao
 ```
 Room queries for report rows.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/report/ReportStore.kt:34</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/report/ReportStore.kt:39</code></summary>
 
 ```kotlin
 fun provideReportStore(
@@ -2469,8 +2517,8 @@ fun provideReportStore(
     dao: ReportDao,
 ): Store<Unit, List<ClientReportTypeItem>> = StoreFactory.createStore(
     fetcher = Fetcher.of { _: Unit ->
-        service.getReportCategories(category = null, genericResultSet = true, parameterType = false)
-    },
+        fetchReportCatalogue { category ->
+            service.getReportCategories(category = category, genericResultSet = false, parameterType = true)
 ```
 
 </details>
@@ -2879,6 +2927,31 @@ A COLUMN, not a table. This is embedded in its parent entity and persisted by a 
 
 </details>
 
+### `core/database/src/commonMain/kotlin/kpt/core/database/serverconfig/dao/OwnServerDao.kt`
+
+```kotlin
+interface OwnServerDao
+```
+The officer's own servers on this device.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:42</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.ServerConfig) private val store: Store<Unit, ServerConfig>,
+    @FromStore(AppStoreIds.ServerInstances) private val instancesStore: Store<Unit, List<ServerInstance>>,
+    private val ownServerDao: OwnServerDao,
+    private val probe: ServerProbe,
+) : ServerConfigRepository {
+
+    override val defaultConfig: ServerConfig = AppServerConfig.DEFAULT
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<OwnServerEntity>>` — Every saved server, in the order they were added (by first test time).
+- `suspend fun upsert(server: OwnServerEntity)` — Saves `server`; the same id replaces the row, which is how an edit lands.
+- `suspend fun delete(id: String)` — Deletes the server `id` from this device.
+
 ### `core/database/src/commonMain/kotlin/kpt/core/database/serverconfig/dao/ServerInstanceDao.kt`
 
 ```kotlin
@@ -2904,6 +2977,27 @@ Room queries for server instance rows.
 - `suspend fun insertAll(instances: List<ServerInstanceEntity>)` — Saves `instances`, replacing rows with the same key.
 - `suspend fun deleteAll()` — Deletes every `server_instances` row.
 - `suspend fun replaceAll(instances: List<ServerInstanceEntity>)` — The fetched list REPLACES the cached one: an instance removed remotely leaves the picker.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/serverconfig/entity/OwnServerEntity.kt`
+
+```kotlin
+data class OwnServerEntity(
+```
+A Mifos X server the officer added on this device (D2a "Your servers", api.yaml#local_writes saveOwnServer). Device state, not server state: no outbox, no sync.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:93</code></summary>
+
+```kotlin
+}
+
+internal fun OwnServerEntity.toModel() = ServerInstance(
+    id = id,
+    name = name,
+    config = ServerConfig(protocol = protocol, endPoint = endPoint, apiPath = apiPath, port = port, tenant = tenant),
+    testedAtMs = testedAtMs,
+```
+
+</details>
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/serverconfig/entity/ServerInstanceEntity.kt`
 
@@ -3150,5 +3244,5 @@ The current wall-clock time, in milliseconds since the Unix epoch.
 
 ---
 
-_149 type(s), 280 function(s)/property(ies); 416 carry KDoc at source; 1 authored example(s); 122 live call site(s)._
+_153 type(s), 287 function(s)/property(ies); 427 carry KDoc at source; 1 authored example(s); 126 live call site(s)._
 <!-- api-docs:end -->

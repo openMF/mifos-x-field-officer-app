@@ -11,7 +11,6 @@ package kpt.core.database.cache.dao
 
 import androidx.room3.Dao
 import androidx.room3.Query
-import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import kpt.core.base.database.annotation.DbDao
 import kpt.core.database.cache.entity.ApiResponseCacheEntity
@@ -33,9 +32,19 @@ interface ApiResponseCacheDao {
     @Query("SELECT * FROM api_response_cache WHERE cacheKey LIKE :prefix || '%'")
     fun observeByPrefix(prefix: String): Flow<List<ApiResponseCacheEntity>>
 
-    /** Inserts `row`, or replaces the row with the same key. */
-    @Upsert
-    suspend fun upsert(row: ApiResponseCacheEntity)
+    /**
+     * Caches [payload] under [cacheKey], fetched at [fetchedAtMs]: inserts the row, or updates it in place.
+     *
+     * One SQL upsert (`ON CONFLICT … DO UPDATE`), not Room `@Upsert`, which runs an INSERT that fails
+     * on the existing key and then an UPDATE. A cached read re-writes its key on every fetch, so that
+     * was a failed statement and an exception per fetch, each logged at error level by SQLCipher
+     * (MIFOSAC-801). Same shape as core-base `FetchedAtDao.stamp`.
+     */
+    @Query(
+        "INSERT INTO api_response_cache (cacheKey, payload, fetchedAtMs) VALUES (:cacheKey, :payload, :fetchedAtMs) " +
+            "ON CONFLICT(cacheKey) DO UPDATE SET payload = excluded.payload, fetchedAtMs = excluded.fetchedAtMs",
+    )
+    suspend fun save(cacheKey: String, payload: String, fetchedAtMs: Long)
 
     /** Deletes the `api_response_cache` rows whose `cacheKey` is `cacheKey`. */
     @Query("DELETE FROM api_response_cache WHERE cacheKey = :cacheKey")

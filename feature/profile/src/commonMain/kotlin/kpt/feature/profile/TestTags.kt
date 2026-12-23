@@ -23,6 +23,9 @@ object TestTags {
         /** The username line in the identity card. */
         const val USERNAME: String = "profile.username"
 
+        /** The roles card's row to All features: what the role can do, now and coming soon. */
+        const val ALL_FEATURES: String = "profile_all_features"
+
         /** The server-session card. */
         const val SERVER: String = "profile_session"
 

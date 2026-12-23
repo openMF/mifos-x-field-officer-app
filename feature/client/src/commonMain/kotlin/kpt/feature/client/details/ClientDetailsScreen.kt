@@ -43,7 +43,10 @@ import kpt.core.designsystem.fieldofficer.component.AppTextButton
 import kpt.core.designsystem.fieldofficer.component.BasicDialogState
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
 import kpt.core.model.client.Client
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.AppDefaultListingComponentFromStringResources
 import kpt.core.ui.components.AppRowCard
 import kpt.core.ui.components.AppStatusDialog
@@ -165,12 +168,22 @@ internal fun ClientDetailsScreen(
             }
         },
     ) { scaffoldPadding ->
+        val staffed = (client as? ScreenState.Content)?.data?.staffName != null
+        val canUnassignStaff = isAllowed(AppFeature.CLIENT, UserAction.UNASSIGNSTAFF)
         ClientDetailsContent(
             state = state,
             client = client,
             onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
-            availableActions = remember(actionHandlers) {
-                clientDetailsActionItems.filter { actionHandlers[it] != null }
+            availableActions = remember(actionHandlers, staffed, canUnassignStaff) {
+                clientDetailsActionItems.filter { item ->
+                    // The staff row unassigns a staffed client (CLIENT UNASSIGNSTAFF) and assigns an
+                    // unstaffed one (its link, gated on CLIENT ASSIGNSTAFF) — each needs its own right.
+                    if (item == ClientDetailsActionItem.AssignStaff && staffed) {
+                        canUnassignStaff
+                    } else {
+                        actionHandlers[item] != null
+                    }
+                }
             },
             canUpdateDetails = onUpdateDetails != null,
             canUpdatePhoto = onUpdatePhoto != null,

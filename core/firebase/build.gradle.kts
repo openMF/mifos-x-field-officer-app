@@ -20,9 +20,9 @@ kotlin {
             // Keeps the Kpt-prefixed domain event catalog (KptAnalyticsEvents / KptAnalyticsTracker /
             // KptAnalyticsExtensions), rewired onto the library's AnalyticsHelper.
             api(projects.coreBase.firebase)
-            implementation(compose.runtime)
-            implementation(compose.material3)
-            implementation(compose.ui)
+            implementation(libs.jb.composeRuntime)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.ui)
         }
     }
 }

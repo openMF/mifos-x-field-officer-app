@@ -56,13 +56,13 @@ kotlin {
             api(libs.cmp.intent.launcher.compose)
             api(libs.cmp.app.intents.compose)
 
-            implementation(compose.ui)
-            implementation(compose.material3)
-            implementation(compose.foundation)
-            implementation(compose.material)
-            implementation(compose.components.resources)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.materialIconsExtended)
+            implementation(libs.jb.compose.uiToolingPreview)
 
             // Compottie — first-class Lottie support for ScreenStateVisual.Lottie.
             // `api` so apps that pass ScreenStateVisual.Lottie(spec = { ... }) can build
@@ -88,8 +88,7 @@ kotlin {
         }
 
         desktopMain.dependencies {
-            implementation(compose.desktop.common)
-            implementation(compose.desktop.currentOs)
+            implementation(libs.jb.compose.desktop)
         }
 
         jvmJsCommonMain.dependencies {
@@ -136,5 +135,5 @@ dependencies {
     val composeVersion = libs.versions.compose.plugin.get()
     add("commonTestImplementation", "org.jetbrains.compose.ui:ui-test:$composeVersion")
     add("desktopTestImplementation", "org.jetbrains.compose.ui:ui-test-junit4:$composeVersion")
-    add("desktopTestImplementation", compose.desktop.currentOs)
+    add("desktopTestImplementation", libs.jb.compose.desktop)
 }

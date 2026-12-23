@@ -11,8 +11,8 @@ package kpt.feature.profile.identity
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.theme.KptTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme as KptBaseTheme
 
 // The gateway's own demo officer (users/32), measured 2026-10-27 — the identity the Stitch renders use.

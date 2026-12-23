@@ -46,6 +46,9 @@ import kpt.core.designsystem.fieldofficer.component.BasicDialogState
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.AppAlertDialog
 import kpt.core.ui.components.AppImageCropperDialog
 import kpt.core.ui.components.AppSignatureDrawDialog
@@ -128,6 +131,7 @@ internal fun ClientSignatureScreen(
             onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
             modifier = modifier,
             scaffoldPadding = scaffoldPadding,
+            canDelete = isAllowed(AppFeature.DOCUMENT, UserAction.DELETE),
         )
     }
 }
@@ -151,6 +155,8 @@ internal fun ClientSignatureContent(
      * back affordance (which is why their `NavigateBack` action had no dispatcher).
      */
     scaffoldPadding: PaddingValues = PaddingValues(),
+    /** False for a user without DOCUMENT DELETE (a signature is a client document): no delete button. */
+    canDelete: Boolean = true,
 ) {
     // The host scaffold's insets, folded into the modifier this half already receives so
     // the screen's own root layout places them.
@@ -198,23 +204,25 @@ internal fun ClientSignatureContent(
 
             Spacer(Modifier.height(DesignToken.padding.extraExtraLarge))
 
-            AppOutlinedButton(
-                text = {
-                    Text(
-                        text = stringResource(Res.string.feature_client_signature_delete),
-                        style = AppTypography.labelLarge,
-                    )
-                },
-                onClick = { onAction(ClientSignatureAction.ShowDeleteDialog) },
-                // Nothing to delete until there is a signature — the original's gate.
-                enabled = id != null && !state.isSubmitting,
-                leadingIcon = {
-                    Icon(imageVector = AppIcons.DeleteDocument, contentDescription = null)
-                },
-                modifier = Modifier.fillMaxWidth().testTag(ClientSignatureTestTags.DELETE),
-            )
+            if (canDelete) {
+                AppOutlinedButton(
+                    text = {
+                        Text(
+                            text = stringResource(Res.string.feature_client_signature_delete),
+                            style = AppTypography.labelLarge,
+                        )
+                    },
+                    onClick = { onAction(ClientSignatureAction.ShowDeleteDialog) },
+                    // Nothing to delete until there is a signature — the original's gate.
+                    enabled = id != null && !state.isSubmitting,
+                    leadingIcon = {
+                        Icon(imageVector = AppIcons.DeleteDocument, contentDescription = null)
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag(ClientSignatureTestTags.DELETE),
+                )
 
-            Spacer(Modifier.height(KptTheme.spacing.md))
+                Spacer(Modifier.height(KptTheme.spacing.md))
+            }
 
             AppTextButton(
                 text = {

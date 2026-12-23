@@ -1,20 +1,21 @@
 # `tests/`
 
 > **Kind:** Test fixtures  
-> **Measured:** 21 tracked files — 13× `.sh`, 3× `.pbxproj`, 2× `.ours`, 2× `.theirs`, 1× `.md`
+> **Measured:** 30 tracked files — 22× `.sh`, 3× `.pbxproj`, 2× `.ours`, 2× `.theirs`, 1× `.md`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `tests/customization-surface/` | 13 |
+| `tests/customization-surface/` | 21 |
 | `tests/fixtures/` | 8 |
+| `tests/deployment/` | 1 |
 
 ## Subsections
 
 | Unit | Files | Page |
 |---|---:|---|
-| `tests/customization-surface/` | 13 | [customization-surface](tests/customization-surface.md) |
+| `tests/customization-surface/` | 21 | [customization-surface](tests/customization-surface.md) |
 
 <!-- tree-scaffold:end -->
 ## Significance

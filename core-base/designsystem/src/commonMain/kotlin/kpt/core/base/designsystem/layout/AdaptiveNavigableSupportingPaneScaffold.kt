@@ -21,8 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.platform.testTag
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.launch
 
 /**
@@ -70,11 +72,11 @@ fun AdaptiveNavigableSupportingPaneScaffold(
 ) {
     val scope = rememberCoroutineScope()
 
-    BackHandler(enabled = scaffoldNavigator.canNavigateBack()) {
-        scope.launch {
-            scaffoldNavigator.navigateBack()
-        }
-    }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = scaffoldNavigator.canNavigateBack(),
+        onBackCompleted = { scope.launch { scaffoldNavigator.navigateBack() } },
+    )
 
     SupportingPaneScaffold(
         directive = scaffoldNavigator.scaffoldDirective,

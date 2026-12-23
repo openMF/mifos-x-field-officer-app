@@ -29,10 +29,6 @@ fun NavController.navigateToClientEditProfile(
 fun NavController.navigateToClientDefaultAccount(clientId: Int, navOptions: NavOptions? = null) =
     navigate(ClientDefaultAccountRoute(clientId), navOptions)
 
-/** Opens the attach-document form for client [clientId]. */
-fun NavController.navigateToClientAddDocument(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(ClientAddDocumentRoute(clientId), navOptions)
-
 /** Opens the add-address form for client [clientId]. */
 fun NavController.navigateToClientAddAddress(clientId: Int, navOptions: NavOptions? = null) =
     navigate(ClientAddAddressRoute(clientId), navOptions)
@@ -67,10 +63,6 @@ fun NavController.navigateToClientSignature(
     accountNo: String,
     navOptions: NavOptions? = null,
 ) = navigate(ClientSignatureRoute(clientId, clientName, accountNo), navOptions)
-
-/** Opens client [clientId]'s attached documents. */
-fun NavController.navigateToClientDocuments(clientId: Int, navOptions: NavOptions? = null) =
-    navigate(ClientDocumentsRoute(clientId), navOptions)
 
 /** Opens one saved document in the in-app viewer. */
 fun NavController.navigateToClientDocumentPreview(route: ClientDocumentPreviewRoute) = navigate(route)

@@ -10,6 +10,9 @@
 package kpt.core.data.note
 
 import kotlinx.coroutines.test.runTest
+import kpt.core.data.infra.offlineNetworkMonitor
+import kpt.core.data.infra.onlineNetworkMonitor
+import kpt.core.data.infra.testMutationGateway
 import kpt.core.data.note.impl.NoteCommandRepositoryImpl
 import kpt.core.model.note.NoteDraft
 import kpt.core.model.objects.note.CreateNoteResponseDto
@@ -20,6 +23,7 @@ import kpt.core.network.mifos.note.api.NoteApi
 import kpt.core.network.mifos.note.dto.NoteDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /**
  * Replaying a queued CREATE must not write a second note.
@@ -39,9 +43,13 @@ class NoteDraftReplayTest {
     private class FakeNoteApi(existing: List<String> = emptyList()) : NoteApi {
         var created: Int = 0
         var updated: Int = 0
+        var listReads: Int = 0
         val notes = existing.mapIndexed { i, t -> NoteDto(id = i.toLong(), note = t) }.toMutableList()
 
-        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long) = notes.toList()
+        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long): List<NoteDto> {
+            listReads++
+            return notes.toList()
+        }
 
         override suspend fun addNewNote(
             resourceType: String,
@@ -72,7 +80,11 @@ class NoteDraftReplayTest {
     }
 
     // The duplicate check reads through the notes store now, so the repo runs over real stores.
-    private fun repo(api: NoteApi) = NoteTestStores(api).commands(api)
+    private fun repo(api: NoteApi, online: Boolean = true) = NoteTestStores(api).commands(
+        api,
+        testMutationGateway(isOnline = online),
+        if (online) onlineNetworkMonitor() else offlineNetworkMonitor(),
+    )
 
     private fun draft(text: String, noteId: Long? = null) = NoteDraft(
         resourceId = 7L,
@@ -127,6 +139,21 @@ class NoteDraftReplayTest {
         }
         repo(api).submitDraft(draft("Collected 500"))
         assertEquals(1, api.created)
+    }
+
+    @Test
+    fun anOfflineCreateSkipsTheServerDedupAndFailsFastAsOffline() = runTest {
+        // THE DEVICE HANG (2026-12-12). The dedup pre-check is a network read (`notesStore.fresh`).
+        // Offline it blocked on a socket that never connected, so `submitDraft` never reached the
+        // OnlineRequired gateway, `isSubmitting` never cleared, and the Submit button stayed dead with
+        // the note unsaved. Offline the dedup must be SKIPPED (no network touch) and the create must
+        // fail fast as Offline, so the ViewModel persists it as a draft for the syncer to replay.
+        val api = FakeNoteApi(existing = listOf("Visited the shop"))
+        assertFailsWith<NoteSubmitException.Offline> {
+            repo(api, online = false).submitDraft(draft("Visited the shop"))
+        }
+        assertEquals(0, api.listReads, "offline: the dedup pre-check must not hit the network")
+        assertEquals(0, api.created, "offline: nothing is sent — it becomes a draft instead")
     }
 
     @Test

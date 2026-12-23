@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,8 +75,8 @@ private data class RateColors(
 private fun resolveRateColors(direction: RateDirection): RateColors {
     val f = MaterialTheme.finance
     return when (direction) {
-        RateDirection.Up -> RateColors(f.rateUpContainer, f.rateUp, Icons.Default.TrendingUp)
-        RateDirection.Down -> RateColors(f.rateDownContainer, f.rateDown, Icons.Default.TrendingDown)
+        RateDirection.Up -> RateColors(f.rateUpContainer, f.rateUp, Icons.AutoMirrored.Filled.TrendingUp)
+        RateDirection.Down -> RateColors(f.rateDownContainer, f.rateDown, Icons.AutoMirrored.Filled.TrendingDown)
         RateDirection.Flat -> RateColors(
             f.rateFlatContainer,
             f.rateFlat,
@@ -84,7 +84,3 @@ private fun resolveRateColors(direction: RateDirection): RateColors {
         )
     }
 }
-
-private operator fun RateColors.component1() = container
-private operator fun RateColors.component2() = content
-private operator fun RateColors.component3() = icon

@@ -75,12 +75,10 @@ inline fun <Key : Any, reified T : Any> cachedRead(
             }
         },
         writer = { key: Key, value: T ->
-            dao.upsert(
-                ApiResponseCacheEntity(
-                    cacheKey = keyOf(key),
-                    payload = cacheJson.encodeToString(serializer<T>(), value),
-                    fetchedAtMs = getCurrentTimeInMillis(),
-                ),
+            dao.save(
+                cacheKey = keyOf(key),
+                payload = cacheJson.encodeToString(serializer<T>(), value),
+                fetchedAtMs = getCurrentTimeInMillis(),
             )
         },
         delete = { key: Key -> dao.delete(keyOf(key)) },

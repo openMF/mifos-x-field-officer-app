@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2024 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_document_title">Documents</string>
+    <string name="feature_document_failed_to_load_documents_list">Failed to load documents list</string>
+    <string name="feature_document_failed_to_download_document">Failed to download documents list</string>
+    <string name="feature_document_failed_to_remove_document">Failed to Remove documents list</string>
+    <string name="feature_document_select_option">Please select an option</string>
+    <string name="feature_document_download_document">Download Document</string>
+    <string name="feature_document_update_document">Update Document</string>
+    <string name="feature_document_remove_document">Remove Document</string>
+    <string name="feature_document_download_successful">Document downloaded successfully</string>
+    <string name="feature_document_remove_successful">Document removed successfully</string>
+    <string name="feature_document_no_document">No documents to show</string>
+    <string name="feature_document_uploaded_successfully">Uploaded Successfully</string>
+    <string name="feature_document_document_updated_successfully">Document Updated Successfully</string>
+    <string name="feature_document_upload_document">Upload Document</string>
+    <string name="feature_document_name">Name</string>
+    <string name="feature_document_message_field_required">is mandatory and cannot be left blank</string>
+    <string name="feature_document_description">Description</string>
+    <string name="feature_document_selected_file">Selected File</string>
+    <string name="feature_document_message_file_required">File not selected</string>
+    <string name="feature_document_upload">UPLOAD</string>
+    <string name="feature_document_browse">BROWSE</string>
+    <string name="feature_document_permission_granted">Permission to read document granted!!</string>
+    <string name="feature_document_permission_denied">Permission to read document denied!!</string>
+    <!-- Added by the port: the original reported "download successful" unconditionally and had
+         no offline case, because its error path could not tell "rejected" from "never sent". -->
+    <string name="feature_document_offline">No connection — the change was not sent.</string>
+    <string name="feature_document_header_name">Name</string>
+    <string name="feature_document_header_description">Description</string>
+
+    <!-- MIFOSAC-785 redesign — idea-layer _strings/strings.yaml screens.documents.* -->
+    <string name="feature_document_back">Back</string>
+    <string name="feature_document_count">%1$d documents</string>
+    <string name="feature_document_search_hint">Search documents</string>
+    <string name="feature_document_sort">Sort</string>
+    <string name="feature_document_sort_number">Number</string>
+    <string name="feature_document_sort_name">Name</string>
+    <string name="feature_document_sort_uploaded">Uploaded date</string>
+    <string name="feature_document_sort_category">Category</string>
+    <string name="feature_document_view_toggle">Switch grid or list view</string>
+    <string name="feature_document_category_all">All %1$d</string>
+    <string name="feature_document_category_count">%1$s %2$d</string>
+    <string name="feature_document_action_view">View</string>
+    <string name="feature_document_action_download">Download</string>
+    <string name="feature_document_action_more">More actions</string>
+    <string name="feature_document_action_edit">Edit details</string>
+    <string name="feature_document_action_replace">Replace file</string>
+    <string name="feature_document_action_delete">Delete</string>
+    <string name="feature_document_action_cancel">Cancel</string>
+    <string name="feature_document_action_save">Save</string>
+    <string name="feature_document_action_close">Close</string>
+    <string name="feature_document_delete_confirm_title">Delete document?</string>
+    <string name="feature_document_delete_confirm_body">“%1$s” will be removed from this record. This can't be undone.</string>
+    <string name="feature_document_edit_title">Edit details</string>
+    <string name="feature_document_saved">Saved %1$s</string>
+    <string name="feature_document_download_failed">Couldn't download %1$s</string>
+    <string name="feature_document_view_failed">Couldn't open %1$s</string>
+    <string name="feature_document_deleted">Deleted %1$s</string>
+    <string name="feature_document_delete_failed">Couldn't delete %1$s</string>
+    <string name="feature_document_updated">Updated %1$s</string>
+    <string name="feature_document_update_failed">Couldn't update %1$s</string>
+    <string name="feature_document_failed_reason">%1$s: %2$s</string>
+    <string name="feature_document_no_permission">You don't have permission for this (HTTP 403)</string>
+    <string name="feature_document_saved_badge">Saved</string>
+    <string name="feature_document_upload_error">Couldn't upload the document</string>
+    <string name="feature_document_upload_title">Upload documents</string>
+    <string name="feature_document_upload_hint">PDF, JPG or PNG · several files at once</string>
+    <string name="feature_document_empty_title">No documents yet</string>
+    <string name="feature_document_empty_body">Documents added to this record will appear here.</string>
+    <string name="feature_document_offline_body">You're offline — showing saved documents. Uploads and changes need a connection.</string>
+    <string name="feature_document_error_title">Couldn't load documents</string>
+    <string name="feature_document_retry">Retry</string>
+    <string name="feature_document_entity_clients">Client %1$s</string>
+    <string name="feature_document_entity_loans">Loan %1$s</string>
+    <string name="feature_document_entity_groups">Group %1$s</string>
+    <string name="feature_document_entity_savings">Savings account %1$s</string>
+    <string name="feature_document_entity_other">Record %1$s</string>
+</resources>

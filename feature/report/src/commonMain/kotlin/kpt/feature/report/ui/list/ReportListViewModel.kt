@@ -12,10 +12,12 @@ package kpt.feature.report.ui.list
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.access.AccessControl
 import kpt.core.data.report.ReportRepository
 import kpt.core.model.objects.runreport.client.ClientReportTypeItem
 
@@ -29,12 +31,16 @@ import kpt.core.model.objects.runreport.client.ClientReportTypeItem
  */
 internal class ReportListViewModel(
     repository: ReportRepository,
+    accessControl: AccessControl,
 ) : BaseViewModel<ReportListState, ReportListEvent, ReportListAction>(ReportListState()) {
 
     private val stream = repository.reportTypesStream(viewModelScope)
 
     val reports: StateFlow<ScreenState<List<ClientReportTypeItem>>> = stream.state
-        .combineContent(stateFlow) { all, ui, _ -> all.distinctReports().filter { ui.category.matches(it) } }
+        // Each report is its own permission (READ_<report name>): list only those the user may run.
+        .combineContent(combine(stateFlow, accessControl.access, ::Pair)) { all, (ui, access), _ ->
+            all.distinctReports().filter { ui.category.matches(it) && access.canRunReport(it.reportName!!) }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     fun onRetry() = stream.retry()

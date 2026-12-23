@@ -35,7 +35,10 @@ import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.core.designsystem.fieldofficer.component.FloatingActionButtonContent
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
 import kpt.core.model.objects.noncoreobjects.Identifier
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.Actions
 import kpt.core.ui.components.AppActionsIdentifierListingComponent
 import kpt.core.ui.components.AppAlertDialog
@@ -138,6 +141,7 @@ internal fun ClientIdentifiersScreen(
             scaffoldPadding = scaffoldPadding,
             canViewDocument = onViewDocument != null,
             canSearch = onNavigateToSearch != null,
+            canDelete = isAllowed(AppFeature.CLIENTIDENTIFIER, UserAction.DELETE),
         )
     }
 }
@@ -161,6 +165,8 @@ internal fun ClientIdentifiersContent(
     canViewDocument: Boolean = false,
     /** Whether the header offers search — see [ClientIdentifiersScreen]'s `onNavigateToSearch`. */
     canSearch: Boolean = false,
+    /** False for a user without CLIENTIDENTIFIER DELETE: the row's delete action is not offered. */
+    canDelete: Boolean = true,
 ) {
     // The host scaffold's insets, folded into the modifier this half already receives so
     // the screen's own root layout places them.
@@ -219,7 +225,7 @@ internal fun ClientIdentifiersContent(
                             // listed only when the host wired the preview destination.
                             menuList = listOfNotNull(
                                 Actions.ViewDocument().takeIf { canViewDocument },
-                                Actions.DeleteDocument(),
+                                Actions.DeleteDocument().takeIf { canDelete },
                             ),
                             onActionClicked = { action ->
                                 when (action) {

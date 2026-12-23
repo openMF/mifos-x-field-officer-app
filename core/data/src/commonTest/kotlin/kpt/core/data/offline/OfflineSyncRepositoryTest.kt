@@ -36,6 +36,7 @@ import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterAccounts
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.client.Client
 import kpt.core.model.client.ClientAccounts
 import kpt.core.model.group.Group
@@ -52,12 +53,16 @@ import kpt.core.model.offline.SyncJobStatus
 import kpt.core.model.offline.SyncTarget
 import kpt.core.model.savings.SavingsAccountTransactionTemplate
 import kpt.core.model.savings.SavingsAccountWithAssociations
+import kpt.core.store.offline.provideOfflineRecordStatusStore
+import kpt.core.store.offline.provideOfflineRecordStore
+import kpt.core.store.offline.provideSyncJobStore
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.SourceOfTruth
 import org.mobilenativefoundation.store.store5.Store
 import org.mobilenativefoundation.store.store5.StoreBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class OfflineSyncRepositoryTest {
@@ -104,6 +109,7 @@ class OfflineSyncRepositoryTest {
                 )
             },
             centreAccounts = store { _: Int -> CenterAccounts() },
+            centreLocation = store { _: Int -> emptyList<CentreLocation>() },
             centreItem = mutableRows<Center>(),
             group = store { _: Int ->
                 GroupWithAssociations(
@@ -149,8 +155,14 @@ class OfflineSyncRepositoryTest {
 
     private val dao = InMemoryOfflineSyncDao()
     private val scheduler = RecordingScheduler()
-    private val repository = OfflineSyncRepositoryImpl(
+    private val repository = repository(dao)
+
+    // The real core/store write stores over the same DAO the reads use — the app's wiring.
+    private fun repository(dao: OfflineSyncDao) = OfflineSyncRepositoryImpl(
         dao = dao,
+        recordStore = provideOfflineRecordStore(dao),
+        statusStore = provideOfflineRecordStatusStore(dao),
+        jobStore = provideSyncJobStore(dao),
         engine = engine,
         scheduler = scheduler,
         settingsStore = SettingsOfflineSyncSettingsStore(MapSettings()),
@@ -305,6 +317,24 @@ class OfflineSyncRepositoryTest {
     }
 
     @Test
+    fun aChoiceThatCannotBeSavedFailsTheCallInsteadOfReportingSuccess() = runTest {
+        signIn()
+        // Store5 reports a failed write as a response, not an exception; the repository must not
+        // swallow it — the officer would see "downloading" for a record that was never queued.
+        val broken = object : OfflineSyncDao by dao {
+            // download() persists via insertRecord (see OfflineSyncStores writer); inject the failure there.
+            override suspend fun insertRecord(record: OfflineRecordEntity) = error("disk full")
+        }
+
+        val failure = assertFailsWith<Exception> {
+            repository(broken).download(listOf(SyncTarget(RecordKind.CENTRE, 1, "North")))
+        }
+        assertEquals("disk full", generateSequence<Throwable>(failure) { it.cause }.last().message)
+        assertTrue(repository.records.first().isEmpty())
+        assertTrue(scheduler.calls.isEmpty(), "nothing queued, so no run is started")
+    }
+
+    @Test
     fun automaticSchedulesThePeriodicJobAndManualCancelsIt() = runTest {
         signIn()
         val automatic = RefreshSettings(mode = RefreshMode.AUTOMATIC, intervalHours = 12, wifiOnly = true)
@@ -365,6 +395,11 @@ private class InMemoryOfflineSyncDao : OfflineSyncDao {
         records.value += Triple(record.userId, record.kind, record.id) to record
     }
 
+    // @Insert(onConflict = REPLACE) — same insert-or-replace-by-key semantics as upsertRecord.
+    override suspend fun insertRecord(record: OfflineRecordEntity) {
+        records.value += Triple(record.userId, record.kind, record.id) to record
+    }
+
     override suspend fun setStatus(userId: Long, kind: String, id: Int, status: String) {
         record(userId, kind, id)?.let { upsertRecord(it.copy(status = status)) }
     }
@@ -399,8 +434,9 @@ private class InMemoryOfflineSyncDao : OfflineSyncDao {
         return id
     }
 
+    // Room's @Upsert on an autoGenerate key: id 0 inserts a new row with a fresh id.
     override suspend fun updateJob(job: SyncJobEntity) {
-        jobs.value += job.id to job
+        if (job.id == 0L) insertJob(job) else jobs.value += job.id to job
     }
 
     override suspend fun trimJobs(userId: Long, keep: Int) {

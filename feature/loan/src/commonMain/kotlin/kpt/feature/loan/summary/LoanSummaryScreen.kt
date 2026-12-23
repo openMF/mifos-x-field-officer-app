@@ -95,6 +95,8 @@ import kpt.feature.loan.generated.resources.feature_loan_summary_requested_amoun
 import kpt.feature.loan.generated.resources.feature_loan_total_loan
 import kpt.feature.loan.generated.resources.feature_loan_transactions
 import kpt.feature.loan.generated.resources.feature_loan_transfer_funds
+import kpt.feature.loan.generated.resources.feature_loanapp_delete
+import kpt.feature.loan.generated.resources.feature_loanapp_modify_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -182,6 +184,18 @@ internal fun LoanSummaryContent(
     availableMenuItems: List<LoanSummaryMenuItem> = emptyList(),
     availableActions: Set<LoanSummaryAct> = emptySet(),
 ) {
+    // Modify/Delete are loan-application lifecycle triggers — valid ONLY while the loan is Submitted
+    // & pending (the lifecycle gate; access is already filtered upstream by their FlowEntry). Every
+    // other menu entry is status-independent.
+    val isPending = (summary as? ScreenState.Content)?.data?.status == LoanSummaryStatus.PENDING
+    val menuItems = remember(availableMenuItems, isPending) {
+        availableMenuItems.filter { item ->
+            when (item) {
+                LoanSummaryMenuItem.ModifyApplication, LoanSummaryMenuItem.DeleteApplication -> isPending
+                else -> true
+            }
+        }
+    }
     AppScaffold(
         title = stringResource(Res.string.feature_loan_loan_account_summary),
         onBackPressed = { onAction(LoanSummaryAction.NavigateBack) },
@@ -190,7 +204,7 @@ internal fun LoanSummaryContent(
         actions = {
             // The overflow icon is drawn only when at least one entry has somewhere to go. An
             // empty menu behind a live icon is a control that opens nothing.
-            if (availableMenuItems.isNotEmpty()) {
+            if (menuItems.isNotEmpty()) {
                 IconButton(
                     onClick = { onAction(LoanSummaryAction.ToggleDropdown) },
                     modifier = Modifier.testTag(LoanSummaryTestTags.OVERFLOW),
@@ -199,7 +213,7 @@ internal fun LoanSummaryContent(
                 }
                 SummaryMenu(
                     expanded = state.openDropdown,
-                    items = availableMenuItems,
+                    items = menuItems,
                     onAction = onAction,
                 )
             }
@@ -230,6 +244,26 @@ private fun SummaryBody(
     ) {
         HeaderCard(loan = loan, onAction = onAction)
 
+        LoanFinancialDetail(loan)
+
+        PrimaryActionButton(loan = loan, availableActions = availableActions, onAction = onAction)
+
+        Spacer(Modifier.height(DesignToken.spacing.medium))
+    }
+}
+
+/**
+ * The loan's figures — the two amount cards, the outstanding card, the loan overview and the four-way
+ * summary table. Rendered by this summary AND by the loan profile, so both show ONE set of numbers;
+ * the profile maps its loan into [LoanSummaryUi] with [toSummaryUi]. A loan that has not disbursed
+ * shows "—" for every figure except the amount requested/approved — what a reviewer needs to act.
+ */
+@Composable
+internal fun LoanFinancialDetail(loan: LoanSummaryUi, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(DesignToken.padding.medium),
+    ) {
         Row {
             InfoCard(
                 titleText = stringResource(
@@ -254,12 +288,8 @@ private fun SummaryBody(
             infoText = loan.outstanding,
             modifier = Modifier.fillMaxWidth().testTag(LoanSummaryTestTags.OUTSTANDING),
         )
-
         OverviewCard(loan)
         SummaryTable(loan)
-        PrimaryActionButton(loan = loan, availableActions = availableActions, onAction = onAction)
-
-        Spacer(Modifier.height(DesignToken.spacing.medium))
     }
 }
 
@@ -448,14 +478,14 @@ private fun PrimaryActionButton(
     onAction: (LoanSummaryAction) -> Unit,
 ) {
     val action = loan.status.primaryAction()
+    // An action the user may not take (or that has nowhere to go) is not drawn at all — the role
+    // rule (MIFOSAC-792): a user does not see what they cannot do.
+    if (action != null && action !in availableActions) return
 
     AppButton(
-        // CLOSED has no action at all, so the button is inert by derivation rather than by a
-        // second `isButtonActive()` predicate that could disagree with the label. An action whose
-        // destination is not ported is disabled for the same reason as on the loan profile:
-        // absent is impossible here (the original always draws this button), so disabled-with-its-
-        // real-label is the honest rendering.
-        enabled = action != null && action in availableActions,
+        // CLOSED has no action at all, so the button stays as an inert status label ("Loan
+        // Closed") by derivation rather than by a second predicate that could disagree with it.
+        enabled = action != null,
         onClick = { onAction(LoanSummaryAction.OnPrimaryActionClick(loan.status)) },
         modifier = Modifier
             .fillMaxWidth()
@@ -594,6 +624,8 @@ internal fun LoanSummaryMenuItem.labelRes(): StringResource = when (this) {
     LoanSummaryMenuItem.RepaymentSchedule -> Res.string.feature_loan_repayment_schedule
     LoanSummaryMenuItem.Documents -> Res.string.feature_loan_documents
     LoanSummaryMenuItem.Charges -> Res.string.feature_loan_loan_charges
+    LoanSummaryMenuItem.ModifyApplication -> Res.string.feature_loanapp_modify_title
+    LoanSummaryMenuItem.DeleteApplication -> Res.string.feature_loanapp_delete
 }
 
 private const val HALF = 0.5f

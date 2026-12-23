@@ -209,16 +209,16 @@ interface DispatcherManager
 ```
 Injectable access to the app's coroutine dispatchers.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:64</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/access/impl/AccessControlImpl.kt:30</code></summary>
 
 ```kotlin
-    @AfterTest fun tearDown() = Dispatchers.resetMain()
+internal class AccessControlImpl(
+    preferences: ForkPreferencesRepository,
+    dispatchers: DispatcherManager,
+) : AccessControl {
 
-    private val dispatchers = object : DispatcherManager {
-        override val default: CoroutineDispatcher = Dispatchers.Unconfined
-        override val main: MainCoroutineDispatcher = Dispatchers.Main
-        override val io: CoroutineDispatcher = Dispatchers.Unconfined
-        override val unconfined: CoroutineDispatcher = Dispatchers.Unconfined
+    override val access: StateFlow<Access> = preferences.fineractUser
+        .map { it.toAccess() }
 ```
 
 </details>

@@ -13,6 +13,7 @@ import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
 import kpt.core.database.cache.dao.ApiResponseCacheDao
 import kpt.core.model.center.Center
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.objects.databaseobjects.CollectionSheet
 import kpt.core.model.shared.Payload
 import kpt.core.network.mifos.center.api.CenterApi
@@ -144,4 +145,19 @@ fun provideCenterCollectionSheetStore(
             },
         )
     },
+)
+
+/**
+ * Store reading a centre's saved meeting place (`centre_pinpoint_location`). Cached per centre, so Home's distance
+ * and Directions work offline once read; a tenant without the table answers 404 and the place stays unknown.
+ */
+@StoreProvider(id = "centerGetCentrePinpointLocations", ttl = "24h")
+@CacheKey(fn = "forKey", key = "centerGetCentrePinpointLocations:{key}", params = ["key:String"])
+fun provideGetCentrePinpointLocationsStore(
+    centerApi: CenterApi,
+    cache: ApiResponseCacheDao,
+): Store<Int, List<CentreLocation>> = cachedRead(
+    dao = cache,
+    keyOf = { key -> AppCacheKeys.CenterGetCentrePinpointLocations.forKey(key.toString()) },
+    fetch = { key -> centerApi.getCentrePinpointLocations(centerId = key) },
 )

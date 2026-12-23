@@ -53,4 +53,6 @@
     <string name="feature_profile_save_password">Save password</string>
     <string name="feature_profile_password_changed">Password changed</string>
     <string name="feature_profile_sign_out">Sign out</string>
+    <string name="feature_profile_all_features">What your role can do</string>
+    <string name="feature_profile_all_features_supporting">Available now and coming soon</string>
 </resources>

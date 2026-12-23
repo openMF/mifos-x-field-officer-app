@@ -16,12 +16,27 @@ import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithStayTransitions
 import kpt.feature.signin.ui.SignInScreen
 
-/** The sign-in screen. */
+/**
+ * The sign-in screen.
+ *
+ * @property reason why the officer is here: null for an ordinary sign-in, [REASON_APP_LOCK_ATTEMPTS] when the app
+ *   lock signed them out after 5 wrong passcodes (flow.yaml#entry_points — drives `signed_out_notice`)
+ */
 @Serializable
-data object SignInRoute
+data class SignInRoute(val reason: String? = null) {
+    /** The route's argument key and its known values. */
+    companion object {
+        /** The [SignInRoute.reason] argument's key in the destination's saved state. */
+        const val REASON_KEY = "reason"
 
-/** Opens the sign-in screen. */
-fun NavController.navigateToSignIn(navOptions: NavOptions? = null) = navigate(SignInRoute, navOptions)
+        /** Signed out by the app lock after 5 wrong passcodes (FR-LOCK-04). */
+        const val REASON_APP_LOCK_ATTEMPTS = "app_lock_attempts"
+    }
+}
+
+/** Opens the sign-in screen; [reason] explains a sign-out the officer did not choose. */
+fun NavController.navigateToSignIn(navOptions: NavOptions? = null, reason: String? = null) =
+    navigate(SignInRoute(reason), navOptions)
 
 /**
  * Login is NOT annotated `@FeatureDestination`.

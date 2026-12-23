@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.designsystem.fieldofficer.component.AppButton
 import kpt.core.designsystem.theme.AppTheme
 import kpt.core.designsystem.theme.AppTypography
@@ -25,7 +26,6 @@ import kpt.core.ui.generated.resources.core_ui_click_here_to_view_filled_state
 import kpt.core.ui.generated.resources.core_ui_click_to_add_new
 import kpt.core.ui.generated.resources.core_ui_no_item_found
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Card shown when a list is empty, with an optional action button. */
 @Composable

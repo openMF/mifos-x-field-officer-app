@@ -59,16 +59,16 @@ enum class Permission
 ```
 A runtime permission, named by what the app wants rather than by any platform's identifier. The Android manifest strings this maps to are an implementation detail of the Android actual — they must not appear in commonMain.
 
-<details><summary>Used in the template — <code>core/firebase/src/commonMain/kotlin/kpt/core/firebase/config/analytics/KptAnalyticsExtensions.kt:117</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingPermissions.kt:59</code></summary>
 
 ```kotlin
-
-/** A runtime permission decision. */
-fun AnalyticsHelper.trackPermission(permissionName: String, granted: Boolean) {
-    logEvent(
-        AnalyticsEvent(
-            if (granted) KptEventTypes.PERMISSION_GRANTED else KptEventTypes.PERMISSION_DENIED,
-            listOf(Param(KptParamKeys.PERMISSION_NAME, permissionName)),
+    val asked = remember { mutableStateMapOf<OnboardingPermission, Boolean>() }
+    val states = mapOf(
+        OnboardingPermission.Location to rememberPermissionStateFor(Permission.FineLocation),
+        OnboardingPermission.Camera to rememberPermissionStateFor(Permission.Camera),
+        OnboardingPermission.Notifications to rememberPermissionStateFor(Permission.Notification),
+    )
+    states.forEach { (permission, state) ->
 ```
 
 </details>

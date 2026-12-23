@@ -2,13 +2,13 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DATABASE.md`
-> **Measured:** 20 Kotlin files, 0 test files
+> **Measured:** 27 Kotlin files, 0 test files
 
 **Defines annotations:** `@DbConverters`, `@DbDao`, `@DbEntity`
 
 ## Principal types
 
-`AppDatabaseFactory`, `BookkeeperDao`, `BookkeeperEntity`, `ConflictDao`, `ConflictEntity`, `DatabaseNaming`, `DbConverters`, `DbDao`, `DbEntity`, `DraftDao`, `DraftEntity`, `FetchedAtDao`, `FetchedAtEntity`
+`AppDatabaseFactory`, `BookkeeperDao`, `BookkeeperEntity`, `ConflictDao`, `ConflictEntity`, `DatabaseNaming`, `DbConverters`, `DbDao`, `DbEntity`, `DraftDao`, `DraftEntity`, `FetchedAtDao`, `FetchedAtEntity`, `RawSqlConnection`
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/database sha=1fe65c5a5f43bcf5c6592c30ea4e2a7877849945 -->
+<!-- api-docs:begin module=core-base/database sha=3f7a301c14e2a5bf3559fd128a6024ce1df27ce1 -->
 ## API reference
 
-_Generated from `core-base/database` at tree `1fe65c5a5f43` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/database` at tree `3f7a301c14e2` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -43,6 +43,18 @@ actual val platformModule: Module = platformDatabaseModule<AppDatabase>(appDatab
 ```
 
 </details>
+
+### `core-base/database/src/commonMain/kotlin/kpt/core/base/database/RawSqlConnection.kt`
+
+```kotlin
+class RawSqlConnection internal constructor(private val connection: PooledConnection)
+```
+Raw SQL against a Room database from common code, for statements a DAO cannot declare: `ATTACH` / `DETACH`, `PRAGMA`, or SQL over a schema Room does not know (an attached file). Obtained from `withRawConnection`.
+
+```kotlin
+suspend fun <R> RoomDatabase.withRawConnection(block: suspend RawSqlConnection.() -> R): R =
+```
+Runs `block` on the database's writer connection, outside any transaction, so `ATTACH`, `DETACH` and `PRAGMA` are allowed.
 
 ### `core-base/database/src/commonMain/kotlin/kpt/core/base/database/annotation/DatabaseSchema.kt`
 
@@ -90,7 +102,7 @@ interface LoanDao { ... }
 
 </details>
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt:20</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt:19</code></summary>
 
 ```kotlin
 
@@ -183,16 +195,16 @@ interface DraftDao
 ```
 DAO for the framework-owned `framework_submit_drafts` table. Consumed by `kpt.core.data.store.RoomSubmitOutbox`. The framework uses this table to persist form payloads that failed to reach the server so users can resume or retry later.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:32</code></summary>
 
 ```kotlin
-/** The outbox holding the create forms' unsent submissions. */
-@DataProvider(qualifier = CREATE_OUTBOX_QUALIFIER)
-fun provideCreateDraftOutbox(dao: DraftDao): SubmitOutbox<FormDraft> =
-    RoomSubmitOutbox(dao = dao, serializer = FormDraft.serializer(), ownsFormKey = { it.startsWith(CreateForm.PREFIX) })
-
-/** The create forms' drafts — what each create form's `FormDraftSlot` and Sync & Drafts read. */
-@DataProvider
+ */
+@DataProvider(qualifier = COLLECTION_RUN_OUTBOX_QUALIFIER)
+fun provideCollectionRunOutbox(dao: DraftDao): SubmitOutbox<CollectionRunDraft> = RoomSubmitOutbox(
+    dao = dao,
+    serializer = CollectionRunDraft.serializer(),
+    ownsFormKey = { it == COLLECTION_RUN_FORM_KEY },
+)
 ```
 
 </details>
@@ -208,7 +220,7 @@ fun provideCreateDraftOutbox(dao: DraftDao): SubmitOutbox<FormDraft> =
 - `fun observeAll(): Flow<List<DraftEntity>>` — Observes ALL non-terminal drafts (PENDING / RETRYING / FAILED) across EVERY formKey, newest-first.
 - `suspend fun markRetrying(id: Long, nowMs: Long)` — Marks a draft as being retried now, bumping its attempt count.
 - `suspend fun markSubmitted(id: Long, nowMs: Long)` — Marks a draft submitted. It stays until pruned, so the outcome remains visible to the user.
-- `suspend fun requeue(id: Long, nowMs: Long)` — Re-queues a draft for sync: transitions any state (typically FAILED) back to PENDING and clears `DraftEntity.errorMessage`, so `kpt.core.base.store.submit.OfflineSubmitSyncer` — which drains PENDING via `getAllPending` (RETRYING is excluded) — re-attempts it on the next online transition. The MANUAL counterpart to the automatic reconnect retry, surfaced by the template-level **Sync & Drafts** screen's per-row Retry action.
+- `suspend fun requeue(id: Long, nowMs: Long, resetAttempts: Boolean = false)` — Re-queues a draft for sync: transitions any state (typically FAILED) back to PENDING and clears `DraftEntity.errorMessage`, so `kpt.core.base.store.submit.OfflineSubmitSyncer` — which drains PENDING via `getAllPending` (RETRYING is excluded) — re-attempts it on the next online transition. The MANUAL counterpart to the automatic reconnect retry, surfaced by the template-level **Sync & Drafts** screen's per-row Retry action. `resetAttempts` is true only for the person's Retry: the attempt count starts over. The syncer's own requeue between attempts passes false so the retry cap holds; but a draft that had spent its attempts kept `attemptCount` at the cap on a manual Retry, so the syncer marked it FAILED again without sending and Retry did nothing (found on a device, 2026-12-10).
 - `suspend fun markFailed(id: Long, nowMs: Long, error: String?)` — Marks a draft failed, recording `error` so the user can be told WHY rather than just that it failed.
 - `suspend fun updatePayload(id: Long, payloadJson: String, nowMs: Long)` — Replaces a draft's payload — the user edited an unsent draft rather than creating another.
   _…more members; read the file._
@@ -220,7 +232,7 @@ interface FetchedAtDao
 ```
 DAO for the framework-owned `framework_fetched_at` table. Backing store for `kpt.core.base.store.FetchedAtRepository`. Wired in `core/data` via `RoomFetchedAtRepository`.
 
-<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/infra/dao/FetchedAtDaoTest.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/infra/dao/FetchedAtDaoTest.kt:36</code></summary>
 
 ```kotlin
 
@@ -235,7 +247,7 @@ DAO for the framework-owned `framework_fetched_at` table. Backing store for `kpt
 </details>
 
 - `suspend fun read(storeKey: String): Long?` — When `storeKey` was last fetched, epoch millis, or null if never — the input to every freshness decision.
-- `suspend fun upsert(entity: FetchedAtEntity)` — Stamps a store key as fetched now.
+- `suspend fun stamp(storeKey: String, lastFetchedMillis: Long)` — Stamps `storeKey` as last fetched at `lastFetchedMillis`: inserts the row, or updates it in place. One SQL upsert (`ON CONFLICT … DO UPDATE`), not Room `@Upsert`.
 
 ### `core-base/database/src/commonMain/kotlin/kpt/core/base/database/infra/entity/BookkeeperEntity.kt`
 
@@ -306,21 +318,7 @@ data class FetchedAtEntity(
 ```
 Persistent record of the last successful network fetch for a Store, keyed by the framework's `kpt.core.base.store.FetchedAtRepository` convention (`<feature>:<storeName>[:<key>]`).
 
-<details><summary>Used in the template — <code>core/database/src/nonWebTest/kotlin/kpt/core/database/infra/dao/FetchedAtDaoTest.kt:67</code></summary>
-
-```kotlin
-    fun upsertThenReadReturnsTimestamp() = runTest {
-        val now = 1_762_000_000_000L
-        dao.upsert(FetchedAtEntity(storeKey = "crypto:coinMarkets", lastFetchedMillis = now))
-        assertEquals(now, dao.read("crypto:coinMarkets"))
-    }
-
-    @Test
-```
-
-</details>
-
 ---
 
-_12 type(s), 25 function(s)/property(ies); 37 carry KDoc at source; 2 authored example(s); 12 live call site(s)._
+_13 type(s), 26 function(s)/property(ies); 39 carry KDoc at source; 2 authored example(s); 11 live call site(s)._
 <!-- api-docs:end -->

@@ -28,14 +28,15 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navOptions
-import cmp.navigation.auth.authNavGraph
 import cmp.navigation.authenticated.AuthenticatedGraphRoute
 import cmp.navigation.authenticated.authenticatedGraph
 import cmp.navigation.authenticated.navigateToAuthenticatedGraph
+import cmp.navigation.registry.ForkAppShell
 import cmp.navigation.registry.ForkDeepLinkRegistry
 import cmp.navigation.splash.SplashRoute
 import cmp.navigation.splash.navigateToSplash
@@ -48,6 +49,10 @@ import kpt.core.base.ui.KptConnectivityBanner
 import kpt.core.base.ui.util.NonNullEnterTransitionProvider
 import kpt.core.base.ui.util.NonNullExitTransitionProvider
 import kpt.core.base.ui.util.RootTransitionProviders
+import kpt.feature.onboarding.OnboardingRoute
+import kpt.feature.onboarding.navigateToOnboarding
+import kpt.feature.onboarding.onboardingDestination
+import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.signin.SignInRoute
 import kpt.feature.signin.navigateToSignIn
 import org.koin.compose.viewmodel.koinViewModel
@@ -87,7 +92,10 @@ fun RootNavScreen(
     // against the stripe without double-padding. This covers ALL authenticated routes
     // (including Settings, Loans, etc.) without per-screen wiring.
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        KptConnectivityBanner()
+        // Sign-in shows its own offline notice (the D2 frame's `offline_notice`); the app-wide stripe there would say
+        // the same thing twice. Hidden, the stripe also stops claiming the status bar, so sign-in pads it itself.
+        val rootEntry by navController.currentBackStackEntryAsState()
+        KptConnectivityBanner(showBanner = rootEntry?.destination?.hasRoute<SignInRoute>() != true)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -104,8 +112,12 @@ fun RootNavScreen(
                 popExitTransition = { pickExit(fadeThroughExit, noExit)(this) },
             ) {
                 splashDestination()
+                // First-run onboarding (feature/onboarding). Only reached when app-profile/app.yaml
+                // sets security.first_run_onboarding: true; this fork has a server-setup screen, so it passes it here.
+                onboardingDestination(onOpenServerConfig = navController::navigateToServerConfig)
+                // A fork's root-graph destinations (sign-in, server setup) — ForkAppShell.rootDestinations.
+                ForkAppShell.rootDestinations(this, navController)
                 authenticatedGraph(navController)
-                authNavGraph(navController)
             }
         }
     }
@@ -165,7 +177,7 @@ fun RootNavScreen(
         //
         // Re-entry re-runs a LaunchedEffect regardless of its key, so the guard has to be a condition
         // the effect evaluates, never a reason to remove the effect from the tree.
-        val currentRoute = navController.currentDestination?.rootLevelRoute()
+        val currentRoute = routeName(navController.currentDestination?.rootLevelRoute())
         if (currentRoute == targetRoute.toObjectNavigationRoute() &&
             previousStateReference.load() == state
         ) {
@@ -176,9 +188,9 @@ fun RootNavScreen(
 
         when (state) {
             RootNavState.Splash -> navController.navigateToSplash(rootNavOptions)
-            // Auth, ShowOnboarding and UserLocked all land on sign-in — see [rootTargetRoute].
+            // A first run shows onboarding once; Auth and UserLocked land on sign-in — see [rootTargetRoute].
+            RootNavState.ShowOnboarding -> navController.navigateToOnboarding(rootNavOptions)
             RootNavState.Auth,
-            RootNavState.ShowOnboarding,
             RootNavState.UserLocked,
             -> navController.navigateToSignIn(rootNavOptions)
             is RootNavState.UserUnlocked -> navController.navigateToAuthenticatedGraph(
@@ -187,6 +199,14 @@ fun RootNavScreen(
         }
     }
 }
+
+/**
+ * A destination's route without its argument template. A route class with arguments registers as
+ * `kpt.feature.signin.SignInRoute?reason={reason}`, while [toObjectNavigationRoute] gives the bare serial name;
+ * comparing the two unstripped made the already-at-target guard above never match for such a route, which re-runs
+ * the navigation on every re-entry — the push-then-pop it exists to prevent.
+ */
+internal fun routeName(route: String?): String? = route?.substringBefore('?')?.substringBefore('/')
 
 private fun NavDestination?.rootLevelRoute(): String? = when {
     this == null -> null
@@ -236,17 +256,17 @@ fun ClearFocus() {
  * which is `<T : Any> T.() -> String` over the KClass serializer: on a `String` receiver it yields
  * `"kotlin.String"`, so the already-at-target comparison was silently comparing against that.
  *
- * Returning route OBJECTS removes the placeholder entirely. `Auth`, `ShowOnboarding` and `UserLocked`
- * all resolve to [SignInRoute], which is exactly what the original app did
- * (`6b66e8a43:RootNavScreen.kt` — `else -> SignInRoute`): it shipped no onboarding destination, and
- * passed `navigatePasscode = {}`, its passcode implementation being an Android-only library
- * (`libs/mifos-passcode`) with no multiplatform form.
+ * Returning route OBJECTS removes the placeholder entirely. `ShowOnboarding` resolves to [OnboardingRoute]
+ * (feature/onboarding, 2026-11-05 — the original shipped no onboarding and fell through to sign-in). `Auth` and
+ * `UserLocked` resolve to [SignInRoute], as the original did (`6b66e8a43:RootNavScreen.kt` —
+ * `else -> SignInRoute`): it passed `navigatePasscode = {}`, its passcode implementation being an Android-only
+ * library (`libs/mifos-passcode`) with no multiplatform form.
  */
 internal fun rootTargetRoute(state: RootNavState): Any = when (state) {
     RootNavState.Splash -> SplashRoute
     is RootNavState.UserUnlocked -> AuthenticatedGraphRoute
+    RootNavState.ShowOnboarding -> OnboardingRoute
     RootNavState.Auth,
-    RootNavState.ShowOnboarding,
     RootNavState.UserLocked,
-    -> SignInRoute
+    -> SignInRoute()
 }

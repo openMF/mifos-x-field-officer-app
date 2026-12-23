@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 86 Kotlin files, 6 test files
+> **Measured:** 99 Kotlin files, 13 test files
 
 ## Codegen contracts owned here
 
@@ -15,7 +15,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 37 more
+`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 41 more
 
 <!-- scaffold:end -->
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=c16173b4960893782f384bd10137400a7ef3fb94 -->
+<!-- api-docs:begin module=core/store sha=9fec1f1280123d49c1fd63af98745f9fb8dcb221 -->
 ## API reference
 
-_Generated from `core/store` at tree `c16173b49608` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `9fec1f128012` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -79,6 +79,11 @@ Addresses one generated center collection sheet — every field Fineract's `?com
 fun provideCenterCollectionSheetStore(
 ```
 A generated center sheet. POST-shaped, but a READ: the body only selects which sheet. Cached so `CenterCommandRepository` can record a saved sheet's outcome against the same row.
+
+```kotlin
+fun provideGetCentrePinpointLocationsStore(
+```
+Store reading a centre's saved meeting place (`centre_pinpoint_location`). Cached per centre, so Home's distance and Directions work offline once read; a tenant without the table answers 404 and the place stays unknown.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt`
 
@@ -464,7 +469,7 @@ data class GeneratedSheetKey(val ownerId: Int, val request: CollectionSheetReque
 ```
 One generated sheet: the owning center/group plus the request that selects the meeting.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:53</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:70</code></summary>
 
 ```kotlin
     private val individualStore: Store<RequestCollectionSheetPayload, IndividualCollectionSheet>,
@@ -472,7 +477,8 @@ One generated sheet: the owning center/group plus the request that selects the m
     private val productiveStore: Store<GeneratedSheetKey, CollectionSheetResponse>,
     @FromStore(AppStoreIds.CollectionsheetGroup)
     private val groupStore: Store<GeneratedSheetKey, CollectionSheetResponse>,
-) : CollectionSheetCommandRepository {
+    private val sheets: CollectionSheetRepository,
+    private val log: CollectionLogStore,
 ```
 
 </details>
@@ -632,15 +638,16 @@ data class ClientCountKey(val officeId: Long, val status: String)
 ```
 Key of a client-count read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:43</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.DashboardBusinessDate) private val businessDateStore: Store<Unit, String>,
     @FromStore(AppStoreIds.DashboardLoans) private val loansStore: Store<Int, List<DashboardLoan>>,
     @FromStore(AppStoreIds.DashboardClientCount) private val clientCountStore: Store<ClientCountKey, Int>,
+    @FromStore(AppStoreIds.DashboardClients) private val clientsStore: Store<ClientCountKey, List<DashboardClient>>,
     @FromStore(AppStoreIds.DashboardSavings) private val savingsStore: Store<Unit, List<DashboardSavings>>,
     @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
-) : DashboardRepository {
+    @FromStore(AppStoreIds.DashboardMissingKyc)
 ```
 
 </details>
@@ -650,16 +657,16 @@ data class DueTodayKey(val date: String, val loanIds: List<Long>)
 ```
 The business date (`yyyy-MM-dd`) and the officer's active loans to read the schedules of.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:46</code></summary>
 
 ```kotlin
-    @FromStore(AppStoreIds.DashboardClientCount) private val clientCountStore: Store<ClientCountKey, Int>,
+    @FromStore(AppStoreIds.DashboardClients) private val clientsStore: Store<ClientCountKey, List<DashboardClient>>,
     @FromStore(AppStoreIds.DashboardSavings) private val savingsStore: Store<Unit, List<DashboardSavings>>,
     @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
-) : DashboardRepository {
-
-    override fun userStream(userId: Long, scope: CoroutineScope): ScreenDataStream<DashboardUser> =
-        userStore.asScreenStream(
+    @FromStore(AppStoreIds.DashboardMissingKyc)
+    private val missingKycStore: Store<MissingKycKey, List<DashboardClient>>,
+    @FromStore(AppStoreIds.DashboardPortfolio)
+    private val portfolioStore: Store<PortfolioKey, List<PortfolioBook>>,
 ```
 
 </details>
@@ -685,6 +692,11 @@ fun provideDashboardClientCountStore(
 Store reading the dashboard client count.
 
 ```kotlin
+fun provideDashboardClientsStore(
+```
+Store reading the office's clients in one status (`pending`) — the list behind the count.
+
+```kotlin
 fun provideDashboardDueTodayStore(
 ```
 _No KDoc at source._
@@ -693,6 +705,63 @@ _No KDoc at source._
 fun provideDashboardSavingsStore(
 ```
 Store reading the dashboard savings.
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/dashboard/MissingKycKey.kt`
+
+```kotlin
+data class MissingKycKey(val officeId: Long, val staffId: Long?)
+```
+Whose active clients Home's "Documents missing" row counts: the officer's (`staffId`), or the whole office when the user is not a loan officer.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:48</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
+    @FromStore(AppStoreIds.DashboardMissingKyc)
+    private val missingKycStore: Store<MissingKycKey, List<DashboardClient>>,
+    @FromStore(AppStoreIds.DashboardPortfolio)
+    private val portfolioStore: Store<PortfolioKey, List<PortfolioBook>>,
+) : DashboardRepository {
+    override fun portfolioStream(
+```
+
+</details>
+
+```kotlin
+fun provideDashboardMissingKycStore(cache: ApiResponseCacheDao): Store<MissingKycKey, List<DashboardClient>> =
+```
+_No KDoc at source._
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/dashboard/PortfolioKey.kt`
+
+```kotlin
+data class PortfolioKey(val officeId: Long, val staffId: Long?, val currencies: List<String>)
+```
+Key of a portfolio read: whose book, and in which currencies.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt:50</code></summary>
+
+```kotlin
+    private val missingKycStore: Store<MissingKycKey, List<DashboardClient>>,
+    @FromStore(AppStoreIds.DashboardPortfolio)
+    private val portfolioStore: Store<PortfolioKey, List<PortfolioBook>>,
+) : DashboardRepository {
+    override fun portfolioStream(
+        officeId: Long,
+        staffId: Long?,
+```
+
+</details>
+
+```kotlin
+fun provideDashboardPortfolioStore(
+```
+Store reading a loan book from `PORTFOLIO_REPORT`, one `PortfolioBook` per currency.
+
+```kotlin
+fun PortfolioKey.cacheId(): String = "$officeId:${staffId ?: ALL}:${currencies.sorted().joinToString(",")}"
+```
+The cache id of `this` key — also the repository's.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/datatable/DataTableKeyedReadStores.kt`
 
@@ -740,6 +809,13 @@ A datatable's rows for one entity. The output is a raw `JsonArray` because a dat
 fun provideDataTableStore(
 ```
 Registered datatables for one application table ("m_client", "m_loan", ...). The key is stamped onto each row on write: it is the column the cache is read back by, and Fineract does not reliably echo it on every row.
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/datatable/EntityDatatableChecksStore.kt`
+
+```kotlin
+fun provideEntityDatatableChecksStore(
+```
+The tenant's entity-datatable checks — the global list that decides which `m_loan` datatables a loan application must show for a chosen product.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/di/ForkStoreModule.kt`
 
@@ -963,16 +1039,16 @@ data class GetGroupLoansAccountTemplateKey(
 ```
 Addresses one `getGroupLoansAccountTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:56</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.LoanProducts) private val loanProductsStore: Store<Unit, List<LoanProducts>>,
     @FromStore(AppStoreIds.LoanGetGroupLoansAccountTemplate)
     private val groupLoanTemplateStore: Store<GetGroupLoansAccountTemplateKey, GroupLoanTemplate>,
+    @FromStore(AppStoreIds.DataTables) private val dataTableStore: Store<String, List<DataTable>>,
+    @FromStore(AppStoreIds.EntityDatatableChecks)
+    private val entityDatatableChecksStore: Store<Unit, List<EntityDatatableCheck>>,
 ) : LoanRepository {
-
-    // NETWORK_WITH_CACHE, not the CACHE_FIRST_SWR default: SWR's read path is
-    // `cached(key, refresh = false)` and leaves fetching to a freshness-band gate that cannot fire
 ```
 
 </details>
@@ -982,7 +1058,7 @@ data class GetAccountTransferTemplateKey(
 ```
 Addresses one `getAccountTransferTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:49</code></summary>
 
 ```kotlin
     @FromStore(AppStoreIds.LoanDisburseTemplates) private val disburseTemplateStore: Store<Int, LoanDisburseTemplate>,
@@ -1072,7 +1148,7 @@ data class LoanTemplateKey(val clientId: Int, val productId: Int?)
 ```
 A loan application template is only valid for one (client, product) pair.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt:44</code></summary>
 
 ```kotlin
 internal class LoanRepositoryImpl(
@@ -1442,6 +1518,18 @@ Maps the stored row to its `DataTablePayload` model.
 fun DataTablePayload.toEntity(): DataTablePayloadRow = DataTablePayloadRow(
 ```
 Maps the model to its stored `DataTablePayloadRow`.
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/mapping/EntityDatatableCheckMappers.kt`
+
+```kotlin
+fun EntityDatatableCheckRow.toModel(): EntityDatatableCheck = EntityDatatableCheck(
+```
+Maps the stored row to its `EntityDatatableCheck` model.
+
+```kotlin
+fun EntityDatatableCheck.toEntity(): EntityDatatableCheckRow = EntityDatatableCheckRow(
+```
+Maps the model to its stored `EntityDatatableCheckRow`.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/mapping/GroupMappers.kt`
 
@@ -1893,11 +1981,11 @@ data class NoteKey(val resourceType: String, val resourceId: Long)
 ```
 One owner's notes — Fineract's `{resourceType}/{resourceId}/notes`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:59</code></summary>
 
 ```kotlin
-    private val noteApi: NoteApi,
     private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
 ) : NoteCommandRepository {
@@ -1917,10 +2005,10 @@ data class NoteItemKey(val resourceType: String, val resourceId: Long, val noteI
 ```
 One note ROW — the owner it hangs off plus the note's id.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:58</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:60</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
 ) : NoteCommandRepository {
@@ -1964,6 +2052,11 @@ fun provideNotificationsStore(
 ```
 The signed-in user's notifications, unread first then the recent read history — two reads, because Fineract's `GET notifications` returns only one side of `isRead` per call.
 
+```kotlin
+fun provideNotificationsLocalStore(
+```
+_No KDoc at source._
+
 ### `core/store/src/commonMain/kotlin/kpt/core/store/office/OfficeKeyedReadStores.kt`
 
 ```kotlin
@@ -1998,6 +2091,81 @@ Addresses one `retrieveOffices` read.
 ```
 
 </details>
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/offline/OfflineSyncStores.kt`
+
+```kotlin
+data class OfflineRecordKey(val userId: Long, val kind: String, val id: Int)
+```
+One `offline_records` row.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:61</code></summary>
+
+```kotlin
+internal class OfflineSyncRepositoryImpl(
+    private val dao: OfflineSyncDao,
+    @FromStore(AppStoreIds.OfflineRecord) private val recordStore: MutableStore<OfflineRecordKey, OfflineRecord>,
+    @FromStore(AppStoreIds.OfflineRecordStatus)
+    private val statusStore: MutableStore<OfflineRecordKey, RecordSyncStatus>,
+    @FromStore(AppStoreIds.SyncJob) private val jobStore: MutableStore<SyncJobKey, SyncJob>,
+    private val engine: OfflineSyncEngine,
+```
+
+</details>
+
+```kotlin
+data class SyncJobKey(val userId: Long, val id: Long)
+```
+One `sync_jobs` row.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:64</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.OfflineRecordStatus)
+    private val statusStore: MutableStore<OfflineRecordKey, RecordSyncStatus>,
+    @FromStore(AppStoreIds.SyncJob) private val jobStore: MutableStore<SyncJobKey, SyncJob>,
+    private val engine: OfflineSyncEngine,
+    private val scheduler: OfflineSyncScheduler,
+    private val settingsStore: OfflineSyncSettingsStore,
+    private val preferences: ForkPreferencesRepository,
+```
+
+</details>
+
+```kotlin
+fun provideOfflineRecordStore(
+```
+_No KDoc at source._
+
+```kotlin
+fun provideOfflineRecordStatusStore(
+```
+_No KDoc at source._
+
+```kotlin
+fun provideSyncJobStore(
+```
+_No KDoc at source._
+
+```kotlin
+fun OfflineRecord.toEntity(userId: Long) = OfflineRecordEntity(
+```
+The row for this record, owned by `userId`.
+
+```kotlin
+fun OfflineRecordEntity.toModel(): OfflineRecord?
+```
+The record this row holds; null for a row whose kind this build does not know.
+
+```kotlin
+fun SyncJob.toEntity(userId: Long) = SyncJobEntity(
+```
+The row for this job, owned by `userId`.
+
+```kotlin
+fun SyncJobEntity.toModel(): SyncJob?
+```
+The job this row holds; null for a status this build does not know.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/pathtracking/PathTrackingStores.kt`
 
@@ -2123,16 +2291,15 @@ data class GetCenterSummaryInfoKey(
 ```
 Addresses one `getCenterSummaryInfo` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterRepositoryImpl.kt:42</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterRepositoryImpl.kt:43</code></summary>
 
 ```kotlin
     private val withMeetingStore: Store<Int, CenterWithAssociations>,
     @FromStore(AppStoreIds.ReportGetCenterSummaryInfo)
     private val summaryStore: Store<GetCenterSummaryInfoKey, List<CenterInfo>>,
+    @FromStore(AppStoreIds.CenterGetCentrePinpointLocations)
+    private val locationStore: Store<Int, List<CentreLocation>>,
 ) : CenterRepository {
-
-    // NETWORK_WITH_CACHE, not the CACHE_FIRST_SWR default: SWR's read path is
-    // `cached(key, refresh = false)` and leaves fetching to a freshness-band gate that cannot fire
 ```
 
 </details>
@@ -2184,7 +2351,7 @@ Reads the report's parameters from the result set, finding each column by name a
 ```kotlin
 fun provideReportStore(
 ```
-The full report catalogue. `genericResultSet = true` is what makes Fineract return the rows as data rather than a rendered report, and `parameterType = false` keeps the response to report definitions instead of their parameter metadata.
+The full report catalogue, one `reportCategoryList` read per category joined into one list.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/savings/SavingsAccountKey.kt`
 
@@ -2193,16 +2360,15 @@ data class SavingsAccountKey(
 ```
 `savingsAccountType` is a path segment on Fineract ("savingsaccounts" / "recurringdepositaccounts" / ...), so the same numeric id means different accounts under different types — it belongs in the key, not as a caller-side constant.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:133</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:143</code></summary>
 
 ```kotlin
-    val loanCharges: Store<Int, List<Charges>>,
-    val loanReschedules: Store<Int, List<LoanRescheduleResponse>>,
-    val savings: Store<SavingsAccountKey, SavingsAccountWithAssociations>,
+    @FromStore(AppStoreIds.LoanGetListOfLoanCharges) val loanCharges: Store<Int, List<Charges>>,
+    @FromStore(AppStoreIds.LoanGetLoanReschedules) val loanReschedules: Store<Int, List<LoanRescheduleResponse>>,
+    @FromStore(AppStoreIds.SavingsAccounts) val savings: Store<SavingsAccountKey, SavingsAccountWithAssociations>,
+    @FromStore(AppStoreIds.SavingsGetSavingsAccountTransactionTemplate)
     val savingsTemplate: Store<GetSavingsAccountTransactionTemplateKey, SavingsAccountTransactionTemplate>,
 )
-
-/**
 ```
 
 </details>
@@ -2328,11 +2494,11 @@ data class GetSavingsAccountTransactionTemplateKey(
 ```
 Addresses one `getSavingsAccountTransactionTemplate` read.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:134</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncEngine.kt:145</code></summary>
 
 ```kotlin
-    val loanReschedules: Store<Int, List<LoanRescheduleResponse>>,
-    val savings: Store<SavingsAccountKey, SavingsAccountWithAssociations>,
+    @FromStore(AppStoreIds.SavingsAccounts) val savings: Store<SavingsAccountKey, SavingsAccountWithAssociations>,
+    @FromStore(AppStoreIds.SavingsGetSavingsAccountTransactionTemplate)
     val savingsTemplate: Store<GetSavingsAccountTransactionTemplateKey, SavingsAccountTransactionTemplate>,
 )
 
@@ -2347,12 +2513,12 @@ fun provideGetSavingsAccountTransactionTemplateStore(
 ```
 Store reading the savings account transaction template.
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/search/SearchKeyedReadStores.kt`
+### `core/store/src/commonMain/kotlin/kpt/core/store/search/GlobalSearchStore.kt`
 
 ```kotlin
-fun provideSearchResourcesStore(
+fun provideGlobalSearchStore(
 ```
-Keyed reads for search with no table of their own — cached through the shared read cache so the last-known answer still renders with no signal.
+Global search (D5) — NETWORK_WITH_CACHE: the device answers first, the server joins.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/searchrecord/SearchRecordStore.kt`
 
@@ -2427,5 +2593,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_48 type(s), 289 function(s)/property(ies); 316 carry KDoc at source; 4 authored example(s); 37 live call site(s)._
+_52 type(s), 305 function(s)/property(ies); 331 carry KDoc at source; 4 authored example(s); 41 live call site(s)._
 <!-- api-docs:end -->

@@ -54,6 +54,7 @@ class KMPCoreBaseLibraryConventionPlugin : Plugin<Project> {
 
             val baseNamespace = BASE_MODULE_NAMESPACE
             val compileSdkVersion = libs.findVersion("compileSdk").get().requiredVersion.toInt()
+            val compileSdkMinor = libs.findVersion("compileSdkMinor").get().requiredVersion.toInt()
             val minSdkVersion = libs.findVersion("minSdk").get().requiredVersion.toInt()
             // core-base uses dots (kpt.core.base.*), not underscores — replace "-" with "."
             val moduleNamespace = baseNamespace + target.path.replace(":", ".").replace("-", ".").lowercase()
@@ -72,7 +73,9 @@ class KMPCoreBaseLibraryConventionPlugin : Plugin<Project> {
             // DSL evaluation and before variant creation — the correct time to set compileSdk/minSdk.
             extensions.configure<KotlinMultiplatformAndroidComponentsExtension> {
                 finalizeDsl { androidExt ->
-                    androidExt.compileSdk = compileSdkVersion
+                    androidExt.compileSdk {
+                        version = release(compileSdkVersion) { minorApiLevel = compileSdkMinor }
+                    }
                     androidExt.minSdk = minSdkVersion
                     androidExt.namespace = moduleNamespace
                     androidExt.enableCoreLibraryDesugaring = true

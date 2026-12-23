@@ -11,7 +11,6 @@ package kpt.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -21,7 +20,6 @@ import kpt.core.base.designsystem.theme.KptThemeProviderImpl
 import kpt.core.base.designsystem.theme.LocalMotion
 import kpt.core.base.designsystem.theme.Motion
 import kpt.core.base.designsystem.toKptColorScheme
-import kpt.core.base.designsystem.toKptTypography
 import kpt.core.base.ui.screen.LocalScreenStateDefaults
 import kpt.core.store.config.appScreenStateDefaults
 
@@ -49,7 +47,8 @@ fun KptTheme(
         else -> if (darkTheme) darkScheme else lightScheme
     }.toKptColorScheme()
 
-    val mifosTypography = Typography().toKptTypography(fontFamily)
+    // The type scale is the fork's (`Type.kt#appTypography`), as the colour schemes are (`ForkTheme.kt`).
+    val mifosTypography = appTypography
 
     val themeProvider = KptThemeProviderImpl(
         colors = colorScheme,

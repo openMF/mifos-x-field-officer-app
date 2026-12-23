@@ -19,4 +19,10 @@ actual class BiometricAuthenticator actual constructor() {
     actual suspend fun authenticate(reason: String): BiometricResult {
         return BiometricResult.Unavailable
     }
+
+    /** Nothing to remember without a biometric. */
+    actual fun rememberEnrollment() = Unit
+
+    /** The JVM cannot tell. */
+    actual fun enrollmentChanged(): Boolean = false
 }

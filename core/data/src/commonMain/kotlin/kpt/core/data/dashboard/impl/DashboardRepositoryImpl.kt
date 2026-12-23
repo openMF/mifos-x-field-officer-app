@@ -16,15 +16,20 @@ import kpt.core.base.store.screen.FetchPolicy
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.asScreenStream
 import kpt.core.data.dashboard.DashboardRepository
+import kpt.core.model.dashboard.DashboardClient
 import kpt.core.model.dashboard.DashboardLoan
 import kpt.core.model.dashboard.DashboardSavings
 import kpt.core.model.dashboard.DashboardUser
 import kpt.core.model.dashboard.DueTodayLoan
+import kpt.core.model.dashboard.PortfolioBook
 import kpt.core.store.config.AppCacheKeys
 import kpt.core.store.config.AppStoreIds
 import kpt.core.store.config.AppStoreRegistry
 import kpt.core.store.dashboard.ClientCountKey
 import kpt.core.store.dashboard.DueTodayKey
+import kpt.core.store.dashboard.MissingKycKey
+import kpt.core.store.dashboard.PortfolioKey
+import kpt.core.store.dashboard.cacheId
 import org.mobilenativefoundation.store.store5.Store
 
 // NETWORK_WITH_CACHE throughout: Room is served first (offline-first), and a fetch always runs behind
@@ -36,9 +41,29 @@ internal class DashboardRepositoryImpl(
     @FromStore(AppStoreIds.DashboardBusinessDate) private val businessDateStore: Store<Unit, String>,
     @FromStore(AppStoreIds.DashboardLoans) private val loansStore: Store<Int, List<DashboardLoan>>,
     @FromStore(AppStoreIds.DashboardClientCount) private val clientCountStore: Store<ClientCountKey, Int>,
+    @FromStore(AppStoreIds.DashboardClients) private val clientsStore: Store<ClientCountKey, List<DashboardClient>>,
     @FromStore(AppStoreIds.DashboardSavings) private val savingsStore: Store<Unit, List<DashboardSavings>>,
     @FromStore(AppStoreIds.DashboardDueToday) private val dueTodayStore: Store<DueTodayKey, List<DueTodayLoan>>,
+    @FromStore(AppStoreIds.DashboardMissingKyc)
+    private val missingKycStore: Store<MissingKycKey, List<DashboardClient>>,
+    @FromStore(AppStoreIds.DashboardPortfolio)
+    private val portfolioStore: Store<PortfolioKey, List<PortfolioBook>>,
 ) : DashboardRepository {
+    override fun portfolioStream(
+        officeId: Long,
+        staffId: Long?,
+        currencies: List<String>,
+        scope: CoroutineScope,
+    ): ScreenDataStream<List<PortfolioBook>> {
+        val key = PortfolioKey(officeId, staffId, currencies)
+        return portfolioStore.asScreenStream(
+            key = key,
+            cacheKey = AppCacheKeys.DashboardPortfolio.forKey(key.cacheId()),
+            scope = scope,
+            fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+            ttl = AppStoreRegistry.Ttl.DASHBOARD_PORTFOLIO,
+        )
+    }
 
     override fun userStream(userId: Long, scope: CoroutineScope): ScreenDataStream<DashboardUser> =
         userStore.asScreenStream(
@@ -76,6 +101,18 @@ internal class DashboardRepositoryImpl(
             ttl = AppStoreRegistry.Ttl.DASHBOARD_CLIENT_COUNT,
         )
 
+    override fun clientsStream(
+        officeId: Long,
+        status: String,
+        scope: CoroutineScope,
+    ): ScreenDataStream<List<DashboardClient>> = clientsStore.asScreenStream(
+        key = ClientCountKey(officeId, status),
+        cacheKey = AppCacheKeys.DashboardClients.forKey("$officeId:$status"),
+        scope = scope,
+        fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+        ttl = AppStoreRegistry.Ttl.DASHBOARD_CLIENT_COUNT,
+    )
+
     override fun savingsStream(scope: CoroutineScope): ScreenDataStream<List<DashboardSavings>> =
         savingsStore.asScreenStream(
             key = Unit,
@@ -83,6 +120,18 @@ internal class DashboardRepositoryImpl(
             scope = scope,
             fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
             ttl = AppStoreRegistry.Ttl.DASHBOARD_SAVINGS,
+        )
+
+    override fun missingKycStream(
+        officeId: Long,
+        staffId: Long?,
+        scope: CoroutineScope,
+    ): ScreenDataStream<List<DashboardClient>> =
+        missingKycStore.asScreenStream(
+            key = MissingKycKey(officeId, staffId),
+            cacheKey = AppCacheKeys.DashboardMissingKyc.forKey("$officeId:$staffId"),
+            scope = scope,
+            fetchPolicy = FetchPolicy.CACHE_ONLY,
         )
 
     override fun dueTodayStream(

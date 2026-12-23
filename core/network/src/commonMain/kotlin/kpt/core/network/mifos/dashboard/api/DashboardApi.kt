@@ -19,6 +19,7 @@ import kpt.core.network.mifos.dashboard.dto.AppUserDto
 import kpt.core.network.mifos.dashboard.dto.BatchRequestDto
 import kpt.core.network.mifos.dashboard.dto.BatchResponseDto
 import kpt.core.network.mifos.dashboard.dto.BusinessDateDto
+import kpt.core.network.mifos.dashboard.dto.GlobalConfigurationDto
 import kpt.core.network.mifos.dashboard.dto.LoanListPageDto
 import kpt.core.network.mifos.dashboard.dto.SavingsListPageDto
 
@@ -33,9 +34,13 @@ interface DashboardApi {
     @GET("users/{userId}")
     suspend fun getUser(@Path("userId") userId: Long): AppUserDto
 
-    /** The date every "today" on the dashboard means — never the device clock. */
+    /** The stored business date — what "today" means while the tenant has business dates switched on. */
     @GET("businessdate/BUSINESS_DATE")
     suspend fun getBusinessDate(): BusinessDateDto
+
+    /** One global setting by name; Home reads `enable-business-date` to know whether the business date is in force. */
+    @GET("configurations/name/{name}")
+    suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto
 
     /** Loans by status (100 pending approval, 200 approved, 300 active). No officer filter exists on this endpoint. */
     @GET("loans")

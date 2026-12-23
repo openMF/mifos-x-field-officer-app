@@ -10,6 +10,7 @@
 package kpt.feature.report.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.runreport.ColumnHeader
@@ -26,7 +27,6 @@ import kpt.feature.report.ui.run.ParameterOptions
 import kpt.feature.report.ui.run.ReportFailure
 import kpt.feature.report.ui.run.ReportRunContent
 import kpt.feature.report.ui.run.ReportRunState
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // i18n:skip — preview fixtures
 private val previewReports = listOf(

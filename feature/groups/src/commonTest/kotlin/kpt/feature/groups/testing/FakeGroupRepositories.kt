@@ -21,6 +21,7 @@ import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.group.GroupCommandRepository
 import kpt.core.data.group.GroupRepository
+import kpt.core.model.client.ClientStatus
 import kpt.core.model.group.Group
 import kpt.core.model.group.GroupAccounts
 import kpt.core.model.group.GroupPayload
@@ -36,7 +37,9 @@ internal class FakeGroupRepository(
     initial: ScreenState<List<Group>> = ScreenState.Loading,
 ) : GroupRepository {
     val state = MutableStateFlow(initial)
-    private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    /** Every refresh the screen asks the stream for. */
+    val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
 
     fun emit(vararg groups: Group) {
         // An empty list is Content, as the real stream emits it (see ChargeRepositoryImpl).
@@ -92,6 +95,9 @@ internal fun group(
     centerId: Int? = null,
     officeName: String? = "Head Office",
     accountNo: String? = "G$id",
+    status: String = "active",
+    externalId: String? = null,
+    activationDate: List<Int> = emptyList(),
 ) = Group(
     id = id,
     name = name,
@@ -99,4 +105,7 @@ internal fun group(
     centerId = centerId,
     officeName = officeName,
     accountNo = accountNo,
+    status = ClientStatus(code = "clientStatusType.$status", value = status),
+    externalId = externalId,
+    activationDate = activationDate,
 )

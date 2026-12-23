@@ -47,16 +47,16 @@ internal class LoanRepositoryImpl(
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:34</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/access/impl/AccessControlImpl.kt:27</code></summary>
 
 ```kotlin
- * ([CommandSpec.localApply]), so the session exists the moment `Applied` comes back.
+ * [Access.NONE], whatever an old record still holds.
  */
-@RepositoryBinding(binds = AuthCommandRepository::class)
-internal class AuthCommandRepositoryImpl(
-    private val authApi: AuthApi,
-    private val gateway: MutationGateway,
-    private val preferences: ForkPreferencesRepository,
+@RepositoryBinding(binds = AccessControl::class)
+internal class AccessControlImpl(
+    preferences: ForkPreferencesRepository,
+    dispatchers: DispatcherManager,
+) : AccessControl {
 ```
 
 </details>
@@ -95,16 +95,16 @@ fun provideLoanOutbox(dao: DraftDao): SubmitOutbox<Loan> =
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:46</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:31</code></summary>
 
 ```kotlin
-
-/** The outbox holding the create forms' unsent submissions. */
-@DataProvider(qualifier = CREATE_OUTBOX_QUALIFIER)
-fun provideCreateDraftOutbox(dao: DraftDao): SubmitOutbox<FormDraft> =
-    RoomSubmitOutbox(dao = dao, serializer = FormDraft.serializer(), ownsFormKey = { it.startsWith(CreateForm.PREFIX) })
-
-/** The create forms' drafts — what each create form's `FormDraftSlot` and Sync & Drafts read. */
+ * when the phone is back online and signed in.
+ */
+@DataProvider(qualifier = COLLECTION_RUN_OUTBOX_QUALIFIER)
+fun provideCollectionRunOutbox(dao: DraftDao): SubmitOutbox<CollectionRunDraft> = RoomSubmitOutbox(
+    dao = dao,
+    serializer = CollectionRunDraft.serializer(),
+    ownsFormKey = { it == COLLECTION_RUN_FORM_KEY },
 ```
 
 </details>
@@ -114,16 +114,16 @@ annotation class FromQualifier(val name: String)
 ```
 Resolves this parameter from a NAMED qualifier rather than by bare type. The counterpart to `FromStore` for bindings the data layer itself qualifies — chiefly a `SubmitOutbox<T>`, whose erased type is shared by every outbox in the graph.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:74</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:50</code></summary>
 
 ```kotlin
-fun provideCreateDraftSyncer(
+fun provideCollectionRunSyncer(
     scope: CoroutineScope,
-    @FromQualifier(CREATE_OUTBOX_QUALIFIER) outbox: SubmitOutbox<FormDraft>,
+    @FromQualifier(COLLECTION_RUN_OUTBOX_QUALIFIER) outbox: SubmitOutbox<CollectionRunDraft>,
     networkMonitor: NetworkMonitor,
     userPreferences: UserPreferencesRepository,
-    submitter: CreateDraftSubmitter,
-): OfflineSubmitSyncer<FormDraft, Unit> = OfflineSubmitSyncer<FormDraft, Unit>(
+    commands: CollectionSheetCommandRepository,
+): OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult> =
 ```
 
 </details>
@@ -135,16 +135,15 @@ typealias NetworkMonitor = io.github.mobilebytelabs.kmptoolkit.networkmonitor.Ne
 ```
 Backward-compatible typealias — existing consumers keep their import. Delegates to cmp-network-monitor's full-featured NetworkMonitor interface.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/ui/OfflineSyncViewModel.kt:56</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:54</code></summary>
 
 ```kotlin
-    private val groups: GroupRepository,
-    private val clients: ClientRepository,
+internal class CenterListViewModel(
+    repository: CenterRepository,
     networkMonitor: NetworkMonitor,
-    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-) : BaseViewModel<OfflineSyncState, OfflineSyncEvent, OfflineSyncAction>(OfflineSyncState()) {
+) : BaseViewModel<CenterListState, CenterListEvent, CenterListAction>(CenterListState()) {
 
-    init {
+    private val stream = repository.centersStream(viewModelScope)
 ```
 
 </details>
@@ -156,16 +155,16 @@ object NetworkMonitorContract
 ```
 Framework contract for `NetworkMonitor` implementations. The bundled `cmp-network-monitor` (v3.3.1+, from MobileByteLabs KmpToolkit) satisfies this contract; forks substituting their own implementation MUST also satisfy it.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/infra/NetworkMonitorContractTest.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/infra/NetworkMonitorContractTest.kt:48</code></summary>
 
 ```kotlin
-        assertTrue(
-            monitor.isOnline is StateFlow<*>,
-            "NetworkMonitor.isOnline MUST be StateFlow per NetworkMonitorContract invariant 1",
-        )
+        // (a runtime `is StateFlow` check was always true and proved nothing). Reading .value proves it.
+        val isOnline: StateFlow<Boolean> = monitor.isOnline
+        assertNotNull(isOnline.value, "isOnline MUST be a StateFlow (NetworkMonitorContract invariant 1)")
     }
 
     // TODO: re-enable when cmp-network-monitor provides a JVM-friendly default
+    // monitor. In Android-host tests there's no real Android network framework,
 ```
 
 </details>

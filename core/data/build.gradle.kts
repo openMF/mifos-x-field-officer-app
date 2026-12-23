@@ -10,11 +10,22 @@
 plugins {
     alias(libs.plugins.kmp.library.convention)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.jetbrainsCompose)
+    alias(libs.plugins.compose.compiler)
 }
 
 kotlin {
+    // Store5 marks its write/offline APIs (MutableStore, Bookkeeper, Updater…) @ExperimentalStoreApi, and this
+    // module — and the store-ksp/data-ksp bindings generated into it — is built on them. Opt in once for every
+    // source set, so neither hand-written nor generated code needs a file-level @OptIn (and KGP's hierarchy
+    // consistency check passes: androidMain etc. carry the same opt-in as commonMain).
+    sourceSets.configureEach {
+        languageSettings.optIn("org.mobilenativefoundation.store.core5.ExperimentalStoreApi")
+    }
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.jb.composeRuntime)
+            implementation(libs.jb.compose.componentsResources)
             implementation(projects.core.common)
             implementation(projects.core.database)
             implementation(projects.coreBase.database)
@@ -55,6 +66,13 @@ kotlin {
             implementation(libs.koin.test)
         }
     }
+}
+
+// Bundled files (`composeResources/files/…`, read with `Res.readBytes`): a fork ships its own data here.
+compose.resources {
+    publicResClass = true
+    generateResClass = always
+    packageOfResClass = "kpt.core.data.generated.resources"
 }
 
 // ── Fork-owned dependency seam (white-label, mirrors `feature-deps.gradle.kts`) ────────────────

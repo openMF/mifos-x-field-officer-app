@@ -93,10 +93,24 @@ internal class LoanCommandRepositoryImpl(
         online(request, endpoint = { api.assignLoanOfficer(loanId = loanId, request = it) }) { ingestLoan(loanId) }
 
     /** The new loan exists only on the server until it is ingested under the id Fineract assigned. */
-    override suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit> =
+    override suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?> =
         online(input, endpoint = { api.createLoansAccount(it.toPayload()) }) { response ->
             response.resourceId?.let { ingestLoan(it) }
+        }.mapValue { it.resourceId }
+
+    /** The loan already has an id; re-ingest it so the edit is reflected. */
+    override suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit> =
+        online(input, endpoint = { api.modifyLoanApplication(loanId, it.toPayload()) }) {
+            ingestLoan(loanId)
         }.mapValue { }
+
+    /**
+     * No local re-ingest: the application is gone, so re-reading it would 404. The officer leaves
+     * the (now invalid) detail on success, and the loan list re-fetches through its
+     * `NETWORK_WITH_CACHE` stream, where the deleted row no longer appears.
+     */
+    override suspend fun deleteApplication(loanId: Int): MutationResult<Unit> =
+        online(loanId, endpoint = { api.deleteLoanApplication(it) }).mapValue { }
 
     /**
      * Still answers a [Loan] for the caller's "created loan N" dialog, now built from Fineract's
@@ -113,7 +127,8 @@ internal class LoanCommandRepositoryImpl(
 
     override suspend fun calculateLoanSchedule(
         input: LoanApplicationInput,
-    ): MutationResult<RepaymentSchedule> = online(input, endpoint = { api.calculateLoanSchedule(it.toPayload()) })
+    ): MutationResult<RepaymentSchedule> =
+        online(input, endpoint = { api.calculateLoanSchedule(it.toPayload(withDatatables = false)) })
 
     // No local side: no table holds guarantors — the loan store's read excludes them
     // (`exclude=guarantors`), and there is no guarantor list read to record the new one in.
@@ -241,11 +256,9 @@ private fun LoanDisburseInput.toDto() = LoanDisburseRequestDto(
 /**
  * The `core/model` input -> network DTO boundary.
  *
- * Lives here rather than on the input type: `core/model` must not know about `core/network` either,
- * and this is the only place the two meet. `dataTables` is deliberately unset — no caller collects
- * them, and the original's `addLoanAccountScreen` left its datatable callback commented out.
+ * [withDatatables] is false for the schedule preview, which takes the loan terms only.
  */
-private fun LoanApplicationInput.toPayload() = LoansPayload(
+private fun LoanApplicationInput.toPayload(withDatatables: Boolean = true) = LoansPayload(
     clientId = clientId,
     productId = productId,
     loanType = loanType,
@@ -272,4 +285,5 @@ private fun LoanApplicationInput.toPayload() = LoansPayload(
     loanOfficerId = loanOfficerId,
     linkAccountId = linkAccountId,
     externalId = externalId,
+    dataTables = datatables.takeIf { withDatatables && it.isNotEmpty() },
 )

@@ -37,6 +37,7 @@ import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.base.ui.screen.RefreshableScreenContent
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.ui.access.LocalAccess
 import kpt.core.ui.components.Actions
 import kpt.core.ui.components.AppActionsChargeListingComponent
 import kpt.core.ui.components.AppEmptyUi
@@ -94,10 +95,13 @@ internal fun ChargeListScreen(
         }
     }
 
+    val access = LocalAccess.current
     ChargeListContent(
         charges = charges,
         ui = ui,
-        canEdit = viewModel.canEdit,
+        canEdit = viewModel.canEdit && viewModel.permissions.update?.let(access::isAllowed) == true,
+        canAdd = access.isAllowed(viewModel.permissions.create),
+        canDelete = access.isAllowed(viewModel.permissions.delete),
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
     )
@@ -111,20 +115,25 @@ internal fun ChargeListContent(
     canEdit: Boolean,
     onAction: (ChargeListAction) -> Unit,
     modifier: Modifier = Modifier,
+    canAdd: Boolean = true,
+    canDelete: Boolean = true,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_charge_charges),
         onBackPressed = { onAction(ChargeListAction.NavigateBack) },
         modifier = modifier.testTag(TestTags.ChargeList.SCREEN),
         actions = {
-            IconButton(
-                onClick = { onAction(ChargeListAction.OnAddCharge) },
-                modifier = Modifier.testTag(TestTags.ChargeList.ADD),
-            ) {
-                Icon(
-                    imageVector = AppIcons.Add,
-                    contentDescription = stringResource(Res.string.feature_charge_add_charge),
-                )
+            // Only for a user who may levy a charge on this owner.
+            if (canAdd) {
+                IconButton(
+                    onClick = { onAction(ChargeListAction.OnAddCharge) },
+                    modifier = Modifier.testTag(TestTags.ChargeList.ADD),
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Add,
+                        contentDescription = stringResource(Res.string.feature_charge_add_charge),
+                    )
+                }
             }
         },
     ) { padding ->
@@ -159,6 +168,7 @@ internal fun ChargeListContent(
                                 charge = charge,
                                 expanded = ui.expandedId == charge.id,
                                 canEdit = canEdit,
+                                canDelete = canDelete,
                                 onAction = onAction,
                             )
                         }
@@ -207,6 +217,7 @@ internal fun ChargeRow(
     expanded: Boolean,
     canEdit: Boolean,
     onAction: (ChargeListAction) -> Unit,
+    canDelete: Boolean = true,
 ) {
     Box(Modifier.testTag(TestTags.ChargeList.row(charge.id))) {
         AppActionsChargeListingComponent(
@@ -218,7 +229,7 @@ internal fun ChargeRow(
             menuList = buildList {
                 add(Actions.ViewDetails())
                 if (canEdit) add(Actions.Edit())
-                add(Actions.Delete())
+                if (canDelete) add(Actions.Delete())
             },
             onActionClicked = { action ->
                 when (action) {

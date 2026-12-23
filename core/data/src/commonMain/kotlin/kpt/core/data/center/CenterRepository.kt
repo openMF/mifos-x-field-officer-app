@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.model.center.Center
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.objects.databaseobjects.CollectionSheet
 import kpt.core.model.objects.groups.CenterInfo
 import kpt.core.model.shared.Payload
@@ -27,6 +28,9 @@ interface CenterRepository {
      * (next meeting, frequency) and activation date.
      */
     fun centerWithMeetingStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<CenterWithAssociations>
+
+    /** The centre's saved meeting place (`centre_pinpoint_location`); empty when none is saved. */
+    fun centreLocationStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CentreLocation>>
 
     /**
      * The center's summary counts (`runreports/GroupSummaryCounts`) — active clients, loans and

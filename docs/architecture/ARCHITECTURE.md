@@ -89,6 +89,7 @@ Concerns that span modules and are anchored by content digest rather than a modu
 - [`store-architecture`](cross-cutting/store-architecture.md)
 - [`store-data-api`](cross-cutting/store-data-api.md)
 - [`style-guide`](cross-cutting/style-guide.md)
+- [`third-party-licences`](cross-cutting/third-party-licences.md)
 
 ### Patterns
 

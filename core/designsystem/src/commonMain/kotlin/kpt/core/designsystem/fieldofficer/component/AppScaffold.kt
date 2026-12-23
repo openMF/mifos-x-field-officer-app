@@ -41,12 +41,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.icon.AppIcons
 
-/** Screen scaffold with a titled top bar and back button, optional FAB, snackbar host and pull-to-refresh. */
+/**
+ * Screen scaffold with a titled top bar and back button, optional FAB, snackbar host and pull-to-refresh.
+ * A null [onBackPressed] drops the back arrow — for a screen shown as a navigation tab root.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffold(
     modifier: Modifier = Modifier,
-    onBackPressed: () -> Unit = {},
+    onBackPressed: (() -> Unit)? = {},
     title: String? = null,
     floatingActionButtonContent: FloatingActionButtonContent? = null,
     pullToRefreshState: AppPullToRefreshState = rememberAppPullToRefreshState(),
@@ -180,12 +183,15 @@ private fun AppDetailTopBar(
                 style = KptTheme.typography.titleMedium,
             )
         },
+        // No back action = a top-level screen (a navigation tab root): no arrow at all.
         navigationIcon = {
-            IconButton(onClick = { onBackPressed?.invoke() }) {
-                Icon(
-                    imageVector = AppIcons.ArrowBack,
-                    contentDescription = "Navigate back",
-                )
+            if (onBackPressed != null) {
+                IconButton(onClick = onBackPressed) {
+                    Icon(
+                        imageVector = AppIcons.ArrowBack,
+                        contentDescription = "Navigate back",
+                    )
+                }
             }
         },
         actions = actions,

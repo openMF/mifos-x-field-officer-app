@@ -24,6 +24,10 @@ fun CheckerTaskEntity.toDomain(): CheckerTask = CheckerTask(
     actionName = actionName.orEmpty(),
     entityName = entityName.orEmpty(),
     resourceId = resourceId.orEmpty(),
+    clientId = clientId,
+    clientName = clientName,
+    loanId = loanId,
+    savingsAccountNo = savingsAccountNo,
 )
 
 /** Maps the domain task to its stored row. */
@@ -35,4 +39,8 @@ fun CheckerTask.toEntity(): CheckerTaskEntity = CheckerTaskEntity(
     actionName = actionName,
     entityName = entityName,
     resourceId = resourceId,
+    clientId = clientId,
+    clientName = clientName,
+    loanId = loanId,
+    savingsAccountNo = savingsAccountNo,
 )

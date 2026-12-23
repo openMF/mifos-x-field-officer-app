@@ -11,11 +11,21 @@ package kpt.core.datastore.di
 
 import com.russhwolf.settings.Settings
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.datastore.applock.AppLockStore
+import kpt.core.datastore.applock.SettingsAppLockStore
+import kpt.core.datastore.collect.CollectionLogStore
+import kpt.core.datastore.collect.SettingsCollectionLogStore
+import kpt.core.datastore.documents.DocumentListPreferencesStore
+import kpt.core.datastore.documents.SettingsDocumentListPreferencesStore
+import kpt.core.datastore.offline.LastSentStore
 import kpt.core.datastore.offline.OfflineSyncSettingsStore
+import kpt.core.datastore.offline.SettingsLastSentStore
 import kpt.core.datastore.offline.SettingsOfflineSyncSettingsStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
 import kpt.core.datastore.prefs.UserPreferencesRepository
+import kpt.core.datastore.search.RecentSearchStore
+import kpt.core.datastore.search.SettingsRecentSearchStore
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -41,4 +51,16 @@ val ForkDatastoreModule = module {
         )
     }
     single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
+    single<LastSentStore> { SettingsLastSentStore(plainSettings = get<Settings>(named("plain"))) }
+    single<AppLockStore> {
+        SettingsAppLockStore(
+            plainSettings = get<Settings>(named("plain")),
+            secureSettings = get<Settings>(named("secure")),
+        )
+    }
+    single<RecentSearchStore> { SettingsRecentSearchStore(plainSettings = get<Settings>(named("plain"))) }
+    single<CollectionLogStore> { SettingsCollectionLogStore(plainSettings = get<Settings>(named("plain"))) }
+    single<DocumentListPreferencesStore> {
+        SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
+    }
 }

@@ -58,10 +58,17 @@ object AppAccessPoints {
         ),
     )
 
-    /** Network privacy policy — app-profile `network.logging` / `network.web_cors_proxy`. */
+    /** Network privacy policy — app-profile `network.logging` / `network.web_cors`. */
     val policy: NetworkPolicy = NetworkPolicy(
         releaseLogging = HttpLogDetail.NONE,
         debugLogging = HttpLogDetail.BODY,
+        webCorsProxy = "/cors",
+        webCorsMode = kpt.core.base.network.WebCorsMode.RELAY,
+        webCorsAllowlist = listOf(
+            "apis.mifos.community",
+            "lwmswhoxvvoagzkqxiyd.supabase.co",
+            "*.mifos.community",
+        ),
     )
     // syncForkConfig:access-points:end
 }

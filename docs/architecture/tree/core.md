@@ -1,21 +1,21 @@
 # `core/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1353 tracked files — 1170× `.kt`, 54× `.xml`, 33× `.md`, 27× `.ttf`, 24× `.kts`
+> **Measured:** 1497 tracked files — 1295× `.kt`, 57× `.xml`, 35× `.md`, 27× `.ttf`, 24× `.kts`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `core/model/` | 434 |
-| `core/database/` | 193 |
-| `core/data/` | 174 |
-| `core/ui/` | 124 |
-| `core/network/` | 122 |
-| `core/store/` | 113 |
-| `core/designsystem/` | 106 |
+| `core/model/` | 473 |
+| `core/data/` | 210 |
+| `core/database/` | 205 |
+| `core/ui/` | 153 |
+| `core/network/` | 127 |
+| `core/store/` | 126 |
+| `core/designsystem/` | 108 |
 | `core/common/` | 30 |
-| `core/datastore/` | 20 |
+| `core/datastore/` | 28 |
 | `core/firebase/` | 14 |
 | `core/domain/` | 12 |
 | `core/platform/` | 11 |
@@ -25,17 +25,17 @@
 | | |
 |---|---|
 | `core:common` | 21 Kotlin files — [guide](core/common.md) |
-| `core:data` | 165 Kotlin files — [guide](core/data.md) |
-| `core:database` | 177 Kotlin files — [guide](core/database.md) |
-| `core:datastore` | 11 Kotlin files — [guide](core/datastore.md) |
-| `core:designsystem` | 67 Kotlin files — [guide](core/designsystem.md) |
+| `core:data` | 201 Kotlin files — [guide](core/data.md) |
+| `core:database` | 186 Kotlin files — [guide](core/database.md) |
+| `core:datastore` | 19 Kotlin files — [guide](core/datastore.md) |
+| `core:designsystem` | 69 Kotlin files — [guide](core/designsystem.md) |
 | `core:domain` | 3 Kotlin files — [guide](core/domain.md) |
 | `core:firebase` | 6 Kotlin files — [guide](core/firebase.md) |
-| `core:model` | 425 Kotlin files — [guide](core/model.md) |
-| `core:network` | 112 Kotlin files — [guide](core/network.md) |
+| `core:model` | 453 Kotlin files — [guide](core/model.md) |
+| `core:network` | 117 Kotlin files — [guide](core/network.md) |
 | `core:platform` | 5 Kotlin files — [guide](core/platform.md) |
-| `core:store` | 86 Kotlin files — [guide](core/store.md) |
-| `core:ui` | 92 Kotlin files — [guide](core/ui.md) |
+| `core:store` | 99 Kotlin files — [guide](core/store.md) |
+| `core:ui` | 116 Kotlin files — [guide](core/ui.md) |
 
 ## Docs in the tree
 

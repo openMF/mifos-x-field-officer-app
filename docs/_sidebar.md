@@ -10,6 +10,7 @@
   - [store-architecture](/architecture/cross-cutting/store-architecture.md)
   - [store-data-api](/architecture/cross-cutting/store-data-api.md)
   - [style-guide](/architecture/cross-cutting/style-guide.md)
+  - [third-party-licences](/architecture/cross-cutting/third-party-licences.md)
   - [README](/architecture/patterns/README.md)
   - [independent-cards](/architecture/patterns/independent-cards.md)
   - [navigation-safety](/architecture/patterns/navigation-safety.md)

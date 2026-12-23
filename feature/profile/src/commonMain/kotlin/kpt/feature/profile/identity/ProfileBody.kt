@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Apartment
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Dns
@@ -56,6 +57,8 @@ import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.feature.profile.TestTags
 import kpt.feature.profile.generated.resources.Res
+import kpt.feature.profile.generated.resources.feature_profile_all_features
+import kpt.feature.profile.generated.resources.feature_profile_all_features_supporting
 import kpt.feature.profile.generated.resources.feature_profile_change_password
 import kpt.feature.profile.generated.resources.feature_profile_change_password_offline
 import kpt.feature.profile.generated.resources.feature_profile_live
@@ -79,9 +82,6 @@ import kpt.feature.profile.generated.resources.feature_profile_sign_out
 import kpt.feature.profile.generated.resources.feature_profile_staff
 import kpt.feature.profile.generated.resources.feature_profile_tenant
 import kpt.feature.profile.generated.resources.feature_profile_title
-import kpt.feature.settings.signout.SignOutAction
-import kpt.feature.settings.signout.SignOutDialog
-import kpt.feature.settings.signout.SignOutViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -96,12 +96,14 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ProfileBody(
     onBack: () -> Unit,
     onServerSettings: () -> Unit,
+    onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens All features (the app flow by role); null hides the row. Supplied by the shell's registry. */
+    onAllFeatures: (() -> Unit)? = null,
+    signOutDialog: @Composable () -> Unit = {},
     viewModel: ProfileViewModel = koinViewModel(),
-    signOutViewModel: SignOutViewModel = koinViewModel(),
 ) {
     val state by viewModel.profile.collectAsStateWithLifecycle()
-    val signOut by signOutViewModel.stateFlow.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
@@ -114,13 +116,12 @@ fun ProfileBody(
         onAction = viewModel::trySendAction,
         onBack = onBack,
         onServerSettings = onServerSettings,
-        onSignOut = { signOutViewModel.trySendAction(SignOutAction.Requested) },
+        onSignOut = onSignOut,
+        onAllFeatures = onAllFeatures,
         snackbarHostState = snackbar,
         modifier = modifier,
     )
-    if (signOut.confirming) {
-        SignOutDialog(state = signOut, onAction = signOutViewModel::trySendAction)
-    }
+    signOutDialog()
 }
 
 /** Stateless half — previews and UI tests drive it directly. */
@@ -132,6 +133,7 @@ internal fun ProfileBodyContent(
     onServerSettings: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    onAllFeatures: (() -> Unit)? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     AppScaffold(
@@ -152,7 +154,7 @@ internal fun ProfileBodyContent(
             Identity(state)
             (state.name as? NameState.Failed)?.let { NameError(it.reason) { onAction(ProfileAction.Retry) } }
             OfficeAndScope(state)
-            Roles(state)
+            Roles(state, onAllFeatures)
             Session(state, onServerSettings)
             Account(state, onChangePassword = { onAction(ProfileAction.OpenChangePassword) }, onSignOut = onSignOut)
         }
@@ -327,7 +329,7 @@ private fun OfficeAndScope(state: ProfileUiState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Roles(state: ProfileUiState) {
+private fun Roles(state: ProfileUiState, onAllFeatures: (() -> Unit)?) {
     val c = KptTheme.colorScheme
     Section(stringResource(Res.string.feature_profile_roles_title), Modifier.testTag(TestTags.Profile.ROLES)) {
         FlowRow(
@@ -365,6 +367,18 @@ private fun Roles(state: ProfileUiState) {
                     color = c.onSurfaceVariant,
                 )
             }
+        }
+        // What those roles allow in this app — available now and coming soon (feature/appflow).
+        if (onAllFeatures != null) {
+            Divider()
+            ActionItem(
+                Icons.Outlined.Apps,
+                label = stringResource(Res.string.feature_profile_all_features),
+                supporting = stringResource(Res.string.feature_profile_all_features_supporting),
+                color = c.primary,
+                onClick = onAllFeatures,
+                modifier = Modifier.testTag(TestTags.Profile.ALL_FEATURES),
+            )
         }
     }
 }

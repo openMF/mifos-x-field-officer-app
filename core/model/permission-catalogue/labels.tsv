@@ -1,0 +1,319 @@
+# Display labels for the All features screen (feature/appflow) — one row per area, feature and action of the
+# whole catalogue (individual reports are named by the server). scope.py turns this into string resources;
+# a feature or action without a label fails it.
+# Columns (tab-separated): kind (area | feature | action), key, label, area (features only)
+area	clients	Clients
+area	groups	Groups and centers
+area	loans	Loans
+area	savings	Savings and deposits
+area	shares	Shares
+area	collections	Collections and meetings
+area	records	Documents, notes and data
+area	reports	Reports
+area	products	Products and pricing
+area	organisation	Organisation
+area	accounting	Accounting
+area	messaging	Messaging
+area	users	Users and security
+area	system	System setup
+area	integrations	Integrations
+feature	CLIENT	Clients	clients
+feature	CLIENTIMAGE	Client photo	clients
+feature	CLIENTIDENTIFIER	Client identifiers	clients
+feature	ADDRESS	Client address	clients
+feature	FAMILYMEMBERS	Family members	clients
+feature	CLIENTCHARGE	Client charges	clients
+feature	CLIENT_COLLATERAL_PRODUCT	Client collateral	clients
+feature	SURVEY	Surveys	clients
+feature	SCORECARD	Survey scorecards	clients
+feature	GROUP	Groups	groups
+feature	CENTER	Centers	groups
+feature	LOAN	Loans	loans
+feature	LOANCHARGE	Loan charges	loans
+feature	WAIVECHARGE	Waived loan charges	loans
+feature	RESCHEDULELOAN	Loan reschedules	loans
+feature	GUARANTOR	Guarantors	loans
+feature	COLLATERAL	Loan collateral	loans
+feature	DISBURSEMENTDETAIL	Disbursement details	loans
+feature	INTEREST_PAUSE	Interest pauses	loans
+feature	GLIMLOAN	Group loans (GLIM)	loans
+feature	LOAN_ORIGINATOR	Loan originators	loans
+feature	REPAYMENT_WITH_POSTDATEDCHECKS	Post-dated cheques	loans
+feature	WORKINGCAPITALLOAN	Working capital loans	loans
+feature	WORKINGCAPITALLOANCHARGE	Working capital loan charges	loans
+feature	WORKINGCAPITALLOANTRANSACTION	Working capital loan transactions	loans
+feature	WORKING_CAPITAL_LOAN_ORIGINATOR	Working capital loan originators	loans
+feature	WC_BREACH_ACTION	Working capital breach actions	loans
+feature	WC_BREACH_DISABLE	Working capital breach pause	loans
+feature	WC_BREACH_RESET	Working capital breach reset	loans
+feature	WC_DELINQUENCY_ACTION	Working capital delinquency actions	loans
+feature	WC_DELINQUENCY_DISABLE	Working capital delinquency pause	loans
+feature	WC_DELINQUENCY_RESET	Working capital delinquency reset	loans
+feature	WC_NEAR_BREACH_ACTION	Working capital near-breach actions	loans
+feature	SAVINGSACCOUNT	Savings accounts	savings
+feature	SAVINGSACCOUNTCHARGE	Savings charges	savings
+feature	FIXEDDEPOSITACCOUNT	Fixed deposits	savings
+feature	RECURRINGDEPOSITACCOUNT	Recurring deposits	savings
+feature	GSIMACCOUNT	Group savings (GSIM)	savings
+feature	ACCOUNTTRANSFER	Account transfers	savings
+feature	STANDINGINSTRUCTION	Standing instructions	savings
+feature	SHAREACCOUNT	Share accounts	shares
+feature	COLLECTIONSHEET	Collection sheet	collections
+feature	MEETING	Meetings and attendance	collections
+feature	CALENDAR	Meeting calendars	collections
+feature	DOCUMENT	Documents	records
+feature	CLIENTNOTE	Client notes	records
+feature	GROUPNOTE	Group notes	records
+feature	LOANNOTE	Loan notes	records
+feature	LOANTRANSACTIONNOTE	Loan transaction notes	records
+feature	SAVINGNOTE	Savings notes	records
+feature	SAVINGSTRANSACTIONNOTE	Savings transaction notes	records
+feature	SHAREACCOUNTNOTE	Share account notes	records
+feature	DATATABLE	Data tables	records
+feature	REPORT	Reports	reports
+feature	LOANPRODUCT	Loan products	products
+feature	SAVINGSPRODUCT	Savings products	products
+feature	SHAREPRODUCT	Share products	products
+feature	FIXEDDEPOSITPRODUCT	Fixed deposit products	products
+feature	RECURRINGDEPOSITPRODUCT	Recurring deposit products	products
+feature	WORKINGCAPITALLOANPRODUCT	Working capital loan products	products
+feature	PRODUCTMIX	Product mix	products
+feature	CHARGE	Charges	products
+feature	PAYMENTTYPE	Payment types	products
+feature	RATE	Rates	products
+feature	FLOATINGRATE	Floating rates	products
+feature	INTERESTRATECHART	Interest rate charts	products
+feature	CHARTSLAB	Interest rate chart slabs	products
+feature	TAXCOMPONENT	Tax components	products
+feature	TAXGROUP	Tax groups	products
+feature	COLLATERAL_PRODUCT	Collateral types	products
+feature	LOAN_COLLATERAL_PRODUCT	Loan collateral types	products
+feature	DELINQUENCY_BUCKET	Delinquency buckets	products
+feature	DELINQUENCY_RANGE	Delinquency ranges	products
+feature	DELINQUENCY_ACTION	Delinquency actions	products
+feature	DELINQUENCY_TAGS	Delinquency tags	products
+feature	WORKINGCAPITALBREACH	Working capital breach rules	products
+feature	WORKINGCAPITALNEARBREACH	Working capital near-breach rules	products
+feature	EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE	Loan product investor settings	products
+feature	OFFICE	Offices	organisation
+feature	OFFICETRANSACTION	Office transfers	organisation
+feature	STAFF	Staff	organisation
+feature	STAFFIMAGE	Staff photos	organisation
+feature	HOLIDAY	Holidays	organisation
+feature	WORKINGDAYS	Working days	organisation
+feature	BUSINESS_DATE	Business date	organisation
+feature	FUND	Funds	organisation
+feature	TELLER	Tellers and cashiers	organisation
+feature	TEMPLATE	Document templates	organisation
+feature	GLACCOUNT	General ledger accounts	accounting
+feature	JOURNALENTRY	Journal entries	accounting
+feature	GLCLOSURE	Accounting closures	accounting
+feature	ACCOUNTINGRULE	Accounting rules	accounting
+feature	FINANCIALACTIVITYACCOUNT	Financial activity accounts	accounting
+feature	PERIODICACCRUALACCOUNTING	Periodic accruals	accounting
+feature	PERIODICACCRUALACCOUNTINGFORSAVINGS	Periodic accruals for savings	accounting
+feature	PROVISIONCATEGORY	Provisioning categories	accounting
+feature	PROVISIONINGCRITERIA	Provisioning criteria	accounting
+feature	PROVISIONINGENTRIES	Provisioning entries	accounting
+feature	EMAIL	Email messages	messaging
+feature	EMAIL_CAMPAIGN	Email campaigns	messaging
+feature	EMAIL_CONFIGURATION	Email settings	messaging
+feature	SMS	SMS messages	messaging
+feature	SMSCAMPAIGN	SMS campaigns	messaging
+feature	USER	Users	users
+feature	ROLE	Roles	users
+feature	PERMISSION	Permissions	users
+feature	PASSWORD_PREFERENCES	Password rules	users
+feature	TWOFACTOR_CONFIGURATION	Two-factor settings	users
+feature	TWOFACTOR_ACCESSTOKEN	Two-factor access tokens	users
+feature	CODE	Codes	system
+feature	CODEVALUE	Code values	system
+feature	CONFIGURATION	Global configuration	system
+feature	CURRENCY	Currencies	system
+feature	ACCOUNTNUMBERFORMAT	Account number formats	system
+feature	AUDIT	Audit trail	system
+feature	CACHE	Cache	system
+feature	HOOK	Hooks	system
+feature	EXTERNAL_EVENT_CONFIGURATION	External events	system
+feature	EXTERNALSERVICES	External services	system
+feature	CREDITBUREAU_CONFIGURATION	Credit bureau settings	system
+feature	CREDITBUREAU_LOANPRODUCT_MAPPING	Credit bureau product mapping	system
+feature	ORGANISATIONCREDITBUREAU	Credit bureaus	system
+feature	CREDITREPORT	Credit reports	system
+feature	ENTITYMAPPING	Entity mappings	system
+feature	IMPORT	Bulk imports	system
+feature	ENTITY_DATATABLE_CHECK	Data table checks	system
+feature	likelihood	Likelihood data table	system
+feature	LOOKUPTABLE	Survey lookup tables	system
+feature	ADHOC	Ad hoc queries	system
+feature	SCHEDULER	Scheduler jobs	system
+feature	REPORTMAILINGJOB	Report mailing jobs	system
+feature	BATCH_BUSINESS_STEP	Batch business steps	system
+feature	INLINE_JOB	Inline jobs	system
+feature	INTERID	Interoperation identifiers	integrations
+feature	INTERQUOTE	Interoperation quotes	integrations
+feature	INTERREQUEST	Interoperation requests	integrations
+feature	INTERTRANSFER	Interoperation transfers	integrations
+feature	EXTERNAL_ASSET_OWNER	Investors (asset owners)	integrations
+feature	EXTERNAL_ASSET_OWNER_LOAN_ATTRIBUTE	Loan investor settings	integrations
+feature	ASSET_OWNER_TRANSACTION	Investor transfers	integrations
+feature	SSBENEFICIARYTPT	Self-service beneficiaries	integrations
+feature	POCKET	Self-service pockets	integrations
+action	ACCEPTTRANSFER	Accept a transfer
+action	ACTIVATE	Activate
+action	ADJUST	Adjust
+action	ADJUSTBYDELTA	Adjust by an amount
+action	ADJUSTMENT	Adjust
+action	APPLYADDITIONALSHARES	Apply for more shares
+action	APPROVALUNDO	Undo approval
+action	APPROVE	Approve
+action	APPROVEADDITIONALSHARES	Approve more shares
+action	ASSIGNROLE	Assign a role
+action	ASSIGNSTAFF	Assign staff
+action	ASSOCIATECLIENTS	Add clients
+action	ASSOCIATEGROUPS	Add groups
+action	ATTACH	Attach
+action	BOUNCE	Mark bounced
+action	CHARGEOFF	Charge off
+action	CLOSE	Close
+action	CLOSEASRESCHEDULED	Close as rescheduled
+action	CONTRACT_TERMINATION	Terminate the contract
+action	CONTRACT_TERMINATION_UNDO	Undo contract termination
+action	CREATE	Create
+action	CREDITBALANCEREFUND	Refund a credit balance
+action	DELETE	Delete
+action	DEPOSIT	Deposit
+action	DETACH	Detach
+action	DISASSOCIATECLIENTS	Remove clients
+action	DISASSOCIATEGROUPS	Remove groups
+action	DISBURSALLASTUNDO	Undo the last disbursement
+action	DISBURSALUNDO	Undo disbursement
+action	DISBURSE	Disburse
+action	DISBURSETOSAVINGS	Disburse to savings
+action	DISCOUNTFEE	Discount a fee
+action	DISCOUNTFEEADJUSTMENT	Adjust a fee discount
+action	DOWNPAYMENT	Down payment
+action	FORECLOSURE	Foreclose
+action	GOODWILLCREDIT	Goodwill credit
+action	LOAN_WITHDRAWAL	Withdraw the loan
+action	LOAN_WITHDRAWAL_UNDO	Undo loan withdrawal
+action	PAY	Pay
+action	PAYOUTREFUND	Payout refund
+action	PREMATURECLOSE	Close early
+action	PROPOSEANDACCEPTTRANSFER	Transfer
+action	PROPOSETRANSFER	Propose a transfer
+action	REACTIVATE	Reactivate
+action	READ	View
+action	READTRANSACTION	View transactions
+action	REAGE	Re-age
+action	REAMORTIZE	Re-amortize
+action	RECOVERGUARANTEES	Recover from guarantors
+action	RECOVERYPAYMENT	Recovery payment
+action	REDEEMSHARES	Redeem shares
+action	REFUNDBYCASH	Refund in cash
+action	REJECT	Reject
+action	REJECTADDITIONALSHARES	Reject more shares
+action	REJECTTRANSFER	Reject a transfer
+action	REMOVELOANOFFICER	Remove the loan officer
+action	REMOVESAVINGSOFFICER	Remove the savings officer
+action	REPAYMENT	Repayment
+action	REVERSETRANSACTION	Reverse a transaction
+action	SALE	Sell
+action	SAVE	Save
+action	SAVECOLLECTIONSHEET	Save the collection sheet
+action	SAVEORUPDATEATTENDANCE	Record attendance
+action	SETFRAUD	Mark as fraud
+action	TRANSFERCLIENTS	Transfer clients
+action	UNASSIGNROLE	Remove a role
+action	UNASSIGNSTAFF	Unassign staff
+action	UNDO	Undo
+action	UNDOAPPROVAL	Undo approval
+action	UNDOCHARGEOFF	Undo charge-off
+action	UNDODISBURSAL	Undo disbursement
+action	UNDOREJECT	Undo rejection
+action	UNDOTRANSACTION	Undo a transaction
+action	UNDOWITHDRAWAL	Undo withdrawal
+action	UNDOWRITEOFF	Undo write-off
+action	UNDO_REAGE	Undo re-age
+action	UNDO_REAMORTIZE	Undo re-amortize
+action	UPDATE	Edit
+action	UPDATEDEPOSITAMOUNT	Change the deposit amount
+action	UPDATEDISCOUNT	Change the discount
+action	UPDATELOANOFFICER	Change the loan officer
+action	UPDATERATE	Change the rate
+action	UPDATEROLE	Change a role
+action	UPDATESAVINGSACCOUNT	Change the default savings account
+action	UPDATESAVINGSOFFICER	Change the savings officer
+action	UPDATE_APPROVED_AMOUNT	Change the approved amount
+action	WAIVE	Waive
+action	WAIVEINTERESTPORTION	Waive interest
+action	WITHDRAW	Withdraw
+action	WITHDRAWAL	Withdraw
+action	WITHDRAWTRANSFER	Withdraw a transfer
+action	WRITEOFF	Write off
+action	ADJUSTTRANSACTION	Adjust a transaction
+action	ALLOCATE	Allocate
+action	ALLOCATECASHTOCASHIER	Allocate cash to a cashier
+action	APPLYANNUALFEE	Apply the annual fee
+action	APPROVE_DIVIDEND	Approve a dividend
+action	BLOCK	Block
+action	BLOCKCREDIT	Block credits
+action	BLOCKDEBIT	Block debits
+action	BULKREASSIGN	Reassign in bulk
+action	BUYBACK	Buy back
+action	BUYDOWNFEE	Buy-down fee
+action	BUYDOWNFEEADJUSTMENT	Adjust a buy-down fee
+action	BYPASS	Bypass
+action	CALCULATEINTEREST	Calculate interest
+action	CANCEL	Cancel
+action	CAPITALIZEDINCOME	Capitalized income
+action	CAPITALIZEDINCOMEADJUSTMENT	Adjust capitalized income
+action	CHANGEPWD	Change a password
+action	CHARGEBACK	Chargeback
+action	CHARGEREFUND	Refund a charge
+action	CREATEJOURNALENTRY	Create journal entries
+action	CREATESCHEDULEEXCEPTIONS	Add schedule exceptions
+action	CREATE_DIVIDEND	Create a dividend
+action	DEACTIVATEOVERDUE	Deactivate when overdue
+action	DEFINEOPENINGBALANCE	Define opening balances
+action	DELETECASHIERALLOCATION	Remove a cashier allocation
+action	DELETESCHEDULEEXCEPTIONS	Remove schedule exceptions
+action	DELETE_DIVIDEND	Delete a dividend
+action	DELINK_ACCOUNT_FROM	Unlink an account
+action	DEREGISTER	Deregister
+action	DISABLE	Disable
+action	DISBURSEWITHOUTAUTODOWNPAYMENT	Disburse without the down payment
+action	ENABLE	Enable
+action	EXECUTE	Run
+action	EXECUTEJOB	Run a job
+action	FORCE_WITHDRAWAL	Force a withdrawal
+action	GET	Fetch
+action	HOLDAMOUNT	Hold an amount
+action	INACTIVATE	Inactivate
+action	INTERESTPAYMENTWAIVER	Waive an interest payment
+action	INTERMEDIARYSALE	Intermediary sale
+action	INVALIDATE	Invalidate
+action	LINK_ACCOUNT_TO	Link an account
+action	MANUAL_INTEREST_REFUND_TRANSACTION	Manual interest refund
+action	MERCHANTISSUEDREFUND	Merchant refund
+action	PERMISSIONS	Change permissions
+action	POSTINTEREST	Post interest
+action	POSTINTERESTASONDATE	Post interest as of a date
+action	PREPARE	Prepare
+action	READ_DIVIDEND	View dividends
+action	RECALCULATE	Recalculate
+action	RECREATE	Recreate
+action	REFUNDBYTRANSFER	Refund by transfer
+action	REGISTER	Register
+action	RELEASE	Release
+action	RELEASEAMOUNT	Release a held amount
+action	REVERSE	Reverse
+action	SETTLECASHFROMCASHIER	Settle cash from a cashier
+action	UNBLOCK	Unblock
+action	UNBLOCKCREDIT	Unblock credits
+action	UNBLOCKDEBIT	Unblock debits
+action	UPDATECASHIERALLOCATION	Change a cashier allocation
+action	UPDATEDELINQUENCY	Update delinquency
+action	UPDATEOPENINGBALANCE	Change opening balances
+action	UPDATERUNNINGBALANCE	Update running balances
+action	UPDATEWITHHOLDTAX	Change withholding tax

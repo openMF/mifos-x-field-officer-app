@@ -2,13 +2,13 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_NETWORK.md`
-> **Measured:** 32 Kotlin files, 0 test files
+> **Measured:** 34 Kotlin files, 1 test files
 
 **Defines annotations:** `@ApiBinding`
 
 ## Principal types
 
-`AccessPoint`, `AccessPointKind`, `AccessPointRegistry`, `ApiBinding`, `AuthHeaderBridge`, `AuthProviders`, `AuthScheme`, `AuthTokenSource`, `DefaultHeaderProvider`, `DynamicBaseUrlConfig`, `DynamicBaseUrlPlugin`, `DynamicLoggableHosts`, `DynamicUrlConfigProvider`, `HeaderSpec`  …and 22 more
+`AccessPoint`, `AccessPointKind`, `AccessPointRegistry`, `ApiBinding`, `AuthHeaderBridge`, `AuthProviders`, `AuthScheme`, `AuthTokenSource`, `CorsRelayAvailability`, `DefaultHeaderProvider`, `DynamicBaseUrlConfig`, `DynamicBaseUrlPlugin`, `DynamicLoggableHosts`, `DynamicUrlConfigProvider`  …and 24 more
 
 <!-- scaffold:end -->
 
@@ -56,10 +56,71 @@ Changing the server usually invalidates the session, so sign out on a change.
 
 Tests: `core/network/src/commonTest/.../config/{NetworkConfigRepositoryTest,NetworkConfigRequestTest,DynamicBaseUrlTest}.kt`.
 
-<!-- api-docs:begin module=core-base/network sha=9d54b55829bd1924539869ada63b908a7156fa54 -->
+### Web CORS — relay by default, direct as an opt-in
+
+A browser refuses a cross-origin response unless the server allows the page's origin, and many API
+servers (banks, government data, Fineract behind a strict CORS filter) do not. `app-profile/app.yaml`
+decides how WEB builds deal with that; other platforms are unaffected (the plugin is a no-op there).
+
+```yaml
+network:
+  web_cors:
+    mode: relay      # relay (default) | direct
+    relay: /cors     # same-origin relay path, or an https:// external relay
+    hosts: []        # extra hosts beyond the access points; "*.example.com" = its subdomains
+```
+
+| mode | what the web client does | needs |
+|---|---|---|
+| `relay` (default; also when the block is absent) | a request whose FINAL host is on the allowlist goes to `<relay>/?<full url>` | a host that runs the relay — cmp-web's `_worker.js` on Cloudflare Pages; elsewhere it degrades to direct |
+| `direct` | nothing — the browser calls each server itself; no relay sees the traffic | every server must allow the site's origin |
+
+**One list.** `syncForkConfig` derives the allowlist — the host of every access point, each legacy
+`proxied_host`, and `web_cors.hosts` — into BOTH `AppAccessPoints.policy` (`webCorsMode`,
+`webCorsProxy`, `webCorsAllowlist`) and `cmp-web/src/{js,wasmJs}Main/resources/relay-allowlist.json`,
+the file the deployed worker relays. `network-access-points.sh` NAP-14 fails CI when the JSON drifts.
+
+**Where it runs.** `restClientConfig` passes `policy.activeWebCorsRelay` (null in direct mode) and
+`policy.webCorsHostsFor(ap)` to `setupDefaultHttpClient`, which installs `WebCorsRelayPlugin` on web.
+The plugin rewrites in the `Send` hook, after the whole request pipeline (`defaultRequest`,
+`DynamicBaseUrlPlugin`), so it matches the host a runtime network-config switch produced. A runtime host that is
+not an access point must be listed in `hosts` (a wildcard covers a family of servers), or it goes direct.
+
+**What the relay does** (`cmp-web/src/*Main/resources/_worker.js`): forwards GET/HEAD/POST/PUT/PATCH/
+DELETE with the body to an https allowlisted host only (403 otherwise — never an open proxy); drops
+Origin, Referer, Cookie, Host, client-IP and `CF-*`/`X-Forwarded-*` headers, so `Authorization` and
+tenant headers pass but the server sees no browser origin; strips `Set-Cookie`; marks authenticated
+responses `Cache-Control: no-store`; follows redirects itself, re-checking every hop against the
+allowlist. `webpack.config.d/dev-server-cors-relay.js` runs the same worker under the dev server.
+
+**Hosts without a worker — relay degrades to direct.** The worker tags EVERY answer it gives with
+`X-Kpt-Relay: 1` (`CORS_RELAY_HEADER`), its own 400/403/405/502 included. GitHub Pages serves static
+files only, so `/cors` returns the host's 404/405 page with no tag. For a same-origin relay the plugin
+treats an untagged answer as "no relay here": it replays the SAME request directly (safe for any
+method — nothing was forwarded; serialized bodies are replayable `OutgoingContent`) and marks the relay
+absent for the session (`CorsRelayAvailability`), so later calls go direct with no extra round trip. A
+TAGGED answer — the worker's 403, an upstream 4xx/5xx — is final and never retried. A network failure is
+retried directly only for an idempotent method (GET/HEAD/OPTIONS/PUT/DELETE — a POST may already have
+been forwarded), and the relay is marked absent only when that direct call succeeds, so going offline
+never disables it. An external https relay gets no fallback (its headers are not readable cross-origin,
+so a missing tag proves nothing). On such a host only servers that allow the site's origin work; host on
+Cloudflare Pages for the relay. Netlify and Vercel would need their own function implementing the same
+relay — none is provided.
+
+`proxied_host` on an access point still works (it adds that host to the allowlist) but is redundant in
+relay mode. The retired `network.web_cors_proxy` is still read when `web_cors` is absent, with a
+deprecation warning (`none` → direct); `template-migrations.yaml#web-cors-block` covers moving it.
+
+Tests: `core-base/network/src/commonTest/.../WebCorsRelayTest.kt` (matching, rewrite, direct mode,
+ordering after a runtime base-URL change, missing-relay fallback + memo, tagged answers final,
+network-failure retry rules), `build-logic/convention/src/test/kotlin/WebCorsConfigTest.kt`
+(parsing, validation, migration, generated JSON), `scripts/product-health/tests/web-cors-relay-canary/`
+(the worker itself).
+
+<!-- api-docs:begin module=core-base/network sha=7e204ff433a359bd3db944a9ae897724989cdda1 -->
 ## API reference
 
-_Generated from `core-base/network` at tree `9d54b55829bd` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/network` at tree `7e204ff433a3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -74,16 +135,16 @@ enum class AccessPointKind
 ```
 Transport kind of a declared network access point.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:39</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:133</code></summary>
 
 ```kotlin
-        AccessPoint(
-            id = "mifos",
-            kind = AccessPointKind.REST,
-            baseUrl = "https://apis.mifos.community/",
-            basePath = "1.0/field/v1/",
-            loggableHost = "apis.mifos.community",
-            auth = AuthScheme.BASIC,
+                AccessPoint(
+                    id = "mifos",
+                    kind = AccessPointKind.REST,
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
+                    headers = listOf(HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1")),
+                    isMain = true,
 ```
 
 </details>
@@ -93,16 +154,16 @@ data class AccessPoint(
 ```
 One declared network access point — a named endpoint the app talks to.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:131</code></summary>
 
 ```kotlin
-    // `type` defaults to UrlType(id.uppercase()) — value-class-equal to the AppUrlTypes.* constants.
-    /** This project's declared access points, in app-profile order. */
-    val points: List<AccessPoint> = listOf(
-        AccessPoint(
-            id = "mifos",
-            kind = AccessPointKind.REST,
-            baseUrl = "https://apis.mifos.community/",
+        AccessPointRegistry(
+            listOf(
+                AccessPoint(
+                    id = "mifos",
+                    kind = AccessPointKind.REST,
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
 ```
 
 </details>
@@ -380,16 +441,16 @@ data class HeaderSpec(
 ```
 A header an access point sends on every request, declared in `app-profile/app.yaml#network.access_points[].headers[]`. Two kinds, because they have different lifetimes: - **static** (`value` set) — known at build time.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:46</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/auth/AuthCommandRepositoryTest.kt:136</code></summary>
 
 ```kotlin
-            isMain = true,
-            headers = listOf(
-                HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1"),
-                HeaderSpec(name = "Authorization", runtimeKey = "mifos.auth"),
+                    baseUrl = "https://apis.mifos.community/",
+                    loggableHost = "apis.mifos.community",
+                    headers = listOf(HeaderSpec(name = "Fineract-Platform-TenantId", value = "mifos-bank-1")),
+                    isMain = true,
+                ),
             ),
         ),
-        AccessPoint(
 ```
 
 </details>
@@ -551,16 +612,16 @@ class NetworkConfigRepository(
 ```
 The app's network configs at runtime: every access point app-profile declares, changeable, plus any added at runtime — with one of them MAIN. **Main.** App-profile marks one access point `main: true`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:42</code></summary>
 
 ```kotlin
-    // server-config screen's five fields. One persisted source for the screen and the HTTP client.
-    single<ServerConfigSource> {
-        val networkConfigs = get<NetworkConfigRepository>()
-        ServerConfigSource {
-            networkConfigs.configs.map {
-                requireNotNull(networkConfigs.mainConfig()) { "app-profile marks no main access point" }
-                    .toServerConfig()
+    private val preferences: ForkPreferencesRepository,
+    private val storeCacheManager: StoreCacheManager,
+    private val networkConfigs: NetworkConfigRepository,
+) : AuthCommandRepository {
+
+    override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
+        gateway.command(
 ```
 
 </details>
@@ -613,13 +674,32 @@ How much of an HTTP exchange may be written to the device log. Ordered least to 
 <details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:63</code></summary>
 
 ```kotlin
-    /** Network privacy policy — app-profile `network.logging` / `network.web_cors_proxy`. */
+    /** Network privacy policy — app-profile `network.logging` / `network.web_cors`. */
     val policy: NetworkPolicy = NetworkPolicy(
         releaseLogging = HttpLogDetail.NONE,
         debugLogging = HttpLogDetail.BODY,
-    )
-    // syncForkConfig:access-points:end
-}
+        webCorsProxy = "/cors",
+        webCorsMode = kpt.core.base.network.WebCorsMode.RELAY,
+        webCorsAllowlist = listOf(
+```
+
+</details>
+
+```kotlin
+enum class WebCorsMode
+```
+How a WEB build reaches servers that do not answer CORS for the site's origin — `app-profile/app.yaml#network.web_cors.mode`.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:66</code></summary>
+
+```kotlin
+        debugLogging = HttpLogDetail.BODY,
+        webCorsProxy = "/cors",
+        webCorsMode = kpt.core.base.network.WebCorsMode.RELAY,
+        webCorsAllowlist = listOf(
+            "apis.mifos.community",
+            "lwmswhoxvvoagzkqxiyd.supabase.co",
+            "*.mifos.community",
 ```
 
 </details>
@@ -627,18 +707,18 @@ How much of an HTTP exchange may be written to the device log. Ordered least to 
 ```kotlin
 data class NetworkPolicy(
 ```
-App-wide network privacy policy — GENERATED from `app-profile/app.yaml#network` (`logging`, `web_cors_proxy`) onto `AppAccessPoints.policy` by `syncForkConfig`.
+App-wide network privacy policy — GENERATED from `app-profile/app.yaml#network` (`logging`, `web_cors`) onto `AppAccessPoints.policy` by `syncForkConfig`.
 
 <details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt:62</code></summary>
 
 ```kotlin
 
-    /** Network privacy policy — app-profile `network.logging` / `network.web_cors_proxy`. */
+    /** Network privacy policy — app-profile `network.logging` / `network.web_cors`. */
     val policy: NetworkPolicy = NetworkPolicy(
         releaseLogging = HttpLogDetail.NONE,
         debugLogging = HttpLogDetail.BODY,
-    )
-    // syncForkConfig:access-points:end
+        webCorsProxy = "/cors",
+        webCorsMode = kpt.core.base.network.WebCorsMode.RELAY,
 ```
 
 </details>
@@ -822,10 +902,22 @@ fun HttpClientConfig<*>.notifyUnauthorized(accessPointId: String, handler: Unaut
 ```
 Notifies `handler` of a 401 on a request that sent an `Authorization` header. A 401 without one — a mistyped password on the sign-in call itself — is not a rejected session and is ignored.
 
+### `core-base/network/src/commonMain/kotlin/kpt/core/base/network/WebCorsRelay.kt`
+
+```kotlin
+fun corsRelayHostMatches(host: String, pattern: String): Boolean
+```
+True when `host` matches allowlist `pattern`: an exact host (case-insensitive), or `*.example.com`, which matches any subdomain of `example.com` but not `example.com` itself.
+
+```kotlin
+fun resolveCorsRelayBase(relay: String, origin: String): String = if (relay.startsWith("/")) origin + relay else relay
+```
+A relay given as a path (`/cors`) is served by the site itself — resolved against `origin`, the page's origin. An absolute URL (`https://relay.example.com/cors`) is used as-is.
+
 ### `core-base/network/src/commonMain/kotlin/kpt/core/base/network/annotation/ApiBinding.kt`
 
 ```kotlin
-annotation class ApiBinding(val accessPoint: String)
+annotation class ApiBinding(vararg val accessPoints: String)
 ```
 Binds this API type to a declared access point, so its Koin binding is derived rather than written.
 
@@ -834,6 +926,8 @@ Binds this API type to a declared access point, so its Koin binding is derived r
 ```kotlin
 @ApiBinding("coingecko")
 interface CoinGeckoApi { ... }
+@ApiBinding("main", "selfservice")
+interface ClientService { ... }
 ```
 
 </details>
@@ -912,5 +1006,5 @@ interface ApiService {
 
 ---
 
-_32 type(s), 24 function(s)/property(ies); 56 carry KDoc at source; 11 authored example(s); 28 live call site(s)._
+_33 type(s), 26 function(s)/property(ies); 59 carry KDoc at source; 11 authored example(s); 29 live call site(s)._
 <!-- api-docs:end -->

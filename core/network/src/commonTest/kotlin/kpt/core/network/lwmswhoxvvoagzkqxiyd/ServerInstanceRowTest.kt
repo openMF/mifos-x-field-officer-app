@@ -30,11 +30,13 @@ class ServerInstanceRowTest {
           "sort_order":3,"enabled":true,"created_at":"2026-10-25T12:00:00+00:00","updated_at":"2026-10-25T12:00:00+00:00"}]
     """
 
+    // ignoreUnknownKeys mirrors supabase-kt's own decoder: id / sort_order / enabled / timestamps are
+    // server-side bookkeeping the client does not model. One instance, not one per decode.
+    private val json = Json { ignoreUnknownKeys = true }
+
     @Test
     fun theLiveRowShapeDecodes() {
-        // ignoreUnknownKeys mirrors supabase-kt's own decoder: id / sort_order / enabled / timestamps are
-        // server-side bookkeeping the client does not model.
-        val row = Json { ignoreUnknownKeys = true }.decodeFromString<List<RemoteServerInstanceDto>>(liveRows).single()
+        val row = json.decodeFromString<List<RemoteServerInstanceDto>>(liveRows).single()
         assertEquals("sandbox.mifos.community", row.endpoint)
         assertEquals("default", row.platformTenantId)
         assertNull(row.port)

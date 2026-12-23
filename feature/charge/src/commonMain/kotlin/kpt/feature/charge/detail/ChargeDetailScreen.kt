@@ -37,6 +37,7 @@ import kpt.core.base.ui.screen.RefreshableScreenContent
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.ui.access.LocalAccess
 import kpt.core.ui.components.AppEmptyUi
 import kpt.feature.charge.generated.resources.Res
 import kpt.feature.charge.generated.resources.feature_charge_amount
@@ -82,9 +83,10 @@ internal fun ChargeDetailScreen(
         }
     }
 
+    val access = LocalAccess.current
     ChargeDetailContent(
         charge = charge,
-        canEdit = viewModel.canEdit,
+        canEdit = viewModel.canEdit && viewModel.permissions.update?.let(access::isAllowed) == true,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
     )

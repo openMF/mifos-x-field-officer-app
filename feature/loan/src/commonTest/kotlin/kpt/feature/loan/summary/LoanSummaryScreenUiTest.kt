@@ -98,7 +98,7 @@ class LoanSummaryScreenUiTest {
     }
 
     @Test
-    fun anUnportedActionIsDisabledWithItsRealLabel() = runComposeUiTest {
+    fun anActionTheUserMayNotTakeIsNotShown() = runComposeUiTest {
         setContent {
             KptTheme {
                 LoanSummaryContent(
@@ -109,8 +109,9 @@ class LoanSummaryScreenUiTest {
                 )
             }
         }
-        onNodeWithTag(LoanSummaryTestTags.PRIMARY_ACTION).assertIsNotEnabled()
-        onNodeWithText("Disburse Loan").assertExists()
+        // Hidden, not disabled (MIFOSAC-792): e.g. a field officer without DISBURSE_LOAN.
+        onNodeWithTag(LoanSummaryTestTags.PRIMARY_ACTION).assertDoesNotExist()
+        onNodeWithText("Disburse Loan").assertDoesNotExist()
     }
 
     @Test

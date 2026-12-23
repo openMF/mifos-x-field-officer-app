@@ -2,15 +2,15 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_STORE.md`
-> **Measured:** 112 Kotlin files, 51 test files
+> **Measured:** 113 Kotlin files, 51 test files
 
-**Defines annotations:** `@CacheKey`, `@ExperimentalScreenDataStreamTestingApi`, `@StoreProvider`
+**Defines annotations:** `@CacheKey`, `@ExperimentalScreenDataStreamTestingApi`, `@FromQualifier`, `@StoreProvider`
 
 **Consumes contracts:** `@ExperimentalScreenDataStreamTestingApi`
 
 ## Principal types
 
-`BatchResult`, `BatchSubmitHandler`, `BatchSubmitMode`, `BlockReason`, `CacheKey`, `CombinedState`, `CommandSpec`, `ConflictEntry`, `ConflictInbox`, `ConflictReport`, `ConflictResolution`, `ConflictStrategy`, `DataOrigin`, `DecisionEngine`  …and 58 more
+`BatchResult`, `BatchSubmitHandler`, `BatchSubmitMode`, `BlockReason`, `CacheKey`, `CombinedState`, `CommandSpec`, `ConflictEntry`, `ConflictInbox`, `ConflictReport`, `ConflictResolution`, `ConflictStrategy`, `DataOrigin`, `DecisionEngine`  …and 59 more
 
 <!-- scaffold:end -->
 
@@ -18,16 +18,37 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/store sha=0b378a562e186abd452d4d3d5f8305b67d08f0c9 -->
+<!-- api-docs:begin module=core-base/store sha=cbcf23721297b7987304a161d8e3eb9cbff24188 -->
 ## API reference
 
-_Generated from `core-base/store` at tree `0b378a562e18` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/store` at tree `cbcf23721297` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
 something a feature CALLS; re-declaring one of these in `core/**` is the duplicate-the-
 framework defect. A change here is a TEMPLATE change and flows upstream as a draft PR
 (RULE-TEMPLATE-MODULE-FIX-UPSTREAM-001), never a local fix.
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/annotation/FromQualifier.kt`
+
+```kotlin
+annotation class FromQualifier(val name: String)
+```
+Resolves a `@StoreProvider` parameter from a NAMED Koin qualifier rather than by bare type.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:50</code></summary>
+
+```kotlin
+fun provideCollectionRunSyncer(
+    scope: CoroutineScope,
+    @FromQualifier(COLLECTION_RUN_OUTBOX_QUALIFIER) outbox: SubmitOutbox<CollectionRunDraft>,
+    networkMonitor: NetworkMonitor,
+    userPreferences: UserPreferencesRepository,
+    commands: CollectionSheetCommandRepository,
+): OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult> =
+```
+
+</details>
 
 ### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/annotation/StoreProvider.kt`
 
@@ -36,7 +57,7 @@ annotation class StoreProvider(
 ```
 Marks a Store5 provider function.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt:30</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt:31</code></summary>
 
 ```kotlin
  */
@@ -55,7 +76,7 @@ annotation class CacheKey(
 ```
 A stream cache key for the annotated store — the string that keys per-stream freshness tracking.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt:31</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt:32</code></summary>
 
 ```kotlin
 
@@ -171,16 +192,15 @@ sealed interface ErrorCategory
 ```
 High-level classification of a `Throwable` for state-aware UI rendering. Pure logic — no platform calls, no side effects. Lives in `core-base/store` (state layer) so both UI and non-UI consumers can branch on the same categorization.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardErrors.kt:105</code></summary>
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:327</code></summary>
 
 ```kotlin
-/** The bold kind for a categorised failure, with the HTTP status when the category carries one. */
-@Composable
-private fun ErrorCategory.kind(): String {
-    val cat = this
-    return when (cat) {
-        ErrorCategory.Network -> stringResource(Res.string.feature_home_dashboard_error_kind_offline)
-        ErrorCategory.Timeout.Connect, ErrorCategory.Timeout.Read -> stringResource(
+
+private fun Throwable.httpStatus(): Int? = when (val category = categorize(this)) {
+    is ErrorCategory.ClientError -> category.httpCode
+    is ErrorCategory.Server -> category.httpCode
+    else -> null
+}
 ```
 
 </details>
@@ -263,12 +283,12 @@ data class FreshnessSignal(
 ```
 Pure-staleness signal carried by `kpt.core.base.store.screen.ScreenDataStream.freshness` alongside `state`. Decouples cache age from network connectivity.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardScreenPreview.kt:182</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/CollectPreviews.kt:94</code></summary>
 
 ```kotlin
-            demoCollections,
-            fetchedAt = Instant.parse("2026-10-26T08:30:00Z"),
-            freshnessSignal = FreshnessSignal.initial().copy(lastError = gateway403),
+        today = ScreenState.Content(
+            today,
+            freshnessSignal = FreshnessSignal.initial().copy(lastError = IllegalStateException("offline")),
         ),
     ),
 )
@@ -360,16 +380,16 @@ interface DraftInventory
 ```
 Framework-shared, **cross-form** view over every draft the app is holding. `SubmitOutbox` is generic in a single payload type `P` (one instance per form).
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SyncAndDraftsViewModel.kt:35</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:95</code></summary>
 
 ```kotlin
- */
-class SyncAndDraftsViewModel(
+    private val centerRepository: CenterRepository,
+    private val reportRepository: ReportRepository,
     private val draftInventory: DraftInventory,
-) : BaseViewModel<SyncAndDraftsUiState, Nothing, SyncAndDraftsAction>(SyncAndDraftsUiState.Loading) {
-
-    init {
-        draftInventory.observeAll()
+    private val offlineSyncRepository: OfflineSyncRepository,
+    private val networkMonitor: NetworkMonitor,
+    private val serverConfigRepository: ServerConfigRepository,
+    private val recentRecordsRepository: RecentRecordsRepository,
 ```
 
 </details>
@@ -384,16 +404,16 @@ data class DraftRecord(
 ```
 One draft row as seen by the cross-form `DraftInventory` — untyped (no deserialized payload), because the Sync & Drafts screen renders every form's drafts side-by-side and cannot know each `P`.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsRoute.kt:68</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:102</code></summary>
 
 ```kotlin
-fun NavGraphBuilder.syncAndDraftsDestination(
-    onBackClick: () -> Unit,
-    draftExtras: @Composable () -> (DraftRecord) -> DraftRowExtras? = { { null } },
-) {
-    composableWithPushTransitions<SyncAndDraftsRoute> {
-        SyncAndDraftsScreen(
-            onBackClick = onBackClick,
+    )
+
+    private class Drafts(initial: List<DraftRecord> = emptyList()) : DraftInventory {
+        val rows = MutableStateFlow(initial)
+        val retried = mutableListOf<Long>()
+        override fun observeAll(): Flow<List<DraftRecord>> = rows
+        override suspend fun discard(id: Long) = Unit
 ```
 
 </details>
@@ -429,16 +449,16 @@ interface StoreCacheManager
 ```
 Manages Store cache lifecycle. - Call `clearAll` on logout to prevent stale data leaking across user sessions. - Call `pruneExpiredDrafts` on app start to clean up old SUBMITTED/FAILED draft rows.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:39</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:41</code></summary>
 
 ```kotlin
     private val gateway: MutationGateway,
     private val preferences: ForkPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
+    private val networkConfigs: NetworkConfigRepository,
 ) : AuthCommandRepository {
 
     override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
-        gateway.command(
 ```
 
 </details>
@@ -573,16 +593,16 @@ single<SubmitOutbox<LoanApplicationPayload>> {
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:32</code></summary>
 
 ```kotlin
-@DataProvider(qualifier = CREATE_OUTBOX_QUALIFIER)
-fun provideCreateDraftOutbox(dao: DraftDao): SubmitOutbox<FormDraft> =
-    RoomSubmitOutbox(dao = dao, serializer = FormDraft.serializer(), ownsFormKey = { it.startsWith(CreateForm.PREFIX) })
-
-/** The create forms' drafts — what each create form's `FormDraftSlot` and Sync & Drafts read. */
-@DataProvider
-fun provideCreateDraftRepository(dao: DraftDao): FormDraftRepository =
+ */
+@DataProvider(qualifier = COLLECTION_RUN_OUTBOX_QUALIFIER)
+fun provideCollectionRunOutbox(dao: DraftDao): SubmitOutbox<CollectionRunDraft> = RoomSubmitOutbox(
+    dao = dao,
+    serializer = CollectionRunDraft.serializer(),
+    ownsFormKey = { it == COLLECTION_RUN_FORM_KEY },
+)
 ```
 
 </details>
@@ -645,7 +665,7 @@ interface MutationGateway
 ```
 The single WRITE door for every mutation in the app.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:39</code></summary>
 
 ```kotlin
 internal class AuthCommandRepositoryImpl(
@@ -653,6 +673,7 @@ internal class AuthCommandRepositoryImpl(
     private val gateway: MutationGateway,
     private val preferences: ForkPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
+    private val networkConfigs: NetworkConfigRepository,
 ) : AuthCommandRepository {
 ```
 
@@ -668,7 +689,7 @@ sealed interface MutationPolicy
 ```
 How a mutation reaches the network relative to the local write. Two policies only — "optimistic" already means queue-and-retry; there is no separate queue-only mode.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:54</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:58</code></summary>
 
 ```kotlin
             ),
@@ -677,7 +698,7 @@ How a mutation reaches the network relative to the local write. Two policies onl
         )
 
     /**
-     * Re-affirm the STORED session after a biometric unlock — a local write, so it goes through
+     * A rejected session signs out KEEPING local data, so the same officer loses no unsynced work. The next
 ```
 
 </details>
@@ -687,7 +708,7 @@ sealed interface MutationResult<out T>
 ```
 The exhaustive outcome of a mutation. The caller (ViewModel) must handle every arm, so an offline write or a conflict can never be silently swallowed.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:77</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:97</code></summary>
 
 ```kotlin
             // Each branch unwraps to the same three outcomes, so the result shape is uniform even
@@ -706,7 +727,7 @@ enum class BlockReason
 ```
 Why an `MutationPolicy.OnlineRequired` mutation was `MutationResult.Blocked`.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:109</code></summary>
 
 ```kotlin
                 is MutationResult.Blocked -> state.copy(
@@ -725,7 +746,7 @@ class CommandSpec<P : Any, R : Any>(
 ```
 Describes a command / RPC mutation for `MutationGateway.command`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:44</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:47</code></summary>
 
 ```kotlin
     override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
@@ -746,16 +767,16 @@ interface ConflictInbox
 ```
 Durable inbox of write conflicts surfaced to the user in Settings.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt:29</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictViewModel.kt:31</code></summary>
 
 ```kotlin
- */
-class ConflictInboxViewModel(
-    private val conflictInbox: ConflictInbox,
-) : BaseViewModel<ConflictInboxUiState, Nothing, ConflictInboxAction>(ConflictInboxUiState.Loading) {
+internal class ConflictViewModel(
+    private val conflictId: String,
+    private val inbox: ConflictInbox,
+    networkMonitor: NetworkMonitor,
+) : BaseViewModel<ConflictState, ConflictEvent, ConflictAction>(ConflictState()) {
 
     init {
-        conflictInbox.observePending()
 ```
 
 </details>
@@ -769,16 +790,16 @@ enum class ConflictResolution
 ```
 How the user chose to settle a `ConflictEntry`.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt:41</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictViewModel.kt:54</code></summary>
 
 ```kotlin
-        when (action) {
-            is ConflictInboxAction.AcceptServer ->
-                viewModelScope.launch { conflictInbox.resolve(action.id, ConflictResolution.ACCEPT_SERVER) }
-            is ConflictInboxAction.RetryLocal ->
-                viewModelScope.launch { conflictInbox.resolve(action.id, ConflictResolution.RETRY_LOCAL) }
+            ConflictAction.AskUseServer -> updateState { copy(confirmUseServer = true) }
+            ConflictAction.CancelUseServer -> updateState { copy(confirmUseServer = false) }
+            ConflictAction.ConfirmUseServer -> resolve(ConflictResolution.ACCEPT_SERVER)
+            ConflictAction.KeepMine -> if (state.online) resolve(ConflictResolution.RETRY_LOCAL)
+            ConflictAction.OpenForm -> state.entry?.formRoute?.let { sendEvent(ConflictEvent.OpenForm(it)) }
+            ConflictAction.Back -> sendEvent(ConflictEvent.Back)
         }
-    }
 ```
 
 </details>
@@ -804,16 +825,16 @@ data class ConflictEntry(
 ```
 A single recorded write conflict awaiting user resolution.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/ConflictInboxViewModel.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/ConflictViewModel.kt:81</code></summary>
 
 ```kotlin
-     * @property conflicts the sync conflicts waiting for a decision, newest first
-     */
-    data class Success(val conflicts: List<ConflictEntry>) : ConflictInboxUiState {
-        /** True when there are no pending conflicts — drives the empty state. */
-        val isEmpty: Boolean get() = conflicts.isEmpty()
-    }
-}
+internal data class ConflictState(
+    val loading: Boolean = true,
+    val entry: ConflictEntry? = null,
+    val diff: ConflictDiff? = null,
+    val online: Boolean = true,
+    val confirmUseServer: Boolean = false,
+)
 ```
 
 </details>
@@ -900,16 +921,16 @@ fun <Value : Any> Store<PageKey, List<Value>>.asPagingScreenStream(
 ```
 Creates a `PagingScreenStream` with network-fused state via cmp-network-monitor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:474</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -919,16 +940,16 @@ fun <Value : Any> Store<PageKey, List<Value>>.asPagingScreenStream(
 ```
 `asPagingScreenStream` overload taking a bundled `ScreenStreamContext` instead of the two infra deps — so a paginated repository reads `store.asPagingScreenStream(screen, cacheKey, scope, …)` with `screen` its one injected `ScreenStreamContext`. Delegates to the primary overload.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:474</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -976,16 +997,16 @@ class ClientPagingSource(
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterCommandRepositoryImpl.kt:57</code></summary>
+<details><summary>Used in the template — <code>feature/appflow/src/commonMain/kotlin/kpt/feature/appflow/ui/AllFeaturesScreen.kt:474</code></summary>
 
 ```kotlin
-    private val gateway: MutationGateway,
-    @FromStore(AppStoreIds.CenterGetCenterWithGroupMembersAndCollectionMeetingCalendar)
-    private val centerStore: Store<Int, CenterWithAssociations>,
-    @FromStore(AppStoreIds.CenterItem) private val itemStore: MutableStore<Int, Center>,
-    @FromStore(AppStoreIds.CenterCollectionSheet)
-    private val sheetStore: Store<CenterCollectionSheetKey, CollectionSheet>,
-) : CenterCommandRepository {
+        AppFlowArea.REPORTS -> Icons.Outlined.Assessment
+        AppFlowArea.PRODUCTS -> Icons.Outlined.Inventory2
+        AppFlowArea.ORGANISATION -> Icons.Outlined.Store
+        AppFlowArea.ACCOUNTING -> Icons.Outlined.MenuBook
+        AppFlowArea.MESSAGING -> Icons.Outlined.Mail
+        AppFlowArea.USERS -> Icons.Outlined.AdminPanelSettings
+        AppFlowArea.SYSTEM -> Icons.Outlined.Settings
 ```
 
 </details>
@@ -1089,7 +1110,7 @@ sealed interface FetchPolicy
 ```
 Controls whether a screen stream reads from cache, hits the network, or both. Pass to `ScreenDataStream.asScreenStream`, `LoadOnceStream.asLoadOnceStream`, or `PagingScreenStream` to override that entry point's default.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterRepositoryImpl.kt:56</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/center/impl/CenterRepositoryImpl.kt:59</code></summary>
 
 ```kotlin
             scope = scope,
@@ -1117,7 +1138,7 @@ class ScreenDataStream<T> internal constructor(
 ```
 One screen's read surface: a cold `ScreenState` flow plus the refresh/retry controls that drive it.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:49</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:53</code></summary>
 
 ```kotlin
     }
@@ -1171,16 +1192,16 @@ sealed interface ScreenState<out T>
 ```
 Unified UI state produced by `ScreenDataStream`. Replaces per-ViewModel ScreenUiState + isFromCache + isRefreshing + networkStatus.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/create/CreateCenterScreen.kt:106</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:74</code></summary>
 
 ```kotlin
-internal fun CreateCenterContent(
-    state: CreateCenterState,
-    offices: ScreenState<List<Office>>,
-    onAction: (CreateCenterAction) -> Unit,
-    modifier: Modifier = Modifier,
-    onRetry: () -> Unit = {},
-    offeredDraft: SavedFormDraft? = null,
+        // dated by the phone, every activation there failed.
+        dashboard.businessDateStream(viewModelScope).state
+            .filterIsInstance<ScreenState.Content<String>>()
+            .onEach { date ->
+                runCatching { LocalDate.parse(date.data.take(ISO_DATE_LENGTH)) }.getOrNull()
+                    ?.let { mutableStateFlow.value = state.copy(businessDate = it) }
+            }
 ```
 
 </details>
@@ -1701,6 +1722,20 @@ fun onDismissDraftPrompt() = draftHandler.discardDraft()       // user-prompted 
 
 </details>
 
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:68</code></summary>
+
+```kotlin
+    private val idempotencyKey = Random.nextLong().toULong().toString(RADIX)
+
+    private var handler: DraftSubmitHandler<CollectionRunDraft, CollectionRunResult>? = null
+
+    init {
+        val access = accessControl.access.value
+        updateState {
+```
+
+</details>
+
 ```kotlin
 fun <P, R> CoroutineScope.draftSubmitHandler(
 ```
@@ -1798,16 +1833,16 @@ syncer.start()
 
 </details>
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:78</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:54</code></summary>
 
 ```kotlin
     userPreferences: UserPreferencesRepository,
-    submitter: CreateDraftSubmitter,
-): OfflineSubmitSyncer<FormDraft, Unit> = OfflineSubmitSyncer<FormDraft, Unit>(
-    scope = scope,
-    outbox = outbox,
-    networkStatusFlow = combine(networkMonitor.networkStatus, userPreferences.userData) { status, user ->
-        gateOnAuth(status, user.isAuthenticated)
+    commands: CollectionSheetCommandRepository,
+): OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult> =
+    OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult>(
+        scope = scope,
+        outbox = outbox,
+        networkStatusFlow = combine(
 ```
 
 </details>
@@ -1892,7 +1927,7 @@ data class RetryPolicy(
 ```
 Exponential-backoff-with-jitter retry policy for outbox-style retries. Pure data — no scheduler, no side effects. Consumers compute the next delay via `delayFor` and apply it themselves (e.g. `delay(policy.delayFor(attempt))`).
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/submit/OfflineSubmitSyncer.kt:74</code></summary>
+<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/submit/OfflineSubmitSyncer.kt:77</code></summary>
 
 ```kotlin
      * 1s/2s/4s backoff, ±25% jitter).
@@ -1936,16 +1971,16 @@ Box(Modifier.fillMaxSize()) {
 
 </details>
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/combine/internal/ScreenWithMutationStreamImpl.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:233</code></summary>
 
 ```kotlin
-internal class ScreenWithMutationStreamImpl<R, W>(
-    readStream: Flow<ScreenState<R>>,
-    private val submitHandler: SubmitHandler<W>,
-    private val submitBlock: suspend (W) -> W,
-    pendingCountFlow: Flow<Int>,
-    syncingFlow: Flow<Boolean>,
-    scope: CoroutineScope,
+        if (!state.canSave || state.saving) return
+        val draft = state.toDraft(idempotencyKey)
+        val h = handler ?: viewModelScope.draftSubmitHandler<CollectionRunDraft, CollectionRunResult>(
+            outbox = outbox,
+            formKey = COLLECTION_RUN_FORM_KEY,
+            autoSaveDraft = true,
+            uniqueKey = draft.uniqueKey,
 ```
 
 </details>
@@ -2005,16 +2040,16 @@ interface SubmitOutbox<P>
 ```
 Durable outbox for form payloads that failed to reach the server. Persist a payload on network failure → the user can resume later from any session.
 
-<details><summary>Used in the template — <code>feature/note/src/commonMain/kotlin/kpt/feature/note/ui/AddEditNoteViewModel.kt:65</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:59</code></summary>
 
 ```kotlin
-    private val repository: NoteRepository,
-    private val commands: NoteCommandRepository,
-    outbox: SubmitOutbox<NoteDraft>,
-    savedStateHandle: SavedStateHandle,
-) : BaseMutationViewModel<NoteDraft, Unit>(
-    MutationMode.Draft(
-        outbox = outbox,
+    private val sheets: CollectionSheetRepository,
+    private val commands: CollectionSheetCommandRepository,
+    private val outbox: SubmitOutbox<CollectionRunDraft>,
+    accessControl: AccessControl,
+    private val dashboard: DashboardRepository,
+) : BaseViewModel<CollectionRunState, Nothing, CollectionRunAction>(
+    CollectionRunState(request = args.request, focusClientId = args.focusClientId),
 ```
 
 </details>
@@ -2032,7 +2067,7 @@ Durable outbox for form payloads that failed to reach the server. Persist a payl
 - `suspend fun markSubmitted(id: Long)` — Transition the entry identified by `id` to SUBMITTED.
 - `suspend fun markFailed(id: Long, error: String?)` — Transition the entry identified by `id` to FAILED with an optional `error` message.
 - `suspend fun requeue(id: Long, error: String?) = markFailed(id, error)` — Put the entry back to PENDING after a failed attempt that is still within the retry cap, so the syncer tries it again. Its `attemptCount` (bumped by `markRetrying`) is kept.
-- `suspend fun deleteByFormKey(formKey: String)` — Delete all drafts for `formKey` (e.g. on screen close or after successful submit).
+- `suspend fun requeueNetworkFailure(id: Long, error: String?) = requeue(id, error)` — Put the entry back to PENDING after the CONNECTION failed (no route, DNS not up yet): the attempt does not count toward the retry cap — the payload was never refused. Default = `requeue`, which keeps the count.
   _…more members; read the file._
 
 ```kotlin
@@ -2040,16 +2075,16 @@ data class SubmitOutboxEntry<out P>(
 ```
 A single outbox record as seen by the framework.
 
-<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/testing/FakeSubmitOutbox.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:312</code></summary>
 
 ```kotlin
-class FakeSubmitOutbox<P> : SubmitOutbox<P> {
+/** An in-memory outbox: enough of [SubmitOutbox] for the draft handler. */
+private class MemoryOutbox : SubmitOutbox<CollectionRunDraft> {
+    val entries = MutableStateFlow<List<SubmitOutboxEntry<CollectionRunDraft>>>(emptyList())
+    private var next = 1L
 
-    private val _entries = MutableStateFlow<List<SubmitOutboxEntry<P>>>(emptyList())
-    private var nextId = 1L
-
-    /** Current snapshot of all entries — useful for assertions. */
-    val entries: List<SubmitOutboxEntry<P>> get() = _entries.value
+    private fun put(formKey: String, uniqueKey: String?, payload: CollectionRunDraft): Long {
+        val existing = entries.value.firstOrNull { it.formKey == formKey && it.uniqueKey == uniqueKey }
 ```
 
 </details>
@@ -2091,15 +2126,15 @@ State machine for a single form/action submission lifecycle.
 
 </details>
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/combine/CombinedState.kt:34</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:240</code></summary>
 
 ```kotlin
-data class CombinedState<R, W>(
-    val read: ScreenState<R>,
-    val mutation: SubmitState<W>,
-    val outboxPending: Int = 0,
-    val isSyncing: Boolean = false,
-)
+        ).also { created ->
+            handler = created
+            created.state.onEach { s -> onSubmitState(s) }.launchIn(viewModelScope)
+        }
+        h.submit(draft) { commands.submitRun(it) }
+    }
 ```
 
 </details>
@@ -2148,7 +2183,7 @@ data class FormDraft(
 ```
 A form submission that did not reach the server, kept so it can be RESUMED in its form or REPLAYED by an `OfflineSubmitSyncer` — one row type for every form, in `framework_submit_drafts`.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:47</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:48</code></summary>
 
 ```kotlin
 /** The outbox holding the create forms' unsent submissions. */
@@ -2214,6 +2249,7 @@ Drafts of a set of forms — one slot per form per owner (`formDraftSlot`). A dr
 - `fun observe(form: String, slot: String): Flow<SavedFormDraft?>` — The draft in `slot` of `form` — pending, retrying or failed — or null.
 - `fun observeAll(): Flow<List<SavedFormDraft>>` — Every draft of these forms, newest first — what Sync & Drafts lists.
 - `suspend fun save(slot: String, draft: FormDraft, failure: String? = null)` — Keep `draft` in its slot, replacing whatever was there. `failure` null = the submit never reached the server (offline): PENDING, and the syncer sends it on reconnect.
+- `suspend fun saveResumeOnly(slot: String, draft: FormDraft)` — Keep `draft` in its slot as a resume-only DRAFT — the user chose "Save & exit" on a form they had not finished.
 - `suspend fun delete(form: String, slot: String)` — Drop the slot's draft — on a successful submit, or Discard.
 
 ```kotlin
@@ -2240,7 +2276,7 @@ class RoomFormDraftRepository(
 ```
 Over the DAO rather than `RoomSubmitOutbox`: a form must see its FAILED draft too (the outbox's observers are PENDING-only), and a save must replace the slot whatever its status (the outbox upserts only a PENDING row, so saving over a FAILED one would leave two).
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:53</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:54</code></summary>
 
 ```kotlin
 @DataProvider
@@ -2292,5 +2328,5 @@ Why a write did not land, for a FAILED draft. `reasonOf` extracts the server's o
 
 ---
 
-_71 type(s), 126 function(s)/property(ies); 182 carry KDoc at source; 22 authored example(s); 80 live call site(s)._
+_72 type(s), 127 function(s)/property(ies); 184 carry KDoc at source; 22 authored example(s); 82 live call site(s)._
 <!-- api-docs:end -->

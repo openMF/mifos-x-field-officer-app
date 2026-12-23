@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_onboarding_skip">Salta</string>
+    <string name="feature_onboarding_skip_a11y">Vai direttamente alle scelte sulla privacy</string>
+    <string name="feature_onboarding_next">Avanti</string>
+    <string name="feature_onboarding_page_of">Pagina %1$d di %2$d</string>
+    <string name="feature_onboarding_offline_title">Lavora ovunque, anche offline</string>
+    <string name="feature_onboarding_offline_body">Incassa, registra e annota nei villaggi senza segnale. Tutto si sincronizza quando torni online.</string>
+    <string name="feature_onboarding_privacy_title">La tua privacy</string>
+    <string name="feature_onboarding_privacy_lead">Scegli cosa questa app può condividere per aiutarla a migliorare. Puoi cambiarlo in qualsiasi momento.</string>
+    <string name="feature_onboarding_analytics_label">Condividi le statistiche di utilizzo</string>
+    <string name="feature_onboarding_analytics_body">Quali schermate e funzioni vengono usate e con quale frequenza. Nessun nome di cliente, numero di conto o importo.</string>
+    <string name="feature_onboarding_crash_label">Invia segnalazioni di arresti anomali</string>
+    <string name="feature_onboarding_crash_body">Quando l'app si arresta in modo anomalo: l'errore, la versione dell'app e il modello del dispositivo, così possiamo risolverlo. Nessun dato dei clienti.</string>
+    <string name="feature_onboarding_no_client_data">Non viene mai inviato nulla sui suoi clienti, prestiti o risparmi.</string>
+    <string name="feature_onboarding_settings_later">Può modificare questa scelta in seguito nelle Impostazioni.</string>
+    <string name="feature_onboarding_connect_instance">Si connetta alla sua istanza Mifos</string>
+    <string name="feature_onboarding_agreement">Utilizzando il nostro servizio, accetta i nostri %1$s e la nostra %2$s.</string>
+    <string name="feature_onboarding_terms">Termini e Condizioni</string>
+    <string name="feature_onboarding_privacy_policy">Informativa sulla privacy</string>
+    <string name="feature_onboarding_allow_get_started">Consenti e inizia</string>
+    <string name="feature_onboarding_continue_without">Continua senza condividere</string>
+    <string name="feature_onboarding_continue_choices">Continua con le mie scelte</string>
+    <string name="feature_onboarding_save_failed">Impossibile salvare le sue scelte. Riprovi.</string>
+    <!-- D1 redesign 2026-12-07 (MIFOSAC-857) -->
+    <string name="feature_onboarding_back">Indietro</string>
+    <string name="feature_onboarding_get_started">Inizia</string>
+    <string name="feature_onboarding_step_of">Passo %1$d di %2$d</string>
+    <string name="feature_onboarding_powered_by">Basato su Mifos</string>
+    <string name="feature_onboarding_planned_title">La tua giornata, pianificata</string>
+    <string name="feature_onboarding_planned_body">Gli incontri di oggi, il tuo percorso e la distanza, e chi è in scadenza o in ritardo.</string>
+    <string name="feature_onboarding_capture_title">Acquisisci sul posto</string>
+    <string name="feature_onboarding_capture_body">Scatta foto KYC e documenti con la fotocamera, alla porta del cliente.</string>
+    <string name="feature_onboarding_role_title">Solo ciò che serve al tuo ruolo</string>
+    <string name="feature_onboarding_role_body">Vedi le azioni che puoi compiere: niente di più, niente che intralci.</string>
+    <string name="feature_onboarding_permissions_title">Prima di iniziare</string>
+    <string name="feature_onboarding_perm_location">Posizione</string>
+    <string name="feature_onboarding_perm_location_reason">Mostra il tuo percorso e la distanza da ogni incontro.</string>
+    <string name="feature_onboarding_perm_camera">Fotocamera</string>
+    <string name="feature_onboarding_perm_camera_reason">Acquisisce foto KYC e documenti.</string>
+    <string name="feature_onboarding_perm_notifications">Notifiche</string>
+    <string name="feature_onboarding_perm_notifications_reason">Ti avvisa di approvazioni e sincronizzazione.</string>
+    <string name="feature_onboarding_allow">Consenti</string>
+    <string name="feature_onboarding_allowed">Consentito</string>
+    <string name="feature_onboarding_perm_denied">Non consentito. Puoi attivarlo più tardi nelle Impostazioni.</string>
+    <string name="feature_onboarding_open_settings">Impostazioni</string>
+    <string name="feature_onboarding_permissions_later">Puoi modificarle più tardi nelle Impostazioni.</string>
+    <string name="feature_onboarding_continue">Continua</string>
+    <string name="feature_onboarding_not_now">Non ora</string>
+    <string name="feature_onboarding_desk_glance_title">La tua filiale a colpo d’occhio</string>
+    <string name="feature_onboarding_desk_glance_body">Approvazioni, portafoglio e incassi su grande schermo.</string>
+    <string name="feature_onboarding_desk_approve_title">Verifica e approva più velocemente</string>
+    <string name="feature_onboarding_desk_approve_body">Tutto ciò che ti aspetta, in un’unica casella.</string>
+    <string name="feature_onboarding_desk_offline_title">Funziona anche offline</string>
+    <string name="feature_onboarding_desk_offline_body">Continua a lavorare senza connessione; si sincronizza al tuo ritorno.</string>
+    <string name="feature_onboarding_desk_notifications_reason">Avvisami di approvazioni e sincronizzazione</string>
+    <string name="feature_onboarding_desk_notifications_denied">Non consentito. Puoi attivarlo più tardi in Impostazioni › Notifiche.</string>
+    <string name="feature_onboarding_web_browser_title">Apri da qualsiasi browser</string>
+    <string name="feature_onboarding_web_browser_body">Niente da installare: accedi e inizia.</string>
+    <string name="feature_onboarding_web_role_title">Il tuo ruolo, i tuoi strumenti</string>
+    <string name="feature_onboarding_web_role_body">Approvazioni, clienti e report per ciò che puoi fare.</string>
+    <string name="feature_onboarding_web_app_title">Sul campo? Usa l’app</string>
+    <string name="feature_onboarding_web_app_body">Gli incassi sul campo e il lavoro offline sono nell’app mobile.</string>
+    <string name="feature_onboarding_get_it_on_google_play">Disponibile su Google Play</string>
+    <string name="feature_onboarding_download_on_app_store">Scarica su App Store</string>
+    <string name="feature_onboarding_scan_to_install">Scansiona per installare</string>
+    <string name="feature_onboarding_scan_to_install_a11y">Codice QR che apre la pagina di installazione dell’app mobile</string>
+</resources>

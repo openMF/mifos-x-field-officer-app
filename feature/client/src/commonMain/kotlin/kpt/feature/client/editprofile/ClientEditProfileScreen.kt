@@ -46,6 +46,9 @@ import kpt.core.designsystem.fieldofficer.component.BasicDialogState
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.components.AppAlertDialog
 import kpt.core.ui.components.AppImageCropperDialog
 import kpt.core.ui.components.AppStatusDialog
@@ -126,6 +129,7 @@ internal fun ClientEditProfileScreen(
             onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
             modifier = modifier,
             scaffoldPadding = scaffoldPadding,
+            canDeletePhoto = isAllowed(AppFeature.CLIENTIMAGE, UserAction.DELETE),
         )
     }
 }
@@ -144,6 +148,8 @@ internal fun ClientEditProfileContent(
      * or a preview; the production caller always passes the scaffold's own padding.
      */
     scaffoldPadding: PaddingValues = PaddingValues(),
+    /** False for a user without CLIENTIMAGE DELETE: the delete button is not drawn. */
+    canDeletePhoto: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -185,24 +191,26 @@ internal fun ClientEditProfileContent(
 
         Spacer(Modifier.height(DesignToken.padding.extraExtraLarge))
 
-        AppOutlinedButton(
-            text = {
-                Text(
-                    text = stringResource(Res.string.feature_client_editprofile_delete_photo),
-                    style = AppTypography.labelLarge,
-                )
-            },
-            onClick = { onAction(ClientEditProfileAction.ShowDeleteDialog) },
-            // Nothing to delete until there is a photo — the original's gate, plus the in-flight
-            // one it lacked: both writes were re-sendable while the first was still running.
-            enabled = state.profileImage != null && !state.isSubmitting,
-            leadingIcon = {
-                Icon(imageVector = AppIcons.DeleteDocument, contentDescription = null)
-            },
-            modifier = Modifier.fillMaxWidth().testTag(ClientEditProfileTestTags.DELETE),
-        )
+        if (canDeletePhoto) {
+            AppOutlinedButton(
+                text = {
+                    Text(
+                        text = stringResource(Res.string.feature_client_editprofile_delete_photo),
+                        style = AppTypography.labelLarge,
+                    )
+                },
+                onClick = { onAction(ClientEditProfileAction.ShowDeleteDialog) },
+                // Nothing to delete until there is a photo — the original's gate, plus the in-flight
+                // one it lacked: both writes were re-sendable while the first was still running.
+                enabled = state.profileImage != null && !state.isSubmitting,
+                leadingIcon = {
+                    Icon(imageVector = AppIcons.DeleteDocument, contentDescription = null)
+                },
+                modifier = Modifier.fillMaxWidth().testTag(ClientEditProfileTestTags.DELETE),
+            )
 
-        Spacer(Modifier.height(KptTheme.spacing.md))
+            Spacer(Modifier.height(KptTheme.spacing.md))
+        }
 
         AppTextButton(
             text = {

@@ -43,6 +43,14 @@ interface FormDraftRepository {
      */
     suspend fun save(slot: String, draft: FormDraft, failure: String? = null)
 
+    /**
+     * Keep [draft] in its slot as a resume-only DRAFT — the user chose "Save & exit" on a form they
+     * had not finished. Unlike [save] with `failure = null` it is NOT queued for the syncer (there is
+     * nothing complete to send): it waits, resume-only, until the user reopens and submits it or
+     * discards it. Replaces whatever was in the slot.
+     */
+    suspend fun saveResumeOnly(slot: String, draft: FormDraft)
+
     /** Drop the slot's draft — on a successful submit, or Discard. */
     suspend fun delete(form: String, slot: String)
 }
@@ -87,7 +95,14 @@ class RoomFormDraftRepository(
             }
         }
 
-    override suspend fun save(slot: String, draft: FormDraft, failure: String?) {
+    override suspend fun save(slot: String, draft: FormDraft, failure: String?) =
+        insert(slot, draft, if (failure == null) SubmitOutboxStatus.PENDING else SubmitOutboxStatus.FAILED, failure)
+
+    override suspend fun saveResumeOnly(slot: String, draft: FormDraft) =
+        insert(slot, draft, SubmitOutboxStatus.DRAFT, failure = null)
+
+    /** Replace the slot's row with [draft] in [status]; [failure] is the FAILED reason, else null. */
+    private suspend fun insert(slot: String, draft: FormDraft, status: SubmitOutboxStatus, failure: String?) {
         val now = Clock.System.now().toEpochMilliseconds()
         dao.deleteByUniqueKey(draft.form, slot)
         dao.insert(
@@ -95,7 +110,7 @@ class RoomFormDraftRepository(
                 formKey = draft.form,
                 uniqueKey = slot,
                 payloadJson = FormDraftJson.encode(FormDraft.serializer(), draft),
-                status = if (failure == null) SubmitOutboxStatus.PENDING.name else SubmitOutboxStatus.FAILED.name,
+                status = status.name,
                 createdAtMs = now,
                 updatedAtMs = now,
                 errorMessage = failure,

@@ -23,10 +23,11 @@ class InstancesConfigTest {
     fun theShippedListLeadsWithTheAppProfileServerAndItsDemoSignIns() = runTest {
         val instances = BundledInstanceConfigLoader.load()
         assertEquals(AppServerConfig.DEFAULT, instances.first().config, "the bundled gateway drifted from app-profile")
-        // Verified 2026-10-25 against the live gateway: these five authenticate. `teller` (also on the
-        // community wiki) is rejected with 401, so it is not offered.
+        // The published mifos-bank-1 demo roles, in the community sheet's order. The first five were
+        // verified against the live gateway on 2026-10-25; `councilmember` and `teller` were added
+        // 2026-12-05 from the same sheet and answered 401 that day, pending their creation on the server.
         assertEquals(
-            listOf("fieldofficer", "supervisor", "capturist", "controlofficer", "treasurer"),
+            listOf("fieldofficer", "supervisor", "capturist", "controlofficer", "councilmember", "treasurer", "teller"),
             instances.first().demoAccounts.map { it.username },
         )
         for (host in listOf("mifos-bank-2.mifos.community", "sandbox.mifos.community")) {

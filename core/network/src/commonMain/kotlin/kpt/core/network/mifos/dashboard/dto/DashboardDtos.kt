@@ -9,6 +9,8 @@
  */
 package kpt.core.network.mifos.dashboard.dto
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** `GET users/{userId}` — the signed-in user's own record; `staff` is the link that scopes their book. */
@@ -62,14 +64,24 @@ data class StaffRefDto(val id: Long = 0, val displayName: String? = null)
 data class BusinessDateDto(val type: String? = null, val date: List<Int> = emptyList())
 
 /**
+ * One Fineract global setting.
+ *
+ * @property name the setting's name (`enable-business-date`)
+ * @property enabled whether it is switched on
+ */
+@Serializable
+data class GlobalConfigurationDto(val name: String? = null, val enabled: Boolean = false)
+
+/**
  * Reference to a currency embedded in another payload.
  *
  * @property code the Fineract code that identifies this value (an enum code such as `loanStatusType.active`, or an ISO
  *   currency code)
  * @property displaySymbol the currency symbol to display (e.g. `$`)
+ * @property inMultiplesOf the step every amount is rounded to (e.g. 10); 0 or null = none
  */
 @Serializable
-data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null)
+data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null, val inMultiplesOf: Int? = null)
 
 /** Reference to a loan summary embedded in another payload. */
 @Serializable
@@ -82,15 +94,18 @@ data class LoanSummaryRefDto(
     val totalOutstanding: Double = 0.0,
     /** The total amount overdue. */
     val totalOverdue: Double = 0.0,
+    /** The day the oldest unpaid installment fell due, `[y, m, d]`; absent when nothing is overdue. */
+    val overdueSinceDate: List<Int>? = null,
 )
 
 /**
  * Reference to a loan timeline embedded in another payload.
  *
  * @property submittedByUsername the username of whoever submitted the record
+ * @property submittedOnDate the day it was submitted, `[y, m, d]`
  */
 @Serializable
-data class LoanTimelineRefDto(val submittedByUsername: String? = null)
+data class LoanTimelineRefDto(val submittedByUsername: String? = null, val submittedOnDate: List<Int>? = null)
 
 /** Wire shape of a loan list item. */
 @Serializable
@@ -210,8 +225,15 @@ data class SchedulePeriodDto(
  * @property requestId the id that ties this part of a batch to its request
  * @property relativeUrl the API path of the batched request
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class BatchRequestDto(val requestId: Long, val relativeUrl: String, val method: String = "GET")
+data class BatchRequestDto(
+    val requestId: Long,
+    val relativeUrl: String,
+    // Always sent: Fineract answers 500 for a batch request with no method, and the client's Json
+    // (no encodeDefaults) would otherwise drop this default.
+    @EncodeDefault val method: String = "GET",
+)
 
 /**
  * Its answer: [body] is the JSON the single request would have returned, as a string.

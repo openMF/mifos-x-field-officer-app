@@ -127,19 +127,55 @@
     <string name="core_ui_document_viewer_open_failed">This PDF could not be opened.</string>
     <string name="core_ui_document_viewer_unsupported">This file type cannot be previewed. Use Share to open it in another app.</string>
     <string name="core_ui_document_viewer_image_description">Document image</string>
-    <!-- Offline download — shared by the center and group lists (OfflineDownload.kt). -->
-    <string name="core_ui_offline_selected">%1$d selected</string>
-    <string name="core_ui_offline_download">Download for offline use</string>
-    <string name="core_ui_offline_clear_selection">Clear selection</string>
-    <string name="core_ui_offline_downloading">Downloading for offline use</string>
-    <string name="core_ui_offline_downloaded">Download complete</string>
-    <string name="core_ui_offline_progress">%1$d of %2$d · %3$d records</string>
-    <string name="core_ui_offline_current">Now: %1$s</string>
-    <string name="core_ui_offline_failures">%1$d could not be downloaded:</string>
-    <string name="core_ui_offline_cancel">Cancel</string>
-    <string name="core_ui_offline_done">Done</string>
     <string name="core_ui_fab_create">Create new</string>
     <string name="core_ui_fab_create_client">Create client</string>
     <string name="core_ui_fab_create_center">Create centre</string>
     <string name="core_ui_fab_create_group">Create group</string>
+
+    <!-- Client / group / center list cards (list UI audit 2026-11-30) -->
+    <string name="core_ui_status_active">Active</string>
+    <string name="core_ui_status_pending">Pending</string>
+    <string name="core_ui_status_closed">Closed</string>
+    <string name="core_ui_status_rejected">Rejected</string>
+    <string name="core_ui_status_withdrawn">Withdrawn</string>
+    <string name="core_ui_status_all">All</string>
+    <string name="core_ui_status_filter_count">%1$s %2$d</string>
+    <string name="core_ui_status_filter">Filter by status</string>
+    <string name="core_ui_record_active_since">Active since %1$s</string>
+    <string name="core_ui_record_submitted">Submitted %1$s</string>
+    <string name="core_ui_record_officer">Loan officer %1$s</string>
+    <string name="core_ui_record_synced">Saved for offline</string>
+    <string name="core_ui_list_offline">You're offline. Showing the copy saved on this device.</string>
+    <string name="core_ui_list_clear_filters">Clear filters</string>
+    <string name="core_ui_list_search_hint">Search name, account or ID</string>
+    <string name="core_ui_list_clear_search">Clear search</string>
+    <string name="core_ui_list_sort_filter">Sort and filter</string>
+    <string name="core_ui_list_sort_filter_active">Sort and filter, %1$d active</string>
+    <string name="core_ui_list_sort_by">Sort by</string>
+    <string name="core_ui_list_sort_label">Sort: %1$s</string>
+    <string name="core_ui_list_sort_default">Default order</string>
+    <string name="core_ui_list_office">Office</string>
+    <string name="core_ui_list_office_chip">Office: %1$s</string>
+    <string name="core_ui_list_remove_filter">Remove %1$s</string>
+    <string name="core_ui_list_reset">Reset</string>
+    <string name="core_ui_list_show">Show %1$s</string>
+    <!-- FR-BRAND-02: the fixed credit. "Mifos Initiative" is a proper name and is never translated. -->
+    <string name="core_ui_powered_by">Powered by Mifos Initiative</string>
+    <!-- The brand band / start pane shared by sign-in and the app lock (D2 + D3 frames). -->
+    <string name="core_ui_brand_fact_offline">Works offline</string>
+    <string name="core_ui_brand_fact_sync">Syncs when online</string>
+    <string name="core_ui_brand_fact_secure">Secure on this device</string>
+    <string name="core_ui_brand_cd_hero">Field officer in an indigo saree holding her smartphone</string>
+    <!-- D4 shell (MIFOSAC-860): the rail / drawer Create button. -->
+    <string name="core_ui_nav_create">Create</string>
+    <!-- Datatable fields: the inputs of a tenant-defined datatable form. -->
+    <string name="core_ui_datatable_required">Required</string>
+    <string name="core_ui_datatable_not_a_number">Enter a number</string>
+    <string name="core_ui_datatable_not_a_date">Pick a date</string>
+    <string name="core_ui_datatable_too_long">At most %1$d characters</string>
+    <string name="core_ui_datatable_unknown_option">Pick one of the options</string>
+    <string name="core_ui_datatable_select">Select</string>
+    <string name="core_ui_datatable_cancel">Cancel</string>
+    <string name="core_ui_datatable_clear">Clear</string>
+    <string name="core_ui_datatable_none">None</string>
 </resources>

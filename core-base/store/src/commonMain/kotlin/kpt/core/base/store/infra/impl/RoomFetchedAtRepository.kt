@@ -10,7 +10,6 @@
 package kpt.core.base.store.infra.impl
 
 import kpt.core.base.database.infra.dao.FetchedAtDao
-import kpt.core.base.database.infra.entity.FetchedAtEntity
 import kpt.core.base.store.infra.FetchedAtRepository
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -31,6 +30,6 @@ class RoomFetchedAtRepository(
         dao.read(storeKey)?.let { Instant.fromEpochMilliseconds(it) }
 
     override suspend fun write(storeKey: String, instant: Instant) {
-        dao.upsert(FetchedAtEntity(storeKey, instant.toEpochMilliseconds()))
+        dao.stamp(storeKey, instant.toEpochMilliseconds())
     }
 }

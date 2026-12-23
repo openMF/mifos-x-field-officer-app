@@ -61,6 +61,6 @@ fun provideUserDataStore(source: UserDataSource): Store<Unit, UserData> =
             // Writes go through UserDataRepository's typed setters (see KDoc above); this
             // writer exists only to satisfy SourceOfTruth's shape and is never invoked,
             // because nothing calls `store.write` for this key.
-            writer = { _: Unit, _: UserData -> Unit },
+            writer = { _: Unit, _: UserData -> },
         ),
     )

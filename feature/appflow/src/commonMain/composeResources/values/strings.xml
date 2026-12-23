@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_appflow_title">All features</string>
+    <string name="feature_appflow_summary_title">What your role can do</string>
+    <string name="feature_appflow_summary_total">%1$d permissions</string>
+    <string name="feature_appflow_available">Available</string>
+    <string name="feature_appflow_coming_soon">Coming soon</string>
+    <string name="feature_appflow_web_app">In the web app</string>
+    <string name="feature_appflow_filter_all">All</string>
+    <string name="feature_appflow_filter_web_app">Web app</string>
+    <string name="feature_appflow_available_count">%1$d available</string>
+    <string name="feature_appflow_coming_soon_count">%1$d coming soon</string>
+    <string name="feature_appflow_web_app_count">%1$d in web app</string>
+    <string name="feature_appflow_open">Open</string>
+    <string name="feature_appflow_empty">Your role has no permissions in this group.</string>
+    <string name="feature_appflow_expand">Show actions</string>
+</resources>

@@ -1,13 +1,13 @@
 # `supabase/`
 
 > **Kind:** Project area  
-> **Measured:** 1 tracked files — 1× `.sql`
+> **Measured:** 2 tracked files — 2× `.sql`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `supabase/migrations/` | 1 |
+| `supabase/migrations/` | 2 |
 
 <!-- tree-scaffold:end -->
 ## Significance

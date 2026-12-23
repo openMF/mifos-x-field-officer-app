@@ -11,10 +11,10 @@ package kpt.feature.notification.ui
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.notification.AppNotification
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme as KptBaseTheme
 
 /** The gateway's own rows (2026-10-27): repayments on loans, plus one unread client approval. */

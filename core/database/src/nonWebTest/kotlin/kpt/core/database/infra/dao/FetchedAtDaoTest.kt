@@ -11,7 +11,6 @@ package kpt.core.database.infra.dao
 
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.database.infra.dao.FetchedAtDao
-import kpt.core.base.database.infra.entity.FetchedAtEntity
 import kpt.core.database.AppDatabase
 import kpt.core.database.di.testPlatformModule
 import org.koin.core.context.startKoin
@@ -62,23 +61,23 @@ class FetchedAtDaoTest {
     }
 
     @Test
-    fun upsertThenReadReturnsTimestamp() = runTest {
+    fun stampThenReadReturnsTimestamp() = runTest {
         val now = 1_762_000_000_000L
-        dao.upsert(FetchedAtEntity(storeKey = "crypto:coinMarkets", lastFetchedMillis = now))
+        dao.stamp(storeKey = "crypto:coinMarkets", lastFetchedMillis = now)
         assertEquals(now, dao.read("crypto:coinMarkets"))
     }
 
     @Test
-    fun upsertOverwritesPreviousValue() = runTest {
-        dao.upsert(FetchedAtEntity(storeKey = "k", lastFetchedMillis = 100L))
-        dao.upsert(FetchedAtEntity(storeKey = "k", lastFetchedMillis = 200L))
+    fun stampOverwritesPreviousValue() = runTest {
+        dao.stamp(storeKey = "k", lastFetchedMillis = 100L)
+        dao.stamp(storeKey = "k", lastFetchedMillis = 200L)
         assertEquals(200L, dao.read("k"))
     }
 
     @Test
     fun differentKeysIsolated() = runTest {
-        dao.upsert(FetchedAtEntity(storeKey = "alpha", lastFetchedMillis = 111L))
-        dao.upsert(FetchedAtEntity(storeKey = "beta", lastFetchedMillis = 222L))
+        dao.stamp(storeKey = "alpha", lastFetchedMillis = 111L)
+        dao.stamp(storeKey = "beta", lastFetchedMillis = 222L)
         assertEquals(111L, dao.read("alpha"))
         assertEquals(222L, dao.read("beta"))
     }

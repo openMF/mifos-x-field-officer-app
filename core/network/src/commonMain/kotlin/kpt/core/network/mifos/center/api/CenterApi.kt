@@ -20,6 +20,7 @@ import kpt.core.model.center.Center
 import kpt.core.model.center.CenterAccounts
 import kpt.core.model.center.CenterPayload
 import kpt.core.model.center.CenterWithAssociations
+import kpt.core.model.center.CentreLocation
 import kpt.core.model.center.PostCentersCenterIdRequest
 import kpt.core.model.center.PostCentersCenterIdResponse
 import kpt.core.model.collectionsheet.payload.CollectionSheetPayload
@@ -133,6 +134,14 @@ interface CenterApi {
     /** Reads a centre with its groups. */
     @GET("centers/{centerId}?associations=groupMembers")
     suspend fun getAllGroupsForCenter(@Path("centerId") centerId: Int): CenterWithAssociations
+
+    /**
+     * Reads the centre's saved meeting place: the `centre_pinpoint_location` datatable (apptable `m_center`,
+     * multi-row), the centre's twin of `client_pinpoint_location`. A tenant that has not registered the table
+     * answers 404 (columns and the registration payload: `docs/architecture/tree/core/network.md`).
+     */
+    @GET("datatables/centre_pinpoint_location/{centerId}")
+    suspend fun getCentrePinpointLocations(@Path("centerId") centerId: Int): List<CentreLocation>
 
     /** Generates the centre's collection sheet for a meeting. */
     @POST("centers/{centerId}?command=generateCollectionSheet")

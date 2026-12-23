@@ -22,8 +22,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kpt.sync.DATA_SYNC_WORK_NAME
 import kpt.sync.NotificationContent
+import kpt.sync.UniqueWorkPolicy
+import kpt.sync.WorkConstraints
+import kpt.sync.WorkNetwork
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -46,11 +51,18 @@ class DefaultWorkSchedulerTest {
             return fixedId
         }
 
+        val enqueuedPeriodic = mutableListOf<Pair<String, ExistingPeriodicWorkPolicy>>()
+
         override suspend fun enqueueUniquePeriodicWork(
             uniqueWorkName: String,
             existingPeriodicWorkPolicy: ExistingPeriodicWorkPolicy,
             request: PeriodicWorkRequest,
-        ): Uuid = fixedId
+        ): Uuid {
+            enqueuedPeriodic += uniqueWorkName to existingPeriodicWorkPolicy
+            return fixedId
+        }
+
+        val enqueuedUniqueOneTime = mutableListOf<Pair<String, ExistingWorkPolicy>>()
 
         override suspend fun enqueueUniqueWork(
             uniqueWorkName: String,
@@ -58,6 +70,7 @@ class DefaultWorkSchedulerTest {
             request: OneTimeWorkRequest,
         ): Uuid {
             enqueuedUniqueNames += uniqueWorkName
+            enqueuedUniqueOneTime += uniqueWorkName to existingWorkPolicy
             return fixedId
         }
 
@@ -95,6 +108,21 @@ class DefaultWorkSchedulerTest {
     }
 
     @Test
+    fun schedulePeriodicNotification_enqueues_unique_periodic_work_that_updates_in_place() = runTest {
+        val wm = FakeWorkManager()
+
+        val handle = DefaultWorkScheduler(wm).schedulePeriodicNotification(
+            NotificationContent(title = "Daily", body = "New stories are waiting"),
+            interval = 1.days,
+            uniqueName = "daily-reminder",
+        )
+
+        assertEquals("daily-reminder", handle.uniqueName)
+        assertEquals(listOf("daily-reminder" to ExistingPeriodicWorkPolicy.UPDATE), wm.enqueuedPeriodic)
+        assertEquals(0, wm.enqueuedOneTime.size, "a periodic reminder is not a one-shot")
+    }
+
+    @Test
     fun cancelWork_cancels_by_the_handle_id() = runTest {
         val wm = FakeWorkManager()
         val scheduler = DefaultWorkScheduler(wm)
@@ -103,5 +131,37 @@ class DefaultWorkSchedulerTest {
         scheduler.cancelWork(handle)
 
         assertEquals(listOf(handle.id), wm.cancelledIds)
+    }
+
+    @Test
+    fun enqueueUniqueData_enqueues_unique_one_time_work_with_the_given_name_and_policy() = runTest {
+        val wm = FakeWorkManager()
+
+        val handle = DefaultWorkScheduler(wm).enqueueUniqueData(
+            workerClassName = "OfflineSyncWorker",
+            uniqueName = "kpt.offline-sync",
+            policy = UniqueWorkPolicy.KEEP,
+        )
+
+        assertEquals("kpt.offline-sync", handle.uniqueName, "a one-shot data worker is unique work")
+        assertEquals(wm.fixedId, handle.id)
+        assertEquals(listOf("kpt.offline-sync" to ExistingWorkPolicy.KEEP), wm.enqueuedUniqueOneTime)
+    }
+
+    @Test
+    fun schedulePeriodicData_enqueues_unique_periodic_work_that_updates_in_place() = runTest {
+        val wm = FakeWorkManager()
+
+        val handle = DefaultWorkScheduler(wm).schedulePeriodicData(
+            workerClassName = "OfflineSyncWorker",
+            uniqueName = "kpt.offline-refresh",
+            interval = 6.hours,
+            constraints = WorkConstraints(network = WorkNetwork.UNMETERED, requiresCharging = true),
+            input = mapOf("offline_sync.refresh_all" to true),
+        )
+
+        assertEquals("kpt.offline-refresh", handle.uniqueName)
+        assertEquals(listOf("kpt.offline-refresh" to ExistingPeriodicWorkPolicy.UPDATE), wm.enqueuedPeriodic)
+        assertEquals(0, wm.enqueuedOneTime.size, "a periodic data sync is not a one-shot")
     }
 }

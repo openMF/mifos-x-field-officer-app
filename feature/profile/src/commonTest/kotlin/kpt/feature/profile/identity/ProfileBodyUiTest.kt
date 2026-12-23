@@ -143,4 +143,31 @@ class ProfileBodyUiTest {
         onNodeWithTag(TestTags.Profile.PASSWORD_ERROR).assertIsDisplayed().assert(hasText(refusal))
         onNodeWithTag(TestTags.Profile.PASSWORD_SAVE).assertIsEnabled()
     }
+
+    @Test
+    fun theRolesCardOpensWhatTheRoleCanDo() = runComposeUiTest {
+        var opened = false
+        setContent {
+            KptTheme {
+                ProfileBodyContent(
+                    irving,
+                    onAction = {},
+                    onBack = {},
+                    onServerSettings = {},
+                    onSignOut = {},
+                    onAllFeatures = { opened = true },
+                )
+            }
+        }
+        onNodeWithTag(TestTags.Profile.ALL_FEATURES).performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(true, opened)
+    }
+
+    @Test
+    fun withoutTheLinkTheRolesCardHasNoAllFeaturesRow() = runComposeUiTest {
+        setContent {
+            KptTheme { ProfileBodyContent(irving, onAction = {}, onBack = {}, onServerSettings = {}, onSignOut = {}) }
+        }
+        onNodeWithTag(TestTags.Profile.ALL_FEATURES).assertDoesNotExist()
+    }
 }

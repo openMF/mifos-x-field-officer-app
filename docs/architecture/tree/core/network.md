@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 112 Kotlin files, 19 test files
+> **Measured:** 117 Kotlin files, 21 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 118 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 123 more
 
 <!-- scaffold:end -->
 
@@ -22,10 +22,16 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/network sha=f60e15d9f6c0442966242fb05812035df8b78ca1 -->
+`AppAccessPoints.policy` carries the web CORS policy generated from `app-profile/app.yaml#network.web_cors`
+(`webCorsMode`, `webCorsProxy`, `webCorsAllowlist`); the same allowlist is written to
+`cmp-web/src/{js,wasmJs}Main/resources/relay-allowlist.json` for the deployed relay. Declaring an access
+point is enough to put its host on the web relay allowlist. How the relay works and when to choose
+`direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
+
+<!-- api-docs:begin module=core/network sha=b55a8156029c73a116c36a7c3578196c91570bf3 -->
 ## API reference
 
-_Generated from `core/network` at tree `f60e15d9f6c0` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `b55a8156029c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -50,7 +56,7 @@ The per-fork list of network access points this app talks to — REST and Supaba
 </details>
 
 - `val points: List<AccessPoint> = listOf(` — This project's declared access points, in app-profile order.
-- `val policy: NetworkPolicy = NetworkPolicy(` — Network privacy policy — app-profile `network.logging` / `network.web_cors_proxy`.
+- `val policy: NetworkPolicy = NetworkPolicy(` — Network privacy policy — app-profile `network.logging` / `network.web_cors`.
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppMultiUrlConfigProvider.kt`
 
@@ -268,7 +274,7 @@ interface AuthApi
 ```
 Fineract authentication.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:36</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/auth/impl/AuthCommandRepositoryImpl.kt:38</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = AuthCommandRepository::class)
@@ -277,7 +283,7 @@ internal class AuthCommandRepositoryImpl(
     private val gateway: MutationGateway,
     private val preferences: ForkPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
-) : AuthCommandRepository {
+    private val networkConfigs: NetworkConfigRepository,
 ```
 
 </details>
@@ -313,6 +319,7 @@ internal class CenterCommandRepositoryImpl(
 - `suspend fun getCenterWithGroupMembersAndCollectionMeetingCalendar(` — Reads a centre with its groups and its collection-meeting calendar.
 - `suspend fun getAllCentersInOffice(` — Reads the centres of one office.
 - `suspend fun getAllGroupsForCenter(@Path("centerId") centerId: Int): CenterWithAssociations` — Reads a centre with its groups.
+- `suspend fun getCentrePinpointLocations(@Path("centerId") centerId: Int): List<CentreLocation>` — Reads the centre's saved meeting place: the `centre_pinpoint_location` datatable (apptable `m_center`, multi-row), the centre's twin of `client_pinpoint_location`.
 - `suspend fun getCollectionSheet(` — Generates the centre's collection sheet for a meeting.
 - `suspend fun saveCollectionSheet(` — Saves a centre's collection sheet.
 - `suspend fun saveCollectionSheetAsync(` — Saves a centre's collection sheet and returns the raw response.
@@ -348,7 +355,7 @@ data class GetCentersResponse(
 ```
 GetCentersResponse
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/center/api/CenterApi.kt:78</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/center/api/CenterApi.kt:79</code></summary>
 
 ```kotlin
         @Query("dateFormat") dateFormat: String? = null,
@@ -611,6 +618,8 @@ A client classification offered by the client template.
     /** The client's classification. */
     val clientClassification: GetClientClassificationOptions? = null,
 
+    /** When the client was submitted (`timeline.submittedOnDate`). */
+    val timeline: GetClientTimelineRef? = null,
 )
 ```
 
@@ -773,6 +782,11 @@ _No KDoc at source._
 ```
 
 </details>
+
+```kotlin
+data class GetClientTimelineRef(val submittedOnDate: List<Int>? = null)
+```
+The part of a client's timeline the client list carries.
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/client/dto/GetClientsResponse.kt`
 
@@ -939,7 +953,7 @@ interface CollectionSheetApi
 ```
 Created by Tarun on 06-07-2017.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:65</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = CollectionSheetCommandRepository::class)
@@ -969,7 +983,7 @@ interface DashboardApi
 ```
 Reads behind the home dashboard that no other feature needed. Every figure is computed from these, never from a report.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:66</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:72</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "dashboardUser:{key}", params = ["key:String"])
@@ -984,7 +998,8 @@ fun provideDashboardUserStore(
 </details>
 
 - `suspend fun getUser(@Path("userId") userId: Long): AppUserDto` — A user may always read their own record — it carries the staff link that scopes the dashboard.
-- `suspend fun getBusinessDate(): BusinessDateDto` — The date every "today" on the dashboard means — never the device clock.
+- `suspend fun getBusinessDate(): BusinessDateDto` — The stored business date — what "today" means while the tenant has business dates switched on.
+- `suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto` — One global setting by name; Home reads `enable-business-date` to know whether the business date is in force.
 - `suspend fun getLoans(` — Loans by status (100 pending approval, 200 approved, 300 active). No officer filter exists on this endpoint.
 - `suspend fun batch(` — Fineract's batch API: many reads in ONE round-trip, each answered independently (`enclosingTransaction=false`).
 - `suspend fun getSavingsAccounts(` — Reads one page of savings accounts.
@@ -996,14 +1011,14 @@ data class AppUserDto(
 ```
 `GET users/{userId}` — the signed-in user's own record; `staff` is the link that scopes their book.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:34</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:35</code></summary>
 
 ```kotlin
     /** A user may always read their own record — it carries the staff link that scopes the dashboard. */
     @GET("users/{userId}")
     suspend fun getUser(@Path("userId") userId: Long): AppUserDto
 
-    /** The date every "today" on the dashboard means — never the device clock. */
+    /** The stored business date — what "today" means while the tenant has business dates switched on. */
     @GET("businessdate/BUSINESS_DATE")
     suspend fun getBusinessDate(): BusinessDateDto
 ```
@@ -1025,12 +1040,31 @@ data class BusinessDateDto(val type: String? = null, val date: List<Int> = empty
 ```
 `GET businessdate/BUSINESS_DATE` — `date` is Fineract's `[year, month, day]` array.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:39</code></summary>
 
 ```kotlin
-    /** The date every "today" on the dashboard means — never the device clock. */
+    /** The stored business date — what "today" means while the tenant has business dates switched on. */
     @GET("businessdate/BUSINESS_DATE")
     suspend fun getBusinessDate(): BusinessDateDto
+
+    /** One global setting by name; Home reads `enable-business-date` to know whether the business date is in force. */
+    @GET("configurations/name/{name}")
+    suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto
+```
+
+</details>
+
+```kotlin
+data class GlobalConfigurationDto(val name: String? = null, val enabled: Boolean = false)
+```
+One Fineract global setting.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:43</code></summary>
+
+```kotlin
+    /** One global setting by name; Home reads `enable-business-date` to know whether the business date is in force. */
+    @GET("configurations/name/{name}")
+    suspend fun getConfiguration(@Path("name") name: String): GlobalConfigurationDto
 
     /** Loans by status (100 pending approval, 200 approved, 300 active). No officer filter exists on this endpoint. */
     @GET("loans")
@@ -1040,7 +1074,7 @@ data class BusinessDateDto(val type: String? = null, val date: List<Int> = empty
 </details>
 
 ```kotlin
-data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null)
+data class CurrencyRefDto(val code: String? = null, val displaySymbol: String? = null, val inMultiplesOf: Int? = null)
 ```
 Reference to a currency embedded in another payload.
 
@@ -1064,7 +1098,7 @@ data class LoanSummaryRefDto(
 Reference to a loan summary embedded in another payload.
 
 ```kotlin
-data class LoanTimelineRefDto(val submittedByUsername: String? = null)
+data class LoanTimelineRefDto(val submittedByUsername: String? = null, val submittedOnDate: List<Int>? = null)
 ```
 Reference to a loan timeline embedded in another payload.
 
@@ -1073,7 +1107,7 @@ data class LoanListItemDto(
 ```
 Wire shape of a loan list item.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:117</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:138</code></summary>
 
 ```kotlin
             do {
@@ -1097,7 +1131,7 @@ data class LoanListPageDto(val totalFilteredRecords: Int = 0, val pageItems: Lis
 ```
 One page of loan list results.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:53</code></summary>
 
 ```kotlin
         @Query("orderBy") orderBy: String = "id",
@@ -1126,7 +1160,7 @@ data class SavingsListPageDto(val totalFilteredRecords: Int = 0, val pageItems: 
 ```
 One page of savings list results.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:67</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:72</code></summary>
 
 ```kotlin
         @Query("offset") offset: Int,
@@ -1142,7 +1176,7 @@ data class LoanScheduleDto(
 ```
 `GET loans/{id}?associations=repaymentSchedule` — only what Today's collections reads.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:169</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/DashboardStores.kt:209</code></summary>
 
 ```kotlin
             error("Client request(POST batches) invalid: ${first.statusCode}. Text: \"${first.body.orEmpty()}\"")
@@ -1195,11 +1229,11 @@ class DueTodayTest {
 </details>
 
 ```kotlin
-data class BatchRequestDto(val requestId: Long, val relativeUrl: String, val method: String = "GET")
+data class BatchRequestDto(
 ```
 One request inside `POST batches`; `relativeUrl` is relative to the API root (`loans/7?…`).
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:58</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:63</code></summary>
 
 ```kotlin
     @POST("batches")
@@ -1218,7 +1252,7 @@ data class BatchResponseDto(val requestId: Long = 0, val statusCode: Int = 0, va
 ```
 Its answer: `body` is the JSON the single request would have returned, as a string.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:60</code></summary>
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/api/DashboardApi.kt:65</code></summary>
 
 ```kotlin
         @Body requests: List<BatchRequestDto>,
@@ -1256,6 +1290,7 @@ internal class DataTableCommandRepositoryImpl(
 - `suspend fun getDatatables(@Query("apptable") apptable: String? = null): List<GetDataTablesResponse>` — List Data Tables Lists registered data tables and the Apache Fineract Core application table they are registered to. ARGUMENTS apptable - optional The Apache Fineract core application table.
 - `suspend fun deleteDatatableEntry(` — Delete Entry in Datatable (One to Many) Deletes the entry (if it exists) for data tables that are one to many with the application table.
 - `suspend fun getTableOf(@Query("apptable") table: String?): List<DataTable>` — Reads the data tables registered against an application table.
+- `suspend fun getEntityDatatableChecks(` — Reads the entity-datatable checks — which datatable a product/entity requires.
 - `suspend fun getDataOfDataTable(` — Reads an entity's rows in a data table.
 - `suspend fun createEntryInDataTable(` — Adds a row for an entity to a data table.
 - `suspend fun deleteEntryOfDataTableManyToMany(` — Deletes one row of a multi-row data table.
@@ -1269,19 +1304,66 @@ data class GetDataTablesResponse(
 ```
 GetDataTablesResponse
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt:74</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt:75</code></summary>
 
 ```kotlin
 
     private val api = object : DataTableApi {
         override suspend fun getDatatables(apptable: String?): List<GetDataTablesResponse> = error("not used")
         override suspend fun getTableOf(table: String?): List<DataTable> = error("not used")
+        override suspend fun getEntityDatatableChecks(offset: Int, limit: Int): GetEntityDatatableChecksResponse =
+            error("not used")
+        override suspend fun getDataOfDataTable(dataTableName: String, entityId: Int): JsonArray =
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/dto/GetEntityDatatableChecksResponse.kt`
+
+```kotlin
+data class GetEntityDatatableChecksResponse(
+```
+Fineract's paged `GET /entityDatatableChecks` response. Only the fields the product filter needs are modelled; the rest (`status`, `order`, `systemDefined`, …) are ignored by the JSON reader.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt:77</code></summary>
+
+```kotlin
+        override suspend fun getDatatables(apptable: String?): List<GetDataTablesResponse> = error("not used")
+        override suspend fun getTableOf(table: String?): List<DataTable> = error("not used")
+        override suspend fun getEntityDatatableChecks(offset: Int, limit: Int): GetEntityDatatableChecksResponse =
+            error("not used")
         override suspend fun getDataOfDataTable(dataTableName: String, entityId: Int): JsonArray =
             error("reads go through the store")
         override suspend fun getUserPathTracking(userId: Int): List<UserLocation> = error("reads go through the store")
 ```
 
 </details>
+
+```kotlin
+data class EntityDatatableCheckData(
+```
+One row of `GetEntityDatatableChecksResponse.pageItems`.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/EntityDatatableCheckMapper.kt:16</code></summary>
+
+```kotlin
+
+/** Maps one `entityDatatableChecks` page item to its [EntityDatatableCheck] model. */
+fun EntityDatatableCheckData.toDomain(): EntityDatatableCheck = EntityDatatableCheck(
+    entity = entity,
+    datatableName = datatableName,
+    productId = productId,
+)
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/EntityDatatableCheckMapper.kt`
+
+```kotlin
+fun EntityDatatableCheckData.toDomain(): EntityDatatableCheck = EntityDatatableCheck(
+```
+Maps one `entityDatatableChecks` page item to its `EntityDatatableCheck` model.
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/GetDataTablesResponseMapper.kt`
 
@@ -1515,6 +1597,7 @@ interface LoanApi : LoanServicingApi {
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
 - `suspend fun getDisburseTemplate(` — Reads the disbursement template of a loan.
 - `suspend fun disburse(` — Disburses a loan.
+  _…more members; read the file._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/loan/dto/GuarantorTemplateDto.kt`
 
@@ -1523,7 +1606,7 @@ data class GuarantorTemplateDto(
 ```
 Server template for a guarantor: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:180</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:210</code></summary>
 
 ```kotlin
         override suspend fun getLoanRepaymentSchedule(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1547,16 +1630,16 @@ data class GuarantorAccountTemplateDto(
 ```
 Server template for a guarantor account: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:188</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:218</code></summary>
 
 ```kotlin
             loanId: Int,
             clientId: Int,
         ): GuarantorAccountTemplateDto = unused()
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
-        override suspend fun calculateLoanSchedule(loansPayload: LoansPayload?): RepaymentSchedule = unused()
         override suspend fun getLoansAccountTemplate(clientId: Int, productId: Int): LoanTemplate = unused()
         override suspend fun getLoanTransactionTemplate(
+            loanId: Int,
 ```
 
 </details>
@@ -1573,7 +1656,7 @@ data class LoanChargeOffTemplateDto(
 ```
 Server template for a loan charge off: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:172</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:202</code></summary>
 
 ```kotlin
         override suspend fun getLoanByIdWithAllAssociations(loanId: Int): LoanWithAssociationsDto = unused()
@@ -1599,7 +1682,7 @@ data class LoanDisburseRequestDto(
 ```
 Request body for a loan disburse.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:226</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:241</code></summary>
 
 ```kotlin
 
@@ -1620,7 +1703,7 @@ data class LoanDisburseResponseDto(
 ```
 Server response to a loan disburse request.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:124</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:135</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1641,7 +1724,7 @@ data class LoanDisburseTemplateDto(
 ```
 Server template for a loan disburse: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:227</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:256</code></summary>
 
 ```kotlin
             request: AssignLoanOfficerRequestDto,
@@ -1661,7 +1744,7 @@ data class LoanOfficerOptionsTemplateDto(
 ```
 Server template for assigning a loan officer: the officers on offer.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:250</code></summary>
 
 ```kotlin
             staffInSelectedOfficeOnly: Boolean,
@@ -1687,7 +1770,7 @@ data class LoanWithAssociationsDto(
 ```
 Wire shape of a loan with associations.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:170</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:200</code></summary>
 
 ```kotlin
         }
@@ -1874,16 +1957,16 @@ data class NoteDto(
 ```
 Wire shape of a note.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:42</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:47</code></summary>
 
 ```kotlin
-        var created: Int = 0
         var updated: Int = 0
+        var listReads: Int = 0
         val notes = existing.mapIndexed { i, t -> NoteDto(id = i.toLong(), note = t) }.toMutableList()
 
-        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long) = notes.toList()
-
-        override suspend fun addNewNote(
+        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long): List<NoteDto> {
+            listReads++
+            return notes.toList()
 ```
 
 </details>
@@ -1905,12 +1988,12 @@ data class LoansPayload(
 ```
 Created by nellyk on 2/20/2016.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:248</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:261</code></summary>
 
 ```kotlin
- * them, and the original's `addLoanAccountScreen` left its datatable callback commented out.
+ * [withDatatables] is false for the schedule preview, which takes the loan terms only.
  */
-private fun LoanApplicationInput.toPayload() = LoansPayload(
+private fun LoanApplicationInput.toPayload(withDatatables: Boolean = true) = LoansPayload(
     clientId = clientId,
     productId = productId,
     loanType = loanType,
@@ -2022,16 +2105,16 @@ interface NoteApi
 ```
 Fineract endpoints for note.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:55</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/note/impl/NoteCommandRepositoryImpl.kt:56</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = NoteCommandRepository::class)
 internal class NoteCommandRepositoryImpl(
     private val noteApi: NoteApi,
     private val gateway: MutationGateway,
+    private val networkMonitor: NetworkMonitor,
     @FromStore(AppStoreIds.Notes) private val notesStore: Store<NoteKey, List<Note>>,
     @FromStore(AppStoreIds.NoteItem) private val itemStore: MutableStore<NoteItemKey, Note>,
-) : NoteCommandRepository {
 ```
 
 </details>
@@ -2049,16 +2132,16 @@ data class NoteDto(
 ```
 Data Transfer Object (DTO) representing a Note returned by the API. This model is used in the network layer to deserialize note-related responses. It may represent a single note or be part of a list of notes.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:42</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt:47</code></summary>
 
 ```kotlin
-        var created: Int = 0
         var updated: Int = 0
+        var listReads: Int = 0
         val notes = existing.mapIndexed { i, t -> NoteDto(id = i.toLong(), note = t) }.toMutableList()
 
-        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long) = notes.toList()
-
-        override suspend fun addNewNote(
+        override suspend fun retrieveListNotes(resourceType: String, resourceId: Long): List<NoteDto> {
+            listReads++
+            return notes.toList()
 ```
 
 </details>
@@ -2082,7 +2165,7 @@ interface NotificationApi
 ```
 Fineract's in-app notifications — what the top bar's bell opens. No original: the app being ported had none.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/notification/impl/NotificationRepositoryImpl.kt:32</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/notification/impl/NotificationRepositoryImpl.kt:43</code></summary>
 
 ```kotlin
 @RepositoryBinding(binds = NotificationRepository::class)
@@ -2090,6 +2173,7 @@ internal class NotificationRepositoryImpl(
     private val notificationApi: NotificationApi,
     private val gateway: MutationGateway,
     @FromStore(AppStoreIds.Notifications) private val store: Store<Unit, List<AppNotification>>,
+    @FromStore(AppStoreIds.NotificationsLocal) private val localStore: MutableStore<Unit, List<AppNotification>>,
 ) : NotificationRepository {
 ```
 
@@ -2105,16 +2189,16 @@ data class NotificationPageDto(val totalFilteredRecords: Int = 0, val pageItems:
 ```
 `GET notifications` — one page; Fineract returns only unread rows unless `isRead=true`.
 
-<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/notification/api/NotificationApi.kt:30</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/notification/NotificationRepositoryTest.kt:60</code></summary>
 
 ```kotlin
-        @Query("orderBy") orderBy: String = "id",
-        @Query("sortOrder") sortOrder: String = "DESC",
-    ): NotificationPageDto
+            orderBy: String,
+            sortOrder: String,
+        ) = NotificationPageDto(pageItems = server.filter { it.isRead == isRead })
 
-    /** Marks every notification of the signed-in user read. Fineract answers with an empty body. */
-    @PUT("notifications")
-    suspend fun markAllRead()
+        override suspend fun markAllRead() {
+            markRefused?.let { throw it }
+            marked++
 ```
 
 </details>
@@ -2124,16 +2208,16 @@ data class NotificationDto(
 ```
 A Fineract notification: `objectType` / `objectId` name the record it is about (`loan` 1439).
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/notification/NotificationStores.kt:41</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/notification/NotificationRepositoryTest.kt:46</code></summary>
 
 ```kotlin
-        val unread = notificationApi.getNotifications(isRead = false, limit = UNREAD_CAP).pageItems
-        val read = notificationApi.getNotifications(isRead = true, limit = READ_HISTORY).pageItems
-        (unread + read).distinctBy { it.id }.map(NotificationDto::toModel)
-    },
-)
 
-internal fun NotificationDto.toModel() = AppNotification(
+    private var server = listOf(
+        NotificationDto(id = 1, objectType = "loan", objectId = 10, content = "Loan approved"),
+        NotificationDto(id = 2, objectType = "client", objectId = 20, content = "Client activated"),
+        NotificationDto(id = 3, objectType = "loan", objectId = 11, content = "Repayment", isRead = true),
+    )
+    private var markRefused: Throwable? = null
 ```
 
 </details>
@@ -2221,16 +2305,16 @@ interface RunReportsApi
 ```
 Created by Rajan Maurya on 05/02/17.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/report/ReportKeyedReadStores.kt:84</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/dashboard/PortfolioKey.kt:39</code></summary>
 
 ```kotlin
-@CacheKey(fn = "forKey", key = "reportGetReportFullParameterList:{key}", params = ["key:String"])
-fun provideGetReportFullParameterListStore(
+@CacheKey(fn = "forKey", key = "dashboardPortfolio:{key}", params = ["key:String"])
+fun provideDashboardPortfolioStore(
     runReportsApi: RunReportsApi,
     cache: ApiResponseCacheDao,
-): Store<GetReportFullParameterListKey, FullParameterListResponse> = cachedRead(
+): Store<PortfolioKey, List<PortfolioBook>> = cachedRead(
     dao = cache,
-    keyOf = { key -> AppCacheKeys.ReportGetReportFullParameterList.forKey("${key.reportName}:${key.parameterType}") },
+    keyOf = { key -> AppCacheKeys.DashboardPortfolio.forKey(key.cacheId()) },
 ```
 
 </details>
@@ -2391,16 +2475,16 @@ interface SearchApi
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/search/SearchKeyedReadStores.kt:30</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/search/GlobalSearchStore.kt:56</code></summary>
 
 ```kotlin
-@CacheKey(fn = "forKey", key = "searchSearchResources:{key}", params = ["key:String"])
-fun provideSearchResourcesStore(
+@CacheKey(fn = "forKey", key = "globalSearch:{key}", params = ["key:String"])
+fun provideGlobalSearchStore(
     searchApi: SearchApi,
     cache: ApiResponseCacheDao,
-): Store<SearchResourcesKey, List<SearchedEntity>> = cachedRead(
-    dao = cache,
-    keyOf = { key -> AppCacheKeys.SearchSearchResources.forKey("${key.query}:${key.resource}:${key.exactMatch}") },
+    centres: CenterDao,
+): Store<GlobalSearchKey, List<SearchHit>> = globalSearchStore(
+    fetch = { key ->
 ```
 
 </details>
@@ -2414,7 +2498,7 @@ object AppServerConfig
 ```
 The server the app ships pointed at, as the server-config SCREEN describes one — DERIVED from the generated `mifos` access point, never written a second time.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:38</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:46</code></summary>
 
 ```kotlin
 ) : ServerConfigRepository {
@@ -2475,6 +2559,26 @@ The list that ships in the app — also the fallback a remote loader must use.
             bundled,
             provideServerInstancesStore(
                 FakeServerInstanceApi(remoteRows, isConfigured = false),
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/server/ServerProbe.kt`
+
+```kotlin
+class ServerProbe(private val client: HttpClient)
+```
+Test connection (D2a, api.yaml#testConnection): does a Mifos X server answer at this address, and does it know this tenant?
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/impl/ServerConfigRepositoryImpl.kt:43</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.ServerInstances) private val instancesStore: Store<Unit, List<ServerInstance>>,
+    private val ownServerDao: OwnServerDao,
+    private val probe: ServerProbe,
+) : ServerConfigRepository {
+
+    override val defaultConfig: ServerConfig = AppServerConfig.DEFAULT
 ```
 
 </details>
@@ -2546,5 +2650,5 @@ Created by Nasim Banu on 28,January,2016.
 
 ---
 
-_129 type(s), 200 function(s)/property(ies); 307 carry KDoc at source; 2 authored example(s); 97 live call site(s)._
+_134 type(s), 204 function(s)/property(ies); 316 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
 <!-- api-docs:end -->

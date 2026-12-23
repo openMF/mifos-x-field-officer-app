@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATASTORE.md`
-> **Measured:** 11 Kotlin files, 3 test files
+> **Measured:** 19 Kotlin files, 6 test files
 
 ## Principal types
 
-`AppReviewPromptState`, `AppReviewPromptStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `OfflineSyncSettingsStore`, `SettingsAppReviewPromptStore`, `SettingsOfflineSyncSettingsStore`, `UserPreferencesRepository`, `UserPreferencesRepositoryImpl`
+`AppLockStore`, `AppReviewPromptState`, `AppReviewPromptStore`, `CollectionLogStore`, `DocumentListPreferencesStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `LastSentStore`, `OfflineSyncSettingsStore`, `RecentSearchStore`, `SettingsAppLockStore`, `SettingsAppReviewPromptStore`, `SettingsCollectionLogStore`, `SettingsDocumentListPreferencesStore`  …and 5 more
 
 <!-- scaffold:end -->
 
@@ -14,11 +14,104 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/datastore sha=10286267122fabcc0facd53f904c960d3111186e -->
+<!-- api-docs:begin module=core/datastore sha=3a4570fda318e4ed08632105c2e30390ce19c1b4 -->
 ## API reference
 
-_Generated from `core/datastore` at tree `10286267122f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/datastore` at tree `3a4570fda318` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/applock/AppLockStore.kt`
+
+```kotlin
+interface AppLockStore
+```
+_No KDoc at source._
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockRepository.kt:42</code></summary>
+
+```kotlin
+ */
+class AppLockRepository(
+    private val store: AppLockStore,
+    private val hasher: PasscodeHasher,
+) {
+    /** The current settings. */
+    val settings: StateFlow<AppLockSettings> = store.settings
+```
+
+</details>
+
+- `val settings: StateFlow<AppLockSettings>` — The current settings.
+- `fun passcode(): PasscodeRecord?` — The stored passcode, or null when none is set.
+- `fun setPasscode(record: PasscodeRecord, length: Int)` — Store `record` and the passcode's `length` (digits), so unlock knows it before a digit is typed.
+- `fun setBiometricEnabled(enabled: Boolean)` — Turns biometric unlock on or off.
+- `fun setAutoLock(timer: AutoLockTimer)` — Stores the auto-lock timer.
+- `fun setFailedAttempts(count: Int)` — Stores the wrong-passcode count, so closing the app does not reset it.
+- `fun clear()` — Forgets everything that belongs to the signed-in officer. The timer stays.
+
+```kotlin
+class SettingsAppLockStore(
+```
+`Settings`-backed: the same plain and encrypted stores as the other preferences.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonTest/kotlin/kpt/feature/applock/ui/AppLockViewModelTest.kt:88</code></summary>
+
+```kotlin
+    private val secure = MapSettings()
+    private val repository = AppLockRepository(
+        SettingsAppLockStore(plain, secure),
+        PasscodeHasher(randomBytes = Random.Default::nextBytes, iterations = 2),
+    )
+    private val signedIn = MutableStateFlow(true)
+    private val gate by lazy { AppLockGate(repository, signedIn, gateScope) }
+```
+
+</details>
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/collect/CollectionLogStore.kt`
+
+```kotlin
+interface CollectionLogStore
+```
+What this phone collected per day (FR-COL-01: Collected · Partly · N of M visited). The server's sheet stops listing a loan once it is paid, so the Today list reads who was visited, and for how much, from here.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/impl/CollectionSheetCommandRepositoryImpl.kt:74</code></summary>
+
+```kotlin
+    private val groupStore: Store<GeneratedSheetKey, CollectionSheetResponse>,
+    private val sheets: CollectionSheetRepository,
+    private val log: CollectionLogStore,
+) : CollectionSheetCommandRepository {
+
+    /** Bumped after every send, so [visitsOn] re-reads the day's record. */
+    private val logChanges = MutableStateFlow(0)
+```
+
+</details>
+
+- `fun visits(date: String): List<RunRepayment>` — The visits sent for `date` (`yyyy-MM-dd`): one entry per loan, amount 0 for Not paid.
+- `fun add(date: String, visits: List<RunRepayment>)` — Adds `visits` to `date`'s record and forgets days older than the last `KEEP_DAYS` recorded.
+- `fun clear()` — Forgets every day — on sign-out, so the next officer starts clean.
+- `const val KEEP_DAYS = 14` — Days of records kept.
+
+```kotlin
+class SettingsCollectionLogStore(private val plainSettings: Settings) : CollectionLogStore
+```
+`Settings`-backed: one JSON key per day, plus an index of the days kept.
+
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:62</code></summary>
+
+```kotlin
+    }
+    single<RecentSearchStore> { SettingsRecentSearchStore(plainSettings = get<Settings>(named("plain"))) }
+    single<CollectionLogStore> { SettingsCollectionLogStore(plainSettings = get<Settings>(named("plain"))) }
+    single<DocumentListPreferencesStore> {
+        SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
+    }
+}
+```
+
+</details>
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt`
 
@@ -48,6 +141,90 @@ val ForkDatastoreModule = module
 ```
 THE FORK'S datastore DI seam. Empty on the neutral template — this is yours to fill. `DatastoreModule` beside it is `owner: template` and FULL-COPIES on a sync, so a binding added there is replaced on the next adopt.
 
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/documents/DocumentListPreferencesStore.kt`
+
+```kotlin
+interface DocumentListPreferencesStore
+```
+_No KDoc at source._
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/document/impl/DocumentPreferencesRepositoryImpl.kt:21</code></summary>
+
+```kotlin
+@RepositoryBinding(binds = DocumentPreferencesRepository::class)
+internal class DocumentPreferencesRepositoryImpl(
+    private val store: DocumentListPreferencesStore,
+) : DocumentPreferencesRepository {
+    override val listPreferences: StateFlow<DocumentListPreferences> = store.preferences
+
+    override fun update(preferences: DocumentListPreferences) = store.update(preferences)
+```
+
+</details>
+
+- `val preferences: StateFlow<DocumentListPreferences>` — The stored preferences.
+- `fun update(preferences: DocumentListPreferences)` — Stores `preferences`.
+
+```kotlin
+class SettingsDocumentListPreferencesStore(private val plainSettings: Settings) : DocumentListPreferencesStore
+```
+`Settings`-backed, on the same plain store as the other device preferences.
+
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:64</code></summary>
+
+```kotlin
+    single<CollectionLogStore> { SettingsCollectionLogStore(plainSettings = get<Settings>(named("plain"))) }
+    single<DocumentListPreferencesStore> {
+        SettingsDocumentListPreferencesStore(plainSettings = get<Settings>(named("plain")))
+    }
+}
+```
+
+</details>
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/offline/LastSentStore.kt`
+
+```kotlin
+interface LastSentStore
+```
+When this phone last had nothing left to send (D6 "Last sent 10:42"). The outbox does not keep sent rows in its live feed, so the time is recorded here by the app-wide tracker the moment the outbox empties after a send.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/LastSentTracker.kt:36</code></summary>
+
+```kotlin
+    private val scope: CoroutineScope,
+    private val inventory: DraftInventory,
+    private val store: LastSentStore,
+    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+) {
+    /** The last time a change was sent, epoch millis; null before the first send. */
+    val lastSentAtMs: StateFlow<Long?> get() = store.lastSentAtMs
+```
+
+</details>
+
+- `val lastSentAtMs: StateFlow<Long?>` — The last time the outbox emptied after a send, epoch millis; null until the first send.
+- `fun record(atMs: Long)` — Records `atMs` as the last time everything was sent.
+
+```kotlin
+class SettingsLastSentStore(private val plainSettings: Settings) : LastSentStore
+```
+`LastSentStore` on multiplatform-settings, like `SettingsOfflineSyncSettingsStore`.
+
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/ForkDatastoreModule.kt:54</code></summary>
+
+```kotlin
+    }
+    single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
+    single<LastSentStore> { SettingsLastSentStore(plainSettings = get<Settings>(named("plain"))) }
+    single<AppLockStore> {
+        SettingsAppLockStore(
+            plainSettings = get<Settings>(named("plain")),
+            secureSettings = get<Settings>(named("secure")),
+```
+
+</details>
+
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/offline/OfflineSyncSettingsStore.kt`
 
 ```kotlin
@@ -55,14 +232,14 @@ interface OfflineSyncSettingsStore
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:48</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/offline/impl/OfflineSyncRepositoryImpl.kt:67</code></summary>
 
 ```kotlin
     private val engine: OfflineSyncEngine,
     private val scheduler: OfflineSyncScheduler,
     private val settingsStore: OfflineSyncSettingsStore,
     private val preferences: ForkPreferencesRepository,
-    private val nowMs: () -> Long,
+    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : OfflineSyncRepository {
 ```
 
@@ -76,7 +253,7 @@ class SettingsOfflineSyncSettingsStore(private val plainSettings: Settings) : Of
 ```
 `Settings`-backed, on the same plain store as the other device preferences.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:156</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/offline/OfflineSyncRepositoryTest.kt:168</code></summary>
 
 ```kotlin
         engine = engine,
@@ -144,16 +321,16 @@ interface ForkPreferencesRepository : UserPreferencesRepository
 ```
 The fork's preference surface: everything the framework has no concept of. Inheritance is the contract — a framework preference cannot be dropped without a compile error, and anything declared here is additive.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileViewModel.kt:50</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/access/impl/AccessControlImpl.kt:29</code></summary>
 
 ```kotlin
-@OptIn(ExperimentalCoroutinesApi::class)
-class ProfileViewModel(
-    project: ForkPreferencesRepository,
-    serverConfigs: ServerConfigRepository,
-    dashboard: DashboardRepository,
-    staff: StaffRepository,
-    network: NetworkMonitor,
+@RepositoryBinding(binds = AccessControl::class)
+internal class AccessControlImpl(
+    preferences: ForkPreferencesRepository,
+    dispatchers: DispatcherManager,
+) : AccessControl {
+
+    override val access: StateFlow<Access> = preferences.fineractUser
 ```
 
 </details>
@@ -162,6 +339,8 @@ class ProfileViewModel(
 - `val authHeader: String` — `Basic <key>` for the current `fineractUser`, or empty when signed out. Derived rather than stored: Fineract returns the encoded key as part of authentication, so a second copy in preferences could disagree with the user record it came from.
 - `suspend fun updateFineractUser(user: User)` — Stores the signed-in Fineract user.
 - `suspend fun clearFineractUser()` — Sign out of Fineract, leaving device preferences (theme, language) intact.
+- `val localDataOwner: String?` — Whose data the device holds — server, tenant and username — or null when it holds none.
+- `suspend fun setLocalDataOwner(owner: String?)` — Records `localDataOwner`; null once the device's data is gone.
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/prefs/ForkPreferencesRepositoryImpl.kt`
 
@@ -170,7 +349,7 @@ class ForkPreferencesRepositoryImpl(
 ```
 Fork preferences, delegating every framework preference to the template's implementation. The keys are namespaced `fineract.*` per the seam's contract, so a future framework preference cannot collide with one of these.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:103</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/access/AccessControlTest.kt:43</code></summary>
 
 ```kotlin
         val plain = MapSettings()
@@ -191,16 +370,16 @@ interface UserPreferencesRepository
 ```
 Repository interface for managing user preferences with reactive capabilities. This interface provides reactive access to user preferences including theme settings, dark mode configuration, and dynamic color preferences.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:50</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt:52</code></summary>
 
 ```kotlin
-    // Binds the read PORT declared by core/store — core/store cannot depend on core/datastore,
-    // so this module (which owns UserPreferencesRepository) supplies the preferences flow.
-    single<UserDataSource> { UserDataSource { get<UserPreferencesRepository>().userData } }
-    // Framework FetchedAtRepository — durable lastFetchedAt persistence backing
-    // DataFreshnessIndicator timestamps. Room-only by design (no in-memory fallback).
-
-    // Framework DraftDao — backing store for SubmitOutbox / DraftSubmitHandler
+    @FromQualifier(COLLECTION_RUN_OUTBOX_QUALIFIER) outbox: SubmitOutbox<CollectionRunDraft>,
+    networkMonitor: NetworkMonitor,
+    userPreferences: UserPreferencesRepository,
+    commands: CollectionSheetCommandRepository,
+): OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult> =
+    OfflineSubmitSyncer<CollectionRunDraft, CollectionRunResult>(
+        scope = scope,
 ```
 
 </details>
@@ -228,7 +407,7 @@ class UserPreferencesRepositoryImpl(
 ```
 Splits user data storage between plain (UI preferences) and secure (credentials/auth state) Settings backends.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:104</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/access/AccessControlTest.kt:44</code></summary>
 
 ```kotlin
         val secure = MapSettings()
@@ -237,12 +416,55 @@ Splits user data storage between plain (UI preferences) and secure (credentials/
             plainSettings = plain,
             secureSettings = secure,
             dispatcher = dispatchers,
-        ).also { it.updateFineractUser(session) }
+        )
+```
+
+</details>
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/search/RecentSearchStore.kt`
+
+```kotlin
+interface RecentSearchStore
+```
+Global search's Recent searches (D5), kept per signed-in user so a shared device never mixes officers'.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/search/impl/RecentSearchesRepositoryImpl.kt:25</code></summary>
+
+```kotlin
+@RepositoryBinding(binds = RecentSearchesRepository::class)
+internal class RecentSearchesRepositoryImpl(
+    private val store: RecentSearchStore,
+    private val preferences: ForkPreferencesRepository,
+) : RecentSearchesRepository {
+
+    /** Bumped on every write: the store is not observable, so this is what makes [recent] re-read it. */
+```
+
+</details>
+
+- `fun queries(userId: Long, scope: String): List<String>` — The saved queries for `userId` in `scope` (where search was opened), newest first.
+- `fun setQueries(userId: Long, scope: String, queries: List<String>)` — Replaces `userId`'s saved queries in `scope` with `queries`, newest first.
+
+```kotlin
+class SettingsRecentSearchStore(private val plainSettings: Settings) : RecentSearchStore
+```
+`Settings`-backed: one plain key per user, the queries joined by a separator no one types.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/search/RecentSearchesRepositoryTest.kt:46</code></summary>
+
+```kotlin
+        )
+    }
+    private val repository = RecentSearchesRepositoryImpl(SettingsRecentSearchStore(plain), preferences)
+
+    @Test
+    fun theLastFiveDistinctQueriesNewestFirst() = runTest {
+        preferences.updateFineractUser(User(userId = 7))
 ```
 
 </details>
 
 ---
 
-_9 type(s), 24 function(s)/property(ies); 32 carry KDoc at source; 0 authored example(s); 9 live call site(s)._
+_19 type(s), 43 function(s)/property(ies); 59 carry KDoc at source; 0 authored example(s); 19 live call site(s)._
 <!-- api-docs:end -->

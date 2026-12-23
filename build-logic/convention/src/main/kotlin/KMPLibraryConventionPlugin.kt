@@ -54,6 +54,7 @@ class KMPLibraryConventionPlugin : Plugin<Project> {
 
             val baseNamespace = BASE_MODULE_NAMESPACE
             val compileSdkVersion = libs.findVersion("compileSdk").get().requiredVersion.toInt()
+            val compileSdkMinor = libs.findVersion("compileSdkMinor").get().requiredVersion.toInt()
             val minSdkVersion = libs.findVersion("minSdk").get().requiredVersion.toInt()
             // namespace is derived from BASE_MODULE_NAMESPACE + module path so all modules stay
             // in sync. The base is a fixed template constant (not a fork-editable catalog value).
@@ -80,7 +81,9 @@ class KMPLibraryConventionPlugin : Plugin<Project> {
             // set compileSdk/minSdk.
             extensions.configure<KotlinMultiplatformAndroidComponentsExtension> {
                 finalizeDsl { androidExt ->
-                    androidExt.compileSdk = compileSdkVersion
+                    androidExt.compileSdk {
+                        version = release(compileSdkVersion) { minorApiLevel = compileSdkMinor }
+                    }
                     androidExt.minSdk = minSdkVersion
                     androidExt.namespace = moduleNamespace
                     androidExt.enableCoreLibraryDesugaring = true

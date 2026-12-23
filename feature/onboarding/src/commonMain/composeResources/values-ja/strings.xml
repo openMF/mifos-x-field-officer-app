@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_onboarding_skip">スキップ</string>
+    <string name="feature_onboarding_skip_a11y">プライバシー設定へスキップ</string>
+    <string name="feature_onboarding_next">次へ</string>
+    <string name="feature_onboarding_page_of">%2$d ページ中 %1$d ページ目</string>
+    <string name="feature_onboarding_offline_title">どこでも、オフラインでも作業</string>
+    <string name="feature_onboarding_offline_body">電波のない村でも集金・登録・記録ができます。オンラインに戻るとすべて同期されます。</string>
+    <string name="feature_onboarding_privacy_title">プライバシー</string>
+    <string name="feature_onboarding_privacy_lead">アプリの改善のために共有してよい内容を選んでください。いつでも変更できます。</string>
+    <string name="feature_onboarding_analytics_label">利用状況データを共有</string>
+    <string name="feature_onboarding_analytics_body">どの画面や機能がどのくらいの頻度で使われているか。顧客名、口座番号、金額は含まれません。</string>
+    <string name="feature_onboarding_crash_label">クラッシュレポートを送信</string>
+    <string name="feature_onboarding_crash_body">アプリがクラッシュした際に、エラー内容、アプリのバージョン、端末の機種を送信し、問題の修正に役立てます。顧客データは含まれません。</string>
+    <string name="feature_onboarding_no_client_data">顧客、ローン、貯蓄に関する情報が送信されることは一切ありません。</string>
+    <string name="feature_onboarding_settings_later">この設定は後から「設定」で変更できます。</string>
+    <string name="feature_onboarding_connect_instance">Mifos インスタンスに接続</string>
+    <string name="feature_onboarding_agreement">本サービスをご利用いただくことで、%1$sおよび%2$sに同意したものとみなされます。</string>
+    <string name="feature_onboarding_terms">利用規約</string>
+    <string name="feature_onboarding_privacy_policy">プライバシーポリシー</string>
+    <string name="feature_onboarding_allow_get_started">許可して開始</string>
+    <string name="feature_onboarding_continue_without">共有せずに続行</string>
+    <string name="feature_onboarding_continue_choices">選択した内容で続行</string>
+    <string name="feature_onboarding_save_failed">選択内容を保存できませんでした。もう一度お試しください。</string>
+    <!-- D1 redesign 2026-12-07 (MIFOSAC-857) -->
+    <string name="feature_onboarding_back">戻る</string>
+    <string name="feature_onboarding_get_started">始める</string>
+    <string name="feature_onboarding_step_of">ステップ %1$d / %2$d</string>
+    <string name="feature_onboarding_powered_by">Powered by Mifos</string>
+    <string name="feature_onboarding_planned_title">1日の予定を把握</string>
+    <string name="feature_onboarding_planned_body">今日のミーティング、ルートと距離、返済期日や延滞のある人。</string>
+    <string name="feature_onboarding_capture_title">その場で記録</string>
+    <string name="feature_onboarding_capture_body">顧客の玄関先で、カメラで本人確認写真や書類を撮影できます。</string>
+    <string name="feature_onboarding_role_title">役割に必要なものだけ</string>
+    <string name="feature_onboarding_role_body">許可された操作だけが表示されます。余計なものも、邪魔なものもありません。</string>
+    <string name="feature_onboarding_permissions_title">始める前に</string>
+    <string name="feature_onboarding_perm_location">位置情報</string>
+    <string name="feature_onboarding_perm_location_reason">各ミーティングへのルートと距離を表示します。</string>
+    <string name="feature_onboarding_perm_camera">カメラ</string>
+    <string name="feature_onboarding_perm_camera_reason">本人確認写真や書類を撮影します。</string>
+    <string name="feature_onboarding_perm_notifications">通知</string>
+    <string name="feature_onboarding_perm_notifications_reason">承認と同期についてお知らせします。</string>
+    <string name="feature_onboarding_allow">許可</string>
+    <string name="feature_onboarding_allowed">許可済み</string>
+    <string name="feature_onboarding_perm_denied">許可されていません。後で設定から有効にできます。</string>
+    <string name="feature_onboarding_open_settings">設定</string>
+    <string name="feature_onboarding_permissions_later">これらは後で設定から変更できます。</string>
+    <string name="feature_onboarding_continue">続ける</string>
+    <string name="feature_onboarding_not_now">後で</string>
+    <string name="feature_onboarding_desk_glance_title">支店をひと目で</string>
+    <string name="feature_onboarding_desk_glance_body">承認、ポートフォリオ、集金を大きな画面で。</string>
+    <string name="feature_onboarding_desk_approve_title">確認と承認をもっと速く</string>
+    <string name="feature_onboarding_desk_approve_body">あなたを待っているものを、1つの受信トレイに。</string>
+    <string name="feature_onboarding_desk_offline_title">オフラインでも動作</string>
+    <string name="feature_onboarding_desk_offline_body">接続がなくても作業を続けられ、戻ったときに同期します。</string>
+    <string name="feature_onboarding_desk_notifications_reason">承認と同期について通知する</string>
+    <string name="feature_onboarding_desk_notifications_denied">許可されていません。後で 設定 › 通知 から有効にできます。</string>
+    <string name="feature_onboarding_web_browser_title">どのブラウザからでも</string>
+    <string name="feature_onboarding_web_browser_body">インストール不要。サインインしてすぐ開始。</string>
+    <string name="feature_onboarding_web_role_title">あなたの役割、あなたのツール</string>
+    <string name="feature_onboarding_web_role_body">あなたに許可された承認、顧客、レポート。</string>
+    <string name="feature_onboarding_web_app_title">現場では? アプリを使いましょう</string>
+    <string name="feature_onboarding_web_app_body">現場での集金とオフライン作業はモバイルアプリで行えます。</string>
+    <string name="feature_onboarding_get_it_on_google_play">Google Play で手に入れよう</string>
+    <string name="feature_onboarding_download_on_app_store">App Store からダウンロード</string>
+    <string name="feature_onboarding_scan_to_install">スキャンしてインストール</string>
+    <string name="feature_onboarding_scan_to_install_a11y">モバイルアプリのインストールページを開く QR コード</string>
+</resources>

@@ -11,30 +11,46 @@ package kpt.feature.checkerinbox.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import kpt.core.base.ui.nav.FeatureDestination
 import kpt.core.base.ui.nav.composableWithPushTransitions
+import kpt.core.model.access.GatedLink
+import kpt.core.ui.access.ifAllowed
 import kpt.feature.checkerinbox.ui.CheckerInboxScreen
-import kpt.feature.loan.navigation.LoanReschedulesRoute
 
 /**
  * The drawer's "Checker Inbox & Tasks" — the original's `CheckerInboxTaskScreenRoute` hub +
  * `CheckerInboxScreenRoute`.
  */
+/** The checker inbox. */
 @Serializable
-data object CheckerInboxRoute
+data class CheckerInboxRoute(
+    /** Open on the Reschedules tab (Home's Reschedules row) — when the role has that tab. */
+    val reschedules: Boolean = false,
+)
 
-/** Registers the checker inbox and its task detail in the nav graph. */
-@FeatureDestination
-fun NavGraphBuilder.checkerInboxDestinations(navController: NavController) {
-    composableWithPushTransitions<CheckerInboxRoute> {
+/**
+ * Where the checker inbox leads outside this feature — callbacks `ForkFeatureRegistry` fills, since a
+ * feature never depends on another.
+ *
+ * @property openLoanReschedules opens a loan's reschedules screen, which approves and rejects them
+ */
+data class CheckerInboxLinks(val openLoanReschedules: GatedLink<(loanId: Int) -> Unit>)
+
+/**
+ * Registers the checker inbox and its task detail in the nav graph. Not `@FeatureDestination`: it
+ * opens a loan's reschedules, so `ForkFeatureRegistry` registers it with [CheckerInboxLinks].
+ */
+fun NavGraphBuilder.checkerInboxDestinations(navController: NavController, links: CheckerInboxLinks) {
+    composableWithPushTransitions<CheckerInboxRoute> { entry ->
         CheckerInboxScreen(
+            startOnReschedules = entry.toRoute<CheckerInboxRoute>().reschedules,
             onNavigateBack = { navController.popBackStack() },
             // The loan's own reschedules screen approves and rejects — not duplicated here.
-            onOpenLoanReschedules = { loanId -> navController.navigate(LoanReschedulesRoute(loanId)) },
+            onOpenLoanReschedules = links.openLoanReschedules.ifAllowed(),
         )
     }
 }
 
 /** Opens the maker-checker inbox. */
-fun NavController.navigateToCheckerInbox() = navigate(CheckerInboxRoute)
+fun NavController.navigateToCheckerInbox(reschedules: Boolean = false) = navigate(CheckerInboxRoute(reschedules))

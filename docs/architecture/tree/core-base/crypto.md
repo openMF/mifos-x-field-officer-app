@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/crypto sha=44d6fe516bcc1b7c4046512a62486a024afca1a2 -->
+<!-- api-docs:begin module=core-base/crypto sha=3e8003b95e330dd75347f64dd012b0f4a0febbe4 -->
 ## API reference
 
-_Generated from `core-base/crypto` at tree `44d6fe516bcc` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/crypto` at tree `3e8003b95e33` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -74,16 +74,16 @@ expect class SecureRandom
 ```
 Platform-specific cryptographically secure random number generator.
 
-<details><summary>Used in the template — <code>core/database/src/androidMain/kotlin/kpt/core/database/encryption/EncryptedDatabaseModule.android.kt:61</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:70</code></summary>
 
 ```kotlin
-            databaseKeyHex(
-                stored = get<Settings>(named("secure")).getStringOrNull(DB_KEY_PREF),
-                randomBytes = { n -> ByteArray(n).also(SecureRandom()::nextBytes) },
-                persist = { get<Settings>(named("secure")).putString(DB_KEY_PREF, it) },
-            ),
-        )
-        SQLCipherLoader.load()
+    // App lock (feature appLock): the passcode + settings, and the gate the shell draws over the app.
+    single {
+        val random = get<SecureRandom>()
+        AppLockRepository(store = get<AppLockStore>(), hasher = PasscodeHasher(randomBytes = random::nextBytes))
+    }
+    single<BiometricUnlock> { DeviceBiometricUnlock(get<BiometricAuthenticator>()) }
+    single { SignOutNotice() }
 ```
 
 </details>

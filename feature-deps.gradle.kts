@@ -31,6 +31,8 @@ dependencies {
     // The codegen derives the REGISTRATION from source; it cannot derive the BUILD EDGE. Both halves
     // are required for every fork feature.
     "commonMainImplementation"(project(":feature:signin"))
+    // feature/onboarding needs no edge here: cmp-navigation/build.gradle.kts (template) depends on it directly,
+    // and RootNavScreen installs it on the root graph.
 
     // feature/client â the client vertical (S3). Registration is three steps: this build
     // edge, the settings.local include, and @FeatureDestination on the graph builder.
@@ -60,13 +62,13 @@ dependencies {
     // Same two halves as every other fork feature â this edge plus the settings.local include.
     "commonMainImplementation"(project(":feature:activate"))
 
-    // feature/document â the GENERIC document list + upload form, for any Fineract entity type.
+    // feature/documents â the GENERIC document list + upload form, for any Fineract entity type.
     // `@FeatureDestination`-annotated for the same reason activate is: group detail opens it today
     // and loan / savings will, so it has no single parent graph to nest under.
     //
     // Distinct from `feature/client/documents`, which is the CLIENT-specific list the client
     // profile opens â the original ships both and the two have different callers.
-    "commonMainImplementation"(project(":feature:document"))
+    "commonMainImplementation"(project(":feature:documents"))
 
     // feature/charge â the ONE charge module (list / detail / add / edit / delete) for clients,
     // loans and savings, keyed by `resourceType` + `resourceId`. `@FeatureDestination` for the same
@@ -101,9 +103,14 @@ dependencies {
     "commonMainImplementation"(project(":feature:collectionsheet"))
     "commonMainImplementation"(project(":feature:report"))
     "commonMainImplementation"(project(":feature:checkerinbox"))
+    // All features: the app flow — every field feature with what is available now and what is coming
+    // soon, filtered by the user's role. Links to other features arrive as AppFlow gated links.
+    "commonMainImplementation"(project(":feature:appflow"))
     // The top bar's bell → Fineract notifications (2026-10-27).
     "commonMainImplementation"(project(":feature:notification"))
     "commonMainImplementation"(project(":feature:pathtracking"))
     // Settings → Offline sync (2026-10-27).
     "commonMainImplementation"(project(":feature:offlinesync"))
+    // D3 app lock (MIFOSAC-859): the lock over the whole app (ForkAppShell.root) and Settings › Security.
+    "commonMainImplementation"(project(":feature:applock"))
 }

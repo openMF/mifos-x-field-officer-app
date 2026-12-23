@@ -9,7 +9,6 @@
  */
 package kpt.core.base.platform.intent
 
-import com.mobilebytelabs.kmptoolkit.intentlauncher.ExperimentalIntentLauncherApi
 import com.mobilebytelabs.kmptoolkit.intentlauncher.IntentResult
 
 /**
@@ -24,7 +23,6 @@ import com.mobilebytelabs.kmptoolkit.intentlauncher.IntentResult
  * Every method returns an [IntentResult] rather than Unit, because a system flow can be cancelled
  * by the user and the caller usually has to react to that.
  */
-@OptIn(ExperimentalIntentLauncherApi::class)
 interface IntentManager {
 
     /** Open this app's entry in system settings — the target for a denied-permission rationale. */

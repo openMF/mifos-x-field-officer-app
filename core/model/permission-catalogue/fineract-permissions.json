@@ -1,0 +1,4448 @@
+[
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "ACCEPTTRANSFER",
+  "code": "ACCEPTTRANSFER_CLIENT"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_CENTER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_CLIENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_GROUP"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_GSIMACCOUNT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "HOLIDAY",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_HOLIDAY"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_SHAREACCOUNT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "ACTIVATE",
+  "code": "ACTIVATE_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOANTRANSACTION",
+  "actionName": "ADJUSTBYDELTA",
+  "code": "ADJUSTBYDELTA_WORKINGCAPITALLOANTRANSACTION"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOANCHARGE",
+  "actionName": "ADJUSTMENT",
+  "code": "ADJUSTMENT_LOANCHARGE"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOANCHARGE",
+  "actionName": "ADJUSTMENT",
+  "code": "ADJUSTMENT_WORKINGCAPITALLOANCHARGE"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "ADJUSTTRANSACTION",
+  "code": "ADJUSTTRANSACTION_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "ADJUSTTRANSACTION",
+  "code": "ADJUSTTRANSACTION_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "ADJUSTTRANSACTION",
+  "code": "ADJUSTTRANSACTION_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "ADJUST",
+  "code": "ADJUST_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOANTRANSACTION",
+  "actionName": "ADJUST",
+  "code": "ADJUST_WORKINGCAPITALLOANTRANSACTION"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "ALLOCATE",
+  "code": "ALLOCATECASHIER_TELLER"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "ALLOCATECASHTOCASHIER",
+  "code": "ALLOCATECASHTOCASHIER_TELLER"
+ },
+ {
+  "grouping": "special",
+  "entityName": null,
+  "actionName": null,
+  "code": "ALL_FUNCTIONS"
+ },
+ {
+  "grouping": "special",
+  "entityName": null,
+  "actionName": null,
+  "code": "ALL_FUNCTIONS_READ"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "APPLYADDITIONALSHARES",
+  "code": "APPLYADDITIONALSHARES_SHAREACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "APPLYANNUALFEE",
+  "code": "APPLYANNUALFEE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "APPROVALUNDO",
+  "code": "APPROVALUNDO_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "APPROVALUNDO",
+  "code": "APPROVALUNDO_GSIMACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "APPROVALUNDO",
+  "code": "APPROVALUNDO_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "APPROVALUNDO",
+  "code": "APPROVALUNDO_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "APPROVALUNDO",
+  "code": "APPROVALUNDO_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "APPROVALUNDO",
+  "code": "APPROVALUNDO_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "APPROVEADDITIONALSHARES",
+  "code": "APPROVEADDITIONALSHARES_SHAREACCOUNT"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "APPROVE_DIVIDEND",
+  "code": "APPROVE_DIVIDEND_SHAREPRODUCT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "APPROVE",
+  "code": "APPROVE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GLIMLOAN",
+  "actionName": "APPROVE",
+  "code": "APPROVE_GLIMLOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "APPROVE",
+  "code": "APPROVE_GSIMACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "APPROVE",
+  "code": "APPROVE_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "APPROVE",
+  "code": "APPROVE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "loan_reschedule",
+  "entityName": "RESCHEDULELOAN",
+  "actionName": "APPROVE",
+  "code": "APPROVE_RESCHEDULELOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "APPROVE",
+  "code": "APPROVE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "APPROVE",
+  "code": "APPROVE_SHAREACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "APPROVE",
+  "code": "APPROVE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "ASSIGNROLE",
+  "code": "ASSIGNROLE_GROUP"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "ASSIGNSTAFF",
+  "code": "ASSIGNSTAFF_CLIENT"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "ASSIGNSTAFF",
+  "code": "ASSIGNSTAFF_GROUP"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "ASSOCIATECLIENTS",
+  "code": "ASSOCIATECLIENTS_GROUP"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "ASSOCIATEGROUPS",
+  "code": "ASSOCIATEGROUPS_CENTER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_ORIGINATOR",
+  "actionName": "ATTACH",
+  "code": "ATTACH_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKING_CAPITAL_LOAN_ORIGINATOR",
+  "actionName": "ATTACH",
+  "code": "ATTACH_WORKING_CAPITAL_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "BLOCKCREDIT",
+  "code": "BLOCKCREDIT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "BLOCKDEBIT",
+  "code": "BLOCKDEBIT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "BLOCK",
+  "code": "BLOCK_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "REPAYMENT_WITH_POSTDATEDCHECKS",
+  "actionName": "BOUNCE",
+  "code": "BOUNCE_REPAYMENT_WITH_POSTDATEDCHECKS"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "BULKREASSIGN",
+  "code": "BULKREASSIGN_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "BUYBACK",
+  "code": "BUYBACK_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "BUYDOWNFEEADJUSTMENT",
+  "code": "BUYDOWNFEEADJUSTMENT_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "BUYDOWNFEE",
+  "code": "BUYDOWNFEE_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "BYPASS",
+  "code": "BYPASS_LOAN_WRITE_PROTECTION"
+ },
+ {
+  "grouping": "special",
+  "entityName": null,
+  "actionName": null,
+  "code": "BYPASS_TWOFACTOR"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "CALCULATEINTEREST",
+  "code": "CALCULATEINTEREST_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "CALCULATEINTEREST",
+  "code": "CALCULATEINTEREST_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "CALCULATEINTEREST",
+  "code": "CALCULATEINTEREST_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "investor",
+  "entityName": "ASSET_OWNER_TRANSACTION",
+  "actionName": "CANCEL",
+  "code": "CANCEL_ASSET_OWNER_TRANSACTION"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CAPITALIZEDINCOMEADJUSTMENT",
+  "code": "CAPITALIZEDINCOMEADJUSTMENT_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CAPITALIZEDINCOME",
+  "code": "CAPITALIZEDINCOME_LOAN"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "USER",
+  "actionName": "CHANGEPWD",
+  "code": "CHANGEPWD_USER"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CHARGEBACK",
+  "code": "CHARGEBACK_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CHARGEOFF",
+  "code": "CHARGEOFF_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "CHARGEOFF",
+  "code": "CHARGEOFF_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CHARGEREFUND",
+  "code": "CHARGEREFUND_LOAN"
+ },
+ {
+  "grouping": "special",
+  "entityName": null,
+  "actionName": null,
+  "code": "CHECKER_SUPER_USER"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CLOSEASRESCHEDULED",
+  "code": "CLOSEASRESCHEDULED_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CENTER",
+  "actionName": "CLOSE",
+  "code": "CLOSE_CENTER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "CLOSE",
+  "code": "CLOSE_CLIENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "CLOSE",
+  "code": "CLOSE_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "CLOSE",
+  "code": "CLOSE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GROUP",
+  "actionName": "CLOSE",
+  "code": "CLOSE_GROUP"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "CLOSE",
+  "code": "CLOSE_GSIMACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CLOSE",
+  "code": "CLOSE_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "CLOSE",
+  "code": "CLOSE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "CLOSE",
+  "code": "CLOSE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "CLOSE",
+  "code": "CLOSE_SHAREACCOUNT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "CLOSE",
+  "code": "CLOSE_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "CONTRACT_TERMINATION",
+  "code": "CONTRACT_TERMINATION_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "CONTRACT_TERMINATION_UNDO",
+  "code": "CONTRACT_TERMINATION_UNDO_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "CREATESCHEDULEEXCEPTIONS",
+  "code": "CREATESCHEDULEEXCEPTIONS_LOAN"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "ACCOUNTINGRULE",
+  "actionName": "CREATE",
+  "code": "CREATE_ACCOUNTINGRULE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "ACCOUNTNUMBERFORMAT",
+  "actionName": "CREATE",
+  "code": "CREATE_ACCOUNTNUMBERFORMAT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "ACCOUNTTRANSFER",
+  "actionName": "CREATE",
+  "code": "CREATE_ACCOUNTTRANSFER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "ADDRESS",
+  "actionName": "CREATE",
+  "code": "CREATE_ADDRESS"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ADHOC",
+  "actionName": "CREATE",
+  "code": "CREATE_ADHOC"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CALENDAR",
+  "actionName": "CREATE",
+  "code": "CREATE_CALENDAR"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "CREATE",
+  "code": "CREATE_CENTER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "CHARGE",
+  "actionName": "CREATE",
+  "code": "CREATE_CHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CHARTSLAB",
+  "actionName": "CREATE",
+  "code": "CREATE_CHARTSLAB"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "CREATE",
+  "code": "CREATE_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTCHARGE",
+  "actionName": "CREATE",
+  "code": "CREATE_CLIENTCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIDENTIFIER",
+  "actionName": "CREATE",
+  "code": "CREATE_CLIENTIDENTIFIER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIMAGE",
+  "actionName": "CREATE",
+  "code": "CREATE_CLIENTIMAGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_CLIENTNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT_COLLATERAL_PRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_CLIENT_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODE",
+  "actionName": "CREATE",
+  "code": "CREATE_CODE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODEVALUE",
+  "actionName": "CREATE",
+  "code": "CREATE_CODEVALUE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL",
+  "actionName": "CREATE",
+  "code": "CREATE_COLLATERAL"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL_PRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITBUREAU_CONFIGURATION",
+  "actionName": "CREATE",
+  "code": "CREATE_CREDITBUREAU_CONFIGURATION"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITBUREAU_LOANPRODUCT_MAPPING",
+  "actionName": "CREATE",
+  "code": "CREATE_CREDITBUREAU_LOANPRODUCT_MAPPING"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "DATATABLE",
+  "actionName": "CREATE",
+  "code": "CREATE_DATATABLE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_ACTION",
+  "actionName": "CREATE",
+  "code": "CREATE_DELINQUENCY_ACTION"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_BUCKET",
+  "actionName": "CREATE",
+  "code": "CREATE_DELINQUENCY_BUCKET"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_RANGE",
+  "actionName": "CREATE",
+  "code": "CREATE_DELINQUENCY_RANGE"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "CREATE_DIVIDEND",
+  "code": "CREATE_DIVIDEND_SHAREPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "DOCUMENT",
+  "actionName": "CREATE",
+  "code": "CREATE_DOCUMENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL",
+  "actionName": "CREATE",
+  "code": "CREATE_EMAIL"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "CREATE",
+  "code": "CREATE_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "infrastructure",
+  "entityName": "ENTITYMAPPING",
+  "actionName": "CREATE",
+  "code": "CREATE_ENTITYMAPPING"
+ },
+ {
+  "grouping": "datatable",
+  "entityName": "ENTITY_DATATABLE_CHECK",
+  "actionName": "CREATE",
+  "code": "CREATE_ENTITY_DATATABLE_CHECK"
+ },
+ {
+  "grouping": "investor",
+  "entityName": "EXTERNAL_ASSET_OWNER",
+  "actionName": "CREATE",
+  "code": "CREATE_EXTERNAL_ASSET_OWNER"
+ },
+ {
+  "grouping": "loan_product_attribute",
+  "entityName": "EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE",
+  "actionName": "CREATE",
+  "code": "CREATE_EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FAMILYMEMBERS",
+  "actionName": "CREATE",
+  "code": "CREATE_FAMILYMEMBERS"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "FINANCIALACTIVITYACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_FINANCIALACTIVITYACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITPRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_FIXEDDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FLOATINGRATE",
+  "actionName": "CREATE",
+  "code": "CREATE_FLOATINGRATE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "FUND",
+  "actionName": "CREATE",
+  "code": "CREATE_FUND"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_GLACCOUNT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLCLOSURE",
+  "actionName": "CREATE",
+  "code": "CREATE_GLCLOSURE"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "CREATE",
+  "code": "CREATE_GROUP"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUPNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_GROUPNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_GSIMACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GUARANTOR",
+  "actionName": "CREATE",
+  "code": "CREATE_GUARANTOR"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "HOLIDAY",
+  "actionName": "CREATE",
+  "code": "CREATE_HOLIDAY"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "HOOK",
+  "actionName": "CREATE",
+  "code": "CREATE_HOOK"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTERESTRATECHART",
+  "actionName": "CREATE",
+  "code": "CREATE_INTERESTRATECHART"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTEREST_PAUSE",
+  "actionName": "CREATE",
+  "code": "CREATE_INTEREST_PAUSE"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERID",
+  "actionName": "CREATE",
+  "code": "CREATE_INTERID"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERQUOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_INTERQUOTE"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERREQUEST",
+  "actionName": "CREATE",
+  "code": "CREATE_INTERREQUEST"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERTRANSFER",
+  "actionName": "CREATE",
+  "code": "CREATE_INTERTRANSFER"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "JOURNALENTRY",
+  "actionName": "CREATE",
+  "code": "CREATE_JOURNALENTRY"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "CREATE",
+  "code": "CREATE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANCHARGE",
+  "actionName": "CREATE",
+  "code": "CREATE_LOANCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_LOANNOTE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "LOANPRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_LOANPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANTRANSACTIONNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_LOANTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_ORIGINATOR",
+  "actionName": "CREATE",
+  "code": "CREATE_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "LOOKUPTABLE",
+  "actionName": "CREATE",
+  "code": "CREATE_LOOKUPTABLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "MEETING",
+  "actionName": "CREATE",
+  "code": "CREATE_MEETING"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "OFFICE",
+  "actionName": "CREATE",
+  "code": "CREATE_OFFICE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "OFFICETRANSACTION",
+  "actionName": "CREATE",
+  "code": "CREATE_OFFICETRANSACTION"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "ORGANISATIONCREDITBUREAU",
+  "actionName": "CREATE",
+  "code": "CREATE_ORGANISATIONCREDITBUREAU"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PAYMENTTYPE",
+  "actionName": "CREATE",
+  "code": "CREATE_PAYMENTTYPE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PRODUCTMIX",
+  "actionName": "CREATE",
+  "code": "CREATE_PRODUCTMIX"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONCATEGORY",
+  "actionName": "CREATE",
+  "code": "CREATE_PROVISIONCATEGORY"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGCRITERIA",
+  "actionName": "CREATE",
+  "code": "CREATE_PROVISIONCRITERIA"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGENTRIES",
+  "actionName": "CREATE",
+  "code": "CREATE_PROVISIONENTRIES"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGENTRIES",
+  "actionName": "CREATE",
+  "code": "CREATE_PROVISIONJOURNALENTRIES"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "RATE",
+  "actionName": "CREATE",
+  "code": "CREATE_RATE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITPRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_RECURRINGDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "REPORT",
+  "actionName": "CREATE",
+  "code": "CREATE_REPORT"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "REPORTMAILINGJOB",
+  "actionName": "CREATE",
+  "code": "CREATE_REPORTMAILINGJOB"
+ },
+ {
+  "grouping": "loan_reschedule",
+  "entityName": "RESCHEDULELOAN",
+  "actionName": "CREATE",
+  "code": "CREATE_RESCHEDULELOAN"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "CREATE",
+  "code": "CREATE_ROLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_SAVINGNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "CREATE",
+  "code": "CREATE_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SAVINGSPRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_SAVINGSPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSTRANSACTIONNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_SAVINGSTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "SCORECARD",
+  "actionName": "CREATE",
+  "code": "CREATE_SCORECARD"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "CREATE",
+  "code": "CREATE_SHAREACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SHAREACCOUNTNOTE",
+  "actionName": "CREATE",
+  "code": "CREATE_SHAREACCOUNTNOTE"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_SHAREPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMS",
+  "actionName": "CREATE",
+  "code": "CREATE_SMS"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "CREATE",
+  "code": "CREATE_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "SSBENEFICIARYTPT",
+  "entityName": "SSBENEFICIARYTPT",
+  "actionName": "CREATE",
+  "code": "CREATE_SSBENEFICIARYTPT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "STAFF",
+  "actionName": "CREATE",
+  "code": "CREATE_STAFF"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "STAFFIMAGE",
+  "actionName": "CREATE",
+  "code": "CREATE_STAFFIMAGE"
+ },
+ {
+  "grouping": "account_transfer",
+  "entityName": "STANDINGINSTRUCTION",
+  "actionName": "CREATE",
+  "code": "CREATE_STANDINGINSTRUCTION"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "SURVEY",
+  "actionName": "CREATE",
+  "code": "CREATE_SURVEY"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TAXCOMPONENT",
+  "actionName": "CREATE",
+  "code": "CREATE_TAXCOMPONENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TAXGROUP",
+  "actionName": "CREATE",
+  "code": "CREATE_TAXGROUP"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "CREATE",
+  "code": "CREATE_TELLER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TEMPLATE",
+  "actionName": "CREATE",
+  "code": "CREATE_TEMPLATE"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "USER",
+  "actionName": "CREATE",
+  "code": "CREATE_USER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_BREACH_ACTION",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_BREACH_ACTION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_BREACH_DISABLE",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_BREACH_DISABLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_BREACH_RESET",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_BREACH_RESET"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_DELINQUENCY_ACTION",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_DELINQUENCY_ACTION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_DELINQUENCY_DISABLE",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_DELINQUENCY_DISABLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_DELINQUENCY_RESET",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_DELINQUENCY_RESET"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_NEAR_BREACH_ACTION",
+  "actionName": "CREATE",
+  "code": "CREATE_WC_NEAR_BREACH_ACTION"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALBREACH",
+  "actionName": "CREATE",
+  "code": "CREATE_WORKINGCAPITALBREACH"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "CREATE",
+  "code": "CREATE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOANCHARGE",
+  "actionName": "CREATE",
+  "code": "CREATE_WORKINGCAPITALLOANCHARGE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOANPRODUCT",
+  "actionName": "CREATE",
+  "code": "CREATE_WORKINGCAPITALLOANPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALNEARBREACH",
+  "actionName": "CREATE",
+  "code": "CREATE_WORKINGCAPITALNEARBREACH"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "CREDITBALANCEREFUND",
+  "code": "CREDITBALANCEREFUND_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "CREDITBALANCEREFUND",
+  "code": "CREDITBALANCEREFUND_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANCHARGE",
+  "actionName": "DEACTIVATEOVERDUE",
+  "code": "DEACTIVATEOVERDUE_LOANCHARGE"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "JOURNALENTRY",
+  "actionName": "DEFINEOPENINGBALANCE",
+  "code": "DEFINEOPENINGBALANCE_JOURNALENTRY"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "DELETECASHIERALLOCATION",
+  "code": "DELETECASHIERALLOCATION_TELLER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "DELETESCHEDULEEXCEPTIONS",
+  "code": "DELETESCHEDULEEXCEPTIONS_LOAN"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "ACCOUNTINGRULE",
+  "actionName": "DELETE",
+  "code": "DELETE_ACCOUNTINGRULE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "HOOK",
+  "actionName": "DELETE",
+  "code": "DELETE_ACCOUNTNUMBERFORMAT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "ADDRESS",
+  "actionName": "DELETE",
+  "code": "DELETE_ADDRESS"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ADHOC",
+  "actionName": "DELETE",
+  "code": "DELETE_ADHOC"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CALENDAR",
+  "actionName": "DELETE",
+  "code": "DELETE_CALENDAR"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "DELETE",
+  "code": "DELETE_CENTER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "CHARGE",
+  "actionName": "DELETE",
+  "code": "DELETE_CHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CHARTSLAB",
+  "actionName": "DELETE",
+  "code": "DELETE_CHARTSLAB"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "DELETE",
+  "code": "DELETE_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTCHARGE",
+  "actionName": "DELETE",
+  "code": "DELETE_CLIENTCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIDENTIFIER",
+  "actionName": "DELETE",
+  "code": "DELETE_CLIENTIDENTIFIER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIMAGE",
+  "actionName": "DELETE",
+  "code": "DELETE_CLIENTIMAGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_CLIENTNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT_COLLATERAL_PRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_CLIENT_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODE",
+  "actionName": "DELETE",
+  "code": "DELETE_CODE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODEVALUE",
+  "actionName": "DELETE",
+  "code": "DELETE_CODEVALUE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL",
+  "actionName": "DELETE",
+  "code": "DELETE_COLLATERAL"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL_PRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITREPORT",
+  "actionName": "DELETE",
+  "code": "DELETE_CREDITREPORT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "DATATABLE",
+  "actionName": "DELETE",
+  "code": "DELETE_DATATABLE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_BUCKET",
+  "actionName": "DELETE",
+  "code": "DELETE_DELINQUENCY_BUCKET"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_RANGE",
+  "actionName": "DELETE",
+  "code": "DELETE_DELINQUENCY_RANGE"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "DELETE_DIVIDEND",
+  "code": "DELETE_DIVIDEND_SHAREPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "DOCUMENT",
+  "actionName": "DELETE",
+  "code": "DELETE_DOCUMENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL",
+  "actionName": "DELETE",
+  "code": "DELETE_EMAIL"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "DELETE",
+  "code": "DELETE_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "infrastructure",
+  "entityName": "ENTITYMAPPING",
+  "actionName": "DELETE",
+  "code": "DELETE_ENTITYMAPPING"
+ },
+ {
+  "grouping": "datatable",
+  "entityName": "ENTITY_DATATABLE_CHECK",
+  "actionName": "DELETE",
+  "code": "DELETE_ENTITY_DATATABLE_CHECK"
+ },
+ {
+  "grouping": "loan_product_attribute",
+  "entityName": "EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE",
+  "actionName": "DELETE",
+  "code": "DELETE_EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FAMILYMEMBERS",
+  "actionName": "DELETE",
+  "code": "DELETE_FAMILYMEMBERS"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "FINANCIALACTIVITYACCOUNT",
+  "actionName": "DELETE",
+  "code": "DELETE_FINANCIALACTIVITYACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "DELETE",
+  "code": "DELETE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITPRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_FIXEDDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "FUND",
+  "actionName": "DELETE",
+  "code": "DELETE_FUND"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLACCOUNT",
+  "actionName": "DELETE",
+  "code": "DELETE_GLACCOUNT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLCLOSURE",
+  "actionName": "DELETE",
+  "code": "DELETE_GLCLOSURE"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "DELETE",
+  "code": "DELETE_GROUP"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUPNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_GROUPNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GUARANTOR",
+  "actionName": "DELETE",
+  "code": "DELETE_GUARANTOR"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "HOLIDAY",
+  "actionName": "DELETE",
+  "code": "DELETE_HOLIDAY"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "HOOK",
+  "actionName": "DELETE",
+  "code": "DELETE_HOOK"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTERESTRATECHART",
+  "actionName": "DELETE",
+  "code": "DELETE_INTERESTRATECHART"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTEREST_PAUSE",
+  "actionName": "DELETE",
+  "code": "DELETE_INTEREST_PAUSE"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERID",
+  "actionName": "DELETE",
+  "code": "DELETE_INTERID"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "DELETE",
+  "code": "DELETE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANCHARGE",
+  "actionName": "DELETE",
+  "code": "DELETE_LOANCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_LOANNOTE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "LOANPRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_LOANPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANTRANSACTIONNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_LOANTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_COLLATERAL_PRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_LOAN_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_ORIGINATOR",
+  "actionName": "DELETE",
+  "code": "DELETE_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "MEETING",
+  "actionName": "DELETE",
+  "code": "DELETE_MEETING"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "OFFICETRANSACTION",
+  "actionName": "DELETE",
+  "code": "DELETE_OFFICETRANSACTION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PAYMENTTYPE",
+  "actionName": "DELETE",
+  "code": "DELETE_PAYMENTTYPE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PRODUCTMIX",
+  "actionName": "DELETE",
+  "code": "DELETE_PRODUCTMIX"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONCATEGORY",
+  "actionName": "DELETE",
+  "code": "DELETE_PROVISIONCATEGORY"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGCRITERIA",
+  "actionName": "DELETE",
+  "code": "DELETE_PROVISIONCRITERIA"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "DELETE",
+  "code": "DELETE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITPRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_RECURRINGDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "REPAYMENT_WITH_POSTDATEDCHECKS",
+  "actionName": "DELETE",
+  "code": "DELETE_REPAYMENT_WITH_POSTDATEDCHECKS"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "REPORT",
+  "actionName": "DELETE",
+  "code": "DELETE_REPORT"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "REPORTMAILINGJOB",
+  "actionName": "DELETE",
+  "code": "DELETE_REPORTMAILINGJOB"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "DELETE",
+  "code": "DELETE_ROLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_SAVINGNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "DELETE",
+  "code": "DELETE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "DELETE",
+  "code": "DELETE_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SAVINGSPRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_SAVINGSPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSTRANSACTIONNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_SAVINGSTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SHAREACCOUNTNOTE",
+  "actionName": "DELETE",
+  "code": "DELETE_SHAREACCOUNTNOTE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMS",
+  "actionName": "DELETE",
+  "code": "DELETE_SMS"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "DELETE",
+  "code": "DELETE_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "SSBENEFICIARYTPT",
+  "entityName": "SSBENEFICIARYTPT",
+  "actionName": "DELETE",
+  "code": "DELETE_SSBENEFICIARYTPT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "STAFF",
+  "actionName": "DELETE",
+  "code": "DELETE_STAFF"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "STAFFIMAGE",
+  "actionName": "DELETE",
+  "code": "DELETE_STAFFIMAGE"
+ },
+ {
+  "grouping": "account_transfer",
+  "entityName": "STANDINGINSTRUCTION",
+  "actionName": "DELETE",
+  "code": "DELETE_STANDINGINSTRUCTION"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "DELETE",
+  "code": "DELETE_TELLER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TEMPLATE",
+  "actionName": "DELETE",
+  "code": "DELETE_TEMPLATE"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "USER",
+  "actionName": "DELETE",
+  "code": "DELETE_USER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALBREACH",
+  "actionName": "DELETE",
+  "code": "DELETE_WORKINGCAPITALBREACH"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "DELETE",
+  "code": "DELETE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOANPRODUCT",
+  "actionName": "DELETE",
+  "code": "DELETE_WORKINGCAPITALLOANPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALNEARBREACH",
+  "actionName": "DELETE",
+  "code": "DELETE_WORKINGCAPITALNEARBREACH"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "POCKET",
+  "actionName": "DELINK_ACCOUNT_FROM",
+  "code": "DELINK_ACCOUNT_FROM_POCKET"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "DEPOSIT",
+  "code": "DEPOSIT_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "DEPOSIT",
+  "code": "DEPOSIT_GSIMACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "DEPOSIT",
+  "code": "DEPOSIT_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "DEPOSIT",
+  "code": "DEPOSIT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "DATATABLE",
+  "actionName": "DEREGISTER",
+  "code": "DEREGISTER_DATATABLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_ORIGINATOR",
+  "actionName": "DETACH",
+  "code": "DETACH_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKING_CAPITAL_LOAN_ORIGINATOR",
+  "actionName": "DETACH",
+  "code": "DETACH_WORKING_CAPITAL_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "DISABLE",
+  "code": "DISABLE_ROLE"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "DISASSOCIATECLIENTS",
+  "code": "DISASSOCIATECLIENTS_GROUP"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "DISASSOCIATEGROUPS",
+  "code": "DISASSOCIATEGROUPS_CENTER"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "DISBURSALLASTUNDO",
+  "code": "DISBURSALLASTUNDO_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "DISBURSALUNDO",
+  "code": "DISBURSALUNDO_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "DISBURSALUNDO",
+  "code": "DISBURSALUNDO_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "DISBURSETOSAVINGS",
+  "code": "DISBURSETOSAVINGS_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "DISBURSEWITHOUTAUTODOWNPAYMENT",
+  "code": "DISBURSEWITHOUTAUTODOWNPAYMENT_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GLIMLOAN",
+  "actionName": "DISBURSE",
+  "code": "DISBURSE_GLIMLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "DISBURSE",
+  "code": "DISBURSE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "DISBURSE",
+  "code": "DISBURSE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "DISCOUNTFEEADJUSTMENT",
+  "code": "DISCOUNTFEEADJUSTMENT_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "DISCOUNTFEE",
+  "code": "DISCOUNTFEE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "DOWNPAYMENT",
+  "code": "DOWNPAYMENT_LOAN"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "ENABLE",
+  "code": "ENABLE_ROLE"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "PERIODICACCRUALACCOUNTINGFORSAVINGS",
+  "actionName": "EXECUTE",
+  "code": "EXECUTEFORSAVINGS"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "SCHEDULER",
+  "actionName": "EXECUTEJOB",
+  "code": "EXECUTEJOB_SCHEDULER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "INLINE_JOB",
+  "actionName": "EXECUTE",
+  "code": "EXECUTE_INLINE_JOB"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "PERIODICACCRUALACCOUNTING",
+  "actionName": "EXECUTE",
+  "code": "EXECUTE_PERIODICACCRUALACCOUNTING"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "FORCE_WITHDRAWAL",
+  "code": "FORCE_WITHDRAWAL_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "FORECLOSURE",
+  "code": "FORECLOSURE_LOAN"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITREPORT",
+  "actionName": "GET",
+  "code": "GET_CREDITREPORT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "GOODWILLCREDIT",
+  "code": "GOODWILLCREDIT_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "GOODWILLCREDIT",
+  "code": "GOODWILLCREDIT_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "HOLDAMOUNT",
+  "code": "HOLDAMOUNT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "INACTIVATE",
+  "code": "INACTIVATE_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "INTERESTPAYMENTWAIVER",
+  "code": "INTERESTPAYMENTWAIVER_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "INTERMEDIARYSALE",
+  "code": "INTERMEDIARYSALE_LOAN"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "TWOFACTOR_ACCESSTOKEN",
+  "actionName": "INVALIDATE",
+  "code": "INVALIDATE_TWOFACTOR_ACCESSTOKEN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "POCKET",
+  "actionName": "LINK_ACCOUNT_TO",
+  "code": "LINK_ACCOUNT_TO_POCKET"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "LOAN_WITHDRAWAL",
+  "code": "LOAN_WITHDRAWAL_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "LOAN_WITHDRAWAL_UNDO",
+  "code": "LOAN_WITHDRAWAL_UNDO_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "MANUAL_INTEREST_REFUND_TRANSACTION",
+  "code": "MANUAL_INTEREST_REFUND_TRANSACTION_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "MERCHANTISSUEDREFUND",
+  "code": "MERCHANTISSUEDREFUND_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "PAYOUTREFUND",
+  "code": "PAYOUTREFUND_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "PAYOUTREFUND",
+  "code": "PAYOUTREFUND_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTCHARGE",
+  "actionName": "PAY",
+  "code": "PAY_CLIENTCHARGE"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOANCHARGE",
+  "actionName": "PAY",
+  "code": "PAY_LOANCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "PAY",
+  "code": "PAY_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "PERMISSIONS",
+  "code": "PERMISSIONS_ROLE"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "POSTINTERESTASONDATE",
+  "code": "POSTINTERESTASONDATE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "POSTINTEREST",
+  "code": "POSTINTEREST_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "POSTINTEREST",
+  "code": "POSTINTEREST_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "POSTINTEREST",
+  "code": "POSTINTEREST_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "PREMATURECLOSE",
+  "code": "PREMATURECLOSE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "PREMATURECLOSE",
+  "code": "PREMATURECLOSE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERTRANSFER",
+  "actionName": "PREPARE",
+  "code": "PREPARE_INTERTRANSFER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "PROPOSEANDACCEPTTRANSFER",
+  "code": "PROPOSEANDACCEPTTRANSFER_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "PROPOSETRANSFER",
+  "code": "PROPOSETRANSFER_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "REACTIVATE",
+  "code": "REACTIVATE_CLIENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "REACTIVATE",
+  "code": "REACTIVATE_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "REACTIVATE",
+  "code": "REACTIVATE_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "transaction_client",
+  "entityName": "CLIENT",
+  "actionName": "READTRANSACTION",
+  "code": "READTRANSACTION_CLIENT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "ACCOUNTINGRULE",
+  "actionName": "READ",
+  "code": "READ_ACCOUNTINGRULE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "ACCOUNTNUMBERFORMAT",
+  "actionName": "READ",
+  "code": "READ_ACCOUNTNUMBERFORMAT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "ACCOUNTTRANSFER",
+  "actionName": "READ",
+  "code": "READ_ACCOUNTTRANSFER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "ADDRESS",
+  "actionName": "READ",
+  "code": "READ_ADDRESS"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ADHOC",
+  "actionName": "READ",
+  "code": "READ_ADHOC"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "AUDIT",
+  "actionName": "READ",
+  "code": "READ_AUDIT"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Clients - Email",
+  "actionName": "READ",
+  "code": "READ_Active Clients - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Group Leaders - Email",
+  "actionName": "READ",
+  "code": "READ_Active Group Leaders - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loan Clients - Email",
+  "actionName": "READ",
+  "code": "READ_Active Loan Clients - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loan Summary per Branch",
+  "actionName": "READ",
+  "code": "READ_Active Loan Summary per Branch"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans - Details",
+  "actionName": "READ",
+  "code": "READ_Active Loans - Details"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans - Summary",
+  "actionName": "READ",
+  "code": "READ_Active Loans - Summary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans Passed Final Maturity",
+  "actionName": "READ",
+  "code": "READ_Active Loans Passed Final Maturity"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans Passed Final Maturity Summary",
+  "actionName": "READ",
+  "code": "READ_Active Loans Passed Final Maturity Summary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans by Disbursal Period",
+  "actionName": "READ",
+  "code": "READ_Active Loans by Disbursal Period"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans in last installment",
+  "actionName": "READ",
+  "code": "READ_Active Loans in last installment"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Active Loans in last installment Summary",
+  "actionName": "READ",
+  "code": "READ_Active Loans in last installment Summary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Aging Detail",
+  "actionName": "READ",
+  "code": "READ_Aging Detail"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Aging Summary (Arrears in Months)",
+  "actionName": "READ",
+  "code": "READ_Aging Summary (Arrears in Months)"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Aging Summary (Arrears in Weeks)",
+  "actionName": "READ",
+  "code": "READ_Aging Summary (Arrears in Weeks)"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "BUSINESS_DATE",
+  "actionName": "READ",
+  "code": "READ_BUSINESS_DATE"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Balance Outstanding",
+  "actionName": "READ",
+  "code": "READ_Balance Outstanding"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Balance Sheet",
+  "actionName": "READ",
+  "code": "READ_Balance Sheet"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Branch Expected Cash Flow",
+  "actionName": "READ",
+  "code": "READ_Branch Expected Cash Flow"
+ },
+ {
+  "grouping": "report",
+  "entityName": "BranchManagerStats",
+  "actionName": "READ",
+  "code": "READ_BranchManagerStats"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CACHE",
+  "actionName": "READ",
+  "code": "READ_CACHE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CALENDAR",
+  "actionName": "READ",
+  "code": "READ_CALENDAR"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "READ",
+  "code": "READ_CENTER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "CHARGE",
+  "actionName": "READ",
+  "code": "READ_CHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CHARTSLAB",
+  "actionName": "READ",
+  "code": "READ_CHARTSLAB"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "READ",
+  "code": "READ_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTCHARGE",
+  "actionName": "READ",
+  "code": "READ_CLIENTCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIDENTIFIER",
+  "actionName": "READ",
+  "code": "READ_CLIENTIDENTIFIER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIMAGE",
+  "actionName": "READ",
+  "code": "READ_CLIENTIMAGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTNOTE",
+  "actionName": "READ",
+  "code": "READ_CLIENTNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT_COLLATERAL_PRODUCT",
+  "actionName": "READ",
+  "code": "READ_CLIENT_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODE",
+  "actionName": "READ",
+  "code": "READ_CODE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODEVALUE",
+  "actionName": "READ",
+  "code": "READ_CODEVALUE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL",
+  "actionName": "READ",
+  "code": "READ_COLLATERAL"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL_PRODUCT",
+  "actionName": "READ",
+  "code": "READ_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "collection_sheet",
+  "entityName": "COLLECTIONSHEET",
+  "actionName": "READ",
+  "code": "READ_COLLECTIONSHEET"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CONFIGURATION",
+  "actionName": "READ",
+  "code": "READ_CONFIGURATION"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CURRENCY",
+  "actionName": "READ",
+  "code": "READ_CURRENCY"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ChildrenStaffList",
+  "actionName": "READ",
+  "code": "READ_ChildrenStaffList"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Client Listing",
+  "actionName": "READ",
+  "code": "READ_Client Listing"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Client Loan Account Schedule",
+  "actionName": "READ",
+  "code": "READ_Client Loan Account Schedule"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Client Loans Listing",
+  "actionName": "READ",
+  "code": "READ_Client Loans Listing"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Client Saving Transactions",
+  "actionName": "READ",
+  "code": "READ_Client Saving Transactions"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Client Savings Summary",
+  "actionName": "READ",
+  "code": "READ_Client Savings Summary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ClientSummary ",
+  "actionName": "READ",
+  "code": "READ_ClientSummary "
+ },
+ {
+  "grouping": "report",
+  "entityName": "ClientTrendsByDay",
+  "actionName": "READ",
+  "code": "READ_ClientTrendsByDay"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ClientTrendsByMonth",
+  "actionName": "READ",
+  "code": "READ_ClientTrendsByMonth"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ClientTrendsByWeek",
+  "actionName": "READ",
+  "code": "READ_ClientTrendsByWeek"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Collection Report",
+  "actionName": "READ",
+  "code": "READ_Collection Report"
+ },
+ {
+  "grouping": "report",
+  "entityName": "CoordinatorStats",
+  "actionName": "READ",
+  "code": "READ_CoordinatorStats"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "DATATABLE",
+  "actionName": "READ",
+  "code": "READ_DATATABLE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_BUCKET",
+  "actionName": "READ",
+  "code": "READ_DELINQUENCY_BUCKET"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_TAGS",
+  "actionName": "READ",
+  "code": "READ_DELINQUENCY_TAGS"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "READ_DIVIDEND",
+  "code": "READ_DIVIDEND_SHAREPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "DOCUMENT",
+  "actionName": "READ",
+  "code": "READ_DOCUMENT"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Demand_Vs_Collection",
+  "actionName": "READ",
+  "code": "READ_Demand_Vs_Collection"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Disbursal Report",
+  "actionName": "READ",
+  "code": "READ_Disbursal Report"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Disbursal_Vs_Awaitingdisbursal",
+  "actionName": "READ",
+  "code": "READ_Disbursal_Vs_Awaitingdisbursal"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Dormant Prospects - Email",
+  "actionName": "READ",
+  "code": "READ_Dormant Prospects - Email"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL",
+  "actionName": "READ",
+  "code": "READ_EMAIL"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "READ",
+  "code": "READ_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CONFIGURATION",
+  "actionName": "READ",
+  "code": "READ_EMAIL_CONFIGURATION"
+ },
+ {
+  "grouping": "infrastructure",
+  "entityName": "ENTITYMAPPING",
+  "actionName": "READ",
+  "code": "READ_ENTITYMAPPING"
+ },
+ {
+  "grouping": "datatable",
+  "entityName": "ENTITY_DATATABLE_CHECK",
+  "actionName": "READ",
+  "code": "READ_ENTITY_DATATABLE_CHECK"
+ },
+ {
+  "grouping": "investor",
+  "entityName": "EXTERNAL_ASSET_OWNER",
+  "actionName": "READ",
+  "code": "READ_EXTERNAL_ASSET_OWNER"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "EXTERNAL_EVENT_CONFIGURATION",
+  "actionName": "READ",
+  "code": "READ_EXTERNAL_EVENT_CONFIGURATION"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Expected Payments By Date - Basic",
+  "actionName": "READ",
+  "code": "READ_Expected Payments By Date - Basic"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Expected Payments By Date - Formatted",
+  "actionName": "READ",
+  "code": "READ_Expected Payments By Date - Formatted"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FAMILYMEMBERS",
+  "actionName": "READ",
+  "code": "READ_FAMILYMEMBERS"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "FINANCIALACTIVITYACCOUNT",
+  "actionName": "READ",
+  "code": "READ_FINANCIALACTIVITYACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "READ",
+  "code": "READ_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "FIXEDDEPOSITPRODUCT",
+  "actionName": "READ",
+  "code": "READ_FIXEDDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FLOATINGRATE",
+  "actionName": "READ",
+  "code": "READ_FLOATINGRATE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "FUND",
+  "actionName": "READ",
+  "code": "READ_FUND"
+ },
+ {
+  "grouping": "report",
+  "entityName": "FieldAgentPrograms",
+  "actionName": "READ",
+  "code": "READ_FieldAgentPrograms"
+ },
+ {
+  "grouping": "report",
+  "entityName": "FieldAgentStats",
+  "actionName": "READ",
+  "code": "READ_FieldAgentStats"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Funds Disbursed Between Dates Summary",
+  "actionName": "READ",
+  "code": "READ_Funds Disbursed Between Dates Summary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Funds Disbursed Between Dates Summary by Office",
+  "actionName": "READ",
+  "code": "READ_Funds Disbursed Between Dates Summary by Office"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLACCOUNT",
+  "actionName": "READ",
+  "code": "READ_GLACCOUNT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLCLOSURE",
+  "actionName": "READ",
+  "code": "READ_GLCLOSURE"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "READ",
+  "code": "READ_GROUP"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUPNOTE",
+  "actionName": "READ",
+  "code": "READ_GROUPNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GUARANTOR",
+  "actionName": "READ",
+  "code": "READ_GUARANTOR"
+ },
+ {
+  "grouping": "report",
+  "entityName": "General Ledger Report",
+  "actionName": "READ",
+  "code": "READ_General Ledger Report"
+ },
+ {
+  "grouping": "report",
+  "entityName": "GroupNamesByStaff",
+  "actionName": "READ",
+  "code": "READ_GroupNamesByStaff"
+ },
+ {
+  "grouping": "report",
+  "entityName": "GroupSavingSummary",
+  "actionName": "READ",
+  "code": "READ_GroupSavingSummary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "GroupSummaryAmounts",
+  "actionName": "READ",
+  "code": "READ_GroupSummaryAmounts"
+ },
+ {
+  "grouping": "report",
+  "entityName": "GroupSummaryCounts",
+  "actionName": "READ",
+  "code": "READ_GroupSummaryCounts"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "HOLIDAY",
+  "actionName": "READ",
+  "code": "READ_HOLIDAY"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "HOOK",
+  "actionName": "READ",
+  "code": "READ_HOOK"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Happy Birthday - Email",
+  "actionName": "READ",
+  "code": "READ_Happy Birthday - Email"
+ },
+ {
+  "grouping": "infrastructure",
+  "entityName": "IMPORT",
+  "actionName": "READ",
+  "code": "READ_IMPORT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTERESTRATECHART",
+  "actionName": "READ",
+  "code": "READ_INTERESTRATECHART"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERID",
+  "actionName": "READ",
+  "code": "READ_INTERID"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERQUOTE",
+  "actionName": "READ",
+  "code": "READ_INTERQUOTE"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERREQUEST",
+  "actionName": "READ",
+  "code": "READ_INTERREQUEST"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERTRANSFER",
+  "actionName": "READ",
+  "code": "READ_INTERTRANSFER"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Income Statement",
+  "actionName": "READ",
+  "code": "READ_Income Statement"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "JOURNALENTRY",
+  "actionName": "READ",
+  "code": "READ_JOURNALENTRY"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "READ",
+  "code": "READ_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANNOTE",
+  "actionName": "READ",
+  "code": "READ_LOANNOTE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "LOANPRODUCT",
+  "actionName": "READ",
+  "code": "READ_LOANPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANTRANSACTIONNOTE",
+  "actionName": "READ",
+  "code": "READ_LOANTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_ORIGINATOR",
+  "actionName": "READ",
+  "code": "READ_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "LOOKUPTABLE",
+  "actionName": "READ",
+  "code": "READ_LOOKUPTABLE"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Account Schedule",
+  "actionName": "READ",
+  "code": "READ_Loan Account Schedule"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Approved - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Approved - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Fully Repaid - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Fully Repaid - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Payments Due (Overdue Loans) - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Payments Due (Overdue Loans) - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Payments Received (Active Loans) - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Payments Received (Active Loans) - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Payments Received (Overdue Loans)  - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Payments Received (Overdue Loans) - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Rejected - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Rejected - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan Repayment - Email",
+  "actionName": "READ",
+  "code": "READ_Loan Repayment - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loan payments due - Email",
+  "actionName": "READ",
+  "code": "READ_Loan payments due - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "LoanCyclePerProduct",
+  "actionName": "READ",
+  "code": "READ_LoanCyclePerProduct"
+ },
+ {
+  "grouping": "report",
+  "entityName": "LoanTrendsByDay",
+  "actionName": "READ",
+  "code": "READ_LoanTrendsByDay"
+ },
+ {
+  "grouping": "report",
+  "entityName": "LoanTrendsByMonth",
+  "actionName": "READ",
+  "code": "READ_LoanTrendsByMonth"
+ },
+ {
+  "grouping": "report",
+  "entityName": "LoanTrendsByWeek",
+  "actionName": "READ",
+  "code": "READ_LoanTrendsByWeek"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans Awaiting Disbursal",
+  "actionName": "READ",
+  "code": "READ_Loans Awaiting Disbursal"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans Awaiting Disbursal Summary",
+  "actionName": "READ",
+  "code": "READ_Loans Awaiting Disbursal Summary"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans Awaiting Disbursal Summary by Month",
+  "actionName": "READ",
+  "code": "READ_Loans Awaiting Disbursal Summary by Month"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans Outstanding after final instalment date - Email",
+  "actionName": "READ",
+  "code": "READ_Loans Outstanding after final instalment date - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans Pending Approval",
+  "actionName": "READ",
+  "code": "READ_Loans Pending Approval"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans disbursed to clients - Email",
+  "actionName": "READ",
+  "code": "READ_Loans disbursed to clients - Email"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Loans in arrears - Email",
+  "actionName": "READ",
+  "code": "READ_Loans in arrears - Email"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "MEETING",
+  "actionName": "READ",
+  "code": "READ_MEETING"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "OFFICE",
+  "actionName": "READ",
+  "code": "READ_OFFICE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "OFFICETRANSACTION",
+  "actionName": "READ",
+  "code": "READ_OFFICETRANSACTION"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Obligation Met Loans Details",
+  "actionName": "READ",
+  "code": "READ_Obligation Met Loans Details"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Obligation Met Loans Summary",
+  "actionName": "READ",
+  "code": "READ_Obligation Met Loans Summary"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "PASSWORD_PREFERENCES",
+  "actionName": "READ",
+  "code": "READ_PASSWORD_PREFERENCES"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PAYMENTTYPE",
+  "actionName": "READ",
+  "code": "READ_PAYMENTTYPE"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "PERMISSION",
+  "actionName": "READ",
+  "code": "READ_PERMISSION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PRODUCTMIX",
+  "actionName": "READ",
+  "code": "READ_PRODUCTMIX"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONCATEGORY",
+  "actionName": "READ",
+  "code": "READ_PROVISIONCATEGORY"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGCRITERIA",
+  "actionName": "READ",
+  "code": "READ_PROVISIONCRITERIA"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGENTRIES",
+  "actionName": "READ",
+  "code": "READ_PROVISIONENTRIES"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Portfolio at Risk",
+  "actionName": "READ",
+  "code": "READ_Portfolio at Risk"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Portfolio at Risk by Branch",
+  "actionName": "READ",
+  "code": "READ_Portfolio at Risk by Branch"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ProgramDetails",
+  "actionName": "READ",
+  "code": "READ_ProgramDetails"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ProgramDirectorStats",
+  "actionName": "READ",
+  "code": "READ_ProgramDirectorStats"
+ },
+ {
+  "grouping": "report",
+  "entityName": "ProgramStats",
+  "actionName": "READ",
+  "code": "READ_ProgramStats"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Prospective Clients - Email",
+  "actionName": "READ",
+  "code": "READ_Prospective Clients - Email"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "RATE",
+  "actionName": "CREATE",
+  "code": "READ_RATE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "READ",
+  "code": "READ_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "RECURRINGDEPOSITPRODUCT",
+  "actionName": "READ",
+  "code": "READ_RECURRINGDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "REPORT",
+  "actionName": "READ",
+  "code": "READ_REPORT"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "REPORTMAILINGJOB",
+  "actionName": "READ",
+  "code": "READ_REPORTMAILINGJOB"
+ },
+ {
+  "grouping": "loan_reschedule",
+  "entityName": "RESCHEDULELOAN",
+  "actionName": "READ",
+  "code": "READ_RESCHEDULELOAN"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "READ",
+  "code": "READ_ROLE"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Rescheduled Loans",
+  "actionName": "READ",
+  "code": "READ_Rescheduled Loans"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGNOTE",
+  "actionName": "READ",
+  "code": "READ_SAVINGNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "READ",
+  "code": "READ_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "READ",
+  "code": "READ_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SAVINGSPRODUCT",
+  "actionName": "READ",
+  "code": "READ_SAVINGSPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSTRANSACTIONNOTE",
+  "actionName": "READ",
+  "code": "READ_SAVINGSTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "SCHEDULER",
+  "actionName": "READ",
+  "code": "READ_SCHEDULER"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "SCORECARD",
+  "actionName": "READ",
+  "code": "READ_SCORECARD"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "READ",
+  "code": "READ_SHAREACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SHAREACCOUNTNOTE",
+  "actionName": "READ",
+  "code": "READ_SHAREACCOUNTNOTE"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "READ",
+  "code": "READ_SHAREPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMS",
+  "actionName": "READ",
+  "code": "READ_SMS"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "READ",
+  "code": "READ_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "SSBENEFICIARYTPT",
+  "entityName": "SSBENEFICIARYTPT",
+  "actionName": "READ",
+  "code": "READ_SSBENEFICIARYTPT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "STAFF",
+  "actionName": "READ",
+  "code": "READ_STAFF"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "STAFFIMAGE",
+  "actionName": "READ",
+  "code": "READ_STAFFIMAGE"
+ },
+ {
+  "grouping": "account_transfer",
+  "entityName": "STANDINGINSTRUCTION",
+  "actionName": "READ",
+  "code": "READ_STANDINGINSTRUCTION"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "SURVEY",
+  "actionName": "READ",
+  "code": "READ_SURVEY"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Savings Transactions",
+  "actionName": "READ",
+  "code": "READ_Savings Transactions"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TAXCOMPONENT",
+  "actionName": "READ",
+  "code": "READ_TAXCOMPONENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TAXGROUP",
+  "actionName": "READ",
+  "code": "READ_TAXGROUP"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "READ",
+  "code": "READ_TELLER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TEMPLATE",
+  "actionName": "READ",
+  "code": "READ_TEMPLATE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "TWOFACTOR_CONFIGURATION",
+  "actionName": "READ",
+  "code": "READ_TWOFACTOR_CONFIGURATION"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Trial Balance",
+  "actionName": "READ",
+  "code": "READ_Trial Balance"
+ },
+ {
+  "grouping": "report",
+  "entityName": "TxnRunningBalances",
+  "actionName": "READ",
+  "code": "READ_TxnRunningBalances"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "USER",
+  "actionName": "READ",
+  "code": "READ_USER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_BREACH_ACTION",
+  "actionName": "READ",
+  "code": "READ_WC_BREACH_ACTION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_DELINQUENCY_ACTION",
+  "actionName": "READ",
+  "code": "READ_WC_DELINQUENCY_ACTION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WC_NEAR_BREACH_ACTION",
+  "actionName": "READ",
+  "code": "READ_WC_NEAR_BREACH_ACTION"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALBREACH",
+  "actionName": "READ",
+  "code": "READ_WORKINGCAPITALBREACH"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "READ",
+  "code": "READ_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOANPRODUCT",
+  "actionName": "READ",
+  "code": "READ_WORKINGCAPITALLOANPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALNEARBREACH",
+  "actionName": "READ",
+  "code": "READ_WORKINGCAPITALNEARBREACH"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGDAYS",
+  "actionName": "READ",
+  "code": "READ_WORKINGDAYS"
+ },
+ {
+  "grouping": "report",
+  "entityName": "Written-Off Loans",
+  "actionName": "READ",
+  "code": "READ_Written-Off Loans"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "REAGE",
+  "code": "REAGE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "REAMORTIZE",
+  "code": "REAMORTIZE_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "RECALCULATE",
+  "code": "RECALCULATE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "RECOVERGUARANTEES",
+  "code": "RECOVERGUARANTEES_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "RECOVERYPAYMENT",
+  "code": "RECOVERYPAYMENT_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "RECOVERYPAYMENT",
+  "code": "RECOVERYPAYMENT_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGENTRIES",
+  "actionName": "RECREATE",
+  "code": "RECREATE_PROVISIONENTRIES"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "REDEEMSHARES",
+  "code": "REDEEMSHARES_SHAREACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "REFUNDBYCASH",
+  "code": "REFUNDBYCASH_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "ACCOUNTTRANSFER",
+  "actionName": "REFUNDBYTRANSFER",
+  "code": "REFUNDBYTRANSFER_ACCOUNTTRANSFER"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "DATATABLE",
+  "actionName": "REGISTER",
+  "code": "REGISTER_DATATABLE"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "survey",
+  "actionName": "CREATE",
+  "code": "REGISTER_SURVEY"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "REJECTADDITIONALSHARES",
+  "code": "REJECTADDITIONALSHARES_SHAREACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "REJECTTRANSFER",
+  "code": "REJECTTRANSFER_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "REJECT",
+  "code": "REJECT_CLIENT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "REJECT",
+  "code": "REJECT_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GLIMLOAN",
+  "actionName": "REJECT",
+  "code": "REJECT_GLIMLOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "REJECT",
+  "code": "REJECT_GSIMACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "REJECT",
+  "code": "REJECT_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "REJECT",
+  "code": "REJECT_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "loan_reschedule",
+  "entityName": "RESCHEDULELOAN",
+  "actionName": "REJECT",
+  "code": "REJECT_RESCHEDULELOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "REJECT",
+  "code": "REJECT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "REJECT",
+  "code": "REJECT_SHAREACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "REJECT",
+  "code": "REJECT_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "RELEASEAMOUNT",
+  "code": "RELEASEAMOUNT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "interop",
+  "entityName": "INTERTRANSFER",
+  "actionName": "RELEASE",
+  "code": "RELEASE_INTERTRANSFER"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "REMOVELOANOFFICER",
+  "code": "REMOVELOANOFFICER_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "REMOVESAVINGSOFFICER",
+  "code": "REMOVESAVINGSOFFICER_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GLIMLOAN",
+  "actionName": "REPAYMENT",
+  "code": "REPAYMENT_GLIMLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "REPAYMENT",
+  "code": "REPAYMENT_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "REPAYMENT",
+  "code": "REPAYMENT_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "special",
+  "entityName": null,
+  "actionName": null,
+  "code": "REPORTING_SUPER_USER"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "REVERSETRANSACTION",
+  "code": "REVERSETRANSACTION_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "JOURNALENTRY",
+  "actionName": "REVERSE",
+  "code": "REVERSE_JOURNALENTRY"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "SALE",
+  "code": "SALE_LOAN"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "SAVECOLLECTIONSHEET",
+  "code": "SAVECOLLECTIONSHEET_CENTER"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "SAVECOLLECTIONSHEET",
+  "code": "SAVECOLLECTIONSHEET_GROUP"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "MEETING",
+  "actionName": "SAVEORUPDATEATTENDANCE",
+  "code": "SAVEORUPDATEATTENDANCE_MEETING"
+ },
+ {
+  "grouping": "collection_sheet",
+  "entityName": "COLLECTIONSHEET",
+  "actionName": "SAVE",
+  "code": "SAVE_COLLECTIONSHEET"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITREPORT",
+  "actionName": "SAVE",
+  "code": "SAVE_CREDITREPORT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "SETFRAUD",
+  "code": "SETFRAUD_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "SETFRAUD",
+  "code": "SETFRAUD_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "SETTLECASHFROMCASHIER",
+  "code": "SETTLECASHFROMCASHIER_TELLER"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "TRANSFERCLIENTS",
+  "code": "TRANSFERCLIENTS_GROUP"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "UNASSIGNROLE",
+  "code": "UNASSIGNROLE_GROUP"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "UNASSIGNSTAFF",
+  "code": "UNASSIGNSTAFF_CLIENT"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "UNASSIGNSTAFF",
+  "code": "UNASSIGNSTAFF_GROUP"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UNBLOCKCREDIT",
+  "code": "UNBLOCKCREDIT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UNBLOCKDEBIT",
+  "code": "UNBLOCKDEBIT_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UNBLOCK",
+  "code": "UNBLOCK_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GLIMLOAN",
+  "actionName": "UNDOAPPROVAL",
+  "code": "UNDOAPPROVAL_GLIMLOAN"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "UNDOAPPROVAL",
+  "code": "UNDOAPPROVAL_SHAREACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "UNDOCHARGEOFF",
+  "code": "UNDOCHARGEOFF_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "UNDOCHARGEOFF",
+  "code": "UNDOCHARGEOFF_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GLIMLOAN",
+  "actionName": "UNDODISBURSAL",
+  "code": "UNDODISBURSAL_GLIMLOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "UNDOREJECT",
+  "code": "UNDOREJECT_CLIENT"
+ },
+ {
+  "grouping": "transaction_client",
+  "entityName": "CLIENT",
+  "actionName": "UNDOTRANSACTION",
+  "code": "UNDOTRANSACTION_CLIENT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "UNDOTRANSACTION",
+  "code": "UNDOTRANSACTION_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "UNDOTRANSACTION",
+  "code": "UNDOTRANSACTION_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UNDOTRANSACTION",
+  "code": "UNDOTRANSACTION_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "UNDOWITHDRAWAL",
+  "code": "UNDOWITHDRAWAL_CLIENT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "UNDOWRITEOFF",
+  "code": "UNDOWRITEOFF_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "UNDOWRITEOFF",
+  "code": "UNDOWRITEOFF_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "ACCOUNTTRANSFER",
+  "actionName": "UNDO",
+  "code": "UNDO_ACCOUNTTRANSFER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "UNDO_REAGE",
+  "code": "UNDO_REAGE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "UNDO_REAMORTIZE",
+  "code": "UNDO_REAMORTIZE_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WAIVECHARGE",
+  "actionName": "UNDO",
+  "code": "UNDO_WAIVECHARGE"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOANTRANSACTION",
+  "actionName": "UNDO",
+  "code": "UNDO_WORKINGCAPITALLOANTRANSACTION"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "UPDATECASHIERALLOCATION",
+  "code": "UPDATECASHIERALLOCATION_TELLER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "LOAN",
+  "actionName": "UPDATEDELINQUENCY",
+  "code": "UPDATEDELINQUENCY_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "UPDATEDEPOSITAMOUNT",
+  "code": "UPDATEDEPOSITAMOUNT_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "UPDATEDISCOUNT",
+  "code": "UPDATEDISCOUNT_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "UPDATELOANOFFICER",
+  "code": "UPDATELOANOFFICER_LOAN"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "JOURNALENTRY",
+  "actionName": "UPDATEOPENINGBALANCE",
+  "code": "UPDATEOPENINGBALANCE_JOURNALENTRY"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "UPDATERATE",
+  "code": "UPDATERATE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "UPDATEROLE",
+  "code": "UPDATEROLE_GROUP"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "JOURNALENTRY",
+  "actionName": "UPDATERUNNINGBALANCE",
+  "code": "UPDATERUNNINGBALANCE_JOURNALENTRY"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "UPDATESAVINGSACCOUNT",
+  "code": "UPDATESAVINGSACCOUNT_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UPDATESAVINGSOFFICER",
+  "code": "UPDATESAVINGSOFFICER_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UPDATEWITHHOLDTAX",
+  "code": "UPDATEWITHHOLDTAX_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "ACCOUNTINGRULE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ACCOUNTINGRULE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "ACCOUNTNUMBERFORMAT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ACCOUNTNUMBERFORMAT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "ADDRESS",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ADDRESS"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ADHOC",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ADHOC"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "UPDATE_APPROVED_AMOUNT",
+  "code": "UPDATE_APPROVED_AMOUNT_LOAN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "BATCH_BUSINESS_STEP",
+  "actionName": "UPDATE",
+  "code": "UPDATE_BATCH_BUSINESS_STEP"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "BUSINESS_DATE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_BUSINESS_DATE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CACHE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CACHE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CALENDAR",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CALENDAR"
+ },
+ {
+  "grouping": "portfolio_center",
+  "entityName": "CENTER",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CENTER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "CHARGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CHARTSLAB",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CHARTSLAB"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTCHARGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CLIENTCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIDENTIFIER",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CLIENTIDENTIFIER"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTIMAGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CLIENTIMAGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CLIENTNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT_COLLATERAL_PRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CLIENT_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CODE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CODEVALUE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CODEVALUE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL",
+  "actionName": "UPDATE",
+  "code": "UPDATE_COLLATERAL"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "COLLATERAL_PRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_COLLATERAL_PRODUCT"
+ },
+ {
+  "grouping": "collection_sheet",
+  "entityName": "COLLECTIONSHEET",
+  "actionName": "UPDATE",
+  "code": "UPDATE_COLLECTIONSHEET"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CONFIGURATION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CONFIGURATION"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITBUREAU_CONFIGURATION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CREDITBUREAU_CONFIGURATION"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CREDITBUREAU_LOANPRODUCT_MAPPING",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CREDITBUREAU_LOANPRODUCT_MAPPING"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "CURRENCY",
+  "actionName": "UPDATE",
+  "code": "UPDATE_CURRENCY"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "DATATABLE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_DATATABLE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_BUCKET",
+  "actionName": "UPDATE",
+  "code": "UPDATE_DELINQUENCY_BUCKET"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_RANGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_DELINQUENCY_RANGE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "DELINQUENCY_TAGS",
+  "actionName": "UPDATE",
+  "code": "UPDATE_DELINQUENCY_TAGS"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "DISBURSEMENTDETAIL",
+  "actionName": "UPDATE",
+  "code": "UPDATE_DISBURSEMENTDETAIL"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "DOCUMENT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_DOCUMENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EMAIL"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CAMPAIGN",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EMAIL_CAMPAIGN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "EMAIL_CONFIGURATION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EMAIL_CONFIGURATION"
+ },
+ {
+  "grouping": "infrastructure",
+  "entityName": "ENTITYMAPPING",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ENTITYMAPPING"
+ },
+ {
+  "grouping": "externalservices",
+  "entityName": "EXTERNALSERVICES",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EXTERNALSERVICES"
+ },
+ {
+  "grouping": "investor",
+  "entityName": "EXTERNAL_ASSET_OWNER_LOAN_ATTRIBUTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EXTERNAL_ASSET_OWNER_LOAN_ATTRIBUTE"
+ },
+ {
+  "grouping": "loan_product_attribute",
+  "entityName": "EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "EXTERNAL_EVENT_CONFIGURATION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_EXTERNAL_EVENT_CONFIGURATION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FAMILYMEMBERS",
+  "actionName": "UPDATE",
+  "code": "UPDATE_FAMILYMEMBERS"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "FINANCIALACTIVITYACCOUNT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_FINANCIALACTIVITYACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FIXEDDEPOSITPRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_FIXEDDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "FLOATINGRATE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_FLOATINGRATE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "FUND",
+  "actionName": "UPDATE",
+  "code": "UPDATE_FUND"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLACCOUNT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_GLACCOUNT"
+ },
+ {
+  "grouping": "accounting",
+  "entityName": "GLCLOSURE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_GLCLOSURE"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUP",
+  "actionName": "UPDATE",
+  "code": "UPDATE_GROUP"
+ },
+ {
+  "grouping": "portfolio_group",
+  "entityName": "GROUPNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_GROUPNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GSIMACCOUNT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_GSIMACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "GUARANTOR",
+  "actionName": "UPDATE",
+  "code": "UPDATE_GUARANTOR"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "HOLIDAY",
+  "actionName": "UPDATE",
+  "code": "UPDATE_HOLIDAY"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "HOOK",
+  "actionName": "UPDATE",
+  "code": "UPDATE_HOOK"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTERESTRATECHART",
+  "actionName": "UPDATE",
+  "code": "UPDATE_INTERESTRATECHART"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "INTEREST_PAUSE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_INTEREST_PAUSE"
+ },
+ {
+  "grouping": "datatable",
+  "entityName": "likelihood",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LIKELIHOOD"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANCHARGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LOANCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LOANNOTE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "LOANPRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LOANPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANTRANSACTIONNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LOANTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOAN_ORIGINATOR",
+  "actionName": "UPDATE",
+  "code": "UPDATE_LOAN_ORIGINATOR"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "MEETING",
+  "actionName": "UPDATE",
+  "code": "UPDATE_MEETING"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "OFFICE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_OFFICE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "ORGANISATIONCREDITBUREAU",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ORGANISATIONCREDITBUREAU"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "PASSWORD_PREFERENCES",
+  "actionName": "UPDATE",
+  "code": "UPDATE_PASSWORD_PREFERENCES"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PAYMENTTYPE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_PAYMENTTYPE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "PERMISSION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_PERMISSION"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "PRODUCTMIX",
+  "actionName": "UPDATE",
+  "code": "UPDATE_PRODUCTMIX"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONCATEGORY",
+  "actionName": "UPDATE",
+  "code": "UPDATE_PROVISIONCATEGORY"
+ },
+ {
+  "grouping": "LOAN_PROVISIONING",
+  "entityName": "PROVISIONINGCRITERIA",
+  "actionName": "UPDATE",
+  "code": "UPDATE_PROVISIONCRITERIA"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "RATE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_RATE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "RECURRINGDEPOSITPRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_RECURRINGDEPOSITPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "REPAYMENT_WITH_POSTDATEDCHECKS",
+  "actionName": "UPDATE",
+  "code": "UPDATE_REPAYMENT_WITH_POSTDATEDCHECKS"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "REPORT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_REPORT"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "REPORTMAILINGJOB",
+  "actionName": "UPDATE",
+  "code": "UPDATE_REPORTMAILINGJOB"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "ROLE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_ROLE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SAVINGNOTE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SAVINGSPRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SAVINGSPRODUCT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSTRANSACTIONNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SAVINGSTRANSACTIONNOTE"
+ },
+ {
+  "grouping": "jobs",
+  "entityName": "SCHEDULER",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SCHEDULER"
+ },
+ {
+  "grouping": "SHAREACCOUNT",
+  "entityName": "SHAREACCOUNT",
+  "actionName": "CREATE",
+  "code": "UPDATE_SHAREACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SHAREACCOUNTNOTE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SHAREACCOUNTNOTE"
+ },
+ {
+  "grouping": "SHAREPRODUCT",
+  "entityName": "SHAREPRODUCT",
+  "actionName": "CREATE",
+  "code": "UPDATE_SHAREPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMS",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SMS"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "SMSCAMPAIGN",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SMSCAMPAIGN"
+ },
+ {
+  "grouping": "SSBENEFICIARYTPT",
+  "entityName": "SSBENEFICIARYTPT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SSBENEFICIARYTPT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "STAFF",
+  "actionName": "UPDATE",
+  "code": "UPDATE_STAFF"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "STAFFIMAGE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_STAFFIMAGE"
+ },
+ {
+  "grouping": "account_transfer",
+  "entityName": "STANDINGINSTRUCTION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_STANDINGINSTRUCTION"
+ },
+ {
+  "grouping": "survey",
+  "entityName": "SURVEY",
+  "actionName": "UPDATE",
+  "code": "UPDATE_SURVEY"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TAXCOMPONENT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_TAXCOMPONENT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TAXGROUP",
+  "actionName": "UPDATE",
+  "code": "UPDATE_TAXGROUP"
+ },
+ {
+  "grouping": "cash_mgmt",
+  "entityName": "TELLER",
+  "actionName": "UPDATE",
+  "code": "UPDATE_TELLER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "TEMPLATE",
+  "actionName": "UPDATE",
+  "code": "UPDATE_TEMPLATE"
+ },
+ {
+  "grouping": "configuration",
+  "entityName": "TWOFACTOR_CONFIGURATION",
+  "actionName": "UPDATE",
+  "code": "UPDATE_TWOFACTOR_CONFIGURATION"
+ },
+ {
+  "grouping": "authorisation",
+  "entityName": "USER",
+  "actionName": "UPDATE",
+  "code": "UPDATE_USER"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALBREACH",
+  "actionName": "UPDATE",
+  "code": "UPDATE_WORKINGCAPITALBREACH"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "UPDATE",
+  "code": "UPDATE_WORKINGCAPITALLOAN"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALLOANPRODUCT",
+  "actionName": "UPDATE",
+  "code": "UPDATE_WORKINGCAPITALLOANPRODUCT"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGCAPITALNEARBREACH",
+  "actionName": "UPDATE",
+  "code": "UPDATE_WORKINGCAPITALNEARBREACH"
+ },
+ {
+  "grouping": "organisation",
+  "entityName": "WORKINGDAYS",
+  "actionName": "UPDATE",
+  "code": "UPDATE_WORKINGDAYS"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "WAIVEINTERESTPORTION",
+  "code": "WAIVEINTERESTPORTION_LOAN"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENTCHARGE",
+  "actionName": "WAIVE",
+  "code": "WAIVE_CLIENTCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "LOANCHARGE",
+  "actionName": "WAIVE",
+  "code": "WAIVE_LOANCHARGE"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "SAVINGSACCOUNTCHARGE",
+  "actionName": "WAIVE",
+  "code": "WAIVE_SAVINGSACCOUNTCHARGE"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOANCHARGE",
+  "actionName": "WAIVE",
+  "code": "WAIVE_WORKINGCAPITALLOANCHARGE"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "WITHDRAWAL",
+  "code": "WITHDRAWAL_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "WITHDRAWAL",
+  "code": "WITHDRAWAL_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "WITHDRAWAL",
+  "code": "WITHDRAWAL_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "WITHDRAWTRANSFER",
+  "code": "WITHDRAWTRANSFER_CLIENT"
+ },
+ {
+  "grouping": "portfolio",
+  "entityName": "CLIENT",
+  "actionName": "WITHDRAW",
+  "code": "WITHDRAW_CLIENT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "FIXEDDEPOSITACCOUNT",
+  "actionName": "WITHDRAW",
+  "code": "WITHDRAW_FIXEDDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "WITHDRAW",
+  "code": "WITHDRAW_LOAN"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "RECURRINGDEPOSITACCOUNT",
+  "actionName": "WITHDRAW",
+  "code": "WITHDRAW_RECURRINGDEPOSITACCOUNT"
+ },
+ {
+  "grouping": "transaction_savings",
+  "entityName": "SAVINGSACCOUNT",
+  "actionName": "WITHDRAW",
+  "code": "WITHDRAW_SAVINGSACCOUNT"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "LOAN",
+  "actionName": "WRITEOFF",
+  "code": "WRITEOFF_LOAN"
+ },
+ {
+  "grouping": "transaction_loan",
+  "entityName": "WORKINGCAPITALLOAN",
+  "actionName": "WRITEOFF",
+  "code": "WRITEOFF_WORKINGCAPITALLOAN"
+ }
+]

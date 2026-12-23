@@ -12,6 +12,7 @@
 package kpt.core.data.testing
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kpt.core.base.store.mutation.MutationResult
@@ -19,6 +20,7 @@ import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.serverconfig.ServerConfigRepository
+import kpt.core.model.utils.ConnectionTestResult
 import kpt.core.model.utils.DemoCredentials
 import kpt.core.model.utils.ServerConfig
 import kpt.core.model.utils.ServerInstance
@@ -53,6 +55,32 @@ class FakeServerConfigRepository(
         if (failSaves) return MutationResult.Failed(cause = IllegalStateException("save failed"), rolledBack = false)
         saved.value = config
         return MutationResult.Applied(value = Unit, synced = true)
+    }
+
+    /** The officer's saved servers. */
+    val own = MutableStateFlow<List<ServerInstance>>(emptyList())
+
+    override val ownServers: Flow<List<ServerInstance>> = own
+
+    override suspend fun saveOwnServer(server: ServerInstance): MutationResult<Unit> {
+        own.value = own.value.filterNot { it.id == server.id } + server
+        return MutationResult.Applied(value = Unit, synced = true)
+    }
+
+    override suspend fun deleteOwnServer(id: String): MutationResult<Unit> {
+        own.value = own.value.filterNot { it.id == id }
+        return MutationResult.Applied(value = Unit, synced = true)
+    }
+
+    /** What Test connection answers; [tested] records every config it was asked about. */
+    var testResult: ConnectionTestResult = ConnectionTestResult.Ok
+
+    /** Every config passed to [testConnection], in order. */
+    val tested = mutableListOf<ServerConfig>()
+
+    override suspend fun testConnection(config: ServerConfig): ConnectionTestResult {
+        tested += config
+        return testResult
     }
 
     /** Fixtures. */

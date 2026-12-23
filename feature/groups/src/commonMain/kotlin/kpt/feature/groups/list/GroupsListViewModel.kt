@@ -10,26 +10,20 @@
 package kpt.feature.groups.list
 
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
-import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.group.GroupRepository
-import kpt.core.data.offline.OfflineSyncRepository
 import kpt.core.model.group.Group
-import kpt.core.model.offline.DownloadProgress
-import kpt.core.model.offline.RecordKind
-import kpt.core.model.offline.SyncTarget
-import kpt.core.model.offline.toDownloadProgress
-import kotlin.time.Clock
+import kpt.core.ui.portfolio.StatusFilter
+import kpt.core.ui.portfolio.activationSortKey
+import kpt.core.ui.portfolio.recordStatusOf
+import kpt.core.ui.portfolio.statusCounts
 
 /**
  * The group list — ported from `6b66e8a43:feature/group/groupList/ui/GroupsListViewModel.kt`.
@@ -46,14 +40,17 @@ import kotlin.time.Clock
  * the Store as a `PagingScreenStream`, not as list bookkeeping in a ViewModel — which is exactly
  * the mistake that made the original's `isLastPage` disagree with its list after a refresh.
  *
+ * The original's long-press selection + Download is gone too (operator decision 2026-11-30):
+ * choosing groups to keep on the device is Settings → Offline sync's job, and two ways into one
+ * background download was one too many.
+ *
  * Mirrors [kpt.feature.client.list.ClientListViewModel] deliberately: same stream subscription,
- * same derived-view state, same `.catch` guard. Two list screens over the same substrate that
- * behave differently are two screens to debug.
+ * same derived-view state. Two list screens over the same substrate that behave differently are
+ * two screens to debug.
  */
 internal class GroupsListViewModel(
     repository: GroupRepository,
-    private val downloads: OfflineSyncRepository,
-    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    networkMonitor: NetworkMonitor,
 ) : BaseViewModel<GroupsListState, GroupsListEvent, GroupsListAction>(GroupsListState()) {
 
     private val stream = repository.groupsStream(viewModelScope)
@@ -61,49 +58,21 @@ internal class GroupsListViewModel(
     /**
      * The rows to render — the stream combined with the screen's own filter state.
      *
-     * `stateIn(..., WhileSubscribed, ...)`, NOT an `init{}` collector. The first cut of this file
-     * hand-lifted the stream with `.onEach { mutableStateFlow.value = … }.launchIn(viewModelScope)`,
-     * which the template forbids in as many words ("the VM never hand-lifts a Flow into
-     * ScreenState") — and the reason is not style. `launchIn(viewModelScope)` collects for the
-     * ViewModel's WHOLE LIFETIME, so a tab the user is not looking at keeps its Store subscription
-     * and its background refreshes alive. With four tabs that is four live refresh loops where
-     * there should be one. `WhileSubscribed` stops the upstream 5s after the last collector
-     * detaches, and restarts it on return.
-     *
-     * The filter state is COMBINED in rather than folded into the data: it is UI state the screen
-     * also reads directly (to draw the chips), so it belongs on `stateFlow`, not inside the
-     * content.
+     * `stateIn(..., WhileSubscribed, ...)`, NOT an `init{}` collector: `launchIn(viewModelScope)`
+     * collects for the ViewModel's WHOLE LIFETIME, so a tab the user is not looking at would keep
+     * its Store subscription and its background refreshes alive. `WhileSubscribed` stops the
+     * upstream 5s after the last collector detaches, and restarts it on return.
      */
-    val screenState: StateFlow<ScreenState<List<Group>>> =
+    val screenState: StateFlow<ScreenState<GroupsListView>> =
         stream.state.applyFilters(stateFlow)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
+    /** False while the device is offline: the list is the saved copy and the Create FAB is hidden. */
+    val isOnline: StateFlow<Boolean> = networkMonitor.isOnline
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), true)
+
     /** Re-run the read. Wired to `ScreenContent`'s retry. */
     fun onRetry() = stream.retry()
-
-    /** Watching the background job for the progress dialog. Closing the dialog stops watching, never the job. */
-    private var watch: Job? = null
-
-    /**
-     * The original's long-press selection + Sync: the selected groups go to Settings → Offline sync's
-     * background job (their clients and every account come with them), so leaving this list does not
-     * stop the download. The dialog follows the job from its durable row.
-     */
-    private fun downloadSelected() {
-        val rows = (screenState.value as? ScreenState.Content)?.data.orEmpty()
-        val targets = rows.mapNotNull { g ->
-            g.id?.takeIf { it in state.selected }?.let { SyncTarget(RecordKind.GROUP, it, g.name ?: "#$it") }
-        }
-        if (targets.isEmpty() || watch?.isActive == true) return
-        mutableStateFlow.value = state.copy(selected = emptySet(), download = DownloadProgress(total = targets.size))
-        val requestedAt = nowMs()
-        watch = viewModelScope.launch {
-            downloads.download(targets)
-            downloads.latestJob.filterNotNull().filter { it.startedAtMs >= requestedAt }.collect { job ->
-                mutableStateFlow.value = state.copy(download = job.toDownloadProgress())
-            }
-        }
-    }
 
     override fun handleAction(action: GroupsListAction) {
         when (action) {
@@ -113,43 +82,32 @@ internal class GroupsListViewModel(
             is GroupsListAction.SortChanged ->
                 mutableStateFlow.value = state.copy(sort = action.value)
 
+            is GroupsListAction.StatusSelected ->
+                mutableStateFlow.value = state.copy(status = action.value)
+
             is GroupsListAction.OfficeFilterToggled ->
                 mutableStateFlow.value = state.copy(
                     selectedOffices = state.selectedOffices.toggle(action.value),
                 )
 
             GroupsListAction.FiltersCleared ->
-                mutableStateFlow.value = state.copy(selectedOffices = emptySet(), query = "")
+                mutableStateFlow.value = state.copy(
+                    status = StatusFilter.All,
+                    selectedOffices = emptySet(),
+                    query = "",
+                )
+
+            GroupsListAction.SheetReset ->
+                mutableStateFlow.value = state.copy(sort = null, selectedOffices = emptySet())
 
             GroupsListAction.FilterVisibilityToggled ->
                 mutableStateFlow.value = state.copy(filtersVisible = !state.filtersVisible)
 
-            // In selection mode a tap toggles the row, as in the original; otherwise it opens it.
-            is GroupsListAction.GroupClicked -> onGroupClicked(action.groupId)
+            is GroupsListAction.GroupClicked -> sendEvent(GroupsListEvent.OpenGroup(action.groupId))
 
             GroupsListAction.Retry -> onRetry()
-
-            is GroupsListAction.SelectionToggled ->
-                mutableStateFlow.value = state.copy(selected = state.selected.toggle(action.groupId))
-            GroupsListAction.SelectionCleared -> mutableStateFlow.value = state.copy(selected = emptySet())
-            GroupsListAction.DownloadSelected -> downloadSelected()
-            GroupsListAction.DownloadCancelled -> {
-                watch?.cancel()
-                viewModelScope.launch { downloads.cancel() }
-                mutableStateFlow.value = state.copy(download = null)
-            }
-            GroupsListAction.DownloadDismissed -> {
-                watch?.cancel()
-                mutableStateFlow.value = state.copy(download = null)
-            }
-        }
-    }
-
-    private fun onGroupClicked(groupId: Int) {
-        if (state.selected.isNotEmpty()) {
-            handleAction(GroupsListAction.SelectionToggled(groupId))
-        } else {
-            sendEvent(GroupsListEvent.OpenGroup(groupId))
+            // Pull-to-refresh: a FORCED fetch, or cache-first would re-serve the list until its TTL.
+            GroupsListAction.Refresh -> stream.refresh(forceFresh = true)
         }
     }
 
@@ -165,64 +123,96 @@ internal class GroupsListViewModel(
  * Filter, search and sort, as a PURE function of the loaded rows and the screen's filter state.
  *
  * Kept out of the ViewModel so it stays unit-testable without a ViewModel or a dispatcher —
- * `GroupsListStateTest` exercises it directly. A filter matching nothing becomes [ScreenState.Empty]
- * rather than a Content of zero rows: otherwise "no match for this search" renders identically to
- * "this officer services no groups", and only one of those is worth clearing a filter over.
+ * `GroupsListStateTest` exercises it directly. A filter matching nothing stays Content with empty
+ * [GroupsListView.rows] (the filtered-empty state, which offers Clear filters); [ScreenState.Empty]
+ * is reserved for "this officer services no groups".
  */
 internal fun Flow<ScreenState<List<Group>>>.applyFilters(
     ui: Flow<GroupsListState>,
-): Flow<ScreenState<List<Group>>> =
-    combineContent(ui) { rows, filters, _ -> rows.filteredFor(filters) }
-        .emptyIfContent { it.isEmpty() }
+): Flow<ScreenState<GroupsListView>> =
+    combineContent(ui) { rows, filters, _ -> rows.viewFor(filters) }
 
-/** The rows [ui] keeps, in [ui]'s order. Loading/Error never reach here — [combineContent] passes them through. */
-internal fun List<Group>.filteredFor(ui: GroupsListState): List<Group> =
-    filter { group ->
+/** The view of [this] loaded rows under [ui]. Counts follow search and office, never the status chip itself. */
+internal fun List<Group>.viewFor(ui: GroupsListState): GroupsListView {
+    val narrowed = filter { group ->
         val officeOk = ui.selectedOffices.isEmpty() || group.officeName in ui.selectedOffices
         val queryOk = ui.query.isBlank() ||
             group.name?.contains(ui.query, ignoreCase = true) == true ||
-            group.accountNo?.contains(ui.query, ignoreCase = true) == true
+            group.accountNo?.contains(ui.query, ignoreCase = true) == true ||
+            group.externalId?.contains(ui.query, ignoreCase = true) == true
         officeOk && queryOk
     }
-        .let { filtered ->
-            when (ui.sort) {
-                GroupsSort.Name -> filtered.sortedBy { it.name?.lowercase() }
-                GroupsSort.AccountNumber -> filtered.sortedBy { it.accountNo }
-                null -> filtered
-            }
-        }
+    return GroupsListView(
+        rows = narrowed.filter { ui.status.matches(it.recordStatus) }.sortedFor(ui.sort),
+        counts = statusCounts(narrowed) { it.recordStatus },
+        total = size,
+        offices = mapNotNull { it.officeName }.distinct().sorted(),
+    )
+}
+
+/** The rows [ui] keeps, in [ui]'s order. Loading/Error never reach here — [combineContent] passes them through. */
+internal fun List<Group>.filteredFor(ui: GroupsListState): List<Group> = viewFor(ui).rows
+
+private fun List<Group>.sortedFor(sort: GroupsSort?): List<Group> = when (sort) {
+    GroupsSort.Name -> sortedBy { it.name?.lowercase() }
+    GroupsSort.AccountNumber -> sortedBy { it.accountNo }
+    GroupsSort.ActivationDate -> sortedBy { activationSortKey(it.activationDate) }
+    null -> this
+}
+
+internal val Group.recordStatus get() = recordStatusOf(status?.code)
+
+/**
+ * What the screen renders for loaded data: the visible [rows], the status chip [counts], the
+ * [total] loaded and the [offices] the office filter offers. An empty [rows] with a non-zero
+ * [total] is the filtered-empty state.
+ */
+internal data class GroupsListView(
+    val rows: List<Group>,
+    val counts: Map<StatusFilter, Int>,
+    val total: Int,
+    val offices: List<String>,
+) {
+    /** True when the loaded rows span more than one office — only then is the office worth a line. */
+    val showOffice: Boolean get() = offices.size > 1
+}
 
 /**
  * The screen's own UI state — what the FILTER CHIPS show. The loaded rows are NOT here; they live
- * on [GroupsListViewModel.screenState], which is the stream. Holding both in one object is what
- * made the first cut hand-lift the stream into it on every emission.
+ * on [GroupsListViewModel.screenState], which is the stream.
  */
 internal data class GroupsListState(
     val query: String = "",
     val sort: GroupsSort? = null,
+    val status: StatusFilter = StatusFilter.All,
     val selectedOffices: Set<String> = emptySet(),
     val filtersVisible: Boolean = false,
-    /** Groups selected by long-press, for download. Non-empty = selection mode. */
-    val selected: Set<Int> = emptySet(),
-    /** The download in progress (or just finished); null when there is none to show. */
-    val download: DownloadProgress? = null,
-)
+) {
+    /** Any search, status or office filter on — the count line reads "n of total". */
+    val isFiltering: Boolean get() = query.isNotBlank() || status != StatusFilter.All || selectedOffices.isNotEmpty()
 
-internal enum class GroupsSort { Name, AccountNumber }
+    /** The badge on the sort-and-filter button: a chosen sort counts one, each office one. */
+    val activeFilters: Int get() = (if (sort != null) 1 else 0) + selectedOffices.size
+}
+
+internal enum class GroupsSort { Name, AccountNumber, ActivationDate }
 
 internal sealed interface GroupsListAction {
+    /** The pull gesture — a forced refetch. */
+    data object Refresh : GroupsListAction
     data class QueryChanged(val value: String) : GroupsListAction
     data class SortChanged(val value: GroupsSort?) : GroupsListAction
+
+    /** The status chip row — single-select; [StatusFilter.All] clears it. */
+    data class StatusSelected(val value: StatusFilter) : GroupsListAction
     data class OfficeFilterToggled(val value: String) : GroupsListAction
     data object FiltersCleared : GroupsListAction
+
+    /** The sheet's Reset — sort back to the server's order and no office; search and status stay. */
+    data object SheetReset : GroupsListAction
     data object FilterVisibilityToggled : GroupsListAction
     data class GroupClicked(val groupId: Int) : GroupsListAction
     data object Retry : GroupsListAction
-    data class SelectionToggled(val groupId: Int) : GroupsListAction
-    data object SelectionCleared : GroupsListAction
-    data object DownloadSelected : GroupsListAction
-    data object DownloadCancelled : GroupsListAction
-    data object DownloadDismissed : GroupsListAction
 }
 
 internal sealed interface GroupsListEvent {

@@ -219,4 +219,37 @@ class LoanReschedulesScreenUiTest {
         onNodeWithTag(LoanReschedulesTestTags.SCREEN).assertIsDisplayed()
         onNodeWithText("Loan Reschedules").assertIsDisplayed()
     }
+
+    @Test
+    fun approveAndRejectEachNeedTheirOwnPermission() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                LoanReschedulesContent(
+                    state = LoanReschedulesState(loanId = 7),
+                    history = ScreenState.Content(listOf(row(1, RescheduleStatusCode.PENDING))),
+                    onAction = {},
+                    canApprove = false,
+                    canReject = true,
+                )
+            }
+        }
+        // Role-based access (MIFOSAC-795): RESCHEDULELOAN APPROVE and REJECT are separate rights.
+        onNodeWithTag(LoanReschedulesTestTags.approve(1)).assertDoesNotExist()
+        onNodeWithTag(LoanReschedulesTestTags.reject(1)).assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutCreatePermissionThereIsNoProposeButton() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                LoanReschedulesContent(
+                    state = LoanReschedulesState(loanId = 7),
+                    history = ScreenState.Content(emptyList()),
+                    onAction = {},
+                    canPropose = false,
+                )
+            }
+        }
+        onNodeWithTag(LoanReschedulesTestTags.PROPOSE).assertDoesNotExist()
+    }
 }

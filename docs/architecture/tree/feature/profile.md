@@ -9,7 +9,7 @@ Screens: `ProfileScreen`
 
 ViewModels: `ProfileViewModel`
 
-**Consumes:** `core/store/auth`, `core/store/dashboard`, `core/store/serverconfig`, `core/store/staff`, `core/store/testing`
+**Consumes:** `core/store/auth`, `core/store/dashboard`, `core/store/serverconfig`, `core/store/session`, `core/store/staff`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -26,10 +26,10 @@ only the app's display name, yet it is a real domain model rather than a raw `St
 replaces the *fetcher*, not the screen. Swapping in a signed-in user means widening the model and
 returning it from the store, with the ViewModel and composable untouched.
 
-<!-- api-docs:begin module=feature/profile sha=5d27a7682ed27f822b3120703ef3673783c81d33 -->
+<!-- api-docs:begin module=feature/profile sha=6c832ae7d9a167018c9eb96ffb6e0dfceac5804c -->
 ## API reference
 
-_Generated from `feature/profile` at tree `5d27a7682ed2` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/profile` at tree `6c832ae7d9a1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -43,18 +43,6 @@ rather than re-declaring what they already own.
 data object ProfileRoute
 ```
 The signed-in user's profile screen.
-
-<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/navigation/ClientProfileRouteNameTest.kt:32</code></summary>
-
-```kotlin
-    @Test
-    fun theRouteCarriesTheClientIdAsItsPathArgument() {
-        assertEquals("$CLIENT_PROFILE_ROUTE_NAME/42", clientProfileRoute(42))
-    }
-}
-```
-
-</details>
 
 ```kotlin
 fun NavController.navigateToProfile(navOptions: NavOptions? = null) = navigate(ProfileRoute, navOptions)
@@ -73,7 +61,7 @@ object TestTags
 ```
 Test-tag registry for the profile screen; the Compose UI tests and Maestro flows select by these.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:104</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailScreen.kt:106</code></summary>
 
 ```kotlin
         title = stringResource(Res.string.feature_charge_details),
@@ -90,6 +78,7 @@ Test-tag registry for the profile screen; the Compose UI tests and Maestro flows
 - `const val SCREEN: String = "profile_screen"` — Root scaffold — always rendered regardless of content state.
 - `const val BODY: String = "profile.body"` — The fork body, supplied through ForkBackboneRegistry.profileBody.
 - `const val USERNAME: String = "profile.username"` — The username line in the identity card.
+- `const val ALL_FEATURES: String = "profile_all_features"` — The roles card's row to All features: what the role can do, now and coming soon.
 - `const val SERVER: String = "profile_session"` — The server-session card.
 - `const val OFFLINE_BANNER: String = "profile_offline_banner"` — The banner shown while the device has no network.
 - `const val IDENTITY: String = "profile_identity"` — The identity card.
@@ -100,7 +89,6 @@ Test-tag registry for the profile screen; the Compose UI tests and Maestro flows
 - `const val SCOPE: String = "profile_scope"` — The line saying whose book the user works on.
 - `const val ROLES: String = "profile_roles"` — The user's role chips.
 - `const val LIVE: String = "profile_live"` — The "Live" badge on a published instance.
-- `const val SERVER_SETTINGS: String = "profile_server_settings"` — The link to the server settings.
   _…more members; read the file._
 
 ### `feature/profile/src/commonMain/kotlin/kpt/feature/profile/di/ProfileModule.kt`
@@ -140,7 +128,7 @@ data class ProfileUiState(
 ```
 What the profile screen shows: the signed-in user, their staff link, the server session and the change-password sheet.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:129</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:130</code></summary>
 
 ```kotlin
 @Composable
@@ -159,14 +147,14 @@ sealed interface NameState
 ```
 The load state of the user's full name.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:153</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:155</code></summary>
 
 ```kotlin
             if (!state.online) OfflineBanner()
             Identity(state)
             (state.name as? NameState.Failed)?.let { NameError(it.reason) { onAction(ProfileAction.Retry) } }
             OfficeAndScope(state)
-            Roles(state)
+            Roles(state, onAllFeatures)
             Session(state, onServerSettings)
             Account(state, onChangePassword = { onAction(ProfileAction.OpenChangePassword) }, onSignOut = onSignOut)
 ```
@@ -235,7 +223,7 @@ sealed interface ProfileAction
 ```
 What the user did on the profile screen.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:130</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:131</code></summary>
 
 ```kotlin
 internal fun ProfileBodyContent(
@@ -254,7 +242,7 @@ sealed interface ProfileEvent
 ```
 One-off effects of the profile screen, for the screen to act on.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:108</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileBody.kt:110</code></summary>
 
 ```kotlin
     EventsEffect(viewModel.eventFlow) { event ->
@@ -270,5 +258,5 @@ One-off effects of the profile screen, for the screen to act on.
 
 ---
 
-_10 type(s), 18 function(s)/property(ies); 28 carry KDoc at source; 0 authored example(s); 10 live call site(s)._
+_10 type(s), 18 function(s)/property(ies); 28 carry KDoc at source; 0 authored example(s); 9 live call site(s)._
 <!-- api-docs:end -->

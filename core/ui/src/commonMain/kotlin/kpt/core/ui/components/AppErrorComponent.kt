@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.icon.AppIcons
@@ -36,7 +37,6 @@ import kpt.core.ui.generated.resources.core_ui_no_internet
 import kpt.core.ui.generated.resources.core_ui_retry
 import kpt.core.ui.generated.resources.core_ui_something_went_wrong
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Error state: no-internet, empty-data or a message, with an optional retry. */
 @Composable

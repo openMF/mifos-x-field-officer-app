@@ -34,4 +34,19 @@ object ClientListTestTags {
 
     /** The "clear filters" button. */
     const val CLEAR_FILTERS = "client-list:clear-filters"
+
+    /** One client card. */
+    const val CARD = "client-list:card"
+
+    /** The "8 clients" / "3 of 8 clients" line. */
+    const val COUNT = "client-list:count"
+
+    /** The no-clients-at-all state. */
+    const val EMPTY = "client-list:empty"
+
+    /** The filters-match-nothing state. */
+    const val FILTERED_EMPTY = "client-list:filtered-empty"
+
+    /** The loading skeletons. */
+    const val SKELETON = "client-list:skeleton"
 }

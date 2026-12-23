@@ -9,6 +9,7 @@
  */
 package kpt.feature.signin.ui
 
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -17,21 +18,24 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kpt.core.base.security.BiometricAuthenticator
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
+import kpt.core.data.serverconfig.SignInPrefill
 import kpt.core.data.testing.ExperimentalDataTestingApi
+import kpt.core.data.testing.FakeNetworkMonitor
 import kpt.core.data.testing.FakeServerConfigRepository
-import kpt.core.data.testing.FakeSessionRepository
 import kpt.core.domain.validation.CredentialRules
 import kpt.core.model.auth.PostAuthenticationRequest
 import kpt.core.model.auth.PostAuthenticationResponse
-import kpt.core.model.objects.users.User
+import kpt.core.model.utils.DemoCredentials
+import kpt.feature.signin.SignInRoute
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -68,20 +72,20 @@ class SignInViewModelTest {
         ): MutationResult<Unit> = error("not used by sign-in")
     }
 
-    /**
-     * The biometric authenticator is the REAL expect/actual — it cannot be faked, because
-     * `BiometricAuthenticator` is a final expect class with no interface above it.
-     *
-     * That is fine for every test here: the ViewModel's `init` wraps `isAvailable()` in
-     * `runCatching`, and the unlock affordance additionally requires a STORED SESSION, which none
-     * of these tests seeds. So the biometric path stays inert and these tests measure exactly the
-     * credential behaviour they are about. Biometric unlock itself is device-verified territory,
-     * recorded as such in docs.yaml#capabilities.
-     */
     private fun signInViewModel(
         auth: AuthCommandRepository,
-        session: FakeSessionRepository = FakeSessionRepository(),
-    ) = SignInViewModel(auth, session, FakeServerConfigRepository(), BiometricAuthenticator())
+        network: FakeNetworkMonitor = FakeNetworkMonitor(online = true),
+        reason: String? = null,
+        prefill: SignInPrefill = SignInPrefill(),
+        signOutNotice: SignOutNotice = SignOutNotice(),
+    ) = SignInViewModel(
+        auth = auth,
+        serverConfig = FakeServerConfigRepository(),
+        networkMonitor = network,
+        prefill = prefill,
+        signOutNotice = signOutNotice,
+        savedStateHandle = SavedStateHandle(listOfNotNull(reason?.let { SignInRoute.REASON_KEY to it }).toMap()),
+    )
 
     private fun response(authenticated: Boolean) = PostAuthenticationResponse(
         authenticated = authenticated,
@@ -131,42 +135,17 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun aStoredSessionIsWhatMakesBiometricUnlockRelevant() = runTest(dispatcher) {
-        val prefs = FakeSessionRepository()
-        val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)), prefs)
-        runCurrent()
-        // Nothing stored yet. This is the first-run officer: there is no session to unlock INTO,
-        // so the accelerator has nothing to accelerate.
-        assertEquals(false, model.stateFlow.value.hasStoredSession)
-
-        // A successful sign-in is exactly what creates the thing biometrics unlocks — and the
-        // session is written by `AuthCommandRepository.authenticate`, not by this ViewModel, so the
-        // test stores it the way that repository does. The flag follows the stored credential
-        // rather than being set at sign-in, because the session survives a process death the
-        // ViewModel does not.
-        prefs.session.value = User(
-            username = "officer",
-            base64EncodedAuthenticationKey = "a2V5",
-            isAuthenticated = true,
-        )
-        runCurrent()
-        assertTrue(model.stateFlow.value.hasStoredSession)
-    }
-
-    @Test
     fun successSignalsTheShellAndLeavesPersistenceToTheRepository() = runTest(dispatcher) {
-        val prefs = FakeSessionRepository()
-        val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)), prefs)
+        val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)))
         var loggedIn = false
         val job = launch { model.eventFlow.collect { if (it is SignInEvent.LoggedIn) loggedIn = true } }
         submitValid(model)
         runCurrent()
         assertNull(model.stateFlow.value.error)
         assertTrue(loggedIn)
-        // The ViewModel no longer writes the datastore: `AuthCommandRepository.authenticate`
-        // persists the session as the command's local effect. The session contents (username,
-        // raw key, no password, auth token) are asserted in core/data's AuthCommandRepositoryTest.
-        assertNull(prefs.session.value.base64EncodedAuthenticationKey)
+        // The ViewModel does not write the session: `AuthCommandRepository.authenticate` persists it as the
+        // command's local effect (asserted in core/data's AuthCommandRepositoryTest), so the ViewModel takes no
+        // session dependency at all.
         job.cancel()
     }
 
@@ -273,16 +252,71 @@ class SignInViewModelTest {
         assertEquals(1, model.stateFlow.value.failedAttempts)
     }
 
+    /** ui.yaml#components.offline_notice — a standing condition, shown on entry, gone when the signal returns. */
     @Test
-    fun aDemoServerOffersItsPublishedSignInsAndFillsThePickedOne() = runTest(dispatcher) {
-        // FakeServerConfigRepository's default IS its demo instance (two roles).
+    fun noConnectionShowsTheOfflineNoticeUntilItReturns() = runTest(dispatcher) {
+        val network = FakeNetworkMonitor(online = false)
+        val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)), network = network)
+        runCurrent()
+        assertTrue(model.stateFlow.value.isOffline)
+
+        network.online.value = true
+        runCurrent()
+        assertFalse(model.stateFlow.value.isOffline)
+    }
+
+    /** flow.yaml#signed_out_from_app_lock — say why the officer is here, until they try again. */
+    @Test
+    fun aSignOutFromTheAppLockIsExplainedUntilTheNextSubmit() = runTest(dispatcher) {
+        val model = signInViewModel(
+            FakeAuth(MutationResult.Applied(response(false), synced = true)),
+            reason = SignInRoute.REASON_APP_LOCK_ATTEMPTS,
+        )
+        runCurrent()
+        assertTrue(model.stateFlow.value.showSignedOutNotice)
+
+        submitValid(model)
+        runCurrent()
+        assertFalse(model.stateFlow.value.showSignedOutNotice)
+    }
+
+    /** The lock's sign-out is followed by the root navigation, which opens sign-in with no reason argument. */
+    @Test
+    fun theLocksSignOutNoticeIsShownOnceWhenSignInOpensWithoutAReason() = runTest(dispatcher) {
+        val notice = SignOutNotice().apply { tooManyAttempts() }
+        val auth = FakeAuth(MutationResult.Applied(response(false), synced = true))
+
+        assertTrue(signInViewModel(auth, signOutNotice = notice).stateFlow.value.showSignedOutNotice)
+        assertFalse(signInViewModel(auth, signOutNotice = notice).stateFlow.value.showSignedOutNotice)
+    }
+
+    @Test
+    fun anOrdinaryEntryShowsNoSignedOutNotice() = runTest(dispatcher) {
         val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)))
         runCurrent()
-        val accounts = model.stateFlow.value.demoAccounts
-        assertEquals(listOf("demo", "boss"), accounts.map { it.username })
-        model.actionChannel.trySend(SignInAction.UseDemoAccount(accounts[1]))
+        assertFalse(model.stateFlow.value.showSignedOutNotice)
+    }
+
+    /** The form shows where it signs in: tenant over host, from the saved server. */
+    @Test
+    fun theServerRowNamesTheSavedTenantAndHost() = runTest(dispatcher) {
+        val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)))
         runCurrent()
-        assertEquals("boss", model.stateFlow.value.username)
-        assertEquals("boss-pass", model.stateFlow.value.password)
+        assertTrue(model.stateFlow.value.instanceTenant.isNotBlank())
+        assertTrue(model.stateFlow.value.instanceHost.isNotBlank())
+    }
+
+    /** D2a "Try as {role}": the published demo sign-in fills the form once, then is gone. */
+    @Test
+    fun aTryAsOfferFillsTheFormOnceAndIsCleared() = runTest(dispatcher) {
+        val prefill = SignInPrefill()
+        val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)), prefill = prefill)
+        runCurrent()
+
+        prefill.offer(DemoCredentials(role = "Field officer", username = "fieldofficer", password = "password1"))
+        runCurrent()
+        assertEquals("fieldofficer", model.stateFlow.value.username)
+        assertEquals("password1", model.stateFlow.value.password)
+        assertNull(prefill.pending.value, "taken once — a published password is not kept around")
     }
 }

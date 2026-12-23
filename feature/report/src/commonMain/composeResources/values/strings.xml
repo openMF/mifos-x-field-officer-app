@@ -38,4 +38,6 @@
     <string name="feature_report_no_rows">The report returned no rows.</string>
     <string name="feature_report_back_to_parameters">Change parameters</string>
     <string name="feature_report_ok">OK</string>
+    <!-- D4 shell (MIFOSAC-860): the navigation tab label. -->
+    <string name="feature_report_tab">Reports</string>
 </resources>

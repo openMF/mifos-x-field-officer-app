@@ -21,10 +21,10 @@ ViewModels: `AboutViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/about sha=8118c5bc8e9f989c7f0e0b03bd0c602b11e67452 -->
+<!-- api-docs:begin module=feature/about sha=62f3ce98ad0c957f25f56a3a82a026da421d3381 -->
 ## API reference
 
-_Generated from `feature/about` at tree `8118c5bc8e9f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/about` at tree `62f3ce98ad0c` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

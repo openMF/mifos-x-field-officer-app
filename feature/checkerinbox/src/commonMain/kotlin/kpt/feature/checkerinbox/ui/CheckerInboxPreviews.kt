@@ -10,13 +10,13 @@
 package kpt.feature.checkerinbox.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.checkerinboxtask.CheckerInboxSearchTemplate
 import kpt.core.model.objects.checkerinboxtask.CheckerTask
 import kpt.core.model.objects.checkerinboxtask.RescheduleLoansTask
 import kpt.core.model.objects.checkerinboxtask.RescheduleReasonCodeValue
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Noon UTC: the rendered date is the same in every time zone a golden is recorded in.
 private const val OCT_20_2026 = 1_792_497_600_000L

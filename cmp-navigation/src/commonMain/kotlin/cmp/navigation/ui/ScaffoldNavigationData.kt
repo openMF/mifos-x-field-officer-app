@@ -26,8 +26,18 @@ data class ScaffoldNavigationData(
     /** Whether to draw the navigation surface at all — false on a full-screen destination. */
     val shouldShowNavigation: Boolean,
     /**
+     * The rail or drawer stays on this destination even off a tab root, while the compact bar still hides — Search
+     * (D5, search ui.yaml#shell): a full-screen search view on a phone, a column beside the rail or drawer wider up.
+     */
+    val keepsSideNavigation: Boolean = false,
+    /**
      * Render each tab's `labelRes` as a visible name. Off by default — the bar shows a selection
      * pill instead, which is what the template ships and what existing forks look like.
      */
     val showLabels: Boolean = false,
+    /**
+     * The rail's and drawer's Create button (D4 shell); null hides it — no create permission (hide, never
+     * disable). The compact bar has none: Home draws its own extended Create FAB there.
+     */
+    val onCreate: (() -> Unit)? = null,
 )

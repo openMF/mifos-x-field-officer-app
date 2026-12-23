@@ -26,7 +26,7 @@ kotlin {
             // `api`, and deliberately from here: core:platform api-exposes core-base:platform, and
             // every feature module already receives core:designsystem from CMPFeatureConventionPlugin.
             // Routing it through this module means a feature can read the platform CompositionLocals
-            // — LocalShareManager, LocalUrlLauncher, LocalClipboardManager, LocalPdfManager and the
+            // — LocalShareManager, LocalUrlLauncher, LocalPdfManager, LocalBubbleManager and the
             // rest — without declaring anything, and without adding another line to the convention
             // plugin for every capability the toolkit grows.
             //
@@ -37,14 +37,14 @@ kotlin {
             // wrapped by KptTheme picks up the app's branded ScreenState defaults.
             implementation(projects.core.store)
 
-            implementation(compose.ui)
-            implementation(compose.uiUtil)
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.uiUtil)
+            implementation(libs.jb.composeRuntime)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.materialIconsExtended)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
 
             implementation(libs.coil.kt.compose)
         }
@@ -68,3 +68,12 @@ compose.resources {
 // Guarded like feature-deps: a fork that adopted the template BEFORE this seam existed may not have
 // the file yet, and an unconditional apply would fail the whole configuration.
 project.file("module-deps.gradle.kts").takeIf { it.exists() }?.let { apply(from = it) }
+
+// commonTest gets the multiplatform `runComposeUiTest` API and the desktop target the JUnit4 runner that executes
+// it — the same three lines `core-base/ui` declares. Needed to prove KptTheme applies the fork's type scale.
+dependencies {
+    val composeVersion = libs.versions.compose.plugin.get()
+    add("commonTestImplementation", "org.jetbrains.compose.ui:ui-test:$composeVersion")
+    add("desktopTestImplementation", "org.jetbrains.compose.ui:ui-test-junit4:$composeVersion")
+    add("desktopTestImplementation", libs.jb.compose.desktop)
+}

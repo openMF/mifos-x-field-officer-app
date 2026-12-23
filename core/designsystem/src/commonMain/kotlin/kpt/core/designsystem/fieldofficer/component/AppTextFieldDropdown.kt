@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,11 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.theme.AppTheme
 import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Text field that opens a dropdown of `options`; read-only unless `readOnly` is false. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,18 +101,15 @@ fun AppTextFieldDropdown(
                 // ViewModel still passes its own tests.
                 .menuAnchor(
                     type = if (readOnly) {
-                        MenuAnchorType.PrimaryNotEditable
+                        ExposedDropdownMenuAnchorType.PrimaryNotEditable
                     } else {
-                        MenuAnchorType.PrimaryEditable
+                        ExposedDropdownMenuAnchorType.PrimaryEditable
                     },
                     enabled = enabled,
                 )
                 .clickable(enabled = readOnly && enabled) { isExpanded = true },
             shape = DesignToken.shapes.medium,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-                unfocusedBorderColor = KptTheme.colorScheme.secondaryContainer,
-            ),
+            colors = appOutlinedFieldColors(),
             maxLines = 1,
             textStyle = AppTypography.bodyLarge,
             keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),

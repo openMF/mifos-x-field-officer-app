@@ -19,7 +19,6 @@ import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
 import kpt.core.base.store.infra.StoreFactory
 import kpt.core.database.cache.dao.ApiResponseCacheDao
-import kpt.core.database.cache.entity.ApiResponseCacheEntity
 import kpt.core.database.utils.getCurrentTimeInMillis
 import kpt.core.model.client.Client
 import kpt.core.model.objects.clients.ClientAddressResponse
@@ -137,13 +136,11 @@ internal inline fun <Key : Any, reified T : Any> cachedLocal(
             dao.observe(keyOf(key)).map { row -> row?.let { cacheJson.decodeFromString(serializer<T>(), it.payload) } }
         },
         writer = { key: Key, value: T ->
-            dao.upsert(
-                ApiResponseCacheEntity(
-                    cacheKey = keyOf(key),
-                    payload = cacheJson.encodeToString(serializer<T>(), value),
-                    // A local edit is not a fetch: keep the row's own fetch time when there is one.
-                    fetchedAtMs = dao.observe(keyOf(key)).first()?.fetchedAtMs ?: getCurrentTimeInMillis(),
-                ),
+            dao.save(
+                cacheKey = keyOf(key),
+                payload = cacheJson.encodeToString(serializer<T>(), value),
+                // A local edit is not a fetch: keep the row's own fetch time when there is one.
+                fetchedAtMs = dao.observe(keyOf(key)).first()?.fetchedAtMs ?: getCurrentTimeInMillis(),
             )
         },
         delete = { key: Key -> dao.delete(keyOf(key)) },
@@ -180,7 +177,7 @@ internal inline fun <Key : Any, reified Item : Any> cachedListItem(
                 } else {
                     items + item
                 }
-                dao.upsert(row.copy(payload = cacheJson.encodeToString(serializer<List<Item>>(), updated)))
+                dao.save(row.cacheKey, cacheJson.encodeToString(serializer<List<Item>>(), updated), row.fetchedAtMs)
             }
         },
         delete = { key: Key ->
@@ -188,9 +185,7 @@ internal inline fun <Key : Any, reified Item : Any> cachedListItem(
             if (row != null) {
                 val items = cacheJson.decodeFromString(serializer<List<Item>>(), row.payload)
                 val kept = items.filterNot { matches(key, it) }
-                dao.upsert(
-                    row.copy(payload = cacheJson.encodeToString(serializer<List<Item>>(), kept)),
-                )
+                dao.save(row.cacheKey, cacheJson.encodeToString(serializer<List<Item>>(), kept), row.fetchedAtMs)
             }
         },
     ),

@@ -31,7 +31,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 actual class FieldEncryptor {
 
     init {
-        co.touchlab.kermit.Logger.w("FieldEncryptor") {
+        co.touchlab.kermit.Logger.w(tag = "FieldEncryptor") {
             "Web FieldEncryptor is a NO-OP stub — data is NOT encrypted. " +
                 "See Phase 4 (T18) for SubtleCrypto integration."
         }

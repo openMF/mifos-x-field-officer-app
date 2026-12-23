@@ -11,6 +11,7 @@ package kpt.feature.offlinesync.ui
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.offline.DownloadFailure
@@ -22,7 +23,6 @@ import kpt.core.model.offline.RefreshSettings
 import kpt.core.model.offline.SyncJob
 import kpt.core.model.offline.SyncJobStatus
 import kpt.core.model.offline.SyncTarget
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kpt.core.base.designsystem.theme.KptTheme as KptBaseTheme
 
 // Demo tenant names (mifos-bank-1) — the same inventory the idea-layer demo-data and Stitch renders use.

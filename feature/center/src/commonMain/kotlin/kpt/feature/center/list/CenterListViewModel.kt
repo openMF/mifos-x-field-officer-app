@@ -10,26 +10,21 @@
 package kpt.feature.center.list
 
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
-import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.center.CenterRepository
-import kpt.core.data.offline.OfflineSyncRepository
 import kpt.core.model.center.Center
-import kpt.core.model.offline.DownloadProgress
-import kpt.core.model.offline.RecordKind
-import kpt.core.model.offline.SyncTarget
-import kpt.core.model.offline.toDownloadProgress
-import kotlin.time.Clock
+import kpt.core.ui.portfolio.StatusFilter
+import kpt.core.ui.portfolio.activationSortKey
+import kpt.core.ui.portfolio.recordStatusOf
+import kpt.core.ui.portfolio.statusCounts
 
 /**
  * The center list — ported from `6b66e8a43:feature/center/centerList/ui/CenterListViewModel.kt`.
@@ -46,14 +41,17 @@ import kotlin.time.Clock
  * the Store as a `PagingScreenStream`, not as list bookkeeping in a ViewModel — which is exactly
  * the mistake that made the original's `isLastPage` disagree with its list after a refresh.
  *
+ * The original's long-press selection + Download is gone too (operator decision 2026-11-30):
+ * choosing centres to keep on the device is Settings → Offline sync's job, and two ways into one
+ * background download was one too many.
+ *
  * Mirrors [kpt.feature.client.list.ClientListViewModel] deliberately: same stream subscription,
- * same derived-view state, same `.catch` guard. Two list screens over the same substrate that
- * behave differently are two screens to debug.
+ * same derived-view state. Two list screens over the same substrate that behave differently are
+ * two screens to debug.
  */
 internal class CenterListViewModel(
     repository: CenterRepository,
-    private val downloads: OfflineSyncRepository,
-    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    networkMonitor: NetworkMonitor,
 ) : BaseViewModel<CenterListState, CenterListEvent, CenterListAction>(CenterListState()) {
 
     private val stream = repository.centersStream(viewModelScope)
@@ -74,37 +72,16 @@ internal class CenterListViewModel(
      * also reads directly (to draw the chips), so it belongs on `stateFlow`, not inside the
      * content.
      */
-    val screenState: StateFlow<ScreenState<List<Center>>> =
+    val screenState: StateFlow<ScreenState<CenterListView>> =
         stream.state.applyFilters(stateFlow)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
+    /** False while the device is offline: the list is the saved copy and the Create FAB is hidden. */
+    val isOnline: StateFlow<Boolean> = networkMonitor.isOnline
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), true)
+
     /** Re-run the read. Wired to `ScreenContent`'s retry. */
     fun onRetry() = stream.retry()
-
-    /** Watching the background job for the progress dialog. Closing the dialog stops watching, never the job. */
-    private var watch: Job? = null
-
-    /**
-     * The original's long-press SELECTION + Sync: the selected centres go to Settings → Offline sync's
-     * background job (their groups, clients and every account come with them), so leaving this list
-     * does not stop the download. The dialog follows the job from its durable row. Nothing runs until
-     * the officer asks.
-     */
-    private fun downloadSelected() {
-        val rows = (screenState.value as? ScreenState.Content)?.data.orEmpty()
-        val targets = rows.mapNotNull { c ->
-            c.id?.takeIf { it in state.selected }?.let { SyncTarget(RecordKind.CENTRE, it, c.name ?: "#$it") }
-        }
-        if (targets.isEmpty() || watch?.isActive == true) return
-        mutableStateFlow.value = state.copy(selected = emptySet(), download = DownloadProgress(total = targets.size))
-        val requestedAt = nowMs()
-        watch = viewModelScope.launch {
-            downloads.download(targets)
-            downloads.latestJob.filterNotNull().filter { it.startedAtMs >= requestedAt }.collect { job ->
-                mutableStateFlow.value = state.copy(download = job.toDownloadProgress())
-            }
-        }
-    }
 
     override fun handleAction(action: CenterListAction) {
         when (action) {
@@ -114,45 +91,35 @@ internal class CenterListViewModel(
             is CenterListAction.SortChanged ->
                 mutableStateFlow.value = state.copy(sort = action.value)
 
+            is CenterListAction.StatusSelected ->
+                mutableStateFlow.value = state.copy(status = action.value)
+
             is CenterListAction.OfficeFilterToggled ->
                 mutableStateFlow.value = state.copy(
                     selectedOffices = state.selectedOffices.toggle(action.value),
                 )
 
             CenterListAction.FiltersCleared ->
-                mutableStateFlow.value = state.copy(selectedOffices = emptySet(), query = "")
+                mutableStateFlow.value = state.copy(
+                    status = StatusFilter.All,
+                    selectedOffices = emptySet(),
+                    query = "",
+                )
+
+            CenterListAction.SheetReset ->
+                mutableStateFlow.value = state.copy(sort = null, selectedOffices = emptySet())
 
             CenterListAction.FilterVisibilityToggled ->
                 mutableStateFlow.value = state.copy(filtersVisible = !state.filtersVisible)
 
-            // In selection mode a tap toggles the row, as in the original; otherwise it opens it.
-            is CenterListAction.CenterClicked -> onCenterClicked(action.centerId)
+            is CenterListAction.CenterClicked -> sendEvent(CenterListEvent.OpenCenter(action.centerId))
 
             CenterListAction.CreateCenterClicked -> sendEvent(CenterListEvent.CreateCenter)
 
             CenterListAction.Retry -> onRetry()
-
-            is CenterListAction.SelectionToggled ->
-                mutableStateFlow.value = state.copy(selected = state.selected.toggle(action.centerId))
-            CenterListAction.SelectionCleared -> mutableStateFlow.value = state.copy(selected = emptySet())
-            CenterListAction.DownloadSelected -> downloadSelected()
-            CenterListAction.DownloadCancelled -> {
-                watch?.cancel()
-                viewModelScope.launch { downloads.cancel() }
-                mutableStateFlow.value = state.copy(download = null)
-            }
-            CenterListAction.DownloadDismissed -> {
-                watch?.cancel()
-                mutableStateFlow.value = state.copy(download = null)
-            }
-        }
-    }
-
-    private fun onCenterClicked(centerId: Int) {
-        if (state.selected.isNotEmpty()) {
-            handleAction(CenterListAction.SelectionToggled(centerId))
-        } else {
-            sendEvent(CenterListEvent.OpenCenter(centerId))
+            // Pull-to-refresh: a FORCED fetch, so a center changed on the server shows without waiting
+            // for the cache TTL.
+            CenterListAction.Refresh -> stream.refresh(forceFresh = true)
         }
     }
 
@@ -168,32 +135,60 @@ internal class CenterListViewModel(
  * Filter, search and sort, as a PURE function of the loaded rows and the screen's filter state.
  *
  * Kept out of the ViewModel so it stays unit-testable without a ViewModel or a dispatcher —
- * `CenterListStateTest` exercises it directly. A filter matching nothing becomes [ScreenState.Empty]
- * rather than a Content of zero rows: otherwise "no match for this search" renders identically to
- * "this officer services no centers", and only one of those is worth clearing a filter over.
+ * `CenterListStateTest` exercises it directly. A filter matching nothing is Content with empty
+ * [CenterListView.rows] (filtered-empty, offers Clear filters); [ScreenState.Empty] stays "this
+ * officer services no centers", so the two no longer render the same.
  */
 internal fun Flow<ScreenState<List<Center>>>.applyFilters(
     ui: Flow<CenterListState>,
-): Flow<ScreenState<List<Center>>> =
-    combineContent(ui) { rows, filters, _ -> rows.filteredFor(filters) }
-        .emptyIfContent { it.isEmpty() }
+): Flow<ScreenState<CenterListView>> =
+    combineContent(ui) { rows, filters, _ -> rows.viewFor(filters) }
 
-/** The rows [ui] keeps, in [ui]'s order. Loading/Error never reach here — [combineContent] passes them through. */
-internal fun List<Center>.filteredFor(ui: CenterListState): List<Center> =
-    filter { center ->
+/** The view of [this] loaded rows under [ui]. Counts follow search and office, never the status chip itself. */
+internal fun List<Center>.viewFor(ui: CenterListState): CenterListView {
+    val narrowed = filter { center ->
         val officeOk = ui.selectedOffices.isEmpty() || center.officeName in ui.selectedOffices
         val queryOk = ui.query.isBlank() ||
             center.name?.contains(ui.query, ignoreCase = true) == true ||
-            center.accountNo?.contains(ui.query, ignoreCase = true) == true
+            center.accountNo?.contains(ui.query, ignoreCase = true) == true ||
+            center.externalId?.contains(ui.query, ignoreCase = true) == true
         officeOk && queryOk
     }
-        .let { filtered ->
-            when (ui.sort) {
-                CenterSort.Name -> filtered.sortedBy { it.name?.lowercase() }
-                CenterSort.AccountNumber -> filtered.sortedBy { it.accountNo }
-                null -> filtered
-            }
-        }
+    return CenterListView(
+        rows = narrowed.filter { ui.status.matches(it.recordStatus) }.sortedFor(ui.sort),
+        counts = statusCounts(narrowed) { it.recordStatus },
+        total = size,
+        offices = mapNotNull { it.officeName }.distinct().sorted(),
+    )
+}
+
+/** The rows [ui] keeps, in [ui]'s order. Loading/Error never reach here — [combineContent] passes them through. */
+internal fun List<Center>.filteredFor(ui: CenterListState): List<Center> = viewFor(ui).rows
+
+private fun List<Center>.sortedFor(sort: CenterSort?): List<Center> = when (sort) {
+    CenterSort.Name -> sortedBy { it.name?.lowercase() }
+    CenterSort.AccountNumber -> sortedBy { it.accountNo }
+    CenterSort.ActivationDate -> sortedBy { activationSortKey(it.activationDate) }
+    null -> this
+}
+
+/** The center's lifecycle state, from its `groupingStatusType.*` code. */
+internal val Center.recordStatus get() = recordStatusOf(status?.code)
+
+/**
+ * What the screen renders for loaded data: the visible [rows], the status chip [counts], the
+ * [total] loaded and the [offices] the office filter offers. Empty [rows] with a non-zero [total]
+ * is the filtered-empty state.
+ */
+internal data class CenterListView(
+    val rows: List<Center>,
+    val counts: Map<StatusFilter, Int>,
+    val total: Int,
+    val offices: List<String>,
+) {
+    /** True when the loaded rows span more than one office — only then is the office worth a line. */
+    val showOffice: Boolean get() = offices.size > 1
+}
 
 /**
  * The screen's own UI state — what the FILTER CHIPS show. The loaded rows are NOT here; they live
@@ -203,29 +198,35 @@ internal fun List<Center>.filteredFor(ui: CenterListState): List<Center> =
 internal data class CenterListState(
     val query: String = "",
     val sort: CenterSort? = null,
+    val status: StatusFilter = StatusFilter.All,
     val selectedOffices: Set<String> = emptySet(),
     val filtersVisible: Boolean = false,
-    /** Centers selected by long-press, for download. Non-empty = selection mode. */
-    val selected: Set<Int> = emptySet(),
-    /** The download in progress (or just finished); null when there is none to show. */
-    val download: DownloadProgress? = null,
-)
+) {
+    /** Any search, status or office filter on — the count line reads "n of total". */
+    val isFiltering: Boolean get() = query.isNotBlank() || status != StatusFilter.All || selectedOffices.isNotEmpty()
 
-internal enum class CenterSort { Name, AccountNumber }
+    /** The badge on the sort-and-filter button: a chosen sort counts one, each office one. */
+    val activeFilters: Int get() = (if (sort != null) 1 else 0) + selectedOffices.size
+}
+
+internal enum class CenterSort { Name, AccountNumber, ActivationDate }
 
 internal sealed interface CenterListAction {
+    /** The pull gesture. */
+    data object Refresh : CenterListAction
     data class QueryChanged(val value: String) : CenterListAction
     data class SortChanged(val value: CenterSort?) : CenterListAction
+
+    /** The status chip row — single-select; [StatusFilter.All] clears it. */
+    data class StatusSelected(val value: StatusFilter) : CenterListAction
     data class OfficeFilterToggled(val value: String) : CenterListAction
     data object FiltersCleared : CenterListAction
+
+    /** The sheet's Reset — sort back to the server's order and no office; search and status stay. */
+    data object SheetReset : CenterListAction
     data object FilterVisibilityToggled : CenterListAction
     data class CenterClicked(val centerId: Int) : CenterListAction
     data object CreateCenterClicked : CenterListAction
-    data class SelectionToggled(val centerId: Int) : CenterListAction
-    data object SelectionCleared : CenterListAction
-    data object DownloadSelected : CenterListAction
-    data object DownloadCancelled : CenterListAction
-    data object DownloadDismissed : CenterListAction
     data object Retry : CenterListAction
 }
 

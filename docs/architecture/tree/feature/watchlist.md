@@ -26,10 +26,10 @@ A user-curated coin list — **`CACHE_ONLY`**, entirely local, no network of its
 `core/store/crypto` prices the market list does, so a watched coin never shows a different number than
 the list it was added from.
 
-<!-- api-docs:begin module=feature/watchlist sha=716e647a8c019f188ab15c189e12a59b5ae25806 -->
+<!-- api-docs:begin module=feature/watchlist sha=f269556967bbd4630fc7423c78f5e94047b7004a -->
 ## API reference
 
-_Generated from `feature/watchlist` at tree `716e647a8c01` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/watchlist` at tree `f269556967bb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

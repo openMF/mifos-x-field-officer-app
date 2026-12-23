@@ -9,8 +9,10 @@
 #   AppUrlTypes.kt            the UrlType vocabulary     (NAP-3)
 #   di/GeneratedApiBindings.kt the Koin bindings         (NAP-4)
 #   AppAccessPoints.kt `supabase =`  each Supabase point's publishable key (NAP-5 spec · NAP-6 no committed key)
-#   core/network/build.gradle.kts  the BuildKonfig fields (NAP-8 every referenced field is declared)
+#   core/network/build.gradle.kts  the BuildKonfig fields (NAP-8 every referenced field is declared ·
+#                                  NAP-15 a `secret_alias` field has its fork-layout row + read + release check)
 #   core/network/<id>/             the per-endpoint package  (NAP-9 exists · NAP-10 supabase id=ref)
+#   cmp-web/src/*Main/resources/relay-allowlist.json  the web CORS relay allowlist (NAP-14)
 #
 # WHY a gate and not just codegen: the generated files are COMMITTED (the build must work on a fresh
 # clone with no Gradle run), so nothing forces them to still match app.yaml. Whoever edits app.yaml
@@ -30,14 +32,17 @@ set -uo pipefail
 
 YAML="${NAP_YAML:-$HEALTH_ROOT/app-profile/app.yaml}"
 NET="${NAP_NET_DIR:-$HEALTH_ROOT/core/network/src/commonMain/kotlin/kpt/core/network}"
+WEB="${NAP_WEB_DIR:-$HEALTH_ROOT/cmp-web/src}"
 
 # A fork that stripped the white-label machinery has nothing to compare. PASS.
 [ -f "$YAML" ] || { echo "no app-profile/app.yaml — nothing to compare (ok)"; exit 0; }
 command -v ruby >/dev/null 2>&1 || { echo "ruby not available — cannot audit access points"; exit 1; }
 
-ruby - "$YAML" "$NET" <<'RUBY'
+ruby - "$YAML" "$NET" "$WEB" <<'RUBY'
 require 'yaml'
-yaml_path, net_dir = ARGV
+require 'json'
+require 'uri'
+yaml_path, net_dir, web_dir = ARGV
 profile = begin
   YAML.respond_to?(:unsafe_load) ? YAML.unsafe_load(File.read(yaml_path)) : YAML.load(File.read(yaml_path))
 rescue StandardError
@@ -159,8 +164,9 @@ Dir.glob(File.join(net_dir, "**", "*.kt")).each do |f|
   rescue StandardError
     next
   end
-  src.scan(/@ApiBinding\(\s*"([^"]+)"\s*\)\s*(?:@[\w.]+(?:\([^\n]*\))?\s*)*(?:public\s+|internal\s+|abstract\s+|open\s+|data\s+)*(?:class|interface|object)\s+(\w+)/m).each do |id, cls|
-    annotated_simple[id] = cls
+  # `@ApiBinding("a")` or a multi-point `@ApiBinding("a", "b")` — one type served by several endpoints.
+  src.scan(/@ApiBinding\(\s*((?:"[^"]+"\s*,?\s*)+)\)\s*(?:@[\w.]+(?:\([^\n]*\))?\s*)*(?:public\s+|internal\s+|abstract\s+|open\s+|data\s+)*(?:class|interface|object)\s+(\w+)/m).each do |ids, cls|
+    ids.scan(/"([^"]+)"/).flatten.each { |id| annotated_simple[id] = cls }
   end
 end
 annotated = annotated_simple.keys
@@ -183,7 +189,8 @@ else
   # (`single<T>` infers T from the factory lambda, so without the explicit type argument every
   # `get<Interface>()` would miss). Matching only the bare form reported that correct binding as
   # MISSING and then as "does not use supabaseApi(...)" — two failures for working code.
-  bound = bind_src.scan(/(?:restApi|supabaseApi)(?:<[^>]+>)?\("([^"]+)"\)/).flatten
+  # A further point of a multi-point binding carries `, qualifier = named("<id>")` after the id.
+  bound = bind_src.scan(/(?:restApi|supabaseApi)(?:<[^>]+>)?\("([^"]+)"[,)]/).flatten
   missing = want_bind.map { |p| p["id"].to_s } - bound
   extra   = bound - points.map { |p| p["id"].to_s }
   fail = bad("❌ NAP-4 @ApiBinding declared but no generated binding: #{missing.join(', ')}\n     → rebuild core/network") if missing.any?
@@ -194,7 +201,7 @@ else
     dsl    = p["type"].to_s.strip.downcase == "supabase" ? "supabaseApi" : "restApi"
     # Regex, not include? — the DSL call may carry an explicit type argument
     # (`supabaseApi<ServerInstanceApi>("project")`) when the API is split interface + impl.
-    unless bind_src =~ /#{Regexp.escape(dsl)}(?:<[^>]+>)?\(#{Regexp.escape(%Q{"#{id}"})}\)/
+    unless bind_src =~ /#{Regexp.escape(dsl)}(?:<[^>]+>)?\(#{Regexp.escape(%Q{"#{id}"})}(?:, qualifier = named\(#{Regexp.escape(%Q{"#{id}"})}\))?\)/
       fail = bad("❌ NAP-4 '#{id}' is #{p['type']} but its binding does not use #{dsl}(...)")
       next
     end
@@ -327,7 +334,7 @@ end
 # the probe disproved them.) What it DOES do is put a Content-Type on bodyless requests,
 # describing a body that is not there, which some proxies and WAFs reject or flag. It is therefore
 # strictly worse than not declaring: nothing gained, one malformed header added.
-# Other codebases carry these as constants (mifos-pay's BaseURL.HEADER_CONTENT_TYPE / HEADER_ACCEPT)
+# Other codebases carry these as constants (e.g. a BaseURL.HEADER_CONTENT_TYPE / HEADER_ACCEPT pair)
 # because they hand-build requests. Here the client negotiates, so the right number of declarations
 # is zero — and this check exists so that pattern is not ported in by habit.
 #
@@ -371,6 +378,45 @@ elsif dsl !~ /getOrNull<DefaultHeaderProvider>\(\)/
              "     → the seam exists but nothing supplies it")
 end
 
+# ── NAP-14 — the web CORS relay allowlist matches app-profile ────────────────
+# The deployed _worker.js relays ONLY the hosts in relay-allowlist.json, and the app routes through the
+# relay the hosts in AppAccessPoints.policy — both generated from the same app.yaml. A stale JSON is the
+# silent half: the app sends a newly declared host to the relay, the relay answers 403, and the screen
+# shows a network error in production only. Same derivation as syncForkConfig's parseWebCors.
+net = profile["network"] || {}
+cors = net["web_cors"].is_a?(Hash) ? net["web_cors"] : nil
+legacy = net["web_cors_proxy"].to_s.strip
+mode = if cors
+         m = cors["mode"].to_s.strip.downcase
+         m.empty? ? "relay" : m
+       elsif net.key?("web_cors_proxy") && (legacy.empty? || legacy == "none")
+         "direct"  # the retired key's `none`, still honoured until the fork migrates
+       else
+         "relay"
+       end
+want_hosts = []
+if mode == "relay"
+  want_hosts += points.map { |p| (URI.parse(p["base_url"].to_s.strip).host rescue nil) }.compact.map(&:downcase)
+  want_hosts += points.map { |p| p["proxied_host"].to_s.strip.downcase }.reject(&:empty?)
+  want_hosts += Array(cors && cors["hosts"]).map { |h| h.to_s.strip.downcase }
+  want_hosts.uniq!
+end
+Dir.glob(File.join(web_dir, "{js,wasmJs}Main/resources")).sort.each do |dir|
+  f = File.join(dir, "relay-allowlist.json")
+  rel = f.sub(%r{\A.*/cmp-web/}, "cmp-web/")
+  unless File.exist?(f)
+    fail = bad("❌ NAP-14 #{rel} missing — the deployed relay would forward nothing\n     → run `./gradlew syncForkConfig`")
+    next
+  end
+  have = (JSON.parse(File.read(f)) rescue nil)
+  if !have.is_a?(Hash)
+    fail = bad("❌ NAP-14 #{rel} is not valid JSON — run `./gradlew syncForkConfig`")
+  elsif have["mode"] != mode || Array(have["hosts"]) != want_hosts
+    fail = bad("❌ NAP-14 #{rel} stale: mode #{have['mode'].inspect} hosts #{Array(have['hosts']).inspect}\n" \
+               "     want mode #{mode.inspect} hosts #{want_hosts.inspect}\n     → run `./gradlew syncForkConfig`")
+  end
+end
+
 # ── NAP-7 — no hand-rolled wiring ────────────────────────────────────────────
 # The generated file is the ONLY place a binding may live; a hand-added line re-opens the drift the
 # codegen closes. Comments and KDoc are stripped so the files that DOCUMENT the DSL don't trip it.
@@ -381,6 +427,48 @@ Dir.glob(File.join(net_dir, "**/*.kt")).sort.each do |f|
   hits = src.scan(/^\s*(restApi|supabaseApi)(?:<[^>]+>)?\("([^"]+)"\)/)
   hits.each do |dsl, id|
     fail = bad("❌ NAP-7 hand-wired #{dsl}(\"#{id}\") in #{f.sub(net_dir + '/', '')}\n     → annotate the API type `@ApiBinding(\"#{id}\")`; the binding is generated")
+  end
+end
+
+# ── NAP-15 — a build_config_fields secret reaches the build, and a release cannot ship it blank ──
+# A field with `secret_alias:` must have its generated secrets/fork-layout.yaml row (else /secrets pull and
+# the release workflow never deliver it) and a readSecretValue() read in the buildkonfig region (else
+# only env / local.properties are consulted). `required_in_release: true` must have its generated
+# release check. Missing any of the three, a CI release build compiles the field as "" silently.
+# LAYOUT.yaml plus the fork's secrets/fork-layout.yaml (where syncForkConfig writes the rows), merged
+# template-first exactly as BuildSecrets.load_layout does.
+read_layout = lambda do |path|
+  doc = File.exist?(path) ? (YAML.respond_to?(:unsafe_load) ? YAML.unsafe_load(File.read(path)) : YAML.load(File.read(path))) : nil
+  doc.is_a?(Hash) && doc["secrets"].is_a?(Hash) ? doc["secrets"] : {}
+rescue StandardError
+  {}
+end
+secrets_dir = File.join(ENV["HEALTH_ROOT"].to_s, "secrets")
+layout_rows = read_layout.call(ENV["NAP_LAYOUT"].to_s.empty? ? File.join(secrets_dir, "LAYOUT.yaml") : ENV["NAP_LAYOUT"])
+# A generated fork row inside LAYOUT.yaml is a fork value in a template-owned file: the next sync deletes it.
+layout_rows.each do |k, v|
+  next unless v.is_a?(Hash) && v["fork_build_config"] == true
+  fail = bad("❌ NAP-15 secrets/LAYOUT.yaml carries the fork's generated row #{k} — it belongs in secrets/fork-layout.yaml (LAYOUT is template-owned)")
+end
+read_layout.call(ENV["NAP_FORK_LAYOUT"].to_s.empty? ? File.join(secrets_dir, "fork-layout.yaml") : ENV["NAP_FORK_LAYOUT"])
+  .each { |k, v| layout_rows[k] = v unless layout_rows.key?(k) }
+Array(profile.dig("network", "build_config_fields")).each do |f|
+  next unless f.is_a?(Hash) && f["name"].to_s.strip != ""
+  name = f["name"].to_s.strip
+  env = f["from_env"].to_s.strip.empty? ? name : f["from_env"].to_s.strip
+  al = f["secret_alias"].to_s.strip
+  unless al.empty?
+    key, row = layout_rows.find { |_k, s| s.is_a?(Hash) && s["source_env"].to_s == env }
+    if row.nil? || row["vault_alias"].to_s.empty?
+      fail = bad("❌ NAP-15 build_config_fields #{name} names secret_alias #{al} but neither secrets/LAYOUT.yaml nor secrets/fork-layout.yaml has a row for #{env}")
+    elsif row["fork_build_config"] == true && row["vault_alias"].to_s != al
+      fail = bad("❌ NAP-15 secrets/fork-layout.yaml row for #{env} carries vault_alias #{row['vault_alias']}, app-profile says #{al}")
+    elsif bk_src && !bk_src.include?("readSecretValue(\"#{key}\")")
+      fail = bad("❌ NAP-15 #{name} has a LAYOUT row (#{key}) but core/network/build.gradle.kts never reads it (readSecretValue)")
+    end
+  end
+  if f["required_in_release"] == true && bk_src && !bk_src.match?(/check\([^\n]*\)\s*\{\s*\n\s*"#{Regexp.escape(name)} is blank/)
+    fail = bad("❌ NAP-15 #{name} is required_in_release but core/network/build.gradle.kts has no release check for it")
   end
 end
 

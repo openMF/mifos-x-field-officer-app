@@ -28,6 +28,8 @@ object AppOrgLinks {
     private val links: Map<String, String> = linkedMapOf(
         "community" to "https://mifos.slack.com/",
         "product" to "https://mifos-products.pages.dev/mobile/field-officer/",
+        "terms" to "https://mifos-products.pages.dev/mobile/field-officer/terms/",
+        "play_store" to "https://play.google.com/store/apps/details?id=com.mifos.mifosxdroid",
     )
     // syncForkConfig:org-links:end
 

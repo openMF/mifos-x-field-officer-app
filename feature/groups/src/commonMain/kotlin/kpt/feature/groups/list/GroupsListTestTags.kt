@@ -17,4 +17,28 @@ internal object GroupsListTestTags {
     const val FILTERS = "groups:list:filters"
     const val ROW = "groups:list:row"
     const val CREATE = "GroupsListCreate"
+
+    /** The search + filter-toggle row. */
+    const val TOOLBAR = "groups:list:toolbar"
+
+    /** The "clear filters" button in the filter panel. */
+    const val CLEAR_FILTERS = "groups:list:clear-filters"
+
+    /** The "8 groups" / "3 of 8 groups" line. */
+    const val COUNT = "groups:list:result-count"
+
+    /** The grid of group cards. */
+    const val GRID = "groups:list:grid"
+
+    /** The pull-to-refresh container. */
+    const val REFRESH = "groups:list:refresh"
+
+    /** The loading skeletons. */
+    const val SKELETON = "groups:list:skeleton"
+
+    /** The no-groups-at-all state. */
+    const val EMPTY = "groups:list:empty"
+
+    /** The filters-match-nothing state. */
+    const val FILTERED_EMPTY = "groups:list:filtered-empty"
 }

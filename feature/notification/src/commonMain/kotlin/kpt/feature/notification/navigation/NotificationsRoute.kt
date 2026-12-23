@@ -12,29 +12,54 @@ package kpt.feature.notification.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.serialization.Serializable
-import kpt.core.base.ui.nav.FeatureDestination
 import kpt.core.base.ui.nav.composableWithPushTransitions
+import kpt.core.model.access.GatedLink
 import kpt.core.model.notification.AppNotification
-import kpt.feature.center.navigation.navigateToCenterDetail
-import kpt.feature.client.navigation.navigateToClientProfile
-import kpt.feature.groups.navigation.navigateToGroupsDetail
-import kpt.feature.loan.navigation.navigateToLoanProfile
+import kpt.core.ui.access.ifAllowed
 import kpt.feature.notification.ui.NotificationTarget
 import kpt.feature.notification.ui.NotificationsScreen
 import kpt.feature.notification.ui.target
-import kpt.feature.savings.navigation.navigateToSavingsSummary
 
 /** The top bar's bell. */
 @Serializable
 data object NotificationsRoute
 
-/** Registers the notifications screen in the nav graph. */
-@FeatureDestination
-fun NavGraphBuilder.notificationsDestination(navController: NavController) {
+/**
+ * Where a screen in this feature opens a record owned by another feature. A feature never depends on
+ * another, so these are callbacks; `ForkFeatureRegistry` fills each with the owning feature's `navigateTo…`.
+ *
+ * @property openLoan opens a loan's profile
+ * @property openClient opens a client's profile
+ * @property openGroup opens a group's details
+ * @property openCenter opens a centre's details
+ * @property openSavings opens a savings account's summary
+ */
+data class NotificationLinks(
+    val openLoan: GatedLink<(loanId: Int) -> Unit>,
+    val openClient: GatedLink<(clientId: Int) -> Unit>,
+    val openGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openCenter: GatedLink<(centerId: Int) -> Unit>,
+    val openSavings: GatedLink<(accountId: Int) -> Unit>,
+)
+
+/**
+ * Registers the notifications screen in the nav graph. Not `@FeatureDestination`: a notification
+ * opens the record it is about, in another feature, so `ForkFeatureRegistry` registers it with
+ * [NotificationLinks].
+ */
+fun NavGraphBuilder.notificationsDestination(navController: NavController, links: NotificationLinks) {
     composableWithPushTransitions<NotificationsRoute> {
+        // Only the records the user may read open; a notification about any other stays as text.
+        val open = OpenRecord(
+            loan = links.openLoan.ifAllowed(),
+            client = links.openClient.ifAllowed(),
+            group = links.openGroup.ifAllowed(),
+            center = links.openCenter.ifAllowed(),
+            savings = links.openSavings.ifAllowed(),
+        )
         NotificationsScreen(
             onNavigateBack = { navController.popBackStack() },
-            onOpen = { navController.openRecordOf(it) },
+            onOpen = { open.recordOf(it) },
         )
     }
 }
@@ -42,15 +67,24 @@ fun NavGraphBuilder.notificationsDestination(navController: NavController) {
 /** Opens the notifications screen. */
 fun NavController.navigateToNotifications() = navigate(NotificationsRoute)
 
-/** Opens the record a notification is about; the screen only offers the tap for these kinds. */
-private fun NavController.openRecordOf(notification: AppNotification) {
-    val id = notification.objectId?.toInt() ?: return
-    when (notification.target) {
-        NotificationTarget.LOAN -> navigateToLoanProfile(id)
-        NotificationTarget.CLIENT -> navigateToClientProfile(id)
-        NotificationTarget.GROUP -> navigateToGroupsDetail(id)
-        NotificationTarget.CENTER -> navigateToCenterDetail(id)
-        NotificationTarget.SAVINGS -> navigateToSavingsSummary(id)
-        null -> Unit
+/** The record links the user may use; null for a kind they may not read. */
+private class OpenRecord(
+    val loan: ((Int) -> Unit)?,
+    val client: ((Int) -> Unit)?,
+    val group: ((Int) -> Unit)?,
+    val center: ((Int) -> Unit)?,
+    val savings: ((Int) -> Unit)?,
+) {
+    /** Opens the record a notification is about; the screen only offers the tap for these kinds. */
+    fun recordOf(notification: AppNotification) {
+        val id = notification.objectId?.toInt() ?: return
+        when (notification.target) {
+            NotificationTarget.LOAN -> loan?.invoke(id)
+            NotificationTarget.CLIENT -> client?.invoke(id)
+            NotificationTarget.GROUP -> group?.invoke(id)
+            NotificationTarget.CENTER -> center?.invoke(id)
+            NotificationTarget.SAVINGS -> savings?.invoke(id)
+            null -> Unit
+        }
     }
 }

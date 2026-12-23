@@ -46,8 +46,12 @@ import kpt.feature.settings.generated.resources.feature_settings_change_theme_pl
 import kpt.feature.settings.generated.resources.feature_settings_change_theme_text
 import kpt.feature.settings.generated.resources.feature_settings_offline_sync_row
 import kpt.feature.settings.generated.resources.feature_settings_offline_sync_row_description
+import kpt.feature.settings.generated.resources.feature_settings_privacy
+import kpt.feature.settings.generated.resources.feature_settings_privacy_row_description
 import kpt.feature.settings.generated.resources.feature_settings_rate_app_row
 import kpt.feature.settings.generated.resources.feature_settings_rate_app_row_description
+import kpt.feature.settings.generated.resources.feature_settings_security_row
+import kpt.feature.settings.generated.resources.feature_settings_security_row_description
 import kpt.feature.settings.generated.resources.feature_settings_server_config_row
 import kpt.feature.settings.generated.resources.feature_settings_server_config_row_description
 import kpt.feature.settings.generated.resources.feature_settings_sign_out
@@ -82,6 +86,8 @@ internal fun SettingsScreenContent(
     onSignOutClick: (() -> Unit)? = null,
     onAboutClick: (() -> Unit)? = null,
     onOfflineSyncClick: (() -> Unit)? = null,
+    onPrivacyClick: (() -> Unit)? = null,
+    onSecurityClick: (() -> Unit)? = null,
 ) {
     val sp = MaterialTheme.spacing
     KptScaffold(
@@ -104,6 +110,8 @@ internal fun SettingsScreenContent(
         ) {
             ThemeCard(onClick = onThemeCardClick)
             LanguageCard(onClick = onLanguageCardClick)
+            // Consent to analytics + crash reports (PrivacySheet). Its own row so withdrawing is one tap.
+            onPrivacyClick?.let { PrivacyCard(onClick = it) }
             SyncAndDraftsCard(onClick = onSyncAndDraftsClick)
             // Keep centres / groups / clients on the device for the field — a separate feature from
             // Sync & Drafts (which uploads what was done offline). Null on a build without it.
@@ -115,6 +123,18 @@ internal fun SettingsScreenContent(
                     accentColor = MaterialTheme.colorScheme.secondary,
                     onClick = it,
                     modifier = Modifier.testTag(TestTags.Settings.OFFLINE_SYNC_ROW),
+                )
+            }
+            // D3 (MIFOSAC-859): the app lock's auto-lock timer, fingerprint / face and Change passcode. Null on a
+            // build without feature/applock.
+            onSecurityClick?.let {
+                SettingsRowCard(
+                    icon = AppIcons.LockOutlined,
+                    title = stringResource(Res.string.feature_settings_security_row),
+                    contentDescription = stringResource(Res.string.feature_settings_security_row_description),
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    onClick = it,
+                    modifier = Modifier.testTag(TestTags.Settings.SECURITY_ROW),
                 )
             }
             // The original's ENDPOINT (Instance URL) and SERVER_CONFIG rows edited the same server two
@@ -230,6 +250,19 @@ internal fun ThemeCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
         accentColor = MaterialTheme.colorScheme.tertiary,
         onClick = onClick,
         modifier = modifier,
+    )
+}
+
+/** "Privacy" row — opens [PrivacySheet]: consent switches plus the link to the hosted privacy policy. */
+@Composable
+internal fun PrivacyCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    SettingsRowCard(
+        icon = AppIcons.OutlinedLock,
+        title = stringResource(Res.string.feature_settings_privacy),
+        contentDescription = stringResource(Res.string.feature_settings_privacy_row_description),
+        accentColor = MaterialTheme.colorScheme.secondary,
+        onClick = onClick,
+        modifier = modifier.testTag(TestTags.Settings.PRIVACY_ROW),
     )
 }
 

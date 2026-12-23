@@ -10,6 +10,7 @@
 package kpt.core.data.auth.impl
 
 import kpt.core.base.data.annotation.RepositoryBinding
+import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.store.infra.StoreCacheManager
 import kpt.core.base.store.mutation.CommandSpec
 import kpt.core.base.store.mutation.MutationGateway
@@ -21,6 +22,7 @@ import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.model.auth.ChangePasswordRequest
 import kpt.core.model.auth.PostAuthenticationRequest
 import kpt.core.model.auth.PostAuthenticationResponse
+import kpt.core.model.objects.clients.Role
 import kpt.core.model.objects.users.User
 import kpt.core.network.mifos.auth.api.AuthApi
 
@@ -37,6 +39,7 @@ internal class AuthCommandRepositoryImpl(
     private val gateway: MutationGateway,
     private val preferences: ForkPreferencesRepository,
     private val storeCacheManager: StoreCacheManager,
+    private val networkConfigs: NetworkConfigRepository,
 ) : AuthCommandRepository {
 
     override suspend fun authenticate(postAuthenticationRequest: PostAuthenticationRequest) =
@@ -46,6 +49,7 @@ internal class AuthCommandRepositoryImpl(
                 endpoint = { authApi.authenticate(postAuthenticationRequest = it) },
                 localApply = { response ->
                     if (response?.authenticated == true) {
+                        claimLocalData(postAuthenticationRequest.username)
                         preferences.updateFineractUser(response.toSessionUser(postAuthenticationRequest.username))
                     }
                 },
@@ -53,6 +57,25 @@ internal class AuthCommandRepositoryImpl(
             // Credentials are checked by the server; there is nothing to apply offline.
             policy = MutationPolicy.OnlineRequired,
         )
+
+    /**
+     * A rejected session signs out KEEPING local data, so the same officer loses no unsynced work. The next
+     * sign-in decides who that data belongs to: the same username on the same server and tenant keeps it;
+     * anyone else — another user, or the same username on another server — gets a cleared device first, so
+     * one officer's (or one server's) clients never appear to another. Found on device 2026-12-10: the
+     * gateway's supervisor saw the sandbox user's 94 downloaded clients under Documents missing.
+     */
+    private suspend fun claimLocalData(username: String?) {
+        val main = networkConfigs.mainConfig()
+        val owner = listOf(
+            main?.baseUrl.orEmpty().trimEnd('/'),
+            main?.headers?.get(TENANT_HEADER).orEmpty(),
+            username.orEmpty().lowercase(),
+        ).joinToString("|")
+        val previous = preferences.localDataOwner
+        if (previous != null && previous != owner) storeCacheManager.clearAll()
+        preferences.setLocalDataOwner(owner)
+    }
 
     /**
      * Re-affirm the STORED session after a biometric unlock — a local write, so it goes through
@@ -74,7 +97,10 @@ internal class AuthCommandRepositoryImpl(
      */
     override suspend fun signOut(clearLocalData: Boolean) =
         gateway.localMutation(table = SESSION) {
-            if (clearLocalData) storeCacheManager.clearAll()
+            if (clearLocalData) {
+                storeCacheManager.clearAll()
+                preferences.setLocalDataOwner(null)
+            }
             preferences.clearFineractUser()
             // The framework's auth flags: `RootNavViewModel` gates on `isAuthenticated`, so clearing
             // only the Fineract user would leave the shell believing the officer is signed in.
@@ -82,42 +108,49 @@ internal class AuthCommandRepositoryImpl(
         }
 
     /**
-     * One command for the change (online only — the server decides the policy), then the ordinary
-     * [authenticate] with the new password, which writes the new session key. The password itself is
-     * never stored, here as at sign-in.
+     * One command for the change (online only — the server decides the policy). Its local effect is the
+     * session key: Fineract derives the key from the password, so the endpoint signs in again with the
+     * new one and [CommandSpec.localApply] stores the key it returns — the same write a sign-in makes.
+     * The password itself is never stored, here as at sign-in.
+     *
+     * Once the server has accepted the change, a failed sign-in can no longer keep the old session (its
+     * key is dead), so it ends the session — data kept — and reports [PasswordChangedSignInFailed].
      */
     override suspend fun changePassword(newPassword: String, repeatPassword: String): MutationResult<Unit> {
         val user = preferences.fineractUser.value
-        val changed = gateway.command(
+        val username = user.username.orEmpty()
+        var changed = false
+        val result = gateway.command(
             CommandSpec(
                 payload = ChangePasswordRequest(password = newPassword, repeatPassword = repeatPassword),
-                endpoint = { authApi.changePassword(userId = user.userId, request = it) },
+                endpoint = {
+                    authApi.changePassword(userId = user.userId, request = it)
+                    changed = true
+                    authApi.authenticate(PostAuthenticationRequest(password = newPassword, username = username))
+                },
+                localApply = { response ->
+                    if (response?.authenticated == true) {
+                        preferences.updateFineractUser(response.toSessionUser(username))
+                    }
+                },
             ),
             policy = MutationPolicy.OnlineRequired,
         )
-        val failure: MutationResult<Unit>? = when (changed) {
-            is MutationResult.Applied -> null
-            is MutationResult.Blocked -> changed
-            is MutationResult.Failed -> changed
+        return when {
+            result is MutationResult.Applied && result.value.authenticated == true ->
+                MutationResult.Applied(Unit, synced = true)
+            changed -> {
+                signOut(clearLocalData = false)
+                MutationResult.Failed(
+                    PasswordChangedSignInFailed((result as? MutationResult.Failed)?.cause),
+                    rolledBack = false,
+                )
+            }
+            result is MutationResult.Blocked -> result
+            result is MutationResult.Failed -> result
             // A password has no server copy to conflict with; treat it as the failure it would be.
-            is MutationResult.Conflicted -> MutationResult.Failed(
-                IllegalStateException("password change conflicted"),
-                rolledBack = false,
-            )
+            else -> MutationResult.Failed(IllegalStateException("password change conflicted"), rolledBack = false)
         }
-        return failure ?: reauthenticate(username = user.username.orEmpty(), password = newPassword)
-    }
-
-    private suspend fun reauthenticate(username: String, password: String): MutationResult<Unit> {
-        val reauth = authenticate(PostAuthenticationRequest(password = password, username = username))
-        if (reauth is MutationResult.Applied && reauth.value.authenticated == true) {
-            return MutationResult.Applied(Unit, synced = true)
-        }
-        signOut(clearLocalData = false)
-        return MutationResult.Failed(
-            PasswordChangedSignInFailed((reauth as? MutationResult.Failed)?.cause),
-            rolledBack = false,
-        )
     }
 
     private companion object {
@@ -140,5 +173,8 @@ internal fun PostAuthenticationResponse.toSessionUser(username: String?): User =
     isAuthenticated = true,
     officeId = officeId ?: 0,
     officeName = officeName,
+    roles = roles.orEmpty().map { Role(id = it.id?.toInt() ?: 0, name = it.name) },
     permissions = permissions.orEmpty(),
 )
+
+private const val TENANT_HEADER = "Fineract-Platform-TenantId"

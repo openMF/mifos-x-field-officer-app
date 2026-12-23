@@ -20,23 +20,17 @@ kotlin {
             implementation(projects.core.data)
             implementation(projects.core.model)
             implementation(projects.core.ui)
-            // A notification opens the record it is about — each record's screen lives in its feature.
-            implementation(projects.feature.loan)
-            implementation(projects.feature.client)
-            implementation(projects.feature.groups)
-            implementation(projects.feature.center)
-            implementation(projects.feature.savings)
             implementation(libs.koin.compose.navigation)
-            implementation(compose.ui)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jb.compose.ui)
+            implementation(libs.jb.compose.foundation)
+            implementation(libs.jb.compose.material3)
+            implementation(libs.jb.compose.componentsResources)
+            implementation(libs.jb.compose.uiToolingPreview)
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             // screenDataStreamForTesting, behind the core/data fakes.
-            implementation(projects.coreBase.store)
+            implementation(projects.core.store)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
         }

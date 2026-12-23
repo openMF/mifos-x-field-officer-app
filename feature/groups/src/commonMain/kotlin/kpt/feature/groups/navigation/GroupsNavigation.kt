@@ -14,22 +14,18 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.navigation
 import kotlinx.serialization.Serializable
-import kpt.core.base.ui.nav.FeatureDestination
 import kpt.core.base.ui.nav.composableWithPushTransitions
 import kpt.core.base.ui.nav.composableWithStayTransitions
 import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.common.utils.Constants
-import kpt.feature.activate.navigation.navigateToActivateGroup
-import kpt.feature.datatable.navigation.navigateToDataTableList
-import kpt.feature.document.navigation.navigateToDocumentList
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.GatedLink
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.ifAllowed
+import kpt.core.ui.access.isAllowed
 import kpt.feature.groups.create.CreateGroupScreen
 import kpt.feature.groups.detail.GroupsDetailScreen
 import kpt.feature.groups.list.GroupsListScreen
-import kpt.feature.loan.navigation.navigateToGroupLoanApplication
-import kpt.feature.loan.navigation.navigateToLoanSummary
-import kpt.feature.note.navigation.navigateToNotes
-import kpt.feature.savings.navigation.navigateToSavingsApplication
-import kpt.feature.savings.navigation.navigateToSavingsSummary
 
 /** The tab's graph. Mirrors `ClientDestination` — the tab points at the graph, not at a screen. */
 @Serializable
@@ -68,24 +64,46 @@ fun NavController.navigateToCreateGroup(navOptions: NavOptions? = null) =
     navigate(CreateGroupRoute, navOptions)
 
 /**
- * The group list — a TOP-LEVEL destination on the authenticated graph, collected into
- * `GeneratedFeatureDestinations` by `:cmp-navigation:generateFeatureDestinations`.
+ * Where the group screens lead outside this feature. A feature never depends on another, so these are
+ * callbacks; `ForkFeatureRegistry` fills each with the owning feature's `navigateTo…` of the same shape.
  *
- * This file MUST live in a `navigation` package: the generator calls `scan(roots, "navigation")`, so
- * an annotated destination anywhere else is silently skipped — a clean build and a screen that does
- * not exist in the app.
+ * @property activateGroup opens the activation form for a group
+ * @property openDocumentList opens an entity's documents (`entityType`, `entityId`)
+ * @property openDataTableList opens an entity's datatables (`appTable`, `entityId`)
+ * @property openGroupLoanApplication opens the group loan application
+ * @property openSavingsApplication opens a savings application (`ownerId`, `isGroup`)
+ * @property openNotes opens an entity's notes (`resourceType`, `resourceId`)
+ * @property openLoanSummary opens a loan account's summary
+ * @property openSavingsSummary opens a savings account's summary (`accountId`, deposit-type endpoint)
+ * @property openClientProfile opens a client's profile
+ */
+data class GroupLinks(
+    val activateGroup: GatedLink<(groupId: Int) -> Unit>,
+    val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
+    val openDataTableList: GatedLink<(appTable: String, entityId: Int) -> Unit>,
+    val openGroupLoanApplication: GatedLink<(groupId: Int) -> Unit>,
+    val openSavingsApplication: GatedLink<(ownerId: Int, isGroup: Boolean) -> Unit>,
+    val openNotes: GatedLink<(resourceType: String, resourceId: Int) -> Unit>,
+    val openLoanSummary: GatedLink<(loanId: Int) -> Unit>,
+    val openSavingsSummary: GatedLink<(accountId: Int, accountType: String) -> Unit>,
+    val openClientProfile: GatedLink<(clientId: Int) -> Unit>,
+)
+
+/**
+ * The group list — a TOP-LEVEL destination on the authenticated graph. Not `@FeatureDestination`: the
+ * detail screen opens other features, so `ForkFeatureRegistry` registers it with [GroupLinks].
  *
  * ## Writes from this list
  *
  * `CreateNewGroup` → [CreateGroupRoute] (the list's create action). `SyncGroupDialog` became the
  * list's multi-select "Download for offline use". Activation lives on the detail screen.
  */
-@FeatureDestination
-fun NavGraphBuilder.groupsListDestination(navController: NavController) {
+fun NavGraphBuilder.groupsListDestination(navController: NavController, links: GroupLinks) {
     composableWithStayTransitions<GroupsListRoute> {
+        val canCreate = isAllowed(AppFeature.GROUP, UserAction.CREATE)
         GroupsListScreen(
             onGroupClick = navController::navigateToGroupsDetail,
-            onCreateGroup = navController::navigateToCreateGroup,
+            onCreateGroup = { navController.navigateToCreateGroup() }.takeIf { canCreate },
         )
     }
 
@@ -105,70 +123,39 @@ fun NavGraphBuilder.groupsListDestination(navController: NavController) {
     }
 
     composableWithPushTransitions<GroupsDetailRoute> {
+        val openDocumentList = links.openDocumentList.ifAllowed()
+        val openDataTableList = links.openDataTableList.ifAllowed()
+        val openSavingsApplication = links.openSavingsApplication.ifAllowed()
+        val openNotes = links.openNotes.ifAllowed()
         GroupsDetailScreen(
             onBackClick = navController::popBackStackSafely,
-            onActivate = navController::navigateToActivateGroup,
+            onActivate = links.activateGroup.ifAllowed(),
             // The generic document list, scoped to this group — the original's `loadDocumentList`.
-            onDocuments = { groupId ->
-                navController.navigateToDocumentList(Constants.ENTITY_TYPE_GROUPS, groupId)
+            onDocuments = openDocumentList?.let { open ->
+                { groupId -> open(Constants.ENTITY_TYPE_GROUPS, groupId) }
             },
             // The group's datatables. The APPLICATION table name is what selects them — the
             // original passed `Constants.DATA_TABLE_NAME_GROUP` here.
-            onDataTables = { groupId ->
-                navController.navigateToDataTableList(Constants.DATA_TABLE_NAME_GROUP, groupId)
+            onDataTables = openDataTableList?.let { open ->
+                { groupId -> open(Constants.DATA_TABLE_NAME_GROUP, groupId) }
             },
             // The group loan application form in `feature/loan` — the original's
             // `addGroupLoanAccount`. This edge is what makes `GroupLoanApplicationRoute`
             // reachable; it was registered and caller-less until S4k.
-            onAddLoanAccount = navController::navigateToGroupLoanApplication,
+            onAddLoanAccount = links.openGroupLoanApplication.ifAllowed(),
             // The savings application in `feature/savings`, as a GROUP application — the original's
             // `addSavingsAccount` edge passed `(groupId, 0, true)` into a wizard that read only the
             // client id, so this path created an application against client 0.
-            onAddSavingsAccount = { groupId ->
-                navController.navigateToSavingsApplication(ownerId = groupId, isGroup = true)
+            onAddSavingsAccount = openSavingsApplication?.let { open ->
+                { groupId -> open(groupId, true) }
             },
             // The original's `loadNotes = navigateToNoteScreen` with the group as owner.
-            onNotes = { groupId -> navController.navigateToNotes(Constants.ENTITY_TYPE_GROUPS, groupId) },
+            onNotes = openNotes?.let { open -> { groupId -> open(Constants.ENTITY_TYPE_GROUPS, groupId) } },
             // The original's `loadLoanAccountSummary` / `loadSavingsAccountSummary`.
-            onOpenLoan = navController::navigateToLoanSummary,
-            onOpenSavings = { accountId, endpoint -> navController.navigateToSavingsSummary(accountId, endpoint) },
-            // A member row opens that client's profile. feature/client depends on feature/groups (the
-            // profile's Group chip opens this screen), so this edge goes by the route's NAME rather than
-            // its class — `ClientProfileRouteNameTest` (feature/client) pins the name to the class.
-            onOpenClient = { clientId -> navController.navigate(clientProfileRoute(clientId)) },
+            onOpenLoan = links.openLoanSummary.ifAllowed(),
+            onOpenSavings = links.openSavingsSummary.ifAllowed(),
+            // A member row opens that client's profile.
+            onOpenClient = links.openClientProfile.ifAllowed(),
         )
     }
 }
-
-/**
- * The group graph for the bottom-nav tab's INNER NavHost.
- *
- * Same two-NavHost split as `clientTabGraph` / `centerTabGraph`: the list is the tab's start
- * destination so the bottom bar persists and the tab keeps its own back stack, while detail pushes
- * on the OUTER controller and covers the bar.
- *
- * Not annotated — `@FeatureDestination` collects entries for the outer graph, and registering the
- * same routes twice is a duplicate-destination crash at NavHost build.
- */
-fun NavGraphBuilder.groupsTabGraph(outerNav: NavController) {
-    navigation<GroupsDestination>(startDestination = GroupsListRoute) {
-        composableWithStayTransitions<GroupsListRoute> {
-            // The TAB-graph copy — the path a field officer actually takes from the bottom
-            // bar. Wiring only the other call site would ship a FAB that exists on one entry
-            // path and is missing on the one people use.
-            GroupsListScreen(
-                onGroupClick = outerNav::navigateToGroupsDetail,
-                onCreateGroup = outerNav::navigateToCreateGroup,
-            )
-        }
-    }
-}
-
-/**
- * `ClientProfileRoute(clientId)` by name — the class lives in feature/client, which depends on this
- * module. Type-safe routes register as `<serial name>/{clientId}`, so this string matches it.
- */
-const val CLIENT_PROFILE_ROUTE_NAME = "kpt.feature.client.navigation.ClientProfileRoute"
-
-/** The string route of client [clientId]'s profile, for navigating there without depending on the client module. */
-fun clientProfileRoute(clientId: Int): String = "$CLIENT_PROFILE_ROUTE_NAME/$clientId"

@@ -23,7 +23,7 @@ import org.gradle.api.Project
  * - Applied to any leaf module (chained from AndroidApplication / KMPLibrary
  *   / KMPCoreBaseLibraryConventionPlugin, or directly from cmp-desktop):
  *   applies kover AND self-registers into root's aggregation via
- *   `rootProject.dependencies.add("kover", project)`. Each module opts itself
+ *   `rootProject.dependencies.add("kover", <project by path>)`. Each module opts itself
  *   in — there is no central subprojects filter to maintain.
  *
  * Adding a new feature / core module to coverage requires zero changes here:
@@ -42,7 +42,9 @@ class KoverConventionPlugin : Plugin<Project> {
                 // configuration is created when KoverConventionPlugin applies
                 // to root (during root build.gradle.kts evaluation, before
                 // any subproject is configured), so this add() is safe.
-                rootProject.dependencies.add("kover", project)
+                // By path, not by Project object: passing a Project as dependency notation is deprecated
+                // and fails in Gradle 10.
+                rootProject.dependencies.add("kover", rootProject.dependencies.project(mapOf("path" to project.path)))
             }
         }
     }

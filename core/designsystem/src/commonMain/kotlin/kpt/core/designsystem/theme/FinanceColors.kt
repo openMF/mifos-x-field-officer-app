@@ -85,36 +85,41 @@ data class FinanceColors(
     val urgencyUpcoming: Color,
     /** Due > 7 days out. Calm. */
     val urgencyDistant: Color,
+    // ── Due container (D1 `light-due-container` / `on-due-container`): amber chips and badges ──
+    /** Tinted background behind something due (the Pending chip, the sync count badge). */
+    val dueContainer: Color = Color(0xFFFFDCC3),
+    /** Foreground on [dueContainer]. */
+    val onDueContainer: Color = Color(0xFF2F1500),
 )
 
 /**
  * Light-theme finance palette. Contrast-verified against `surfaceLight` / `surfaceContainerLight` etc.
  *
- * Hex sources: forest green (`#0E7A3B`) and Salesforce-style red (`#B3261E`) for max readability
- * on the project's lavender-tinted lightScheme; Google neutral gray for zero; amber for "updating"
- * because it animates well with [androidx.compose.animation.core.RepeatMode.Reverse] pulse.
+ * Money in / overdue / due follow the D1 Stitch tokens (`light-money-in` #006C4A, `light-overdue` #BF0715,
+ * `light-due` #904D00, with their containers) — 2026-12-09, design-tokens.yaml#finance. Neutral, freshness and the
+ * upcoming/distant urgency tones are not in D1 and keep their earlier values.
  */
 fun lightFinanceColors(): FinanceColors = FinanceColors(
-    moneyPositive = Color(0xFF0E7A3B),
-    moneyNegative = Color(0xFFB3261E),
+    moneyPositive = Color(0xFF006C4A),
+    moneyNegative = Color(0xFFBF0715),
     moneyNeutral = Color(0xFF5F6368),
-    moneyPositiveContainer = Color(0xFFD7F5E3),
-    moneyNegativeContainer = Color(0xFFFAE9E7),
+    moneyPositiveContainer = Color(0xFFBEFFDC),
+    moneyNegativeContainer = Color(0xFFFFDAD6),
     moneyNeutralContainer = Color(0xFFF1F3F4),
-    onMoneyPositive = Color(0xFF003318),
+    onMoneyPositive = Color(0xFF002114),
     onMoneyNegative = Color(0xFF410002),
-    rateUp = Color(0xFF0E7A3B),
-    rateDown = Color(0xFFB3261E),
+    rateUp = Color(0xFF006C4A),
+    rateDown = Color(0xFFBF0715),
     rateFlat = Color(0xFF5F6368),
-    rateUpContainer = Color(0xFFD7F5E3),
-    rateDownContainer = Color(0xFFFAE9E7),
+    rateUpContainer = Color(0xFFBEFFDC),
+    rateDownContainer = Color(0xFFFFDAD6),
     rateFlatContainer = Color(0xFFF1F3F4),
     freshnessFresh = Color(0xFF1A73E8),
     freshnessStale = Color(0xFF9AA0A6),
     freshnessUpdating = Color(0xFFF9AB00),
     freshnessOffline = Color(0xFF5F6368),
-    urgencyOverdue = Color(0xFFF87171),
-    urgencyToday = Color(0xFFFB923C),
+    urgencyOverdue = Color(0xFFBF0715),
+    urgencyToday = Color(0xFF904D00),
     urgencyUpcoming = Color(0xFFFBBF24),
     urgencyDistant = Color(0xFF94A3B8),
 )
@@ -146,6 +151,8 @@ fun darkFinanceColors(): FinanceColors = FinanceColors(
     urgencyToday = Color(0xFFFBBF24),
     urgencyUpcoming = Color(0xFFFDE68A),
     urgencyDistant = Color(0xFF94A3B8),
+    dueContainer = Color(0xFF6A3A00),
+    onDueContainer = Color(0xFFFFDCC3),
 )
 
 /**

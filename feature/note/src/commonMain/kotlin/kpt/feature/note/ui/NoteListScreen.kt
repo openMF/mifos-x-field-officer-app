@@ -33,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -42,6 +43,7 @@ import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.screen.ScreenContent
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.model.objects.note.Note
+import kpt.core.ui.access.LocalAccess
 import kpt.feature.note.generated.resources.Res
 import kpt.feature.note.generated.resources.feature_note_add_item
 import kpt.feature.note.generated.resources.feature_note_button_cancel
@@ -80,11 +82,16 @@ internal fun NoteListScreen(
         }
     }
 
+    val access = LocalAccess.current
+    val permissions = remember(viewModel) { notePermissions(viewModel.resourceType) }
     NoteListContent(
         notes = notes,
         ui = ui,
         onAction = { viewModel.actionChannel.trySend(it) },
         modifier = modifier,
+        canAdd = access.isAllowed(permissions.create),
+        canEdit = access.isAllowed(permissions.update),
+        canDelete = access.isAllowed(permissions.delete),
     )
 }
 
@@ -96,6 +103,9 @@ internal fun NoteListContent(
     ui: NoteListState,
     onAction: (NoteListAction) -> Unit,
     modifier: Modifier = Modifier,
+    canAdd: Boolean = true,
+    canEdit: Boolean = true,
+    canDelete: Boolean = true,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize().testTag(TestTags.NoteList.SCREEN),
@@ -116,14 +126,17 @@ internal fun NoteListContent(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onAction(NoteListAction.AddClicked) },
-                modifier = Modifier.testTag(TestTags.NoteList.FAB),
-            ) {
-                Icon(
-                    AppIcons.Add,
-                    contentDescription = stringResource(Res.string.feature_note_cd_add),
-                )
+            // Only for a user who may add a note to this owner (CLIENTNOTE / GROUPNOTE / LOANNOTE).
+            if (canAdd) {
+                FloatingActionButton(
+                    onClick = { onAction(NoteListAction.AddClicked) },
+                    modifier = Modifier.testTag(TestTags.NoteList.FAB),
+                ) {
+                    Icon(
+                        AppIcons.Add,
+                        contentDescription = stringResource(Res.string.feature_note_cd_add),
+                    )
+                }
             }
         },
     ) { padding ->
@@ -156,8 +169,8 @@ internal fun NoteListContent(
                                 note = note,
                                 expanded = ui.expandedNoteId == note.id,
                                 onToggle = { onAction(NoteListAction.ToggleExpanded(note.id)) },
-                                onEdit = { onAction(NoteListAction.EditClicked) },
-                                onDelete = { onAction(NoteListAction.DeleteClicked) },
+                                onEdit = { onAction(NoteListAction.EditClicked) }.takeIf { canEdit },
+                                onDelete = { onAction(NoteListAction.DeleteClicked) }.takeIf { canDelete },
                             )
                         }
                     }
@@ -185,8 +198,8 @@ internal fun NoteRow(
     note: Note,
     expanded: Boolean,
     onToggle: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
 ) {
     Card(
         modifier = Modifier
@@ -211,7 +224,7 @@ internal fun NoteRow(
                 )
             }
 
-            if (expanded) {
+            if (expanded && (onEdit != null || onDelete != null)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -219,15 +232,19 @@ internal fun NoteRow(
                         .testTag(TestTags.NoteList.ROW_ACTIONS),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(
-                        onClick = onEdit,
-                        modifier = Modifier.testTag(TestTags.NoteList.ROW_EDIT),
-                    ) { Text(stringResource(Res.string.feature_note_edit_note)) }
+                    onEdit?.let {
+                        TextButton(
+                            onClick = it,
+                            modifier = Modifier.testTag(TestTags.NoteList.ROW_EDIT),
+                        ) { Text(stringResource(Res.string.feature_note_edit_note)) }
+                    }
 
-                    TextButton(
-                        onClick = onDelete,
-                        modifier = Modifier.testTag(TestTags.NoteList.ROW_DELETE),
-                    ) { Text(stringResource(Res.string.feature_note_delete_note)) }
+                    onDelete?.let {
+                        TextButton(
+                            onClick = it,
+                            modifier = Modifier.testTag(TestTags.NoteList.ROW_DELETE),
+                        ) { Text(stringResource(Res.string.feature_note_delete_note)) }
+                    }
                 }
             }
         }

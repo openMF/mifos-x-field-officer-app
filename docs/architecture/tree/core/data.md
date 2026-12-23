@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 165 Kotlin files, 33 test files
+> **Measured:** 201 Kotlin files, 43 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccountStores`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`, `ChargeCommandRepository`, `ChargeCommandRepositoryImpl`, `ChargeRepository`, `ChargeRepositoryImpl`, `CheckerInboxCommandRepository`, `CheckerInboxCommandRepositoryImpl`, `CheckerInboxRepository`  …and 86 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 107 more
 
 <!-- scaffold:end -->
 
@@ -27,11 +27,254 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=097dfc8ac4cd235eb46d2c26f18dac725f9b7c8a -->
+<!-- api-docs:begin module=core/data sha=b3af5b3fa0700783a0568e229f379539101295cd -->
 ## API reference
 
-_Generated from `core/data` at tree `097dfc8ac4cd` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `b3af5b3fa070` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
+
+```kotlin
+interface AccessControl
+```
+The one place that decides what the signed-in user may see and do. It reads the permissions stored (encrypted) with the session at sign-in and answers yes/no per feature and action; nothing else in the app reads the permission list.
+
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:56</code></summary>
+
+```kotlin
+    repository: CheckerInboxRepository,
+    private val commands: CheckerInboxCommandRepository,
+    private val accessControl: AccessControl,
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
+) {
+```
+
+</details>
+
+- `val access: StateFlow<Access>` — What the current user may do. `Access.NONE` when nobody is signed in.
+
+```kotlin
+fun AccessControl.isAllowed(feature: AppFeature, action: UserAction, asChecker: Boolean = false): Boolean =
+```
+True when the current user may do `action` on `feature`.
+
+```kotlin
+fun AccessControl.isAllowed(entry: FlowEntry): Boolean = access.value.isAllowed(entry)
+```
+True when the current user may use `entry`.
+
+```kotlin
+fun AccessControl.canView(feature: AppFeature): Boolean = access.value.canView(feature)
+```
+True when the current user may see `feature`.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockGate.kt`
+
+```kotlin
+enum class LockGate
+```
+What the app shell shows above everything else.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/AppLockHost.kt:72</code></summary>
+
+```kotlin
+    }
+    LaunchedEffect(cover) {
+        while (cover == LockGate.Open) {
+            delay(IDLE_CHECK_MILLIS)
+            gate.checkIdle()
+        }
+    }
+```
+
+</details>
+
+```kotlin
+class AppLockGate(
+```
+Decides when the app is covered by the lock (FR-LOCK-05): every cold start, more than 5 seconds in the background, or idle past the officer's timer — and the first-run sequence after a first sign-in (Get ready → Create a passcode).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/AppLockHost.kt:56</code></summary>
+
+```kotlin
+    content: @Composable () -> Unit,
+) {
+    val gate = koinInject<AppLockGate>()
+    val cover by gate.state.collectAsStateWithLifecycle()
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, gate) {
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockRepository.kt`
+
+```kotlin
+sealed interface PasscodeCheck
+```
+The outcome of a passcode entered on the lock screen or in Change passcode.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:148</code></summary>
+
+```kotlin
+    private fun check(entry: String, onCorrect: () -> Unit) {
+        when (val result = repository.check(entry)) {
+            PasscodeCheck.Correct -> {
+                setDigits("")
+                mutableStateFlow.value = state.copy(message = null)
+                onCorrect()
+            }
+```
+
+</details>
+
+```kotlin
+class AppLockRepository(
+```
+The app lock's passcode, attempts and settings (feature appLock, business_logic `crud`).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:42</code></summary>
+
+```kotlin
+class AppLockViewModel(
+    mode: LockMode,
+    private val repository: AppLockRepository,
+    private val gate: AppLockGate,
+    private val biometric: BiometricUnlock,
+    private val auth: AuthCommandRepository,
+    private val signOutNotice: SignOutNotice,
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/applock/BiometricUnlock.kt`
+
+```kotlin
+enum class BiometricMethod
+```
+The platform's biometric, which names the unlock button (appLock ui.yaml#unlock_button.label_by_platform).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockPreviews.kt:82</code></summary>
+
+```kotlin
+@Preview(widthDp = 720, heightDp = 1024)
+@Composable
+internal fun AppLockLockedMediumPreview() = Frame(unlock.copy(method = BiometricMethod.TOUCH_ID), 720.dp, 1024.dp)
+
+@Preview(widthDp = 1280, heightDp = 1024)
+@Composable
+internal fun AppLockLockedExpandedPreview() = Frame(unlock.copy(method = BiometricMethod.TOUCH_ID), 1280.dp, 1024.dp)
+```
+
+</details>
+
+```kotlin
+enum class BiometricOutcome
+```
+The end of one biometric prompt, as the app lock treats it.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:173</code></summary>
+
+```kotlin
+    private fun unlockWithBiometric(reason: String) = viewModelScope.launch {
+        when (biometric.authenticate(reason)) {
+            BiometricOutcome.Success -> unlocked()
+            // u_bio_fail: a refused biometric is an attempt, and the pad takes over.
+            BiometricOutcome.Rejected -> mutableStateFlow.value = state.copy(step = LockStep.Passcode)
+            // u_bio_cancel: dismissed or unavailable is not an attempt (FR-LOCK-07).
+            BiometricOutcome.Cancelled, BiometricOutcome.Unavailable -> Unit
+```
+
+</details>
+
+```kotlin
+interface BiometricUnlock
+```
+The device biometric the app lock uses — the seam a test replaces.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:44</code></summary>
+
+```kotlin
+    private val repository: AppLockRepository,
+    private val gate: AppLockGate,
+    private val biometric: BiometricUnlock,
+    private val auth: AuthCommandRepository,
+    private val signOutNotice: SignOutNotice,
+    session: SessionRepository,
+    serverConfig: ServerConfigRepository,
+```
+
+</details>
+
+- `val method: BiometricMethod` — What the platform calls it.
+- `fun isAvailable(): Boolean` — A biometric is enrolled and can be checked.
+- `suspend fun authenticate(reason: String): BiometricOutcome` — Shows the system prompt with `reason`.
+- `fun rememberEnrollment()` — Notes the enrolled biometrics when biometric unlock is turned on.
+- `fun enrollmentChanged(): Boolean` — A fingerprint or face was added since `rememberEnrollment`.
+
+```kotlin
+class DeviceBiometricUnlock(private val authenticator: BiometricAuthenticator) : BiometricUnlock
+```
+`BiometricUnlock` over core-base/security's `BiometricAuthenticator`.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:73</code></summary>
+
+```kotlin
+        AppLockRepository(store = get<AppLockStore>(), hasher = PasscodeHasher(randomBytes = random::nextBytes))
+    }
+    single<BiometricUnlock> { DeviceBiometricUnlock(get<BiometricAuthenticator>()) }
+    single { SignOutNotice() }
+    single {
+        val scope = get<CoroutineScope>()
+        val user = get<ForkPreferencesRepository>().fineractUser
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/applock/PasscodeHasher.kt`
+
+```kotlin
+class PasscodeHasher(
+```
+Turns a passcode into a `PasscodeRecord`: a random salt and `iterations` rounds of HMAC-SHA256 keyed by it (MIFOSAC-718).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonTest/kotlin/kpt/feature/applock/ui/AppLockViewModelTest.kt:89</code></summary>
+
+```kotlin
+    private val repository = AppLockRepository(
+        SettingsAppLockStore(plain, secure),
+        PasscodeHasher(randomBytes = Random.Default::nextBytes, iterations = 2),
+    )
+    private val signedIn = MutableStateFlow(true)
+    private val gate by lazy { AppLockGate(repository, signedIn, gateScope) }
+    private val biometric = FakeBiometric()
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/applock/SignOutNotice.kt`
+
+```kotlin
+class SignOutNotice
+```
+Why the app lock signed the officer out, for sign-in to say so (FR-LOCK-04, signin `signed_out_notice`).
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:46</code></summary>
+
+```kotlin
+    private val biometric: BiometricUnlock,
+    private val auth: AuthCommandRepository,
+    private val signOutNotice: SignOutNotice,
+    session: SessionRepository,
+    serverConfig: ServerConfigRepository,
+    dashboard: DashboardRepository,
+) : BaseViewModel<AppLockState, AppLockEvent, AppLockAction>(
+```
+
+</details>
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/auth/AuthCommandRepository.kt`
 
@@ -40,16 +283,16 @@ interface AuthCommandRepository
 ```
 Every auth write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileViewModel.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:45</code></summary>
 
 ```kotlin
-    staff: StaffRepository,
-    network: NetworkMonitor,
+    private val gate: AppLockGate,
+    private val biometric: BiometricUnlock,
     private val auth: AuthCommandRepository,
-) : BaseViewModel<ProfileUiState, ProfileEvent, ProfileAction>(ProfileUiState()) {
-
-    private val session = project.fineractUser.value
-    private val userStream = dashboard.userStream(session.userId, viewModelScope)
+    private val signOutNotice: SignOutNotice,
+    session: SessionRepository,
+    serverConfig: ServerConfigRepository,
+    dashboard: DashboardRepository,
 ```
 
 </details>
@@ -64,7 +307,7 @@ class PasswordChangedSignInFailed(cause: Throwable? = null) : Exception(
 ```
 The password changed, but signing in with it failed; the session was ended (data kept).
 
-<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileViewModel.kt:140</code></summary>
+<details><summary>Used in the template — <code>feature/profile/src/commonMain/kotlin/kpt/feature/profile/identity/ProfileViewModel.kt:157</code></summary>
 
 ```kotlin
                     sendEvent(ProfileEvent.PasswordChanged)
@@ -85,16 +328,16 @@ interface CenterCommandRepository
 ```
 Every center write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:57</code></summary>
 
 ```kotlin
 internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
-    ActivateState(
 ```
 
 </details>
@@ -127,6 +370,7 @@ internal class CenterDetailViewModel(
 
 - `fun centersStream(scope: CoroutineScope): ScreenDataStream<List<Center>>` — Centers the officer services. Replaces the legacy CenterList + CenterDetails pair.
 - `fun centerWithMeetingStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<CenterWithAssociations>` — One center with its group members and collection-meeting calendar — the detail's meeting rows (next meeting, frequency) and activation date.
+- `fun centreLocationStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CentreLocation>>` — The centre's saved meeting place (`centre_pinpoint_location`); empty when none is saved.
 - `fun centerSummaryStream(centerId: Int, scope: CoroutineScope): ScreenDataStream<List<CenterInfo>>` — The center's summary counts (`runreports/GroupSummaryCounts`) — active clients, loans and borrowers, overdue loans. Its own stream: a role without report access (Fineract 403) fails this section only, never the center's details.
 - `suspend fun collectionSheet(centerId: Long, payload: Payload): CollectionSheet?` — The center's collection sheet for the meeting `payload` selects. Fineract's `?command=generateCollectionSheet` is POST-shaped but a read; it was misfiled as a command. Network first; offline, the last sheet generated for that meeting.
 
@@ -162,7 +406,7 @@ interface ChargeRepository
 ```
 Every charge READ, for any `ChargeResource` — the one surface `feature/charge` reads through.
 
-<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/charge/src/commonMain/kotlin/kpt/feature/charge/detail/ChargeDetailViewModel.kt:42</code></summary>
 
 ```kotlin
  */
@@ -187,16 +431,16 @@ interface CheckerInboxCommandRepository
 ```
 Every checkerinbox write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:55</code></summary>
 
 ```kotlin
 internal class CheckerInboxViewModel(
     repository: CheckerInboxRepository,
     private val commands: CheckerInboxCommandRepository,
-) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(CheckerInboxState()) {
-
-    private val taskStream = repository.checkerTasksStream(viewModelScope)
-    private val rescheduleStream = repository.rescheduleRequestsStream(viewModelScope)
+    private val accessControl: AccessControl,
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
+) {
 ```
 
 </details>
@@ -212,16 +456,16 @@ interface CheckerInboxRepository
 ```
 Reads the maker-checker inbox and its filter template.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonMain/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModel.kt:54</code></summary>
 
 ```kotlin
  */
 internal class CheckerInboxViewModel(
     repository: CheckerInboxRepository,
     private val commands: CheckerInboxCommandRepository,
-) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(CheckerInboxState()) {
-
-    private val taskStream = repository.checkerTasksStream(viewModelScope)
+    private val accessControl: AccessControl,
+) : BaseViewModel<CheckerInboxState, CheckerInboxEvent, CheckerInboxAction>(
+    inboxStateFor(accessControl.access.value),
 ```
 
 </details>
@@ -237,7 +481,7 @@ interface ClientCommandRepository
 ```
 Every client write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:56</code></summary>
 
 ```kotlin
  */
@@ -245,8 +489,8 @@ internal class ActivateViewModel(
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
-) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
 ```
 
 </details>
@@ -304,6 +548,39 @@ internal class ClientAddAddressViewModel(
 - `fun clientCloseTemplateStream(scope: CoroutineScope): ScreenDataStream<ClientCloseTemplateResponse>` — Closure reasons for the close-client form. Also a tenant-level catalog.
   _…more members; read the file._
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunDataProviders.kt`
+
+```kotlin
+fun provideCollectionRunOutbox(dao: DraftDao): SubmitOutbox<CollectionRunDraft> = RoomSubmitOutbox(
+```
+Collection runs kept on the phone.
+
+```kotlin
+fun provideCollectionRunSyncer(
+```
+Sends kept runs through `CollectionSheetCommandRepository.submitRun` — the same call a live Save makes, which reads the server's sheet first and leaves out what was collected elsewhere since, so a late send never posts twice.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionRunException.kt`
+
+```kotlin
+sealed class CollectionRunException(message: String, cause: Throwable? = null) : Exception(message, cause)
+```
+Why a collection run did not reach Fineract.
+
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:261</code></summary>
+
+```kotlin
+                    copy(saving = false, stage = RunStage.DONE, outcome = RunOutcome.SavedOnPhone)
+                } else {
+                    val reason = (s.error as? CollectionRunException.Rejected)?.cause?.message ?: s.error.message
+                    copy(saving = false, rejection = reason.orEmpty())
+                }
+            }
+        }
+```
+
+</details>
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetCommandRepository.kt`
 
 ```kotlin
@@ -311,15 +588,16 @@ interface CollectionSheetCommandRepository
 ```
 Every collectionsheet write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsViewModel.kt:64</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:58</code></summary>
 
 ```kotlin
-    savedStateHandle: SavedStateHandle,
-    repository: CollectionSheetRepository,
+    args: RunArgs,
+    private val sheets: CollectionSheetRepository,
     private val commands: CollectionSheetCommandRepository,
-) : BaseViewModel<CollectionSheetDetailsState, CollectionSheetDetailsEvent, CollectionSheetDetailsAction>(
-    CollectionSheetDetailsState(),
-) {
+    private val outbox: SubmitOutbox<CollectionRunDraft>,
+    accessControl: AccessControl,
+    private val dashboard: DashboardRepository,
+) : BaseViewModel<CollectionRunState, Nothing, CollectionRunAction>(
 ```
 
 </details>
@@ -327,6 +605,8 @@ Every collectionsheet write, as an explicit outcome.
 - `suspend fun saveIndividualCollectionSheet(` — `request` is the generate request the sheet came from: the save body carries no office or staff, so without it the saved sheet could not be found again to record the outcome against.
 - `suspend fun submitProductiveSheet(` — Submits a centre's productive collection sheet.
 - `suspend fun submitCollectionSheet(groupId: Int, payload: CollectionSheetPayload?): MutationResult<GenericResponse>` — Submits a group's collection sheet.
+- `suspend fun submitRun(draft: CollectionRunDraft): CollectionRunResult` — Sends a collection run through the sheet it belongs to — the same call for a live Save and for a late send from the outbox.
+- `fun visitsOn(date: String): Flow<List<RunRepayment>>` — What this phone has sent for `date` (`yyyy-MM-dd`): one entry per loan — what was posted, and amount 0 for people marked Not paid. Emits again after every send, so the Today list shows Collected / Partly at once.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/collectionsheet/CollectionSheetRepository.kt`
 
@@ -335,16 +615,16 @@ interface CollectionSheetRepository
 ```
 Reads collection sheets and the offices, officers and centres that select them.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/details/CollectionSheetDetailsViewModel.kt:63</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModel.kt:57</code></summary>
 
 ```kotlin
-internal class CollectionSheetDetailsViewModel(
-    savedStateHandle: SavedStateHandle,
-    repository: CollectionSheetRepository,
+class CollectionRunViewModel(
+    args: RunArgs,
+    private val sheets: CollectionSheetRepository,
     private val commands: CollectionSheetCommandRepository,
-) : BaseViewModel<CollectionSheetDetailsState, CollectionSheetDetailsEvent, CollectionSheetDetailsAction>(
-    CollectionSheetDetailsState(),
-) {
+    private val outbox: SubmitOutbox<CollectionRunDraft>,
+    accessControl: AccessControl,
+    private val dashboard: DashboardRepository,
 ```
 
 </details>
@@ -362,16 +642,16 @@ interface DashboardRepository
 ```
 Home dashboard reads — each its own stream, so one failing card never blanks the rest.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDashboardCards.kt:401</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:59</code></summary>
 
 ```kotlin
-                    TestTags.Home.QUEUE_APPROVAL,
-                ) {
-                    onNavigate(HomeNavigation.LoanQueue(DashboardRepository.STATUS_SUBMITTED))
-                }
-            }
-        }
-        data.awaitingDisbursal?.let { n ->
+    private val centers: CenterCommandRepository,
+    private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
+    ActivateState(
+        id = savedStateHandle.get<Int>(ID_KEY) ?: -1,
 ```
 
 </details>
@@ -380,8 +660,11 @@ Home dashboard reads — each its own stream, so one failing card never blanks t
 - `fun businessDateStream(scope: CoroutineScope): ScreenDataStream<String>` — Fineract's business date as `yyyy-MM-dd` — the "today" every card means.
 - `fun loansStream(status: Int, scope: CoroutineScope): ScreenDataStream<List<DashboardLoan>>` — Loans in one status (100 submitted, 200 approved, 300 active), unfiltered by officer.
 - `fun clientCountStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<Int>` — How many clients of `officeId` are in `status` (`pending`, `active`).
+- `fun clientsStream(officeId: Long, status: String, scope: CoroutineScope): ScreenDataStream<List<DashboardClient>>` — The office's clients in `status` (`pending`) — the list behind `clientCountStream`.
 - `fun savingsStream(scope: CoroutineScope): ScreenDataStream<List<DashboardSavings>>` — The officer's savings accounts.
 - `fun dueTodayStream(date: String, loanIds: List<Long>, scope: CoroutineScope): ScreenDataStream<List<DueTodayLoan>>` — Installments of `loanIds` due on `date` (`yyyy-MM-dd`) — Today's collections without the collection sheet.
+- `fun missingKycStream(officeId: Long, staffId: Long?, scope: CoroutineScope): ScreenDataStream<List<DashboardClient>>` — The active clients in the officer's book (`staffId`; the office's when null) with no client identifier, from the records downloaded to the device — offline, never from the server.
+- `fun portfolioStream(` — A loan book from the Active Loans - Summary report (needs READ_ followed by that report's name): the officer's (`staffId`) or, when null, the whole of `officeId`'s — one `PortfolioBook` per currency in `currencies` (one report run each; empty runs it once and names currencies by symbol only).
 - `const val STATUS_SUBMITTED = 100` — Submitted, waiting for approval.
 - `const val STATUS_APPROVED = 200` — Approved, waiting for disbursal.
 - `const val STATUS_ACTIVE = 300` — Active.
@@ -436,6 +719,47 @@ internal class DataTableListViewModel(
 - `fun dataTablesStream(appTable: String, scope: CoroutineScope): ScreenDataStream<List<DataTable>>` — Registered datatables for one application table (m_client, m_loan, ...).
 - `fun dataTableDataStream(` — One datatable's ROWS for one entity. A raw `JsonArray`: a datatable's columns are configured per DEPLOYMENT, so there is no DTO to deserialize into and the screen renders whatever keys the tenant defined.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt`
+
+```kotlin
+fun DataTable.toForm(foreignKeyColumn: String): DatatableForm?
+```
+The form an officer fills in for this datatable, or null when it has no registered name. Leaves out the primary key, `foreignKeyColumn` (e.g.
+
+```kotlin
+fun DatatableForm.validate(values: Map<String, String>): Map<String, DatatableFieldError> = buildMap
+```
+The refused fields by field name; empty when every value is acceptable.
+
+```kotlin
+fun DatatableForm.toEntry(values: Map<String, String>): DatatableEntry = DatatableEntry(
+```
+The row to send for this form, from raw `values` in the format `validate` reads. Always carries `locale` and `dateFormat`, and leaves out empty or unparseable values.
+
+```kotlin
+sealed interface DatatableReconcile
+```
+The outcome of re-checking saved datatable rows against the product's datatables as they are NOW.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftSubmitter.kt:116</code></summary>
+
+```kotlin
+        } else {
+            when (val reconciled = reconcileDatatables(input.datatables, forms)) {
+                is DatatableReconcile.Ready -> input.copy(datatables = reconciled.entries)
+                is DatatableReconcile.NeedsReview -> throw DatatableSchemaChanged(reconciled.reason)
+            }
+        }
+        return loans.createLoanAccount(toSend)
+```
+
+</details>
+
+```kotlin
+fun reconcileDatatables(stored: List<DatatableEntry>, forms: List<DatatableForm>): DatatableReconcile
+```
+Re-check datatable rows `stored` in a kept application against `forms` — the product's required datatables as the server reports them NOW, re-fetched at send time (an officer may have changed the product's entity checks while the application waited offline). - A column that no longer exists is DROPPED (the server rejects an unknown column). - A datatable that is new since the draft was saved is added as a blank row when it has no required field, or is a `NeedsReview` when it does. - A column that has BECOME required but carries no saved value is a `NeedsReview`. `NeedsReview` is not a failure — the kept application simply needs the officer to open it (which re-fetches the template and re-renders the datatable pages) and fill what the new schema asks.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt`
 
 ```kotlin
@@ -485,15 +809,15 @@ interface DocumentCommandRepository
 ```
 Every document write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/adddocument/ClientAddDocumentViewModel.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/addidentifier/ClientAddIdentifierViewModel.kt:84</code></summary>
 
 ```kotlin
- */
-internal class ClientAddDocumentViewModel(
-    private val commands: DocumentCommandRepository,
+    repository: ClientRepository,
+    private val commands: ClientCommandRepository,
+    private val documents: DocumentCommandRepository,
     savedStateHandle: SavedStateHandle,
-) : BaseViewModel<ClientAddDocumentState, ClientAddDocumentEvent, ClientAddDocumentAction>(
-    ClientAddDocumentState(clientId = savedStateHandle.get<Int>(CLIENT_ID_KEY) ?: -1),
+) : BaseViewModel<ClientAddIdentifierState, ClientAddIdentifierEvent, ClientAddIdentifierAction>(
+    ClientAddIdentifierState(clientId = savedStateHandle.get<Long>(CLIENT_ID_KEY) ?: -1L),
 ) {
 ```
 
@@ -502,6 +826,30 @@ internal class ClientAddDocumentViewModel(
 - `suspend fun createDocument(entityType: String, entityId: Int, upload: DocumentUpload): MutationResult<SaveResponse>` — `SaveResponse.resourceId` is the new document's id.
 - `suspend fun removeDocument(entityType: String, entityId: Int, documentId: Int): MutationResult<GenericResponse>` — Deletes a document of an entity.
 - `suspend fun updateDocument(` — Replaces a document of an entity.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/document/DocumentPreferencesRepository.kt`
+
+```kotlin
+interface DocumentPreferencesRepository
+```
+The documents list's remembered sort order and grid/list choice (per device).
+
+<details><summary>Used in the template — <code>feature/documents/src/commonMain/kotlin/kpt/feature/documents/list/DocumentListViewModel.kt:57</code></summary>
+
+```kotlin
+    private val documents: DocumentRepository,
+    private val commands: DocumentCommandRepository,
+    private val preferences: DocumentPreferencesRepository,
+    networkMonitor: NetworkMonitor,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<DocumentListState, DocumentListEvent, DocumentListAction>(
+    DocumentListState(
+```
+
+</details>
+
+- `val listPreferences: StateFlow<DocumentListPreferences>` — The current preferences; updates on every `update`.
+- `fun update(preferences: DocumentListPreferences)` — Remembers `preferences` for every documents list on this device.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/document/DocumentRepository.kt`
 
@@ -557,7 +905,7 @@ class CreateDraftSubmitter(
 ```
 Sends a kept create the way its form would have: decodes `FormDraft.payload` with the form's own payload type and calls the same command repository the form calls.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:57</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/draft/CreateDraftDataProviders.kt:58</code></summary>
 
 ```kotlin
 /** Sends a create-form draft through the repository for its form. */
@@ -571,6 +919,11 @@ fun provideCreateDraftSubmitter(
 
 </details>
 
+```kotlin
+class DatatableSchemaChanged(message: String) : Exception(message)
+```
+A kept create could not be re-sent unchanged because the server-side form changed while it waited.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/group/GroupCommandRepository.kt`
 
 ```kotlin
@@ -578,16 +931,16 @@ interface GroupCommandRepository
 ```
 Every group write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonMain/kotlin/kpt/feature/activate/ui/ActivateViewModel.kt:58</code></summary>
 
 ```kotlin
     private val clients: ClientCommandRepository,
     private val centers: CenterCommandRepository,
     private val groups: GroupCommandRepository,
+    dashboard: DashboardRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ActivateState, ActivateEvent, ActivateAction>(
     ActivateState(
-        id = savedStateHandle.get<Int>(ID_KEY) ?: -1,
 ```
 
 </details>
@@ -602,7 +955,7 @@ interface GroupRepository
 ```
 Reads groups, their members and accounts, from the cache and the server.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:69</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:78</code></summary>
 
 ```kotlin
 internal class FakeGroupRepository(
@@ -647,14 +1000,27 @@ internal class LoanApprovalViewModel(
 - `suspend fun submitPayment(` — Records a loan repayment.
 - `suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>` — Charges off a loan.
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
-- `suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Unit>` — Submit a new INDIVIDUAL loan application.
+- `suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?>` — Submit a new INDIVIDUAL loan application. `MutationResult<Int?>`, not `MutationResult<HttpResponse>`: a feature module must not depend on `core:network`.
+- `suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit>` — Modifies a Submitted-&-pending loan application (UPDATE_LOAN) — the same offline-resilient write path as `createLoanAccount`.
+- `suspend fun deleteApplication(loanId: Int): MutationResult<Unit>` — Deletes a Submitted-&-pending loan application (DELETE_LOAN). Valid ONLY while pending (same gating as `modifyApplication`); evicts the loan from the cache on success so the detail and list stop showing it.
 - `suspend fun createGroupLoanAccount(payload: GroupLoanPayload): MutationResult<Loan>` — Opens a group loan account.
 - `suspend fun calculateLoanSchedule(input: LoanApplicationInput): MutationResult<RepaymentSchedule>` — Preview the repayment schedule for an application that has NOT been submitted. Returns the schedule itself — the preview page renders it, so handing back an `HttpResponse` would make the one caller parse a body from a feature module.
 - `suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>` — Adds a guarantor to a loan.
 - `suspend fun submitAccountTransfer(request: AccountTransferRequest): MutationResult<Unit>` — Move money between two accounts.
 - `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
-- `suspend fun approveLoanReschedule(` — Approve a proposed reschedule. `loanId` is the loan it belongs to: the wire command is keyed by the reschedule alone, but its outcome — the reschedule's status and the loan's new schedule — is recorded under the loan.
-- `suspend fun rejectLoanReschedule(` — REJECT a proposed reschedule.
+  _…more members; read the file._
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`
+
+```kotlin
+fun LoanTemplate.requiredDatatables(): List<DatatableForm> = dataTables.mapNotNull { it.toForm(LOAN_FOREIGN_KEY) }
+```
+The forms for the datatables this template's product requires at loan creation, in server order.
+
+```kotlin
+fun List<DataTable>.forProduct(checks: List<EntityDatatableCheck>, productId: Int): List<DataTable>
+```
+Keep only the `m_loan` datatables that apply to `productId`, by the tenant's entity-datatable `checks` — the mobile twin of the web-app's `filterDatatablesByProduct`.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt`
 
@@ -683,6 +1049,7 @@ internal class LoanApprovalViewModel(
 - `fun disburseTemplateStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<LoanDisburseTemplate>` — Expected amounts, payment types and dates for a disbursement, per loan.
 - `suspend fun accountTransferTemplate(` — The account-transfer template: which offices, clients, account types and accounts the officer may transfer TO, given what they have chosen so far. ## A suspend one-shot, not a `ScreenDataStream` This is a cascading QUERY, not a subscription.
 - `fun loanProductsStream(scope: CoroutineScope): ScreenDataStream<List<LoanProducts>>` — The tenant's loan PRODUCTS — a catalog, shared across every loan, hence no key.
+- `suspend fun prefetchProductTemplates(clientId: Int): Int` — Warm the offline cache with EVERY loan product's application template for this client, so the whole new-loan wizard — the product choice AND the chosen product's terms (and its required datatables) — works with no signal for ANY product the officer might pick, not just the one selected first. Reads the products catalog (`NETWORK_WITH_CACHE`), then fetches + caches each `(client, product)` template through the per-key template store (same path as `loanTemplate`). Best-effort: a product whose template read fails is skipped so the rest still cache. Returns the number of templates successfully warmed.
 - `suspend fun groupLoanTemplate(groupId: Int, productId: Int): GroupLoanTemplate?` — The group-loan template for one (group, product) pair. A suspend one-shot: the create screen asks again each time the officer picks a different product, which is the same cascading shape as `accountTransferTemplate`.
 - `suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate?` — The INDIVIDUAL loan-application template for one (client, product) pair.
 - `fun loanReschedulesStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<List<LoanRescheduleResponse>>` — Every reschedule proposed on one loan, with its status and timeline. A STREAM, unlike the two template reads: the list is the screen's subject and changes when the officer approves or rejects a row, so it has to re-read.
@@ -756,7 +1123,7 @@ sealed class NoteSubmitException(message: String, cause: Throwable? = null) :
 ```
 Why a note submission failed, as a THROWN signal. `SubmitHandler` and `OfflineSubmitSyncer` are built on throw-to-fail: a block that returns is a success and its draft is marked SUBMITTED.
 
-<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/ui/AddEditNoteViewModelTest.kt:128</code></summary>
+<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/ui/AddEditNoteViewModelTest.kt:130</code></summary>
 
 ```kotlin
         // THE regression this whole change exists for. Before it, this path showed "you are
@@ -816,6 +1183,44 @@ internal class CreateCenterViewModel(
 
 - `fun officesStream(scope: CoroutineScope): ScreenDataStream<List<Office>>` — Every office in the tenant. Reference data — the officer's whole hierarchy picker depends on it.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/offline/DeviceStorage.kt`
+
+```kotlin
+fun interface DeviceStorage
+```
+Free space where the app keeps its data — the Sync & offline sheet warns when it is low (D6), because a full phone is what makes a download fail.
+
+```kotlin
+fun isLowStorage(freeBytes: Long?): Boolean = freeBytes != null && freeBytes < LOW_STORAGE_BYTES
+```
+Whether `freeBytes` is known and under `LOW_STORAGE_BYTES`.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/offline/LastSentTracker.kt`
+
+```kotlin
+class LastSentTracker(
+```
+Records when this phone last sent a change (the Sync & offline sheet's "Last sent 10:42", D6).
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/di/OfflineSyncModule.kt:45</code></summary>
+
+```kotlin
+            offline = get(),
+            networkMonitor = get(),
+            lastSentAtMs = get<LastSentTracker>().lastSentAtMs,
+            storage = get(),
+        )
+    }
+    viewModel { SyncDraftsViewModel(inventory = get(), conflicts = get(), networkMonitor = get()) }
+```
+
+</details>
+
+```kotlin
+fun provideLastSentTracker(
+```
+Starts the `LastSentTracker` with the app, so a send with no screen open is still recorded.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/offline/OfflineSyncRepository.kt`
 
 ```kotlin
@@ -823,16 +1228,16 @@ interface OfflineSyncRepository
 ```
 Settings → Offline sync: the officer chooses centres, groups or clients and a durable background job downloads each one's whole tree, so every screen of those records opens with no network.
 
-<details><summary>Used in the template — <code>feature/center/src/commonMain/kotlin/kpt/feature/center/list/CenterListViewModel.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:96</code></summary>
 
 ```kotlin
-internal class CenterListViewModel(
-    repository: CenterRepository,
-    private val downloads: OfflineSyncRepository,
-    private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-) : BaseViewModel<CenterListState, CenterListEvent, CenterListAction>(CenterListState()) {
-
-    private val stream = repository.centersStream(viewModelScope)
+    private val reportRepository: ReportRepository,
+    private val draftInventory: DraftInventory,
+    private val offlineSyncRepository: OfflineSyncRepository,
+    private val networkMonitor: NetworkMonitor,
+    private val serverConfigRepository: ServerConfigRepository,
+    private val recentRecordsRepository: RecentRecordsRepository,
+    private val accessControl: AccessControl,
 ```
 
 </details>
@@ -854,16 +1259,16 @@ interface OfflineSyncScheduler
 ```
 Where the work runs — the background scheduler, so a download survives the screen and the process.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/di/OfflineSyncModule.kt:26</code></summary>
 
 ```kotlin
-    // is the SAME qualified store the record's screen reads, which is what makes "synced" mean
-    // "opens offline".
-    single<OfflineSyncScheduler> { WorkManagerOfflineSyncScheduler(workManager = get()) }
-    single<OfflineSyncRepository> {
-        val nowMs = { Clock.System.now().toEpochMilliseconds() }
-        val engine = OfflineSyncEngine(
-            entities = EntityStores(
+val OfflineSyncModule = module {
+    // Settings → Offline sync scheduling, routed through the sync/ WorkScheduler façade.
+    single<OfflineSyncScheduler> { DefaultOfflineSyncScheduler(workScheduler = get()) }
+    viewModel {
+        OfflineSyncViewModel(
+            repository = get(),
+            centers = get(),
 ```
 
 </details>
@@ -872,12 +1277,26 @@ Where the work runs — the background scheduler, so a download survives the scr
 - `suspend fun cancelRun()` — Cancels the running sync.
 - `suspend fun schedule(settings: RefreshSettings)` — Schedules, reschedules or cancels the periodic sync for `settings`.
 
-### `core/data/src/commonMain/kotlin/kpt/core/data/offline/work/OfflineSyncWork.kt`
+### `core/data/src/commonMain/kotlin/kpt/core/data/offline/work/OfflineSyncWorker.kt`
 
 ```kotlin
 public class OfflineSyncWorker(
 ```
 The background body of Settings → Offline sync.
+
+<details><summary>Used in the template — <code>feature/offlinesync/src/commonMain/kotlin/kpt/feature/offlinesync/sync/DefaultOfflineSyncScheduler.kt:38</code></summary>
+
+```kotlin
+
+    override suspend fun runNow() {
+        workScheduler.enqueueUniqueData<OfflineSyncWorker>(
+            uniqueName = RUN_NAME,
+            constraints = WorkConstraints(network = WorkNetwork.CONNECTED),
+            policy = UniqueWorkPolicy.KEEP,
+        )
+```
+
+</details>
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/pathtracking/PathTrackingRepository.kt`
 
@@ -929,20 +1348,6 @@ The signed-in officer's recently-opened records — written by the profile scree
 class RecentRecordsRepositoryImpl(
 ```
 Room-backed and keyed by the signed-in user, so a shared device never mixes officers' histories.
-
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt:62</code></summary>
-
-```kotlin
-    single<SessionSource> { SessionSource { get<ForkPreferencesRepository>().fineractUser } }
-    single<kpt.core.data.recent.RecentRecordsRepository> {
-        kpt.core.data.recent.RecentRecordsRepositoryImpl(
-            get(),
-            get(),
-        )
-    }
-```
-
-</details>
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/recurringdeposit/RecurringDepositCommandRepository.kt`
 
@@ -997,15 +1402,16 @@ interface ReportRepository
 ```
 Reads reports, their parameters and their results.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/list/ReportListViewModel.kt:31</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:94</code></summary>
 
 ```kotlin
- */
-internal class ReportListViewModel(
-    repository: ReportRepository,
-) : BaseViewModel<ReportListState, ReportListEvent, ReportListAction>(ReportListState()) {
-
-    private val stream = repository.reportTypesStream(viewModelScope)
+    private val collectionSheetRepository: CollectionSheetRepository,
+    private val centerRepository: CenterRepository,
+    private val reportRepository: ReportRepository,
+    private val draftInventory: DraftInventory,
+    private val offlineSyncRepository: OfflineSyncRepository,
+    private val networkMonitor: NetworkMonitor,
+    private val serverConfigRepository: ServerConfigRepository,
 ```
 
 </details>
@@ -1071,6 +1477,31 @@ internal class FixedDepositApplicationViewModel(
 - `suspend fun createSavingsAccount(input: SavingsApplicationInput): MutationResult<Unit>` — Submit a new savings application for a client or a group.
 - `suspend fun createShareAccount(shareAccountPayload: ShareAccountPayload): MutationResult<HttpResponse>` — Opens a share account.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/search/RecentSearchesRepository.kt`
+
+```kotlin
+interface RecentSearchesRepository
+```
+Global search's Recent searches (D5): the signed-in officer's last five queries on this device, kept per scope — the place search was opened from (`kpt.core.model.search.SearchScope.id`).
+
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:54</code></summary>
+
+```kotlin
+    private val scope: SearchScope,
+    private val search: SearchRepository,
+    private val recentSearches: RecentSearchesRepository,
+    recentRecords: RecentRecordsRepository,
+    accessControl: AccessControl,
+) : BaseViewModel<SearchState, SearchEvent, SearchAction>(SearchState()) {
+```
+
+</details>
+
+- `fun recent(scope: String): Flow<List<String>>` — The saved queries in `scope`, newest first.
+- `suspend fun save(scope: String, query: String)` — Saves `query` as the newest; the same query (case and spaces aside) moves up instead of repeating.
+- `suspend fun remove(scope: String, query: String)` — Removes one saved query.
+- `suspend fun clear(scope: String)` — Removes every saved query in `scope`.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/search/SearchRepository.kt`
 
 ```kotlin
@@ -1078,21 +1509,21 @@ interface SearchRepository
 ```
 Fineract resource search — the read behind the Home tab. `SearchApi`, `SearchKeyedReadStores` and `SearchedEntity` all existed; only this repository was missing, which is why S2 could not start (`feature/home/MIGRATION.md` §3).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:39</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/search/SearchViewModel.kt:53</code></summary>
 
 ```kotlin
- */
 class SearchViewModel(
-    private val repository: SearchRepository,
+    private val scope: SearchScope,
+    private val search: SearchRepository,
+    private val recentSearches: RecentSearchesRepository,
+    recentRecords: RecentRecordsRepository,
+    accessControl: AccessControl,
 ) : BaseViewModel<SearchState, SearchEvent, SearchAction>(SearchState()) {
-
-    /**
-     * The query actually SUBMITTED, as opposed to the one being typed.
 ```
 
 </details>
 
-- `fun searchStream(key: SearchResourcesKey, scope: CoroutineScope): ScreenDataStream<List<SearchedEntity>>` — Results for `key`, served through the store so the last answer still renders with no signal. A BLANK query returns empty without reaching the server — see `SearchRepositoryImpl`.
+- `fun searchStream(key: GlobalSearchKey, scope: CoroutineScope): ScreenDataStream<List<SearchHit>>` — Global search (D5) for `key`, over the `globalSearch` store (NETWORK_WITH_CACHE): content at once from the records downloaded on this device, `isRefreshing` while `GET /search` is asked, the merged rows when it answers, and `lastError` on the content when the server could not be reached or failed — the device rows stay.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/searchrecord/SearchRecordRepository.kt`
 
@@ -1124,16 +1555,16 @@ interface ServerConfigRepository
 ```
 The Fineract server configuration, read and written through `core/data` like every other value a screen shows — never by a ViewModel reaching into `core/datastore` itself.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:79</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:48</code></summary>
 
 ```kotlin
-    private val groupRepository: GroupRepository,
-    private val formDraftRepository: FormDraftRepository,
-    private val serverConfigRepository: ServerConfigRepository,
-    private val recentRecordsRepository: RecentRecordsRepository,
-) : BaseViewModel<HomeUiState, Nothing, HomeAction>(HomeUiState()) {
-
-    /** The live streams behind each card, by source — what that card's retry re-requests. */
+    private val signOutNotice: SignOutNotice,
+    session: SessionRepository,
+    serverConfig: ServerConfigRepository,
+    dashboard: DashboardRepository,
+) : BaseViewModel<AppLockState, AppLockEvent, AppLockAction>(
+    initialState(mode, repository, biometric),
+) {
 ```
 
 </details>
@@ -1142,6 +1573,31 @@ The Fineract server configuration, read and written through `core/data` like eve
 - `fun instancesStream(scope: CoroutineScope): ScreenDataStream<List<ServerInstance>>` — The named servers to pick from — Supabase `app_server_config` (this app's rows) through the `serverInstances` store; demo instances carry their published sign-ins.
 - `fun serverConfigStream(scope: CoroutineScope): ScreenDataStream<ServerConfig>` — Local-only (`CACHE_ONLY`): the configuration is a device preference with no network source.
 - `suspend fun updateServerConfig(config: ServerConfig): MutationResult<Unit>` — Persists `config`; the stream re-emits it.
+- `val ownServers: Flow<List<ServerInstance>>` — The servers the officer added on this device (D2a "Your servers"), oldest first, as `ServerInstance`s with no demo accounts and their `ServerInstance.testedAtMs`. Local only; no credential is ever stored with them.
+- `suspend fun saveOwnServer(server: ServerInstance): MutationResult<Unit>` — Saves `server` (a new id adds, an existing id edits). Only call after a passing `testConnection`.
+- `suspend fun deleteOwnServer(id: String): MutationResult<Unit>` — Deletes the saved server `id` from this device. The caller refuses it for the server in use while signed in.
+- `suspend fun testConnection(config: ServerConfig): ConnectionTestResult` — Test connection: is a Mifos X server at `config`, and does it know its tenant? Sends no credentials.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/SignInPrefill.kt`
+
+```kotlin
+class SignInPrefill
+```
+"Try as {role}" (D2a): server configuration hands a demo instance's PUBLISHED sign-in to the sign-in form.
+
+<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/serverconfig/ServerConfigViewModel.kt:64</code></summary>
+
+```kotlin
+    drafts: DraftInventory,
+    networkMonitor: NetworkMonitor,
+    private val prefill: SignInPrefill,
+) : BaseViewModel<ServerConfigEdits, ServerConfigEvent, ServerConfigAction>(ServerConfigEdits()) {
+
+    private val stored: StateFlow<ServerConfig?> = repository.serverConfigStream(viewModelScope).state
+        .map { (it as? ScreenState.Content<ServerConfig>)?.data }
+```
+
+</details>
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/session/SessionRepository.kt`
 
@@ -1150,16 +1606,16 @@ interface SessionRepository
 ```
 The stored Fineract session, read through core/data — never by a feature reaching into core/datastore.
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeViewModel.kt:72</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:47</code></summary>
 
 ```kotlin
-@OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModel(
-    private val sessionRepository: SessionRepository,
-    private val dashboardRepository: DashboardRepository,
-    private val checkerInboxRepository: CheckerInboxRepository,
-    private val collectionSheetRepository: CollectionSheetRepository,
-    private val centerRepository: CenterRepository,
+    private val auth: AuthCommandRepository,
+    private val signOutNotice: SignOutNotice,
+    session: SessionRepository,
+    serverConfig: ServerConfigRepository,
+    dashboard: DashboardRepository,
+) : BaseViewModel<AppLockState, AppLockEvent, AppLockAction>(
+    initialState(mode, repository, biometric),
 ```
 
 </details>
@@ -1292,6 +1748,27 @@ import androidx.lifecycle.SavedStateHandle
 
 </details>
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeAccessControl.kt`
+
+```kotlin
+class FakeAccessControl(vararg granted: String) : AccessControl
+```
+Access control for tests: grant exactly the codes a test needs, or `ALL_FUNCTIONS`, and change them mid-test to check that a screen follows sign-in and sign-out.
+
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:66</code></summary>
+
+```kotlin
+        inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
+        commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
+        backgroundScope.launch { vm.inbox.collect {} }
+        backgroundScope.launch { vm.reschedules.collect {} }
+        runCurrent()
+```
+
+</details>
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeAuthCommandRepository.kt`
 
 ```kotlin
@@ -1299,16 +1776,16 @@ class FakeAuthCommandRepository : AuthCommandRepository
 ```
 Records sign-outs (the clearLocalData flag of each) and password changes; sign-in is not scripted.
 
-<details><summary>Used in the template — <code>feature/profile/src/commonTest/kotlin/kpt/feature/profile/identity/ProfileViewModelTest.kt:97</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonTest/kotlin/kpt/feature/applock/ui/AppLockViewModelTest.kt:94</code></summary>
 
 ```kotlin
-    }
-    private val network = FakeNetworkMonitor()
+    private val gate by lazy { AppLockGate(repository, signedIn, gateScope) }
+    private val biometric = FakeBiometric()
     private val auth = FakeAuthCommandRepository()
-    private val servers = FakeServerConfigRepository()
+    private val notice = SignOutNotice()
+    private val officer = User(username = "fieldofficer", userId = 7, isAuthenticated = true)
 
-    private suspend fun preferences() = run {
-        val plain = MapSettings()
+    // As the gateway stores this officer: upper-case (device-found 2026-12-09: "Welcome back, IRVING").
 ```
 
 </details>
@@ -1383,16 +1860,16 @@ class FakeCheckerInboxCommandRepository(
 ```
 Records every decision; `result` answers per task. An APPLIED decision is removed from `inbox`, as the real command clears the row through the store.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:63</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:65</code></summary>
 
 ```kotlin
     private fun TestScope.started(
         inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
         commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
-    ) = CheckerInboxViewModel(inbox, commands).also { vm ->
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
         backgroundScope.launch { vm.inbox.collect {} }
         backgroundScope.launch { vm.reschedules.collect {} }
-        runCurrent()
 ```
 
 </details>
@@ -1404,16 +1881,16 @@ class FakeCheckerInboxRepository(
 ```
 Scripted inbox. `tasks` and `reschedules` stream; `FakeCheckerInboxCommandRepository` removes decided tasks from `tasks`.
 
-<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:62</code></summary>
+<details><summary>Used in the template — <code>feature/checkerinbox/src/commonTest/kotlin/kpt/feature/checkerinbox/ui/CheckerInboxViewModelTest.kt:64</code></summary>
 
 ```kotlin
 
     private fun TestScope.started(
         inbox: FakeCheckerInboxRepository = FakeCheckerInboxRepository(tasks),
         commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
-    ) = CheckerInboxViewModel(inbox, commands).also { vm ->
+        access: FakeAccessControl = FakeAccessControl.admin(),
+    ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
         backgroundScope.launch { vm.inbox.collect {} }
-        backgroundScope.launch { vm.reschedules.collect {} }
 ```
 
 </details>
@@ -1425,7 +1902,7 @@ class FakeClientCommandRepository(
 ```
 Test double for `ClientCommandRepository`, owned by the module that owns the CONTRACT.
 
-<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:55</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:57</code></summary>
 
 ```kotlin
     @AfterTest fun tearDown() = Dispatchers.resetMain()
@@ -1466,16 +1943,16 @@ class FakeCollectionSheetCommandRepository(
 ```
 Records each individual-sheet save — what was sent, for which request — and answers `result`.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetDetailsViewModelTest.kt:84</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:85</code></summary>
 
 ```kotlin
 
-    private val repository = FakeCollectionSheetRepository(ScreenState.Content(sheet))
+    private val outbox = MemoryOutbox()
     private val commands = FakeCollectionSheetCommandRepository()
 
-    private fun TestScope.started(
-        commands: FakeCollectionSheetCommandRepository = this@CollectionSheetDetailsViewModelTest.commands,
-    ) =
+    // Loan 3 is 45 days late on 2026-12-10 (overdue since 2026-10-26); its currency takes amounts in steps of 10.
+    private val dashboard = FakeDashboardRepository(
+        loansByStatus = mapOf(
 ```
 
 </details>
@@ -1487,16 +1964,16 @@ class FakeCollectionSheetRepository(
 ```
 The individual sheet a test drives through `sheet`; `requested` records every request streamed. The center/group reads are not exercised by any feature yet and answer "nothing".
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/CollectionSheetDetailsViewModelTest.kt:83</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:116</code></summary>
 
 ```kotlin
-    )
-
-    private val repository = FakeCollectionSheetRepository(ScreenState.Content(sheet))
-    private val commands = FakeCollectionSheetCommandRepository()
-
-    private fun TestScope.started(
-        commands: FakeCollectionSheetCommandRepository = this@CollectionSheetDetailsViewModelTest.commands,
+        val vm = CollectionRunViewModel(
+            args = RunArgs(RunRequest(RunKind.INDIVIDUAL, null, null, 1, null, "2026-12-10", "")),
+            sheets = FakeCollectionSheetRepository(ScreenState.Content(sheet)),
+            commands = commands,
+            outbox = outbox,
+            accessControl = access,
+            dashboard = dashboard,
 ```
 
 </details>
@@ -1508,16 +1985,16 @@ class FakeDashboardRepository(
 ```
 Scripted dashboard sources; every stream is a `MutableStateFlow` a test can move. `requested` records each call.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:70</code></summary>
+<details><summary>Used in the template — <code>feature/activate/src/commonTest/kotlin/kpt/feature/activate/ui/ActivateViewModelTest.kt:66</code></summary>
 
 ```kotlin
-        permissions: List<String>,
-        staffId: Long? = 1,
-        val dashboard: FakeDashboardRepository = FakeDashboardRepository(
-            user = DashboardUser(id = 32, firstname = "Irving", staffId = staffId),
-            loansByStatus = mapOf(100 to emptyList(), 200 to emptyList(), 300 to emptyList()),
-        ),
-        val sheet: FakeCollectionSheetRepository =
+            centers,
+            groups,
+            FakeDashboardRepository(),
+            SavedStateHandle(mapOf("id" to id, "type" to type)),
+        )
+
+    private fun payload(millis: Long = 1_760_000_000_000L) = ActivatePayload(
 ```
 
 </details>
@@ -1550,7 +2027,7 @@ class FakeGroupRepository(groups: List<Group> = emptyList()) : GroupRepository
 ```
 Scripted group list; the per-group reads return an empty record for the id asked.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:67</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/testing/FakeCenterRepositories.kt:76</code></summary>
 
 ```kotlin
 }
@@ -1617,16 +2094,55 @@ class FakeNetworkMonitor(online: Boolean = true) : NetworkMonitor
 ```
 A `NetworkMonitor` the test switches: set `online` to drive a screen into / out of its offline state.
 
-<details><summary>Used in the template — <code>feature/offlinesync/src/commonTest/kotlin/kpt/feature/offlinesync/ui/OfflineSyncViewModelTest.kt:102</code></summary>
+<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:41</code></summary>
 
 ```kotlin
-    private fun vm(
-        repo: FakeOfflineSyncRepository = FakeOfflineSyncRepository(listOf(centre, group, asha, irving, waiting)),
-        network: FakeNetworkMonitor = FakeNetworkMonitor(),
-        centers: FakeCenterRepository = FakeCenterRepository(
-            listOf(Center(id = 10, name = "Centro Arin"), Center(id = 27, name = "Centro Las Flores")),
-        ),
-    ) = OfflineSyncViewModel(repo, centers, FakeGroupRepository(), FakeClientRepository(), network, nowMs = { NOW })
+class CenterListViewModelTest {
+
+    private val network = FakeNetworkMonitor()
+
+    private fun repoWith() = FakeCenterRepository().also { it.emit(center(1), center(2)) }
+
+    private val dispatcher = StandardTestDispatcher()
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeNoteRepository.kt`
+
+```kotlin
+class FakeNoteRepository(
+```
+In-memory `NoteRepository` for ViewModel- and screen-level tests.
+
+<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/ui/AddEditNoteViewModelTest.kt:48</code></summary>
+
+```kotlin
+class AddEditNoteViewModelTest {
+
+    private val repository = FakeNoteRepository()
+    private val commands = FakeNoteCommandRepository()
+    private val outbox = FakeSubmitOutbox<kpt.core.model.note.NoteDraft>()
+
+    @BeforeTest fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
+```
+
+</details>
+
+```kotlin
+class FakeNoteCommandRepository(
+```
+In-memory `NoteCommandRepository` that RECORDS every write and replays a scripted outcome.
+
+<details><summary>Used in the template — <code>feature/note/src/commonTest/kotlin/kpt/feature/note/ui/AddEditNoteViewModelTest.kt:49</code></summary>
+
+```kotlin
+
+    private val repository = FakeNoteRepository()
+    private val commands = FakeNoteCommandRepository()
+    private val outbox = FakeSubmitOutbox<kpt.core.model.note.NoteDraft>()
+
+    @BeforeTest fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
 ```
 
 </details>
@@ -1680,16 +2196,16 @@ class FakeOfflineSyncRepository(
 ```
 In-memory Offline sync. Every call is recorded in `calls` (`"download:CENTRE:10"`, `"syncNow"`, …) so a test asserts what the screen asked for; `records` / `latestJob` are set directly to drive the screen through its states.
 
-<details><summary>Used in the template — <code>feature/center/src/commonTest/kotlin/kpt/feature/center/list/CenterListViewModelTest.kt:45</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:151</code></summary>
 
 ```kotlin
-class CenterListViewModelTest {
-
-    private val downloads = FakeOfflineSyncRepository()
-
-    private fun repoWith() = FakeCenterRepository().also { it.emit(center(1), center(2)) }
-
-    private val dispatcher = StandardTestDispatcher()
+            reportRepository = reports,
+            draftInventory = drafts,
+            offlineSyncRepository = FakeOfflineSyncRepository(),
+            networkMonitor = network,
+            serverConfigRepository = FakeServerConfigRepository(),
+            recentRecordsRepository = FakeRecentRecordsRepository(recent),
+            clientRepository = clients,
 ```
 
 </details>
@@ -1732,6 +2248,26 @@ In-memory recents: `recorded` is everything written, most recent first.
     /** The centre's own read, carrying [groups] as its `groupMembers`. */
     private fun FakeCenterRepository.emitMembers(vararg groups: Group) {
         meetingState.value = ScreenState.Content(CenterWithAssociations(id = 7, groupMembers = groups.toList()))
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeRecentSearchesRepository.kt`
+
+```kotlin
+class FakeRecentSearchesRepository(initial: Map<String, List<String>> = emptyMap()) : RecentSearchesRepository
+```
+In memory, with the real rules: newest first, de-duplicated ignoring case, five kept.
+
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/search/SearchViewModelTest.kt:73</code></summary>
+
+```kotlin
+    )
+    private val rampur = SearchHit(SearchType.CENTRE, 3, "Rampur Centre", "000000003")
+    private val recents = FakeRecentSearchesRepository(mapOf("all" to listOf("Rampur", "Meena Kumari")))
+    private val opened = FakeRecentRecordsRepository(listOf(RecentRecord(RecentKind.CLIENT, 12, "Lakshmi Devi")))
+    private val everything =
+        FakeAccessControl("READ_CLIENT", "READ_GROUP", "READ_CENTER", "READ_LOAN", "READ_SAVINGSACCOUNT")
 ```
 
 </details>
@@ -1783,15 +2319,16 @@ class FakeReportRepository(
 ```
 Scripted reports: `reports` and `parameters` stream; `options` answer by parameter name; `result` answers a run.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/ReportViewModelsTest.kt:80</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:132</code></summary>
 
 ```kotlin
-    )
-
-    private fun TestScope.list() = ReportListViewModel(FakeReportRepository(reports = catalogue)).also { vm ->
-        backgroundScope.launch { vm.reports.collect {} }
-        runCurrent()
-    }
+        val clients: FakeClientRepository = FakeClientRepository(),
+    ) {
+        val reports = FakeReportRepository()
+        val commands = FakeCheckerInboxCommandRepository(inbox)
+        val vm = HomeViewModel(
+            sessionRepository = FakeSessionRepository(
+                User(
 ```
 
 </details>
@@ -1865,16 +2402,16 @@ class FakeSearchRepository : SearchRepository
 ```
 Test double for `SearchRepository`, owned by the module that owns the CONTRACT.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/search/SearchViewModelTest.kt:48</code></summary>
+<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/search/SearchViewModelTest.kt:52</code></summary>
 
 ```kotlin
     @AfterTest fun tearDown() = Dispatchers.resetMain()
 
-    private val repository = FakeSearchRepository()
-
-    private fun hit(id: Int, name: String) = SearchedEntity(entityId = id, entityName = name)
-
-    private fun key(query: String, resource: String? = null, exact: Boolean = false) =
+    private val search = FakeSearchRepository()
+    private val lakshmi = SearchHit(
+        SearchType.CLIENT,
+        12,
+        "Lakshmi Devi",
 ```
 
 </details>
@@ -1886,15 +2423,16 @@ class FakeServerConfigRepository(
 ```
 Test double for `ServerConfigRepository`: `saved` is the persisted preference, so a test reads what a submit actually wrote. `failSaves` models the write failing.
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:93</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonTest/kotlin/kpt/feature/applock/ui/AppLockViewModelTest.kt:109</code></summary>
 
 ```kotlin
-            groupRepository = FakeGroupRepository(),
-            formDraftRepository = FakeFormDraftRepository(),
-            serverConfigRepository = FakeServerConfigRepository(),
-            recentRecordsRepository = FakeRecentRecordsRepository(),
-        )
-    }
+        signOutNotice = notice,
+        session = FakeSessionRepository(officer),
+        serverConfig = FakeServerConfigRepository(),
+        dashboard = FakeDashboardRepository(user = record),
+    ).also { runCurrent() }
+
+    private fun TestScope.type(model: AppLockViewModel, digits: String) {
 ```
 
 </details>
@@ -1906,16 +2444,15 @@ class FakeSessionRepository(initial: User = User()) : SessionRepository
 ```
 Test double for `SessionRepository`: `session` is the stored user; an empty `User` is "signed out".
 
-<details><summary>Used in the template — <code>feature/home/src/commonTest/kotlin/kpt/feature/home/dashboard/HomeViewModelTest.kt:78</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonTest/kotlin/kpt/feature/applock/ui/AppLockViewModelTest.kt:108</code></summary>
 
 ```kotlin
-    ) {
-        val vm = HomeViewModel(
-            sessionRepository = FakeSessionRepository(
-                User(
-                    username = "fieldofficer",
-                    userId = 32,
-                    officeId = 1,
+        auth = auth,
+        signOutNotice = notice,
+        session = FakeSessionRepository(officer),
+        serverConfig = FakeServerConfigRepository(),
+        dashboard = FakeDashboardRepository(user = record),
+    ).also { runCurrent() }
 ```
 
 </details>
@@ -1988,16 +2525,16 @@ interface UserDataRepository
 ```
 Repository interface for managing user preferences with reactive capabilities. This interface provides reactive access to user preferences including theme settings, dark mode configuration, and dynamic color preferences.
 
-<details><summary>Used in the template — <code>feature/settings/src/commonMain/kotlin/kpt/feature/settings/SettingsViewModel.kt:44</code></summary>
+<details><summary>Used in the template — <code>feature/onboarding/src/commonMain/kotlin/kpt/feature/onboarding/ui/OnboardingViewModel.kt:40</code></summary>
 
 ```kotlin
  */
-class SettingsViewModel(
-    private val settingsRepository: UserDataRepository,
-    private val analyticsHelper: AnalyticsHelper,
-) : BaseViewModel<Unit, Nothing, SettingsAction>(Unit) {
+class OnboardingViewModel(
+    private val userDataRepository: UserDataRepository,
+    platform: OnboardingPlatform,
+) : BaseViewModel<OnboardingState, Nothing, OnboardingAction>(OnboardingState(platform = platform)) {
 
-    /** The store-backed preferences read — retained so [onRetry] re-runs it. */
+    override fun handleAction(action: OnboardingAction) {
 ```
 
 </details>
@@ -2030,7 +2567,7 @@ Coordinates logout across the app: wipes local state and notifies observers. Cen
 ```kotlin
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get()) }
+    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get(), get()) }
 }
 
 /**
@@ -2062,7 +2599,7 @@ Default `UserLogoutManager`: clears every Store cache and draft row, then emits 
 ```kotlin
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get()) }
+    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get(), get()) }
 }
 
 /**
@@ -2080,5 +2617,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_85 type(s), 208 function(s)/property(ies); 293 carry KDoc at source; 2 authored example(s); 81 live call site(s)._
+_107 type(s), 245 function(s)/property(ies); 352 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

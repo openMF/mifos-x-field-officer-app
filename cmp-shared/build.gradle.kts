@@ -63,7 +63,7 @@ kotlin {
         commonMain.dependencies {
             // Navigation Modules
             implementation(projects.cmpNavigation)
-            implementation(compose.components.resources)
+            implementation(libs.jb.compose.componentsResources)
             implementation(projects.core.ui)
             // core/platform re-exports the core-base/platform surface the app-shell uses.
             implementation(projects.core.platform)
@@ -100,9 +100,8 @@ kotlin {
         }
 
         desktopMain.dependencies {
-            // Desktop specific dependencies
-            implementation(compose.desktop.currentOs)
-            implementation(compose.desktop.common)
+            // Desktop specific dependencies (one artifact carries every desktop OS runtime; packaging drops the rest)
+            implementation(libs.jb.compose.desktop)
         }
     }
 

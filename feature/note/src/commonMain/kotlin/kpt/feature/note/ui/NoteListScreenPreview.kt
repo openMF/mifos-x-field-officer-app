@@ -11,14 +11,14 @@ package kpt.feature.note.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.objects.note.Note
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /*
  * @Preview siblings for the device-free CMP render tier (SCREENSHOT_TEST.md CMP-PRIMARY).
- * `CommonComposablePreviewScanner` auto-discovers these from commonMain and renders them off
+ * `AndroidComposablePreviewScanner` auto-discovers these from commonMain and renders them off
  * `desktopTest` — no emulator, no Robolectric.
  *
  * The `*Screen` entry composables are not previewed: they resolve their ViewModel through Koin.
