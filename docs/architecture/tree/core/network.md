@@ -2475,7 +2475,7 @@ interface SearchApi
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/search/GlobalSearchStore.kt:56</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/search/GlobalSearchStore.kt:66</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "globalSearch:{key}", params = ["key:String"])
@@ -2483,8 +2483,8 @@ fun provideGlobalSearchStore(
     searchApi: SearchApi,
     cache: ApiResponseCacheDao,
     centres: CenterDao,
+    owner: CurrentOwner,
 ): Store<GlobalSearchKey, List<SearchHit>> = globalSearchStore(
-    fetch = { key ->
 ```
 
 </details>
@@ -2590,7 +2590,7 @@ interface StaffApi
 ```
 Fineract endpoints for staff.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffKeyedReadStores2.kt:29</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffCatalogStores.kt:34</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forKey", key = "staffAllStaff:{key}", params = ["key:String"])

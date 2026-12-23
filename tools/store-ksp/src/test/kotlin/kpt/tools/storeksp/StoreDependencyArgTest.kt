@@ -28,4 +28,25 @@ class StoreDependencyArgTest {
             storeDependencyArg("clientService", qualifier = "selfservice"),
         )
     }
+
+    @Test
+    fun aGlobalStoreBindsItsProviderResultDirectly() {
+        // The default (scope = Global): no decorator — the provider's result is the binding.
+        assertEquals(
+            "single(AppStoreRegistry.Loans) { provideLoanStore(api = get(), dao = get()) }",
+            storeBindingLine("Loans", "provideLoanStore", "api = get(), dao = get()", ownerScoped = false),
+        )
+    }
+
+    @Test
+    fun anOwnerScopedStoreIsBoundBehindOwnerScopedStore() {
+        // scope = Owner: store-ksp wraps the provider in OwnerScopedStore(owner = get(), byOwner = …)
+        // so records-scoping is injected with no hand-wiring at the provider. `owner = get()` resolves
+        // the fork's CurrentOwner; the wrapper presents Store<Unit, T> to features.
+        assertEquals(
+            "single<Store<Unit, *>>(AppStoreRegistry.Clients) { " +
+                "OwnerScopedStore(owner = get(), byOwner = provideClientStore(service = get(), dao = get())) }",
+            storeBindingLine("Clients", "provideClientStore", "service = get(), dao = get()", ownerScoped = true),
+        )
+    }
 }

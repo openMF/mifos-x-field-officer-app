@@ -41,6 +41,11 @@ data class MissingKycKey(val officeId: Long, val staffId: Long?)
  * CACHE_ONLY and read-only: no network leg, so the count works offline and is as fresh as the last download. The
  * rows belong to the client stores, which purge them at sign-out.
  */
+// owner-scope: caller-threaded -- the office/staff filter is carried on MissingKycKey (resolved by the
+// dashboard ViewModel) and applied in missingKyc(), so the count is already office-scoped. It is NOT
+// CurrentOwner-driven because the key also carries staffId (the per-officer "my book" axis, which the
+// office-based CurrentOwner does not supply). Migrate the officeId half to CurrentOwner in the
+// records-scoping hygiene follow-up; the result is office-scoped today, not an unscoped sweep.
 // logout-exempt: owns no rows; the client stores it reads purge them at sign-out
 @StoreProvider(id = "dashboardMissingKyc", logout = false)
 @CacheKey(fn = "forKey", key = "dashboardMissingKyc:{key}", params = ["key:String"])

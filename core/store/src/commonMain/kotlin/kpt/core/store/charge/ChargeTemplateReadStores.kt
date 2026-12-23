@@ -19,10 +19,11 @@ import kpt.core.store.config.AppCacheKeys
 import org.mobilenativefoundation.store.store5.Store
 
 /**
- * Keyed reads for charge with no table of their own — cached through the shared read cache so the
- * last-known answer still renders with no signal.
+ * The add-charge form template for a resource (loan / client / savings). A keyed read with no table of
+ * its own, cached through the shared read cache so the last-known answer still renders with no signal.
  */
 
+/** Store reading the charge template. */
 @StoreProvider(id = "chargeGetChargeTemplate", ttl = "12h")
 @CacheKey(fn = "forKey", key = "chargeGetChargeTemplate:{key}", params = ["key:String"])
 fun provideGetChargeTemplateStore(

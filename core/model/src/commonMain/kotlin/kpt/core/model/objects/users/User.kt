@@ -35,6 +35,12 @@ data class User(
     val officeId: Long = 0,
     /** The name of the office. */
     val officeName: String? = null,
+    /**
+     * The server id of the staff (loan officer) this user IS, or null when the user is not linked to
+     * a staff record (an admin / supervisor). Login returns it; it scopes the records the user owns
+     * (their own clients / groups / centres) — see `SignedInOwner`.
+     */
+    val staffId: Long? = null,
     /** The user's roles. */
     val roles: List<Role> = emptyList(),
     /** The permission codes the user holds. */

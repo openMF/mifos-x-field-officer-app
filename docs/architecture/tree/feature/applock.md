@@ -16,10 +16,10 @@ ViewModels: `AppLockViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/applock sha=63dd57bdee76f426feb67a868187e6df70d50975 -->
+<!-- api-docs:begin module=feature/applock sha=2e75649f40e145601d702252a3be2a81a6256613 -->
 ## API reference
 
-_Generated from `feature/applock` at tree `63dd57bdee76` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/applock` at tree `2e75649f40e1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -181,7 +181,7 @@ sealed interface AppLockAction
 ```
 What the screen can ask for (ui.yaml#components on_click / on_select / on_toggle).
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:91</code></summary>
 
 ```kotlin
 
@@ -200,7 +200,7 @@ sealed interface AppLockEvent
 ```
 One-shot outcomes the route acts on.
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:83</code></summary>
 
 ```kotlin
         viewModel.eventFlow.collect { event ->
@@ -221,7 +221,7 @@ object AppLockTestTags
 ```
 The app lock's test tags — ui.yaml#components testTag, verbatim.
 
-<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:120</code></summary>
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockScreen.kt:126</code></summary>
 
 ```kotlin
             Row(Modifier.fillMaxSize()) {
