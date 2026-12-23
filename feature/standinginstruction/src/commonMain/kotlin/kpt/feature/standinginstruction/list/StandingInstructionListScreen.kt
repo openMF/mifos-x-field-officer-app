@@ -184,6 +184,7 @@ private fun StandingInstructionTable(
     onAction: (StandingInstructionListAction) -> Unit,
 ) {
     val scrollState = rememberScrollState()
+    val canManage = canEdit || canDelete
     val mediumWidth = DesignToken.sizes.tableCellWidthMedium
     val largeWidth = DesignToken.sizes.tableCellWidthLarge
     val widths = listOf(
@@ -210,11 +211,12 @@ private fun StandingInstructionTable(
         items(rows, key = { it.id }) { row ->
             Box(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().horizontalScroll(scrollState)) {
-                    val click = { onAction(StandingInstructionListAction.OnRowClick(row)) }
-                    StandingInstructionRow(row, widths, if (canEdit || canDelete) click else null)
+                    StandingInstructionRow(row, widths) {
+                        if (canManage) onAction(StandingInstructionListAction.OnRowClick(row))
+                    }
                 }
                 DropdownMenu(
-                    expanded = options?.rowData?.id == row.id && (canEdit || canDelete),
+                    expanded = canManage && options?.rowData?.id == row.id,
                     onDismissRequest = { onAction(StandingInstructionListAction.DismissDialog) },
                 ) {
                     if (canEdit) {
@@ -266,7 +268,7 @@ private fun StandingInstructionTableHeader(widths: List<Dp>) {
 }
 
 @Composable
-private fun StandingInstructionRow(row: StandingInstructionUi, widths: List<Dp>, onClick: (() -> Unit)?) {
+private fun StandingInstructionRow(row: StandingInstructionUi, widths: List<Dp>, onClick: () -> Unit) {
     val values = listOf(
         row.id.toString(),
         row.client,
