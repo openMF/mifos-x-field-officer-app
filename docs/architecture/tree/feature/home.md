@@ -215,16 +215,16 @@ sealed interface Submission
 ```
 Something this user submitted that someone else must approve (Waiting for approval).
 
-<details><summary>Used in the template — <code>feature/home/src/commonMain/kotlin/kpt/feature/home/dashboard/HomeDetail.kt:28</code></summary>
+<details><summary>Used in the template — <code>feature/groups/src/commonTest/kotlin/kpt/feature/groups/create/CreateGroupViewModelTest.kt:193</code></summary>
 
 ```kotlin
 
-/** [Submission.waitedDays] from the submitted epoch day to [today]; never negative. */
-internal fun Submission.waitedSince(today: Long?): Submission {
-    val days = waitedDays?.let { since -> today?.let { (it - since).toInt().coerceAtLeast(0) } }
-    return when (this) {
-        is Submission.Loan -> copy(waitedDays = days)
-        is Submission.Client -> copy(waitedDays = days)
+        val payload = captured.single()!!
+        val expectedSubmission = ApiDateFormatter.formatForApi(
+            initial.submissionDateMillis,
+            CreateGroupViewModel.SUBMIT_DATE_FORMAT,
+        )
+        val expectedActivation = ApiDateFormatter.formatForApi(
 ```
 
 </details>

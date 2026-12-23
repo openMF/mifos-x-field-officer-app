@@ -1428,10 +1428,10 @@ interface SavingsAccountRepository
 ```
 Reads savings accounts, their transactions and templates, from the cache and the server.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModel.kt:89</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModel.kt:92</code></summary>
 
 ```kotlin
- */
+@OptIn(ExperimentalTime::class)
 internal class FixedDepositApplicationViewModel(
     repository: SavingsAccountRepository,
     private val commands: SavingsCommandRepository,
@@ -1456,7 +1456,7 @@ interface SavingsCommandRepository
 ```
 Every savings write, as an explicit outcome.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModel.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/fixeddepositapplication/FixedDepositApplicationViewModel.kt:93</code></summary>
 
 ```kotlin
 internal class FixedDepositApplicationViewModel(
