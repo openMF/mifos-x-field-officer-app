@@ -29,6 +29,7 @@ kotlin {
             // to the account. One-directional, like document.
             implementation(projects.feature.charge)
             implementation(projects.feature.datatable)
+            implementation(projects.feature.standinginstruction)
             implementation(libs.koin.compose.navigation)
             implementation(compose.ui)
             implementation(compose.foundation)

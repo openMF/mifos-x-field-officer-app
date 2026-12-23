@@ -78,6 +78,7 @@ fork:
   # delete. Consolidated 2026-10-23 from feature/client `charges/` and feature/loan
   # `charges/` + `chargeform/` — see feature/charge/MIGRATION.md.
   - { id: charge,           status: exists }
+  - { id: standinginstruction, status: exists }
   - { id: searchrecord,     status: exists }
   - { id: about,            status: exists }
   - { id: collectionsheet,  status: exists }

@@ -19,6 +19,7 @@ import kpt.core.base.ui.nav.popBackStackSafely
 import kpt.core.common.utils.Constants
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.model.savings.SavingAccountDepositType
+import kpt.core.model.standinginstruction.StandingInstructionAccountType
 import kpt.feature.charge.navigation.navigateToCharges
 import kpt.feature.datatable.navigation.navigateToDataTableList
 import kpt.feature.document.navigation.navigateToDocumentList
@@ -28,6 +29,7 @@ import kpt.feature.savings.statuschange.SavingsStatusChange
 import kpt.feature.savings.statuschange.SavingsStatusChangeScreen
 import kpt.feature.savings.summary.SavingsSummaryScreen
 import kpt.feature.savings.transaction.SavingsTransactionScreen
+import kpt.feature.standinginstruction.navigation.navigateToStandingInstructions
 
 /**
  * The savings vertical's destinations — ported from
@@ -164,6 +166,14 @@ fun NavGraphBuilder.savingsDestination(navController: NavController) {
             // The ONE charge module, scoped to this account — `savingsaccounts/{id}/charges`,
             // which deposit accounts share (they are savings accounts underneath in Fineract).
             onCharges = { accountId -> navController.navigateToCharges(ChargeResource.SAVINGS, accountId) },
+            onStandingInstructions = { accountId, clientId, currencyCode ->
+                navController.navigateToStandingInstructions(
+                    clientId = clientId.toLong(),
+                    accountId = accountId.toLong(),
+                    accountType = StandingInstructionAccountType.SAVINGS,
+                    currencyCode = currencyCode,
+                )
+            },
             // The account's datatables — the original's "More savings account info".
             onMoreInfo = { accountId ->
                 navController.navigateToDataTableList(Constants.DATA_TABLE_NAME_SAVINGS, accountId)

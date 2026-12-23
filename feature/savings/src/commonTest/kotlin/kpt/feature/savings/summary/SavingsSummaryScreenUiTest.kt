@@ -25,10 +25,12 @@ class SavingsSummaryScreenUiTest {
     private fun summary(
         available: SavingsAction = SavingsAction.TRANSACT,
         transactions: List<SavingsTransactionRow> = emptyList(),
+        clientId: Int? = null,
     ) = ScreenState.Content(
         SavingsSummary(
             accountNo = "000000055",
             clientName = "Ankit Sharma",
+            clientId = clientId,
             productName = "Passbook Savings",
             currencyCode = "USD",
             decimalPlaces = 2,
@@ -40,6 +42,43 @@ class SavingsSummaryScreenUiTest {
             available = available,
         ),
     )
+
+    @Test
+    fun standingInstructionsOpensFromTheAccountOverflow() = runComposeUiTest {
+        var action: SavingsSummaryAction? = null
+        setContent {
+            KptTheme {
+                SavingsSummaryContent(
+                    account = summary(clientId = 3),
+                    onAction = { action = it },
+                    canOpenCharges = true,
+                    canOpenStandingInstructions = true,
+                )
+            }
+        }
+        onNodeWithTag(SavingsSummaryTestTags.OVERFLOW).performClick()
+        onNodeWithTag(SavingsSummaryTestTags.CHARGES).assertIsDisplayed()
+        onNodeWithTag(SavingsSummaryTestTags.STANDING_INSTRUCTIONS).assertIsDisplayed().performClick()
+        waitForIdle()
+        assertEquals(SavingsSummaryAction.StandingInstructionsClicked, action)
+    }
+
+    @Test
+    fun standingInstructionsIsHiddenWithoutAClient() = runComposeUiTest {
+        setContent {
+            KptTheme {
+                SavingsSummaryContent(
+                    account = summary(),
+                    onAction = {},
+                    canOpenCharges = true,
+                    canOpenStandingInstructions = true,
+                )
+            }
+        }
+        onNodeWithTag(SavingsSummaryTestTags.OVERFLOW).performClick()
+        onNodeWithTag(SavingsSummaryTestTags.CHARGES).assertIsDisplayed()
+        onNodeWithTag(SavingsSummaryTestTags.STANDING_INSTRUCTIONS).assertDoesNotExist()
+    }
 
     private fun row(id: Int, date: String = "21 Oct 2026", reversed: Boolean = false) =
         SavingsTransactionRow(
