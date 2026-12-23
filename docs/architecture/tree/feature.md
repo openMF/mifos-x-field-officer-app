@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1195 tracked files — 592× `.kt`, 285× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
+> **Measured:** 1197 tracked files — 594× `.kt`, 285× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
 
 ## Shape
 
@@ -9,8 +9,8 @@
 |---|---:|
 | `feature/client/` | 158 |
 | `feature/loan/` | 95 |
+| `feature/home/` | 94 |
 | `feature/settings/` | 94 |
-| `feature/home/` | 92 |
 | `feature/onboarding/` | 92 |
 | `feature/offlinesync/` | 84 |
 | `feature/collectionsheet/` | 64 |
@@ -50,7 +50,7 @@
 | `feature:datatable` | 10 Kotlin files — [guide](feature/datatable.md) |
 | `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
 | `feature:groups` | 21 Kotlin files — [guide](feature/groups.md) |
-| `feature:home` | 38 Kotlin files — [guide](feature/home.md) |
+| `feature:home` | 40 Kotlin files — [guide](feature/home.md) |
 | `feature:loan` | 67 Kotlin files — [guide](feature/loan.md) |
 | `feature:note` | 17 Kotlin files — [guide](feature/note.md) |
 | `feature:notification` | 7 Kotlin files — [guide](feature/notification.md) |
@@ -79,7 +79,7 @@
 | `feature/datatable/` | 18 | [datatable](feature/datatable.md) |
 | `feature/documents/` | 34 | [documents](feature/documents.md) |
 | `feature/groups/` | 32 | [groups](feature/groups.md) |
-| `feature/home/` | 92 | [home](feature/home.md) |
+| `feature/home/` | 94 | [home](feature/home.md) |
 | `feature/loan/` | 95 | [loan](feature/loan.md) |
 | `feature/note/` | 30 | [note](feature/note.md) |
 | `feature/notification/` | 34 | [notification](feature/notification.md) |

@@ -48,7 +48,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kpt.core.designsystem.theme.LocalFinanceColors
 import kpt.core.model.utils.shortDate
@@ -289,13 +288,7 @@ private fun DayLine(greeting: HomeGreeting) {
             append(parts.joinToString(SEPARATOR))
             when {
                 dueText != null && due != null -> {
-                    append(SEPARATOR)
-                    val at = dueText.indexOf(due)
-                    append(dueText.take(at))
-                    withStyle(amountStyle) {
-                        append(due)
-                    }
-                    append(dueText.drop(at + due.length))
+                    append(buildDueLine(dueText, due, SEPARATOR, amountStyle))
                 }
                 greeting.meetingsToday == 0 -> append(SEPARATOR + none)
             }
