@@ -97,8 +97,11 @@ data class CollectionRunDraft(
     val idempotencyKey: String,
     val notPaid: List<RunRepayment> = emptyList(),
 ) {
-    /** The outbox slot: one pending run per place and day. */
-    val uniqueKey: String get() = "$place · $date"
+    /**
+     * The outbox slot, keyed by place, date, and [idempotencyKey] so separate offline runs on the
+     * same day do not overwrite each other.
+     */
+    val uniqueKey: String get() = "$place · $date · $idempotencyKey"
 
     /** [date] as Fineract's sheets expect it: `dd MMMM yyyy` in English ("10 December 2026"). */
     val transactionDate: String

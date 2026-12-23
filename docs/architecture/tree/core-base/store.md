@@ -2185,7 +2185,7 @@ data class SubmitOutboxEntry<out P>(
 ```
 A single outbox record as seen by the framework.
 
-<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:312</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonTest/kotlin/kpt/feature/collectionsheet/ui/run/CollectionRunViewModelTest.kt:335</code></summary>
 
 ```kotlin
 /** An in-memory outbox: enough of [SubmitOutbox] for the draft handler. */

@@ -246,8 +246,31 @@ class CollectionRunViewModelTest {
         assertEquals(RunOutcome.SavedOnPhone, vm.stateFlow.value.outcome)
         val kept = outbox.entries.value.single()
         assertEquals(SubmitOutboxStatus.PENDING, kept.status)
-        assertEquals("Individual clients · 2026-12-10", kept.uniqueKey)
+        assertEquals("Individual clients · 2026-12-10 · ${kept.payload.idempotencyKey}", kept.uniqueKey)
         assertEquals(listOf(3, 4), kept.payload.repayments.map { it.loanId })
+    }
+
+    @Test
+    fun twoOfflineRunsOnTheSameDayKeepDistinctOutboxEntries() = runTest(dispatcher) {
+        commands.runOutcome = { throw CollectionRunException.Offline("no connection") }
+        val firstRun = vm()
+        firstRun.trySendAction(CollectionRunAction.Mark(5, Mark.Paid))
+        firstRun.trySendAction(CollectionRunAction.Save)
+        advanceUntilIdle()
+
+        val secondRun = vm()
+        secondRun.trySendAction(CollectionRunAction.Mark(7, Mark.Paid))
+        secondRun.trySendAction(CollectionRunAction.Save)
+        advanceUntilIdle()
+
+        val kept = outbox.entries.value
+        assertEquals(2, kept.size, "a second offline run on the same day must not overwrite the first")
+        assertTrue(kept.all { it.status == SubmitOutboxStatus.PENDING })
+        assertEquals(2, kept.map { it.uniqueKey }.toSet().size)
+        assertEquals(
+            setOf(listOf(3, 4), listOf(9)),
+            kept.map { entry -> entry.payload.repayments.map { it.loanId } }.toSet(),
+        )
     }
 
     @Test

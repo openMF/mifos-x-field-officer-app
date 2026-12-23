@@ -55,6 +55,6 @@ class CollectionRunDraftTest {
         val json = Json { ignoreUnknownKeys = true }
         val stored = json.encodeToString(CollectionRunDraft.serializer(), run)
         assertEquals(run, json.decodeFromString<CollectionRunDraft>(stored))
-        assertEquals("Individual clients · 2026-12-10", run.uniqueKey)
+        assertEquals("Individual clients · 2026-12-10 · k1", run.uniqueKey)
     }
 }
