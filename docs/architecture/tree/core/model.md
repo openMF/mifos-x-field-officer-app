@@ -9943,7 +9943,7 @@ data class StandingInstruction(
 ```
 A scheduled transfer between accounts.
 
-<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:103</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:108</code></summary>
 
 ```kotlin
         val dialog = state.dialogState as? DialogState.ConfirmDelete ?: return
@@ -10026,7 +10026,7 @@ data class StandingInstructionUpdate(
 ```
 Changes submitted when editing a standing instruction.
 
-<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:110</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:115</code></summary>
 
 ```kotlin
         val edit = state.dialogState as? DialogState.Edit ?: return

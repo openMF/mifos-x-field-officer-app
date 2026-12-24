@@ -25,10 +25,10 @@ The Savings summary supplies the client, source account and currency precision. 
 uses the same account filters for reads and post-write refreshes so an edit cannot replace
 another account’s cached instructions. Editing and deletion require a connection.
 
-<!-- api-docs:begin module=feature/standinginstruction sha=cc353108a18de6096eb733a57cd748b0841ba54b -->
+<!-- api-docs:begin module=feature/standinginstruction sha=e53289eb8d5e1852a386c3db3b8b11c4ab4cdcab -->
 ## API reference
 
-_Generated from `feature/standinginstruction` at tree `cc353108a18d` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/standinginstruction` at tree `e53289eb8d5e` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -50,16 +50,16 @@ data class StandingInstructionListRoute(
 ```
 Standing instructions scoped to the selected account when both account filters are supplied.
 
-<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:51</code></summary>
 
 ```kotlin
     >(StandingInstructionListState()) {
 
-    private val route = savedStateHandle.toRoute<StandingInstructionListRoute>()
-
-    private val accountType = route.accountType?.let { id ->
-        requireNotNull(StandingInstructionAccountType.entries.firstOrNull { it.id == id }) {
-            "Unknown standing instruction account type: $id"
+    private val route = StandingInstructionListRoute(
+        clientId = requireNotNull(savedStateHandle.get<Long>("clientId")),
+        accountId = savedStateHandle.get<Long>("accountId"),
+        accountType = savedStateHandle.get<Int>("accountType"),
+        currencyCode = savedStateHandle.get<String>("currencyCode"),
 ```
 
 </details>

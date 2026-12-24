@@ -11,7 +11,6 @@ package kpt.feature.standinginstruction.list
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,7 +48,13 @@ internal class StandingInstructionListViewModel(
     StandingInstructionListAction,
     >(StandingInstructionListState()) {
 
-    private val route = savedStateHandle.toRoute<StandingInstructionListRoute>()
+    private val route = StandingInstructionListRoute(
+        clientId = requireNotNull(savedStateHandle.get<Long>("clientId")),
+        accountId = savedStateHandle.get<Long>("accountId"),
+        accountType = savedStateHandle.get<Int>("accountType"),
+        currencyCode = savedStateHandle.get<String>("currencyCode"),
+        decimalPlaces = savedStateHandle.get<Int>("decimalPlaces") ?: 2,
+    )
 
     private val accountType = route.accountType?.let { id ->
         requireNotNull(StandingInstructionAccountType.entries.firstOrNull { it.id == id }) {

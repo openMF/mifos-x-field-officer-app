@@ -1652,7 +1652,7 @@ interface StandingInstructionCommandRepository
 ```
 Online edits and deletions for the selected standing instruction list.
 
-<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:44</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:43</code></summary>
 
 ```kotlin
 internal class StandingInstructionListViewModel(
@@ -1674,7 +1674,7 @@ enum class StandingInstructionRefresh
 ```
 Whether the list reflects a change already accepted by the server.
 
-<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:127</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:132</code></summary>
 
 ```kotlin
     }
@@ -1695,7 +1695,7 @@ interface StandingInstructionRepository
 ```
 Reads standing instructions for clients, loans and savings accounts.
 
-<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:43</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:42</code></summary>
 
 ```kotlin
 
