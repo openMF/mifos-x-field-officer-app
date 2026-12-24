@@ -28,6 +28,7 @@
     <string name="feature_savings_documents">Documents</string>
     <string name="feature_savings_more_savings_account_info">More savings account info</string>
     <string name="feature_savings_charges">Charges</string>
+    <string name="feature_savings_standing_instructions">Standing Instructions</string>
     <string name="feature_savings_transaction_id">Transaction Id</string>
     <string name="feature_savings_date">Date</string>
     <string name="feature_savings_transaction_type">Transaction Type</string>

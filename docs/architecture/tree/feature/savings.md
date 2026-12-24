@@ -23,10 +23,10 @@ ViewModels: `RecurringDepositViewModel`, `SavingsApplicationViewModel`, `Savings
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/savings sha=43dcba0a9c3b5ed27b0ac7f34172813f24c1133f -->
+<!-- api-docs:begin module=feature/savings sha=75dbdd0d187315edac94c79545a348d00148751e -->
 ## API reference
 
-_Generated from `feature/savings` at tree `43dcba0a9c3b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/savings` at tree `75dbdd0d1873` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -101,7 +101,7 @@ Where the savings screens lead outside this feature — callbacks `ForkFeatureRe
 ```kotlin
 fun NavGraphBuilder.savingsDestination(navController: NavController, links: SavingsLinks)
 ```
-Registers every savings screen in the nav graph. Not `@FeatureDestination`: the summary opens charges, documents and datatables, so `ForkFeatureRegistry` registers it with `SavingsLinks`.
+Registers every savings screen in the nav graph. Not `@FeatureDestination`: the summary opens charges, standing instructions, documents and datatables, so `ForkFeatureRegistry` registers it with `SavingsLinks`.
 
 ---
 

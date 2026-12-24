@@ -74,6 +74,7 @@ dependencies {
     // loans and savings, keyed by `resourceType` + `resourceId`. `@FeatureDestination` for the same
     // reason as document: three parent graphs open it, so it has no single parent to nest under.
     "commonMainImplementation"(project(":feature:charge"))
+    "commonMainImplementation"(project(":feature:standinginstruction"))
 
     // feature/datatable â the datatable list + a table's rows, for any entity. `@FeatureDestination`
     // for the same reason as document and activate: group detail opens it today and client will

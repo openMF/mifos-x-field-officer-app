@@ -68,6 +68,8 @@ internal class SavingsSummaryViewModel(
         savedStateHandle.get<String>(ACCOUNT_TYPE_KEY) ?: DEFAULT_ACCOUNT_TYPE
     private val accountId: Int = savedStateHandle.get<Int>(ACCOUNT_ID_KEY) ?: -1
 
+    val canOpenStandingInstructions = accountType == DEFAULT_ACCOUNT_TYPE && accountId > 0
+
     private val stream = repository.savingsAccountStream(accountType, accountId, viewModelScope)
 
     val account: StateFlow<ScreenState<SavingsSummary>> = stream.state
@@ -103,8 +105,25 @@ internal class SavingsSummaryViewModel(
             SavingsSummaryAction.ChargesClicked ->
                 sendEvent(SavingsSummaryEvent.OpenCharges(accountId))
 
+            SavingsSummaryAction.StandingInstructionsClicked -> openStandingInstructions()
+
             is SavingsSummaryAction.TransactionClicked ->
                 sendEvent(SavingsSummaryEvent.ShowTransaction(action.transaction))
+        }
+    }
+
+    private fun openStandingInstructions() {
+        val summary = (account.value as? ScreenState.Content)?.data ?: return
+        val clientId = summary.clientId ?: return
+        if (canOpenStandingInstructions) {
+            sendEvent(
+                SavingsSummaryEvent.OpenStandingInstructions(
+                    accountId = accountId,
+                    clientId = clientId,
+                    currencyCode = summary.currencyCode,
+                    decimalPlaces = summary.decimalPlaces,
+                ),
+            )
         }
     }
 
@@ -142,6 +161,7 @@ internal data class SavingsSummary(
     val transactions: List<SavingsTransactionRow>,
     /** The ONE derivation of what this account can do next. */
     val available: SavingsAction,
+    val clientId: Int? = null,
 )
 
 /** One transaction row, already projected, labelled and date-formatted. */
@@ -203,11 +223,12 @@ private fun SavingsAccountWithAssociations.toSummary(): SavingsSummary {
     // The ACCOUNT's currency, used for every figure on the screen including the four totals. The
     // original read `summary.currency` for the totals and the account's for the rows.
     val code = currency?.code.orEmpty()
-    val digits = currency?.decimalPlaces ?: DEFAULT_DECIMALS
+    val digits = currency?.decimalPlaces?.takeIf { it in 0..MAX_DECIMALS } ?: DEFAULT_DECIMALS
 
     return SavingsSummary(
         accountNo = accountNo.orEmpty(),
         clientName = clientName,
+        clientId = clientId?.takeIf { it > 0 },
         productName = savingsProductName,
         currencyCode = code,
         decimalPlaces = digits,
@@ -266,6 +287,9 @@ private fun transactionDate(tx: SavingsAccountTransaction): String {
 /** Fineract's own default when a currency declares no precision. */
 private const val DEFAULT_DECIMALS = 2
 
+// Keep the precision within the range supported by all platform currency formatters.
+private const val MAX_DECIMALS = 20
+
 internal sealed interface SavingsSummaryEvent {
     data object NavigateBack : SavingsSummaryEvent
 
@@ -288,6 +312,13 @@ internal sealed interface SavingsSummaryEvent {
     /** The ONE charge module (`feature/charge`), scoped to this savings account. */
     data class OpenCharges(val accountId: Int) : SavingsSummaryEvent
 
+    data class OpenStandingInstructions(
+        val accountId: Int,
+        val clientId: Int,
+        val currencyCode: String,
+        val decimalPlaces: Int,
+    ) : SavingsSummaryEvent
+
     /** The transaction detail dialog — the original's `DialogBoxRowItem` sheet. */
     data class ShowTransaction(val transaction: SavingsTransactionRow) : SavingsSummaryEvent
 }
@@ -302,5 +333,6 @@ internal sealed interface SavingsSummaryAction {
     data object DocumentsClicked : SavingsSummaryAction
     data object MoreInfoClicked : SavingsSummaryAction
     data object ChargesClicked : SavingsSummaryAction
+    data object StandingInstructionsClicked : SavingsSummaryAction
     data class TransactionClicked(val transaction: SavingsTransactionRow) : SavingsSummaryAction
 }

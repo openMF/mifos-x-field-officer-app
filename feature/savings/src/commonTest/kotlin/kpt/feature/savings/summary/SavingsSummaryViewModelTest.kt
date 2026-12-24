@@ -33,6 +33,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -309,6 +310,37 @@ class SavingsSummaryViewModelTest {
             vm.trySendAction(SavingsSummaryAction.ChargesClicked)
             assertEquals(SavingsSummaryEvent.OpenCharges(55), awaitItem())
         }
+    }
+
+    @Test
+    fun `standing instructions opens for the savings account and its client`() = runTest(dispatcher) {
+        val currency = SavingAccountCurrency(code = "KWD", decimalPlaces = 3)
+        val vm = viewModel(repo(account().copy(clientId = 3, currency = currency)))
+        vm.account.test {
+            awaitItem()
+            assertIs<ScreenState.Content<SavingsSummary>>(awaitItem())
+            vm.eventFlow.test {
+                vm.trySendAction(SavingsSummaryAction.StandingInstructionsClicked)
+                assertEquals(SavingsSummaryEvent.OpenStandingInstructions(55, 3, "KWD", 3), awaitItem())
+            }
+        }
+    }
+
+    @Test
+    fun `invalid currency precision falls back to two digits`() = runTest(dispatcher) {
+        val currency = SavingAccountCurrency(code = "USD", decimalPlaces = -1)
+        val vm = viewModel(repo(account().copy(clientId = 3, currency = currency)))
+        vm.account.test {
+            awaitItem()
+            assertEquals(2, assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.decimalPlaces)
+        }
+    }
+
+    @Test
+    fun `fixed and recurring deposits omit standing instructions`() = runTest(dispatcher) {
+        val repo = repo(account().copy(clientId = 3))
+        assertFalse(viewModel(repo, "fixeddepositaccounts").canOpenStandingInstructions)
+        assertFalse(viewModel(repo, "recurringdepositaccounts").canOpenStandingInstructions)
     }
 
     @Test

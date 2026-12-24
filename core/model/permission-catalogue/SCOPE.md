@@ -5,10 +5,10 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 162 | offered, behind its permission check |
+| Implemented | 165 | offered, behind its permission check |
 | Built, not gated | 0 | offered, but the permission check is not wired yet |
-| Planned | 19 | scheduled (ticket or PR) |
-| Backlog | 215 | belongs in the field app, not scheduled |
+| Planned | 18 | scheduled (ticket or PR) |
+| Backlog | 213 | belongs in the field app, not scheduled |
 | Not in this app | 340 | belongs in the web back office |
 | **Total** | **736** | |
 
@@ -30,6 +30,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | CLIENTCHARGE | 3 | 0 | 0 | 2 | 1 | 6 |
 | CLIENTIDENTIFIER | 3 | 0 | 0 | 1 | 0 | 4 |
 | LOANCHARGE | 3 | 0 | 0 | 2 | 2 | 7 |
+| STANDINGINSTRUCTION | 3 | 0 | 1 | 0 | 0 | 4 |
 | ADDRESS | 2 | 0 | 0 | 2 | 0 | 4 |
 | CLIENTIMAGE | 2 | 0 | 0 | 2 | 0 | 4 |
 | CLIENT_COLLATERAL_PRODUCT | 2 | 0 | 0 | 2 | 0 | 4 |
@@ -212,7 +213,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | SSBENEFICIARYTPT | 0 | 0 | 0 | 0 | 4 | 4 |
 | STAFF | 0 | 0 | 0 | 0 | 4 | 4 |
 | STAFFIMAGE | 0 | 0 | 0 | 0 | 4 | 4 |
-| STANDINGINSTRUCTION | 0 | 0 | 2 | 2 | 0 | 4 |
 | SURVEY | 0 | 0 | 0 | 3 | 1 | 4 |
 | TAXCOMPONENT | 0 | 0 | 0 | 0 | 3 | 3 |
 | TAXGROUP | 0 | 0 | 0 | 0 | 3 | 3 |
@@ -239,7 +239,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | 0 | 0 | 0 | 2 | 0 | 2 |
 | likelihood | 0 | 0 | 0 | 0 | 1 | 1 |
 
-## Implemented (162)
+## Implemented (165)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -401,12 +401,15 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | SAVINGSACCOUNTCHARGE | UPDATE | `UPDATE_SAVINGSACCOUNTCHARGE` |  |
 | SHAREACCOUNT | CREATE | `CREATE_SHAREACCOUNT` |  |
 | SHAREACCOUNT | READ | `READ_SHAREACCOUNT` |  |
+| STANDINGINSTRUCTION | DELETE | `DELETE_STANDINGINSTRUCTION` |  |
+| STANDINGINSTRUCTION | READ | `READ_STANDINGINSTRUCTION` |  |
+| STANDINGINSTRUCTION | UPDATE | `UPDATE_STANDINGINSTRUCTION` |  |
 | Savings Transactions | READ | `READ_Savings Transactions` |  |
 | Trial Balance | READ | `READ_Trial Balance` |  |
 | TxnRunningBalances | READ | `READ_TxnRunningBalances` |  |
 | Written-Off Loans | READ | `READ_Written-Off Loans` |  |
 
-## Planned (19)
+## Planned (18)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -428,9 +431,8 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | LOAN | WRITEOFF | `WRITEOFF_LOAN` | MIFOSAC-695 |
 | LOAN_ORIGINATOR | ATTACH | `ATTACH_LOAN_ORIGINATOR` | MIFOSAC-709 |
 | STANDINGINSTRUCTION | CREATE | `CREATE_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
-| STANDINGINSTRUCTION | READ | `READ_STANDINGINSTRUCTION` | MIFOSAC-672 · PR #2694 |
 
-## Backlog (215)
+## Backlog (213)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -602,8 +604,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | SHAREACCOUNTNOTE | DELETE | `DELETE_SHAREACCOUNTNOTE` | Notes on a share account |
 | SHAREACCOUNTNOTE | READ | `READ_SHAREACCOUNTNOTE` | Notes on a share account |
 | SHAREACCOUNTNOTE | UPDATE | `UPDATE_SHAREACCOUNTNOTE` | Notes on a share account |
-| STANDINGINSTRUCTION | DELETE | `DELETE_STANDINGINSTRUCTION` |  |
-| STANDINGINSTRUCTION | UPDATE | `UPDATE_STANDINGINSTRUCTION` |  |
 | SURVEY | CREATE | `CREATE_SURVEY` |  |
 | SURVEY | READ | `READ_SURVEY` |  |
 | SURVEY | UPDATE | `UPDATE_SURVEY` |  |

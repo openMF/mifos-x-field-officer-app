@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1195 tracked files — 592× `.kt`, 285× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
+> **Measured:** 1213 tracked files — 601× `.kt`, 290× `.png`, 216× `.xml`, 47× `.md`, 26× `.kts`
 
 ## Shape
 
@@ -28,6 +28,7 @@
 | `feature/signin/` | 28 |
 | `feature/checkerinbox/` | 19 |
 | `feature/datatable/` | 18 |
+| `feature/standinginstruction/` | 18 |
 | `feature/activate/` | 17 |
 | `feature/appflow/` | 17 |
 | `feature/searchrecord/` | 17 |
@@ -92,6 +93,7 @@
 | `feature/searchrecord/` | 17 | [searchrecord](feature/searchrecord.md) |
 | `feature/settings/` | 94 | [settings](feature/settings.md) |
 | `feature/signin/` | 28 | [signin](feature/signin.md) |
+| `feature/standinginstruction/` | 18 | [standinginstruction](feature/standinginstruction.md) |
 
 ## Docs in the tree
 
@@ -144,6 +146,8 @@ _Authored beside the code, where the module's own consumers read them._
 | `feature/settings/README.md` | :feature:settings |
 | `feature/signin/MIGRATION.md` | feature/signin — migration ledger (module was `feature/auth` until 2026-10-02) |
 | `feature/signin/README.md` | :feature:signin |
+| `feature/standinginstruction/MIGRATION.md` | feature/standinginstruction — migration ledger |
+| `feature/standinginstruction/README.md` | feature/standinginstruction |
 
 ## Guides
 

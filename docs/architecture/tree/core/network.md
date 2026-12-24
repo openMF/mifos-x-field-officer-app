@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 117 Kotlin files, 21 test files
+> **Measured:** 121 Kotlin files, 22 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 123 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 128 more
 
 <!-- scaffold:end -->
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=b55a8156029c73a116c36a7c3578196c91570bf3 -->
+<!-- api-docs:begin module=core/network sha=3ccd6afe31fb1c4b2d1236ce8ae680a4a4d9adf3 -->
 ## API reference
 
-_Generated from `core/network` at tree `b55a8156029c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `3ccd6afe31fb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -2616,6 +2616,111 @@ object StaffMapper : AbstractMapper<RetrieveOneResponse, Staff>()
 ```
 Maps staff between its network, stored and domain shapes.
 
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/standinginstruction/api/StandingInstructionApi.kt`
+
+```kotlin
+interface StandingInstructionApi
+```
+Fineract endpoints for standing instructions.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/impl/StandingInstructionCommandRepositoryImpl.kt:35</code></summary>
+
+```kotlin
+@RepositoryBinding(binds = StandingInstructionCommandRepository::class)
+internal class StandingInstructionCommandRepositoryImpl(
+    private val api: StandingInstructionApi,
+    private val gateway: MutationGateway,
+    @FromStore(AppStoreIds.StandingInstructions)
+    private val store: Store<StandingInstructionKey, List<StandingInstruction>>,
+) : StandingInstructionCommandRepository {
+```
+
+</details>
+
+- `suspend fun getStandingInstructions(` — Lists instructions originating from the client. Supply both account filters to narrow the results to a loan (type 1) or savings account (type 2), or omit both for the client list.
+- `suspend fun updateStandingInstruction(` — Updates the instruction identified by `standingInstructionId`.
+- `suspend fun deleteStandingInstruction(` — Deletes the instruction using Fineract's PUT command.
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/standinginstruction/dto/StandingInstructionDto.kt`
+
+```kotlin
+data class StandingInstructionDto(
+```
+Fields used by the standing instruction list and editor.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepositoryTest.kt:84</code></summary>
+
+```kotlin
+
+    private var online = true
+    private var items = listOf(StandingInstructionDto(id = 7, amount = 125.5))
+    private var writes = 0
+    private var rejection: Exception? = null
+    private var update: UpdateStandingInstructionDto? = null
+    private var fetches = 0
+```
+
+</details>
+
+```kotlin
+data class ClientDto(
+```
+A client participating in the transfer.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepositoryTest.kt:182</code></summary>
+
+```kotlin
+                amount = 125.5,
+                validFrom = listOf(2026, 6, 1),
+                fromClient = ClientDto(id = 3, displayName = "Sender"),
+                toClient = ClientDto(id = 4, displayName = "Recipient"),
+                fromAccount = StandingInstructionAccountDto(id = 42, accountNo = "000042"),
+                toAccount = StandingInstructionAccountDto(id = 43, accountNo = "000043", productName = "Savings"),
+            ),
+```
+
+</details>
+
+```kotlin
+data class StandingInstructionAccountDto(
+```
+Account reference embedded in a standing instruction.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepositoryTest.kt:184</code></summary>
+
+```kotlin
+                fromClient = ClientDto(id = 3, displayName = "Sender"),
+                toClient = ClientDto(id = 4, displayName = "Recipient"),
+                fromAccount = StandingInstructionAccountDto(id = 42, accountNo = "000042"),
+                toAccount = StandingInstructionAccountDto(id = 43, accountNo = "000043", productName = "Savings"),
+            ),
+        )
+        val result = store.fresh(savings).single()
+```
+
+</details>
+
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/standinginstruction/dto/UpdateStandingInstructionDto.kt`
+
+```kotlin
+data class UpdateStandingInstructionDto(
+```
+Changes supported by the standing instruction editor.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/impl/StandingInstructionCommandRepositoryImpl.kt:101</code></summary>
+
+```kotlin
+}
+
+private fun StandingInstructionUpdate.toDto(): UpdateStandingInstructionDto {
+    return UpdateStandingInstructionDto(
+        amount = this.amount,
+        validFrom = this.validFrom,
+        locale = this.locale,
+```
+
+</details>
+
 ### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/survey/api/SurveyApi.kt`
 
 ```kotlin
@@ -2650,5 +2755,5 @@ Created by Nasim Banu on 28,January,2016.
 
 ---
 
-_134 type(s), 204 function(s)/property(ies); 316 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
+_139 type(s), 207 function(s)/property(ies); 324 carry KDoc at source; 2 authored example(s); 106 live call site(s)._
 <!-- api-docs:end -->

@@ -59,6 +59,7 @@ import kpt.feature.savings.generated.resources.feature_savings_more_savings_acco
 import kpt.feature.savings.generated.resources.feature_savings_no_transactions
 import kpt.feature.savings.generated.resources.feature_savings_product_name_unknown
 import kpt.feature.savings.generated.resources.feature_savings_reversed
+import kpt.feature.savings.generated.resources.feature_savings_standing_instructions
 import kpt.feature.savings.generated.resources.feature_savings_summary_title
 import kpt.feature.savings.generated.resources.feature_savings_total_deposits
 import kpt.feature.savings.generated.resources.feature_savings_total_withdrawals
@@ -104,6 +105,7 @@ internal fun SavingsSummaryScreen(
     onActivate: ((Int) -> Unit)? = null,
     onDocuments: ((Int) -> Unit)? = null,
     onCharges: ((Int) -> Unit)? = null,
+    onStandingInstructions: ((Int, Int, String, Int) -> Unit)? = null,
     onMoreInfo: ((Int) -> Unit)? = null,
     viewModel: SavingsSummaryViewModel = koinViewModel(),
 ) {
@@ -120,6 +122,8 @@ internal fun SavingsSummaryScreen(
             is SavingsSummaryEvent.OpenDocuments -> onDocuments?.invoke(event.accountId)
             is SavingsSummaryEvent.OpenMoreInfo -> onMoreInfo?.invoke(event.accountId)
             is SavingsSummaryEvent.OpenCharges -> onCharges?.invoke(event.accountId)
+            is SavingsSummaryEvent.OpenStandingInstructions ->
+                onStandingInstructions?.invoke(event.accountId, event.clientId, event.currencyCode, event.decimalPlaces)
             is SavingsSummaryEvent.ShowTransaction -> detail = event.transaction
         }
     }
@@ -135,6 +139,7 @@ internal fun SavingsSummaryScreen(
         canActivate = onActivate != null,
         canOpenDocuments = onDocuments != null,
         canOpenCharges = onCharges != null,
+        canOpenStandingInstructions = onStandingInstructions != null && viewModel.canOpenStandingInstructions,
         canOpenMoreInfo = onMoreInfo != null,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         modifier = modifier,
@@ -163,6 +168,7 @@ internal fun SavingsSummaryContent(
     canDeposit: Boolean = canTransact,
     canWithdraw: Boolean = canTransact,
     canOpenCharges: Boolean = false,
+    canOpenStandingInstructions: Boolean = false,
     canOpenMoreInfo: Boolean = false,
 ) {
     AppScaffold(
@@ -183,7 +189,14 @@ internal fun SavingsSummaryContent(
                 .testTag(SavingsSummaryTestTags.CONTENT),
         ) { summary, _ ->
             Column(Modifier.fillMaxSize().padding(horizontal = KptTheme.spacing.md)) {
-                AccountHeader(summary, canOpenDocuments, canOpenCharges, canOpenMoreInfo, onAction)
+                AccountHeader(
+                    summary = summary,
+                    canOpenDocuments = canOpenDocuments,
+                    canOpenCharges = canOpenCharges,
+                    canOpenStandingInstructions = canOpenStandingInstructions && summary.clientId != null,
+                    canOpenMoreInfo = canOpenMoreInfo,
+                    onAction = onAction,
+                )
 
                 // `weight(1f)`, so the action row below is always reachable. The original stacked
                 // the buttons in a `Box(align = BottomStart)` OVER a `fillMaxSize` column, which
@@ -212,6 +225,7 @@ private fun AccountHeader(
     summary: SavingsSummary,
     canOpenDocuments: Boolean,
     canOpenCharges: Boolean,
+    canOpenStandingInstructions: Boolean,
     canOpenMoreInfo: Boolean,
     onAction: (SavingsSummaryAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -235,11 +249,9 @@ private fun AccountHeader(
                 Text(text = summary.accountNo, style = AppTypography.bodyMedium)
             }
 
-            // The original's two-item overflow menu — "More savings account info" (the account's
-            // datatables, `m_savings_account`) and Documents — plus Charges (feature/charge; the original
-            // had no savings charge screen at all). Each entry needs a destination, and the icon is
-            // absent when none has one.
-            if (canOpenMoreInfo || canOpenDocuments || canOpenCharges) {
+            // Hide the overflow when no destination is available for this account.
+            val hasAccountActions = canOpenMoreInfo || canOpenDocuments
+            if (hasAccountActions || canOpenCharges || canOpenStandingInstructions) {
                 var expanded by remember { mutableStateOf(false) }
                 IconButton(
                     onClick = { expanded = !expanded },
@@ -279,6 +291,16 @@ private fun AccountHeader(
                                 onAction(SavingsSummaryAction.ChargesClicked)
                             },
                             modifier = Modifier.testTag(SavingsSummaryTestTags.CHARGES),
+                        )
+                    }
+                    if (canOpenStandingInstructions) {
+                        AppMenuDropDownItem(
+                            option = stringResource(Res.string.feature_savings_standing_instructions),
+                            onClick = {
+                                expanded = false
+                                onAction(SavingsSummaryAction.StandingInstructionsClicked)
+                            },
+                            modifier = Modifier.testTag(SavingsSummaryTestTags.STANDING_INSTRUCTIONS),
                         )
                     }
                 }
@@ -476,6 +498,7 @@ internal object SavingsSummaryTestTags {
     const val DOCUMENTS = "savingsSummary:documents"
     const val MORE_INFO = "savings:summary:more-info"
     const val CHARGES = "savingsSummary:charges"
+    const val STANDING_INSTRUCTIONS = "savingsSummary:standingInstructions"
     const val DETAIL_DIALOG = "savingsSummary:detailDialog"
     fun transaction(id: Int?): String = "savingsSummary:transaction:$id"
 }

@@ -498,6 +498,7 @@ $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/dashboard/DashboardR
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/dashboard/impl/DashboardRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/datatable/DataTableCommandRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/datatable/DataTableRepository.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/datatable/DatatableForms.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/datatable/impl/DataTableCommandRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/datatable/impl/DataTableRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt
@@ -516,6 +517,7 @@ $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/group/GroupRepositor
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/group/impl/GroupCommandRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/group/impl/GroupRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanRepositoryImpl.kt
@@ -563,6 +565,10 @@ $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/session/SessionRepos
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/session/impl/SessionRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/staff/StaffRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/staff/impl/StaffRepositoryImpl.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/StandingInstructionCommandRepository.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepository.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/impl/StandingInstructionCommandRepositoryImpl.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/impl/StandingInstructionRepositoryImpl.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/survey/SurveyCommandRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/survey/SurveyRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/survey/impl/SurveyCommandRepositoryImpl.kt
@@ -602,6 +608,8 @@ $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeSearchRe
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeSearchRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeServerConfigRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeSessionRepository.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeStandingInstructionCommandRepository.kt
+$(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeStandingInstructionRepository.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/testing/FineractRejection.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/user/AuthTokenBridge.kt
 $(SRCROOT)/../core/data/src/commonMain/kotlin/kpt/core/data/user/LogoutEvent.kt
@@ -624,6 +632,7 @@ $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/collectionsheet/Coll
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/collectionsheet/CollectionSheetRepositoryTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/collectionsheet/InMemoryStores.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/datatable/DataTableRepositoryTest.kt
+$(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/datatable/DatatableReconcileTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/document/DocumentRepositoryTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/document/NullReaderStreamTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/draft/CreateDraftWiringTest.kt
@@ -638,6 +647,8 @@ $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/infra/SyncTestSuppor
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/infra/SynchronizerExtensionsTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/infra/TestMutationGateway.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt
+$(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanDatatablesTest.kt
+$(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanTemplateFixtures.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/note/NoteDraftReplayTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/note/NoteRepositoryTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/note/NoteSubmitSyncerGateTest.kt
@@ -651,6 +662,7 @@ $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/savings/SavingsComma
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/search/RecentSearchesRepositoryTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/serverconfig/ServerInstancesTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/serverconfig/impl/OwnServerMappingTest.kt
+$(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepositoryTest.kt
 $(SRCROOT)/../core/data/src/commonTest/kotlin/kpt/core/data/util/StoreOneShotReadTest.kt
 $(SRCROOT)/../core/data/src/nonAndroidMain/kotlin/kpt/core/data/applock/BiometricMethod.nonAndroid.kt
 $(SRCROOT)/../core/data/src/nonAndroidMain/kotlin/kpt/core/data/di/PlatformModule.kt
@@ -720,10 +732,12 @@ $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/converter/Se
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/converter/DataTableTypeConverters.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/ColumnValueDao.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/DataTableDao.kt
+$(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/dao/EntityDatatableCheckDao.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/ColumnHeader.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/ColumnValue.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/DataTableEntity.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/DataTablePayload.kt
+$(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/datatable/entity/EntityDatatableCheckEntity.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/di/DatabaseModule.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/di/ForkDatabaseModule.kt
 $(SRCROOT)/../core/database/src/commonMain/kotlin/kpt/core/database/document/dao/DocumentContentDao.kt
@@ -1006,7 +1020,10 @@ $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/ColumnHe
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/ColumnValue.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/DataTable.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/DataTablePayload.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/DatatableEntry.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/DatatableForm.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/DeleteDataTablesDatatableAppTableIdDatatableIdResponse.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/datatable/EntityDatatableCheck.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/draft/CreateForm.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/group/Group.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/group/GroupAccounts.kt
@@ -1358,6 +1375,11 @@ $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/shared/RetrieveOne
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/shared/RoleData.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/shared/Timeline.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/staff/Staff.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstruction.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionAccount.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionAccountType.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionClient.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionUpdate.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/survey/ComponentDatas.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/survey/QuestionDatas.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/survey/ResponseDatas.kt
@@ -1371,11 +1393,14 @@ $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/user/UserData.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/utils/ApiDateFormatter.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/utils/ConnectionTestResult.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/utils/DateConstants.kt
+$(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/utils/DropNullsListSerializer.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/utils/FormatDate.kt
 $(SRCROOT)/../core/model/src/commonMain/kotlin/kpt/core/model/utils/ServerConfig.kt
 $(SRCROOT)/../core/model/src/commonTest/kotlin/kpt/core/model/collectionsheet/CollectionRunDraftTest.kt
 $(SRCROOT)/../core/model/src/commonTest/kotlin/kpt/core/model/collectionsheet/IndividualSheetDecodingTest.kt
 $(SRCROOT)/../core/model/src/commonTest/kotlin/kpt/core/model/collectionsheet/SheetPayloadEncodingTest.kt
+$(SRCROOT)/../core/model/src/commonTest/kotlin/kpt/core/model/utils/ServerConfigTest.kt
+$(SRCROOT)/../core/model/src/commonTest/kotlin/kpt/core/model/utils/ShortDateTest.kt
 $(SRCROOT)/../core/model/src/desktopTest/kotlin/kpt/core/model/access/PermissionCatalogueTest.kt
 $(SRCROOT)/../core/model/src/desktopTest/kotlin/kpt/core/model/access/PermissionRulesTest.kt
 $(SRCROOT)/../core/model/src/desktopTest/kotlin/kpt/core/model/center/CentreLocationTest.kt
@@ -1430,6 +1455,8 @@ $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboar
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/dashboard/dto/DashboardDtos.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/api/DataTableApi.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/dto/GetDataTablesResponse.kt
+$(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/dto/GetEntityDatatableChecksResponse.kt
+$(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/EntityDatatableCheckMapper.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/datatable/mapper/GetDataTablesResponseMapper.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/document/DocumentUploadMultipart.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/document/api/DocumentApi.kt
@@ -1475,6 +1502,9 @@ $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/server/I
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/server/ServerProbe.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/staff/api/StaffApi.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/staff/mapper/StaffMapper.kt
+$(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/standinginstruction/api/StandingInstructionApi.kt
+$(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/standinginstruction/dto/StandingInstructionDto.kt
+$(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/standinginstruction/dto/UpdateStandingInstructionDto.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/survey/api/SurveyApi.kt
 $(SRCROOT)/../core/network/src/commonMain/kotlin/kpt/core/network/mifos/survey/dto/ScorecardPayload.kt
 $(SRCROOT)/../core/network/src/commonTest/kotlin/kpt/core/network/config/AuthSchemeTest.kt
@@ -1498,6 +1528,7 @@ $(SRCROOT)/../core/network/src/commonTest/kotlin/kpt/core/network/mifos/server/A
 $(SRCROOT)/../core/network/src/commonTest/kotlin/kpt/core/network/mifos/server/InstancesConfigTest.kt
 $(SRCROOT)/../core/network/src/commonTest/kotlin/kpt/core/network/mifos/server/ServerProbeTest.kt
 $(SRCROOT)/../core/network/src/commonTest/kotlin/kpt/core/network/mifos/server/ServerSwitchTest.kt
+$(SRCROOT)/../core/network/src/commonTest/kotlin/kpt/core/network/mifos/standinginstruction/StandingInstructionApiTest.kt
 $(SRCROOT)/../core/platform/src/androidMain/kotlin/kpt/core/platform/permission/PermissionRequester.android.kt
 $(SRCROOT)/../core/platform/src/commonMain/kotlin/kpt/core/platform/config/AppReviewConfig.kt
 $(SRCROOT)/../core/platform/src/commonMain/kotlin/kpt/core/platform/permission/PermissionRequester.kt
@@ -1531,6 +1562,7 @@ $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/dashboard/MissingK
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/dashboard/PortfolioKey.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/datatable/DataTableKeyedReadStores.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/datatable/DataTableStore.kt
+$(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/datatable/EntityDatatableChecksStore.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/di/ForkStoreModule.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/di/KptStoreModule.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/document/DocumentStore.kt
@@ -1549,12 +1581,14 @@ $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/ClientMapp
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/ClientTemplateMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/CollectionSheetMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/DataTableMappers.kt
+$(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/EntityDatatableCheckMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/GroupMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/LoanMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/LoanTemplateMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/OfficeStaffMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/SavingsMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/SavingsTransactionMappers.kt
+$(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/StandingInstructionMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/mapping/SurveyMappers.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/note/NoteKeyedReadStores.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/note/NoteMappers.kt
@@ -1585,6 +1619,7 @@ $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/serverconfig/Serve
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/session/SessionStore.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffKeyedReadStores2.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffStore.kt
+$(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/standinginstruction/StandingInstructionStore.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyKeyedReadStores2.kt
 $(SRCROOT)/../core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyStore.kt
 $(SRCROOT)/../core/store/src/commonTest/kotlin/kpt/core/store/config/KptErrorMapperSeamTest.kt
@@ -1627,6 +1662,7 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppEmptyUi.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppErrorComponent.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppFAB.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppFilePickerBottomSheet.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppFormShimmer.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppGeneralCard.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppIcon.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppImageCropperDialog.kt
@@ -1635,6 +1671,7 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppLinkText.k
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppListingComponent.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppListingComponentPreviews.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppLottieHero.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppPillSearch.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppProgressIndicator.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppRadioButtonAlertDialog.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppRoundIcon.kt
@@ -1643,6 +1680,7 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppRowWithTex
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppSearchBar.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppSignatureDrawDialog.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStatusDialog.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStepChips.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppStepper.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppTextUserImage.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/AppTexts.kt
@@ -1658,6 +1696,7 @@ $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/NoInternet.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/PoweredByMifos.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/PrintTextUtil.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/components/Step.kt
+$(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/datatable/DatatableFieldInput.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryList.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryRow.kt
 $(SRCROOT)/../core/ui/src/commonMain/kotlin/kpt/core/ui/directory/DirectoryTestTags.kt
@@ -2034,11 +2073,13 @@ $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/disbursement/L
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/grouploan/GroupLoanApplicationScreen.kt
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/grouploan/GroupLoanApplicationScreenPreview.kt
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/grouploan/GroupLoanApplicationViewModel.kt
+$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationPages.kt
+$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationProductLanding.kt
+$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationResult.kt
+$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationReview.kt
+$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationScreen.kt
+$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModel.kt
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt
-$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationPages.kt
-$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreen.kt
-$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenPreview.kt
-$(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModel.kt
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreen.kt
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileScreenPreview.kt
 $(SRCROOT)/../feature/loan/src/commonMain/kotlin/kpt/feature/loan/profile/LoanProfileViewModel.kt
@@ -2071,8 +2112,7 @@ $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/disbursement/L
 $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/disbursement/LoanDisbursementViewModelTest.kt
 $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/grouploan/GroupLoanApplicationScreenUiTest.kt
 $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/grouploan/GroupLoanApplicationViewModelTest.kt
-$(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationScreenUiTest.kt
-$(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/newloan/NewLoanApplicationViewModelTest.kt
+$(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/loanapplication/LoanApplicationViewModelTest.kt
 $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/profile/LoanProfileScreenUiTest.kt
 $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/profile/LoanProfileViewModelTest.kt
 $(SRCROOT)/../feature/loan/src/commonTest/kotlin/kpt/feature/loan/repayment/LoanRepaymentScreenUiTest.kt
@@ -2301,3 +2341,12 @@ $(SRCROOT)/../feature/signin/src/commonMain/kotlin/kpt/feature/signin/ui/SignInV
 $(SRCROOT)/../feature/signin/src/commonTest/kotlin/kpt/feature/signin/ui/SignInScreenUiTest.kt
 $(SRCROOT)/../feature/signin/src/commonTest/kotlin/kpt/feature/signin/ui/SignInViewModelTest.kt
 $(SRCROOT)/../feature/signin/src/desktopTest/kotlin/kpt/feature/signin/SignInPreviewScreenshotTest.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/di/StandingInstructionModule.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListScreen.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/navigation/StandingInstructionListRoute.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/ui/StandingInstructionPreviews.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/ui/StandingInstructionUi.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/ui/TestTags.kt
+$(SRCROOT)/../feature/standinginstruction/src/commonTest/kotlin/kpt/feature/standinginstruction/StandingInstructionListViewModelTest.kt
+$(SRCROOT)/../feature/standinginstruction/src/desktopTest/kotlin/kpt/feature/standinginstruction/StandingInstructionPreviewScreenshotTest.kt

@@ -486,9 +486,6 @@ STAFFIMAGE	DELETE	not-in-app	organisation setup — web back office
 STAFFIMAGE	READ	not-in-app	read only through other screens' templates; no screen of its own
 STAFFIMAGE	UPDATE	not-in-app	organisation setup — web back office
 STANDINGINSTRUCTION	CREATE	planned	MIFOSAC-672 · PR #2694
-STANDINGINSTRUCTION	DELETE	backlog	
-STANDINGINSTRUCTION	READ	planned	MIFOSAC-672 · PR #2694
-STANDINGINSTRUCTION	UPDATE	backlog	
 SURVEY	CREATE	backlog	
 SURVEY	READ	backlog	
 SURVEY	REGISTER	not-in-app	Survey setup (web back office)

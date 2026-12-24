@@ -902,16 +902,16 @@ data class AppTextFieldConfig(
 ```
 Behaviour and decoration of an `AppOutlinedTextField`.
 
-<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/components/AddChargeDialog.kt:128</code></summary>
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListScreen.kt:384</code></summary>
 
 ```kotlin
-                    onValueChange = onAmountChange,
-                    label = stringResource(Res.string.amount),
-                    config = AppTextFieldConfig(
-                        isError = amountError != null,
-                        errorText = amountError,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
+                            },
+                            label = stringResource(Res.string.feature_standing_instructions_amount),
+                            config = AppTextFieldConfig(
+                                isError = dialogState.amountError,
+                                errorText = if (dialogState.amountError) {
+                                    stringResource(Res.string.feature_standing_instructions_invalid_amount)
+                                } else {
 ```
 
 </details>

@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 453 Kotlin files, 12 test files
+> **Measured:** 458 Kotlin files, 12 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 398 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 403 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=a7186db04530565249e101fc39c2f091c824dc32 -->
+<!-- api-docs:begin module=core/model sha=b2bba0912159ccbe2dbd859d38c8f3e70d9598ee -->
 ## API reference
 
-_Generated from `core/model` at tree `a7186db04530` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `b2bba0912159` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -9278,7 +9278,7 @@ data class SavingsAccountSummary(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingsAccountSummaryEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonTest/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModelTest.kt:62</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonTest/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModelTest.kt:63</code></summary>
 
 ```kotlin
         status = status,
@@ -9299,7 +9299,7 @@ data class SavingsAccountTransaction(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingsAccountTransactionEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModel.kt:250</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModel.kt:271</code></summary>
 
 ```kotlin
  * amount and running balance the officer needs to see.
@@ -9362,7 +9362,7 @@ data class SavingsAccountWithAssociations(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingsAccountWithAssociationsEntity`. Same field names as the row; the `core/store/mapping` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModel.kt:202</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModel.kt:222</code></summary>
 
 ```kotlin
 }
@@ -9371,7 +9371,7 @@ private fun SavingsAccountWithAssociations.toSummary(): SavingsSummary {
     // The ACCOUNT's currency, used for every figure on the screen including the four totals. The
     // original read `summary.currency` for the totals and the account's for the rows.
     val code = currency?.code.orEmpty()
-    val digits = currency?.decimalPlaces ?: DEFAULT_DECIMALS
+    val digits = currency?.decimalPlaces?.takeIf { it in 0..MAX_DECIMALS } ?: DEFAULT_DECIMALS
 ```
 
 </details>
@@ -9383,7 +9383,7 @@ data class SavingsTransactionDate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingsTransactionDateEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonTest/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModelTest.kt:200</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonTest/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModelTest.kt:201</code></summary>
 
 ```kotlin
                         // which is this entity's default and what the original cast to
@@ -9404,7 +9404,7 @@ data class SavingsTransactionType(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingsTransactionTypeEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/savings/src/commonTest/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModelTest.kt:206</code></summary>
+<details><summary>Used in the template — <code>feature/savings/src/commonTest/kotlin/kpt/feature/savings/summary/SavingsSummaryViewModelTest.kt:207</code></summary>
 
 ```kotlin
                         ),
@@ -9711,16 +9711,16 @@ data class EnumOptionData(
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/auth/PostAuthenticationResponse.kt:43</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/standinginstruction/StandingInstructionRepositoryTest.kt:201</code></summary>
 
 ```kotlin
-    val officeName: String? = null,
-
-    val organisationalRole: EnumOptionData? = null,
-
-    val permissions: List<String>? = null,
-
-    val roles: List<RoleData>? = null,
+    fun deletedInstructionsAreExcludedFromTheSavingsList() = runTest {
+        items = listOf(
+            StandingInstructionDto(id = 7, status = EnumOptionData(id = 3)),
+            StandingInstructionDto(id = 8, status = EnumOptionData(code = "standingInstructionStatus.deleted")),
+            StandingInstructionDto(id = 9, status = EnumOptionData(id = 1)),
+            StandingInstructionDto(id = 10),
+        )
 ```
 
 </details>
@@ -9932,6 +9932,110 @@ GENERATED twin — what every layer above `core/store` sees of `core/database`'s
     const val SUBMIT = "createNewClient:submit"
     const val CREATED_DIALOG = "createNewClient:created"
     const val FAILED_DIALOG = "createNewClient:failed"
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstruction.kt`
+
+```kotlin
+data class StandingInstruction(
+```
+A scheduled transfer between accounts.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:108</code></summary>
+
+```kotlin
+        val dialog = state.dialogState as? DialogState.ConfirmDelete ?: return
+        submit {
+            commands.deleteStandingInstruction(route.clientId, route.accountId, accountType, dialog.rowData.id)
+        }
+    }
+
+    private fun confirmEdit() {
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionAccount.kt`
+
+```kotlin
+data class StandingInstructionAccount(
+```
+Source or destination account of a scheduled transfer.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstruction.kt:28</code></summary>
+
+```kotlin
+    val toClient: StandingInstructionClient? = null,
+    /** Account debited on each transfer. */
+    val fromAccount: StandingInstructionAccount? = null,
+    /** Account credited on each transfer. */
+    val toAccount: StandingInstructionAccount? = null,
+)
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionAccountType.kt`
+
+```kotlin
+enum class StandingInstructionAccountType(
+```
+Account type IDs used by Fineract's standing instruction filters.
+
+<details><summary>Used in the template — <code>feature/savings/src/commonMain/kotlin/kpt/feature/savings/navigation/SavingsNavigation.kt:171</code></summary>
+
+```kotlin
+            clientId: Long,
+            accountId: Long,
+            accountType: StandingInstructionAccountType,
+            currencyCode: String?,
+            decimalPlaces: Int,
+        ) -> Unit,
+        >,
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionClient.kt`
+
+```kotlin
+data class StandingInstructionClient(
+```
+Client funding or receiving a scheduled transfer.
+
+<details><summary>Used in the template — <code>core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstruction.kt:24</code></summary>
+
+```kotlin
+    val validFrom: List<Int>? = null,
+    /** Client funding the transfer. */
+    val fromClient: StandingInstructionClient? = null,
+    /** Client receiving the transfer. */
+    val toClient: StandingInstructionClient? = null,
+    /** Account debited on each transfer. */
+    val fromAccount: StandingInstructionAccount? = null,
+```
+
+</details>
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/standinginstruction/StandingInstructionUpdate.kt`
+
+```kotlin
+data class StandingInstructionUpdate(
+```
+Changes submitted when editing a standing instruction.
+
+<details><summary>Used in the template — <code>feature/standinginstruction/src/commonMain/kotlin/kpt/feature/standinginstruction/list/StandingInstructionListViewModel.kt:115</code></summary>
+
+```kotlin
+        val edit = state.dialogState as? DialogState.Edit ?: return
+        if (!edit.canSubmit) return
+        val payload = StandingInstructionUpdate(
+            amount = edit.amount.normalizedAmount(),
+            validFrom = edit.validFrom.ifBlank { null },
+            dateFormat = DateFormatPattern.ISO.pattern,
+            locale = ApiDateFormatter.LOCALE,
 ```
 
 </details>
@@ -10338,5 +10442,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_504 type(s), 68 function(s)/property(ies); 550 carry KDoc at source; 2 authored example(s); 491 live call site(s)._
+_509 type(s), 68 function(s)/property(ies); 555 carry KDoc at source; 2 authored example(s); 496 live call site(s)._
 <!-- api-docs:end -->

@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 106 Kotlin files, 15 test files
+> **Measured:** 108 Kotlin files, 15 test files
 
 ## Codegen contracts owned here
 
@@ -15,7 +15,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 42 more
+`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 43 more
 
 <!-- scaffold:end -->
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=dea2f12076dd10ec0b8c358d4a8b53a9b54f3739 -->
+<!-- api-docs:begin module=core/store sha=76af0f94a5976c72d596ac1232a0aaad326f4cfb -->
 ## API reference
 
-_Generated from `core/store` at tree `dea2f12076dd` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `76af0f94a597` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -2631,6 +2631,37 @@ fun provideStaffStore(
 ```
 Staff for an office — READ-CACHE (`createStore`), keyed by office. The key is the officeId because both sides are office-scoped: `getStaffForOffice(officeId)` on the wire, `getAllStaff(officeId)` in Room.
 
+### `core/store/src/commonMain/kotlin/kpt/core/store/standinginstruction/StandingInstructionStore.kt`
+
+```kotlin
+data class StandingInstructionKey(
+```
+Identifies a client's standing instructions, optionally scoped to one loan or savings account.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/standinginstruction/impl/StandingInstructionCommandRepositoryImpl.kt:38</code></summary>
+
+```kotlin
+    private val gateway: MutationGateway,
+    @FromStore(AppStoreIds.StandingInstructions)
+    private val store: Store<StandingInstructionKey, List<StandingInstruction>>,
+) : StandingInstructionCommandRepository {
+
+    override suspend fun updateStandingInstruction(
+        clientId: Long,
+```
+
+</details>
+
+```kotlin
+fun provideStandingInstructionsStore(
+```
+Caches the first page of standing instructions for a client or one of their accounts.
+
+```kotlin
+fun StandingInstructionKey.cacheKey(): String
+```
+Shared by the Room response cache and the repository's freshness tracking.
+
 ### `core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyKeyedReadStores.kt`
 
 ```kotlin
@@ -2647,5 +2678,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_53 type(s), 305 function(s)/property(ies); 330 carry KDoc at source; 4 authored example(s); 44 live call site(s)._
+_54 type(s), 307 function(s)/property(ies); 333 carry KDoc at source; 4 authored example(s); 45 live call site(s)._
 <!-- api-docs:end -->

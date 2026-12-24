@@ -21,6 +21,7 @@ import kpt.core.model.access.GatedLink
 import kpt.core.model.access.UserAction
 import kpt.core.model.objects.charge.ChargeResource
 import kpt.core.model.savings.SavingAccountDepositType
+import kpt.core.model.standinginstruction.StandingInstructionAccountType
 import kpt.core.ui.access.ifAllowed
 import kpt.core.ui.access.isAllowed
 import kpt.feature.savings.application.SavingsApplicationScreen
@@ -157,23 +158,34 @@ fun NavController.navigateToSavingsActivation(accountId: Int, navOptions: NavOpt
  * owning feature's `navigateTo…` of the same shape, since a feature never depends on another.
  *
  * @property openCharges opens the charges of an entity (`resource`, `resourceId`)
+ * @property openStandingInstructions opens the standing instructions of a savings account
  * @property openDocumentList opens an entity's documents (`entityType`, `entityId`)
  * @property openDataTableList opens an entity's datatables (`appTable`, `entityId`)
  */
 data class SavingsLinks(
     val openCharges: GatedLink<(resource: ChargeResource, resourceId: Int) -> Unit>,
+    val openStandingInstructions: GatedLink<
+        (
+            clientId: Long,
+            accountId: Long,
+            accountType: StandingInstructionAccountType,
+            currencyCode: String?,
+            decimalPlaces: Int,
+        ) -> Unit,
+        >,
     val openDocumentList: GatedLink<(entityType: String, entityId: Int) -> Unit>,
     val openDataTableList: GatedLink<(appTable: String, entityId: Int) -> Unit>,
 )
 
 /**
  * Registers every savings screen in the nav graph. Not `@FeatureDestination`: the summary opens charges,
- * documents and datatables, so `ForkFeatureRegistry` registers it with [SavingsLinks].
+ * standing instructions, documents and datatables, so `ForkFeatureRegistry` registers it with [SavingsLinks].
  */
 fun NavGraphBuilder.savingsDestination(navController: NavController, links: SavingsLinks) {
     composableWithPushTransitions<SavingsSummaryRoute> {
         val openDocumentList = links.openDocumentList.ifAllowed()
         val openCharges = links.openCharges.ifAllowed()
+        val openStandingInstructions = links.openStandingInstructions.ifAllowed()
         val openDataTableList = links.openDataTableList.ifAllowed()
         val canApprove = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.APPROVE)
         val canActivate = isAllowed(AppFeature.SAVINGSACCOUNT, UserAction.ACTIVATE)
@@ -189,6 +201,17 @@ fun NavGraphBuilder.savingsDestination(navController: NavController, links: Savi
             // The ONE charge module, scoped to this account — `savingsaccounts/{id}/charges`,
             // which deposit accounts share (they are savings accounts underneath in Fineract).
             onCharges = openCharges?.let { open -> { accountId -> open(ChargeResource.SAVINGS, accountId) } },
+            onStandingInstructions = openStandingInstructions?.let { open ->
+                { accountId, clientId, currencyCode, decimalPlaces ->
+                    open(
+                        clientId.toLong(),
+                        accountId.toLong(),
+                        StandingInstructionAccountType.SAVINGS,
+                        currencyCode.ifBlank { null },
+                        decimalPlaces,
+                    )
+                }
+            },
             // The account's datatables — the original's "More savings account info".
             onMoreInfo = openDataTableList?.let { open ->
                 { accountId -> open(Constants.DATA_TABLE_NAME_SAVINGS, accountId) }
