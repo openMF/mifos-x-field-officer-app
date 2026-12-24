@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kpt.core.base.designsystem.component.KptShimmerLoadingBox
 import kpt.core.base.designsystem.theme.KptTheme
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.designsystem.theme.finance
@@ -117,6 +119,48 @@ fun DirectoryRow(
             // The locked design's hairline (`divide-outline-variant/35`), not a full-weight rule.
             HorizontalDivider(color = KptTheme.colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA))
         }
+    }
+}
+
+/**
+ * The [DirectoryRow] shape as a shimmer, for the first-page load: the avatar circle, the name and
+ * subtitle lines, and the same hairline divider, at the row's EXACT gaps, padding and avatar size — so
+ * when the real rows arrive they fill in with no layout shift. Animated via [KptShimmerLoadingBox],
+ * never a spinner (data loading is always a screen-shaped shimmer). Lives beside [DirectoryRow] so the
+ * two layouts cannot drift apart.
+ */
+@Composable
+fun DirectoryRowSkeleton(modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = KptTheme.spacing.md,
+                vertical = ROW_VERTICAL_PADDING,
+            ),
+        ) {
+            KptShimmerLoadingBox(modifier = Modifier.size(SKELETON_AVATAR), shape = CircleShape)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SKELETON_LINE_GAP)) {
+                KptShimmerLoadingBox(
+                    modifier = Modifier.fillMaxWidth(SKELETON_NAME_WIDTH).height(SKELETON_NAME_HEIGHT),
+                    shape = RoundedCornerShape(SKELETON_LINE_CORNER),
+                )
+                KptShimmerLoadingBox(
+                    modifier = Modifier.fillMaxWidth(SKELETON_SUBTITLE_WIDTH).height(SKELETON_SUBTITLE_HEIGHT),
+                    shape = RoundedCornerShape(SKELETON_LINE_CORNER),
+                )
+            }
+        }
+        HorizontalDivider(color = KptTheme.colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA))
+    }
+}
+
+/** A column of [rowCount] [DirectoryRowSkeleton]s — the roster's first-page loading placeholder. */
+@Composable
+fun DirectoryListSkeleton(rowCount: Int, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        repeat(rowCount) { DirectoryRowSkeleton() }
     }
 }
 
@@ -209,3 +253,13 @@ private val BADGE_DOT = 10.dp
 private val ROW_GAP = 14.dp
 private val ROW_VERTICAL_PADDING = 10.dp
 private const val DIVIDER_ALPHA = 0.35f
+
+// The skeleton's avatar + name/subtitle bars — the circle and the two text lines of a [DirectoryRow]
+// as shimmer. The avatar matches InitialsAvatar's own size so the loaded row does not shift.
+private val SKELETON_AVATAR = 40.dp
+private val SKELETON_LINE_GAP = 6.dp
+private val SKELETON_NAME_HEIGHT = 16.dp
+private val SKELETON_SUBTITLE_HEIGHT = 12.dp
+private val SKELETON_LINE_CORNER = 4.dp
+private const val SKELETON_NAME_WIDTH = 0.6f
+private const val SKELETON_SUBTITLE_WIDTH = 0.35f

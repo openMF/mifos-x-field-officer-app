@@ -11,6 +11,7 @@ package kpt.feature.applock.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -96,7 +98,11 @@ internal fun AppLockContent(state: AppLockState, onAction: (AppLockAction) -> Un
     )
     val focus = remember { FocusRequester() }
     LaunchedEffect(state.showsPad) { if (state.showsPad) runCatching { focus.requestFocus() } }
-    val keys = modifier.padKeys(state.showsPad, focus, onAction)
+    // The lock is drawn OVER the navigation (AppLockHost), so the screen it covers is still composed
+    // underneath. Its own controls consume their taps, but a tap on empty space or the heading would
+    // otherwise fall THROUGH to that backstack screen, which stays live. Swallow every touch the lock
+    // didn't handle so nothing behind the lock is reachable (FR-LOCK: the lock blocks all input).
+    val keys = modifier.padKeys(state.showsPad, focus, onAction).blockTouchPassThrough()
     if (state.mode == LockMode.Security) {
         SecurityContent(state = state, onAction = onAction, modifier = keys)
     } else {
@@ -204,6 +210,17 @@ private fun Modifier.padKeys(showsPad: Boolean, focus: FocusRequester, onAction:
             }
         }
         .focusable()
+
+/**
+ * Swallows any tap the lock's own controls did not handle, so it never falls through to the screen
+ * composed behind the lock overlay (AppLockHost keeps the covered screen in the back stack). Uses the
+ * standard tap detector, which lets the lock's child controls claim their own taps first (they are
+ * higher in the hit order) and only consumes the leftovers — the heading and empty space. Consuming
+ * the whole pointer-event stream instead would cancel `clickable`'s gesture (it claims the tap on the
+ * UP, not the DOWN) and break the lock's own buttons.
+ */
+private fun Modifier.blockTouchPassThrough(): Modifier =
+    pointerInput(Unit) { detectTapGestures { /* swallow — the screen behind the lock must not react */ } }
 
 private val DIGIT_KEYS = listOf(
     Key.Zero, Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine,

@@ -7,7 +7,7 @@
 
 | Path | Files |
 |---|---:|
-| `feature/client/` | 155 |
+| `feature/client/` | 158 |
 | `feature/loan/` | 95 |
 | `feature/settings/` | 94 |
 | `feature/home/` | 92 |
@@ -46,7 +46,7 @@
 | `feature:center` | 19 Kotlin files — [guide](feature/center.md) |
 | `feature:charge` | 17 Kotlin files — [guide](feature/charge.md) |
 | `feature:checkerinbox` | 8 Kotlin files — [guide](feature/checkerinbox.md) |
-| `feature:client` | 115 Kotlin files — [guide](feature/client.md) |
+| `feature:client` | 117 Kotlin files — [guide](feature/client.md) |
 | `feature:collectionsheet` | 21 Kotlin files — [guide](feature/collectionsheet.md) |
 | `feature:datatable` | 10 Kotlin files — [guide](feature/datatable.md) |
 | `feature:documents` | 23 Kotlin files — [guide](feature/documents.md) |
@@ -75,7 +75,7 @@
 | `feature/center/` | 36 | [center](feature/center.md) |
 | `feature/charge/` | 31 | [charge](feature/charge.md) |
 | `feature/checkerinbox/` | 19 | [checkerinbox](feature/checkerinbox.md) |
-| `feature/client/` | 155 | [client](feature/client.md) |
+| `feature/client/` | 158 | [client](feature/client.md) |
 | `feature/collectionsheet/` | 64 | [collectionsheet](feature/collectionsheet.md) |
 | `feature/datatable/` | 18 | [datatable](feature/datatable.md) |
 | `feature/documents/` | 34 | [documents](feature/documents.md) |

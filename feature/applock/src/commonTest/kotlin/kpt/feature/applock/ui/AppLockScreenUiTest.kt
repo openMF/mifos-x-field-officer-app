@@ -9,10 +9,15 @@
  */
 package kpt.feature.applock.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -68,6 +73,34 @@ class AppLockScreenUiTest {
         onNodeWithTag(AppLockTestTags.USE_PASSCODE).performClick()
         assertEquals(AppLockAction.UsePasscode, sent.last())
         assertEquals(true, sent.first() is AppLockAction.UnlockBiometric)
+    }
+
+    @Test
+    fun aTapOnTheLockNeverFallsThroughToTheScreenBehind() = runComposeUiTest {
+        // The lock is drawn OVER the navigation, so the covered screen is still composed underneath. A
+        // tap on the lock's non-interactive area (the heading) must be swallowed, never passed through
+        // to that screen — otherwise the back-stack screen stays clickable behind the lock (the bug).
+        var behindTaps = 0
+        setContent {
+            AdaptivePreview(width = 412.dp, height = 760.dp) {
+                KptTheme(darkTheme = false) {
+                    Box(Modifier.fillMaxSize()) {
+                        // Stand-in for the screen behind the lock: every pixel is clickable.
+                        Box(Modifier.fillMaxSize().testTag("behind_screen").clickable { behindTaps++ })
+                        AppLockContent(state = locked, onAction = { sent += it })
+                    }
+                }
+            }
+        }
+
+        // Tap the "Welcome back" heading — a plain Text, the exact element the bug was reported on.
+        onNodeWithTag(AppLockTestTags.WELCOME).performClick()
+        assertEquals(0, behindTaps, "a tap on the lock fell through to the screen behind")
+
+        // The lock's OWN controls must still work (the swallow runs after the controls, so they win).
+        onNodeWithTag(AppLockTestTags.UNLOCK_BIOMETRIC).performClick()
+        assertTrue(sent.any { it is AppLockAction.UnlockBiometric }, "lock control stopped working")
+        assertEquals(0, behindTaps, "the lock-control tap also fell through")
     }
 
     @Test

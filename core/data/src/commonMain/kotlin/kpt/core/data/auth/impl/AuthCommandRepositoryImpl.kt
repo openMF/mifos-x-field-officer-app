@@ -173,6 +173,9 @@ internal fun PostAuthenticationResponse.toSessionUser(username: String?): User =
     isAuthenticated = true,
     officeId = officeId ?: 0,
     officeName = officeName,
+    // Persist the staff link the login already returns — it scopes the user's own records
+    // (dropped before, which left the session knowing only the office).
+    staffId = staffId,
     roles = roles.orEmpty().map { Role(id = it.id?.toInt() ?: 0, name = it.name) },
     permissions = permissions.orEmpty(),
 )
