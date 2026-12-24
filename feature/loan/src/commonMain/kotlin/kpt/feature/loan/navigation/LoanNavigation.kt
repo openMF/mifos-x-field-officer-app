@@ -273,7 +273,15 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
     }
 
     composableWithPushTransitions<LoanDisbursementRoute> {
-        LoanDisbursementScreen(onBackPressed = navController::popBackStackSafely)
+        LoanDisbursementScreen(
+            onBackPressed = navController::popBackStackSafely,
+            onDisbursed = { loanId ->
+                navController.navigateToLoanSummary(
+                    loanId = loanId,
+                    navOptions = navOptions { popUpTo<LoanDisbursementRoute> { inclusive = true } },
+                )
+            },
+        )
     }
 
     composableWithPushTransitions<LoanTransferRoute> {

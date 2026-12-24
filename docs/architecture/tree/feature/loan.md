@@ -40,10 +40,10 @@ the forms are cached with the template.
   be posted after creation.
 * The inputs are drawn by `DatatableFormFields` in `core/ui`. Datatable input is part of the draft.
 
-<!-- api-docs:begin module=feature/loan sha=c90110bfeb5b92a7cd294b43644558d1a39c16a2 -->
+<!-- api-docs:begin module=feature/loan sha=85ba59340f4646f3a493570da0b9d844cf41352c -->
 ## API reference
 
-_Generated from `feature/loan` at tree `c90110bfeb5b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `85ba59340f46` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -167,7 +167,7 @@ sealed class LoanProfileActionItem(
 ```
 Ported verbatim from `6b66e8a43:feature/loan/loanAccountProfile/components/LoanAccountProfileActionItem.kt` — all thirteen items, same titles, subtitles and icons.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:326</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/navigation/LoanNavigation.kt:334</code></summary>
 
 ```kotlin
 }
