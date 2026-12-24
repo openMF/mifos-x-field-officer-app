@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1210 tracked files — 599× `.kt`, 289× `.png`, 216× `.xml`, 47× `.md`, 26× `.kts`
+> **Measured:** 1213 tracked files — 601× `.kt`, 290× `.png`, 216× `.xml`, 47× `.md`, 26× `.kts`
 
 ## Shape
 

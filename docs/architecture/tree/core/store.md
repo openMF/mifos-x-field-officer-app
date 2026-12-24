@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 101 Kotlin files, 13 test files
+> **Measured:** 108 Kotlin files, 15 test files
 
 ## Codegen contracts owned here
 
@@ -15,7 +15,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 42 more
+`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 43 more
 
 <!-- scaffold:end -->
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=b8faebd5dde8605dcaf622eb4dfdf5d4c73cac72 -->
+<!-- api-docs:begin module=core/store sha=76af0f94a5976c72d596ac1232a0aaad326f4cfb -->
 ## API reference
 
-_Generated from `core/store` at tree `b8faebd5dde8` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `76af0f94a597` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -2662,7 +2662,7 @@ fun StandingInstructionKey.cacheKey(): String
 ```
 Shared by the Room response cache and the repository's freshness tracking.
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyKeyedReadStores2.kt`
+### `core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyKeyedReadStores.kt`
 
 ```kotlin
 fun provideGetSurveyStore(
@@ -2678,5 +2678,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_53 type(s), 307 function(s)/property(ies); 334 carry KDoc at source; 4 authored example(s); 42 live call site(s)._
+_54 type(s), 307 function(s)/property(ies); 333 carry KDoc at source; 4 authored example(s); 45 live call site(s)._
 <!-- api-docs:end -->

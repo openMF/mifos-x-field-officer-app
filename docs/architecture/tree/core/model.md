@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=cf7f33203263a22bb0bca8d613ccee96e5836b79 -->
+<!-- api-docs:begin module=core/model sha=b2bba0912159ccbe2dbd859d38c8f3e70d9598ee -->
 ## API reference
 
-_Generated from `core/model` at tree `cf7f33203263` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `b2bba0912159` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
