@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 453 Kotlin files, 12 test files
+> **Measured:** 454 Kotlin files, 12 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 398 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 399 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=a7186db04530565249e101fc39c2f091c824dc32 -->
+<!-- api-docs:begin module=core/model sha=4dfa78e61dcb1794ccf1cf892c63d9db8394a04e -->
 ## API reference
 
-_Generated from `core/model` at tree `a7186db04530` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `4dfa78e61dcb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -2313,7 +2313,7 @@ data class AssignLoanOfficerRequestDto(
 ```
 Request body for an assign loan officer.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:95</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:102</code></summary>
 
 ```kotlin
     suspend fun assignLoanOfficer(
@@ -2334,7 +2334,7 @@ data class AssignLoanOfficerResponseDto(
 ```
 Server response to an assign loan officer request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:96</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:103</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -2355,7 +2355,7 @@ data class CreateGuarantorResponseDto(
 ```
 Server response to a create guarantor request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:141</code></summary>
 
 ```kotlin
 
@@ -2376,7 +2376,7 @@ data class GuarantorRequestDto(
 ```
 Request body for a guarantor.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:134</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:141</code></summary>
 
 ```kotlin
 
@@ -2488,15 +2488,15 @@ data class LoanChargeOffRequestDto(
 ```
 Request body for a loan charge off.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:91</code></summary>
 
 ```kotlin
 
     /** Charges off a loan. */
     suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>
 
-    /** Assigns or changes a loan's officer. */
-    suspend fun assignLoanOfficer(
+    /** Closes an active loan as rescheduled. */
+    suspend fun closeLoanAsRescheduled(
         loanId: Int,
 ```
 
@@ -2509,15 +2509,15 @@ data class LoanChargeOffResponseDto(
 ```
 Server response to a loan charge off request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:91</code></summary>
 
 ```kotlin
 
     /** Charges off a loan. */
     suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>
 
-    /** Assigns or changes a loan's officer. */
-    suspend fun assignLoanOfficer(
+    /** Closes an active loan as rescheduled. */
+    suspend fun closeLoanAsRescheduled(
         loanId: Int,
 ```
 
@@ -2527,6 +2527,27 @@ Server response to a loan charge off request.
 data class LoanChargeOffChanges(
 ```
 A loan charge off changes.
+
+### `core/model/src/commonMain/kotlin/kpt/core/model/loan/LoanCloseAsRescheduledRequestDto.kt`
+
+```kotlin
+data class LoanCloseAsRescheduledRequestDto(
+```
+Request body for closing a loan as rescheduled.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:96</code></summary>
+
+```kotlin
+    suspend fun closeLoanAsRescheduled(
+        loanId: Int,
+        request: LoanCloseAsRescheduledRequestDto,
+    ): MutationResult<Unit>
+
+    /** Assigns or changes a loan's officer. */
+    suspend fun assignLoanOfficer(
+```
+
+</details>
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/loan/LoanRepaymentRequest.kt`
 
@@ -2556,7 +2577,7 @@ data class LoanRepaymentResponse(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanRepaymentResponseEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:88</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -2660,7 +2681,7 @@ data class LoanTransactionTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `LoanTransactionTemplate`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:221</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:225</code></summary>
 
 ```kotlin
         override suspend fun getAllLoans(): List<LoanProducts> = unused()
@@ -2702,7 +2723,7 @@ data class RejectLoanRequestDto(
 ```
 Request body for a reject loan.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:72</code></summary>
 
 ```kotlin
 
@@ -2723,7 +2744,7 @@ data class RejectLoanResponseDto(
 ```
 Server response to a reject loan request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:71</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:72</code></summary>
 
 ```kotlin
 
@@ -3074,7 +3095,7 @@ data class LoanRepaymentResponse(
 ```
 Server response to a loan repayment request.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:87</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt:88</code></summary>
 
 ```kotlin
         loanId: Int,
@@ -10338,5 +10359,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_504 type(s), 68 function(s)/property(ies); 550 carry KDoc at source; 2 authored example(s); 491 live call site(s)._
+_505 type(s), 68 function(s)/property(ies); 551 carry KDoc at source; 2 authored example(s); 492 live call site(s)._
 <!-- api-docs:end -->

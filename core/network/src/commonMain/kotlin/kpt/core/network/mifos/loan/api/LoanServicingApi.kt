@@ -23,6 +23,7 @@ import kpt.core.model.loan.CreateGuarantorResponseDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.LoanChargeOffRequestDto
 import kpt.core.model.loan.LoanChargeOffResponseDto
+import kpt.core.model.loan.LoanCloseAsRescheduledRequestDto
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleApprovalRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRejectionRequest
 import kpt.core.model.objects.account.loan.reschedules.LoanRescheduleRequest
@@ -134,6 +135,13 @@ interface LoanServicingApi {
         @Path("loanId") loanId: Int,
         @Body loanDisburseRequest: LoanDisburseRequestDto,
     ): LoanDisburseResponseDto
+
+    /** Closes an active loan as rescheduled. */
+    @POST("loans/{loanId}/transactions?command=close-rescheduled")
+    suspend fun closeLoanAsRescheduled(
+        @Path("loanId") loanId: Int,
+        @Body request: LoanCloseAsRescheduledRequestDto,
+    )
 
     /**
      * Modifies a Submitted-&-pending loan application (UPDATE_LOAN). Fineract answers the same
