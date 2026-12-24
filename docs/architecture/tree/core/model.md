@@ -3403,7 +3403,7 @@ data class LoanDisburseInput(
 ```
 What the officer is asking Fineract to disburse.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/disbursement/LoanDisbursementViewModel.kt:132</code></summary>
+<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/disbursement/LoanDisbursementViewModel.kt:133</code></summary>
 
 ```kotlin
 
