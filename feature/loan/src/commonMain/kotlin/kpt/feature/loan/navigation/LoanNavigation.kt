@@ -278,7 +278,10 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
             onDisbursed = { loanId ->
                 navController.navigateToLoanSummary(
                     loanId = loanId,
-                    navOptions = navOptions { popUpTo<LoanDisbursementRoute> { inclusive = true } },
+                    navOptions = navOptions {
+                        popUpTo<LoanDisbursementRoute> { inclusive = true }
+                        launchSingleTop = true
+                    },
                 )
             },
         )
