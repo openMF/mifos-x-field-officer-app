@@ -109,4 +109,26 @@ class SearchRecordMatchingTest {
         )
         assertEquals(listOf(5), searchAddresses(listOf(broken, addressRow(1, home)), "dhaka").map { it.id })
     }
+
+    @Test
+    fun addressesAreScopedToTheOwnerOfficeClients() {
+        val rows = listOf(addressRow(1, home), addressRow(2, office))
+        // home (client 1) and office (client 2) both contain "a"; the owner's office holds only client 1.
+        assertEquals(listOf(5), searchAddresses(rows, "a", scopeIds = setOf(1)).map { it.id })
+        assertEquals(listOf(6), searchAddresses(rows, "a", scopeIds = setOf(2)).map { it.id })
+        // A client in no in-office set contributes nothing, even on a query match.
+        assertTrue(searchAddresses(rows, "a", scopeIds = emptySet()).isEmpty())
+        // Null scope = unscoped principal: both match.
+        assertEquals(listOf(5, 6), searchAddresses(rows, "a", scopeIds = null).map { it.id })
+    }
+
+    @Test
+    fun identifiersAreScopedToTheOwnerOfficeClientFromTheRowKey() {
+        val mine = Identifier(id = 9, documentKey = "P-200", documentType = DocumentType(name = "Passport"))
+        val theirs = Identifier(id = 10, documentKey = "P-300", documentType = DocumentType(name = "Passport"))
+        val rows = listOf(identifierRow(7, mine), identifierRow(8, theirs))
+        // The owner's office holds only client 7 → the client-8 identifier is filtered out before the query.
+        assertEquals(listOf(9), searchIdentifiers(rows, "passport", scopeIds = setOf(7)).map { it.id })
+        assertEquals(listOf(9, 10), searchIdentifiers(rows, "passport", scopeIds = null).map { it.id })
+    }
 }

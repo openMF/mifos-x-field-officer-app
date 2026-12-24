@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=64406e07bd5a55dfbca2ce069446236aad710143 -->
+<!-- api-docs:begin module=core/model sha=4dfa78e61dcb1794ccf1cf892c63d9db8394a04e -->
 ## API reference
 
-_Generated from `core/model` at tree `64406e07bd5a` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `4dfa78e61dcb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -714,15 +714,16 @@ data class AddressConfiguration(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `AddressConfiguration`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/client/ClientRepository.kt:107</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/createnew/CreateNewClientPrefillTest.kt:68</code></summary>
 
 ```kotlin
-     * validation made client creation impossible on such a tenant.
-     */
-    fun addressConfigurationStream(scope: CoroutineScope): ScreenDataStream<AddressConfiguration>
-
-    /** The address template: address types and the fields each one takes. */
-    fun addressTemplateStream(scope: CoroutineScope): ScreenDataStream<AddressTemplate>
+            clientsTemplate = MutableStateFlow(ScreenState.Content(template)),
+            // Address block off — not under test, but the VM reads both streams.
+            addressConfiguration = MutableStateFlow(ScreenState.Content(AddressConfiguration(enabled = false))),
+            addressTemplate = MutableStateFlow(ScreenState.Content(AddressTemplate())),
+        ),
+        commands = FakeClientCommandRepository(),
+        drafts = FakeFormDraftRepository(),
 ```
 
 </details>
@@ -897,7 +898,7 @@ data class ClientPayload(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientPayloadEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientViewModel.kt:215</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientViewModel.kt:214</code></summary>
 
 ```kotlin
         ownerId = null,
@@ -1018,16 +1019,16 @@ data class ClientsTemplate(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `ClientsTemplateEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/editdetails/ClientEditDetailsViewModel.kt:492</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientViewModel.kt:333</code></summary>
 
 ```kotlin
+            val template = templateStream.state
+                .firstOrNull { it is ScreenState.Content }
+                ?.let { (it as ScreenState.Content<ClientsTemplate>).data } ?: return@launch
 
-/** The tenant's option sets, with unusable rows dropped rather than offered. */
-internal fun ClientsTemplate.asOptions(): ClientEditDetailsOptions = ClientEditDetailsOptions(
-    genders = genderOptions.orEmpty().mapNotNull { o ->
-        o.id.takeIf { it > 0 }?.let { EditOption(it, o.name) }
-    },
-    // Sorted by id, which is the original's order for this one list and happens to be the
+            val office = template.officeId.takeIf { it > 0 }
+                ?.let { id -> template.officeOptions?.firstOrNull { it.id == id } }
+                ?.let { ClientOption(it.id, it.name) }
 ```
 
 </details>
@@ -1059,16 +1060,16 @@ data class OfficeOptions(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `OfficeOptionsEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>feature/loan/src/commonMain/kotlin/kpt/feature/loan/transfer/LoanTransferViewModel.kt:208</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/createnew/CreateNewClientPrefillTest.kt:57</code></summary>
 
 ```kotlin
-                    // Sorted as the original sorted them, and every option with a null id is
-                    // dropped: it cannot be sent, so it must not be selectable.
-                    offices = template.toOfficeOptions.filter { it.id != null }.sortedBy { it.name },
-                    clients = template.toClientOptions.filter { it.id != null }
-                        .sortedBy { it.displayName },
-                    accountTypes = template.toAccountTypeOptions.filter { it.id != null }
-                        .sortedBy { it.value },
+    private val template = ClientsTemplate(
+        officeId = 1,
+        officeOptions = listOf(OfficeOptions(id = 1, name = "CENTRAL"), OfficeOptions(id = 5, name = "Bhopal")),
+        staffOptions = listOf(
+            StaffOptions(id = 2, displayName = "Mifos Bank 1, Field Officer"),
+            StaffOptions(id = 3, displayName = "Mifos Bank 1, Teller"),
+        ),
 ```
 
 </details>
@@ -1183,7 +1184,7 @@ data class SavingProductOptions(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `SavingProductOptionsEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:146</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:160</code></summary>
 
 ```kotlin
         clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }
@@ -1246,16 +1247,15 @@ data class StaffOptions(
 ```
 GENERATED twin — what every layer above `core/store` sees of `core/database`'s `StaffOptionsEntity`. Same field names as the row; the `core/store/mapping/` mappers convert between them.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:145</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/createnew/CreateNewClientPrefillTest.kt:59</code></summary>
 
 ```kotlin
-        insertClientsTemplate(clientsTemplate)
-        clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }
-        clientsTemplate.staffOptions?.let { insertStaffOptions(it) }
-        clientsTemplate.savingProductOptions?.let { insertSavingProductOptions(it) }
-        clientsTemplate.genderOptions?.forEach { insertOption(it.copy(optionType = GENDER_OPTIONS)) }
-        clientsTemplate.clientTypeOptions?.forEach { insertOption(it.copy(optionType = CLIENT_TYPE_OPTIONS)) }
-        clientsTemplate.clientClassificationOptions?.forEach {
+        officeOptions = listOf(OfficeOptions(id = 1, name = "CENTRAL"), OfficeOptions(id = 5, name = "Bhopal")),
+        staffOptions = listOf(
+            StaffOptions(id = 2, displayName = "Mifos Bank 1, Field Officer"),
+            StaffOptions(id = 3, displayName = "Mifos Bank 1, Teller"),
+        ),
+    )
 ```
 
 </details>
@@ -4527,7 +4527,7 @@ data class Page<T>(
 ```
 Created by ishankhanna on 09/02/14.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:171</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/directory/ClientDirectoryScreen.kt:172</code></summary>
 
 ```kotlin
             statusFilter = statusFilter,
@@ -5265,7 +5265,7 @@ class DocumentUpload(
 ```
 A document to attach to a Fineract entity — what the officer picked, in domain terms.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientViewModel.kt:625</code></summary>
+<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientViewModel.kt:616</code></summary>
 
 ```kotlin
         val upload = commands.uploadClientImage(
@@ -6948,7 +6948,7 @@ data class ProductOptions(
 ```
 Created by Rajan Maurya on 16/07/16.
 
-<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:146</code></summary>
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/client/dao/ClientDao.kt:160</code></summary>
 
 ```kotlin
         clientsTemplate.officeOptions?.let { insertOfficeOptions(it) }

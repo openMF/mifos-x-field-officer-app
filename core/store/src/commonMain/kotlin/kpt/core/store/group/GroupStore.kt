@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
+import kpt.core.base.store.annotation.StoreScope
 import kpt.core.base.store.infra.StoreFactory
+import kpt.core.base.store.scope.OwnerScope
 import kpt.core.database.group.dao.GroupsDao
 import kpt.core.model.group.Group
 import kpt.core.network.mifos.group.api.GroupApi
@@ -27,30 +29,40 @@ import org.mobilenativefoundation.store.store5.SourceOfTruth
 import org.mobilenativefoundation.store.store5.Store
 
 /**
- * Groups — READ-CACHE (`createStore`). Same shape as centers; groups sit under a center in the
- * Fineract hierarchy and are read on the same offline paths.
+ * Groups — READ-CACHE (`createStore`), OWNER-SCOPED. Same shape as centers; groups sit under a center
+ * in the Fineract hierarchy and are read on the same offline paths.
+ *
+ * `scope = Owner`: store-ksp binds this behind `OwnerScopedStore` (owner = the fork's `CurrentOwner`,
+ * by officeId), so the Store5 cache is partitioned per signed-in office and FAILS CLOSED — a
+ * signed-out / unresolved user reads nothing. This provider returns the inner owner-keyed
+ * `Store<OwnerScope, …>`; the wrap + logout purge are generated, not hand-written.
  */
-@StoreProvider(id = "groups", ttl = "1h")
+@StoreProvider(id = "groups", ttl = "1h", scope = StoreScope.Owner)
 @CacheKey(name = "LIST", key = "groups")
 fun provideGroupStore(
     service: GroupApi,
     dao: GroupsDao,
-): Store<Unit, List<Group>> = StoreFactory.createStore(
+): Store<OwnerScope, List<Group>> = StoreFactory.createStore(
     // Walks EVERY page, not just the first — a single `limit = 100` call hid every group past the first
     // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
-    fetcher = Fetcher.of { _: Unit ->
+    fetcher = Fetcher.of { _: OwnerScope ->
         fetchAllPages { offset, limit -> service.getGroups(b = true, offset = offset, limit = limit) }
     },
     sourceOfTruth = SourceOfTruth.of(
-        reader = { _: Unit -> dao.getAllGroups().map { rows -> rows.map { it.toModel() } } },
-        writer = { _: Unit, groups: List<Group> ->
+        // Keyed by OwnerScope(officeId): the reader narrows the cached roster to the signed-in office
+        // (defense-in-depth with the logout purge). A null owner id reads the whole table.
+        reader = { scope: OwnerScope ->
+            val rows = scope.ownerId?.let { dao.getGroupsByOwner(it.toInt()) } ?: dao.getAllGroups()
+            rows.map { list -> list.map { it.toModel() } }
+        },
+        writer = { _: OwnerScope, groups: List<Group> ->
             // Keep the local "downloaded" flag — the server's rows do not carry it (KeepDownloadedFlag.kt).
             val existing = dao.getAllGroups().first()
             groups.map { it.toEntity() }.keepingDownloadedFlag(existing).forEach { dao.insertGroup(it) }
         },
         // The list IS the table, so clearing its one key and the logout purge (`Store.clear()`) both
         // empty it. Without these the purge cleared memory and left every group for the next officer.
-        delete = { _: Unit -> dao.deleteAllGroups() },
+        delete = { _: OwnerScope -> dao.deleteAllGroups() },
         deleteAll = { dao.deleteAllGroups() },
     ),
 )

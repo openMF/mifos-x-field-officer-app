@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=acb19059fef272d964c714bd0c55c3e7b8890304 -->
+<!-- api-docs:begin module=core/data sha=6ee3375f600634c4eca4f1258140acd47b93c04f -->
 ## API reference
 
-_Generated from `core/data` at tree `acb19059fef2` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `6ee3375f6006` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1629,16 +1629,16 @@ interface StaffRepository
 ```
 Reads staff and loan officers.
 
-<details><summary>Used in the template — <code>feature/client/src/commonMain/kotlin/kpt/feature/client/createnew/CreateNewClientViewModel.kt:201</code></summary>
+<details><summary>Used in the template — <code>feature/collectionsheet/src/commonMain/kotlin/kpt/feature/collectionsheet/ui/today/CollectTodayViewModel.kt:70</code></summary>
 
 ```kotlin
-    clients: ClientRepository,
-    offices: OfficeRepository,
+    private val outbox: SubmitOutbox<CollectionRunDraft>,
+    private val offices: OfficeRepository,
     private val staff: StaffRepository,
-    private val commands: ClientCommandRepository,
-    drafts: FormDraftRepository,
-) : BaseViewModel<CreateNewClientState, CreateNewClientEvent, CreateNewClientAction>(
-    CreateNewClientState(),
+    private val commands: CollectionSheetCommandRepository,
+) : BaseViewModel<CollectTodayState, CollectTodayEvent, CollectTodayAction>(CollectTodayState()) {
+
+    private val streams = mutableListOf<ScreenDataStream<*>>()
 ```
 
 </details>
