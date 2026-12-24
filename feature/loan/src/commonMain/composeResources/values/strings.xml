@@ -376,6 +376,19 @@
     <string name="feature_loan_application_view_drafts">View drafts</string>
     <string name="feature_loan_summary_requested_amount">Requested Amount</string>
     <string name="feature_loan_summary_approved_amount">Approved Amount</string>
+    <string name="feature_loan_recover_guarantees">Recover from Guarantor</string>
+    <string name="feature_loan_recover_guarantees_subtitle">Recover unpaid balances from guarantors</string>
+    <string name="feature_loan_recover_guarantees_title">Recover from Guarantor</string>
+    <string name="feature_loan_recover_guarantees_warning_title">Recover unpaid balances from guarantors</string>
+    <string name="feature_loan_recover_guarantees_warning_message">This submits the recover guarantees command for this active loan and collects eligible unpaid amounts from the loan guarantors.</string>
+    <string name="feature_loan_recover_guarantees_submit">Recover from Guarantor</string>
+    <string name="feature_loan_recover_guarantees_submitting">Recovering from guarantors…</string>
+    <string name="feature_loan_recover_guarantees_confirm_title">Recover from Guarantor?</string>
+    <string name="feature_loan_recover_guarantees_confirm_message">Are you sure you want to recover unpaid balances from the guarantors of this loan?</string>
+    <string name="feature_loan_recover_guarantees_confirm_action">Recover</string>
+    <string name="feature_loan_recover_guarantees_success_title">Guarantees Recovered</string>
+    <string name="feature_loan_recover_guarantees_success_message">Guarantee recovery was submitted for this loan.</string>
+    <string name="feature_loan_recover_guarantees_failure_title">Recovery Failed</string>
 
     <!-- loanApplication lifecycle wizard — product landing, change-product, modify / delete -->
     <string name="feature_loanapp_product_landing_title">Choose a loan product</string>

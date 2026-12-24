@@ -133,6 +133,9 @@ interface LoanCommandRepository {
     /** Adds a guarantor to a loan. */
     suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>
 
+    /** Recovers unpaid balances from a loan's guarantors. */
+    suspend fun recoverLoanGuarantees(loanId: Int): MutationResult<Unit>
+
     /**
      * Move money between two accounts.
      *
