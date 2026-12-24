@@ -9,6 +9,8 @@
  */
 package kpt.core.store.di
 
+import kpt.core.base.store.scope.CurrentOwner
+import kpt.core.store.session.SignedInOwner
 import org.koin.dsl.module
 
 /**
@@ -60,7 +62,9 @@ import org.koin.dsl.module
  * additions on the next one.
  */
 val ForkStoreModule = module {
-    // Intentionally empty on the template — a fork adds its own non-derivable store-layer singles
-    // here. Stores themselves need no entry: annotate the provider with @StoreProvider and
-    // GeneratedStoreBindings carries both the binding and the logout purge.
+    // The records-scoping SoT ("whose records") — the collaborator store-ksp injects (via get()) into
+    // every `scope = Owner` @StoreProvider's generated OwnerScopedStore wrap (e.g. provideClientStore).
+    // Office axis: a user reads their own OFFICE's records (officeId), fail-closed; a user with no
+    // resolvable office sees the server-scoped set. Not a store, so it belongs here, not GeneratedStoreBindings.
+    single<CurrentOwner> { SignedInOwner(session = get()) }
 }

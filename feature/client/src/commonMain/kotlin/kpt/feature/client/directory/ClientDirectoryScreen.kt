@@ -69,6 +69,7 @@ import kpt.core.ui.access.isAllowed
 import kpt.core.ui.directory.DirectoryCallButton
 import kpt.core.ui.directory.DirectoryChevron
 import kpt.core.ui.directory.DirectoryList
+import kpt.core.ui.directory.DirectoryListSkeleton
 import kpt.core.ui.directory.DirectoryRow
 import kpt.core.ui.portfolio.ListMessage
 import kpt.core.ui.portfolio.OfflineListBanner
@@ -610,18 +611,18 @@ private fun DirectoryTabRow(tabs: List<DirectoryTab>, selectedIndex: Int, onSele
     }
 }
 
-/** A light placeholder while the first read is in flight — the screen-shaped shimmer, not a spinner. */
+/**
+ * The first-page loading placeholder — the screen-shaped shimmer, never a spinner. The old skeleton
+ * drew empty, backgroundless boxes, so loading looked blank; this is [DirectoryRow]'s own shape, so the
+ * rows fill in with no layout shift when the data lands. Responsive: it fills the content area and each
+ * row scales to its width, matching the real list on every platform.
+ */
 @Composable
 private fun DirectorySkeleton() {
-    Column(Modifier.fillMaxSize().testTag(DirectoryScreenTestTags.SKELETON)) {
-        repeat(SKELETON_ROWS) {
-            Box(
-                Modifier.fillMaxWidth()
-                    .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm)
-                    .size(SKELETON_ROW_HEIGHT),
-            )
-        }
-    }
+    DirectoryListSkeleton(
+        rowCount = SKELETON_ROWS,
+        modifier = Modifier.fillMaxSize().testTag(DirectoryScreenTestTags.SKELETON),
+    )
 }
 
 private fun searchHintFor(tab: DirectoryTab): StringResource = when (tab) {
@@ -651,5 +652,4 @@ private fun StatusFilter.labelRes(): StringResource = when (this) {
 
 private val SEARCH_CORNER = 28.dp
 private val FILTER_DOT_SIZE = 8.dp
-private val SKELETON_ROW_HEIGHT = 56.dp
 private const val SKELETON_ROWS = 7

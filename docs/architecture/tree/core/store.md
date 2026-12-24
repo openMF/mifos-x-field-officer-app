@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 99 Kotlin files, 13 test files
+> **Measured:** 106 Kotlin files, 15 test files
 
 ## Codegen contracts owned here
 
@@ -15,7 +15,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 41 more
+`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 42 more
 
 <!-- scaffold:end -->
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=9fec1f1280123d49c1fd63af98745f9fb8dcb221 -->
+<!-- api-docs:begin module=core/store sha=dea2f12076dd10ec0b8c358d4a8b53a9b54f3739 -->
 ## API reference
 
-_Generated from `core/store` at tree `9fec1f128012` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `dea2f12076dd` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -90,21 +90,14 @@ Store reading a centre's saved meeting place (`centre_pinpoint_location`). Cache
 ```kotlin
 fun provideCenterStore(
 ```
-Centers — READ-CACHE (`createStore`). A field officer opens the center list in the field, so this is the archetype that matters most for them: Room answers immediately from cache with no connectivity, and a reconnect refreshes.
+Centers — READ-CACHE (`createStore`), OWNER-SCOPED.
 
 ```kotlin
 fun provideCenterItemStore(
 ```
 _No KDoc at source._
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/charge/ChargeKeyedReadStores.kt`
-
-```kotlin
-fun provideGetChargeTemplateStore(
-```
-Keyed reads for charge with no table of their own — cached through the shared read cache so the last-known answer still renders with no signal.
-
-### `core/store/src/commonMain/kotlin/kpt/core/store/charge/ChargeKeyedReadStores2.kt`
+### `core/store/src/commonMain/kotlin/kpt/core/store/charge/ChargeListReadStores.kt`
 
 ```kotlin
 data class GetListOfPagingChargesKey(
@@ -185,6 +178,13 @@ Charges on ANY resource — READ-CACHE (`createStore`), keyed by the owner. ONE 
 fun provideChargeItemStore(
 ```
 _No KDoc at source._
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/charge/ChargeTemplateReadStores.kt`
+
+```kotlin
+fun provideGetChargeTemplateStore(
+```
+Store reading the charge template.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/charge/GetChargeTemplateKey.kt`
 
@@ -408,7 +408,7 @@ _No KDoc at source._
 ```kotlin
 fun provideClientStore(
 ```
-Clients — READ-CACHE (`createStore`). The app's hub entity: most other features are reached THROUGH a client, so this is the store a field officer depends on most when offline.
+Clients — READ-CACHE (`createStore`), OWNER-SCOPED. The app's hub entity: most other features are reached THROUGH a client, so this is the store a field officer depends on most when offline.
 
 ```kotlin
 fun provideClientRowStore(
@@ -982,12 +982,54 @@ Store reading the group accounts.
 ```kotlin
 fun provideGroupStore(
 ```
-Groups — READ-CACHE (`createStore`). Same shape as centers; groups sit under a center in the Fineract hierarchy and are read on the same offline paths.
+Groups — READ-CACHE (`createStore`), OWNER-SCOPED. Same shape as centers; groups sit under a center in the Fineract hierarchy and are read on the same offline paths.
 
 ```kotlin
 fun provideGroupItemStore(
 ```
 _No KDoc at source._
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/loan/GetGuarantorAccountTemplateKey.kt`
+
+```kotlin
+data class GetGuarantorAccountTemplateKey(
+```
+Addresses one `getGuarantorAccountTemplate` read (see `provideGetGuarantorAccountTemplateStore`).
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanGuarantorReadStores.kt:46</code></summary>
+
+```kotlin
+    loanApi: LoanApi,
+    cache: ApiResponseCacheDao,
+): Store<GetGuarantorAccountTemplateKey, GuarantorAccountTemplateDto> = cachedRead(
+    dao = cache,
+    keyOf = { key -> AppCacheKeys.LoanGetGuarantorAccountTemplate.forKey("${key.loanId}:${key.clientId}") },
+    fetch = { key -> loanApi.getGuarantorAccountTemplate(loanId = key.loanId, clientId = key.clientId) },
+)
+```
+
+</details>
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/loan/GetLoanTransactionTemplateKey.kt`
+
+```kotlin
+data class GetLoanTransactionTemplateKey(
+```
+Addresses one `getLoanTransactionTemplate` read (see `provideGetLoanTransactionTemplateStore`).
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanTransactionReadStores.kt:58</code></summary>
+
+```kotlin
+    loanApi: LoanApi,
+    cache: ApiResponseCacheDao,
+): Store<GetLoanTransactionTemplateKey, LoanTransactionTemplateModel> = cachedRead(
+    dao = cache,
+    keyOf = { key -> AppCacheKeys.LoanGetLoanTransactionTemplate.forKey("${key.loanId}:${key.command}") },
+    fetch = { key -> loanApi.getLoanTransactionTemplate(loanId = key.loanId, command = key.command) },
+)
+```
+
+</details>
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanAccountMapper.kt`
 
@@ -996,16 +1038,16 @@ object LoanAccountMapper : AbstractMapper<LoanWithAssociationsEntity, LoanWithAs
 ```
 Maps a stored loan with associations to its domain model.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt:40</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt:52</code></summary>
 
 ```kotlin
-    sourceOfTruth = SourceOfTruth.of(
-        reader = { loanId: Int ->
-            dao.getLoanById(loanId).map { row -> row?.let(LoanAccountMapper::mapFromEntity) }
-        },
-        writer = { _: Int, dto: LoanWithAssociationsDto ->
-            dao.saveLoanWithAssociations(LoanAccountMapper.mapToEntity(dto.toDomain()))
-        },
+        sourceOfTruth = SourceOfTruth.of(
+            reader = { key: OwnerKey<Int> ->
+                dao.getLoanById(key.key).map { row -> row?.let(LoanAccountMapper::mapFromEntity) }
+            },
+            writer = { _: OwnerKey<Int>, dto: LoanWithAssociationsDto ->
+                dao.saveLoanWithAssociations(LoanAccountMapper.mapToEntity(dto.toDomain()))
+            },
 ```
 
 </details>
@@ -1022,17 +1064,31 @@ fun provideLoanRescheduleTemplateStore(
 ```
 Store reading the loan reschedule template.
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanKeyedReadStores.kt`
+### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanChargeReadStores.kt`
 
 ```kotlin
-data class GetGuarantorAccountTemplateKey(
+fun provideGetListOfLoanChargesStore(
 ```
-Addresses one `getGuarantorAccountTemplate` read.
+Store reading the list of loan charges.
 
 ```kotlin
-data class GetLoanTransactionTemplateKey(
+fun provideGetListOfChargesStore(
 ```
-Addresses one `getLoanTransactionTemplate` read.
+Store reading the list of charges.
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanGuarantorReadStores.kt`
+
+```kotlin
+fun provideGetGuarantorTemplateStore(
+```
+Store reading the guarantor template.
+
+```kotlin
+fun provideGetGuarantorAccountTemplateStore(
+```
+Store reading the guarantor account template.
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanServicingReadStores.kt`
 
 ```kotlin
 data class GetGroupLoansAccountTemplateKey(
@@ -1078,34 +1134,9 @@ fun provideGetChargeOffTemplateStore(
 Store reading the charge off template.
 
 ```kotlin
-fun provideGetLoanRepaymentScheduleStore(
+fun provideGetLoanReschedulesStore(
 ```
-Store reading the loan repayment schedule.
-
-```kotlin
-fun provideGetLoanWithTransactionsStore(
-```
-Store reading the loan with transactions.
-
-```kotlin
-fun provideGetGuarantorTemplateStore(
-```
-Store reading the guarantor template.
-
-```kotlin
-fun provideGetGuarantorAccountTemplateStore(
-```
-Store reading the guarantor account template.
-
-```kotlin
-fun provideGetLoanTransactionTemplateStore(
-```
-Store reading the loan transaction template.
-
-```kotlin
-fun provideGetGroupLoansAccountTemplateStore(
-```
-Store reading the group loans account template.
+Store reading the loan reschedules.
 
 ```kotlin
 fun provideGetAccountTransferTemplateStore(
@@ -1113,26 +1144,14 @@ fun provideGetAccountTransferTemplateStore(
 Store reading the account transfer template.
 
 ```kotlin
-fun provideGetLoanReschedulesStore(
-```
-Store reading the loan reschedules.
-
-```kotlin
 fun provideGetLoanOfficerTemplateStore(
 ```
 Store reading the loan officer template.
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanKeyedReadStores2.kt`
-
 ```kotlin
-fun provideGetListOfLoanChargesStore(
+fun provideGetGroupLoansAccountTemplateStore(
 ```
-Keyed reads for loan with no table of their own — cached through the shared read cache so the last-known answer still renders with no signal.
-
-```kotlin
-fun provideGetListOfChargesStore(
-```
-Store reading the list of charges.
+Store reading the group loans account template.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanStore.kt`
 
@@ -1176,6 +1195,23 @@ The repayment template — the payment-type options a repayment form needs, cach
 fun provideLoanDisburseTemplateStore(
 ```
 The disbursement template — cached so a disbursement can be prepared offline and queued.
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/loan/LoanTransactionReadStores.kt`
+
+```kotlin
+fun provideGetLoanWithTransactionsStore(
+```
+Store reading the loan with transactions.
+
+```kotlin
+fun provideGetLoanRepaymentScheduleStore(
+```
+Store reading the loan repayment schedule.
+
+```kotlin
+fun provideGetLoanTransactionTemplateStore(
+```
+Store reading the loan transaction template.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/mapping/CenterMappers.kt`
 
@@ -2378,7 +2414,7 @@ data class SavingsAccountKey(
 ```kotlin
 fun provideSavingsAccountStore(
 ```
-Store reading the savings account.
+Store reading the savings account, OWNER-PARTITIONED by account key.
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/savings/SavingsCatalogStores.kt`
 
@@ -2523,7 +2559,7 @@ Global search (D5) — NETWORK_WITH_CACHE: the device answers first, the server 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/searchrecord/SearchRecordStore.kt`
 
 ```kotlin
-fun provideSearchRecordStore(cache: ApiResponseCacheDao): Store<SearchRecordKey, List<GenericSearchRecord>> =
+fun provideSearchRecordStore(
 ```
 _No KDoc at source._
 
@@ -2558,17 +2594,35 @@ fun provideSessionStore(source: SessionSource): Store<Unit, User> =
 ```
 _No KDoc at source._
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffKeyedReadStores2.kt`
+### `core/store/src/commonMain/kotlin/kpt/core/store/session/SignedInOwner.kt`
+
+```kotlin
+class SignedInOwner(
+```
+The records-scoping SoT for this app: names *whose records* the signed-in user sees. The owner id is the user's **office** (`officeId`).
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/di/ForkStoreModule.kt:69</code></summary>
+
+```kotlin
+    // Office axis: a user reads their own OFFICE's records (officeId), fail-closed; a user with no
+    // resolvable office sees the server-scoped set. Not a store, so it belongs here, not GeneratedStoreBindings.
+    single<CurrentOwner> { SignedInOwner(session = get()) }
+}
+```
+
+</details>
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffCatalogStores.kt`
 
 ```kotlin
 fun provideAllStaffStore(
 ```
-Keyed reads for staff with no table of their own — cached through the shared read cache so the last-known answer still renders with no signal.
+_No KDoc at source._
 
 ```kotlin
 fun provideFieldStaffForOfficeStore(
 ```
-Store reading the field staff for office.
+_No KDoc at source._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/staff/StaffStore.kt`
 
@@ -2577,7 +2631,7 @@ fun provideStaffStore(
 ```
 Staff for an office — READ-CACHE (`createStore`), keyed by office. The key is the officeId because both sides are office-scoped: `getStaffForOffice(officeId)` on the wire, `getAllStaff(officeId)` in Room.
 
-### `core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyKeyedReadStores2.kt`
+### `core/store/src/commonMain/kotlin/kpt/core/store/survey/SurveyKeyedReadStores.kt`
 
 ```kotlin
 fun provideGetSurveyStore(
@@ -2593,5 +2647,5 @@ Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritat
 
 ---
 
-_52 type(s), 305 function(s)/property(ies); 331 carry KDoc at source; 4 authored example(s); 41 live call site(s)._
+_53 type(s), 305 function(s)/property(ies); 330 carry KDoc at source; 4 authored example(s); 44 live call site(s)._
 <!-- api-docs:end -->

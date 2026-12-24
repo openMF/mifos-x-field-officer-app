@@ -35,6 +35,16 @@ package kpt.core.base.store.annotation
  * @param logout   Register with StoreCacheManager for logout purge. MUST be false for a
  *                 MutableStore: Store5 5.1 does not make it a `Store` subtype, so `register`
  *                 cannot accept one. Its rows are still purged via the paired read store's table.
+ * @param scope    Records-scoping facet (see [StoreScope]). [StoreScope.Global] (the default) binds
+ *                 the provider's result as-is — every catalogue / reference / template store. One
+ *                 word, [StoreScope.Owner], makes store-ksp bind it behind an
+ *                 `OwnerScopedStore(get(), <provider>())`, so the signed-in owner is injected as the
+ *                 key and the store fails closed on a shared device — no `OwnerScopedStore(...)`
+ *                 written by hand, no `CurrentOwner` parameter, no DI edit. An [StoreScope.Owner]
+ *                 provider MUST therefore return `Store<OwnerScope, T>` (the inner owner-keyed
+ *                 store), which the compiler enforces — you cannot half-adopt. Requires
+ *                 `logout = true` (an owner-scoped read store is always purged); a MutableStore
+ *                 cannot be owner-scoped (not a `Store` subtype) and the type system rejects it.
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.SOURCE)
@@ -43,7 +53,32 @@ annotation class StoreProvider(
     val qualifier: String = "",
     val ttl: String = "",
     val logout: Boolean = true,
+    val scope: StoreScope = StoreScope.Global,
 )
+
+/**
+ * Whose records a `@StoreProvider` serves — the records-scoping facet that makes owner-partitioning
+ * the default, out-of-box behaviour for owned-record stores rather than a per-store hand-wiring.
+ *
+ * - [Global] — shared reference data with no owner (products, offices, enums, templates, config). The
+ *   provider's result is bound unchanged. This is the default, so existing stores are untouched and a
+ *   catalogue store needs no annotation.
+ * - [Owner] — an owned record (clients, groups, centres, loans, savings …). store-ksp binds the
+ *   provider behind an `OwnerScopedStore`, injecting the fork's `CurrentOwner` as the key. The store
+ *   partitions its Store5 cache + source-of-truth per signed-in owner and FAILS CLOSED, so a
+ *   sign-out → sign-in on a shared device never reads the previous owner's rows. The fork supplies
+ *   the POLICY (what an owner id means) by binding one `CurrentOwner`; the mechanism is uniform.
+ *
+ * The template owns this mechanism (default-on via a coherence gate that fails any owned-record store
+ * left `Global`); each fork owns only its `CurrentOwner` and its per-store owner-keyed reader.
+ */
+enum class StoreScope {
+    /** Shared reference data with no owner — bound as-is. The default; a catalogue store needs no annotation. */
+    Global,
+
+    /** An owned record — bound behind `OwnerScopedStore`, partitioned per signed-in owner and fail-closed. */
+    Owner,
+}
 
 /**
  * A stream cache key for the annotated store — the string that keys per-stream freshness tracking.

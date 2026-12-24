@@ -19,6 +19,7 @@ import kotlinx.serialization.serializer
 import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
 import kpt.core.base.store.infra.StoreFactory
+import kpt.core.base.store.scope.CurrentOwner
 import kpt.core.database.cache.dao.ApiResponseCacheDao
 import kpt.core.database.cache.entity.ApiResponseCacheEntity
 import kpt.core.database.center.dao.CenterDao
@@ -38,6 +39,7 @@ import kpt.core.store.mapping.toModel
 import org.mobilenativefoundation.store.store5.Fetcher
 import org.mobilenativefoundation.store.store5.SourceOfTruth
 import org.mobilenativefoundation.store.store5.Store
+import org.mobilenativefoundation.store.store5.StoreReadResponse
 
 /**
  * Global search (D5) — NETWORK_WITH_CACHE: the device answers first, the server joins.
@@ -49,6 +51,14 @@ import org.mobilenativefoundation.store.store5.Store
  * The fetcher is `GET /search`; its rows are written back and the merged list re-emits — device rows keep their place
  * and their office, new server rows join below them. The screen reads one stream: content at once from the device,
  * `isRefreshing` while the server is asked, `lastError` when it could not be reached or failed.
+ *
+ * ## Records-scoping (SECURITY-CRITICAL)
+ * The device leg reads the whole `api_response_cache` — every downloaded client/group/centre, across offices on a
+ * shared device. So it is scoped to the signed-in owner via [CurrentOwner] (the fork's `SignedInOwner`, by office):
+ * device rows are filtered to the owner's office before matching, and the leg **fails closed** when no owner is
+ * signed in (an [OwnerScope] Error → no device rows, never the previous user's). An unscoped principal
+ * (`OwnerScope(null)`) matches the whole set, as the server already data-scopes it. Server `/search` rows carry no
+ * office and are scoped by Fineract server-side (office hierarchy), so only the device leg is filtered here.
  */
 @StoreProvider(id = "globalSearch", ttl = "5m")
 @CacheKey(fn = "forKey", key = "globalSearch:{key}", params = ["key:String"])
@@ -56,11 +66,12 @@ fun provideGlobalSearchStore(
     searchApi: SearchApi,
     cache: ApiResponseCacheDao,
     centres: CenterDao,
+    owner: CurrentOwner,
 ): Store<GlobalSearchKey, List<SearchHit>> = globalSearchStore(
     fetch = { key ->
         searchApi.searchResources(query = key.query, resource = key.resource, exactMatch = false).toHits(key.types)
     },
-    onDevice = { key -> deviceRows(key, cache, centres) },
+    onDevice = { key -> deviceRows(key, owner, cache, centres) },
 )
 
 /** The store, over any server and device source — what [provideGlobalSearchStore] wires and the tests drive. */
@@ -113,24 +124,44 @@ private fun List<SearchedEntity>.toHits(types: Set<SearchType>): List<SearchHit>
     )
 }
 
-/** The downloaded records matching [key], live as downloads land. */
-private fun deviceRows(key: GlobalSearchKey, cache: ApiResponseCacheDao, centres: CenterDao): Flow<List<SearchHit>> =
+/**
+ * The downloaded records matching [key], live as downloads land — scoped to the signed-in [owner]'s office and
+ * fail-closed when no owner is signed in.
+ */
+private fun deviceRows(
+    key: GlobalSearchKey,
+    owner: CurrentOwner,
+    cache: ApiResponseCacheDao,
+    centres: CenterDao,
+): Flow<List<SearchHit>> =
     combine(
+        owner.scope(),
         cache.observeByPrefix(AppCacheKeys.ClientGetClient.forKey("")),
         cache.observeByPrefix(AppCacheKeys.ClientGetClientAccounts.forKey("")),
         cache.observeByPrefix(AppCacheKeys.GroupGetGroup.forKey("")),
         centres.readAllCenters(),
-    ) { clients, accounts, groups, centreRows ->
+    ) { scope, clients, accounts, groups, centreRows ->
+        // Fail closed: only Data carries an owner; Error/Loading → no device rows (never the previous user's).
+        if (scope !is StoreReadResponse.Data) return@combine emptyList()
+        // ownerId null = unscoped principal (admin) → no office filter; non-null → only that office's records.
+        val ownerId = scope.value.ownerId
         deviceHits(
             key = key,
-            clients = clients.decodeEach<Client>().map { it.second },
+            clients = clients.decodeEach<Client>().map { it.second }.scopedTo(ownerId) { it.officeId.toLong() },
             accounts = accounts.decodeEach<ClientAccounts>().mapNotNull { (cacheKey, value) ->
                 cacheKey.substringAfterLast(':').toIntOrNull()?.let { it to value }
             }.toMap(),
-            groups = groups.decodeEach<Group>().map { it.second },
-            centres = centreRows.map { it.toModel() },
+            groups = groups.decodeEach<Group>().map { it.second }.scopedTo(ownerId) { it.officeId?.toLong() },
+            centres = centreRows.map { it.toModel() }.scopedTo(ownerId) { it.officeId?.toLong() },
         )
     }
+
+/**
+ * Narrows owned records to [ownerId]'s office. `null` [ownerId] is the unscoped principal — the whole set, as the
+ * server already data-scopes it. A record with no office ([officeOf] `null`) is never a match for a scoped owner.
+ */
+internal inline fun <T> List<T>.scopedTo(ownerId: Long?, officeOf: (T) -> Long?): List<T> =
+    if (ownerId == null) this else filter { officeOf(it) == ownerId }
 
 /** Server answers kept in memory. */
 private const val KEEP_ANSWERS = 50
