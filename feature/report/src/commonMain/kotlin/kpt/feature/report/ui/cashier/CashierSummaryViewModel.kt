@@ -94,10 +94,7 @@ internal class CashierSummaryViewModel(
                         forbiddenSyncedAt = freshness.lastSyncedAt
                     } else if (
                         latchedForbiddenError != null &&
-                        err == null &&
-                        !freshness.isRefreshing &&
-                        freshness.lastSyncedAt != null &&
-                        freshness.lastSyncedAt != forbiddenSyncedAt
+                        isAuthorizedRefreshSuccess(freshness, forbiddenSyncedAt)
                     ) {
                         latchedForbiddenError = null
                         forbiddenSyncedAt = null
@@ -431,6 +428,15 @@ internal fun formatCashAmount(amount: Double, currencyCode: String? = null): Str
     val sign = if (negative && cents > 0L) "-" else ""
     val number = "$sign$wholeGrouped.$frac"
     return if (currencyCode.isNullOrBlank()) number else "$currencyCode $number"
+}
+
+private fun isAuthorizedRefreshSuccess(
+    freshness: FreshnessSignal,
+    forbiddenSyncedAt: Instant?,
+): Boolean {
+    val hasErrorOrInFlight = freshness.lastError != null || freshness.isRefreshing
+    val syncedAt = freshness.lastSyncedAt
+    return !hasErrorOrInFlight && syncedAt != null && syncedAt != forbiddenSyncedAt
 }
 
 private fun <T, R> ScreenState<T>.mapNonContent(): ScreenState<R> = when (this) {

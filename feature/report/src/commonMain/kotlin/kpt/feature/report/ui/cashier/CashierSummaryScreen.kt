@@ -206,7 +206,7 @@ private fun CashierSummaryBody(
         } else {
             items(
                 items = data.transactions,
-                key = { txn -> "${txn.id}:${txn.txnDate}:${txn.txnAmount}" },
+                key = { txn -> txn.uiRowKey() },
             ) { txn ->
                 TransactionRow(txn = txn, fallbackCurrency = data.currencyCode)
             }
@@ -426,3 +426,6 @@ internal object CashierSummaryTestTags {
 
     fun preset(preset: CashierDatePreset) = "cashierSummary:preset:${preset.name.lowercase()}"
 }
+
+private fun CashierTransaction.uiRowKey(): String =
+    "${entityType.orEmpty()}:${entityId ?: -1L}:${txnType?.id ?: -1}:$id:${txnDate.orEmpty()}:$txnAmount"

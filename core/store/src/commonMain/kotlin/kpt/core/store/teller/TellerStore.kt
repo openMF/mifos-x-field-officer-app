@@ -141,7 +141,7 @@ private suspend fun fetchSummaryWithPages(
     key: CashierSummaryKey,
 ): CashierTransactionsWithSummary {
     val (activeCurrency, initial) = resolveInitialSummary(tellerApi, key)
-    if (initial.cashierTransactions.size < SUMMARY_PAGE_LIMIT) {
+    if (initial.cashierTransactions.isEmpty()) {
         return initial
     }
     return fetchRemainingPages(tellerApi, key, activeCurrency, initial)
@@ -204,13 +204,20 @@ private suspend fun fetchRemainingPages(
             limit = SUMMARY_PAGE_LIMIT,
         )
         if (page.transactions.isEmpty()) {
+            val total = page.totalFilteredRecords
+            if (total != null && allTransactions.size < total) {
+                partial = true
+            }
             hasMore = false
         } else {
             page.transactions.filterTo(allTransactions) { seenKeys.add(it.dedupKey()) }
             pages++
             val total = page.totalFilteredRecords
-            val reachedEnd = (total != null && allTransactions.size >= total) ||
+            val reachedEnd = if (total != null) {
+                allTransactions.size >= total
+            } else {
                 page.transactions.size < SUMMARY_PAGE_LIMIT
+            }
             if (reachedEnd) {
                 hasMore = false
             } else if (pages == MAX_SUMMARY_PAGES) {

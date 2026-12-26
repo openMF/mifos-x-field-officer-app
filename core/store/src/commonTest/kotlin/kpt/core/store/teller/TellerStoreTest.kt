@@ -75,7 +75,7 @@ class TellerStoreTest {
                 orderBy: String?,
                 sortOrder: String?,
             ): CashierTransactionPage = CashierTransactionPage(
-                transactions = listOf(usdTxn),
+                transactions = if ((offset ?: 0) == 0) listOf(usdTxn) else emptyList(),
                 totalFilteredRecords = 1,
             )
         }
@@ -111,7 +111,7 @@ class TellerStoreTest {
             entityType = "loans",
             entityId = 999L,
             txnType = CashierTxnType(CashierTxnType.INWARD_CASH_ID, "Cash In"),
-            txnAmount = 50.0,
+            txnAmount = 10.0,
             txnDate = "2026-12-26",
             currencyCode = "USD",
         )
