@@ -54,6 +54,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalDataTestingApi::class)
 class CashierSummaryViewModelTest {
@@ -287,16 +289,25 @@ class CashierSummaryViewModelTest {
         assertEquals(400.0, ready.moneyOut)
         assertEquals(2100.0, ready.netBalance)
         assertTrue(ready.isPartial)
+        assertFalse(ready.areTotalsPartial)
+
+        vm.trySendAction(CashierSummaryAction.PresetSelected(CashierDatePreset.TODAY))
+        runCurrent()
+        val rangedReady = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertTrue(rangedReady.areTotalsPartial)
     }
 
-    @OptIn(ExperimentalScreenDataStreamTestingApi::class)
+    @OptIn(ExperimentalScreenDataStreamTestingApi::class, ExperimentalTime::class)
     @Test
     fun stopsServingCachedSummaryWhenRefreshReturnsForbidden() = runTest(dispatcher) {
         val delegate = FakeCashierRepository(
             assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
             summary = ScreenState.Content(sampleSummary),
         )
-        val freshnessFlow = MutableStateFlow(FreshnessSignal.initial())
+        val initialSync = Instant.fromEpochMilliseconds(1_000L)
+        val freshnessFlow = MutableStateFlow(
+            FreshnessSignal.initial().copy(lastSyncedAt = initialSync, band = FreshnessBand.Fresh),
+        )
         val repoWithFreshness = object : kpt.core.data.teller.CashierRepository by delegate {
             override fun summaryAndTransactionsStream(
                 tellerId: Long,
@@ -321,11 +332,31 @@ class CashierSummaryViewModelTest {
         runCurrent()
         assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
 
-        freshnessFlow.value = FreshnessSignal.initial().copy(
+        freshnessFlow.value = freshnessFlow.value.copy(
             band = FreshnessBand.VeryStale,
             lastError = RuntimeException("HTTP 403 Forbidden"),
         )
         runCurrent()
         assertIs<ScreenState.Error>(vm.screenState.value)
+
+        // Retry (isRefreshing = true, lastError = null) or transport error must NOT expose old cached data.
+        freshnessFlow.value = freshnessFlow.value.copy(isRefreshing = true, lastError = null)
+        runCurrent()
+        assertIs<ScreenState.Error>(vm.screenState.value)
+
+        freshnessFlow.value = freshnessFlow.value.copy(
+            isRefreshing = false,
+            lastError = RuntimeException("Network timeout"),
+        )
+        runCurrent()
+        assertIs<ScreenState.Error>(vm.screenState.value)
+
+        // A new authorized fetch (advancing lastSyncedAt with no error) clears the refusal latch.
+        freshnessFlow.value = FreshnessSignal.initial().copy(
+            lastSyncedAt = Instant.fromEpochMilliseconds(2_000L),
+            band = FreshnessBand.Fresh,
+        )
+        runCurrent()
+        assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
     }
 }

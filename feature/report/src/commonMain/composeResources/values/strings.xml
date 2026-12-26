@@ -58,4 +58,5 @@
     <string name="feature_report_cashier_not_configured">You are not set up as a cashier. Ask your branch administrator to assign your staff account to a teller.</string>
     <string name="feature_report_cashier_unknown_type">Transaction</string>
     <string name="feature_report_cashier_partial_history">Showing partial transaction history; server limit reached.</string>
+    <string name="feature_report_cashier_partial_totals">Totals for this date range are incomplete because transaction history is partial.</string>
 </resources>

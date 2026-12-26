@@ -64,6 +64,7 @@ import kpt.feature.report.generated.resources.feature_report_cashier_net_balance
 import kpt.feature.report.generated.resources.feature_report_cashier_no_transactions
 import kpt.feature.report.generated.resources.feature_report_cashier_not_configured
 import kpt.feature.report.generated.resources.feature_report_cashier_partial_history
+import kpt.feature.report.generated.resources.feature_report_cashier_partial_totals
 import kpt.feature.report.generated.resources.feature_report_cashier_summary
 import kpt.feature.report.generated.resources.feature_report_cashier_to_date
 import kpt.feature.report.generated.resources.feature_report_cashier_today
@@ -299,6 +300,13 @@ private fun SummaryTotalsSection(data: CashierSummaryContent.Ready) {
                     color = KptTheme.colorScheme.onPrimaryContainer,
                 )
             }
+        }
+        if (data.areTotalsPartial) {
+            Text(
+                text = stringResource(Res.string.feature_report_cashier_partial_totals),
+                style = KptTheme.typography.bodySmall,
+                color = KptTheme.colorScheme.error,
+            )
         }
     }
 }

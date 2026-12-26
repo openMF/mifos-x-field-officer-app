@@ -191,7 +191,7 @@ private suspend fun fetchRemainingPages(
     initial: CashierTransactionsWithSummary,
 ): CashierTransactionsWithSummary {
     val allTransactions = initial.cashierTransactions.toMutableList()
-    val seenIds = allTransactions.mapTo(HashSet()) { it.id }
+    val seenKeys = allTransactions.mapTo(HashSet()) { it.dedupKey() }
     var pages = 1
     var partial = false
     var hasMore = true
@@ -206,7 +206,7 @@ private suspend fun fetchRemainingPages(
         if (page.transactions.isEmpty()) {
             hasMore = false
         } else {
-            page.transactions.filterTo(allTransactions) { seenIds.add(it.id) }
+            page.transactions.filterTo(allTransactions) { seenKeys.add(it.dedupKey()) }
             pages++
             val total = page.totalFilteredRecords
             val reachedEnd = (total != null && allTransactions.size >= total) ||
@@ -223,6 +223,9 @@ private suspend fun fetchRemainingPages(
         isTransactionHistoryPartial = partial,
     )
 }
+
+private fun CashierTransaction.dedupKey(): String =
+    "${entityType.orEmpty()}:${entityId ?: -1L}:${txnType?.id ?: -1}:$id:${txnDate.orEmpty()}"
 
 private fun CashierTransactionsWithSummary.isEffectivelyEmpty(): Boolean =
     cashierTransactions.isEmpty() &&

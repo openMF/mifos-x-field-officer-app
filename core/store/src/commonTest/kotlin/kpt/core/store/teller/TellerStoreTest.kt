@@ -91,6 +91,72 @@ class TellerStoreTest {
         assertEquals(250.0, loaded.netCash)
         assertEquals(listOf(usdTxn), loaded.cashierTransactions)
     }
+
+    @Test
+    fun keepsDistinctSourceTransactionsSharingIdAcrossPagesWhileDeduplicatingRepeats() = runTest {
+        val firstPageItems = (1..200).map { idx ->
+            CashierTransaction(
+                id = idx.toLong(),
+                entityType = "savings",
+                entityId = idx.toLong(),
+                txnType = CashierTxnType(CashierTxnType.INWARD_CASH_ID, "Cash In"),
+                txnAmount = 10.0,
+                txnDate = "2026-12-26",
+                currencyCode = "USD",
+            )
+        }
+        val duplicateFromSavings = firstPageItems.first()
+        val distinctLoanSharingId = CashierTransaction(
+            id = 1L,
+            entityType = "loans",
+            entityId = 999L,
+            txnType = CashierTxnType(CashierTxnType.INWARD_CASH_ID, "Cash In"),
+            txnAmount = 50.0,
+            txnDate = "2026-12-26",
+            currencyCode = "USD",
+        )
+        val fakeApi = object : TellerApi {
+            override suspend fun getTellers(): List<Teller> = emptyList()
+            override suspend fun getCashiers(tellerId: Long): TellerCashiersResponse = TellerCashiersResponse()
+
+            override suspend fun getCashierSummaryAndTransactions(
+                tellerId: Long,
+                cashierId: Long,
+                currencyCode: String?,
+                offset: Int?,
+                limit: Int?,
+                orderBy: String?,
+                sortOrder: String?,
+            ): CashierTransactionsWithSummary = CashierTransactionsWithSummary(
+                sumInwardCash = 2050.0,
+                netCash = 2050.0,
+                cashierTransactions = firstPageItems,
+            )
+
+            override suspend fun getCashierTransactions(
+                tellerId: Long,
+                cashierId: Long,
+                currencyCode: String?,
+                offset: Int?,
+                limit: Int?,
+                orderBy: String?,
+                sortOrder: String?,
+            ): CashierTransactionPage = CashierTransactionPage(
+                transactions = listOf(duplicateFromSavings, distinctLoanSharingId),
+                totalFilteredRecords = 201,
+            )
+        }
+
+        val store = provideCashierSummaryAndTransactionsStore(fakeApi, InMemoryApiResponseCacheDao())
+        val loaded = store.stream(
+            StoreReadRequest.fresh(CashierSummaryKey(tellerId = 1L, cashierId = 2L, currencyCode = "USD")),
+        ).filterIsInstance<StoreReadResponse.Data<CashierTransactionsWithSummary>>()
+            .first()
+            .value
+
+        assertEquals(201, loaded.cashierTransactions.size)
+        assertEquals(distinctLoanSharingId, loaded.cashierTransactions.last())
+    }
 }
 
 private class InMemoryApiResponseCacheDao : ApiResponseCacheDao {

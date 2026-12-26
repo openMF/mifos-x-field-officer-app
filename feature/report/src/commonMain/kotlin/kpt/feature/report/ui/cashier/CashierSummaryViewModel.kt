@@ -50,6 +50,7 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * Cashier Transactions & Summary screen state machine (MIFOSAC-346).
@@ -79,6 +80,8 @@ internal class CashierSummaryViewModel(
         val childJob = SupervisorJob(currentCoroutineContext().job)
         val childScope = CoroutineScope(currentCoroutineContext() + childJob)
         val stream = create(childScope).tracked()
+        var latchedForbiddenError: Throwable? = null
+        var forbiddenSyncedAt: Instant? = null
         try {
             emitAll(
                 combine(
@@ -86,12 +89,22 @@ internal class CashierSummaryViewModel(
                     stream.freshness.onStart { emit(FreshnessSignal.initial()) },
                 ) { state, freshness ->
                     val err = freshness.lastError
-                    if (
-                        state is ScreenState.Content &&
-                        err != null &&
-                        categorize(err) == ErrorCategory.ClientError(HTTP_FORBIDDEN)
+                    if (err != null && categorize(err) == ErrorCategory.ClientError(HTTP_FORBIDDEN)) {
+                        latchedForbiddenError = err
+                        forbiddenSyncedAt = freshness.lastSyncedAt
+                    } else if (
+                        latchedForbiddenError != null &&
+                        err == null &&
+                        !freshness.isRefreshing &&
+                        freshness.lastSyncedAt != null &&
+                        freshness.lastSyncedAt != forbiddenSyncedAt
                     ) {
-                        ScreenState.Error(error = err, isNetworkError = false)
+                        latchedForbiddenError = null
+                        forbiddenSyncedAt = null
+                    }
+                    val activeForbidden = latchedForbiddenError
+                    if (state is ScreenState.Content && activeForbidden != null) {
+                        ScreenState.Error(error = activeForbidden, isNetworkError = false)
                     } else {
                         state
                     }
@@ -308,6 +321,7 @@ internal sealed interface CashierSummaryContent {
         val netBalance: Double,
         val transactions: List<CashierTransaction>,
         val isPartial: Boolean = false,
+        val areTotalsPartial: Boolean = false,
     ) : CashierSummaryContent
 }
 
@@ -352,6 +366,7 @@ internal fun computePeriodSummary(
         netBalance = netBalance,
         transactions = filtered,
         isPartial = summary.isTransactionHistoryPartial,
+        areTotalsPartial = summary.isTransactionHistoryPartial && hasRange,
     )
 }
 
