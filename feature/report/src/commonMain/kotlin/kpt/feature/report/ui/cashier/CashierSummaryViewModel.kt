@@ -17,12 +17,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.job
 import kotlinx.datetime.DateTimeUnit
@@ -30,6 +32,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import kpt.core.base.store.error.ErrorCategory
+import kpt.core.base.store.error.categorize
+import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
@@ -75,7 +80,23 @@ internal class CashierSummaryViewModel(
         val childScope = CoroutineScope(currentCoroutineContext() + childJob)
         val stream = create(childScope).tracked()
         try {
-            emitAll(stream.state)
+            emitAll(
+                combine(
+                    stream.state,
+                    stream.freshness.onStart { emit(FreshnessSignal.initial()) },
+                ) { state, freshness ->
+                    val err = freshness.lastError
+                    if (
+                        state is ScreenState.Content &&
+                        err != null &&
+                        categorize(err) == ErrorCategory.ClientError(HTTP_FORBIDDEN)
+                    ) {
+                        ScreenState.Error(error = err, isNetworkError = false)
+                    } else {
+                        state
+                    }
+                },
+            )
         } finally {
             activeStreams.remove(stream)
             childJob.cancel()
@@ -286,6 +307,7 @@ internal sealed interface CashierSummaryContent {
         val moneyOut: Double,
         val netBalance: Double,
         val transactions: List<CashierTransaction>,
+        val isPartial: Boolean = false,
     ) : CashierSummaryContent
 }
 
@@ -329,6 +351,7 @@ internal fun computePeriodSummary(
         moneyOut = moneyOut,
         netBalance = netBalance,
         transactions = filtered,
+        isPartial = summary.isTransactionHistoryPartial,
     )
 }
 
@@ -356,7 +379,7 @@ private fun computeCashTotals(
     filtered: List<CashierTransaction>,
     hasRange: Boolean,
 ): Triple<Double, Double, Double> {
-    if (!hasRange && filtered.isEmpty()) {
+    if (!hasRange) {
         val totalIn = summary.sumCashAllocation + summary.sumInwardCash
         val totalOut = summary.sumOutwardCash + summary.sumCashSettlement
         return Triple(totalIn, totalOut, summary.netCash)
@@ -404,6 +427,7 @@ private fun <T, R> ScreenState<T>.mapNonContent(): ScreenState<R> = when (this) 
     ScreenState.Unauthenticated -> ScreenState.Unauthenticated
 }
 
+private const val HTTP_FORBIDDEN = 403
 private const val ISO_DATE_LENGTH = 10
 private const val CENTS_FACTOR = 100.0
 private const val CENTS_DIVISOR = 100L

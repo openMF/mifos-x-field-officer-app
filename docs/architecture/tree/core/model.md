@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=7c6a80916a714a0e57e59cb54db1d8ba66c848b5 -->
+<!-- api-docs:begin module=core/model sha=2ab6f18643071d7a919b6a230be5dcb7303ea251 -->
 ## API reference
 
-_Generated from `core/model` at tree `7c6a80916a71` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `2ab6f1864307` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -10081,7 +10081,7 @@ data class CashierAssignment(
 ```
 Resolved teller/cashier link for a signed-in loan officer.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:236</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:257</code></summary>
 
 ```kotlin
     data object NotCashier : RawCashierData
@@ -10099,7 +10099,7 @@ data class CashierAssignmentResult(
 ```
 Non-null wrapper for Store5 caching when a staff member may not be assigned as a cashier.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:115</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:121</code></summary>
 
 ```kotlin
         dashboardUser: DashboardUser = DashboardUser(id = 5, staffId = null),
@@ -10156,7 +10156,7 @@ data class CashierTransactionsWithSummary(
 ```
 Response of `GET /v1/tellers/{tellerId}/cashiers/{cashierId}/summaryandtransactions`. `cashierTransactions` decodes both Fineract's paged object (`{ pageItems: `...` }`) and legacy bare array (``...``) shapes.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:237</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:258</code></summary>
 
 ```kotlin
     data class Loaded(

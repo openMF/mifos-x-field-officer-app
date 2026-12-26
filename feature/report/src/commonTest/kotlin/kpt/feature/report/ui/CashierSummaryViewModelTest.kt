@@ -12,6 +12,8 @@ package kpt.feature.report.ui
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,6 +24,10 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kpt.core.base.store.freshness.FreshnessBand
+import kpt.core.base.store.freshness.FreshnessSignal
+import kpt.core.base.store.screen.ExperimentalScreenDataStreamTestingApi
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.data.testing.ExperimentalDataTestingApi
@@ -255,5 +261,71 @@ class CashierSummaryViewModelTest {
         assertTrue(assignmentScopes[1].isActive)
         assertTrue(summaryScopes[1].isActive)
         secondJob.cancel()
+    }
+
+    @Test
+    fun allPresetUsesServerTotalsEvenWhenTransactionListIsPartial() = runTest(dispatcher) {
+        val partialSummary = sampleSummary.copy(
+            sumCashAllocation = 2000.0,
+            sumInwardCash = 500.0,
+            sumOutwardCash = 300.0,
+            sumCashSettlement = 100.0,
+            netCash = 2100.0,
+            isTransactionHistoryPartial = true,
+        )
+        val vm = createVm(
+            cashierRepository = FakeCashierRepository(
+                assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
+                summary = ScreenState.Content(partialSummary),
+            ),
+        )
+        vm.trySendAction(CashierSummaryAction.PresetSelected(CashierDatePreset.ALL))
+        runCurrent()
+
+        val ready = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertEquals(2500.0, ready.moneyIn)
+        assertEquals(400.0, ready.moneyOut)
+        assertEquals(2100.0, ready.netBalance)
+        assertTrue(ready.isPartial)
+    }
+
+    @OptIn(ExperimentalScreenDataStreamTestingApi::class)
+    @Test
+    fun stopsServingCachedSummaryWhenRefreshReturnsForbidden() = runTest(dispatcher) {
+        val delegate = FakeCashierRepository(
+            assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
+            summary = ScreenState.Content(sampleSummary),
+        )
+        val freshnessFlow = MutableStateFlow(FreshnessSignal.initial())
+        val repoWithFreshness = object : kpt.core.data.teller.CashierRepository by delegate {
+            override fun summaryAndTransactionsStream(
+                tellerId: Long,
+                cashierId: Long,
+                currencyCode: String?,
+                scope: CoroutineScope,
+            ): ScreenDataStream<CashierTransactionsWithSummary> = ScreenDataStream(
+                state = delegate.summaryState,
+                freshness = freshnessFlow,
+                refreshTrigger = MutableSharedFlow(extraBufferCapacity = 1),
+            )
+        }
+        val vm = CashierSummaryViewModel(
+            sessionRepository = FakeSessionRepository(
+                User(userId = 5, username = "asha", isAuthenticated = true, staffId = 42),
+            ),
+            dashboardRepository = FakeDashboardRepository(user = DashboardUser(id = 5, staffId = null)),
+            cashierRepository = repoWithFreshness,
+            todayProvider = { fixedToday },
+        )
+        backgroundScope.launch { vm.screenState.collect {} }
+        runCurrent()
+        assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+
+        freshnessFlow.value = FreshnessSignal.initial().copy(
+            band = FreshnessBand.VeryStale,
+            lastError = RuntimeException("HTTP 403 Forbidden"),
+        )
+        runCurrent()
+        assertIs<ScreenState.Error>(vm.screenState.value)
     }
 }

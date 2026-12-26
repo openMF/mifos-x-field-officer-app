@@ -23,10 +23,10 @@ ViewModels: `CashierSummaryViewModel`, `ReportListViewModel`, `ReportRunViewMode
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/report sha=f3da579907a8c424d91d3bc0f9b95e942788659e -->
+<!-- api-docs:begin module=feature/report sha=563ff3ffc52a9ee21092e6dd5f8d9beb726761a1 -->
 ## API reference
 
-_Generated from `feature/report` at tree `f3da579907a8` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/report` at tree `563ff3ffc52a` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

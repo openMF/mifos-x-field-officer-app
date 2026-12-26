@@ -219,6 +219,8 @@ data class CashierTransactionsWithSummary(
     /** Transactions returned alongside the summary totals. */
     @Serializable(with = CashierTransactionListSerializer::class)
     val cashierTransactions: List<CashierTransaction> = emptyList(),
+    /** True when Fineract's transaction history exceeded the fetch cap and is incomplete. */
+    val isTransactionHistoryPartial: Boolean = false,
 )
 
 /**
@@ -230,6 +232,8 @@ data class CashierTransactionsWithSummary(
 data class CashierTransactionPage(
     /** Decoded list of cashier transactions. */
     val transactions: List<CashierTransaction> = emptyList(),
+    /** Total matching records reported by Fineract when paginated, or null for bare arrays. */
+    val totalFilteredRecords: Int? = null,
 )
 
 /** Decodes Fineract dates written as `[yyyy, m, d]`, epoch milliseconds, or ISO `yyyy-MM-dd` strings. */
@@ -307,7 +311,12 @@ internal object CashierTransactionPageSerializer : KSerializer<CashierTransactio
     override fun deserialize(decoder: Decoder): CashierTransactionPage {
         val jsonDecoder = decoder as? JsonDecoder
             ?: return CashierTransactionPage(listSerializer.deserialize(decoder))
-        return CashierTransactionPage(decodeTransactionList(jsonDecoder, jsonDecoder.decodeJsonElement()))
+        val element = jsonDecoder.decodeJsonElement()
+        val total = (element as? JsonObject)?.get("totalFilteredRecords")?.jsonPrimitive?.intOrNull
+        return CashierTransactionPage(
+            transactions = decodeTransactionList(jsonDecoder, element),
+            totalFilteredRecords = total,
+        )
     }
 
     override fun serialize(encoder: Encoder, value: CashierTransactionPage) {

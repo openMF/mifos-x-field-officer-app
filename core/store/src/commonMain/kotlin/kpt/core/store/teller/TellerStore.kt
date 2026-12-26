@@ -12,6 +12,8 @@ package kpt.core.store.teller
 import kotlinx.coroutines.CancellationException
 import kpt.core.base.store.annotation.CacheKey
 import kpt.core.base.store.annotation.StoreProvider
+import kpt.core.base.store.error.ErrorCategory
+import kpt.core.base.store.error.categorize
 import kpt.core.database.cache.dao.ApiResponseCacheDao
 import kpt.core.model.teller.CashierAssignment
 import kpt.core.model.teller.CashierAssignmentResult
@@ -37,31 +39,42 @@ fun provideCashierAssignmentStore(
     dao = cache,
     keyOf = { staffId -> AppCacheKeys.CashierAssignment.forStaff(staffId) },
     fetch = { staffId ->
-        var firstError: Exception? = null
-        val matched = tellerApi.getTellers().firstNotNullOfOrNull { teller ->
-            val response = try {
-                tellerApi.getCashiers(teller.id)
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                if (firstError == null) firstError = error
-                null
+        val cacheKey = AppCacheKeys.CashierAssignment.forStaff(staffId)
+        try {
+            var firstError: Exception? = null
+            val tellers = tellerApi.getTellers()
+            val matched = tellers.firstNotNullOfOrNull { teller ->
+                val response = try {
+                    tellerApi.getCashiers(teller.id)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    if (firstError == null) firstError = error
+                    null
+                }
+                val cashier = response?.cashiers?.firstOrNull { it.staffId == staffId }
+                cashier?.let {
+                    CashierAssignment(
+                        tellerId = response.tellerId ?: teller.id,
+                        tellerName = response.tellerName ?: teller.name,
+                        cashierId = it.id,
+                        cashierName = it.staffName,
+                        officeName = response.officeName ?: teller.officeName,
+                    )
+                }
             }
-            val cashier = response?.cashiers?.firstOrNull { it.staffId == staffId }
-            cashier?.let {
-                CashierAssignment(
-                    tellerId = response.tellerId ?: teller.id,
-                    tellerName = response.tellerName ?: teller.name,
-                    cashierId = it.id,
-                    cashierName = it.staffName,
-                    officeName = response.officeName ?: teller.officeName,
-                )
+            if (matched == null && firstError != null) {
+                throw firstError
             }
+            CashierAssignmentResult(assignment = matched)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            if (isPermissionRefusal(error)) {
+                cache.delete(cacheKey)
+            }
+            throw error
         }
-        if (matched == null && firstError != null) {
-            throw firstError
-        }
-        CashierAssignmentResult(assignment = matched)
     },
 )
 
@@ -75,11 +88,58 @@ fun provideCashierSummaryAndTransactionsStore(
     dao = cache,
     keyOf = { key -> AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment()) },
     fetch = { key ->
-        tellerApi.getCashierSummaryAndTransactions(
-            tellerId = key.tellerId,
-            cashierId = key.cashierId,
-            currencyCode = key.currencyCode,
-        )
+        val cacheKey = AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment())
+        try {
+            val initial = tellerApi.getCashierSummaryAndTransactions(
+                tellerId = key.tellerId,
+                cashierId = key.cashierId,
+                currencyCode = key.currencyCode,
+                offset = 0,
+                limit = SUMMARY_PAGE_LIMIT,
+            )
+            if (initial.cashierTransactions.size < SUMMARY_PAGE_LIMIT) {
+                initial
+            } else {
+                val allTransactions = initial.cashierTransactions.toMutableList()
+                val seenIds = allTransactions.mapTo(HashSet()) { it.id }
+                var pages = 1
+                var partial = false
+                while (pages < MAX_SUMMARY_PAGES) {
+                    val page = tellerApi.getCashierTransactions(
+                        tellerId = key.tellerId,
+                        cashierId = key.cashierId,
+                        currencyCode = key.currencyCode,
+                        offset = allTransactions.size,
+                        limit = SUMMARY_PAGE_LIMIT,
+                    )
+                    if (page.transactions.isEmpty()) break
+                    for (txn in page.transactions) {
+                        if (seenIds.add(txn.id)) {
+                            allTransactions += txn
+                        }
+                    }
+                    pages++
+                    val total = page.totalFilteredRecords
+                    val reachedEnd = (total != null && allTransactions.size >= total) ||
+                        page.transactions.size < SUMMARY_PAGE_LIMIT
+                    if (reachedEnd) break
+                    if (pages == MAX_SUMMARY_PAGES) {
+                        partial = true
+                    }
+                }
+                initial.copy(
+                    cashierTransactions = allTransactions,
+                    isTransactionHistoryPartial = partial,
+                )
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            if (isPermissionRefusal(error)) {
+                cache.delete(cacheKey)
+            }
+            throw error
+        }
     },
 )
 
@@ -93,10 +153,27 @@ fun provideCashierTransactionsStore(
     dao = cache,
     keyOf = { key -> AppCacheKeys.CashierTransactions.forCashier(key.toCacheSegment()) },
     fetch = { key ->
-        tellerApi.getCashierTransactions(
-            tellerId = key.tellerId,
-            cashierId = key.cashierId,
-            currencyCode = key.currencyCode,
-        ).transactions
+        val cacheKey = AppCacheKeys.CashierTransactions.forCashier(key.toCacheSegment())
+        try {
+            tellerApi.getCashierTransactions(
+                tellerId = key.tellerId,
+                cashierId = key.cashierId,
+                currencyCode = key.currencyCode,
+            ).transactions
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            if (isPermissionRefusal(error)) {
+                cache.delete(cacheKey)
+            }
+            throw error
+        }
     },
 )
+
+private fun isPermissionRefusal(error: Throwable): Boolean =
+    categorize(error) == ErrorCategory.ClientError(HTTP_FORBIDDEN)
+
+private const val HTTP_FORBIDDEN = 403
+private const val SUMMARY_PAGE_LIMIT = 200
+private const val MAX_SUMMARY_PAGES = 25

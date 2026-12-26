@@ -63,6 +63,7 @@ import kpt.feature.report.generated.resources.feature_report_cashier_money_out
 import kpt.feature.report.generated.resources.feature_report_cashier_net_balance
 import kpt.feature.report.generated.resources.feature_report_cashier_no_transactions
 import kpt.feature.report.generated.resources.feature_report_cashier_not_configured
+import kpt.feature.report.generated.resources.feature_report_cashier_partial_history
 import kpt.feature.report.generated.resources.feature_report_cashier_summary
 import kpt.feature.report.generated.resources.feature_report_cashier_to_date
 import kpt.feature.report.generated.resources.feature_report_cashier_today
@@ -175,11 +176,20 @@ private fun CashierSummaryBody(
         }
 
         item(key = "txn-heading") {
-            Text(
-                text = stringResource(Res.string.feature_report_cashier_transactions_heading, data.transactions.size),
-                style = KptTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs)) {
+                Text(
+                    text = stringResource(Res.string.feature_report_cashier_transactions_heading, data.transactions.size),
+                    style = KptTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (data.isPartial) {
+                    Text(
+                        text = stringResource(Res.string.feature_report_cashier_partial_history),
+                        style = KptTheme.typography.bodySmall,
+                        color = KptTheme.colorScheme.error,
+                    )
+                }
+            }
         }
 
         if (data.transactions.isEmpty()) {
