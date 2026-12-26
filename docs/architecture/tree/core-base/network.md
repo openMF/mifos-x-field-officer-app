@@ -650,12 +650,12 @@ enum class NetworkError
 ```
 Represents standardized error types for remote or network operations. This enum is typically used with the `NetworkResult.Error` variant to describe what kind of failure occurred.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:94</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:107</code></summary>
 
 ```kotlin
-                        categorize(err) == ErrorCategory.ClientError(HTTP_FORBIDDEN)
-                    ) {
-                        ScreenState.Error(error = err, isNetworkError = false)
+                    val activeForbidden = latchedForbiddenError
+                    if (state is ScreenState.Content && activeForbidden != null) {
+                        ScreenState.Error(error = activeForbidden, isNetworkError = false)
                     } else {
                         state
                     }
