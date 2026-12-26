@@ -18,6 +18,7 @@ import kpt.core.database.cache.dao.ApiResponseCacheDao
 import kpt.core.model.teller.CashierAssignment
 import kpt.core.model.teller.CashierAssignmentResult
 import kpt.core.model.teller.CashierTransaction
+import kpt.core.model.teller.CashierTransactionPage
 import kpt.core.model.teller.CashierTransactionsWithSummary
 import kpt.core.network.mifos.teller.api.TellerApi
 import kpt.core.store.cache.cachedRead
@@ -212,36 +213,50 @@ private suspend fun fetchRemainingPages(
             orderBy = ORDER_BY_ID,
             sortOrder = SORT_ORDER_ASC,
         )
-        if (page.transactions.isEmpty()) {
-            val total = page.totalFilteredRecords
-            if (total != null && allTransactions.size < total) {
-                partial = true
-            }
-            hasMore = false
-        } else {
-            consumedRows += page.transactions.size
-            page.transactions.filterTo(allTransactions) { seenKeys.add(it.dedupKey()) }
-            pages++
-            val total = page.totalFilteredRecords
-            val reachedEnd = if (total != null) {
-                consumedRows >= total
-            } else {
-                page.transactions.size < SUMMARY_PAGE_LIMIT
-            }
-            if (reachedEnd) {
-                if (total != null && allTransactions.size < total) {
-                    partial = true
-                }
-                hasMore = false
-            } else if (pages == MAX_SUMMARY_PAGES) {
-                partial = true
-            }
-        }
+        val step = advancePagination(
+            page = page,
+            consumedRows = consumedRows,
+            pages = pages,
+            allTransactions = allTransactions,
+            seenKeys = seenKeys,
+        )
+        consumedRows = step.consumedRows
+        pages = step.pages
+        hasMore = step.hasMore
+        partial = step.partial
     }
     return initial.copy(
         cashierTransactions = allTransactions,
         isTransactionHistoryPartial = partial,
     )
+}
+
+private data class PageStep(
+    val consumedRows: Int,
+    val pages: Int,
+    val hasMore: Boolean,
+    val partial: Boolean,
+)
+
+private fun advancePagination(
+    page: CashierTransactionPage,
+    consumedRows: Int,
+    pages: Int,
+    allTransactions: MutableList<CashierTransaction>,
+    seenKeys: MutableSet<String>,
+): PageStep {
+    val total = page.totalFilteredRecords
+    if (page.transactions.isEmpty()) {
+        val missingRows = total != null && allTransactions.size < total
+        return PageStep(consumedRows, pages, hasMore = false, partial = missingRows)
+    }
+    val nextConsumed = consumedRows + page.transactions.size
+    page.transactions.filterTo(allTransactions) { seenKeys.add(it.dedupKey()) }
+    val nextPages = pages + 1
+    val reachedEnd = if (total != null) nextConsumed >= total else page.transactions.size < SUMMARY_PAGE_LIMIT
+    val missingRows = total != null && allTransactions.size < total
+    val partial = (reachedEnd && missingRows) || (!reachedEnd && nextPages == MAX_SUMMARY_PAGES)
+    return PageStep(nextConsumed, nextPages, hasMore = !reachedEnd, partial = partial)
 }
 
 private fun CashierTransaction.dedupKey(): String =
