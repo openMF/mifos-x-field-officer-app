@@ -5,11 +5,11 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 
 | Status | Permissions | Meaning |
 |---|---:|---|
-| Implemented | 162 | offered, behind its permission check |
+| Implemented | 163 | offered, behind its permission check |
 | Built, not gated | 0 | offered, but the permission check is not wired yet |
 | Planned | 19 | scheduled (ticket or PR) |
 | Backlog | 215 | belongs in the field app, not scheduled |
-| Not in this app | 340 | belongs in the web back office |
+| Not in this app | 339 | belongs in the web back office |
 | **Total** | **736** | |
 
 ## By feature
@@ -119,6 +119,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | REPORT | 1 | 0 | 0 | 0 | 3 | 4 |
 | Rescheduled Loans | 1 | 0 | 0 | 0 | 0 | 1 |
 | Savings Transactions | 1 | 0 | 0 | 0 | 0 | 1 |
+| TELLER | 1 | 0 | 0 | 0 | 8 | 9 |
 | Trial Balance | 1 | 0 | 0 | 0 | 0 | 1 |
 | TxnRunningBalances | 1 | 0 | 0 | 0 | 0 | 1 |
 | Written-Off Loans | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -216,7 +217,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | SURVEY | 0 | 0 | 0 | 3 | 1 | 4 |
 | TAXCOMPONENT | 0 | 0 | 0 | 0 | 3 | 3 |
 | TAXGROUP | 0 | 0 | 0 | 0 | 3 | 3 |
-| TELLER | 0 | 0 | 0 | 0 | 9 | 9 |
 | TEMPLATE | 0 | 0 | 0 | 0 | 4 | 4 |
 | TWOFACTOR_ACCESSTOKEN | 0 | 0 | 0 | 0 | 1 | 1 |
 | TWOFACTOR_CONFIGURATION | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -239,7 +239,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | 0 | 0 | 0 | 2 | 0 | 2 |
 | likelihood | 0 | 0 | 0 | 0 | 1 | 1 |
 
-## Implemented (162)
+## Implemented (163)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -402,6 +402,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | SHAREACCOUNT | CREATE | `CREATE_SHAREACCOUNT` |  |
 | SHAREACCOUNT | READ | `READ_SHAREACCOUNT` |  |
 | Savings Transactions | READ | `READ_Savings Transactions` |  |
+| TELLER | READ | `READ_TELLER` |  |
 | Trial Balance | READ | `READ_Trial Balance` |  |
 | TxnRunningBalances | READ | `READ_TxnRunningBalances` |  |
 | Written-Off Loans | READ | `READ_Written-Off Loans` |  |
@@ -650,7 +651,7 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | WORKING_CAPITAL_LOAN_ORIGINATOR | ATTACH | `ATTACH_WORKING_CAPITAL_LOAN_ORIGINATOR` | Working capital loans (Fineract's newer loan type) are not in the app yet |
 | WORKING_CAPITAL_LOAN_ORIGINATOR | DETACH | `DETACH_WORKING_CAPITAL_LOAN_ORIGINATOR` | Working capital loans (Fineract's newer loan type) are not in the app yet |
 
-## Not in this app (340)
+## Not in this app (339)
 
 | Feature | Action | Code | Note |
 |---|---|---|---|
@@ -963,7 +964,6 @@ Every Fineract permission — the server's whole catalogue, an administrator's v
 | TELLER | CREATE | `CREATE_TELLER` | Teller and cashier cash management is a branch back-office task |
 | TELLER | DELETE | `DELETE_TELLER` | Teller and cashier cash management is a branch back-office task |
 | TELLER | DELETECASHIERALLOCATION | `DELETECASHIERALLOCATION_TELLER` | Teller and cashier cash management is a branch back-office task |
-| TELLER | READ | `READ_TELLER` | Teller and cashier cash management is a branch back-office task |
 | TELLER | SETTLECASHFROMCASHIER | `SETTLECASHFROMCASHIER_TELLER` | Teller and cashier cash management is a branch back-office task |
 | TELLER | UPDATE | `UPDATE_TELLER` | Teller and cashier cash management is a branch back-office task |
 | TELLER | UPDATECASHIERALLOCATION | `UPDATECASHIERALLOCATION_TELLER` | Teller and cashier cash management is a branch back-office task |

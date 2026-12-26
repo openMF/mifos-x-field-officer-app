@@ -14,6 +14,10 @@ import androidx.navigation.NavGraphBuilder
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.FeatureDestination
 import kpt.core.base.ui.nav.composableWithPushTransitions
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
+import kpt.feature.report.ui.cashier.CashierSummaryScreen
 import kpt.feature.report.ui.list.ReportListScreen
 import kpt.feature.report.ui.run.ReportRunScreen
 
@@ -29,17 +33,30 @@ data object ReportListRoute
 @Serializable
 data class ReportRunRoute(val reportName: String)
 
-/** Registers the report list and the run-report screen in the nav graph. */
+/** Cashier Transactions & Summary screen (MIFOSAC-346). */
+@Serializable
+data object CashierSummaryRoute
+
+/** Registers the report list, run-report, and cashier summary screens in the nav graph. */
 @FeatureDestination
 fun NavGraphBuilder.reportDestinations(navController: NavController) {
     composableWithPushTransitions<ReportListRoute> {
+        val openCashier = if (isAllowed(AppFeature.TELLER, UserAction.READ)) {
+            { navController.navigateToCashierSummary() }
+        } else {
+            null
+        }
         ReportListScreen(
             onNavigateBack = { navController.popBackStack() },
             onOpenReport = { navController.navigate(ReportRunRoute(it)) },
+            onOpenCashierSummary = openCashier,
         )
     }
     composableWithPushTransitions<ReportRunRoute> {
         ReportRunScreen(onNavigateBack = { navController.popBackStack() })
+    }
+    composableWithPushTransitions<CashierSummaryRoute> {
+        CashierSummaryScreen(onNavigateBack = { navController.popBackStack() })
     }
 }
 
@@ -48,3 +65,6 @@ fun NavController.navigateToReports() = navigate(ReportListRoute)
 
 /** Opens one report's parameter form and result (Home's Your reports). */
 fun NavController.navigateToReport(reportName: String) = navigate(ReportRunRoute(reportName))
+
+/** Opens the officer's cashier transactions and summary screen. */
+fun NavController.navigateToCashierSummary() = navigate(CashierSummaryRoute)

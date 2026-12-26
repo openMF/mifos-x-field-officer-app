@@ -257,16 +257,16 @@ enum class FreshnessBand
 ```
 Pure time-relative staleness band for cached data — independent of network state. Computed by `FreshnessBands.bandFor` from `(now, lastSyncedAt, ttl, lastError)` alone.
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/freshness/FreshnessBands.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:309</code></summary>
 
 ```kotlin
-        ttl: Duration,
-        lastError: Throwable?,
-    ): FreshnessBand = when {
-        lastError != null -> FreshnessBand.VeryStale
-        lastSyncedAt == null -> FreshnessBand.Initial
-        else -> {
-            val age = now - lastSyncedAt
+        val initialSync = Instant.fromEpochMilliseconds(1_000L)
+        val freshnessFlow = MutableStateFlow(
+            FreshnessSignal.initial().copy(lastSyncedAt = initialSync, band = FreshnessBand.Fresh),
+        )
+        val repoWithFreshness = object : kpt.core.data.teller.CashierRepository by delegate {
+            override fun summaryAndTransactionsStream(
+                tellerId: Long,
 ```
 
 </details>

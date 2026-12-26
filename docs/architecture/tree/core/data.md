@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 201 Kotlin files, 43 test files
+> **Measured:** 204 Kotlin files, 43 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 107 more
+`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CashierRepository`, `CashierRepositoryImpl`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`  …and 109 more
 
 <!-- scaffold:end -->
 
@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=c9b9dda9592fcd6c1e03d1c9c8c803b2780ceae5 -->
+<!-- api-docs:begin module=core/data sha=3f22a3376add933582d62dda060c8ae850b8d4b8 -->
 ## API reference
 
-_Generated from `core/data` at tree `c9b9dda9592f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `3f22a3376add` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1727,6 +1727,31 @@ Work captured with no connectivity, and the queue the sync screen drains. Enqueu
 - `suspend fun discardLoanRepayment(loanId: Int)` — Drops a queued loan repayment.
   _…more members; read the file._
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/teller/CashierRepository.kt`
+
+```kotlin
+interface CashierRepository
+```
+Offline-first read access to a loan officer's cashier assignment, summary, and transactions (MIFOSAC-346).
+
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:66</code></summary>
+
+```kotlin
+    sessionRepository: SessionRepository,
+    private val dashboardRepository: DashboardRepository,
+    private val cashierRepository: CashierRepository,
+    private val todayProvider: () -> LocalDate = {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    },
+) : BaseViewModel<CashierSummaryUiState, CashierSummaryEvent, CashierSummaryAction>(
+```
+
+</details>
+
+- `fun cashierAssignmentStream(` — Resolves the teller/cashier assignment linked to `staffId`, or null inside the result when none exists.
+- `fun summaryAndTransactionsStream(` — Streams cash-in, cash-out, net balance summary and transactions for a cashier.
+- `fun transactionsStream(` — Streams transactions for a cashier.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/testing/ExperimentalDataTestingApi.kt`
 
 ```kotlin
@@ -1786,6 +1811,27 @@ Records sign-outs (the clearLocalData flag of each) and password changes; sign-i
     private val officer = User(username = "fieldofficer", userId = 7, isAuthenticated = true)
 
     // As the gateway stores this officer: upper-case (device-found 2026-12-09: "Welcome back, IRVING").
+```
+
+</details>
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/testing/FakeCashierRepository.kt`
+
+```kotlin
+class FakeCashierRepository(
+```
+In-memory `CashierRepository` for ViewModel tests.
+
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:122</code></summary>
+
+```kotlin
+        user: User = User(userId = 5, username = "asha", isAuthenticated = true, staffId = 42),
+        dashboardUser: DashboardUser = DashboardUser(id = 5, staffId = null),
+        cashierRepository: FakeCashierRepository = FakeCashierRepository(
+            assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
+            summary = ScreenState.Content(sampleSummary),
+        ),
+    ) = CashierSummaryViewModel(
 ```
 
 </details>
@@ -2617,5 +2663,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_107 type(s), 245 function(s)/property(ies); 352 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
+_109 type(s), 248 function(s)/property(ies); 357 carry KDoc at source; 2 authored example(s); 104 live call site(s)._
 <!-- api-docs:end -->

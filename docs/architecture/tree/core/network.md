@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_NETWORK.md`
-> **Measured:** 117 Kotlin files, 21 test files
+> **Measured:** 118 Kotlin files, 21 test files
 
 ## Codegen contracts owned here
 
@@ -14,7 +14,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 123 more
+`AbstractMapper`, `AppAccessPoints`, `AppMultiUrlConfigProvider`, `AppServerConfig`, `AppUrlTypes`, `AppUserDto`, `AuthApi`, `BatchRequestDto`, `BatchResponseDto`, `BundledInstanceConfigLoader`, `BusinessDateDto`, `CenterApi`, `CenterMapper`, `ChargeApi`  …and 124 more
 
 <!-- scaffold:end -->
 
@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=b55a8156029c73a116c36a7c3578196c91570bf3 -->
+<!-- api-docs:begin module=core/network sha=138a408c162a11b8a7e5881f36c152c3c7466433 -->
 ## API reference
 
-_Generated from `core/network` at tree `b55a8156029c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `138a408c162a` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -2648,7 +2648,33 @@ data class ScorecardPayload
 ```
 Created by Nasim Banu on 28,January,2016.
 
+### `core/network/src/commonMain/kotlin/kpt/core/network/mifos/teller/api/TellerApi.kt`
+
+```kotlin
+interface TellerApi
+```
+Fineract Teller & Cashier API (`GET /v1/tellers/...`, MIFOSAC-346).
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/teller/TellerStore.kt:37</code></summary>
+
+```kotlin
+@CacheKey(fn = "forStaff", key = "cashierAssignment:{staffId}", params = ["staffId:Long"])
+fun provideCashierAssignmentStore(
+    tellerApi: TellerApi,
+    cache: ApiResponseCacheDao,
+): Store<Long, CashierAssignmentResult> = cachedRead(
+    dao = cache,
+    keyOf = { staffId -> AppCacheKeys.CashierAssignment.forStaff(staffId) },
+```
+
+</details>
+
+- `suspend fun getTellers(): List<Teller>` — Lists tellers visible to the signed-in user.
+- `suspend fun getCashiers(` — Lists cashiers assigned to `tellerId`.
+- `suspend fun getCashierSummaryAndTransactions(` — Retrieves cashier cash-in, cash-out, net balance summary and transactions.
+- `suspend fun getCashierTransactions(` — Retrieves transactions for a cashier.
+
 ---
 
-_134 type(s), 204 function(s)/property(ies); 316 carry KDoc at source; 2 authored example(s); 101 live call site(s)._
+_135 type(s), 208 function(s)/property(ies); 321 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
 <!-- api-docs:end -->

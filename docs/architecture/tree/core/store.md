@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 106 Kotlin files, 15 test files
+> **Measured:** 109 Kotlin files, 16 test files
 
 ## Codegen contracts owned here
 
@@ -15,7 +15,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`, `ForkScreenStateDefaults`  …and 42 more
+`CashierSummaryKey`, `CenterCollectionSheetKey`, `ChargeItemKey`, `ChargeKey`, `ClientCountKey`, `CollectionSheetKey`, `DataTableDataKey`, `DocumentContentKey`, `DocumentItemKey`, `DocumentKey`, `DueTodayKey`, `ErrorMessageOverrides`, `FixedDepositProductTemplateKey`, `ForkErrorMapper`  …and 44 more
 
 <!-- scaffold:end -->
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=dea2f12076dd10ec0b8c358d4a8b53a9b54f3739 -->
+<!-- api-docs:begin module=core/store sha=71c639b2bbcf4ab2a2e11968804e498ed4762467 -->
 ## API reference
 
-_Generated from `core/store` at tree `dea2f12076dd` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `71c639b2bbcf` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
@@ -2645,7 +2645,44 @@ fun provideSurveyStore(
 ```
 Surveys — READ-CACHE (`createStore`). Survey definitions are server-authoritative reference data that a field officer must be able to OPEN offline, since surveys are administered in the field where connectivity is the exception.
 
+### `core/store/src/commonMain/kotlin/kpt/core/store/teller/CashierSummaryKey.kt`
+
+```kotlin
+data class CashierSummaryKey(
+```
+Addresses one cashier summary/transactions read.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/teller/impl/CashierRepositoryImpl.kt:33</code></summary>
+
+```kotlin
+    private val assignmentStore: Store<Long, CashierAssignmentResult>,
+    @FromStore(AppStoreIds.CashierSummaryAndTransactions)
+    private val summaryStore: Store<CashierSummaryKey, CashierTransactionsWithSummary>,
+    @FromStore(AppStoreIds.CashierTransactions)
+    private val transactionsStore: Store<CashierSummaryKey, List<CashierTransaction>>,
+) : CashierRepository {
+```
+
+</details>
+
+### `core/store/src/commonMain/kotlin/kpt/core/store/teller/TellerStore.kt`
+
+```kotlin
+fun provideCashierAssignmentStore(
+```
+Resolves the teller + cashier linked to a staff member (`staffId` from sign-in).
+
+```kotlin
+fun provideCashierSummaryAndTransactionsStore(
+```
+Store reading cashier cash-in, cash-out, net balance summary and transactions.
+
+```kotlin
+fun provideCashierTransactionsStore(
+```
+Store reading cashier transactions list.
+
 ---
 
-_53 type(s), 305 function(s)/property(ies); 330 carry KDoc at source; 4 authored example(s); 44 live call site(s)._
+_54 type(s), 308 function(s)/property(ies); 334 carry KDoc at source; 4 authored example(s); 45 live call site(s)._
 <!-- api-docs:end -->

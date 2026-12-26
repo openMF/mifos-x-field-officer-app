@@ -1,7 +1,7 @@
 # `feature/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1195 tracked files — 592× `.kt`, 285× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
+> **Measured:** 1200 tracked files — 595× `.kt`, 287× `.png`, 215× `.xml`, 45× `.md`, 25× `.kts`
 
 ## Shape
 
@@ -21,10 +21,10 @@
 | `feature/notification/` | 34 |
 | `feature/applock/` | 33 |
 | `feature/pathtracking/` | 33 |
+| `feature/report/` | 33 |
 | `feature/groups/` | 32 |
 | `feature/charge/` | 31 |
 | `feature/note/` | 30 |
-| `feature/report/` | 28 |
 | `feature/signin/` | 28 |
 | `feature/checkerinbox/` | 19 |
 | `feature/datatable/` | 18 |
@@ -58,7 +58,7 @@
 | `feature:onboarding` | 26 Kotlin files — [guide](feature/onboarding.md) |
 | `feature:pathtracking` | 7 Kotlin files — [guide](feature/pathtracking.md) |
 | `feature:profile` | 14 Kotlin files — [guide](feature/profile.md) |
-| `feature:report` | 18 Kotlin files — [guide](feature/report.md) |
+| `feature:report` | 21 Kotlin files — [guide](feature/report.md) |
 | `feature:savings` | 29 Kotlin files — [guide](feature/savings.md) |
 | `feature:searchrecord` | 8 Kotlin files — [guide](feature/searchrecord.md) |
 | `feature:settings` | 41 Kotlin files — [guide](feature/settings.md) |
@@ -87,7 +87,7 @@
 | `feature/onboarding/` | 92 | [onboarding](feature/onboarding.md) |
 | `feature/pathtracking/` | 33 | [pathtracking](feature/pathtracking.md) |
 | `feature/profile/` | 49 | [profile](feature/profile.md) |
-| `feature/report/` | 28 | [report](feature/report.md) |
+| `feature/report/` | 33 | [report](feature/report.md) |
 | `feature/savings/` | 43 | [savings](feature/savings.md) |
 | `feature/searchrecord/` | 17 | [searchrecord](feature/searchrecord.md) |
 | `feature/settings/` | 94 | [settings](feature/settings.md) |

@@ -40,4 +40,23 @@
     <string name="feature_report_ok">OK</string>
     <!-- D4 shell (MIFOSAC-860): the navigation tab label. -->
     <string name="feature_report_tab">Reports</string>
+
+    <!-- Cashier Transactions & Summary (MIFOSAC-346). -->
+    <string name="feature_report_cashier_summary">Cashier Summary</string>
+    <string name="feature_report_cashier_summary_subtitle">Cash in, cash out, and net balance</string>
+    <string name="feature_report_cashier_today">Today</string>
+    <string name="feature_report_cashier_last_7_days">7 days</string>
+    <string name="feature_report_cashier_last_30_days">30 days</string>
+    <string name="feature_report_cashier_all_dates">All</string>
+    <string name="feature_report_cashier_from_date">From</string>
+    <string name="feature_report_cashier_to_date">To</string>
+    <string name="feature_report_cashier_money_in">Money in</string>
+    <string name="feature_report_cashier_money_out">Money out</string>
+    <string name="feature_report_cashier_net_balance">Net balance</string>
+    <string name="feature_report_cashier_transactions_heading">Transactions (%1$d)</string>
+    <string name="feature_report_cashier_no_transactions">No cashier transactions in this date range.</string>
+    <string name="feature_report_cashier_not_configured">You are not set up as a cashier. Ask your branch administrator to assign your staff account to a teller.</string>
+    <string name="feature_report_cashier_unknown_type">Transaction</string>
+    <string name="feature_report_cashier_partial_history">Showing partial transaction history; server limit reached.</string>
+    <string name="feature_report_cashier_partial_totals">Totals for this date range are incomplete because transaction history is partial.</string>
 </resources>

@@ -9,8 +9,10 @@
  */
 package kpt.feature.report.di
 
+import kpt.feature.report.ui.cashier.CashierSummaryViewModel
 import kpt.feature.report.ui.list.ReportListViewModel
 import kpt.feature.report.ui.run.ReportRunViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -18,4 +20,5 @@ import org.koin.dsl.module
 val ReportModule = module {
     viewModelOf(::ReportListViewModel)
     viewModelOf(::ReportRunViewModel)
+    viewModel { CashierSummaryViewModel(get(), get(), get()) }
 }

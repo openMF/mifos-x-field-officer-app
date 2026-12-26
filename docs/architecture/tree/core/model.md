@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_MODEL.md`
-> **Measured:** 453 Kotlin files, 12 test files
+> **Measured:** 455 Kotlin files, 13 test files
 
 ## Principal types
 
-`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 398 more
+`Access`, `Account`, `AccountChart`, `AccountLinkingOptions`, `AccountOption`, `AccountOptions`, `AccountTransferRequest`, `AccountTransferTemplate`, `AccountTypeOption`, `AccountingRule`, `ActivatePayload`, `ActualDisbursementDate`, `Address`, `AddressConfiguration`  …and 410 more
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/model sha=a7186db04530565249e101fc39c2f091c824dc32 -->
+<!-- api-docs:begin module=core/model sha=2ab6f18643071d7a919b6a230be5dcb7303ea251 -->
 ## API reference
 
-_Generated from `core/model` at tree `a7186db04530` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/model` at tree `2ab6f1864307` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/model/src/commonMain/kotlin/kpt/core/model/access/Access.kt`
@@ -5870,7 +5870,7 @@ data class DataRow(
 ```
 Created by Tarun on 03-08-17.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:81</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:88</code></summary>
 
 ```kotlin
         .map { ColumnHeader(columnName = it) },
@@ -5920,7 +5920,7 @@ data class ClientReportTypeItem(
 ```
 Created by Tarun on 03-08-17.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:33</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:40</code></summary>
 
 ```kotlin
 // i18n:skip — preview fixtures
@@ -9033,7 +9033,7 @@ data class ReportParameter(
 ```
 One input a report asks for, from Fineract's `FullParameterList` (`stretchy_parameter`). `name` is the parameter's own report (`runreports/{name}` lists its options); `variable` is what the report SQL substitutes — sent as `R_{variable}`.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:57</code></summary>
 
 ```kotlin
 // i18n:skip — preview fixtures
@@ -9052,7 +9052,7 @@ enum class ReportParameterType
 ```
 Kind of a report parameter.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:50</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:57</code></summary>
 
 ```kotlin
 // i18n:skip — preview fixtures
@@ -9071,7 +9071,7 @@ data class ReportOption(val id: String, val label: String)
 ```
 A choosable value of a SELECT parameter: what is sent, and what the officer sees.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:65</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:72</code></summary>
 
 ```kotlin
 // i18n:skip — preview fixtures
@@ -10017,6 +10017,178 @@ interface SurveyRepository {
 
 </details>
 
+### `core/model/src/commonMain/kotlin/kpt/core/model/teller/CashierModels.kt`
+
+```kotlin
+data class Teller(
+```
+A Fineract teller returned by `GET /v1/tellers`.
+
+<details><summary>Used in the template — <code>feature/client/src/commonTest/kotlin/kpt/feature/client/createnew/CreateNewClientPrefillTest.kt:60</code></summary>
+
+```kotlin
+        staffOptions = listOf(
+            StaffOptions(id = 2, displayName = "Mifos Bank 1, Field Officer"),
+            StaffOptions(id = 3, displayName = "Mifos Bank 1, Teller"),
+        ),
+    )
+
+    private fun viewModel(user: User) = CreateNewClientViewModel(
+```
+
+</details>
+
+```kotlin
+data class TellerCashiersResponse(
+```
+Response of `GET /v1/tellers/{tellerId}/cashiers`.
+
+<details><summary>Used in the template — <code>core/network/src/commonMain/kotlin/kpt/core/network/mifos/teller/api/TellerApi.kt:32</code></summary>
+
+```kotlin
+    suspend fun getCashiers(
+        @Path("tellerId") tellerId: Long,
+    ): TellerCashiersResponse
+
+    /** Retrieves cashier cash-in, cash-out, net balance summary and transactions. */
+    @GET("tellers/{tellerId}/cashiers/{cashierId}/summaryandtransactions")
+    suspend fun getCashierSummaryAndTransactions(
+```
+
+</details>
+
+```kotlin
+data class Cashier(
+```
+A cashier assignment under a teller, linked to a staff member via `staffId`.
+
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/navigation/ReportNavigation.kt:44</code></summary>
+
+```kotlin
+fun NavGraphBuilder.reportDestinations(navController: NavController) {
+    composableWithPushTransitions<ReportListRoute> {
+        val openCashier = if (isAllowed(AppFeature.TELLER, UserAction.READ)) {
+            { navController.navigateToCashierSummary() }
+        } else {
+            null
+        }
+```
+
+</details>
+
+```kotlin
+data class CashierAssignment(
+```
+Resolved teller/cashier link for a signed-in loan officer.
+
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:267</code></summary>
+
+```kotlin
+    data object NotCashier : RawCashierData
+    data class Loaded(
+        val assignment: CashierAssignment,
+        val summary: CashierTransactionsWithSummary,
+    ) : RawCashierData
+}
+```
+
+</details>
+
+```kotlin
+data class CashierAssignmentResult(
+```
+Non-null wrapper for Store5 caching when a staff member may not be assigned as a cashier.
+
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:123</code></summary>
+
+```kotlin
+        dashboardUser: DashboardUser = DashboardUser(id = 5, staffId = null),
+        cashierRepository: FakeCashierRepository = FakeCashierRepository(
+            assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
+            summary = ScreenState.Content(sampleSummary),
+        ),
+    ) = CashierSummaryViewModel(
+        sessionRepository = FakeSessionRepository(user),
+```
+
+</details>
+
+```kotlin
+data class CashierTxnType(
+```
+Fineract cashier transaction type (`101` Allocate, `102` Settle, `103` Cash In, `104` Cash Out).
+
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:98</code></summary>
+
+```kotlin
+    CashierTransaction(
+        id = 101,
+        txnType = CashierTxnType(id = CashierTxnType.INWARD_CASH_ID, value = "Cash In"),
+        txnAmount = 2500.0,
+        txnDate = "2026-10-24",
+        txnNote = "Loan repayment #000000011",
+        currencyCode = "USD",
+```
+
+</details>
+
+```kotlin
+data class CashierTransaction(
+```
+One transaction row from Fineract's cashier transactions endpoints.
+
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/ReportPreviews.kt:96</code></summary>
+
+```kotlin
+// i18n:skip — preview fixtures
+private val previewCashierTransactions = listOf(
+    CashierTransaction(
+        id = 101,
+        txnType = CashierTxnType(id = CashierTxnType.INWARD_CASH_ID, value = "Cash In"),
+        txnAmount = 2500.0,
+        txnDate = "2026-10-24",
+```
+
+</details>
+
+```kotlin
+data class CashierTransactionsWithSummary(
+```
+Response of `GET /v1/tellers/{tellerId}/cashiers/{cashierId}/summaryandtransactions`. `cashierTransactions` decodes both Fineract's paged object (`{ pageItems: `...` }`) and legacy bare array (``...``) shapes.
+
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:268</code></summary>
+
+```kotlin
+    data class Loaded(
+        val assignment: CashierAssignment,
+        val summary: CashierTransactionsWithSummary,
+    ) : RawCashierData
+}
+
+/** Quick date range presets shown above the From / To pickers. */
+```
+
+</details>
+
+```kotlin
+data class CashierTransactionPage(
+```
+Response wrapper for `GET /v1/tellers/{tellerId}/cashiers/{cashierId}/transactions`. Accepts both Fineract's `Page<CashierTransactionData>` object (`pageItems`) and a raw JSON array.
+
+<details><summary>Used in the template — <code>core/model/src/commonTest/kotlin/kpt/core/model/teller/CashierModelsTest.kt:102</code></summary>
+
+```kotlin
+        val arrayWire = """[{"id":2,"txnAmount":75.0,"txnDate":[2026,5,4]}]"""
+
+        val paged = json.decodeFromString<CashierTransactionPage>(pagedWire)
+        val array = json.decodeFromString<CashierTransactionPage>(arrayWire)
+
+        assertEquals(1, paged.transactions.size)
+        assertEquals("2026-05-03", paged.transactions.single().txnDate)
+```
+
+</details>
+
 ### `core/model/src/commonMain/kotlin/kpt/core/model/user/AuthState.kt`
 
 ```kotlin
@@ -10338,5 +10510,5 @@ The instance whose config is exactly `config`, or null for a custom server.
 
 ---
 
-_504 type(s), 68 function(s)/property(ies); 550 carry KDoc at source; 2 authored example(s); 491 live call site(s)._
+_513 type(s), 68 function(s)/property(ies); 559 carry KDoc at source; 2 authored example(s); 500 live call site(s)._
 <!-- api-docs:end -->
