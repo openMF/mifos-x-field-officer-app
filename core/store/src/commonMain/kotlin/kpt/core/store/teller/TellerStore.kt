@@ -90,70 +90,7 @@ fun provideCashierSummaryAndTransactionsStore(
     fetch = { key ->
         val cacheKey = AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment())
         try {
-            var activeCurrency = key.currencyCode?.takeIf(String::isNotBlank)
-            var initial = tellerApi.getCashierSummaryAndTransactions(
-                tellerId = key.tellerId,
-                cashierId = key.cashierId,
-                currencyCode = activeCurrency,
-                offset = 0,
-                limit = SUMMARY_PAGE_LIMIT,
-            )
-            if (activeCurrency == null && initial.isEffectivelyEmpty()) {
-                val probe = tellerApi.getCashierTransactions(
-                    tellerId = key.tellerId,
-                    cashierId = key.cashierId,
-                    currencyCode = null,
-                    offset = 0,
-                    limit = SUMMARY_PAGE_LIMIT,
-                )
-                val discoveredCurrency = probe.transactions
-                    .firstNotNullOfOrNull { it.currencyCode?.takeIf(String::isNotBlank) }
-                if (discoveredCurrency != null) {
-                    activeCurrency = discoveredCurrency
-                    initial = tellerApi.getCashierSummaryAndTransactions(
-                        tellerId = key.tellerId,
-                        cashierId = key.cashierId,
-                        currencyCode = activeCurrency,
-                        offset = 0,
-                        limit = SUMMARY_PAGE_LIMIT,
-                    )
-                }
-            }
-            if (initial.cashierTransactions.size < SUMMARY_PAGE_LIMIT) {
-                initial
-            } else {
-                val allTransactions = initial.cashierTransactions.toMutableList()
-                val seenIds = allTransactions.mapTo(HashSet()) { it.id }
-                var pages = 1
-                var partial = false
-                while (pages < MAX_SUMMARY_PAGES) {
-                    val page = tellerApi.getCashierTransactions(
-                        tellerId = key.tellerId,
-                        cashierId = key.cashierId,
-                        currencyCode = activeCurrency,
-                        offset = allTransactions.size,
-                        limit = SUMMARY_PAGE_LIMIT,
-                    )
-                    if (page.transactions.isEmpty()) break
-                    for (txn in page.transactions) {
-                        if (seenIds.add(txn.id)) {
-                            allTransactions += txn
-                        }
-                    }
-                    pages++
-                    val total = page.totalFilteredRecords
-                    val reachedEnd = (total != null && allTransactions.size >= total) ||
-                        page.transactions.size < SUMMARY_PAGE_LIMIT
-                    if (reachedEnd) break
-                    if (pages == MAX_SUMMARY_PAGES) {
-                        partial = true
-                    }
-                }
-                initial.copy(
-                    cashierTransactions = allTransactions,
-                    isTransactionHistoryPartial = partial,
-                )
-            }
+            fetchSummaryWithPages(tellerApi = tellerApi, key = key)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
@@ -192,6 +129,91 @@ fun provideCashierTransactionsStore(
         }
     },
 )
+
+private suspend fun fetchSummaryWithPages(
+    tellerApi: TellerApi,
+    key: CashierSummaryKey,
+): CashierTransactionsWithSummary {
+    val (activeCurrency, initial) = resolveInitialSummary(tellerApi, key)
+    if (initial.cashierTransactions.size < SUMMARY_PAGE_LIMIT) {
+        return initial
+    }
+    return fetchRemainingPages(tellerApi, key, activeCurrency, initial)
+}
+
+private suspend fun resolveInitialSummary(
+    tellerApi: TellerApi,
+    key: CashierSummaryKey,
+): Pair<String?, CashierTransactionsWithSummary> {
+    val requestedCurrency = key.currencyCode?.takeIf(String::isNotBlank)
+    val initial = tellerApi.getCashierSummaryAndTransactions(
+        tellerId = key.tellerId,
+        cashierId = key.cashierId,
+        currencyCode = requestedCurrency,
+        offset = 0,
+        limit = SUMMARY_PAGE_LIMIT,
+    )
+    if (requestedCurrency != null || !initial.isEffectivelyEmpty()) {
+        return requestedCurrency to initial
+    }
+    val probe = tellerApi.getCashierTransactions(
+        tellerId = key.tellerId,
+        cashierId = key.cashierId,
+        currencyCode = null,
+        offset = 0,
+        limit = SUMMARY_PAGE_LIMIT,
+    )
+    val discoveredCurrency = probe.transactions
+        .firstNotNullOfOrNull { it.currencyCode?.takeIf(String::isNotBlank) }
+        ?: return null to initial
+    val reloaded = tellerApi.getCashierSummaryAndTransactions(
+        tellerId = key.tellerId,
+        cashierId = key.cashierId,
+        currencyCode = discoveredCurrency,
+        offset = 0,
+        limit = SUMMARY_PAGE_LIMIT,
+    )
+    return discoveredCurrency to reloaded
+}
+
+private suspend fun fetchRemainingPages(
+    tellerApi: TellerApi,
+    key: CashierSummaryKey,
+    currencyCode: String?,
+    initial: CashierTransactionsWithSummary,
+): CashierTransactionsWithSummary {
+    val allTransactions = initial.cashierTransactions.toMutableList()
+    val seenIds = allTransactions.mapTo(HashSet()) { it.id }
+    var pages = 1
+    var partial = false
+    while (pages < MAX_SUMMARY_PAGES) {
+        val page = tellerApi.getCashierTransactions(
+            tellerId = key.tellerId,
+            cashierId = key.cashierId,
+            currencyCode = currencyCode,
+            offset = allTransactions.size,
+            limit = SUMMARY_PAGE_LIMIT,
+        )
+        if (page.transactions.isEmpty()) break
+        for (txn in page.transactions) {
+            if (seenIds.add(txn.id)) {
+                allTransactions += txn
+            }
+        }
+        pages++
+        val total = page.totalFilteredRecords
+        val reachedEnd = (total != null && allTransactions.size >= total) ||
+            page.transactions.size < SUMMARY_PAGE_LIMIT
+        if (reachedEnd) break
+        if (pages == MAX_SUMMARY_PAGES) {
+            partial = true
+        }
+    }
+    return initial.copy(
+        cashierTransactions = allTransactions,
+        isTransactionHistoryPartial = partial,
+    )
+}
 
 private fun CashierTransactionsWithSummary.isEffectivelyEmpty(): Boolean =
     cashierTransactions.isEmpty() &&

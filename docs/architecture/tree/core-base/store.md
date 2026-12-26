@@ -257,16 +257,16 @@ enum class FreshnessBand
 ```
 Pure time-relative staleness band for cached data — independent of network state. Computed by `FreshnessBands.bandFor` from `(now, lastSyncedAt, ttl, lastError)` alone.
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/freshness/FreshnessBands.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:325</code></summary>
 
 ```kotlin
-        ttl: Duration,
-        lastError: Throwable?,
-    ): FreshnessBand = when {
-        lastError != null -> FreshnessBand.VeryStale
-        lastSyncedAt == null -> FreshnessBand.Initial
-        else -> {
-            val age = now - lastSyncedAt
+
+        freshnessFlow.value = FreshnessSignal.initial().copy(
+            band = FreshnessBand.VeryStale,
+            lastError = RuntimeException("HTTP 403 Forbidden"),
+        )
+        runCurrent()
+        assertIs<ScreenState.Error>(vm.screenState.value)
 ```
 
 </details>

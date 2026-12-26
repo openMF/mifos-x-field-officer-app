@@ -2655,7 +2655,7 @@ interface TellerApi
 ```
 Fineract Teller & Cashier API (`GET /v1/tellers/...`, MIFOSAC-346).
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/teller/TellerStore.kt:34</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/teller/TellerStore.kt:36</code></summary>
 
 ```kotlin
 @CacheKey(fn = "forStaff", key = "cashierAssignment:{staffId}", params = ["staffId:Long"])

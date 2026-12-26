@@ -99,12 +99,19 @@ private class InMemoryApiResponseCacheDao : ApiResponseCacheDao {
     override fun observe(cacheKey: String): Flow<ApiResponseCacheEntity?> =
         entries.map { it[cacheKey] }
 
+    override fun observeByPrefix(prefix: String): Flow<List<ApiResponseCacheEntity>> =
+        entries.map { map -> map.values.filter { it.cacheKey.startsWith(prefix) } }
+
     override suspend fun save(cacheKey: String, payload: String, fetchedAtMs: Long) {
         entries.value = entries.value + (cacheKey to ApiResponseCacheEntity(cacheKey, payload, fetchedAtMs))
     }
 
     override suspend fun delete(cacheKey: String) {
         entries.value = entries.value - cacheKey
+    }
+
+    override suspend fun deleteByPrefix(prefix: String) {
+        entries.value = entries.value.filterKeys { !it.startsWith(prefix) }
     }
 
     override suspend fun deleteAll() {
