@@ -42,7 +42,7 @@ internal class CashierRepositoryImpl(
         key = staffId,
         cacheKey = AppCacheKeys.CashierAssignment.forStaff(staffId),
         scope = scope,
-        fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+        fetchPolicy = FetchPolicy.NETWORK_ONLY,
         ttl = AppStoreRegistry.Ttl.CASHIER_ASSIGNMENT,
     )
 
@@ -57,7 +57,7 @@ internal class CashierRepositoryImpl(
             key = key,
             cacheKey = AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment()),
             scope = scope,
-            fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+            fetchPolicy = FetchPolicy.NETWORK_ONLY,
             ttl = AppStoreRegistry.Ttl.CASHIER_SUMMARY_AND_TRANSACTIONS,
         )
     }
@@ -73,7 +73,7 @@ internal class CashierRepositoryImpl(
             key = key,
             cacheKey = AppCacheKeys.CashierTransactions.forCashier(key.toCacheSegment()),
             scope = scope,
-            fetchPolicy = FetchPolicy.NETWORK_WITH_CACHE,
+            fetchPolicy = FetchPolicy.NETWORK_ONLY,
             ttl = AppStoreRegistry.Ttl.CASHIER_TRANSACTIONS,
         )
     }

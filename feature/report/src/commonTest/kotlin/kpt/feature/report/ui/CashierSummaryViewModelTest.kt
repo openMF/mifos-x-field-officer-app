@@ -30,6 +30,7 @@ import kpt.core.base.store.screen.ExperimentalScreenDataStreamTestingApi
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.dataOrNull
+import kpt.core.base.store.screen.screenDataStreamForTesting
 import kpt.core.data.testing.ExperimentalDataTestingApi
 import kpt.core.data.testing.FakeCashierRepository
 import kpt.core.data.testing.FakeDashboardRepository
@@ -314,10 +315,9 @@ class CashierSummaryViewModelTest {
                 cashierId: Long,
                 currencyCode: String?,
                 scope: CoroutineScope,
-            ): ScreenDataStream<CashierTransactionsWithSummary> = ScreenDataStream(
+            ): ScreenDataStream<CashierTransactionsWithSummary> = screenDataStreamForTesting(
                 state = delegate.summaryState,
                 freshness = freshnessFlow,
-                refreshTrigger = MutableSharedFlow(extraBufferCapacity = 1),
             )
         }
         val vm = CashierSummaryViewModel(

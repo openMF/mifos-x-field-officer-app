@@ -28,6 +28,7 @@ import org.mobilenativefoundation.store.store5.StoreReadRequest
 import org.mobilenativefoundation.store.store5.StoreReadResponse
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class TellerStoreTest {
 
@@ -115,6 +116,7 @@ class TellerStoreTest {
             txnDate = "2026-12-26",
             currencyCode = "USD",
         )
+        val requestedOffsets = mutableListOf<Int?>()
         val fakeApi = object : TellerApi {
             override suspend fun getTellers(): List<Teller> = emptyList()
             override suspend fun getCashiers(tellerId: Long): TellerCashiersResponse = TellerCashiersResponse()
@@ -141,10 +143,17 @@ class TellerStoreTest {
                 limit: Int?,
                 orderBy: String?,
                 sortOrder: String?,
-            ): CashierTransactionPage = CashierTransactionPage(
-                transactions = listOf(duplicateFromSavings, distinctLoanSharingId),
-                totalFilteredRecords = 201,
-            )
+            ): CashierTransactionPage {
+                requestedOffsets += offset
+                val rows = when (offset) {
+                    200 -> listOf(duplicateFromSavings, distinctLoanSharingId)
+                    else -> emptyList()
+                }
+                return CashierTransactionPage(
+                    transactions = rows,
+                    totalFilteredRecords = 202,
+                )
+            }
         }
 
         val store = provideCashierSummaryAndTransactionsStore(fakeApi, InMemoryApiResponseCacheDao())
@@ -154,6 +163,8 @@ class TellerStoreTest {
             .first()
             .value
 
+        assertEquals(listOf<Int?>(200), requestedOffsets)
+        assertFalse(loaded.isTransactionHistoryPartial)
         assertEquals(201, loaded.cashierTransactions.size)
         assertEquals(distinctLoanSharingId, loaded.cashierTransactions.last())
     }

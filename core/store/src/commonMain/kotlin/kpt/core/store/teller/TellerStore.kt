@@ -192,6 +192,7 @@ private suspend fun fetchRemainingPages(
 ): CashierTransactionsWithSummary {
     val allTransactions = initial.cashierTransactions.toMutableList()
     val seenKeys = allTransactions.mapTo(HashSet()) { it.dedupKey() }
+    var consumedRows = initial.cashierTransactions.size
     var pages = 1
     var partial = false
     var hasMore = true
@@ -200,21 +201,22 @@ private suspend fun fetchRemainingPages(
             tellerId = key.tellerId,
             cashierId = key.cashierId,
             currencyCode = currencyCode,
-            offset = allTransactions.size,
+            offset = consumedRows,
             limit = SUMMARY_PAGE_LIMIT,
         )
         if (page.transactions.isEmpty()) {
             val total = page.totalFilteredRecords
-            if (total != null && allTransactions.size < total) {
+            if (total != null && consumedRows < total) {
                 partial = true
             }
             hasMore = false
         } else {
+            consumedRows += page.transactions.size
             page.transactions.filterTo(allTransactions) { seenKeys.add(it.dedupKey()) }
             pages++
             val total = page.totalFilteredRecords
             val reachedEnd = if (total != null) {
-                allTransactions.size >= total
+                consumedRows >= total
             } else {
                 page.transactions.size < SUMMARY_PAGE_LIMIT
             }
