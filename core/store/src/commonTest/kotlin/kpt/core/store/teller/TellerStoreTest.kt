@@ -11,6 +11,8 @@ package kpt.core.store.teller
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kpt.core.database.cache.dao.ApiResponseCacheDao
@@ -79,17 +81,15 @@ class TellerStoreTest {
         }
 
         val store = provideCashierSummaryAndTransactionsStore(fakeApi, InMemoryApiResponseCacheDao())
-        var loaded: CashierTransactionsWithSummary? = null
-        store.stream(StoreReadRequest.fresh(CashierSummaryKey(tellerId = 1L, cashierId = 2L, currencyCode = null)))
-            .collect { response ->
-                if (response is StoreReadResponse.Data) {
-                    loaded = response.value
-                }
-            }
+        val loaded = store.stream(
+            StoreReadRequest.fresh(CashierSummaryKey(tellerId = 1L, cashierId = 2L, currencyCode = null)),
+        ).filterIsInstance<StoreReadResponse.Data<CashierTransactionsWithSummary>>()
+            .first()
+            .value
 
         assertEquals(listOf<String?>(null, "USD"), requestedCurrencies)
-        assertEquals(250.0, loaded?.netCash)
-        assertEquals(listOf(usdTxn), loaded?.cashierTransactions)
+        assertEquals(250.0, loaded.netCash)
+        assertEquals(listOf(usdTxn), loaded.cashierTransactions)
     }
 }
 

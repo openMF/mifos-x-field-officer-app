@@ -178,7 +178,10 @@ private fun CashierSummaryBody(
         item(key = "txn-heading") {
             Column(verticalArrangement = Arrangement.spacedBy(KptTheme.spacing.xs)) {
                 Text(
-                    text = stringResource(Res.string.feature_report_cashier_transactions_heading, data.transactions.size),
+                    text = stringResource(
+                        Res.string.feature_report_cashier_transactions_heading,
+                        data.transactions.size,
+                    ),
                     style = KptTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
