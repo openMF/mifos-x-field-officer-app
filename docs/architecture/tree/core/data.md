@@ -1740,10 +1740,10 @@ Offline-first read access to a loan officer's cashier assignment, summary, and t
     sessionRepository: SessionRepository,
     private val dashboardRepository: DashboardRepository,
     private val cashierRepository: CashierRepository,
-    todayProvider: () -> LocalDate = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date },
+    private val todayProvider: () -> LocalDate = {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    },
 ) : BaseViewModel<CashierSummaryUiState, CashierSummaryEvent, CashierSummaryAction>(
-    initialState = CashierSummaryUiState.default(todayProvider()),
-) {
 ```
 
 </details>

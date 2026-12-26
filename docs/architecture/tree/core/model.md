@@ -10081,7 +10081,7 @@ data class CashierAssignment(
 ```
 Resolved teller/cashier link for a signed-in loan officer.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:209</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:236</code></summary>
 
 ```kotlin
     data object NotCashier : RawCashierData
@@ -10156,7 +10156,7 @@ data class CashierTransactionsWithSummary(
 ```
 Response of `GET /v1/tellers/{tellerId}/cashiers/{cashierId}/summaryandtransactions`. `cashierTransactions` decodes both Fineract's paged object (`{ pageItems: `...` }`) and legacy bare array (``...``) shapes.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:210</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:237</code></summary>
 
 ```kotlin
     data class Loaded(

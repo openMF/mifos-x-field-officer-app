@@ -9,11 +9,14 @@
  */
 package kpt.feature.report.ui
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -42,7 +45,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalDataTestingApi::class)
 class CashierSummaryViewModelTest {
@@ -199,5 +204,56 @@ class CashierSummaryViewModelTest {
         assertEquals("USD 1,234.56", formatCashAmount(1234.56, "USD"))
         assertEquals("USD -400.00", formatCashAmount(-400.0, "USD"))
         assertEquals("0.00", formatCashAmount(0.0, null))
+    }
+
+    @Test
+    fun cancelsSupersededStreamScopesWhenCollectionStopsAndResumes() = runTest(dispatcher) {
+        val delegate = FakeCashierRepository(
+            assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
+            summary = ScreenState.Content(sampleSummary),
+        )
+        val assignmentScopes = mutableListOf<CoroutineScope>()
+        val summaryScopes = mutableListOf<CoroutineScope>()
+        val trackingRepo = object : kpt.core.data.teller.CashierRepository by delegate {
+            override fun cashierAssignmentStream(staffId: Long, scope: CoroutineScope) =
+                delegate.cashierAssignmentStream(staffId, scope).also { assignmentScopes += scope }
+
+            override fun summaryAndTransactionsStream(
+                tellerId: Long,
+                cashierId: Long,
+                currencyCode: String?,
+                scope: CoroutineScope,
+            ) = delegate.summaryAndTransactionsStream(tellerId, cashierId, currencyCode, scope)
+                .also { summaryScopes += scope }
+        }
+        val vm = CashierSummaryViewModel(
+            sessionRepository = FakeSessionRepository(
+                User(userId = 5, username = "asha", isAuthenticated = true, staffId = 42),
+            ),
+            dashboardRepository = FakeDashboardRepository(user = DashboardUser(id = 5, staffId = null)),
+            cashierRepository = trackingRepo,
+            todayProvider = { fixedToday },
+        )
+
+        val firstJob = backgroundScope.launch { vm.screenState.collect {} }
+        runCurrent()
+        assertEquals(1, assignmentScopes.size)
+        assertEquals(1, summaryScopes.size)
+        assertTrue(assignmentScopes[0].isActive)
+        assertTrue(summaryScopes[0].isActive)
+
+        firstJob.cancel()
+        advanceTimeBy(5_001)
+        runCurrent()
+        assertFalse(assignmentScopes[0].isActive)
+        assertFalse(summaryScopes[0].isActive)
+
+        val secondJob = backgroundScope.launch { vm.screenState.collect {} }
+        runCurrent()
+        assertEquals(2, assignmentScopes.size)
+        assertEquals(2, summaryScopes.size)
+        assertTrue(assignmentScopes[1].isActive)
+        assertTrue(summaryScopes[1].isActive)
+        secondJob.cancel()
     }
 }

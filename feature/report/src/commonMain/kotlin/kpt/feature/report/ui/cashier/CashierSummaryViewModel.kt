@@ -10,15 +10,21 @@
 package kpt.feature.report.ui.cashier
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.job
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -61,6 +67,20 @@ internal class CashierSummaryViewModel(
     private val activeStreams = mutableListOf<ScreenDataStream<*>>()
 
     private fun <T> ScreenDataStream<T>.tracked(): ScreenDataStream<T> = also { activeStreams += it }
+
+    private inline fun <T> scopedStreamFlow(
+        crossinline create: (CoroutineScope) -> ScreenDataStream<T>,
+    ): Flow<ScreenState<T>> = flow {
+        val childJob = SupervisorJob(currentCoroutineContext().job)
+        val childScope = CoroutineScope(currentCoroutineContext() + childJob)
+        val stream = create(childScope).tracked()
+        try {
+            emitAll(stream.state)
+        } finally {
+            activeStreams.remove(stream)
+            childJob.cancel()
+        }
+    }
 
     private val sessionStream = sessionRepository.sessionStream(viewModelScope).tracked()
 
@@ -107,7 +127,9 @@ internal class CashierSummaryViewModel(
     private fun resolveStaffId(user: User): Flow<ScreenState<Long?>> = when {
         user.staffId != null -> flowOf(ScreenState.Content(user.staffId))
         user.userId == 0L -> flowOf(ScreenState.Content(null))
-        else -> dashboardRepository.userStream(user.userId, viewModelScope).tracked().state.map { state ->
+        else -> scopedStreamFlow { scope ->
+            dashboardRepository.userStream(user.userId, scope)
+        }.map { state ->
             when (state) {
                 is ScreenState.Content -> ScreenState.Content(
                     data = state.data.staffId,
@@ -120,8 +142,9 @@ internal class CashierSummaryViewModel(
     }
 
     private fun loadAssignmentAndSummary(staffId: Long): Flow<ScreenState<RawCashierData>> =
-        cashierRepository.cashierAssignmentStream(staffId, viewModelScope).tracked().state
-            .distinctUntilChangedBy { s -> if (s is ScreenState.Content) s.data.assignment else s::class }
+        scopedStreamFlow { scope ->
+            cashierRepository.cashierAssignmentStream(staffId, scope)
+        }.distinctUntilChangedBy { s -> if (s is ScreenState.Content) s.data.assignment else s::class }
             .flatMapLatest { assignmentState ->
                 when (assignmentState) {
                     is ScreenState.Content -> {
@@ -129,12 +152,14 @@ internal class CashierSummaryViewModel(
                         if (assignment == null) {
                             flowOf(ScreenState.Content(RawCashierData.NotCashier))
                         } else {
-                            cashierRepository.summaryAndTransactionsStream(
-                                tellerId = assignment.tellerId,
-                                cashierId = assignment.cashierId,
-                                currencyCode = null,
-                                scope = viewModelScope,
-                            ).tracked().state.map { summaryState ->
+                            scopedStreamFlow { scope ->
+                                cashierRepository.summaryAndTransactionsStream(
+                                    tellerId = assignment.tellerId,
+                                    cashierId = assignment.cashierId,
+                                    currencyCode = null,
+                                    scope = scope,
+                                )
+                            }.map { summaryState ->
                                 when (summaryState) {
                                     is ScreenState.Content -> ScreenState.Content(
                                         data = RawCashierData.Loaded(assignment, summaryState.data),
@@ -151,7 +176,7 @@ internal class CashierSummaryViewModel(
             }
 
     fun onRetry() {
-        activeStreams.forEach { it.retry() }
+        activeStreams.toList().forEach { it.retry() }
     }
 
     override fun handleAction(action: CashierSummaryAction) {
