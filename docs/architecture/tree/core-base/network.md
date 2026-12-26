@@ -653,9 +653,9 @@ Represents standardized error types for remote or network operations. This enum 
 <details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/ui/cashier/CashierSummaryViewModel.kt:104</code></summary>
 
 ```kotlin
-                    val activeError = latchedForbiddenError ?: err
-                    if (state is ScreenState.Content && activeError != null) {
-                        ScreenState.Error(error = activeError, isNetworkError = false)
+                    val activeForbidden = latchedForbiddenError
+                    if (state is ScreenState.Content && activeForbidden != null) {
+                        ScreenState.Error(error = activeForbidden, isNetworkError = false)
                     } else {
                         state
                     }
