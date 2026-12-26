@@ -10099,7 +10099,7 @@ data class CashierAssignmentResult(
 ```
 Non-null wrapper for Store5 caching when a staff member may not be assigned as a cashier.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:123</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:124</code></summary>
 
 ```kotlin
         dashboardUser: DashboardUser = DashboardUser(id = 5, staffId = null),

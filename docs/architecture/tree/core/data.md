@@ -1822,7 +1822,7 @@ class FakeCashierRepository(
 ```
 In-memory `CashierRepository` for ViewModel tests.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:122</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:123</code></summary>
 
 ```kotlin
         user: User = User(userId = 5, username = "asha", isAuthenticated = true, staffId = 42),
