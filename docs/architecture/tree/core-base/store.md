@@ -257,7 +257,7 @@ enum class FreshnessBand
 ```
 Pure time-relative staleness band for cached data — independent of network state. Computed by `FreshnessBands.bandFor` from `(now, lastSyncedAt, ttl, lastError)` alone.
 
-<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:310</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonTest/kotlin/kpt/feature/report/ui/CashierSummaryViewModelTest.kt:309</code></summary>
 
 ```kotlin
         val initialSync = Instant.fromEpochMilliseconds(1_000L)

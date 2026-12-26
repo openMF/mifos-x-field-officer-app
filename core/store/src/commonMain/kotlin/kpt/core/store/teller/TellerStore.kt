@@ -158,6 +158,8 @@ private suspend fun resolveInitialSummary(
         currencyCode = requestedCurrency,
         offset = 0,
         limit = SUMMARY_PAGE_LIMIT,
+        orderBy = ORDER_BY_ID,
+        sortOrder = SORT_ORDER_ASC,
     )
     var resolved: Pair<String?, CashierTransactionsWithSummary> = requestedCurrency to initial
     if (requestedCurrency == null && initial.isEffectivelyEmpty()) {
@@ -167,6 +169,8 @@ private suspend fun resolveInitialSummary(
             currencyCode = null,
             offset = 0,
             limit = SUMMARY_PAGE_LIMIT,
+            orderBy = ORDER_BY_ID,
+            sortOrder = SORT_ORDER_ASC,
         )
         val discoveredCurrency = probe.transactions
             .firstNotNullOfOrNull { it.currencyCode?.takeIf(String::isNotBlank) }
@@ -177,6 +181,8 @@ private suspend fun resolveInitialSummary(
                 currencyCode = discoveredCurrency,
                 offset = 0,
                 limit = SUMMARY_PAGE_LIMIT,
+                orderBy = ORDER_BY_ID,
+                sortOrder = SORT_ORDER_ASC,
             )
             resolved = discoveredCurrency to reloaded
         }
@@ -203,10 +209,12 @@ private suspend fun fetchRemainingPages(
             currencyCode = currencyCode,
             offset = consumedRows,
             limit = SUMMARY_PAGE_LIMIT,
+            orderBy = ORDER_BY_ID,
+            sortOrder = SORT_ORDER_ASC,
         )
         if (page.transactions.isEmpty()) {
             val total = page.totalFilteredRecords
-            if (total != null && consumedRows < total) {
+            if (total != null && allTransactions.size < total) {
                 partial = true
             }
             hasMore = false
@@ -221,6 +229,9 @@ private suspend fun fetchRemainingPages(
                 page.transactions.size < SUMMARY_PAGE_LIMIT
             }
             if (reachedEnd) {
+                if (total != null && allTransactions.size < total) {
+                    partial = true
+                }
                 hasMore = false
             } else if (pages == MAX_SUMMARY_PAGES) {
                 partial = true
@@ -250,3 +261,5 @@ private fun isPermissionRefusal(error: Throwable): Boolean =
 private const val HTTP_FORBIDDEN = 403
 private const val SUMMARY_PAGE_LIMIT = 200
 private const val MAX_SUMMARY_PAGES = 25
+private const val ORDER_BY_ID = "id"
+private const val SORT_ORDER_ASC = "ASC"

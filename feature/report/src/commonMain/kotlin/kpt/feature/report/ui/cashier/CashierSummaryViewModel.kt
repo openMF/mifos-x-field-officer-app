@@ -99,9 +99,9 @@ internal class CashierSummaryViewModel(
                         latchedForbiddenError = null
                         forbiddenSyncedAt = null
                     }
-                    val activeForbidden = latchedForbiddenError
-                    if (state is ScreenState.Content && activeForbidden != null) {
-                        ScreenState.Error(error = activeForbidden, isNetworkError = false)
+                    val activeError = latchedForbiddenError ?: err
+                    if (state is ScreenState.Content && activeError != null) {
+                        ScreenState.Error(error = activeError, isNetworkError = false)
                     } else {
                         state
                     }

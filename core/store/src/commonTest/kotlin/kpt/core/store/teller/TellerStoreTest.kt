@@ -28,7 +28,7 @@ import org.mobilenativefoundation.store.store5.StoreReadRequest
 import org.mobilenativefoundation.store.store5.StoreReadResponse
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TellerStoreTest {
 
@@ -164,7 +164,7 @@ class TellerStoreTest {
             .value
 
         assertEquals(listOf<Int?>(200), requestedOffsets)
-        assertFalse(loaded.isTransactionHistoryPartial)
+        assertTrue(loaded.isTransactionHistoryPartial)
         assertEquals(201, loaded.cashierTransactions.size)
         assertEquals(distinctLoanSharingId, loaded.cashierTransactions.last())
     }
