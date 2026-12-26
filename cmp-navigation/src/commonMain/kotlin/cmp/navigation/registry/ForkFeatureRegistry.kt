@@ -59,6 +59,7 @@ import kpt.feature.offlinesync.sync.ChangeRowExtras
 import kpt.feature.offlinesync.sync.SyncLinks
 import kpt.feature.offlinesync.sync.navigateToSyncDrafts
 import kpt.feature.offlinesync.sync.syncDestinations
+import kpt.feature.report.navigation.navigateToCashierSummary
 import kpt.feature.report.navigation.navigateToReports
 import kpt.feature.savings.navigation.SavingsLinks
 import kpt.feature.savings.navigation.navigateToRecurringDepositApplication
@@ -268,6 +269,7 @@ object ForkFeatureRegistry {
                 opens = listOf(
                     AppFlow.REPORTS.gate { navController.navigateToReports() },
                     AppFlow.COLLECTION_SHEET.gate { navController.navigateToIndividualCollectionSheet() },
+                    AppFlow.CASHIER_SUMMARY.gate { navController.navigateToCashierSummary() },
                 ).associateBy { it.entry.feature },
             ),
         )

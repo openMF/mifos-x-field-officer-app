@@ -504,7 +504,6 @@ TELLER	ALLOCATECASHTOCASHIER	not-in-app	Teller and cashier cash management is a 
 TELLER	CREATE	not-in-app	Teller and cashier cash management is a branch back-office task
 TELLER	DELETE	not-in-app	Teller and cashier cash management is a branch back-office task
 TELLER	DELETECASHIERALLOCATION	not-in-app	Teller and cashier cash management is a branch back-office task
-TELLER	READ	not-in-app	Teller and cashier cash management is a branch back-office task
 TELLER	SETTLECASHFROMCASHIER	not-in-app	Teller and cashier cash management is a branch back-office task
 TELLER	UPDATE	not-in-app	Teller and cashier cash management is a branch back-office task
 TELLER	UPDATECASHIERALLOCATION	not-in-app	Teller and cashier cash management is a branch back-office task

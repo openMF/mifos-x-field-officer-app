@@ -115,6 +115,9 @@ enum class AppFlow(
 
     /** The individual collection sheet. */
     COLLECTION_SHEET(AppFeature.COLLECTIONSHEET),
+
+    /** The officer's cashier transactions and summary screen (MIFOSAC-346). */
+    CASHIER_SUMMARY(AppFeature.TELLER),
     ;
 
     /** The permission this entry needs. */

@@ -1,15 +1,15 @@
 # `feature/report/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 28 tracked files — 18× `.kt`, 6× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
+> **Measured:** 33 tracked files — 21× `.kt`, 8× `.png`, 2× `.md`, 1× `.kts`, 1× `.xml`
 
-**18 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**21 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
-Screens: `ReportListScreen`, `ReportRunScreen`
+Screens: `CashierSummaryScreen`, `ReportListScreen`, `ReportRunScreen`
 
-ViewModels: `ReportListViewModel`, `ReportRunViewModel`
+ViewModels: `CashierSummaryViewModel`, `ReportListViewModel`, `ReportRunViewModel`
 
-**Consumes:** `core/store/access`, `core/store/report`, `core/store/testing`
+**Consumes:** `core/store/access`, `core/store/dashboard`, `core/store/report`, `core/store/session`, `core/store/teller`, `core/store/testing`
 
 ### Docs in the tree
 
@@ -23,10 +23,10 @@ ViewModels: `ReportListViewModel`, `ReportRunViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/report sha=76a243a464f900aaa6e14c724e97846d56093f9b -->
+<!-- api-docs:begin module=feature/report sha=d6c50037f2e63c23dfcb3f178b8285a9e6002e6d -->
 ## API reference
 
-_Generated from `feature/report` at tree `76a243a464f9` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/report` at tree `d6c50037f2e6` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -48,7 +48,7 @@ data object ReportListRoute
 ```
 The drawer's "Run Reports" — the original's `RunReportScreenRoute`.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/navigation/ReportsTab.kt:39</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/navigation/ReportsTab.kt:42</code></summary>
 
 ```kotlin
     override val contentDescriptionRes: StringResource get() = Res.string.feature_report_tab
@@ -67,24 +67,29 @@ data class ReportRunRoute(val reportName: String)
 ```
 One report, by name: its parameter form, then its result.
 
-<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/navigation/ReportsTab.kt:52</code></summary>
+<details><summary>Used in the template — <code>feature/report/src/commonMain/kotlin/kpt/feature/report/navigation/ReportsTab.kt:60</code></summary>
 
 ```kotlin
             ReportListScreen(
                 onNavigateBack = null,
                 onOpenReport = { outerNav.navigate(ReportRunRoute(it)) },
+                onOpenCashierSummary = openCashier,
             )
         }
     }
-}
 ```
 
 </details>
 
 ```kotlin
+data object CashierSummaryRoute
+```
+Cashier Transactions & Summary screen (MIFOSAC-346).
+
+```kotlin
 fun NavGraphBuilder.reportDestinations(navController: NavController)
 ```
-Registers the report list and the run-report screen in the nav graph.
+Registers the report list, run-report, and cashier summary screens in the nav graph.
 
 ```kotlin
 fun NavController.navigateToReports() = navigate(ReportListRoute)
@@ -95,6 +100,11 @@ Opens the report list.
 fun NavController.navigateToReport(reportName: String) = navigate(ReportRunRoute(reportName))
 ```
 Opens one report's parameter form and result (Home's Your reports).
+
+```kotlin
+fun NavController.navigateToCashierSummary() = navigate(CashierSummaryRoute)
+```
+Opens the officer's cashier transactions and summary screen.
 
 ### `feature/report/src/commonMain/kotlin/kpt/feature/report/navigation/ReportsTab.kt`
 
@@ -115,5 +125,5 @@ The tab copy of the Reports screen, on the navbar's inner host: no back arrow, a
 
 ---
 
-_4 type(s), 5 function(s)/property(ies); 9 carry KDoc at source; 0 authored example(s); 2 live call site(s)._
+_5 type(s), 6 function(s)/property(ies); 11 carry KDoc at source; 0 authored example(s); 2 live call site(s)._
 <!-- api-docs:end -->

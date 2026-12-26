@@ -1,0 +1,203 @@
+/*
+ * Copyright 2026 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+ */
+package kpt.feature.report.ui
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.dataOrNull
+import kpt.core.data.testing.ExperimentalDataTestingApi
+import kpt.core.data.testing.FakeCashierRepository
+import kpt.core.data.testing.FakeDashboardRepository
+import kpt.core.data.testing.FakeSessionRepository
+import kpt.core.model.dashboard.DashboardUser
+import kpt.core.model.objects.users.User
+import kpt.core.model.teller.CashierAssignment
+import kpt.core.model.teller.CashierAssignmentResult
+import kpt.core.model.teller.CashierTransaction
+import kpt.core.model.teller.CashierTransactionsWithSummary
+import kpt.core.model.teller.CashierTxnType
+import kpt.feature.report.ui.cashier.CashierDatePreset
+import kpt.feature.report.ui.cashier.CashierSummaryAction
+import kpt.feature.report.ui.cashier.CashierSummaryContent
+import kpt.feature.report.ui.cashier.CashierSummaryViewModel
+import kpt.feature.report.ui.cashier.DateRangeBound
+import kpt.feature.report.ui.cashier.formatCashAmount
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalDataTestingApi::class)
+class CashierSummaryViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val fixedToday = LocalDate(2026, 12, 26)
+
+    @BeforeTest fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @AfterTest fun tearDown() = Dispatchers.resetMain()
+
+    private val assignment = CashierAssignment(
+        tellerId = 1,
+        tellerName = "Main Teller",
+        cashierId = 10,
+        cashierName = "Asha",
+        officeName = "Head Office",
+    )
+
+    private val sampleSummary = CashierTransactionsWithSummary(
+        sumCashAllocation = 1000.0,
+        sumInwardCash = 500.0,
+        sumOutwardCash = 300.0,
+        sumCashSettlement = 100.0,
+        netCash = 1100.0,
+        tellerName = "Main Teller",
+        cashierName = "Asha",
+        officeName = "Head Office",
+        cashierTransactions = listOf(
+            CashierTransaction(
+                id = 1,
+                txnType = CashierTxnType(CashierTxnType.ALLOCATE_CASH_ID, "Allocate Cash"),
+                txnAmount = 1000.0,
+                txnDate = "2026-11-01",
+                currencyCode = "USD",
+            ),
+            CashierTransaction(
+                id = 2,
+                txnType = CashierTxnType(CashierTxnType.INWARD_CASH_ID, "Cash In"),
+                txnAmount = 500.0,
+                txnDate = "2026-12-22",
+                currencyCode = "USD",
+            ),
+            CashierTransaction(
+                id = 3,
+                txnType = CashierTxnType(CashierTxnType.OUTWARD_CASH_ID, "Cash Out"),
+                txnAmount = 300.0,
+                txnDate = "2026-12-26",
+                currencyCode = "USD",
+            ),
+            CashierTransaction(
+                id = 4,
+                txnType = CashierTxnType(CashierTxnType.SETTLE_CASH_ID, "Settle Cash"),
+                txnAmount = 100.0,
+                txnDate = "2026-12-26",
+                currencyCode = "USD",
+            ),
+        ),
+    )
+
+    private fun TestScope.createVm(
+        user: User = User(userId = 5, username = "asha", isAuthenticated = true, staffId = 42),
+        dashboardUser: DashboardUser = DashboardUser(id = 5, staffId = null),
+        cashierRepository: FakeCashierRepository = FakeCashierRepository(
+            assignment = ScreenState.Content(CashierAssignmentResult(assignment)),
+            summary = ScreenState.Content(sampleSummary),
+        ),
+    ) = CashierSummaryViewModel(
+        sessionRepository = FakeSessionRepository(user),
+        dashboardRepository = FakeDashboardRepository(user = dashboardUser),
+        cashierRepository = cashierRepository,
+        todayProvider = { fixedToday },
+    ).also { vm ->
+        backgroundScope.launch { vm.screenState.collect {} }
+        runCurrent()
+    }
+
+    @Test
+    fun filtersTransactionsAndComputesTotalsForDefaultAndSelectedRanges() = runTest(dispatcher) {
+        val vm = createVm()
+
+        // Default preset is LAST_30_DAYS (2026-11-27 .. 2026-12-26): excludes 2026-11-01.
+        val defaultReady = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertEquals(500.0, defaultReady.moneyIn)
+        assertEquals(400.0, defaultReady.moneyOut)
+        assertEquals(100.0, defaultReady.netBalance)
+        assertEquals(3, defaultReady.transactions.size)
+
+        // Switching to TODAY keeps only 2026-12-26 (Cash Out 300 + Settle Cash 100).
+        vm.trySendAction(CashierSummaryAction.PresetSelected(CashierDatePreset.TODAY))
+        runCurrent()
+        val todayReady = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertEquals(0.0, todayReady.moneyIn)
+        assertEquals(400.0, todayReady.moneyOut)
+        assertEquals(-400.0, todayReady.netBalance)
+        assertEquals(2, todayReady.transactions.size)
+
+        // Switching to ALL includes all four transactions.
+        vm.trySendAction(CashierSummaryAction.PresetSelected(CashierDatePreset.ALL))
+        runCurrent()
+        val allReady = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertEquals(1500.0, allReady.moneyIn)
+        assertEquals(400.0, allReady.moneyOut)
+        assertEquals(1100.0, allReady.netBalance)
+        assertEquals(4, allReady.transactions.size)
+    }
+
+    @Test
+    fun customDatePickerUpdatesBoundsAndFiltersRange() = runTest(dispatcher) {
+        val vm = createVm()
+        vm.trySendAction(CashierSummaryAction.DateSelected(DateRangeBound.FROM, LocalDate(2026, 12, 20)))
+        vm.trySendAction(CashierSummaryAction.DateSelected(DateRangeBound.TO, LocalDate(2026, 12, 23)))
+        runCurrent()
+
+        val ready = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertEquals(CashierDatePreset.CUSTOM, vm.stateFlow.value.preset)
+        assertEquals(1, ready.transactions.size)
+        assertEquals(500.0, ready.moneyIn)
+        assertEquals(0.0, ready.moneyOut)
+        assertEquals(500.0, ready.netBalance)
+    }
+
+    @Test
+    fun showsNotCashierWhenUserHasNoStaffId() = runTest(dispatcher) {
+        val vm = createVm(
+            user = User(userId = 5, username = "admin", isAuthenticated = true, staffId = null),
+            dashboardUser = DashboardUser(id = 5, staffId = null),
+        )
+        assertEquals(CashierSummaryContent.NotCashier, vm.screenState.value.dataOrNull)
+    }
+
+    @Test
+    fun showsNotCashierWhenStaffIsNotAssignedToAnyTeller() = runTest(dispatcher) {
+        val vm = createVm(
+            cashierRepository = FakeCashierRepository(
+                assignment = ScreenState.Content(CashierAssignmentResult(assignment = null)),
+            ),
+        )
+        assertEquals(CashierSummaryContent.NotCashier, vm.screenState.value.dataOrNull)
+    }
+
+    @Test
+    fun fallsBackToDashboardUserStaffIdWhenSessionStaffIdIsNull() = runTest(dispatcher) {
+        val vm = createVm(
+            user = User(userId = 5, username = "asha", isAuthenticated = true, staffId = null),
+            dashboardUser = DashboardUser(id = 5, staffId = 42),
+        )
+        val ready = assertIs<CashierSummaryContent.Ready>(vm.screenState.value.dataOrNull)
+        assertEquals("Main Teller", ready.tellerName)
+    }
+
+    @Test
+    fun formatsPositiveNegativeAndZeroCashAmounts() {
+        assertEquals("USD 1,234.56", formatCashAmount(1234.56, "USD"))
+        assertEquals("USD -400.00", formatCashAmount(-400.0, "USD"))
+        assertEquals("0.00", formatCashAmount(0.0, null))
+    }
+}

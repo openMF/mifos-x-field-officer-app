@@ -3982,8 +3982,8 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.TELLER,
         UserAction.READ,
-        ScopeStatus.NOT_IN_APP,
-        "Teller and cashier cash management is a branch back-office task",
+        ScopeStatus.IMPLEMENTED,
+        "",
     ),
     ScopeEntry(
         AppFeature.TELLER,

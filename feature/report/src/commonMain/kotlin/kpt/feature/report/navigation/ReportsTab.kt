@@ -16,6 +16,9 @@ import androidx.navigation.compose.navigation
 import kotlinx.serialization.Serializable
 import kpt.core.base.ui.nav.composableWithStayTransitions
 import kpt.core.designsystem.icon.AppIcons
+import kpt.core.model.access.AppFeature
+import kpt.core.model.access.UserAction
+import kpt.core.ui.access.isAllowed
 import kpt.core.ui.navigation.FeatureTab
 import kpt.core.ui.navigation.NavigationItem
 import kpt.core.ui.navigation.toObjectNavigationRoute
@@ -47,9 +50,15 @@ object ReportsTab : NavigationItem {
 fun NavGraphBuilder.reportsTabGraph(outerNav: NavController) {
     navigation<ReportsDestination>(startDestination = ReportListRoute) {
         composableWithStayTransitions<ReportListRoute> {
+            val openCashier = if (isAllowed(AppFeature.TELLER, UserAction.READ)) {
+                { outerNav.navigateToCashierSummary() }
+            } else {
+                null
+            }
             ReportListScreen(
                 onNavigateBack = null,
                 onOpenReport = { outerNav.navigate(ReportRunRoute(it)) },
+                onOpenCashierSummary = openCashier,
             )
         }
     }

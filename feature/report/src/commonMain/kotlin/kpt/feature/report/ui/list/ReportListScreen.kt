@@ -42,6 +42,8 @@ import kpt.core.ui.components.AppEmptyCard
 import kpt.feature.report.generated.resources.Res
 import kpt.feature.report.generated.resources.feature_report_accounting
 import kpt.feature.report.generated.resources.feature_report_all
+import kpt.feature.report.generated.resources.feature_report_cashier_summary
+import kpt.feature.report.generated.resources.feature_report_cashier_summary_subtitle
 import kpt.feature.report.generated.resources.feature_report_client
 import kpt.feature.report.generated.resources.feature_report_fund
 import kpt.feature.report.generated.resources.feature_report_loan
@@ -58,6 +60,7 @@ internal fun ReportListScreen(
     /** Null when the screen is a navigation tab root: no back arrow. */
     onNavigateBack: (() -> Unit)?,
     onOpenReport: (reportName: String) -> Unit,
+    onOpenCashierSummary: (() -> Unit)? = null,
     viewModel: ReportListViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
@@ -76,6 +79,7 @@ internal fun ReportListScreen(
         reports = reports,
         onAction = remember(viewModel) { { viewModel.trySendAction(it) } },
         onRetry = viewModel::onRetry,
+        onOpenCashierSummary = onOpenCashierSummary,
     )
 }
 
@@ -88,6 +92,7 @@ internal fun ReportListContent(
     modifier: Modifier = Modifier,
     canGoBack: Boolean = true,
     onRetry: () -> Unit = {},
+    onOpenCashierSummary: (() -> Unit)? = null,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_report_run_reports),
@@ -95,6 +100,23 @@ internal fun ReportListContent(
         modifier = modifier,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).testTag(ReportListTestTags.SCREEN)) {
+            if (onOpenCashierSummary != null) {
+                OutlinedCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = KptTheme.spacing.md, vertical = KptTheme.spacing.sm)
+                        .clickable(onClick = onOpenCashierSummary)
+                        .testTag(ReportListTestTags.CASHIER_SUMMARY),
+                ) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(Res.string.feature_report_cashier_summary)) },
+                        supportingContent = {
+                            Text(stringResource(Res.string.feature_report_cashier_summary_subtitle))
+                        },
+                        trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) },
+                    )
+                }
+            }
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = KptTheme.spacing.md),
                 horizontalArrangement = Arrangement.spacedBy(KptTheme.spacing.sm),
@@ -161,6 +183,7 @@ internal object ReportListTestTags {
     const val SCREEN = "reportList:screen"
     const val LIST = "reportList:list"
     const val REPORT = "reportList:report"
+    const val CASHIER_SUMMARY = "reportList:cashierSummary"
 
     fun category(category: ReportCategory) = "reportList:category:${category.name.lowercase()}"
 }
