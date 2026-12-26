@@ -39,41 +39,11 @@ fun provideCashierAssignmentStore(
     dao = cache,
     keyOf = { staffId -> AppCacheKeys.CashierAssignment.forStaff(staffId) },
     fetch = { staffId ->
-        val cacheKey = AppCacheKeys.CashierAssignment.forStaff(staffId)
-        try {
-            var firstError: Exception? = null
-            val tellers = tellerApi.getTellers()
-            val matched = tellers.firstNotNullOfOrNull { teller ->
-                val response = try {
-                    tellerApi.getCashiers(teller.id)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (error: Exception) {
-                    if (firstError == null) firstError = error
-                    null
-                }
-                val cashier = response?.cashiers?.firstOrNull { it.staffId == staffId }
-                cashier?.let {
-                    CashierAssignment(
-                        tellerId = response.tellerId ?: teller.id,
-                        tellerName = response.tellerName ?: teller.name,
-                        cashierId = it.id,
-                        cashierName = it.staffName,
-                        officeName = response.officeName ?: teller.officeName,
-                    )
-                }
-            }
-            if (matched == null && firstError != null) {
-                throw firstError
-            }
-            CashierAssignmentResult(assignment = matched)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            if (isPermissionRefusal(error)) {
-                cache.delete(cacheKey)
-            }
-            throw error
+        evictCacheOnForbidden(
+            cache = cache,
+            cacheKey = AppCacheKeys.CashierAssignment.forStaff(staffId),
+        ) {
+            fetchCashierAssignment(tellerApi = tellerApi, staffId = staffId)
         }
     },
 )
@@ -88,16 +58,11 @@ fun provideCashierSummaryAndTransactionsStore(
     dao = cache,
     keyOf = { key -> AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment()) },
     fetch = { key ->
-        val cacheKey = AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment())
-        try {
+        evictCacheOnForbidden(
+            cache = cache,
+            cacheKey = AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment()),
+        ) {
             fetchSummaryWithPages(tellerApi = tellerApi, key = key)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            if (isPermissionRefusal(error)) {
-                cache.delete(cacheKey)
-            }
-            throw error
         }
     },
 )
@@ -112,23 +77,64 @@ fun provideCashierTransactionsStore(
     dao = cache,
     keyOf = { key -> AppCacheKeys.CashierTransactions.forCashier(key.toCacheSegment()) },
     fetch = { key ->
-        val cacheKey = AppCacheKeys.CashierTransactions.forCashier(key.toCacheSegment())
-        try {
+        evictCacheOnForbidden(
+            cache = cache,
+            cacheKey = AppCacheKeys.CashierTransactions.forCashier(key.toCacheSegment()),
+        ) {
             tellerApi.getCashierTransactions(
                 tellerId = key.tellerId,
                 cashierId = key.cashierId,
                 currencyCode = key.currencyCode,
             ).transactions
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            if (isPermissionRefusal(error)) {
-                cache.delete(cacheKey)
-            }
-            throw error
         }
     },
 )
+
+private suspend inline fun <T> evictCacheOnForbidden(
+    cache: ApiResponseCacheDao,
+    cacheKey: String,
+    block: () -> T,
+): T = try {
+    block()
+} catch (cancellation: CancellationException) {
+    throw cancellation
+} catch (error: Exception) {
+    if (isPermissionRefusal(error)) {
+        cache.delete(cacheKey)
+    }
+    throw error
+}
+
+private suspend fun fetchCashierAssignment(
+    tellerApi: TellerApi,
+    staffId: Long,
+): CashierAssignmentResult {
+    var firstError: Exception? = null
+    val matched = tellerApi.getTellers().firstNotNullOfOrNull { teller ->
+        val response = try {
+            tellerApi.getCashiers(teller.id)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            if (firstError == null) firstError = error
+            null
+        }
+        val cashier = response?.cashiers?.firstOrNull { it.staffId == staffId }
+        cashier?.let {
+            CashierAssignment(
+                tellerId = response.tellerId ?: teller.id,
+                tellerName = response.tellerName ?: teller.name,
+                cashierId = it.id,
+                cashierName = it.staffName,
+                officeName = response.officeName ?: teller.officeName,
+            )
+        }
+    }
+    if (matched == null && firstError != null) {
+        throw firstError
+    }
+    return CashierAssignmentResult(assignment = matched)
+}
 
 private suspend fun fetchSummaryWithPages(
     tellerApi: TellerApi,
@@ -200,11 +206,7 @@ private suspend fun fetchRemainingPages(
         if (page.transactions.isEmpty()) {
             hasMore = false
         } else {
-            for (txn in page.transactions) {
-                if (seenIds.add(txn.id)) {
-                    allTransactions += txn
-                }
-            }
+            page.transactions.filterTo(allTransactions) { seenIds.add(it.id) }
             pages++
             val total = page.totalFilteredRecords
             val reachedEnd = (total != null && allTransactions.size >= total) ||
