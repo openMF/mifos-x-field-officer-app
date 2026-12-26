@@ -90,13 +90,35 @@ fun provideCashierSummaryAndTransactionsStore(
     fetch = { key ->
         val cacheKey = AppCacheKeys.CashierSummaryAndTransactions.forCashier(key.toCacheSegment())
         try {
-            val initial = tellerApi.getCashierSummaryAndTransactions(
+            var activeCurrency = key.currencyCode?.takeIf(String::isNotBlank)
+            var initial = tellerApi.getCashierSummaryAndTransactions(
                 tellerId = key.tellerId,
                 cashierId = key.cashierId,
-                currencyCode = key.currencyCode,
+                currencyCode = activeCurrency,
                 offset = 0,
                 limit = SUMMARY_PAGE_LIMIT,
             )
+            if (activeCurrency == null && initial.isEffectivelyEmpty()) {
+                val probe = tellerApi.getCashierTransactions(
+                    tellerId = key.tellerId,
+                    cashierId = key.cashierId,
+                    currencyCode = null,
+                    offset = 0,
+                    limit = SUMMARY_PAGE_LIMIT,
+                )
+                val discoveredCurrency = probe.transactions
+                    .firstNotNullOfOrNull { it.currencyCode?.takeIf(String::isNotBlank) }
+                if (discoveredCurrency != null) {
+                    activeCurrency = discoveredCurrency
+                    initial = tellerApi.getCashierSummaryAndTransactions(
+                        tellerId = key.tellerId,
+                        cashierId = key.cashierId,
+                        currencyCode = activeCurrency,
+                        offset = 0,
+                        limit = SUMMARY_PAGE_LIMIT,
+                    )
+                }
+            }
             if (initial.cashierTransactions.size < SUMMARY_PAGE_LIMIT) {
                 initial
             } else {
@@ -108,7 +130,7 @@ fun provideCashierSummaryAndTransactionsStore(
                     val page = tellerApi.getCashierTransactions(
                         tellerId = key.tellerId,
                         cashierId = key.cashierId,
-                        currencyCode = key.currencyCode,
+                        currencyCode = activeCurrency,
                         offset = allTransactions.size,
                         limit = SUMMARY_PAGE_LIMIT,
                     )
@@ -170,6 +192,14 @@ fun provideCashierTransactionsStore(
         }
     },
 )
+
+private fun CashierTransactionsWithSummary.isEffectivelyEmpty(): Boolean =
+    cashierTransactions.isEmpty() &&
+        sumCashAllocation == 0.0 &&
+        sumInwardCash == 0.0 &&
+        sumOutwardCash == 0.0 &&
+        sumCashSettlement == 0.0 &&
+        netCash == 0.0
 
 private fun isPermissionRefusal(error: Throwable): Boolean =
     categorize(error) == ErrorCategory.ClientError(HTTP_FORBIDDEN)

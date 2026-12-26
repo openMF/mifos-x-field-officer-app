@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_STORE.md`
-> **Measured:** 108 Kotlin files, 15 test files
+> **Measured:** 109 Kotlin files, 16 test files
 
 ## Codegen contracts owned here
 
@@ -23,10 +23,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/store sha=c3d0bcd0018bf82433a88b1ca333e0205a43fdcf -->
+<!-- api-docs:begin module=core/store sha=bc9d2cf361f3ad5a9be27593509b08352888795b -->
 ## API reference
 
-_Generated from `core/store` at tree `c3d0bcd0018b` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/store` at tree `bc9d2cf361f3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/store/src/commonMain/kotlin/kpt/core/store/center/CenterKeyedReadStores.kt`
