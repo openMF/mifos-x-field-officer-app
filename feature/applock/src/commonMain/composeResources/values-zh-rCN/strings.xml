@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">欢迎回来，%1$s</string>
+    <string name="feature_applock_welcome_no_name">欢迎回来</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">使用%1$s解锁</string>
+    <string name="feature_applock_method_fingerprint">指纹</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">通行密钥</string>
+    <string name="feature_applock_use_passcode">改用密码</string>
+    <string name="feature_applock_not_you">不是%1$s？</string>
+    <string name="feature_applock_switch_account">使用其他账户登录</string>
+    <string name="feature_applock_create_title">创建密码</string>
+    <string name="feature_applock_create_body">你将用它在此设备上解锁应用。</string>
+    <string name="feature_applock_confirm_title">再次输入</string>
+    <string name="feature_applock_confirm_body">输入相同的 %1$d 位数字以确认。</string>
+    <string name="feature_applock_mismatch">密码不一致。请重试。</string>
+    <string name="feature_applock_locked_out">尝试次数过多。请在 %1$s 后重试。再输错 %2$d 次将清除此设备上存储的所有内容。</string>
+    <string name="feature_applock_data_wiped">输错密码次数过多：此设备上存储的所有内容已被清除。设置新密码即可重新开始。</string>
+    <string name="feature_applock_forgot">忘记密码？</string>
+    <string name="feature_applock_keyboard_hint">你也可以用键盘输入数字</string>
+    <string name="feature_applock_current_title">输入当前密码</string>
+    <string name="feature_applock_change_title">更改密码</string>
+    <string name="feature_applock_biometric_title">使用%1$s解锁？</string>
+    <string name="feature_applock_biometric_body">比输入密码更快。密码仍然有效，你可以在设置中关闭此功能。</string>
+    <string name="feature_applock_turn_on">开启</string>
+    <string name="feature_applock_not_now">暂不</string>
+    <string name="feature_applock_biometric_changed">你设备的指纹或面容设置已更改。请输入密码以继续。</string>
+    <string name="feature_applock_prompt_reason">解锁%1$s</string>
+    <string name="feature_applock_security_title">安全</string>
+    <string name="feature_applock_autolock_header">锁定应用</string>
+    <string name="feature_applock_autolock_immediately">立即</string>
+    <string name="feature_applock_autolock_5s">5 秒后</string>
+    <string name="feature_applock_autolock_30s">30 秒后</string>
+    <string name="feature_applock_autolock_1m">1 分钟后</string>
+    <string name="feature_applock_autolock_5m">5 分钟后</string>
+    <string name="feature_applock_policy_note">你的组织设置了允许的最长时间，因此更长的选项不可用。</string>
+    <string name="feature_applock_biometric_switch">使用指纹或面容解锁</string>
+    <string name="feature_applock_change_passcode">更改密码</string>
+    <string name="feature_applock_cd_back">返回</string>
+    <string name="feature_applock_cd_backspace">退格</string>
+    <string name="feature_applock_cd_dots">已输入 %2$d 位中的 %1$d 位</string>
+    <string name="feature_applock_length">%1$d 位</string>
+    <string name="feature_applock_cd_length">密码长度</string>
+    <string name="feature_applock_cd_keypad">密码键盘</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="other">密码错误。还剩 %1$d 次。</item>
+    </plurals>
+</resources>

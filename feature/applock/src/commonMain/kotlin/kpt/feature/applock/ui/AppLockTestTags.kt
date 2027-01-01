@@ -59,6 +59,9 @@ object AppLockTestTags {
     /** forgot_passcode_link. */
     const val FORGOT = "applock_forgot_passcode"
 
+    /** data_wiped: the inline notice on Create after the wipe threshold was reached. */
+    const val DATA_WIPED = "applock_data_wiped"
+
     /** biometric_offer_title. */
     const val BIOMETRIC_TITLE = "applock_biometric_title"
 

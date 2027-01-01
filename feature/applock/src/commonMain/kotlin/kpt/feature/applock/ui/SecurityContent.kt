@@ -65,12 +65,9 @@ import kpt.feature.applock.generated.resources.feature_applock_change_title
 import kpt.feature.applock.generated.resources.feature_applock_confirm_title
 import kpt.feature.applock.generated.resources.feature_applock_create_title
 import kpt.feature.applock.generated.resources.feature_applock_current_title
-import kpt.feature.applock.generated.resources.feature_applock_mismatch
 import kpt.feature.applock.generated.resources.feature_applock_policy_note
 import kpt.feature.applock.generated.resources.feature_applock_prompt_reason
 import kpt.feature.applock.generated.resources.feature_applock_security_title
-import kpt.feature.applock.generated.resources.feature_applock_wrong_attempts
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -299,14 +296,7 @@ private fun ChangePasscode(state: AppLockState, onAction: (AppLockAction) -> Uni
             )
             state.message?.let { message ->
                 Text(
-                    text = when (message) {
-                        PadMessage.Mismatch -> stringResource(Res.string.feature_applock_mismatch)
-                        is PadMessage.Wrong -> pluralStringResource(
-                            Res.plurals.feature_applock_wrong_attempts,
-                            message.attemptsLeft,
-                            message.attemptsLeft,
-                        )
-                    },
+                    text = padMessageText(message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
@@ -317,7 +307,7 @@ private fun ChangePasscode(state: AppLockState, onAction: (AppLockAction) -> Uni
         FittedNumberPad(
             keySize = 72.dp,
             columnGap = 24.dp,
-            enabled = !state.signingOut,
+            enabled = state.padEnabled,
             onKey = { onAction(AppLockAction.Key(it)) },
             onBackspace = { onAction(AppLockAction.Backspace) },
             modifier = Modifier.weight(1f, fill = false).padding(top = 8.dp),

@@ -10,24 +10,14 @@
 package kpt.core.data.di
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.crypto.SecureRandom
 import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.network.UnauthorizedHandler
-import kpt.core.base.security.BiometricAuthenticator
-import kpt.core.data.applock.AppLockGate
-import kpt.core.data.applock.AppLockRepository
-import kpt.core.data.applock.BiometricUnlock
-import kpt.core.data.applock.DeviceBiometricUnlock
-import kpt.core.data.applock.PasscodeHasher
 import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.auth.impl.SignOutOnRejectedSession
 import kpt.core.data.offline.deviceStorageModule
 import kpt.core.data.serverconfig.SignInPrefill
-import kpt.core.datastore.applock.AppLockStore
 import kpt.core.datastore.prefs.ForkPreferencesRepository
 import kpt.core.network.mifos.server.toServerConfig
 import kpt.core.store.serverconfig.ServerConfigSource
@@ -65,23 +55,10 @@ val ForkRepositoryModule = module {
         }
     }
     single<SessionSource> { SessionSource { get<ForkPreferencesRepository>().fineractUser } }
-    // App lock (feature appLock): the passcode + settings, and the gate the shell draws over the app.
-    single {
-        val random = get<SecureRandom>()
-        AppLockRepository(store = get<AppLockStore>(), hasher = PasscodeHasher(randomBytes = random::nextBytes))
-    }
-    single<BiometricUnlock> { DeviceBiometricUnlock(get<BiometricAuthenticator>()) }
+    // App lock (KMPPT-106): the template's generic lock is wired by cmp-navigation's AppLockWiringModule
+    // (AppLockStore + AppLockController + AppLockGate) — the fork no longer binds its own app-lock here.
+    // SignOutNotice stays fork-owned: the sign-in screen reads it to show a "signed out" notice.
     single { SignOutNotice() }
-    single {
-        val scope = get<CoroutineScope>()
-        val user = get<ForkPreferencesRepository>().fineractUser
-        AppLockGate(
-            repository = get(),
-            signedIn = user.map { it.isAuthenticated }
-                .stateIn(scope, SharingStarted.Eagerly, user.value.isAuthenticated),
-            scope = scope,
-        )
-    }
     // RecentRecordsRepositoryImpl, OfflineSyncRepositoryImpl and its OfflineSyncEngine are @RepositoryBinding:
     // each engine store is the SAME qualified store the record's screen reads (its @FromStore), which is
     // what makes "synced" mean "opens offline". The OfflineSyncScheduler impl is bound in

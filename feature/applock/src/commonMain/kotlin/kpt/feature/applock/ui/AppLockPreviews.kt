@@ -14,9 +14,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.layout.AdaptivePreview
-import kpt.core.data.applock.BiometricMethod
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.model.applock.AutoLockTimer
+import kpt.core.model.applock.BiometricMethod
 
 /*
  * @Preview siblings for the device-free render tier — one per approved D3 Stitch frame

@@ -10,82 +10,75 @@
 package kpt.feature.applock.ui
 
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.security.SensitiveString
 import kpt.core.base.ui.viewmodel.BaseViewModel
+import kpt.core.data.applock.AppLockController
 import kpt.core.data.applock.AppLockGate
-import kpt.core.data.applock.AppLockRepository
 import kpt.core.data.applock.BiometricOutcome
-import kpt.core.data.applock.BiometricUnlock
 import kpt.core.data.applock.PasscodeCheck
-import kpt.core.data.applock.SignOutNotice
-import kpt.core.data.auth.AuthCommandRepository
-import kpt.core.data.dashboard.DashboardRepository
-import kpt.core.data.serverconfig.ServerConfigRepository
-import kpt.core.data.session.SessionRepository
 import kpt.core.model.applock.AppLockPolicy
-import kpt.core.model.dashboard.DashboardUser
-import kpt.core.model.objects.users.User
-import kpt.core.model.utils.ServerConfig
+
+/**
+ * An optional account identity for the lock screen. A fork with sign-in provides one so the lock greets the user;
+ * the template demo has none (no login), so the account chrome is hidden (no-account fallback).
+ */
+fun interface AppLockAccount {
+    /** The signed-in identity, or `null` while none is known. */
+    fun identity(): Flow<Officer?>
+}
 
 /**
  * The app lock (feature appLock, flow.yaml#transitions): set a passcode, unlock, and Settings › Security.
  *
- * Device-only and offline (FR-LOCK-03): the passcode is checked against the hash in [AppLockRepository], the biometric
- * is the system prompt behind [BiometricUnlock], and the lock opens through [AppLockGate]. The digits typed live in
- * this class only, never in the state.
+ * Device-only and offline: everything goes through [AppLockController] (the seam over the template-managed
+ * core-base/security vault, FailedAttemptTracker, SecureAuthManager and SecureWiper). The digits typed live in a
+ * [CharArray] buffer in this class only — never in the state, never in a `String` — and leave it as a
+ * [SensitiveString] the controller closes once the vault has seen it.
+ *
+ * Wrong passcodes climb the policy's ladder: a few are just counted, then each one starts a lockout delay that the pad
+ * counts down (30 s, 60 s, 5 min, 15 min — persisted, so a restart does not shorten it), and the last permitted one
+ * erases every local trace, after which setup starts over with a notice.
  */
 class AppLockViewModel(
     mode: LockMode,
-    private val repository: AppLockRepository,
+    private val controller: AppLockController,
     private val gate: AppLockGate,
-    private val biometric: BiometricUnlock,
-    private val auth: AuthCommandRepository,
-    private val signOutNotice: SignOutNotice,
-    session: SessionRepository,
-    serverConfig: ServerConfigRepository,
-    dashboard: DashboardRepository,
+    account: AppLockAccount? = null,
 ) : BaseViewModel<AppLockState, AppLockEvent, AppLockAction>(
-    initialState(mode, repository, biometric),
+    initialState(mode, controller),
 ) {
-    private var digits = ""
-    private var firstEntry = ""
+    private val buffer = CharArray(MAX_PASSCODE_LENGTH)
+    private var typed = 0
+    private var firstEntry: SensitiveString? = null
+    private var lockoutJob: Job? = null
 
     init {
-        // The name Home greets the officer by — the cached user record (firstname / lastname), so it shows offline.
-        viewModelScope.launch {
-            session.sessionStream(viewModelScope).state.filterIsInstance<ScreenState.Content<User>>().collectLatest {
-                val user = it.data
-                mutableStateFlow.value = state.copy(officer = officerOf(null, user.username.orEmpty(), state.officer))
-                dashboard.userStream(user.userId, viewModelScope).state
-                    .filterIsInstance<ScreenState.Content<DashboardUser>>()
-                    .collect { me ->
-                        mutableStateFlow.value =
-                            state.copy(officer = officerOf(me.data, user.username.orEmpty(), state.officer))
-                    }
+        account?.let { provider ->
+            viewModelScope.launch {
+                provider.identity().collect { officer ->
+                    mutableStateFlow.value = state.copy(officer = officer ?: Officer())
+                }
             }
         }
-        viewModelScope.launch {
-            serverConfig.serverConfigStream(viewModelScope).state
-                .filterIsInstance<ScreenState.Content<ServerConfig>>()
-                .collect { mutableStateFlow.value = state.copy(officer = state.officer.copy(tenant = it.data.tenant)) }
-        }
+        if (state.lockedOut) countDownLockout()
     }
 
     override fun handleAction(action: AppLockAction) {
         when (action) {
             is AppLockAction.Key -> key(action.digit)
-            AppLockAction.Backspace -> setDigits(digits.dropLast(1))
+            AppLockAction.Backspace -> backspace()
             is AppLockAction.UnlockBiometric -> unlockWithBiometric(action.reason)
             AppLockAction.UsePasscode -> mutableStateFlow.value = state.copy(step = LockStep.Passcode)
-            AppLockAction.Forgot, AppLockAction.SwitchAccount -> signOut(tooManyAttempts = false)
+            AppLockAction.Forgot, AppLockAction.SwitchAccount -> signOut()
             is AppLockAction.TurnOnBiometric -> turnOnBiometric(action.reason)
             AppLockAction.NotNow -> gate.setupDone()
             is AppLockAction.SetAutoLock -> {
-                repository.setAutoLock(action.timer, maxAllowed = state.maxAutoLock)
-                mutableStateFlow.value = state.copy(autoLock = repository.settings.value.autoLock)
+                controller.setAutoLock(action.timer, maxAllowed = state.maxAutoLock)
+                mutableStateFlow.value = state.copy(autoLock = controller.settings().autoLock)
             }
             is AppLockAction.SetBiometric -> setBiometric(action.on, action.reason)
             AppLockAction.ChangePasscode -> startPad(LockStep.Current)
@@ -97,67 +90,118 @@ class AppLockViewModel(
     // ─────────────────────────────────────────────── the pad ───────────────────────────────────────────────
 
     private fun key(digit: Int) {
-        if (!state.showsPad || state.signingOut || digits.length >= state.length) return
+        if (!state.padEnabled || typed >= state.length) return
         // s_retry: the mismatch line stays until the first digit of the new attempt.
         if (state.message == PadMessage.Mismatch) mutableStateFlow.value = state.copy(message = null)
-        setDigits(digits + digit)
-        if (digits.length == state.length) complete(digits)
+        buffer[typed++] = DIGIT_ZERO + digit
+        mutableStateFlow.value = state.copy(entered = typed)
+        if (typed == state.length) complete()
     }
 
-    /** A new passcode's length is the officer's choice — only on Create, before its first digit. */
+    private fun backspace() {
+        if (!state.padEnabled || typed == 0) return
+        buffer[--typed] = NUL
+        mutableStateFlow.value = state.copy(entered = typed)
+    }
+
+    /** A new passcode's length is the user's choice — only on Create, before its first digit. */
     private fun setLength(length: Int) {
-        if (state.step != LockStep.Create || digits.isNotEmpty() || length !in AppLockPolicy.PASSCODE_LENGTHS) return
+        if (state.step != LockStep.Create || typed != 0 || length !in AppLockPolicy.PASSCODE_LENGTHS) return
         mutableStateFlow.value = state.copy(length = length, message = null)
     }
 
-    private fun setDigits(value: String) {
-        digits = value
-        mutableStateFlow.value = state.copy(entered = value.length)
+    /** Moves the typed digits out of the buffer into a [SensitiveString] and zeroes the buffer. */
+    private fun takeEntry(): SensitiveString {
+        val entry = SensitiveString.fromChars(buffer.copyOf(typed))
+        clearBuffer()
+        return entry
     }
 
-    private fun complete(entry: String) {
+    private fun clearBuffer() {
+        buffer.fill(NUL)
+        typed = 0
+    }
+
+    private fun complete() {
         when (state.step) {
             LockStep.Create -> {
-                firstEntry = entry
+                firstEntry = takeEntry()
                 startPad(LockStep.Confirm)
             }
-            LockStep.Confirm -> confirm(entry)
-            LockStep.Passcode -> check(entry, onCorrect = ::unlocked)
-            LockStep.Current -> check(entry, onCorrect = { startPad(LockStep.Create) })
+            LockStep.Confirm -> confirm(takeEntry())
+            LockStep.Passcode -> check(takeEntry(), onCorrect = ::unlocked)
+            LockStep.Current -> check(takeEntry(), onCorrect = { startPad(LockStep.Create) })
             else -> Unit
         }
     }
 
-    private fun confirm(entry: String) {
-        if (entry != firstEntry) {
-            firstEntry = ""
+    private fun confirm(entry: SensitiveString) {
+        val first = firstEntry
+        firstEntry = null
+        val matches = first != null && first.matches(entry)
+        first?.close()
+        if (!matches) {
+            entry.close()
             startPad(LockStep.Create, message = PadMessage.Mismatch, shake = true)
             return
         }
-        repository.setPasscode(entry)
-        firstEntry = ""
-        when {
-            state.mode == LockMode.Security -> startPad(LockStep.Security)
-            biometric.isAvailable() -> mutableStateFlow.value = state.copy(step = LockStep.BiometricOffer, entered = 0)
-            else -> gate.setupDone()
+        viewModelScope.launch {
+            controller.setPasscode(entry)
+            when {
+                state.mode == LockMode.Security -> startPad(LockStep.Security)
+                controller.isBiometricAvailable() ->
+                    mutableStateFlow.value = state.copy(step = LockStep.BiometricOffer, entered = 0)
+                else -> gate.setupDone()
+            }
         }
     }
 
-    private fun check(entry: String, onCorrect: () -> Unit) {
-        when (val result = repository.check(entry)) {
-            PasscodeCheck.Correct -> {
-                setDigits("")
-                mutableStateFlow.value = state.copy(message = null)
-                onCorrect()
+    private fun check(entry: SensitiveString, onCorrect: () -> Unit) {
+        viewModelScope.launch {
+            when (val result = controller.check(entry)) {
+                PasscodeCheck.Correct -> {
+                    mutableStateFlow.value = state.copy(entered = 0, message = null)
+                    onCorrect()
+                }
+                is PasscodeCheck.Wrong ->
+                    startPad(state.step, message = PadMessage.Wrong(result.attemptsLeft), shake = true)
+                is PasscodeCheck.LockedOut -> lockedOut(result.attemptsBeforeWipe)
+                // The last permitted attempt erased local data: setup starts over, with the notice (data_wiped).
+                PasscodeCheck.Wiped, PasscodeCheck.NotSetUp -> gate.restartSetup()
             }
-            is PasscodeCheck.Wrong ->
-                startPad(state.step, message = PadMessage.Wrong(result.attemptsLeft), shake = true)
-            PasscodeCheck.LockedOut -> signOut(tooManyAttempts = true)
+        }
+    }
+
+    /** locked_out: the pad is disabled and the message counts the delay down; the digits shake and clear. */
+    private fun lockedOut(attemptsBeforeWipe: Int) {
+        startPad(state.step, message = lockoutMessage(attemptsBeforeWipe), shake = true)
+        mutableStateFlow.value = state.copy(lockedOut = true)
+        countDownLockout()
+    }
+
+    private fun lockoutMessage(attemptsBeforeWipe: Int): PadMessage.LockedOut = PadMessage.LockedOut(
+        remainingSeconds = ((controller.remainingLockoutMillis() + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt(),
+        attemptsBeforeWipe = attemptsBeforeWipe,
+    )
+
+    private fun countDownLockout() {
+        lockoutJob?.cancel()
+        lockoutJob = viewModelScope.launch {
+            while (true) {
+                val remaining = controller.remainingLockoutMillis()
+                if (remaining <= 0) break
+                val message = state.message as? PadMessage.LockedOut
+                mutableStateFlow.value = state.copy(
+                    message = lockoutMessage(message?.attemptsBeforeWipe ?: controller.attemptsBeforeWipe),
+                )
+                delay(minOf(remaining, MILLIS_PER_SECOND))
+            }
+            mutableStateFlow.value = state.copy(lockedOut = false, message = null)
         }
     }
 
     private fun startPad(step: LockStep, message: PadMessage? = null, shake: Boolean = false) {
-        digits = ""
+        clearBuffer()
         mutableStateFlow.value = state.copy(
             step = step,
             entered = 0,
@@ -169,55 +213,47 @@ class AppLockViewModel(
     // ───────────────────────────────────────────── biometric ─────────────────────────────────────────────
 
     private fun unlockWithBiometric(reason: String) = viewModelScope.launch {
-        when (biometric.authenticate(reason)) {
+        when (controller.unlockBiometric(reason)) {
             BiometricOutcome.Success -> unlocked()
             // u_bio_fail: a refused biometric is an attempt, and the pad takes over.
             BiometricOutcome.Rejected -> mutableStateFlow.value = state.copy(step = LockStep.Passcode)
-            // u_bio_cancel: dismissed or unavailable is not an attempt (FR-LOCK-07).
+            // The enrollment changed: the passcode first, then biometric is re-offered on the next unlock.
+            BiometricOutcome.EnrollmentChanged ->
+                mutableStateFlow.value = state.copy(step = LockStep.Passcode, biometricChanged = true)
+            // u_bio_cancel: dismissed or unavailable is not an attempt.
             BiometricOutcome.Cancelled, BiometricOutcome.Unavailable -> Unit
         }
     }
 
     private fun turnOnBiometric(reason: String) = viewModelScope.launch {
-        if (biometric.authenticate(reason) == BiometricOutcome.Success) {
-            enableBiometric()
-            gate.setupDone()
-        }
+        if (controller.enableBiometric(reason)) gate.setupDone()
     }
 
     private fun setBiometric(on: Boolean, reason: String) {
-        if (!on) {
-            repository.setBiometricEnabled(false)
-            mutableStateFlow.value = state.copy(biometricEnabled = false)
-            return
-        }
         viewModelScope.launch {
-            if (biometric.authenticate(reason) == BiometricOutcome.Success) enableBiometric()
+            if (!on) {
+                controller.disableBiometric()
+                mutableStateFlow.value = state.copy(biometricEnabled = false)
+            } else if (controller.enableBiometric(reason)) {
+                mutableStateFlow.value = state.copy(biometricEnabled = true, biometricChanged = false)
+            }
         }
-    }
-
-    private fun enableBiometric() {
-        repository.setBiometricEnabled(true)
-        biometric.rememberEnrollment()
-        mutableStateFlow.value = state.copy(biometricEnabled = true, biometricChanged = false)
     }
 
     // ──────────────────────────────────────────── leaving ────────────────────────────────────────────
 
-    private fun unlocked() {
-        // u_pass_ok from biometric_changed: the new enrollment is accepted once the passcode proves the officer.
-        if (state.biometricChanged) biometric.rememberEnrollment()
-        gate.unlocked()
-    }
+    private fun unlocked() = gate.unlocked()
 
-    private fun signOut(tooManyAttempts: Boolean) {
+    private fun signOut() {
         if (state.signingOut) return
-        if (tooManyAttempts) signOutNotice.tooManyAttempts()
         mutableStateFlow.value = state.copy(signingOut = true, entered = 0)
-        digits = ""
-        // Session only: downloaded data and unsynced work stay for the next sign-in (FR-LOCK-04). The gate opens on
-        // its own once the session is gone, and the root navigation shows sign-in.
-        viewModelScope.launch { auth.signOut(clearLocalData = false) }
+        clearBuffer()
+        // No account (template): crypto-shred the vault and start a new passcode. A fork with an account overrides
+        // the gate to sign out to its sign-in instead, keeping encrypted offline data and pending drafts.
+        viewModelScope.launch {
+            controller.reset()
+            gate.restartSetup()
+        }
     }
 
     private fun back() {
@@ -226,49 +262,61 @@ class AppLockViewModel(
             state.step == LockStep.Security -> sendEvent(AppLockEvent.Close)
             // sec_change_back: nothing changes until the new passcode is confirmed.
             else -> {
-                firstEntry = ""
+                firstEntry?.close()
+                firstEntry = null
                 startPad(LockStep.Security)
             }
         }
     }
 
+    override fun onCleared() {
+        clearBuffer()
+        firstEntry?.close()
+        super.onCleared()
+    }
+
     private companion object {
-        fun initialState(mode: LockMode, repository: AppLockRepository, biometric: BiometricUnlock): AppLockState {
-            val settings = repository.settings.value
-            val available = biometric.isAvailable()
+        const val MAX_PASSCODE_LENGTH = 8
+        const val MILLIS_PER_SECOND = 1_000L
+        const val DIGIT_ZERO = '0'
+        const val NUL = '\u0000'
+
+        fun initialState(mode: LockMode, controller: AppLockController): AppLockState {
+            val settings = controller.settings()
+            val available = controller.isBiometricAvailable()
             val biometricOn = settings.biometricEnabled && available
-            val changed = biometricOn && mode == LockMode.Unlock && biometric.enrollmentChanged()
+            val changed = biometricOn && mode == LockMode.Unlock && controller.hasEnrollmentChanged()
             val step = when (mode) {
                 LockMode.Setup -> LockStep.Create
                 LockMode.Security -> LockStep.Security
                 LockMode.Unlock -> if (biometricOn && !changed) LockStep.Locked else LockStep.Passcode
             }
+            val remaining = if (mode == LockMode.Unlock) controller.remainingLockoutMillis() else 0L
             return AppLockState(
                 mode = mode,
                 step = step,
-                method = biometric.method,
+                method = controller.method,
                 biometricAvailable = available,
                 biometricEnabled = settings.biometricEnabled,
                 biometricChanged = changed,
                 autoLock = settings.autoLock,
                 length = settings.passcodeLength,
-                message = settings.failedAttempts.takeIf { it > 0 && mode == LockMode.Unlock }
-                    ?.let { PadMessage.Wrong(AppLockPolicy.MAX_ATTEMPTS - it) },
+                message = initialMessage(mode, controller, remaining, settings.failedAttempts),
+                lockedOut = remaining > 0,
+                wipedNotice = mode == LockMode.Setup && controller.consumeWipeNotice(),
             )
         }
 
-        /** Fineract often stores names upper-case ("IRVING"); the greeting reads them as Home does ("Irving"). */
-        private fun String.toNameCase(): String = if (this == uppercase()) {
-            lowercase().split(' ').joinToString(" ") { it.replaceFirstChar(Char::uppercaseChar) }
-        } else {
-            this
-        }
-
-        fun officerOf(me: DashboardUser?, username: String, current: Officer): Officer {
-            val first = me?.firstname?.trim().orEmpty().ifEmpty { username }.toNameCase()
-            val last = me?.lastname?.trim().orEmpty()
-            val initials = (first.take(1) + last.take(1)).uppercase()
-            return current.copy(firstName = first, initials = initials, username = username)
-        }
+        /** A lockout delay persisted across the restart opens the pad disabled and counting down. */
+        fun initialMessage(mode: LockMode, controller: AppLockController, remaining: Long, failed: Int): PadMessage? =
+            when {
+                mode != LockMode.Unlock -> null
+                remaining > 0 -> PadMessage.LockedOut(
+                    remainingSeconds = ((remaining + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt(),
+                    attemptsBeforeWipe = controller.attemptsBeforeWipe,
+                )
+                failed > 0 -> PadMessage.Wrong(controller.attemptsBeforeLockout)
+                else -> null
+            }
     }
 }

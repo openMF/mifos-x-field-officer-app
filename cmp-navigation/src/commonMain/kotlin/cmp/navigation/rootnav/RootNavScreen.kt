@@ -33,6 +33,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navOptions
+import cmp.navigation.applock.AppLockRoute
 import cmp.navigation.applock.appLockDestination
 import cmp.navigation.applock.navigateToAppLock
 import cmp.navigation.authenticated.AuthenticatedGraphRoute

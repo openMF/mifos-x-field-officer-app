@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">Witaj ponownie, %1$s</string>
+    <string name="feature_applock_welcome_no_name">Witaj ponownie</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">Odblokuj za pomocą %1$s</string>
+    <string name="feature_applock_method_fingerprint">odcisku palca</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">klucza dostępu</string>
+    <string name="feature_applock_use_passcode">Użyj kodu zamiast tego</string>
+    <string name="feature_applock_not_you">Nie jesteś %1$s?</string>
+    <string name="feature_applock_switch_account">Zaloguj się innym kontem</string>
+    <string name="feature_applock_create_title">Utwórz kod</string>
+    <string name="feature_applock_create_body">Użyjesz go do odblokowania aplikacji na tym urządzeniu.</string>
+    <string name="feature_applock_confirm_title">Wpisz go ponownie</string>
+    <string name="feature_applock_confirm_body">Wpisz te same %1$d cyfry, aby potwierdzić.</string>
+    <string name="feature_applock_mismatch">Kody nie pasują do siebie. Spróbuj ponownie.</string>
+    <string name="feature_applock_locked_out">Zbyt wiele prób. Spróbuj ponownie za %1$s. Kolejne %2$d błędnych kodów usunie wszystko zapisane na tym urządzeniu.</string>
+    <string name="feature_applock_data_wiped">Zbyt wiele błędnych kodów: wszystko zapisane na tym urządzeniu zostało usunięte. Ustaw nowy kod, aby zacząć od nowa.</string>
+    <string name="feature_applock_forgot">Nie pamiętasz kodu?</string>
+    <string name="feature_applock_keyboard_hint">Cyfry możesz też wpisać na klawiaturze</string>
+    <string name="feature_applock_current_title">Wpisz obecny kod</string>
+    <string name="feature_applock_change_title">Zmień kod</string>
+    <string name="feature_applock_biometric_title">Odblokować za pomocą %1$s?</string>
+    <string name="feature_applock_biometric_body">Szybciej niż wpisywanie kodu. Kod nadal działa, a to możesz wyłączyć w Ustawieniach.</string>
+    <string name="feature_applock_turn_on">Włącz</string>
+    <string name="feature_applock_not_now">Nie teraz</string>
+    <string name="feature_applock_biometric_changed">Ustawienia odcisku palca lub twarzy na Twoim urządzeniu uległy zmianie. Wpisz kod, aby kontynuować.</string>
+    <string name="feature_applock_prompt_reason">Odblokuj %1$s</string>
+    <string name="feature_applock_security_title">Bezpieczeństwo</string>
+    <string name="feature_applock_autolock_header">Zablokuj aplikację</string>
+    <string name="feature_applock_autolock_immediately">Natychmiast</string>
+    <string name="feature_applock_autolock_5s">Po 5 sekundach</string>
+    <string name="feature_applock_autolock_30s">Po 30 sekundach</string>
+    <string name="feature_applock_autolock_1m">Po 1 minucie</string>
+    <string name="feature_applock_autolock_5m">Po 5 minutach</string>
+    <string name="feature_applock_policy_note">Twoja organizacja ustala najdłuższy dozwolony czas, więc dłuższe opcje nie są dostępne.</string>
+    <string name="feature_applock_biometric_switch">Odblokuj odciskiem palca lub twarzą</string>
+    <string name="feature_applock_change_passcode">Zmień kod</string>
+    <string name="feature_applock_cd_back">Wstecz</string>
+    <string name="feature_applock_cd_backspace">Backspace</string>
+    <string name="feature_applock_cd_dots">Wprowadzono %1$d z %2$d cyfr</string>
+    <string name="feature_applock_length">%1$d cyfry</string>
+    <string name="feature_applock_cd_length">Długość kodu</string>
+    <string name="feature_applock_cd_keypad">Klawiatura kodu</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="one">Błędny kod. Została %1$d próba.</item>
+        <item quantity="few">Błędny kod. Zostały %1$d próby.</item>
+        <item quantity="many">Błędny kod. Zostało %1$d prób.</item>
+        <item quantity="other">Błędny kod. Zostało %1$d próby.</item>
+    </plurals>
+</resources>

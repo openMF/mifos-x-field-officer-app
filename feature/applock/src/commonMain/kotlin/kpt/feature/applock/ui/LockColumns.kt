@@ -43,9 +43,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.ui.AppInfo
-import kpt.core.data.applock.BiometricMethod
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.model.applock.AppLockPolicy
+import kpt.core.model.applock.BiometricMethod
 import kpt.core.ui.components.PoweredByMifos
 import kpt.feature.applock.generated.resources.Res
 import kpt.feature.applock.generated.resources.feature_applock_account_line
@@ -57,9 +57,11 @@ import kpt.feature.applock.generated.resources.feature_applock_confirm_body
 import kpt.feature.applock.generated.resources.feature_applock_confirm_title
 import kpt.feature.applock.generated.resources.feature_applock_create_body
 import kpt.feature.applock.generated.resources.feature_applock_create_title
+import kpt.feature.applock.generated.resources.feature_applock_data_wiped
 import kpt.feature.applock.generated.resources.feature_applock_forgot
 import kpt.feature.applock.generated.resources.feature_applock_keyboard_hint
 import kpt.feature.applock.generated.resources.feature_applock_length
+import kpt.feature.applock.generated.resources.feature_applock_locked_out
 import kpt.feature.applock.generated.resources.feature_applock_method_face_id
 import kpt.feature.applock.generated.resources.feature_applock_method_fingerprint
 import kpt.feature.applock.generated.resources.feature_applock_method_passkey
@@ -74,6 +76,7 @@ import kpt.feature.applock.generated.resources.feature_applock_turn_on
 import kpt.feature.applock.generated.resources.feature_applock_unlock_with
 import kpt.feature.applock.generated.resources.feature_applock_use_passcode
 import kpt.feature.applock.generated.resources.feature_applock_welcome
+import kpt.feature.applock.generated.resources.feature_applock_welcome_no_name
 import kpt.feature.applock.generated.resources.feature_applock_wrong_attempts
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -95,19 +98,23 @@ internal fun LockedColumn(
     val reason = stringResource(Res.string.feature_applock_prompt_reason, AppInfo.appDisplayName)
     Column(modifier = modifier, horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(32.dp)) {
         Column(horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Avatar(state.officer.initials)
+            // No-account fallback (the template demo has no login): the avatar + account line only render when an
+            // account identity is present; a fork with sign-in supplies one.
+            if (state.officer.initials.isNotBlank()) Avatar(state.officer.initials)
             Column(horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Welcome(state.officer.firstName, if (start) TextAlign.Start else TextAlign.Center)
-                Text(
-                    text = stringResource(
-                        Res.string.feature_applock_account_line,
-                        state.officer.username,
-                        state.officer.tenant,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag(AppLockTestTags.ACCOUNT),
-                )
+                if (state.officer.username.isNotBlank()) {
+                    Text(
+                        text = stringResource(
+                            Res.string.feature_applock_account_line,
+                            state.officer.username,
+                            state.officer.tenant,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag(AppLockTestTags.ACCOUNT),
+                    )
+                }
             }
         }
         Column(
@@ -158,7 +165,7 @@ internal fun PasscodeColumn(
         ),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Avatar(state.officer.initials)
+            if (state.officer.initials.isNotBlank()) Avatar(state.officer.initials)
             Welcome(state.officer.firstName, TextAlign.Center)
         }
         if (state.biometricChanged) BiometricChangedNotice()
@@ -174,7 +181,7 @@ internal fun PasscodeColumn(
         FittedNumberPad(
             keySize = if (expanded) 64.dp else 72.dp,
             columnGap = if (expanded) 20.dp else 24.dp,
-            enabled = !state.signingOut,
+            enabled = state.padEnabled,
             onKey = { onAction(AppLockAction.Key(it)) },
             onBackspace = { onAction(AppLockAction.Backspace) },
             modifier = Modifier.weight(1f, fill = false),
@@ -237,6 +244,8 @@ internal fun SetPasscodeColumn(
                 )
             }
         }
+        // data_wiped: setup after the wipe threshold explains why the passcode is being set again.
+        if (state.wipedNotice && !confirming) DataWipedNotice()
         if (!confirming) PasscodeLengthChips(state.length, enabled = state.entered == 0, onAction = onAction)
         PasscodeDots(
             entered = state.entered,
@@ -247,7 +256,7 @@ internal fun SetPasscodeColumn(
         FittedNumberPad(
             keySize = if (expanded) 64.dp else 72.dp,
             columnGap = if (expanded) 20.dp else 24.dp,
-            enabled = true,
+            enabled = state.padEnabled,
             onKey = { onAction(AppLockAction.Key(it)) },
             onBackspace = { onAction(AppLockAction.Backspace) },
             modifier = Modifier.weight(1f, fill = false).padding(top = 8.dp),
@@ -362,7 +371,8 @@ internal fun LockFooter(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (unlock) {
+        // "Not {name}? Sign in with another account" is an account affordance — only when a fork has an account.
+        if (unlock && state.officer.firstName.isNotBlank()) {
             Row(
                 modifier = if (start) Modifier.fillMaxWidth() else Modifier,
                 verticalAlignment = Alignment.CenterVertically,
@@ -407,7 +417,12 @@ private fun Avatar(initials: String) {
 @Composable
 private fun Welcome(firstName: String, align: TextAlign) {
     Headline(
-        text = stringResource(Res.string.feature_applock_welcome, firstName),
+        // No-account fallback: greet with the app name instead of a dangling "Welcome back,".
+        text = if (firstName.isBlank()) {
+            stringResource(Res.string.feature_applock_welcome_no_name)
+        } else {
+            stringResource(Res.string.feature_applock_welcome, firstName)
+        },
         align = align,
         modifier = Modifier.testTag(AppLockTestTags.WELCOME),
     )
@@ -424,18 +439,37 @@ private fun Headline(text: String, modifier: Modifier = Modifier, align: TextAli
     )
 }
 
+/** The line under the dots for every [PadMessage] — shared by the lock and Settings › Security pads. */
+@Composable
+internal fun padMessageText(message: PadMessage): String = when (message) {
+    PadMessage.Mismatch -> stringResource(Res.string.feature_applock_mismatch)
+    is PadMessage.Wrong -> pluralStringResource(
+        Res.plurals.feature_applock_wrong_attempts,
+        message.attemptsLeft,
+        message.attemptsLeft,
+    )
+    // locked_out: the FailedAttemptTracker delay as m:ss, re-rendered every second by the view model.
+    is PadMessage.LockedOut -> stringResource(
+        Res.string.feature_applock_locked_out,
+        formatCountdown(message.remainingSeconds),
+        message.attemptsBeforeWipe,
+    )
+}
+
+/** `m:ss` — 29 → "0:29", 300 → "5:00". */
+internal fun formatCountdown(seconds: Int): String {
+    val minutes = seconds / SECONDS_PER_MINUTE
+    val rest = seconds % SECONDS_PER_MINUTE
+    return "$minutes:${rest.toString().padStart(2, '0')}"
+}
+
+private const val SECONDS_PER_MINUTE = 60
+
 /** passcode_message in the error colour, announced politely. */
 @Composable
 private fun PadMessageText(message: PadMessage) {
     Text(
-        text = when (message) {
-            PadMessage.Mismatch -> stringResource(Res.string.feature_applock_mismatch)
-            is PadMessage.Wrong -> pluralStringResource(
-                Res.plurals.feature_applock_wrong_attempts,
-                message.attemptsLeft,
-                message.attemptsLeft,
-            )
-        },
+        text = padMessageText(message),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.error,
         textAlign = TextAlign.Center,
@@ -473,6 +507,25 @@ private fun BiometricChangedNotice() {
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
+}
+
+/**
+ * data_wiped: the error-container notice on Create after the SecureWiper ran at the wipe threshold. Same chrome as
+ * [BiometricChangedNotice] without the icon — the colour carries the severity.
+ */
+@Composable
+private fun DataWipedNotice() {
+    Text(
+        text = stringResource(Res.string.feature_applock_data_wiped),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .testTag(AppLockTestTags.DATA_WIPED),
+    )
 }
 
 /** button-primary: w-full h-10 px-6 rounded-full primary, label-lg, an optional 18dp leading icon (gap-2). */
