@@ -58,7 +58,7 @@ rules:
   # rule below claims 280 strings.xml across the 14 DEMO feature modules (loans, bills, rates, …),
   # while everything else in those same modules — their Kotlin, their build.gradle.kts — resolves
   # `fork`. One module, two answers, and the strings half was never reachable anyway: demo modules are
-  # NOT in SYNC_DIRS (only the home/profile/settings BACKBONE is) and `remove-demo.sh --clean` deletes
+  # NOT in SYNC_DIRS (only the home/profile/settings BACKBONE is) and `remove-showcase.sh --clean` deletes
   # them outright. So the contract promised to sync 280 files the engine cannot fetch and the
   # customizer will delete.
   #
@@ -258,6 +258,13 @@ rules:
   # from the merged _data). Declared FIRST so it wins over the platforms/**/*.yaml merge rule below.
   - glob: "app-profile/**/app-content/**"
     owner: fork
+  # The data inventory (legal/generate.sh renders the privacy policy + store privacy answers from it) is
+  # a statement of FACT about this fork's app, so it is never merged: a template service row merged into
+  # a fork that stripped the demo would make the fork's policy name a service it never calls. A fork
+  # without one gets a WARN from product-health's privacy-inventory check telling it to start from the
+  # template's copy.
+  - glob: "app-profile/privacy.yaml"
+    owner: fork
   # structured yaml config — 3-way on the fork's file (fork keeps what it wrote; template adds what is new)
   # key-ownership schemas (`<file>.schema.yaml`) — the template's rules for merging the yaml beside them
   - glob: "app-profile/**/*.schema.yaml"
@@ -277,6 +284,12 @@ rules:
   - glob: "app-profile/platforms/**/media/**"
     owner: fork
   - glob: "app-profile/platforms/**/*.json"
+    owner: fork
+  # fork-generated state ledgers under app-profile (docs-currency deferral lists, etc.) — whole-file
+  # fork-authored, no schema to evolve, same class as the fork-owned *.json above. Without this a
+  # fork's generated *.tsv falls to the catch-all (owner: template) and a strict-mirror sync HALTs
+  # `ownership-unclassified` on it (measured on mifos-x-field-officer-app: app-profile/docs-check-deferred.tsv).
+  - glob: "app-profile/**/*.tsv"
     owner: fork
   - glob: "app-profile/README.md"
     owner: fork
@@ -350,7 +363,7 @@ rules:
   - glob: "core/store/**/di/KptStoreModule.kt"
     owner: template
   # core/store demo showcases — the DISTINCT `demo-showcase` class: template-SHIPPED, demo-only,
-  # updatable on sync, and deleted by `remove-demo.sh --clean` per their `owner: template` row in
+  # updatable on sync, and deleted by `remove-showcase.sh --clean` per their `owner: template` row in
   # app-profile/app.yaml#core_store.packages[]. Listed explicitly because the packages moved out of
   # `demo/` (an earlier revision removed globs like `core/store/economic/**` as dead — they matched
   # nothing while the stores sat under demo/; the move makes them live again, and demo-showcase is
@@ -380,9 +393,13 @@ rules:
     owner: fork
   - glob: "cmp-navigation/**/registry/**"
     owner: fork
-  # Worker seam — the fork-owned @WorkerKmpWorkers site (cmp-shared). The template WorkerDeclarations.kt
-  # (base workers) stays owner:template; the KSP processor aggregates both. A fork declares its workers
-  # here, so a sync full-copies cmp-shared while the fork's workers survive.
+  # Worker seam — the fork-owned @WorkerKmpWorker site (cmp-shared). As of worker-kmp 4.0.15 the template's
+  # base workers SELF-ANNOTATE @WorkerKmp in their own modules (core/sync, core-base/sync) and the worker-app
+  # Gradle plugin aggregates them cross-module. cmp-shared carries NO central manifest and NO worker-app
+  # annotation of its own: worker-kmp 4.0.16 synthesizes the registration-only codegen model from the scan
+  # when KSP emits none, so WorkerKmpAuto generates from the self-annotated workers alone. A fork may still
+  # list a worker centrally HERE (owner:fork), so a sync full-copies cmp-shared while the fork's own
+  # declarations survive. The plugin aggregates self-annotated + here-listed workers alike.
   - glob: "cmp-shared/**/ForkWorkerDeclarations.kt"
     owner: fork
   # demo showcase stores/data — the DISTINCT `demo-showcase` class (WS01 / epic AC8). Covers
@@ -395,7 +412,7 @@ rules:
   # the API types into `build/generated/ksp/`. It was `owner: fork` while syncForkConfig wrote it
   # into committed source, because it was generated from the FORK's app-profile and a sync would
   # otherwise have blind-copied the template's bindings over a fork's. (It deliberately did NOT live
-  # under demo/: remove-demo.sh deletes every `**/demo/**` package, which silently killed the codegen
+  # under demo/: remove-showcase.sh deletes every `**/demo/**` package, which silently killed the codegen
   # for any cleaned fork.)
   - glob: "**/demo/**"
     owner: demo-showcase
@@ -409,7 +426,7 @@ rules:
   - glob: "**/core/datastore/**/ForkPreferencesRepositoryImpl.kt"
     owner: fork
   # Fork DI seams — `di/Fork<X>Module.kt` is the "yours to fill" per-layer seam (network, store,
-  # data, database). WLS-1..4 keep it alive through `remove-demo.sh`; ownership is what keeps it alive
+  # data, database). WLS-1..4 keep it alive through `remove-showcase.sh`; ownership is what keeps it alive
   # through a SYNC. As owner:template the template's EMPTY seam blind-copies over a fork's filled-in
   # one on every sync — the same silent-loss class as AndroidManifest, and it defeats the entire point
   # of the seam. Symmetric with `cmp-shared/**/ForkWorkerDeclarations.kt` above. Enforced by WLS-5
@@ -550,6 +567,10 @@ rules:
   # is template code: forks receive its updates. The brand values it applies live in ForkTheme.kt.
   - glob: "core/designsystem/**/theme/KptTheme.kt"
     owner: template
+  # Tests of that wiring (KptTheme applies the fork's appTypography / schemes) hold for ANY fork's values,
+  # so they are template code too: forks receive their fixes. Declared before the fork `theme/**` glob.
+  - glob: "core/designsystem/src/*Test/**/theme/KptTheme*Test.kt"
+    owner: template
   # Brand theme — a fork fully replaces the reference palette + type ramp; owner:fork (blind preserve).
   # The SHARED design primitives live in core-base/designsystem (stays template-owned).
   - glob: "**/core/designsystem/**/theme/**"
@@ -681,6 +702,9 @@ rules:
     owner: template
   - glob: "core/datastore/**/kpt/core/datastore/prefs/**"
     owner: template
+  # The demo "signed-in" owner (DemoAccountStore) behind CurrentOwner / owner-scoped stores.
+  - glob: "core/datastore/**/kpt/core/datastore/account/**"
+    owner: template
   # The fork-extension seam — template-owned so a sync keeps delivering upstream fixes.
   # MUST stay above the module catch-all below, which resolves `fork`.
   - glob: "core/datastore/**/kpt/core/datastore/config/**"
@@ -692,7 +716,7 @@ rules:
   # CROSS-CUTTING halves, `config/analytics/` and `config/crashlytics/` — session, navigation,
   # network, sync, crash breadcrumbs — neither of which knows about any feature.
   # A FEATURE's tracking is its own top-level package (`loans/`), a sibling of `config/` rather than
-  # anything inside it, so `remove-demo.sh` strips a feature as one plain directory and `config/`
+  # anything inside it, so `remove-showcase.sh` strips a feature as one plain directory and `config/`
   # never contains demo code. A fork's own feature package is undeclared and falls to the module
   # catch-all below (`fork`), so adding `payments/` needs no rule and no row. `loans/` is the
   # template's showcase of that layout, hence demo-showcase: shipped, synced, deleted by `--clean`.
@@ -797,6 +821,12 @@ rules:
     owner: template
   - glob: "core/data/**/kpt/core/data/util/**"
     owner: template
+  # The feature-facing port over core-base/security tamper detection (Settings → Privacy notice).
+  - glob: "core/data/**/kpt/core/data/security/**"
+    owner: template
+  # Settings → Developer tools ports (database maintenance over raw SQL, Fineract sandbox sign-in).
+  - glob: "core/data/**/kpt/core/data/devtools/**"
+    owner: template
   - glob: "core/data/**/kpt/core/data/infra/**"
     owner: template
   - glob: "core/data/**/kpt/core/data/di/**"
@@ -828,7 +858,7 @@ rules:
   - glob: "core/model/**/kpt/core/model/user/**"
     owner: template
   # The showcase's models — the DISTINCT `demo-showcase` class: template-SHIPPED, updated on sync,
-  # and deleted by `remove-demo.sh` per their `owner: template` row in app-profile#model.packages[].
+  # and deleted by `remove-showcase.sh` per their `owner: template` row in app-profile#model.packages[].
   # Listed per package because they no longer live under `demo/`: the module moved onto the same
   # declared-package model as core/store and core/database, so a directory name is no longer what
   # decides the lifecycle. Without these rows they would fall to the `core/**` blanket and resolve
@@ -988,8 +1018,9 @@ rules:
   # The structural-migration record forks consult. Declared owner: template in its own header but
   # was in no SYNC list, so no fork ever received it (2026-10-31 ownership audit).
   - { glob: "template-migrations.yaml",      owner: template }
-  # The template's OWN backend (its Supabase project). A fork has its own server, so this is
-  # fork-owned territory everywhere — and is not a sync root.
+  # A fork's OWN backend (its Supabase project: migrations, functions, config). The template ships
+  # no backend and no `supabase/` directory — a backend is server infrastructure, not template
+  # source — so this is fork-owned territory everywhere and is not a sync root.
   - { glob: "supabase/**",                   owner: fork }
 
   # ── default: any path not matched above — TEMPLATE-FIRST ──
