@@ -24,20 +24,21 @@ The StoreData API provides a **unified interface** for feature modules to consum
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Feature Module (ViewModel)                                  │
+│  Feature Module (ViewModel + Screen)                         │
 │                                                              │
-│  collects Flow<StoreData<T>>  or  Flow<DataState<T>>        │
-│  (calls repository directly — no use case needed)            │
-│  (calls domain use case — only for paging/transformation)    │
+│  ViewModel EXPOSES the repository's ScreenDataStream<T>      │
+│  (derives with mapContent / combineContent ON the stream)    │
+│  Screen: ScreenContent(stream = …) — never a StateFlow copy  │
 └──────────────────┬──────────────────────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────────────────────┐
 │  core/data (Repository)                                      │
 │                                                              │
-│  store.streamData(key)          → Flow<StoreData<T>>        │
-│  store.streamDataWithErrors(…)  → Flow<StoreData<T>>        │
-│  store.freshData(key)           → Flow<StoreData<T>>        │
-│  store.localData(key)           → Flow<StoreData<T>>        │
+│  store.asScreenStream(key, cacheKey, scope) → ScreenDataStream<T>   (the screen seam)    │
+│  store.asPagingScreenStream(…)              → PagingScreenStream<T>                      │
+│  ── lower level, used INSIDE asScreenStream / by workers ──                                │
+│  store.streamData(key) · streamDataWithErrors(…) · freshData(key) · localData(key)         │
+│                                              → Flow<StoreData<T>>                          │
 └──────────────────┬──────────────────────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────────────────────┐
@@ -198,22 +199,14 @@ val mapped: StoreData<Int> = storeData.map { it.toInt() }
 val flow: Flow<StoreData<Int>> = storeDataFlow.mapData { it.toInt() }
 ```
 
-### DataState Bridge
+### From `StoreData` to what a screen renders
 
-```kotlin
-// Convert to DataState for ViewModels using the existing pattern
-val dataState: DataState<T> = storeData.toDataState()
-```
-
-Mapping rules:
-
-| StoreData state | DataState |
-|----------------|-----------|
-| isEmpty + no error | `DataState.Loading` |
-| isRefreshing + data | `DataState.Pending(data)` |
-| error + no data | `DataState.Error(error, null)` |
-| error + stale data | `DataState.Error(error, data)` |
-| success | `DataState.Success(data)` |
+`StoreData<T>` is the layer BELOW the screen. `asScreenStream` feeds it, together with `NetworkStatus`,
+through `DecisionEngine.decide()` and emits `ScreenState<T>` (`Loading` / `Content(data, fetchedAt,
+freshnessSignal)` / `Empty` / `Error` / `NoNetwork` / `Unauthenticated`) on a `ScreenDataStream<T>`,
+alongside its `freshness` and `refresh()` / `retry()`. A feature never maps `StoreData` itself (there
+is no `DataState` bridge any more — it was removed with the stream idiom); it consumes the stream.
+Decision rules: [`store-architecture.md` §3](store-architecture.md#3-read-path).
 
 ---
 
@@ -278,119 +271,72 @@ class ClientPagingSource(
 
 ## Usage Patterns
 
+Every pattern has the same three lines: the repository builds the stream, the ViewModel derives on it
+and exposes it, the screen hands it to a wrapper. The archetype only changes the repository line.
+Enforced by `scripts/product-health/checks/vm-stream-idiom.sh`.
+
 ### Pattern 1: Network + Cache (most features)
 
 ```kotlin
 // ── core/data ──
-class ClientRepository(
-    private val store: Store<ClientKey, List<Client>>,
-) : ClientRepositoryApi {
-    override fun getClients(key: ClientKey): Flow<StoreData<List<Client>>> =
-        store.streamDataWithErrors(key, fallback = emptyList(), isEmpty = { it.isEmpty() })
+@RepositoryBinding
+class ClientRepositoryImpl(private val store: Store<ClientKey, List<Client>>) : ClientRepository {
+    override fun clientsStream(scope: CoroutineScope): ScreenDataStream<List<Client>> =
+        store.asScreenStream(key = ClientKey(0), cacheKey = AppCacheKeys.Clients.LIST, scope = scope)
 }
 
-// ── feature/ (ViewModel calls repo directly) ──
-class ClientListViewModel(
-    private val repository: ClientRepositoryApi,
-) : ViewModel() {
-
-    val state: StateFlow<DataState<List<Client>>> = repository.getClients(ClientKey(0))
-        .mapData { clients -> clients.sortedBy { it.name } }
-        .map { it.toDataState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DataState.Loading)
+// ── feature/ ViewModel — derive ON the stream and EXPOSE it; S = Unit because the stream owns the state ──
+class ClientListViewModel(repository: ClientRepository) : BaseViewModel<Unit, Nothing, ClientAction>(Unit) {
+    val clients: ScreenDataStream<List<Client>> = repository.clientsStream(viewModelScope)
+        .mapContent { clients, _ -> clients.sortedBy { it.name } }
+        .emptyIfContent { it.isEmpty() }
 }
+
+// ── feature/ Screen ──
+ScreenContent(stream = viewModel.clients) { clients, freshness -> ClientList(clients) }
 ```
 
 ### Pattern 2: Network Only (transient data)
 
 ```kotlin
+// ── core/data — a memory store (createMemoryStore) or a NETWORK_ONLY policy; the ViewModel is IDENTICAL ──
+override fun rateStream(scope: CoroutineScope): ScreenDataStream<ExchangeRate> =
+    store.asScreenStream(key = CurrencyKey("USD"), cacheKey = AppCacheKeys.Fx.SPOT, scope = scope, fetchPolicy = FetchPolicy.NETWORK_ONLY)
+```
+
+### Pattern 3: Paging (large lists)
+
+```kotlin
 // ── core/data ──
-class ExchangeRateRepository(
-    private val store: Store<CurrencyKey, ExchangeRate>,  // createMemoryStore(fetcher)
-) : ExchangeRateRepositoryApi {
-    override fun getRate(key: CurrencyKey): Flow<StoreData<ExchangeRate>> =
-        store.streamDataWithErrors(key, fallback = ExchangeRate.EMPTY)
-}
+override fun clientsStream(scope: CoroutineScope): PagingScreenStream<Client> =
+    store.asPagingScreenStream(cacheKey = AppCacheKeys.Clients.PAGED, scope = scope)
 
-// ── feature/ (IDENTICAL ViewModel code — doesn't know it's network-only) ──
-class ExchangeViewModel(
-    private val repository: ExchangeRateRepositoryApi,
-) : ViewModel() {
-
-    val state = repository.getRate(CurrencyKey("USD"))
-        .map { it.toDataState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DataState.Loading)
-}
+// ── feature/ Screen — core-base/ui owns the LazyColumn, the load-more trigger and the footer states ──
+PagingScreenContent(stream = viewModel.clients) { client -> ClientRow(client) }
 ```
 
-### Pattern 3: Paging (large lists via core/domain)
+### Pattern 4: Rich freshness UX
+
+The stream already carries everything the old hand-built `UiState` copied out of `StoreData`:
+`Content.freshnessSignal` (`band`, `isRefreshing`, `lastSyncedAt`, `lastError`) in the content slot, and
+`stream.freshness` for an indicator OUTSIDE the slot. Nothing is re-derived in the ViewModel.
 
 ```kotlin
-// ── core/domain (transformation needed — use case) ──
-class GetClientsPaginatedUseCase(
-    private val store: Store<PageKey, List<Client>>,
-) {
-    operator fun invoke(query: String? = null): Flow<PagingData<Client>> =
-        Pager(
-            config = PagingConfig(pageSize = PageKey.DEFAULT_PAGE_SIZE),
-            pagingSourceFactory = { ClientPagingSource(store) },
-        ).flow
-}
-
-// ── feature/ (ViewModel calls use case) ──
-class ClientListViewModel(
-    private val getClientsPaginated: GetClientsPaginatedUseCase,
-) : ViewModel() {
-    val pagingData = getClientsPaginated(query = null).cachedIn(viewModelScope)
+// ── feature/ Screen ──
+val freshness by viewModel.clients.freshness.collectAsStateWithLifecycle(FreshnessSignal.initial())
+TopAppBar(title = { Text("Clients"); FreshnessIndicator(signal = freshness, onRefresh = viewModel.clients::refresh) })
+ScreenContent(stream = viewModel.clients) { clients, signal ->
+    if (signal.band >= FreshnessBand.Stale) OfflineDataBanner(fetchedAt = signal.lastSyncedAt)
+    ClientList(clients)
 }
 ```
 
-### Pattern 4: Using StoreData directly (rich UX)
-
-```kotlin
-// ── feature/ (use StoreData fields directly for rich UI) ──
-class ClientListViewModel(
-    private val repository: ClientRepositoryApi,
-) : ViewModel() {
-
-    data class UiState(
-        val clients: List<Client> = emptyList(),
-        val isLoading: Boolean = true,
-        val isRefreshing: Boolean = false,
-        val dataOrigin: DataOrigin? = null,
-        val isStale: Boolean = false,
-        val staleDuration: Duration? = null,
-        val error: String? = null,
-        val isEmpty: Boolean = false,
-    )
-
-    val state: StateFlow<UiState> = repository.getClients(ClientKey(0))
-        .map { storeData ->
-            UiState(
-                clients = storeData.data,
-                isLoading = false,
-                isRefreshing = storeData.isRefreshing,
-                dataOrigin = storeData.origin,
-                isStale = storeData.isStale,
-                staleDuration = storeData.staleDuration,
-                error = storeData.error?.message,
-                isEmpty = storeData.isEmpty,
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
-}
-
-// ── Compose UI ──
-@Composable
-fun ClientListScreen(state: UiState) {
-    if (state.isRefreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
-    if (state.isStale) InfoBanner("Data may be outdated")
-    state.staleDuration?.let { if (it > 30.minutes) InfoBanner("Updated ${it.inWholeMinutes}m ago") }
-    state.error?.let { Snackbar("Couldn't refresh: $it") }
-    if (state.isEmpty && !state.isLoading) EmptyState("No clients found")
-    LazyColumn { items(state.clients) { ClientItem(it) } }
-}
-```
+Derive without leaving the stream: `combineContent(localFlow)` (a search query), `combineScreenStreams(a, b)`
+(a dashboard card over two stores — Content only when both are, worst freshness, retry fans out),
+`keyFlow.switchScreenStream { key -> repo.xStream(key, scope) }` (a dynamic key — a null build renders Empty),
+`loadOnce()` (an edit screen that must not be overwritten mid-edit), `flow.asLocalScreenDataStream()` (a
+non-store local source). Showcases: `feature/currency-rates`, `feature/home`, `feature/emi-calculator`,
+`feature/loans/.../LoanDetailViewModel.kt`.
 
 ---
 
@@ -398,11 +344,11 @@ fun ClientListScreen(state: UiState) {
 
 | Scenario | Layer | Why |
 |----------|-------|-----|
-| Simple data fetch | `core/data` → ViewModel | No transformation needed |
-| Sort/filter data | `core/data` → ViewModel (use `mapData`) | Simple transformation via extension |
-| Combine multiple repos | `core/domain` use case | Multiple data sources need merging |
-| Paging | `core/domain` use case | PagingSource is a transformation layer |
-| Complex business logic | `core/domain` use case | Validation, calculations, etc. |
+| Simple data fetch | `core/data` → ViewModel exposes the stream | No transformation needed |
+| Sort/filter/derive a total | ViewModel `mapContent` / `combineContent` on the stream | Stays inside the stream; one source of truth |
+| Fan several stores into one card | ViewModel `combineScreenStreams` | Framework helper; no use case needed |
+| Pure calculation on inputs | `core/domain` use case | Validation, EMI/amortization math, etc. |
+| Multi-repo write orchestration | `core/domain` use case | Several data sources mutate together |
 
 ---
 
@@ -490,9 +436,8 @@ Failed              ──retry()──▶  Submitting
 ### ViewModel
 
 ```kotlin
-private val submit = viewModelScope.submitHandler<ClientId>()
-val submitState    = submit.state
-    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SubmitState.Idle)
+/** Exposed — its `state` is already a StateFlow<SubmitState<R>>; nothing to stateIn. */
+val submit: SubmitHandler<ClientId> = viewModelScope.submitHandler()
 
 fun onSave(form: ClientForm) = submit.submit { repository.createClient(form) }
 fun onRetry()               = submit.retry()
@@ -502,6 +447,7 @@ fun onDismiss()             = submit.reset()
 ### Screen
 
 ```kotlin
+val submitState by viewModel.submit.state.collectAsStateWithLifecycle()
 Box(Modifier.fillMaxSize()) {
     FormContent(
         enabled = !submitState.isSubmitting,

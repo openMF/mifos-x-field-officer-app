@@ -31,6 +31,35 @@
     <string name="error_category_ratelimit">请求过多。请稍候再试。</string>
     <string name="error_category_server">服务器暂时出现问题。请稍后再试。</string>
     <string name="error_category_generic">出了点问题</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">输入密码</string>
+    <string name="applock_create_title">创建密码</string>
+    <string name="applock_confirm_title">再次输入密码</string>
+    <string name="applock_digits_hint">4 到 8 位数字</string>
+    <string name="applock_unlock">解锁</string>
+    <string name="applock_continue">继续</string>
+    <string name="applock_use_biometric">使用生物识别</string>
+    <string name="applock_biometric_reason">解锁应用</string>
+    <string name="applock_wrong">密码错误。再尝试 %1$d 次失败，本地数据将被清除。</string>
+    <string name="applock_locked_out">尝试次数过多。请在 %1$d 秒后重试。</string>
+    <string name="applock_mismatch">两次输入的密码不一致，请重试。</string>
+    <string name="applock_too_short">请至少输入 4 位数字。</string>
+    <string name="applock_biometric_changed">此设备的生物识别信息已更改，请输入密码。</string>
+    <string name="applock_forgot">忘记密码？</string>
+    <string name="applock_forgot_title">清除本地数据？</string>
+    <string name="applock_forgot_message">这会清除此设备上存储的所有内容。之后你需要设置新密码。</string>
+    <string name="applock_erase">清除</string>
+    <string name="applock_cancel">取消</string>
+    <string name="applock_wiped">本地数据已清除。请关闭应用后重新打开。</string>
+    <string name="applock_wipe_incomplete">部分本地数据未能清除。请关闭应用后重新打开。</string>
+    <string name="applock_settings_title">应用锁</string>
+    <string name="applock_settings_passcode">使用密码锁定</string>
+    <string name="applock_settings_passcode_description">打开应用时以及一段时间未操作后要求输入密码。</string>
+    <string name="applock_settings_biometric">使用生物识别解锁</string>
+    <string name="applock_settings_biometric_description">指纹或面容。如果此设备的生物识别信息发生变化，将自动关闭。</string>
+    <string name="applock_settings_biometric_reason">开启生物识别解锁</string>
+    <string name="applock_back">返回</string>
     <string name="shell_status_offline">离线</string>
     <string name="shell_status_online">在线</string>
 </resources>

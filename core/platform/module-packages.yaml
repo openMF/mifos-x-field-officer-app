@@ -17,7 +17,7 @@ schema_version: "1.0"
 # ── SECTIONS ─────────────────────────────────────────────────────────────────
 # The section IS the owner — there is no `owner:` field to keep in step with it.
 #
-#   demo:      template-authored SHOWCASE. `scripts/remove-demo.sh` DELETES these packages, and the
+#   demo:      template-authored SHOWCASE. `scripts/remove-showcase.sh` DELETES these packages, and the
 #              ROW SURVIVES with `status: removed`. The row is deliberately kept: deleting it would
 #              delete the RECORD, and `/kmp-project-template-sync` then cannot tell a package that
 #              was stripped on purpose from one that went missing — "restore it" is right in exactly
@@ -30,7 +30,7 @@ schema_version: "1.0"
 #
 # ── FIELDS ───────────────────────────────────────────────────────────────────
 #   id:        the package directory under `src/<sourceSet>/kotlin/kpt/core/platform/<id>/`.
-#   status:    DERIVED FROM DISK, never hand-maintained. Rewritten by `remove-demo.sh --apply`.
+#   status:    DERIVED FROM DISK, never hand-maintained. Rewritten by `remove-showcase.sh --apply`.
 #                exists   the directory is present
 #                removed  absent and this is a `demo:` row — the customizer deleted it, as designed
 #                missing  absent and NOT a demo row — real drift: a hand-deletion, or a sync that

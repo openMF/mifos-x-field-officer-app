@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Обновлено %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Обновлено %1$s · обновление…</string>
     <string name="dashboard_freshness_loading">Загрузка…</string>
+    <string name="draft_unsaved">У вас есть несохранённый черновик</string>
+    <string name="draft_pending">У вас есть сохранённый черновик. Он будет отправлен, когда вы снова выйдете в сеть.</string>
+    <string name="draft_failed">У вас есть сохранённый черновик, который сервер не принял.</string>
+    <string name="draft_resume">Продолжить</string>
+    <string name="draft_discard">Отклонить</string>
+    <string name="draft_save">Сохранить как черновик</string>
+    <string name="draft_saved_offline">Нет подключения. Сохранено как черновик — будет отправлено, когда вы снова выйдете в сеть. Найти можно в Настройки › Синхронизация и черновики.</string>
+    <string name="draft_saved">Сохранено как черновик. Найти можно в Настройки › Синхронизация и черновики.</string>
 </resources>

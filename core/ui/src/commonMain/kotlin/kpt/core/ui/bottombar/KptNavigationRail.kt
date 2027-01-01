@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -47,7 +48,8 @@ fun KptNavigationRail(
     windowInsets: WindowInsets = NavigationRailDefaults.windowInsets,
 ) {
     Surface(
-        color = Color.White,
+        // Theme-resolved so the rail follows dark mode and the fork's brand scheme like the bar does.
+        color = MaterialTheme.colorScheme.surface,
         contentColor = Color.Unspecified,
         modifier = modifier,
     ) {

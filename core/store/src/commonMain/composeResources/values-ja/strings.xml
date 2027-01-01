@@ -28,4 +28,12 @@
     <string name="error_category_quota">上限に達しました。続けるにはアップグレードするかお待ちください。</string>
     <string name="error_category_client">リクエストに失敗しました。再試行してください。</string>
     <string name="error_category_generic">問題が発生しました</string>
+    <string name="error_category_not_found">お探しのものが見つかりませんでした。</string>
+    <string name="error_category_forbidden">この操作を行う権限がありません。</string>
+    <string name="error_title_network">接続がありません</string>
+    <string name="error_title_timeout">時間がかかりすぎています</string>
+    <string name="error_title_auth">セッションの有効期限切れ</string>
+    <string name="error_title_server">サーバーエラー</string>
+    <string name="error_title_not_found">見つかりません</string>
+    <string name="error_title_forbidden">アクセスが拒否されました</string>
 </resources>

@@ -198,7 +198,7 @@ for spec in $CORE_MODULES; do
     elif [ "$owner" = "demo" ] || [ "$led" = "removed" ]; then want="removed"
     else want="missing"; fi
     [ "$status" = "$want" ] \
-      || note "❌ MP-7 $MOD_LABEL package '$id' says status:$status but disk says $want — run remove-demo.sh --apply, or record it in app-profile/package-ledger.yaml"
+      || note "❌ MP-7 $MOD_LABEL package '$id' says status:$status but disk says $want — run remove-showcase.sh --apply, or record it in app-profile/package-ledger.yaml"
   done <<< "$declared"
 
   # MP-3 — only for modules that fully left the path convention.

@@ -41,7 +41,7 @@ echo ""
 
 # ── Run every check ──────────────────────────────────────────────────────────
 # PARALLEL by default. The checks are independent by construction — each is its own process, reads
-# HEALTH_ROOT and writes nothing back (the one that mutates, demo-strip-coherence, works inside a
+# HEALTH_ROOT and writes nothing back (the one that mutates, showcase-strip-coherence, works inside a
 # throwaway copy). So the serial loop was spending wall-clock for no isolation benefit: measured on
 # the template, 182s serial against a 45s slowest check.
 #

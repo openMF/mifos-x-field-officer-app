@@ -28,4 +28,12 @@
     <string name="error_category_quota">Você atingiu sua cota. Faça upgrade ou aguarde para continuar.</string>
     <string name="error_category_client">A solicitação falhou. Tente novamente.</string>
     <string name="error_category_generic">Algo deu errado</string>
+    <string name="error_category_not_found">Não encontramos o que você procurava.</string>
+    <string name="error_category_forbidden">Você não tem permissão para fazer isso.</string>
+    <string name="error_title_network">Sem conexão</string>
+    <string name="error_title_timeout">Está demorando demais</string>
+    <string name="error_title_auth">Sessão expirada</string>
+    <string name="error_title_server">Erro no servidor</string>
+    <string name="error_title_not_found">Não encontrado</string>
+    <string name="error_title_forbidden">Acesso negado</string>
 </resources>

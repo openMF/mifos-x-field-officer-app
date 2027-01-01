@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Đã cập nhật %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Đã cập nhật %1$s · đang làm mới…</string>
     <string name="dashboard_freshness_loading">Đang tải…</string>
+    <string name="draft_unsaved">Bạn có một bản nháp chưa lưu</string>
+    <string name="draft_pending">Bạn có một bản nháp đã lưu. Nó sẽ được gửi khi bạn trực tuyến trở lại.</string>
+    <string name="draft_failed">Bạn có một bản nháp đã lưu mà máy chủ không chấp nhận.</string>
+    <string name="draft_resume">Tiếp tục</string>
+    <string name="draft_discard">Bỏ</string>
+    <string name="draft_save">Lưu làm bản nháp</string>
+    <string name="draft_saved_offline">Không có kết nối. Đã lưu làm bản nháp — nó sẽ được gửi khi bạn trực tuyến trở lại. Bạn có thể tìm thấy trong Cài đặt › Đồng bộ &amp; Bản nháp.</string>
+    <string name="draft_saved">Đã lưu làm bản nháp. Bạn có thể tìm thấy trong Cài đặt › Đồng bộ &amp; Bản nháp.</string>
 </resources>

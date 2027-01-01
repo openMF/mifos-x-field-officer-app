@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # run.sh — RED/GREEN canary for checks/shell-portability.sh.
 #
-# The gate exists because a BSD-only `sed -i ''` in remove-demo.sh killed the entire demo strip on
+# The gate exists because a BSD-only `sed -i ''` in remove-showcase.sh killed the entire demo strip on
 # every Linux runner while working perfectly on the author's Mac — the one class of bug a developer
 # cannot reproduce locally and CI could not report (the quality-gate job short-circuited before
 # product-health ever ran). A gate that cannot FAIL is decoration, so this proves both directions.

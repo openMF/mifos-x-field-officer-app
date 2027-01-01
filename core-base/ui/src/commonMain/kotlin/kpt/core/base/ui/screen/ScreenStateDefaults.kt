@@ -10,9 +10,14 @@
 package kpt.core.base.ui.screen
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -99,6 +104,14 @@ data class ScreenStateError(
     val retryText: String = "Try again",
     /** Optional analytics callback fired exactly once per distinct error rendered. */
     val onShown: ((Throwable) -> Unit)? = null,
+    /**
+     * Picks the illustration for a given error. Null, or a null result, falls back to [visual].
+     * Off by default so a caller's own [visual] is never replaced; pass [DefaultErrorVisualFor] to
+     * give each [ErrorCategory] its own icon, so a 404, a 502 and a 401 no longer look the same.
+     */
+    val visualFor: ((Throwable) -> ScreenStateVisual?)? = null,
+    /** Picks the headline for a given error. Null, or a null result, falls back to [title]. */
+    val titleFor: ((Throwable) -> String?)? = null,
 )
 
 /**
@@ -124,6 +137,56 @@ fun defaultErrorMessage(error: Throwable): String = when (val cat = categorize(e
     ErrorCategory.QuotaExceeded -> "You've reached your quota. Upgrade or wait to continue."
     is ErrorCategory.ClientError -> error.message ?: "Request failed (${cat.httpCode})."
     ErrorCategory.Generic -> error.message ?: "Something went wrong"
+}
+
+/**
+ * Lets a plain [ScreenStateError.visual] or [ScreenStateError.title] override beat the per-category
+ * resolver it inherited from [base].
+ *
+ * Overriding is done with `copy()`, which carries [base]'s [ScreenStateError.visualFor] and
+ * [ScreenStateError.titleFor] along. Left as is, the resolver keeps winning for every categorized
+ * error, so a screen that sets its own visual still shows a library icon on a 404. When the static
+ * field changed but the resolver is the inherited one, the resolver is dropped and the override shows
+ * on every error. A resolver the caller set itself is kept. Returns `this` when nothing changed.
+ *
+ * Applied at each place a config is overridden: the app's fork seam, [mergeWith] (and so
+ * [WithScreenStateDefaults]), and an explicit `config` passed to [DefaultErrorContent].
+ */
+fun ScreenStateError.keepStaticOverrides(base: ScreenStateError): ScreenStateError {
+    val visualOverridden = visual != base.visual && visualFor != null && visualFor == base.visualFor
+    val titleOverridden = title != base.title && titleFor != null && titleFor == base.titleFor
+    if (!visualOverridden && !titleOverridden) return this
+    return copy(
+        visualFor = if (visualOverridden) null else visualFor,
+        titleFor = if (titleOverridden) null else titleFor,
+    )
+}
+
+/** Opt-in value for [ScreenStateError.visualFor]; a val for the same equality reason as [DefaultErrorMessageFor]. */
+val DefaultErrorVisualFor: (Throwable) -> ScreenStateVisual? = ::defaultErrorVisual
+
+/**
+ * Ready-made [ScreenStateError.visualFor]: one icon per [ErrorCategory]. Returns null for
+ * [ErrorCategory.Generic] and unlisted client errors, so the configured [ScreenStateError.visual]
+ * (often a branded animation) still shows when the failure has no better-known cause.
+ */
+fun defaultErrorVisual(error: Throwable): ScreenStateVisual? {
+    val icon = when (val cat = categorize(error)) {
+        ErrorCategory.Network -> Icons.Default.WifiOff
+        ErrorCategory.Timeout.Connect, ErrorCategory.Timeout.Read -> Icons.Default.HourglassEmpty
+        ErrorCategory.Auth -> Icons.Default.Lock
+        is ErrorCategory.Server -> if (cat.httpCode == 502) Icons.Default.Dns else Icons.Default.CloudOff
+        // A 429 clears on its own, so it reads as "wait", not as the "not allowed" of a 403.
+        ErrorCategory.RateLimit -> Icons.Default.HourglassEmpty
+        ErrorCategory.QuotaExceeded -> Icons.Default.Block
+        is ErrorCategory.ClientError -> when (cat.httpCode) {
+            404 -> Icons.Default.SearchOff
+            403 -> Icons.Default.Block
+            else -> null
+        }
+        ErrorCategory.Generic -> null
+    }
+    return icon?.let { ScreenStateVisual.Vector(it) }
 }
 
 /**
@@ -217,11 +280,15 @@ sealed interface ScreenStateVisual {
      * @property spec Suspend factory for the [LottieCompositionSpec] (composeResources, JSON, etc.).
      * @property iterations Loop count; defaults to [Compottie.IterateForever].
      * @property speed Playback speed multiplier; 1f is real-time.
+     * @property fallback Icon drawn if the animation fails to load, so the state is never left with
+     *   an empty gap. Not drawn while it is still loading: the bundled files load in a few frames,
+     *   and an icon there would flash before every animation. Null keeps the gap, the old behaviour.
      */
     data class Lottie(
         val spec: suspend () -> LottieCompositionSpec,
         val iterations: Int = Compottie.IterateForever,
         val speed: Float = 1f,
+        val fallback: ImageVector? = null,
     ) : ScreenStateVisual
 
     /**

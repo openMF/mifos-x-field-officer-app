@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Оновлено %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Оновлено %1$s · оновлення…</string>
     <string name="dashboard_freshness_loading">Завантаження…</string>
+    <string name="draft_unsaved">У вас є незбережений чернетка</string>
+    <string name="draft_pending">У вас є збережена чернетка. Її буде надіслано, коли ви знову будете онлайн.</string>
+    <string name="draft_failed">У вас є збережена чернетка, яку сервер не прийняв.</string>
+    <string name="draft_resume">Продовжити</string>
+    <string name="draft_discard">Відхилити</string>
+    <string name="draft_save">Зберегти як чернетку</string>
+    <string name="draft_saved_offline">Немає з’єднання. Збережено як чернетку — її буде надіслано, коли ви знову будете онлайн. Знайти можна в Налаштування › Синхронізація та чернетки.</string>
+    <string name="draft_saved">Збережено як чернетку. Знайти можна в Налаштування › Синхронізація та чернетки.</string>
 </resources>

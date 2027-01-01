@@ -64,5 +64,7 @@ fun ScreenStateDefaults.mergeWith(other: ScreenStateDefaults): ScreenStateDefaul
         loading = other.loading,
         empty = other.empty,
         noNetwork = other.noNetwork,
-        error = other.error,
+        // A screen that copies the defaults and changes only the error visual or title must see it on
+        // every error, not under an inherited per-category resolver.
+        error = other.error.keepStaticOverrides(error),
     )

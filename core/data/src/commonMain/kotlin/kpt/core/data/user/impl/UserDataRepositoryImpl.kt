@@ -53,8 +53,10 @@ class UserDataRepositoryImpl(
     override val authToken: String?
         get() = preferencesRepository.authToken
 
-    override val passcode: String
-        get() = preferencesRepository.passcode
+    override val hasPasscode: Boolean
+        get() = preferencesRepository.hasPasscode
+
+    override suspend fun verifyPasscode(candidate: String): Boolean = preferencesRepository.verifyPasscode(candidate)
 
     override val observeLanguage: Flow<LanguageConfig>
         get() = preferencesRepository.observeLanguage

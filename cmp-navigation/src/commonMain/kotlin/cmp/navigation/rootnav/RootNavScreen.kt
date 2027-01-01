@@ -33,6 +33,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navOptions
+import cmp.navigation.applock.appLockDestination
+import cmp.navigation.applock.navigateToAppLock
 import cmp.navigation.authenticated.AuthenticatedGraphRoute
 import cmp.navigation.authenticated.authenticatedGraph
 import cmp.navigation.authenticated.navigateToAuthenticatedGraph
@@ -45,7 +47,9 @@ import cmp.navigation.ui.rememberKptNavController
 import cmp.navigation.utils.toObjectNavigationRoute
 import com.mobilebytelabs.kmptoolkit.deeplink.DeepLinkHandler
 import kpt.core.base.designsystem.theme.motion
+import kpt.core.base.security.SecureNavHandler
 import kpt.core.base.ui.KptConnectivityBanner
+import kpt.core.base.ui.util.KptSharedTransitionLayout
 import kpt.core.base.ui.util.NonNullEnterTransitionProvider
 import kpt.core.base.ui.util.NonNullExitTransitionProvider
 import kpt.core.base.ui.util.RootTransitionProviders
@@ -55,6 +59,7 @@ import kpt.feature.onboarding.onboardingDestination
 import kpt.feature.settings.serverconfig.navigateToServerConfig
 import kpt.feature.signin.SignInRoute
 import kpt.feature.signin.navigateToSignIn
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -66,6 +71,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 fun RootNavScreen(
     modifier: Modifier = Modifier,
     viewModel: RootNavViewModel = koinViewModel(),
+    deepLinks: SecureNavHandler = koinInject(),
     navController: NavHostController = rememberKptNavController(name = "RootNavScreen"),
     onSplashScreenRemoved: () -> Unit = {},
 ) {
@@ -102,22 +108,29 @@ fun RootNavScreen(
                 .weight(1f)
                 .consumeWindowInsets(WindowInsets.statusBars),
         ) {
-            NavHost(
-                navController = navController,
-                startDestination = SplashRoute,
-                modifier = Modifier.fillMaxSize(),
-                enterTransition = { pickEnter(fadeThroughEnter, noEnter)(this) },
-                exitTransition = { pickExit(fadeThroughExit, noExit)(this) },
-                popEnterTransition = { pickEnter(fadeThroughEnter, noEnter)(this) },
-                popExitTransition = { pickExit(fadeThroughExit, noExit)(this) },
-            ) {
-                splashDestination()
-                // First-run onboarding (feature/onboarding). Only reached when app-profile/app.yaml
-                // sets security.first_run_onboarding: true; this fork has a server-setup screen, so it passes it here.
-                onboardingDestination(onOpenServerConfig = navController::navigateToServerConfig)
-                // A fork's root-graph destinations (sign-in, server setup) — ForkAppShell.rootDestinations.
-                ForkAppShell.rootDestinations(this, navController)
-                authenticatedGraph(navController)
+            // Shared-element host: publishes the SharedTransitionScope every destination below reads
+            // through Modifier.sharedElementKey(...) (loans list row title → loan detail title).
+            KptSharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+                NavHost(
+                    navController = navController,
+                    startDestination = SplashRoute,
+                    modifier = Modifier.fillMaxSize(),
+                    enterTransition = { pickEnter(fadeThroughEnter, noEnter)(this) },
+                    exitTransition = { pickExit(fadeThroughExit, noExit)(this) },
+                    popEnterTransition = { pickEnter(fadeThroughEnter, noEnter)(this) },
+                    popExitTransition = { pickExit(fadeThroughExit, noExit)(this) },
+                ) {
+                    splashDestination()
+                    // First-run onboarding (feature/onboarding). Only reached when app-profile/app.yaml
+                    // sets security.first_run_onboarding: true; this fork has a server-setup screen, so
+                    // it passes it here.
+                    onboardingDestination(onOpenServerConfig = navController::navigateToServerConfig)
+                    // A fork's root-graph destinations (sign-in, server setup) — ForkAppShell.rootDestinations.
+                    ForkAppShell.rootDestinations(this, navController)
+                    authenticatedGraph(navController)
+                    // The app lock (KMPPT-106): shown whenever the vault is locked or a passcode must be created.
+                    appLockDestination()
+                }
             }
         }
     }
@@ -133,6 +146,12 @@ fun RootNavScreen(
     val deepLinkBackStackEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(pendingDeepLink, deepLinkBackStackEntry, state) {
         val link = pendingDeepLink ?: return@LaunchedEffect
+        // Deny by default (KMPPT-105): only schemes/hosts declared in app.yaml#security.deep_links reach the
+        // fork's router. Anything else is dropped here, so a crafted link never gets to choose a destination.
+        if (!deepLinks.isDeepLinkSafe(link.raw)) {
+            DeepLinkHandler.clear()
+            return@LaunchedEffect
+        }
         val atAuthenticatedRoot = deepLinkBackStackEntry?.destination?.rootLevelRoute() ==
             AuthenticatedGraphRoute.toObjectNavigationRoute()
         if (state is RootNavState.UserUnlocked && atAuthenticatedRoot &&
@@ -188,11 +207,12 @@ fun RootNavScreen(
 
         when (state) {
             RootNavState.Splash -> navController.navigateToSplash(rootNavOptions)
-            // A first run shows onboarding once; Auth and UserLocked land on sign-in — see [rootTargetRoute].
+            // A first run shows onboarding once; Auth lands on the fork's backend sign-in, UserLocked on
+            // the passcode app lock — see [rootTargetRoute].
             RootNavState.ShowOnboarding -> navController.navigateToOnboarding(rootNavOptions)
-            RootNavState.Auth,
-            RootNavState.UserLocked,
-            -> navController.navigateToSignIn(rootNavOptions)
+            RootNavState.Auth -> navController.navigateToSignIn(rootNavOptions)
+            // Pops everything first: the signed-in screens must not stay underneath, reachable by Back.
+            RootNavState.UserLocked -> navController.navigateToAppLock(rootNavOptions)
             is RootNavState.UserUnlocked -> navController.navigateToAuthenticatedGraph(
                 navOptions = rootNavOptions,
             )
@@ -266,7 +286,8 @@ internal fun rootTargetRoute(state: RootNavState): Any = when (state) {
     RootNavState.Splash -> SplashRoute
     is RootNavState.UserUnlocked -> AuthenticatedGraphRoute
     RootNavState.ShowOnboarding -> OnboardingRoute
-    RootNavState.Auth,
-    RootNavState.UserLocked,
-    -> SignInRoute()
+    // Auth -> the fork's backend sign-in; UserLocked -> the template's multiplatform passcode app lock
+    // (KMPPT-106), adopted in the e6216d10 sync in place of the fork's old Android-only passcode fallback.
+    RootNavState.Auth -> SignInRoute()
+    RootNavState.UserLocked -> AppLockRoute
 }

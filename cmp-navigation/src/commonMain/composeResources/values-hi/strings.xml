@@ -31,6 +31,35 @@
     <string name="error_category_ratelimit">बहुत अधिक अनुरोध। कृपया प्रतीक्षा करें और पुनः प्रयास करें।</string>
     <string name="error_category_server">हमारे सर्वर में कुछ समस्या है। थोड़ी देर में पुनः प्रयास करें।</string>
     <string name="error_category_generic">कुछ गलत हो गया</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">अपना पासकोड डालें</string>
+    <string name="applock_create_title">पासकोड बनाएं</string>
+    <string name="applock_confirm_title">पासकोड फिर से डालें</string>
+    <string name="applock_digits_hint">4 से 8 अंक</string>
+    <string name="applock_unlock">अनलॉक करें</string>
+    <string name="applock_continue">जारी रखें</string>
+    <string name="applock_use_biometric">बायोमेट्रिक का उपयोग करें</string>
+    <string name="applock_biometric_reason">ऐप अनलॉक करें</string>
+    <string name="applock_wrong">गलत पासकोड। स्थानीय डेटा मिटने से पहले %1$d प्रयास बाकी हैं।</string>
+    <string name="applock_locked_out">बहुत अधिक प्रयास। %1$d सेकंड बाद फिर कोशिश करें।</string>
+    <string name="applock_mismatch">पासकोड मेल नहीं खाते। फिर कोशिश करें।</string>
+    <string name="applock_too_short">कम से कम 4 अंक इस्तेमाल करें।</string>
+    <string name="applock_biometric_changed">इस डिवाइस का बायोमेट्रिक बदल गया है। अपना पासकोड डालें।</string>
+    <string name="applock_forgot">पासकोड भूल गए?</string>
+    <string name="applock_forgot_title">स्थानीय डेटा मिटाएं?</string>
+    <string name="applock_forgot_message">इससे इस डिवाइस पर संग्रहीत सब कुछ मिट जाएगा। इसके बाद आप नया पासकोड बनाएंगे।</string>
+    <string name="applock_erase">मिटाएं</string>
+    <string name="applock_cancel">रद्द करें</string>
+    <string name="applock_wiped">स्थानीय डेटा मिटा दिया गया। ऐप बंद करके फिर से खोलें।</string>
+    <string name="applock_wipe_incomplete">कुछ स्थानीय डेटा मिटाया नहीं जा सका। ऐप बंद करके फिर से खोलें।</string>
+    <string name="applock_settings_title">ऐप लॉक</string>
+    <string name="applock_settings_passcode">पासकोड से लॉक करें</string>
+    <string name="applock_settings_passcode_description">ऐप खुलने पर और कुछ समय निष्क्रिय रहने के बाद पासकोड मांगें।</string>
+    <string name="applock_settings_biometric">बायोमेट्रिक से अनलॉक करें</string>
+    <string name="applock_settings_biometric_description">फ़िंगरप्रिंट या चेहरा। इस डिवाइस का बायोमेट्रिक बदलने पर बंद हो जाता है।</string>
+    <string name="applock_settings_biometric_reason">बायोमेट्रिक अनलॉक चालू करें</string>
+    <string name="applock_back">वापस</string>
     <string name="shell_status_offline">ऑफ़लाइन</string>
     <string name="shell_status_online">ऑनलाइन</string>
 </resources>

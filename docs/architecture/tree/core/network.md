@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=a805832ed16f4ca2d00e3c0333a0e19f019ac223 -->
+<!-- api-docs:begin module=core/network sha=ae621f8bb67f91198a425edd9f8bb28ec139e275 -->
 ## API reference
 
-_Generated from `core/network` at tree `a805832ed16f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `ae621f8bb67f` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -168,7 +168,7 @@ val NetworkModule = module
 ```
 Koin module for `core/network` — the Ktorfit API bindings over the shared client.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:39</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:41</code></summary>
 
 ```kotlin
  */

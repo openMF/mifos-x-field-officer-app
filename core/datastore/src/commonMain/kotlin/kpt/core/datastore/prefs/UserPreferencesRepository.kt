@@ -46,8 +46,14 @@ interface UserPreferencesRepository {
      */
     val observeAuthToken: Flow<String?>
 
-    /** The app-lock passcode. Synchronous — the lock screen compares it on each keystroke. */
-    val passcode: String
+    /** Whether an app-lock passcode is set. The passcode itself is never readable — see [verifyPasscode]. */
+    val hasPasscode: Boolean
+
+    /**
+     * True when [candidate] is the app-lock passcode. Only a salted one-way hash is stored (KMPPT-102),
+     * so this is the one way to check it. Deliberately slow; it runs off the main thread.
+     */
+    suspend fun verifyPasscode(candidate: String): Boolean
 
     /** Selected language, re-emitting on change so the locale switch takes effect without a restart. */
     val observeLanguage: Flow<LanguageConfig>
@@ -109,7 +115,7 @@ interface UserPreferencesRepository {
     /** Sets the first-run flag. */
     suspend fun setFirstTimeState(firstTimeState: Boolean)
 
-    /** Persists the app-lock passcode into the ENCRYPTED store. */
+    /** Stores a salted one-way hash of [passcode] in the ENCRYPTED store; the passcode itself is never kept. */
     suspend fun setPasscode(passcode: String)
 
     /** Permits or blocks screenshots and screen recording. */

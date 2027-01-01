@@ -1,7 +1,7 @@
 {
   "framework": null,
   "buildCommand": null,
-  "outputDirectory": "cmp-web/build/dist/js/productionExecutable",
+  "outputDirectory": "cmp-web/build/dist/composeWebCompatibility/productionExecutable",
   "headers": [
     {
       "source": "/(.*)",

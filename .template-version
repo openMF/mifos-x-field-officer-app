@@ -3,6 +3,6 @@
 # Format: bash-parseable key=value (same convention as gradle/fork.properties).
 template_repo=openMF/kmp-project-template
 template_ref=dev
-template_sha=ccb76960b25edff3efb4b9e02fe80d96df172f3d
+template_sha=e6216d107ad9d563a69b09db16e6f89091ec000e
 template_tag=
-synced_at=2026-12-05T21:05:23Z
+synced_at=2027-01-01T19:29:52Z

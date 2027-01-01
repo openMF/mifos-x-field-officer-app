@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">已更新 %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">已更新 %1$s · 正在刷新…</string>
     <string name="dashboard_freshness_loading">加载中…</string>
+    <string name="draft_unsaved">你有一份未保存的草稿</string>
+    <string name="draft_pending">你有一份已保存的草稿。恢复在线后将发送。</string>
+    <string name="draft_failed">你有一份已保存的草稿，服务器未接受。</string>
+    <string name="draft_resume">继续</string>
+    <string name="draft_discard">放弃</string>
+    <string name="draft_save">保存为草稿</string>
+    <string name="draft_saved_offline">无连接。已保存为草稿——恢复在线后将发送。你可以在"设置 › 同步与草稿"中找到。</string>
+    <string name="draft_saved">已保存为草稿。你可以在"设置 › 同步与草稿"中找到。</string>
 </resources>

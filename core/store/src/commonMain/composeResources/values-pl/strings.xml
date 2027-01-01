@@ -28,4 +28,12 @@
     <string name="error_category_quota">Osiągnięto limit. Ulepsz plan lub poczekaj, aby kontynuować.</string>
     <string name="error_category_client">Żądanie nie powiodło się. Spróbuj ponownie.</string>
     <string name="error_category_generic">Coś poszło nie tak</string>
+    <string name="error_category_not_found">Nie znaleźliśmy tego, czego szukasz.</string>
+    <string name="error_category_forbidden">Nie masz uprawnień, aby to zrobić.</string>
+    <string name="error_title_network">Brak połączenia</string>
+    <string name="error_title_timeout">Trwa to zbyt długo</string>
+    <string name="error_title_auth">Sesja wygasła</string>
+    <string name="error_title_server">Błąd serwera</string>
+    <string name="error_title_not_found">Nie znaleziono</string>
+    <string name="error_title_forbidden">Brak dostępu</string>
 </resources>

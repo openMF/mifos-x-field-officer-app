@@ -9,10 +9,10 @@
 |---|---:|---|
 | `cmp-android/` | 60 | [`cmp-android/`](tree/cmp-android.md) |
 | `cmp-ios/` | 50 | [`cmp-ios/`](tree/cmp-ios.md) |
-| `cmp-desktop/` | 12 | [`cmp-desktop/`](tree/cmp-desktop.md) |
+| `cmp-desktop/` | 13 | [`cmp-desktop/`](tree/cmp-desktop.md) |
 | `cmp-web/` | 26 | [`cmp-web/`](tree/cmp-web.md) |
 | `cmp-shared/` | 9 | [`cmp-shared/`](tree/cmp-shared.md) |
-| `cmp-navigation/` | 72 | [`cmp-navigation/`](tree/cmp-navigation.md) |
+| `cmp-navigation/` | 77 | [`cmp-navigation/`](tree/cmp-navigation.md) |
 
 ## Features
 
@@ -24,21 +24,21 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `core/` | 1505 | [`core/`](tree/core.md) |
-| `core-base/` | 523 | [`core-base/`](tree/core-base.md) |
+| `core/` | 1650 | [`core/`](tree/core.md) |
+| `core-base/` | 602 | [`core-base/`](tree/core-base.md) |
 
 ## Codegen
 
 | Area | Files | Page |
 |---|---:|---|
 | `tools/` | 14 | [`tools/`](tree/tools.md) |
-| `build-logic/` | 50 | [`build-logic/`](tree/build-logic.md) |
+| `build-logic/` | 51 | [`build-logic/`](tree/build-logic.md) |
 
 ## Configuration
 
 | Area | Files | Page |
 |---|---:|---|
-| `app-profile/` | 213 | [`app-profile/`](tree/app-profile.md) |
+| `app-profile/` | 214 | [`app-profile/`](tree/app-profile.md) |
 | `gradle/` | 5 | [`gradle/`](tree/gradle.md) |
 | `secrets/` | 56 | [`secrets/`](tree/secrets.md) |
 
@@ -46,18 +46,17 @@
 
 | Area | Files | Page |
 |---|---:|---|
-| `deployment/` | 177 | [`deployment/`](tree/deployment.md) |
-| `.github/` | 16 | [`.github/`](tree/github.md) |
+| `deployment/` | 178 | [`deployment/`](tree/deployment.md) |
+| `.github/` | 17 | [`.github/`](tree/github.md) |
 | `fastlane/` | 4 | [`fastlane/`](tree/fastlane.md) |
 | `fastlane-config/` | 1 | [`fastlane-config/`](tree/fastlane-config.md) |
-| `legal/` | 6 | [`legal/`](tree/legal.md) |
+| `legal/` | 11 | [`legal/`](tree/legal.md) |
 
 ## Automation
 
 | Area | Files | Page |
 |---|---:|---|
-| `scripts/` | 571 | [`scripts/`](tree/scripts.md) |
-| `sync/` | 16 | [`sync/`](tree/sync.md) |
+| `scripts/` | 663 | [`scripts/`](tree/scripts.md) |
 | `tests/` | 30 | [`tests/`](tree/tests.md) |
 
 ## Other
@@ -78,6 +77,6 @@ oversight. A directory missing from a map reads the same as one nobody looked at
 | `.swiftpm-locks/` | 51 | generated SwiftPM resolution locks |
 | `META-INF/` | 1 | one service-registration file |
 | `config/` | 1 | the detekt config — documented where detekt is configured |
-| `docs/` | 154 | this documentation tree |
+| `docs/` | 166 | this documentation tree |
 | `kotlin-js-store/` | 2 | generated yarn.lock for Kotlin/JS |
 | `spotless/` | 1 | the license-header template applied by Spotless |

@@ -30,10 +30,10 @@ wizard survives process death, and resumes with a Continue / Discard prompt. The
 local state with no Store at all, which is the other thing this module demonstrates — that the
 framework does not force a Store where there is no data to fetch.
 
-<!-- api-docs:begin module=feature/calculators sha=921ee05d8a71e2ff82b788e771b7e2e527377cfa -->
+<!-- api-docs:begin module=feature/calculators sha=393b57bc22a1603d57b7218107e869250d109fea -->
 ## API reference
 
-_Generated from `feature/calculators` at tree `921ee05d8a71` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/calculators` at tree `393b57bc22a1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -48,16 +48,16 @@ object TestTags
 ```
 Append-only test-tag registry for the calculators feature. Consumed by Compose UI tests in `feature/calculators/src/commonTest/`.
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>
@@ -65,6 +65,7 @@ Append-only test-tag registry for the calculators feature. Consumed by Compose U
 - `const val SCREEN: String = "calc_affordability_screen"` — Root scaffold — always rendered regardless of input state.
 - `const val SCREEN: String = "calc_amortization_screen"` — Root scaffold — always rendered regardless of input state.
 - `const val SCREEN: String = "calc_comparison_screen"` — Root scaffold — always rendered regardless of input state.
+- `const val SCENARIO_GRID: String = "calc_comparison_scenario_grid"` — The responsive `KptGrid` of scenario cards (stacked compact, side by side on a wider window).
 - `const val SCREEN: String = "calc_wizard_screen"` — Root scaffold — always rendered regardless of wizard step.
 
 ### `feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/affordability/AffordabilityCalculatorScreen.kt`
@@ -182,7 +183,8 @@ VM for B3 Amortization Schedule. Two modes: - **Loan-backed** — when `loanId` 
     viewModel: AmortizationViewModel = koinViewModel { parametersOf(loanId) },
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val breakdownState by viewModel.breakdownState.collectAsStateWithLifecycle()
+
+    Scaffold(
 ```
 
 </details>
@@ -197,7 +199,7 @@ sealed class AmortizationAction
 ```
 One action per input.
 
-<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/amortizationcalc/AmortizationScreen.kt:116</code></summary>
+<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/amortizationcalc/AmortizationScreen.kt:115</code></summary>
 
 ```kotlin
                         onValueChange = {
@@ -239,7 +241,7 @@ class LoanComparisonViewModel :
 ```
 VM for B6 Loan Comparison. Manages exactly 3 loan scenarios side-by-side and emits a derived analysis (per-scenario `EmiResult` + index of the cheapest by total payable).
 
-<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:92</code></summary>
 
 ```kotlin
     onBackClick: () -> Unit,
@@ -257,7 +259,7 @@ data class LoanScenario(
 ```
 One loan being compared.
 
-<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:192</code></summary>
+<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:206</code></summary>
 
 ```kotlin
 internal fun ScenarioCard(
@@ -266,7 +268,7 @@ internal fun ScenarioCard(
     result: EmiResult?,
     isCheapest: Boolean,
     onChange: (LoanScenario) -> Unit,
-) {
+    modifier: Modifier = Modifier,
 ```
 
 </details>
@@ -281,7 +283,7 @@ data class LoanComparisonAnalysis(
 ```
 The computed comparison: one EMI result per scenario plus which is cheapest. Derived state — never stored, so it cannot fall out of step with the scenarios on screen.
 
-<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:150</code></summary>
+<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:161</code></summary>
 
 ```kotlin
 
@@ -300,16 +302,16 @@ sealed class LoanComparisonAction
 ```
 What the comparison can be asked to do.
 
-<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:140</code></summary>
+<details><summary>Used in the template — <code>feature/calculators/src/commonMain/kotlin/kpt/feature/calculators/comparison/LoanComparisonScreen.kt:149</code></summary>
 
 ```kotlin
-                    onChange = { updated ->
-                        viewModel.trySendAction(
-                            LoanComparisonAction.UpdateScenario(idx, updated),
-                        )
-                    },
-                )
-            }
+                        onChange = { updated ->
+                            viewModel.trySendAction(
+                                LoanComparisonAction.UpdateScenario(idx, updated),
+                            )
+                        },
+                        modifier = Modifier.gridItem(span = SCENARIO_SPAN),
+                    )
 ```
 
 </details>
@@ -422,5 +424,5 @@ class LoanCalcWizardViewModel(
 
 ---
 
-_18 type(s), 15 function(s)/property(ies); 33 carry KDoc at source; 0 authored example(s); 15 live call site(s)._
+_18 type(s), 16 function(s)/property(ies); 34 carry KDoc at source; 0 authored example(s); 15 live call site(s)._
 <!-- api-docs:end -->

@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Aktualisiert %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Aktualisiert %1$s · wird aktualisiert…</string>
     <string name="dashboard_freshness_loading">Wird geladen…</string>
+    <string name="draft_unsaved">Du hast einen ungespeicherten Entwurf</string>
+    <string name="draft_pending">Du hast einen gespeicherten Entwurf. Er wird gesendet, sobald du wieder online bist.</string>
+    <string name="draft_failed">Du hast einen gespeicherten Entwurf, den der Server nicht akzeptiert hat.</string>
+    <string name="draft_resume">Fortsetzen</string>
+    <string name="draft_discard">Verwerfen</string>
+    <string name="draft_save">Als Entwurf speichern</string>
+    <string name="draft_saved_offline">Keine Verbindung. Als Entwurf gespeichert – er wird gesendet, sobald du wieder online bist. Du findest ihn unter Einstellungen › Sync &amp; Entwürfe.</string>
+    <string name="draft_saved">Als Entwurf gespeichert. Du findest ihn unter Einstellungen › Sync &amp; Entwürfe.</string>
 </resources>

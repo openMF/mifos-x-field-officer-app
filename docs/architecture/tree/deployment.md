@@ -1,7 +1,7 @@
 # `deployment/`
 
 > **Kind:** Release + deployment automation  
-> **Measured:** 177 tracked files — 39× `.yaml`, 29× `.md`, 29× `.rb`, 24× `.gitkeep`, 19× `.yml`
+> **Measured:** 178 tracked files — 39× `.yaml`, 29× `.md`, 29× `.rb`, 24× `.gitkeep`, 19× `.sh`
 
 ## Shape
 
@@ -9,9 +9,9 @@
 |---|---:|
 | `deployment/desktop/` | 46 |
 | `deployment/android/` | 31 |
-| `deployment/_shared/` | 27 |
 | `deployment/ios/` | 27 |
-| `deployment/web/` | 23 |
+| `deployment/_shared/` | 26 |
+| `deployment/web/` | 25 |
 | (files at the root) | 9 |
 | `deployment/linux/` | 4 |
 | `deployment/windows/` | 4 |
@@ -52,12 +52,12 @@
 
 | Unit | Files | Page |
 |---|---:|---|
-| `deployment/_shared/` | 27 | [_shared](deployment/_shared.md) |
+| `deployment/_shared/` | 26 | [_shared](deployment/_shared.md) |
 | `deployment/android/` | 31 | [android](deployment/android.md) |
 | `deployment/desktop/` | 46 | [desktop](deployment/desktop.md) |
 | `deployment/fastlane/` | 3 | [fastlane](deployment/fastlane.md) |
 | `deployment/ios/` | 27 | [ios](deployment/ios.md) |
-| `deployment/web/` | 23 | [web](deployment/web.md) |
+| `deployment/web/` | 25 | [web](deployment/web.md) |
 
 ## Docs in the tree
 

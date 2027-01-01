@@ -28,4 +28,12 @@
     <string name="error_category_quota">Kontingent erreicht. Bitte upgraden oder warten.</string>
     <string name="error_category_client">Anfrage fehlgeschlagen. Bitte erneut versuchen.</string>
     <string name="error_category_generic">Etwas ist schiefgelaufen</string>
+    <string name="error_category_not_found">Wir konnten nicht finden, wonach Sie suchen.</string>
+    <string name="error_category_forbidden">Sie haben keine Berechtigung dafür.</string>
+    <string name="error_title_network">Keine Verbindung</string>
+    <string name="error_title_timeout">Dauert zu lange</string>
+    <string name="error_title_auth">Sitzung abgelaufen</string>
+    <string name="error_title_server">Serverfehler</string>
+    <string name="error_title_not_found">Nicht gefunden</string>
+    <string name="error_title_forbidden">Zugriff verweigert</string>
 </resources>

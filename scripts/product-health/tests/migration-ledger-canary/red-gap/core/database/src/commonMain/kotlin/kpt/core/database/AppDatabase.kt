@@ -64,7 +64,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
  *
  * ## Fresh-fork baseline
  * The demo declarations in app-profile sit inside a comment fence, so
- * `scripts/remove-demo.sh` strips them and the regions regenerate EMPTY. The schema history goes
+ * `scripts/remove-showcase.sh` strips them and the regions regenerate EMPTY. The schema history goes
  * with them (a fresh fork has no installed users to migrate) and the same script resets
  * [TEMPLATE_BASE_VERSION] to 1 — leaving a valid framework-only `@Database` at v1 with no
  * `autoMigrations`, which compiles and is coherent.

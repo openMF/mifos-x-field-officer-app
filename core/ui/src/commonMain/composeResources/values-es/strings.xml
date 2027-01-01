@@ -9,50 +9,47 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
+    <string name="core_ui_powered_by">Con la tecnología de Mifos Initiative</string>
+    <string name="core_ui_brand_fact_offline">Funciona sin conexión</string>
+    <string name="core_ui_brand_fact_sync">Se sincroniza al conectarse</string>
+    <string name="core_ui_brand_fact_secure">Seguro en este dispositivo</string>
+    <string name="core_ui_brand_cd_hero">Oficial de campo con un sari índigo sosteniendo su teléfono</string>
     <string name="core_ui_no_internet">Sin internet</string>
     <string name="core_ui_retry">Reintentar</string>
     <string name="core_ui_no_data">Sin datos</string>
     <string name="core_ui_something_went_wrong">Algo salió mal</string>
     <string name="core_ui_core_common_working">Funcionamiento del core común</string>
-
     <string name="core_ui_name">Nombre</string>
     <string name="core_ui_due_as_of">Vencido al</string>
     <string name="core_ui_due">Por pagar</string>
     <string name="core_ui_paid">Pagado</string>
     <string name="core_ui_waived">Condonado</string>
     <string name="core_ui_outstanding">Saldo pendiente</string>
-
     <string name="core_ui_account_no">No. de cuenta</string>
     <string name="core_ui_loan_product">Producto de préstamo</string>
     <string name="core_ui_original_loan">Préstamo original</string>
     <string name="core_ui_amount_paid">Monto pagado</string>
     <string name="core_ui_loan_balance">Saldo del préstamo</string>
     <string name="core_ui_type">Tipo</string>
-
     <string name="core_ui_savings_product">Producto de ahorro</string>
     <string name="core_ui_last_active">Última actividad</string>
     <string name="core_ui_balance">Saldo</string>
-
     <string name="core_ui_quantity">Cantidad</string>
     <string name="core_ui_total_value">Valor total</string>
     <string name="core_ui_total_collateral_value">Valor total de la garantía</string>
-
     <string name="core_ui_document_type">Tipo de documento</string>
     <string name="core_ui_document_id">ID de documento</string>
     <string name="core_ui_document_key">Clave de documento</string>
     <string name="core_ui_status">Estatus</string>
     <string name="core_ui_description">Descripción</string>
     <string name="core_ui_identify_documents">Identificar documentos</string>
-
     <string name="core_ui_action">Acción</string>
     <string name="core_ui_pause">Pausar</string>
     <string name="core_ui_resume">Reanudar</string>
     <string name="core_ui_start_date">Fecha de inicio</string>
     <string name="core_ui_end_date">Fecha de fin</string>
-
     <string name="core_ui_calculation_type">Tipo de cálculo</string>
     <string name="core_ui_title_processing_fee">Comisión por procesamiento</string>
-
     <string name="core_ui_cancelled">Cancelado</string>
     <string name="core_ui_completed">Completado</string>
     <string name="core_ui_pending">Pendiente</string>
@@ -61,10 +58,8 @@
     <string name="core_ui_transfer_external_id">ID externo de transferencia</string>
     <string name="core_ui_settlement_date">Fecha de liquidación</string>
     <string name="core_ui_purchase_price_ratio">Proporción del precio de compra</string>
-
     <string name="core_ui_click_here_to_view_filled_state">Haz clic aquí para ver más detalles.</string>
     <string name="core_ui_no_item_found">No se encontró el elemento</string>
-
     <string name="core_ui_view_account">Ver cuenta</string>
     <string name="core_ui_edit_note">Editar nota</string>
     <string name="core_ui_delete_note">Eliminar nota</string>
@@ -76,27 +71,21 @@
     <string name="core_ui_pay_outstanding_amount">Pagar saldo pendiente</string>
     <string name="core_ui_edit">Editar</string>
     <string name="core_ui_delete">Eliminar</string>
-
     <string name="core_ui_note_createdBy">Creado por:</string>
     <string name="core_ui_note_date">Fecha</string>
     <string name="core_ui_note_note">Nota</string>
-
     <string name="listing_component_identifier_not_available">No disponible</string>
-
     <string name="client_documents_component_header_title">Nombre del documento</string>
     <string name="client_documents_component_header_subtitle_description">Descripción</string>
     <string name="client_documents_component_header_subtitle_file_name">Nombre del archivo</string>
-
     <string name="file_picker_bottom_sheet_gallery">Galería</string>
     <string name="file_picker_bottom_sheet_files">Archivos</string>
     <string name="file_picker_bottom_sheet_more">Más</string>
-
     <string name="error_field_empty">Este campo no puede estar vacío</string>
     <string name="error_invalid_characters">Este campo contiene caracteres no válidos</string>
     <string name="error_invalid_number">Número ingresado no válido</string>
     <string name="error_digits_only">Este campo debe contener solo números</string>
     <string name="error_number_zero">El número no debe ser cero</string>
-
     <string name="ok">Aceptar</string>
     <string name="cancel">Cancelar</string>
     <string name="name">Nombre</string>
@@ -104,16 +93,12 @@
     <string name="amount">Monto</string>
     <string name="type">Tipo</string>
     <string name="collected_on">Cobrado el</string>
-
     <string name="client_share_accounts_share_product">Producto de acciones</string>
     <string name="client_share_accounts_pending_for_approval_shares">Acciones pendientes de aprobación</string>
     <string name="client_share_accounts_approved_shares">Acciones aprobadas</string>
-
     <string name="core_ui_document_viewer_open_failed">No se pudo abrir este PDF.</string>
     <string name="core_ui_document_viewer_unsupported">Este tipo de archivo no se puede previsualizar. Use Compartir para abrirlo en otra aplicación.</string>
     <string name="core_ui_document_viewer_image_description">Imagen del documento</string>
-
-    <!-- Tarjetas de las listas de clientes / grupos / centros -->
     <string name="core_ui_status_active">Activo</string>
     <string name="core_ui_status_pending">Pendiente</string>
     <string name="core_ui_status_closed">Cerrado</string>
@@ -140,12 +125,5 @@
     <string name="core_ui_list_remove_filter">Quitar %1$s</string>
     <string name="core_ui_list_reset">Restablecer</string>
     <string name="core_ui_list_show">Mostrar %1$s</string>
-    <!-- FR-BRAND-02: the fixed credit. "Mifos Initiative" is a proper name and is never translated. -->
-    <string name="core_ui_powered_by">Con la tecnología de Mifos Initiative</string>
-    <string name="core_ui_brand_fact_offline">Funciona sin conexión</string>
-    <string name="core_ui_brand_fact_sync">Se sincroniza al conectarse</string>
-    <string name="core_ui_brand_fact_secure">Seguro en este dispositivo</string>
-    <string name="core_ui_brand_cd_hero">Oficial de campo con un sari índigo sosteniendo su teléfono</string>
-    <!-- D4 shell (MIFOSAC-860): the rail / drawer Create button. -->
     <string name="core_ui_nav_create">Crear</string>
 </resources>

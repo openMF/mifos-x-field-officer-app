@@ -19,8 +19,14 @@ jobs:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: bash deployment/_shared/scripts/secrets-pull.sh --required-for web-vercel-publish
 
+      - name: Resolve web.target (task + dist dir)
+        run: |
+          read -r T TASK DIST < <(bash deployment/_shared/scripts/web-target.sh resolve)
+          echo "WEB_TASK=$TASK" >> "$GITHUB_ENV"
+          echo "WEB_DIST=$DIST" >> "$GITHUB_ENV"
+
       - name: Build web dist
-        run: ./gradlew :cmp-web:jsBrowserDistribution
+        run: ./gradlew "$WEB_TASK"
 
       - name: Deploy to Vercel
         env:
@@ -32,4 +38,4 @@ jobs:
           npx --yes vercel@latest deploy --prod \
             --token="$VERCEL_TOKEN" \
             --cwd=. \
-            cmp-web/build/dist/js/productionExecutable
+            "$WEB_DIST"

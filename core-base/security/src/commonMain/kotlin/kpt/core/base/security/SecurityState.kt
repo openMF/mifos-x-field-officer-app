@@ -28,6 +28,9 @@ class SecurityState {
     /** True when the user has an active, non-expired session. */
     var isSessionActive: Boolean by mutableStateOf(false)
 
+    /** The vault's state: whether a credential is set and whether it has been entered. */
+    var vaultState: VaultState by mutableStateOf(VaultState.NoCredential)
+
     /** Convenience: true when there is no active session. */
     val isLocked: Boolean get() = !isSessionActive
 }

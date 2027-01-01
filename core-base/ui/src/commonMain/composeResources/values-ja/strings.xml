@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">%1$s に更新</string>
     <string name="dashboard_freshness_updated_refreshing">%1$s に更新 · 更新中…</string>
     <string name="dashboard_freshness_loading">読み込み中…</string>
+    <string name="draft_unsaved">未保存の下書きがあります</string>
+    <string name="draft_pending">保存された下書きがあります。オンラインに戻ると送信されます。</string>
+    <string name="draft_failed">サーバーが受け付けなかった保存済みの下書きがあります。</string>
+    <string name="draft_resume">再開</string>
+    <string name="draft_discard">破棄</string>
+    <string name="draft_save">下書きとして保存</string>
+    <string name="draft_saved_offline">接続がありません。下書きとして保存しました — オンラインに戻ると送信されます。設定 › 同期と下書き で確認できます。</string>
+    <string name="draft_saved">下書きとして保存しました。設定 › 同期と下書き で確認できます。</string>
 </resources>

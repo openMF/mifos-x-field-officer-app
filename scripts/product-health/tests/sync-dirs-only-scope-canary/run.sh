@@ -2,7 +2,7 @@
 # sync-dirs-only-scope-canary — a `sync-dirs.sh --only <items>` run touches only <items>.
 #
 # On one fork, `--only deployment` ran post_sync_fork_steps over the WHOLE fork. The demo
-# strip used the fork's own (pre-lineage-guard) scripts/remove-demo.sh and deleted 153 files — including the
+# strip used the fork's own (pre-lineage-guard) scripts/remove-showcase.sh and deleted 153 files — including the
 # entities and migration spec of tables the live v15 database still held — and the run stamped
 # .template-version to the new ref although only deployment/ had moved.
 #
@@ -19,7 +19,7 @@ strips() {
   local fn="$1" only="$2" dir; dir="$(mktemp -d)"
   mkdir -p "$dir/app-profile" "$dir/scripts"
   echo "  - { id: alerts, status: removed }" > "$dir/app-profile/package-ledger.yaml"
-  printf '#!/usr/bin/env bash\ntouch STRIPPED\n' > "$dir/scripts/remove-demo.sh"
+  printf '#!/usr/bin/env bash\ntouch STRIPPED\n' > "$dir/scripts/remove-showcase.sh"
   (
     cd "$dir" || exit 1
     print_step() { :; }; print_warning() { :; }; handle_error() { echo "ERR $*" >&2; exit 1; }

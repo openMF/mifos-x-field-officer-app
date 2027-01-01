@@ -28,4 +28,12 @@
     <string name="error_category_quota">Kuota Anda telah habis. Tingkatkan paket atau tunggu untuk melanjutkan.</string>
     <string name="error_category_client">Permintaan gagal. Silakan coba lagi.</string>
     <string name="error_category_generic">Terjadi kesalahan</string>
+    <string name="error_category_not_found">Kami tidak dapat menemukan yang Anda cari.</string>
+    <string name="error_category_forbidden">Anda tidak memiliki izin untuk melakukan ini.</string>
+    <string name="error_title_network">Tidak ada koneksi</string>
+    <string name="error_title_timeout">Terlalu lama</string>
+    <string name="error_title_auth">Sesi berakhir</string>
+    <string name="error_title_server">Kesalahan server</string>
+    <string name="error_title_not_found">Tidak ditemukan</string>
+    <string name="error_title_forbidden">Akses ditolak</string>
 </resources>

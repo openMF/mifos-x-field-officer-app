@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">請求過於頻繁，請稍候再試。</string>
     <string name="error_category_server">我們的伺服器暫時異常，請稍後再試。</string>
     <string name="error_category_generic">發生錯誤</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">輸入密碼</string>
+    <string name="applock_create_title">建立密碼</string>
+    <string name="applock_confirm_title">再次輸入密碼</string>
+    <string name="applock_digits_hint">4 到 8 位數字</string>
+    <string name="applock_unlock">解鎖</string>
+    <string name="applock_continue">繼續</string>
+    <string name="applock_use_biometric">使用生物辨識</string>
+    <string name="applock_biometric_reason">解鎖應用程式</string>
+    <string name="applock_wrong">密碼錯誤。再失敗 %1$d 次，本機資料將被清除。</string>
+    <string name="applock_locked_out">嘗試次數過多。請在 %1$d 秒後重試。</string>
+    <string name="applock_mismatch">兩次輸入的密碼不一致，請重試。</string>
+    <string name="applock_too_short">請至少輸入 4 位數字。</string>
+    <string name="applock_biometric_changed">此裝置的生物辨識資訊已變更，請輸入密碼。</string>
+    <string name="applock_forgot">忘記密碼？</string>
+    <string name="applock_forgot_title">要清除本機資料嗎？</string>
+    <string name="applock_forgot_message">這會清除此裝置上儲存的所有內容。之後你需要設定新密碼。</string>
+    <string name="applock_erase">清除</string>
+    <string name="applock_cancel">取消</string>
+    <string name="applock_wiped">本機資料已清除。請關閉應用程式後重新開啟。</string>
+    <string name="applock_wipe_incomplete">部分本機資料無法清除。請關閉應用程式後重新開啟。</string>
+    <string name="applock_settings_title">應用程式鎖定</string>
+    <string name="applock_settings_passcode">使用密碼鎖定</string>
+    <string name="applock_settings_passcode_description">開啟應用程式時以及一段時間未操作後要求輸入密碼。</string>
+    <string name="applock_settings_biometric">使用生物辨識解鎖</string>
+    <string name="applock_settings_biometric_description">指紋或臉孔。如果此裝置的生物辨識資訊變更，將自動關閉。</string>
+    <string name="applock_settings_biometric_reason">開啟生物辨識解鎖</string>
+    <string name="applock_back">返回</string>
     <string name="shell_status_offline">離線</string>
     <string name="shell_status_online">線上</string>
 </resources>

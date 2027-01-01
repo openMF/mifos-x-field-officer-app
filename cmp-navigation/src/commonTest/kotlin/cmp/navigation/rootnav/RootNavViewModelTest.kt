@@ -11,6 +11,7 @@ package cmp.navigation.rootnav
 
 import cmp.navigation.testing.FakeUserDataRepository
 import cmp.navigation.testing.defaultUserData
+import cmp.navigation.testing.testVault
 import cmp.navigation.utils.toObjectNavigationRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kpt.core.base.security.SecureVault
 import kpt.core.model.config.AppSecurityConfig
 import kpt.core.model.user.UserData
 import kpt.feature.onboarding.OnboardingRoute
@@ -34,12 +36,13 @@ import kotlin.test.assertTrue
 /**
  * Locks the [RootNavViewModel] gate ordering.
  *
- * This ViewModel decides, on every user-data emission, whether the app shows onboarding, the auth
- * screen, the lock screen, or the authenticated graph. The `when` is ORDERED and the order IS the
- * policy — each branch is asserted with the LATER branches' conditions also satisfied, so a
- * reordering cannot pass. The passcode case is the sharp one: an empty passcode must land on
- * `UserLocked` even when `isUnlocked` is true, because otherwise a user with no passcode set walks
- * straight into the authenticated graph.
+ * This ViewModel decides, on every user-data or vault emission, whether the app shows onboarding, the
+ * auth screen, the lock screen, or the authenticated graph. The `when` is ORDERED and the order IS the
+ * policy — each branch is asserted with the LATER branches' conditions also satisfied, so a reordering
+ * cannot pass.
+ *
+ * Since KMPPT-106 the lock is the VAULT's state, not a preference flag: `UserData.isUnlocked == true`
+ * must not open a locked vault, because a flag can say "unlocked" while the data key is not in memory.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootNavViewModelTest {
@@ -59,77 +62,96 @@ class RootNavViewModelTest {
         }
     }
 
+    /** A vault holding a credential, locked — what a cold start with app lock on looks like. */
+    private suspend fun lockedVault(): SecureVault = testVault().apply {
+        setCredential("2580")
+        lock()
+    }
+
     @Test
     fun startsOnSplashBeforeAnyUserDataArrives() = runTest(dispatcher) {
-        val vm = RootNavViewModel(FakeUserDataRepository())
+        val vm = RootNavViewModel(FakeUserDataRepository(), testVault())
 
         assertEquals(RootNavState.Splash, vm.stateFlow.value)
     }
 
     @Test
     fun firstTimeUserOutranksEveryOtherGate() = runTest(dispatcher) {
-        // Authenticated + unlocked + passcode set — everything that would otherwise route to the
-        // authenticated graph. Onboarding must still win.
+        // Authenticated + vault locked — everything that would otherwise route elsewhere. Onboarding wins.
         val repo = FakeUserDataRepository(defaultUserData(firstTimeUser = true))
-        val vm = RootNavViewModel(repo)
+        val vm = RootNavViewModel(repo, lockedVault())
         drain()
 
         assertEquals(RootNavState.ShowOnboarding, vm.stateFlow.value)
     }
 
     @Test
-    fun unauthenticatedUserGoesToAuthEvenWhenUnlocked() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository(
-            defaultUserData(isAuthenticated = false, isUnlocked = true),
-        )
-        val vm = RootNavViewModel(repo)
+    fun unauthenticatedUserGoesToAuthEvenWhenTheVaultIsLocked() = runTest(dispatcher) {
+        val repo = FakeUserDataRepository(defaultUserData(isAuthenticated = false))
+        val vm = RootNavViewModel(repo, lockedVault())
         drain()
 
         assertEquals(RootNavState.Auth, vm.stateFlow.value)
     }
 
     @Test
-    fun emptyPasscodeLocksTheUserEvenWhenFlaggedUnlocked() = runTest(dispatcher) {
-        // The security-relevant ordering: `passcode.isEmpty()` is checked BEFORE `isUnlocked`.
-        // Swap those two branches and a user with no passcode reaches the authenticated graph.
-        val repo = FakeUserDataRepository(defaultUserData(passcode = "", isUnlocked = true))
-        val vm = RootNavViewModel(repo)
+    fun aLockedVaultLocksTheAppEvenWhenThePreferenceSaysUnlocked() = runTest(dispatcher) {
+        // The security-relevant case: the old gate trusted `isUnlocked`. A locked vault must win over it.
+        val repo = FakeUserDataRepository(defaultUserData(isUnlocked = true))
+        val vm = RootNavViewModel(repo, lockedVault())
         drain()
 
         assertEquals(RootNavState.UserLocked, vm.stateFlow.value)
     }
 
     @Test
-    fun unlockedUserReachesTheAuthenticatedGraphCarryingTheirId() = runTest(dispatcher) {
+    fun appLockOnWithoutAPasscodeShowsTheLockScreenToCreateOne() = runTest(dispatcher) {
+        // Passcode lock is on (defaultUserData) but the vault has no credential yet.
+        val repo = FakeUserDataRepository(defaultUserData(passcode = "", isUnlocked = true))
+        val vm = RootNavViewModel(repo, testVault())
+        drain()
+
+        assertEquals(RootNavState.UserLocked, vm.stateFlow.value)
+    }
+
+    @Test
+    fun noPasscodeWithPasscodeLockOffIsNotLocked() = runTest(dispatcher) {
+        // A fresh install: no credential and lock off. It must reach the app, not stall on a lock screen.
+        val repo = FakeUserDataRepository(
+            defaultUserData(passcode = "", isUnlocked = true).copy(isPasscodeEnabled = false),
+        )
+        val vm = RootNavViewModel(repo, testVault())
+        drain()
+
+        assertEquals(RootNavState.UserUnlocked("user-1"), vm.stateFlow.value)
+    }
+
+    @Test
+    fun anUnlockedVaultReachesTheAuthenticatedGraphCarryingTheUserId() = runTest(dispatcher) {
+        val vault = testVault().apply { setCredential("2580") }
         val repo = FakeUserDataRepository(defaultUserData(activeUserId = "user-42"))
-        val vm = RootNavViewModel(repo)
+        val vm = RootNavViewModel(repo, vault)
         drain()
 
         assertEquals(RootNavState.UserUnlocked("user-42"), vm.stateFlow.value)
     }
 
     @Test
-    fun lockedUserFallsThroughToUserLocked() = runTest(dispatcher) {
-        val repo = FakeUserDataRepository(defaultUserData(isUnlocked = false))
-        val vm = RootNavViewModel(repo)
-        drain()
-
-        assertEquals(RootNavState.UserLocked, vm.stateFlow.value)
-    }
-
-    @Test
-    fun reEvaluatesWhenUserDataChanges() = runTest(dispatcher) {
-        // Locking is not a one-shot decision at startup — a lock event mid-session must move the
-        // root graph back, or the authenticated UI stays on screen after the app locks.
-        val repo = FakeUserDataRepository(defaultUserData(activeUserId = "user-7"))
-        val vm = RootNavViewModel(repo)
+    fun reEvaluatesWhenTheVaultLocksAndUnlocks() = runTest(dispatcher) {
+        // Locking is not a one-shot decision at startup: the session timeout locks the vault mid-session,
+        // and the authenticated UI must leave the screen.
+        val vault = testVault().apply { setCredential("2580") }
+        val vm = RootNavViewModel(FakeUserDataRepository(defaultUserData(activeUserId = "user-7")), vault)
         drain()
         assertEquals(RootNavState.UserUnlocked("user-7"), vm.stateFlow.value)
 
-        repo.current.value = defaultUserData(activeUserId = "user-7", isUnlocked = false)
+        vault.lock()
         drain()
-
         assertEquals(RootNavState.UserLocked, vm.stateFlow.value)
+
+        vault.unlock("2580")
+        drain()
+        assertEquals(RootNavState.UserUnlocked("user-7"), vm.stateFlow.value)
     }
 
     /**
@@ -172,9 +194,14 @@ class RootNavViewModelTest {
     /** Signed out and locked land on sign-in, exactly as `6b66e8a43:RootNavScreen.kt` did. */
     @Test
     fun unauthenticatedStatesRouteToLogin() {
-        val login = rootTargetRoute(RootNavState.Auth)
-        assertEquals(login, rootTargetRoute(RootNavState.UserLocked))
-        assertTrue(login !is String)
+        // Auth lands on the fork's backend sign-in; UserLocked on the template's passcode app lock
+        // (KMPPT-106, adopted in the e6216d10 sync). Both are real route objects, never a String.
+        val auth = rootTargetRoute(RootNavState.Auth)
+        val locked = rootTargetRoute(RootNavState.UserLocked)
+        assertEquals(SignInRoute(), auth)
+        assertEquals(AppLockRoute, locked)
+        assertTrue(auth !is String)
+        assertTrue(locked !is String)
     }
 
     /**
@@ -201,7 +228,7 @@ class RootNavViewModelTest {
     @Test
     fun aFreshInstallDefaultIsNotAuthenticated() = runTest(dispatcher) {
         // This fork ships onboarding (app.yaml#security.first_run_onboarding), so a fresh install shows it first.
-        val freshInstall = RootNavViewModel(FakeUserDataRepository(UserData.DEFAULT))
+        val freshInstall = RootNavViewModel(FakeUserDataRepository(UserData.DEFAULT), testVault())
         advanceUntilIdle()
         assertEquals(
             if (AppSecurityConfig.FIRST_RUN_ONBOARDING) RootNavState.ShowOnboarding else RootNavState.Auth,
@@ -210,7 +237,10 @@ class RootNavViewModelTest {
         )
 
         // Once onboarding is finished, the same default must land on sign-in.
-        val onboarded = RootNavViewModel(FakeUserDataRepository(UserData.DEFAULT.copy(firstTimeUser = false)))
+        val onboarded = RootNavViewModel(
+            FakeUserDataRepository(UserData.DEFAULT.copy(firstTimeUser = false)),
+            testVault(),
+        )
         advanceUntilIdle()
         assertEquals(
             RootNavState.Auth,
@@ -232,7 +262,8 @@ class RootNavViewModelTest {
             // firstTimeUser = false: onboarding always finishes before sign-in is reachable.
             UserData.DEFAULT.copy(isAuthenticated = true, activeUserId = "officer-1", firstTimeUser = false),
         )
-        val vm = RootNavViewModel(repo)
+        // An unlocked vault with a credential: the signed-in officer reaches the graph, not the lock screen.
+        val vm = RootNavViewModel(repo, testVault().apply { setCredential("2580") })
         advanceUntilIdle()
         assertEquals(RootNavState.UserUnlocked("officer-1"), vm.stateFlow.value)
     }

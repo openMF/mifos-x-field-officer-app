@@ -10,17 +10,26 @@
 package kpt.core.base.security.di
 
 import android.app.Application
+import kpt.core.base.common.security.WipeTarget
 import kpt.core.base.crypto.FieldEncryptor
 import kpt.core.base.crypto.SecureKeyProvider
 import kpt.core.base.crypto.SecureRandom
 import kpt.core.base.security.CertificatePinConfig
 import kpt.core.base.security.ForegroundActivity
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /** `platformSecurityModule` on Android. */
 actual val platformSecurityModule: Module = module {
     single { SecureKeyProvider() }
+    single<WipeTarget>(named("wipe.field-key")) {
+        val keys = get<SecureKeyProvider>()
+        WipeTarget("field encryption key") {
+            keys.deleteKey()
+            check(!keys.hasKey()) { "the field encryption key is still present" }
+        }
+    }
     single { FieldEncryptor(get()) }
     single { SecureRandom() }
     single { CertificatePinConfig.default() }

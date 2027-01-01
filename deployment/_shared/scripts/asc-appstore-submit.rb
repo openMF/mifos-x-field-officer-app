@@ -37,6 +37,8 @@ OptionParser.new do |o|
   o.on('--key-id V')    { |v| opts[:key_id] = v }
   o.on('--issuer V')    { |v| opts[:issuer] = v }
   o.on('--p8 V')        { |v| opts[:p8] = v }
+  o.on('--key-id-file V') { |v| opts[:key_id] = File.read(v).strip }
+  o.on('--issuer-file V') { |v| opts[:issuer] = File.read(v).strip }
   o.on('--require-subscriptions') { opts[:require_subs] = true }
   o.on('--version V')   { |v| opts[:version] = v }
   # PROACTIVE "reply": App Review notes given to the reviewer UP FRONT (demo/guest access, how to test)

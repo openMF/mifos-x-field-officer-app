@@ -12,13 +12,14 @@ package kpt.shared
 import androidx.compose.ui.window.ComposeUIViewController
 import cmp.shared.SharedApp
 import cmp.shared.utils.initKoin
-import kpt.shared.fork.forkIosKoinModules
 import kpt.shared.fork.onForkIosConfigure
 import platform.Foundation.NSUserDefaults
 import platform.QuartzCore.CALayer
 import platform.UIKit.UIApplication
 import platform.UIKit.UITextField
 import platform.UIKit.UIUserInterfaceStyle
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 
 private var secureTextField: UITextField? = null
 
@@ -29,14 +30,10 @@ private var secureTextField: UITextField? = null
  *   interface, …), handed to the fork's `onForkIosConfigure` hook (kpt/shared/fork, fork-owned) once
  *   Koin has started. Swift does not see Kotlin default arguments, so `ContentView.swift` passes `[]`.
  */
+@OptIn(ExperimentalNativeApi::class)
 fun viewController(platformBridges: List<Any>) = ComposeUIViewController(
     configure = {
-        // LOCAL MIRROR of the kmp-project-template PR (fork seam: iOS worker Koin modules load
-        // BEFORE worker-kmp install()). Reconciled on next /kmp-project-template-sync once that PR
-        // merges. Config lives in ForkIosHooks.forkIosKoinModules() (fork-owned, nativeMain).
-        initKoin {
-            modules(forkIosKoinModules())
-        }
+        initKoin(isRelease = !Platform.isDebugBinary)
         platformBridges.onForkIosConfigure()
     },
 ) {

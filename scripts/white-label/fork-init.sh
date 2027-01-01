@@ -15,7 +15,7 @@
 #      plus the `org:` block (vendor, copyright) when --org= is given.
 #   2. Runs ./gradlew syncForkConfig, which DERIVES gradle/fork.properties, libs.versions.toml,
 #      iOS Config.xcconfig, local.properties (Fastlane) and gradle.properties FROM app-profile.
-#   3. Removes the demo showcase (scripts/remove-demo.sh) so the fork starts from a
+#   3. Removes the demo showcase (scripts/remove-showcase.sh) so the fork starts from a
 #      clean, branded framework shell — this is the DEFAULT. Pass --keep-demo to retain
 #      the Money-Toolkit demo (for exploring the framework's reference features).
 #
@@ -123,12 +123,12 @@ if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
 fi
 
 # ── --clean: strip the demo showcase (showcase-framework-separation) ─────────
-# Delegates to scripts/remove-demo.sh. Dry-run by default; pass --apply to perform.
+# Delegates to scripts/remove-showcase.sh. Dry-run by default; pass --apply to perform.
 # Removal only — does NOT read or write the app-namespace identity key (out of scope).
 if [[ "${1:-}" == "--clean" ]]; then
   shift
   print_info "Demo-showcase removal (fork-init --clean)…"
-  bash "$(dirname "$0")/../remove-demo.sh" "$@"
+  bash "$(dirname "$0")/../remove-showcase.sh" "$@"
   exit $?
 fi
 
@@ -196,18 +196,18 @@ if [[ "${1:-}" == "--verify" ]]; then
   # FV-6 — the demo is gone (a fork that still ships it has features that are not its own).
   d_mod=0; [[ -d feature ]] && d_mod="$(ls feature 2>/dev/null | grep -cE '^(showcase|loans|crypto|bills|alerts|watchlist|cloudtodo|macro|rates|amortization|calculators|currency-rates|emi-calculator|add-to-watchlist)$' || true)"
   # Fences are checked SEPARATELY from modules: a strip interrupted partway (or run with an older
-  # remove-demo) can delete every demo module and still leave `// demo:begin` blocks behind in
+  # remove-showcase) can delete every demo module and still leave `// showcase:begin` blocks behind in
   # settings.gradle.kts, the registries and feature-deps — a tree that looks clean by module count
   # and does not configure. Counting only modules missed exactly that state.
   #
   # product-health/tests/** is excluded: those fixtures carry demo markers DELIBERATELY as canary
   # input for the DI-seam and access-point gates. Stripping them would break the gates they prove.
-  d_fence="$(grep -rl 'demo:begin' . --include='*.kt' --include='*.kts' --include='*.yaml' 2>/dev/null \
+  d_fence="$(grep -rl 'showcase:begin' . --include='*.kt' --include='*.kts' --include='*.yaml' 2>/dev/null \
                | grep -v '/build/' | grep -v '/.git/' | grep -vc '/product-health/tests/' || true)"
   if [[ "$d_mod" -eq 0 ]]; then fv_ok "FV-6 no demo feature modules remain"
   else fv_bad "FV-6 $d_mod demo feature module(s) still present — run fork-init --clean --apply"; fi
-  if [[ "${d_fence:-0}" -eq 0 ]]; then fv_ok "FV-6 no demo:begin fences remain"
-  else fv_bad "FV-6 $d_fence file(s) still carry a demo:begin fence — the strip did not complete; re-run fork-init --clean --apply"; fi
+  if [[ "${d_fence:-0}" -eq 0 ]]; then fv_ok "FV-6 no showcase:begin fences remain"
+  else fv_bad "FV-6 $d_fence file(s) still carry a showcase:begin fence — the strip did not complete; re-run fork-init --clean --apply"; fi
 
   echo
   [[ "$fv_fail" -eq 0 ]] && { echo -e "${GREEN}${BOLD}fork identity intact (FV-1..FV-6)${NC}"; exit 0; }
@@ -462,10 +462,10 @@ fi
 if [[ "$KEEP_DEMO" -eq 0 ]]; then
   echo
   print_info "Removing demo showcase (default — pass --keep-demo to retain it)…"
-  if bash "$(dirname "$0")/../remove-demo.sh" --apply --all $STRIP_FORMAT_FLAG; then
+  if bash "$(dirname "$0")/../remove-showcase.sh" --apply --all $STRIP_FORMAT_FLAG; then
     print_success "Demo showcase removed — clean, branded framework shell ready"
   else
-    print_warning "Demo removal reported an issue — review the scripts/remove-demo.sh output above."
+    print_warning "Demo removal reported an issue — review the scripts/remove-showcase.sh output above."
   fi
 else
   echo

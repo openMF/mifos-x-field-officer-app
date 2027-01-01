@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">%1$s को अपडेट किया गया</string>
     <string name="dashboard_freshness_updated_refreshing">%1$s को अपडेट किया गया · रीफ़्रेश हो रहा है…</string>
     <string name="dashboard_freshness_loading">लोड हो रहा है…</string>
+    <string name="draft_unsaved">आपके पास एक बिना सहेजा ड्राफ़्ट है</string>
+    <string name="draft_pending">आपके पास एक सहेजा ड्राफ़्ट है. ऑनलाइन लौटने पर यह भेजा जाएगा.</string>
+    <string name="draft_failed">आपके पास एक सहेजा ड्राफ़्ट है जिसे सर्वर ने स्वीकार नहीं किया.</string>
+    <string name="draft_resume">फिर से शुरू करें</string>
+    <string name="draft_discard">खारिज करें</string>
+    <string name="draft_save">ड्राफ़्ट के रूप में सहेजें</string>
+    <string name="draft_saved_offline">कोई कनेक्शन नहीं. ड्राफ़्ट के रूप में सहेजा गया — ऑनलाइन लौटने पर यह भेजा जाएगा. इसे आप सेटिंग › सिंक और ड्राफ़्ट में पा सकते हैं.</string>
+    <string name="draft_saved">ड्राफ़्ट के रूप में सहेजा गया. इसे आप सेटिंग › सिंक और ड्राफ़्ट में पा सकते हैं.</string>
 </resources>

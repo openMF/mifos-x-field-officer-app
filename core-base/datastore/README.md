@@ -25,8 +25,10 @@ graph LR
 - **`DatastoreBaseModule`** binds two Koin-qualified `Settings` instances — `named("plain")` for
   ordinary UI/UX prefs, `named("secure")` for anything sensitive (tokens, passcodes).
 - **`SecureSettingsFactory`** (expect/actual) builds the `named("secure")` instance per platform:
-  Android `EncryptedSharedPreferences` (AES256-GCM via `androidx.security.crypto`), iOS Keychain,
-  Desktop AES-encrypted properties, Web in-memory (v1).
+  Android plain SharedPreferences with values AES-256-GCM encrypted via `core-base/crypto`'s
+  `FieldEncryptor` (Keystore key) — the `EncryptingSettings` decorator; it migrates the retired
+  `androidx.security.crypto` `EncryptedSharedPreferences` store once on upgrade (KMPPT-99). iOS
+  Keychain, Desktop AES-encrypted properties, Web AES-GCM via WebCrypto.
 - **`ChangeListVersions`** + **`SyncStatePersister`** — the persisted half of the
   `core-base/data` `Synchronizer` contract: a per-feature `Map<String, Long>` of last-synced
   versions/timestamps, read/written through the `named("plain")` `Settings` instance.

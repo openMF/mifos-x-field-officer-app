@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # checks/white-label-di-seams.sh — every core layer keeps a FORK DI seam that survives `--clean`.
 #
-# `fork-init.sh` strips the demo BY DEFAULT ("forking = starting clean"), and `remove-demo.sh` does
-# that by deleting every `**/demo/**` package plus every `// demo:begin … // demo:end` block. So
+# `fork-init.sh` strips the demo BY DEFAULT ("forking = starting clean"), and `remove-showcase.sh` does
+# that by deleting every `**/demo/**` package plus every `// showcase:begin … // showcase:end` block. So
 # anything a FORK needs must live outside both.
 #
 # It did not. Each core layer's DI aggregator was named `Fork<X>Module` — which reads as the fork's
@@ -50,7 +50,7 @@ done <<< "$demo_mods"
 
 stranded=$(find "$CORE" -path '*/demo/*' -name 'Fork*Module.kt' -not -path '*/build/*' 2>/dev/null)
 if [ -n "$stranded" ]; then
-  echo "❌ WLS-2 Fork*Module under demo/ — remove-demo.sh deletes it:"
+  echo "❌ WLS-2 Fork*Module under demo/ — remove-showcase.sh deletes it:"
   printf '%s\n' "$stranded" | sed "s|^$HEALTH_ROOT/|     |"
   echo "     → rename it Demo*Module, or move it to the layer's di/ package"
   fail=1
@@ -59,8 +59,8 @@ fi
 # ── WLS-3 / WLS-4 — registry fence placement ─────────────────────────────────
 if [ -f "$REG" ]; then
   # Split the registry at the demo fence: outside = survives --clean, inside = stripped.
-  outside=$(awk '/demo:begin/{s=1} /demo:end/{s=0; next} !s' "$REG")
-  inside=$(awk  '/demo:begin/{s=1; next} /demo:end/{s=0} s' "$REG")
+  outside=$(awk '/showcase:begin/{s=1} /showcase:end/{s=0; next} !s' "$REG")
+  inside=$(awk  '/showcase:begin/{s=1; next} /showcase:end/{s=0} s' "$REG")
   # `grep -q … <<<"$x"`, never `printf "$x" | grep -q`: under pipefail, grep -q exiting on its first match
   # SIGPIPEs the writer, and a large registry turned a FOUND module into "not registered" in CI.
   # The writer is killed by the signal, so `{ printf … || :; }` does not help — only dropping the pipe does.

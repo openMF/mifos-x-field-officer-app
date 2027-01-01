@@ -23,10 +23,10 @@ Their value is regression-catching. A state gallery makes a broken empty state v
 instead of requiring a specific data condition, and the transition gallery is how a motion change is
 reviewed before it ships across every navigation edge. `--clean` removes them with the rest of the demo.
 
-<!-- api-docs:begin module=feature/showcase sha=451a1ecf914c125613f4185d61ee806e25575bd8 -->
+<!-- api-docs:begin module=feature/showcase sha=0d6f18009327550e5e690813031f7d34e6afbafc -->
 ## API reference
 
-_Generated from `feature/showcase` at tree `451a1ecf914c` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/showcase` at tree `0d6f18009327` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -41,16 +41,16 @@ object TestTags
 ```
 Append-only test-tag registry for the showcase feature. Consumed by Compose UI tests in `feature/showcase/src/commonTest/`. APPEND-ONLY contract (RULE-KMP-COMPOSE-UITEST-001 CU-5).
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>

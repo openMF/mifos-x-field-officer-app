@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Çok fazla istek. Lütfen bekleyip tekrar deneyin.</string>
     <string name="error_category_server">Sunucularımızda geçici bir sorun var. Biraz sonra deneyin.</string>
     <string name="error_category_generic">Bir sorun oluştu</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Şifrenizi girin</string>
+    <string name="applock_create_title">Şifre oluşturun</string>
+    <string name="applock_confirm_title">Şifreyi tekrar girin</string>
+    <string name="applock_digits_hint">4 ile 8 rakam</string>
+    <string name="applock_unlock">Kilidi aç</string>
+    <string name="applock_continue">Devam</string>
+    <string name="applock_use_biometric">Biyometri kullan</string>
+    <string name="applock_biometric_reason">Uygulamanın kilidini aç</string>
+    <string name="applock_wrong">Yanlış şifre. Yerel veriler silinmeden önce %1$d deneme hakkınız kaldı.</string>
+    <string name="applock_locked_out">Çok fazla deneme. %1$d sn sonra tekrar deneyin.</string>
+    <string name="applock_mismatch">Şifreler eşleşmiyor. Tekrar deneyin.</string>
+    <string name="applock_too_short">En az 4 rakam kullanın.</string>
+    <string name="applock_biometric_changed">Bu cihazdaki biyometri değişti. Şifrenizi girin.</string>
+    <string name="applock_forgot">Şifrenizi mi unuttunuz?</string>
+    <string name="applock_forgot_title">Yerel veriler silinsin mi?</string>
+    <string name="applock_forgot_message">Bu, bu cihazda depolanan her şeyi siler. Ardından yeni bir şifre belirlersiniz.</string>
+    <string name="applock_erase">Sil</string>
+    <string name="applock_cancel">İptal</string>
+    <string name="applock_wiped">Yerel veriler silindi. Uygulamayı kapatıp yeniden açın.</string>
+    <string name="applock_wipe_incomplete">Bazı yerel veriler silinemedi. Uygulamayı kapatıp yeniden açın.</string>
+    <string name="applock_settings_title">Uygulama kilidi</string>
+    <string name="applock_settings_passcode">Şifreyle kilitle</string>
+    <string name="applock_settings_passcode_description">Uygulama açıldığında ve bir süre işlem yapılmadığında şifre iste.</string>
+    <string name="applock_settings_biometric">Biyometriyle kilidi aç</string>
+    <string name="applock_settings_biometric_description">Parmak izi veya yüz. Bu cihazdaki biyometri değişirse kapanır.</string>
+    <string name="applock_settings_biometric_reason">Biyometrik kilit açmayı etkinleştir</string>
+    <string name="applock_back">Geri</string>
     <string name="shell_status_offline">Çevrimdışı</string>
     <string name="shell_status_online">Çevrimiçi</string>
 </resources>

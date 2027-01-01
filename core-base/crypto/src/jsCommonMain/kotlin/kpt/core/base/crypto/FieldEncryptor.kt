@@ -9,68 +9,38 @@
  */
 package kpt.core.base.crypto
 
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
-
 /**
- * Web/JS [FieldEncryptor] stub — **NO-OP: data is NOT encrypted.**
+ * Web — **not supported.** WebCrypto is async-only and cannot back this synchronous API.
  *
- * [encrypt] and [decrypt] return an unmodified copy of the input.
- * This exists solely to satisfy the `expect`/`actual` contract on JS/WasmJS targets
- * where the SubtleCrypto API is async-only and cannot be called synchronously.
+ * This used to return its input unchanged from `encrypt`, so callers prefixed plain values with an
+ * "encrypted" marker and believed them protected (KMPPT-102). Now [isSupported] is false and both
+ * directions throw: a caller that checks [isSupported] stores the value openly and honestly, and one
+ * that does not fails loudly instead of writing fake ciphertext.
  *
- * **Do NOT rely on this for data confidentiality.** Callers on web targets should
- * assume all field values are stored in plaintext.
- *
- * Real web encryption lives in [WebSecureCrypto], which is async precisely because WebCrypto is.
- * This stub remains only to satisfy the synchronous `expect` on JS/WasmJS; prefer
- * [WebSecureCrypto] for anything that must actually be confidential.
+ * Real web encryption is [WebSecureCrypto] (async AES-GCM, non-extractable key in IndexedDB).
  */
-@Suppress("ReturnCount")
-@OptIn(ExperimentalEncodingApi::class)
 actual class FieldEncryptor {
 
-    init {
-        co.touchlab.kermit.Logger.w(tag = "FieldEncryptor") {
-            "Web FieldEncryptor is a NO-OP stub — data is NOT encrypted. " +
-                "See Phase 4 (T18) for SubtleCrypto integration."
-        }
-    }
+    /** Web cannot encrypt synchronously. */
+    actual val isSupported: Boolean = false
 
-    /**
-     * `encrypt` on this target. Web (JS/WasmJS) — **NO-OP stub: data is NOT encrypted.** WebCrypto is async-only and
-     * cannot satisfy this synchronous contract; use `WebSecureCrypto` for real confidentiality.
-     */
-    actual fun encrypt(plaintext: String): String {
-        val data = plaintext.encodeToByteArray()
-        val encrypted = encrypt(data)
-        return Base64.encode(encrypted)
-    }
+    /** Always throws on web. Check [isSupported] first. */
+    actual fun encrypt(plaintext: String, aad: String): String = unsupported()
 
-    /**
-     * `decrypt` on this target. Web (JS/WasmJS) — **NO-OP stub: data is NOT encrypted.** WebCrypto is async-only and
-     * cannot satisfy this synchronous contract; use `WebSecureCrypto` for real confidentiality.
-     */
-    actual fun decrypt(ciphertext: String): String {
-        val decoded = Base64.decode(ciphertext)
-        return decrypt(decoded).decodeToString()
-    }
+    /** Always throws on web. Check [isSupported] first. */
+    actual fun decrypt(ciphertext: String, aad: String): String = unsupported()
 
-    /**
-     * `encrypt` on this target. Web (JS/WasmJS) — **NO-OP stub: data is NOT encrypted.** WebCrypto is async-only and
-     * cannot satisfy this synchronous contract; use `WebSecureCrypto` for real confidentiality.
-     */
-    actual fun encrypt(data: ByteArray): ByteArray {
-        // NO-OP: returns unmodified copy. SubtleCrypto is async-only on web.
-        return data.copyOf()
-    }
+    /** Always throws on web. Check [isSupported] first. */
+    actual fun encrypt(data: ByteArray, aad: ByteArray): ByteArray = unsupported()
 
-    /**
-     * `decrypt` on this target. Web (JS/WasmJS) — **NO-OP stub: data is NOT encrypted.** WebCrypto is async-only and
-     * cannot satisfy this synchronous contract; use `WebSecureCrypto` for real confidentiality.
-     */
-    actual fun decrypt(data: ByteArray): ByteArray {
-        // NO-OP: returns unmodified copy.
-        return data.copyOf()
-    }
+    /** Always throws on web. Check [isSupported] first. */
+    actual fun decrypt(data: ByteArray, aad: ByteArray): ByteArray = unsupported()
+
+    /** Always throws on web. Check [isSupported] first. */
+    actual fun decryptLegacyV1(ciphertext: String): String = unsupported()
+
+    private fun unsupported(): Nothing = throw UnsupportedOperationException(
+        "FieldEncryptor is not available on web; use WebSecureCrypto, or store the value unencrypted " +
+            "after checking isSupported",
+    )
 }

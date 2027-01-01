@@ -9,17 +9,25 @@
  */
 package kpt.core.base.security.di
 
+import com.russhwolf.settings.Settings
+import kpt.core.base.common.security.WipeTarget
+import kpt.core.base.crypto.SecureRandom
 import kpt.core.base.security.BiometricAuthenticator
 import kpt.core.base.security.DeepLinkValidator
 import kpt.core.base.security.FailedAttemptTracker
+import kpt.core.base.security.PasscodeHasher
 import kpt.core.base.security.SecureAuthManager
 import kpt.core.base.security.SecureNavHandler
+import kpt.core.base.security.SecureVault
 import kpt.core.base.security.SecureWiper
-import kpt.core.base.security.SecurityConfig
 import kpt.core.base.security.SecurityPolicy
 import kpt.core.base.security.SessionManager
+import kpt.core.base.security.SettingsVaultStore
 import kpt.core.base.security.TamperDetector
+import kpt.core.base.security.VaultAttemptLedger
+import kpt.core.base.security.VaultStore
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
@@ -33,16 +41,35 @@ import org.koin.dsl.module
 val SecurityModule = module {
     includes(platformSecurityModule)
 
-    single { SecurityConfig() }
     single { SecurityPolicy.default() }
     single { TamperDetector() }
-    single { SecureWiper() }
+    // Every WipeTarget any module registered: the key, the secure settings, the database files.
+    single { SecureWiper(getAll<WipeTarget>()) }
     single { BiometricAuthenticator() }
-    single { FailedAttemptTracker(get(), get()) }
+    // The vault record and the attempt ledger live in the encrypted, authenticated secure settings
+    // (bound by core-base/datastore), so the attempt count survives a restart (KMPPT-106).
+    single<VaultStore> { SettingsVaultStore(get<Settings>(named("secure"))) }
+    single { FailedAttemptTracker(get(), get(), ledger = VaultAttemptLedger(get())) }
+    single {
+        SecureVault(
+            store = get(),
+            tracker = get(),
+            biometric = get<BiometricAuthenticator>(),
+            secureWiper = get(),
+            randomBytes = get<SecureRandom>()::nextBytes,
+        )
+    }
+    // A wipe for any reason destroys the data key. Resolved when the wipe runs: the vault itself
+    // depends on the wiper, which collects every WipeTarget.
+    single<WipeTarget>(named("wipe.vault")) {
+        val koin = getKoin()
+        WipeTarget("vault") { koin.get<SecureVault>().shred() }
+    }
     single { SessionManager(get()) }
     single { DeepLinkValidator() }
     single { SecureNavHandler(get()) }
     single { SecureAuthManager(get(), get(), get()) }
+    single { PasscodeHasher(randomBytes = get<SecureRandom>()::nextBytes) }
 }
 
 /**

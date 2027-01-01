@@ -115,7 +115,7 @@ end
 
 # ── LG-7 every baselined unit is a declared unit ─────────────────────────────
 # An unknown id in the baseline means a declared unit is NOT baselined, so syncForkConfig appends a
-# migration for a table the fresh schema already has. remove-demo.sh used to write exactly that:
+# migration for a table the fresh schema already has. remove-showcase.sh used to write exactly that:
 # `paste -d', '` cycles its delimiters, fusing every second pair of ids into `b c`.
 if File.exist?(units_p)
   declared = ((YAML.safe_load(File.read(units_p)) rescue nil) || {})["migration_units"].to_a

@@ -132,11 +132,13 @@ platform :ios do
     # approved+unchanged one has no pending version at all), then submits. Exit 3 = ITA human gate,
     # exit 4 = a subscription could not be attached; both halt rather than submitting a partial review.
     submit_script = File.expand_path("../../_shared/scripts/asc-appstore-submit.rb", __dir__)
+    # Repo-root-absolute (anchored at __dir__): a lane's cwd is the fastlane/ folder, so a cwd-relative path misses.
+    appstore_secrets = File.expand_path("../../../secrets/live/apple/appstore", __dir__)
     submit_args = [
-      "--bundle-id", ios_config[:app_identifier],
-      "--key-id",    File.read("secrets/live/apple/appstore/key_id").strip,
-      "--issuer",    File.read("secrets/live/apple/appstore/issuer_id").strip,
-      "--p8",        "secrets/live/apple/appstore/AuthKey.p8",
+      "--bundle-id",   ios_config[:app_identifier],
+      "--key-id-file", File.join(appstore_secrets, "key_id"),
+      "--issuer-file", File.join(appstore_secrets, "issuer_id"),
+      "--p8",          File.join(appstore_secrets, "AuthKey.p8"),
     ]
     # Auto-detected from app-profile unless the caller states it outright, so a monetized app cannot
     # submit against an empty catalogue just because someone forgot the flag.
@@ -185,11 +187,12 @@ platform :ios do
       UI.user_error!("missing #{script} — subscriptions cannot be verified, and a release would ship without them")
     end
 
+    appstore_secrets = File.expand_path("../../../secrets/live/apple/appstore", __dir__)
     args = [
-      "--bundle-id", ios_config[:app_identifier],
-      "--key-id",    File.read("secrets/live/apple/appstore/key_id").strip,
-      "--issuer",    File.read("secrets/live/apple/appstore/issuer_id").strip,
-      "--p8",        "secrets/live/apple/appstore/AuthKey.p8",
+      "--bundle-id",   ios_config[:app_identifier],
+      "--key-id-file", File.join(appstore_secrets, "key_id"),
+      "--issuer-file", File.join(appstore_secrets, "issuer_id"),
+      "--p8",          File.join(appstore_secrets, "AuthKey.p8"),
     ]
     # An app that ships a paywall must not submit against an EMPTY catalogue: the deploy would
     # succeed, review would pass, and users would reach a paywall with nothing behind it.

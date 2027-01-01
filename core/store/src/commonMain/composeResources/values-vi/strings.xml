@@ -28,4 +28,12 @@
     <string name="error_category_quota">Bạn đã dùng hết hạn mức. Nâng cấp hoặc chờ để tiếp tục.</string>
     <string name="error_category_client">Yêu cầu thất bại. Vui lòng thử lại.</string>
     <string name="error_category_generic">Đã xảy ra lỗi</string>
+    <string name="error_category_not_found">Chúng tôi không tìm thấy nội dung bạn cần.</string>
+    <string name="error_category_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
+    <string name="error_title_network">Không có kết nối</string>
+    <string name="error_title_timeout">Mất quá nhiều thời gian</string>
+    <string name="error_title_auth">Phiên đã hết hạn</string>
+    <string name="error_title_server">Lỗi máy chủ</string>
+    <string name="error_title_not_found">Không tìm thấy</string>
+    <string name="error_title_forbidden">Truy cập bị từ chối</string>
 </resources>

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Functional test: every sync re-derives the fork's own state before committing
-# (sync-dirs.sh#post_sync_fork_steps). Runs the REAL function with stub remove-demo.sh / gradlew that
+# (sync-dirs.sh#post_sync_fork_steps). Runs the REAL function with stub remove-showcase.sh / gradlew that
 # record their calls.
 #
 #   S-1 a fork whose app-profile/package-ledger.yaml records `status: removed` gets the demo strip
@@ -22,7 +22,7 @@ fn="$(awk '/^post_sync_fork_steps\(\) \{/{p=1} p{print} p&&/^}/{p=0}' "$REPO/scr
 fork() {
   mkdir -p "$1/app-profile" "$1/scripts"
   printf 'packages:\n  - { module: core/data, id: alerts, status: %s }\n' "$2" > "$1/app-profile/package-ledger.yaml"
-  printf '#!/usr/bin/env bash\necho "remove-demo $*" >> calls.log\n' > "$1/scripts/remove-demo.sh"
+  printf '#!/usr/bin/env bash\necho "remove-showcase $*" >> calls.log\n' > "$1/scripts/remove-showcase.sh"
   printf '#!/usr/bin/env bash\necho "gradlew $*" >> calls.log\nexit %s\n' "$3" > "$1/gradlew"; chmod +x "$1/gradlew"
   mkdir -p "$1/scripts/docs" "$1/gradle"
   printf '#!/usr/bin/env bash\necho "docs-refresh" >> calls.log\n' > "$1/scripts/docs/refresh.sh"
@@ -38,9 +38,9 @@ run_in() {
 }
 
 fork "$WORK/stripped" removed 0; run_in "$WORK/stripped"
-grep -q '^remove-demo --apply' "$WORK/stripped/calls.log" && pass "S-1 a stripped fork gets the demo strip" || bad "S-1 strip not run"
+grep -q '^remove-showcase --apply' "$WORK/stripped/calls.log" && pass "S-1 a stripped fork gets the demo strip" || bad "S-1 strip not run"
 fork "$WORK/kept" kept 0; run_in "$WORK/kept"
-grep -q '^remove-demo' "$WORK/kept/calls.log" && bad "S-2 a fork that keeps its demo was stripped" || pass "S-2 a fork keeping its demo is left alone"
+grep -q '^remove-showcase' "$WORK/kept/calls.log" && bad "S-2 a fork that keeps its demo was stripped" || pass "S-2 a fork keeping its demo is left alone"
 grep -q '^gradlew syncForkConfig' "$WORK/stripped/calls.log" && grep -q '^gradlew syncForkConfig' "$WORK/kept/calls.log" \
   && pass "S-3 syncForkConfig runs on every sync" || bad "S-3 syncForkConfig missing"
 fork "$WORK/broken" removed 1; run_in "$WORK/broken"; rc=$?

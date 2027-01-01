@@ -5,13 +5,18 @@ host: vercel
 tier: 2
 owning_capability: web-vercel-publish
 output_format: web
-output_path: "cmp-web/build/dist/js/productionExecutable/"
+# Build task + dist dir resolved per fork from web.target via web-target.sh (never hardcoded). Vercel
+# honours custom headers (vercel.json) and serves application/wasm, so it supports every target.
+# output_path is the compatibility default; the relay (_worker.js) needs its own Vercel Function.
+web_target_resolver: "deployment/_shared/scripts/web-target.sh"
+output_path: "cmp-web/build/dist/composeWebCompatibility/productionExecutable/"
 version_format: "git"
 signing: none
 distribution_groups: ["public"]
 retention: "indefinite"
 runners:
-  local: { command: "vercel deploy --prod --token $VERCEL_TOKEN cmp-web/build/dist/js/productionExecutable" }
+  # script.sh resolves web.target → build → strip maps → deploy (the deploy logic SoT).
+  local: { command: "bash deployment/web/vercel/script.sh" }
   ci:    { workflow_snippet: workflow-snippet.yml }
 requires_confirm: false
 enabled_by_default: false

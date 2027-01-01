@@ -1022,6 +1022,49 @@ gh secret list | grep MATCH
 
 ---
 
+### Issue: "Screenshot Goldens" PR check failed (verifyRoborazziDesktop)
+
+**Cause:** A screen's `@Preview` now renders differently from its committed golden under
+`feature/<f>/src/desktopTest/resources/screenshots/`. Either the change is intentional (you edited
+the screen) and the golden must be re-recorded, or it is an unintended regression.
+
+Compose Desktop renders via Skiko: layout and content match across OSes, but sub-pixel glyph
+*positioning* does **not** — EVERY golden differs macOS↔Linux (measured ~1.7%+ changed pixels on
+text-dense screens, KMPPT-98). So the committed goldens are **Linux-canonical**: recorded on the CI
+Linux image and verified there, same-renderer, so the compare is ~0 and each `*PreviewScreenshotTest`
+keeps a tight 0.5% `changeThreshold` (runner jitter only). A failure therefore means a **real**
+rendering change — recolour, moved or removed element, icon swap, layout break — not an OS difference.
+**Do not re-record on a Mac and commit:** that golden will fail CI (it is the wrong renderer). Re-record
+on CI.
+
+**One gotcha — the brand name:** previews that show the app's brand header render
+`BuildKonfig.APP_DISPLAY_NAME`, read from the gitignored `gradle/fork.properties`. If it is absent the
+build falls back to the placeholder **"App Toolkit"**. The verify and record jobs run
+`ruby scripts/white-label/derive.rb` first so the render carries your app-profile brand.
+
+**Solutions:**
+
+```bash
+# 1. See exactly what changed — download the compare images the failed check uploaded.
+#    GitHub Actions → failed "Screenshot Goldens" job → Artifacts → roborazzi-compare
+#    (each *_compare.png shows golden | actual | diff side by side).
+
+# 2. If the change is INTENTIONAL, re-record the goldens ON CI (so they stay Linux-canonical):
+#    GitHub → Actions → "Record Screenshot Goldens" → Run workflow → pick your branch.
+#    It commits the regenerated PNGs back to your branch (and uploads them as the roborazzi-goldens
+#    artifact, so a fork without push rights can download and commit them by hand).
+#    A local `recordRoborazziDesktop` renders with your OS's Skiko and will fail CI — use it only to
+#    preview a change, not to produce the committed baseline.
+
+# 3. If the change is a REGRESSION, fix the screen so it matches the golden again — do not
+#    re-record to paper over it.
+
+# 4. To reproduce the verify locally (expect a cross-OS diff on a non-Linux machine):
+./gradlew :feature:<feature>:verifyRoborazziDesktop
+```
+
+---
+
 ## Code Signing Problems
 
 ### Issue 1: Certificate Expired

@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">มีคำขอมากเกินไป โปรดรอแล้วลองใหม่</string>
     <string name="error_category_server">เซิร์ฟเวอร์ของเรามีปัญหาชั่วคราว ลองอีกครั้งในอีกสักครู่</string>
     <string name="error_category_generic">เกิดข้อผิดพลาด</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">ป้อนรหัสผ่าน</string>
+    <string name="applock_create_title">สร้างรหัสผ่าน</string>
+    <string name="applock_confirm_title">ป้อนรหัสผ่านอีกครั้ง</string>
+    <string name="applock_digits_hint">ตัวเลข 4 ถึง 8 หลัก</string>
+    <string name="applock_unlock">ปลดล็อก</string>
+    <string name="applock_continue">ดำเนินการต่อ</string>
+    <string name="applock_use_biometric">ใช้ไบโอเมตริก</string>
+    <string name="applock_biometric_reason">ปลดล็อกแอป</string>
+    <string name="applock_wrong">รหัสผ่านไม่ถูกต้อง เหลืออีก %1$d ครั้งก่อนข้อมูลในเครื่องจะถูกลบ</string>
+    <string name="applock_locked_out">ลองหลายครั้งเกินไป ลองอีกครั้งใน %1$d วินาที</string>
+    <string name="applock_mismatch">รหัสผ่านไม่ตรงกัน ลองอีกครั้ง</string>
+    <string name="applock_too_short">ใช้อย่างน้อย 4 หลัก</string>
+    <string name="applock_biometric_changed">ไบโอเมตริกในอุปกรณ์นี้มีการเปลี่ยนแปลง ป้อนรหัสผ่าน</string>
+    <string name="applock_forgot">ลืมรหัสผ่าน?</string>
+    <string name="applock_forgot_title">ลบข้อมูลในเครื่องหรือไม่</string>
+    <string name="applock_forgot_message">การดำเนินการนี้จะลบทุกอย่างที่เก็บไว้ในอุปกรณ์นี้ จากนั้นคุณจะตั้งรหัสผ่านใหม่</string>
+    <string name="applock_erase">ลบ</string>
+    <string name="applock_cancel">ยกเลิก</string>
+    <string name="applock_wiped">ลบข้อมูลในเครื่องแล้ว ปิดแอปแล้วเปิดใหม่อีกครั้ง</string>
+    <string name="applock_wipe_incomplete">ลบข้อมูลในเครื่องบางส่วนไม่ได้ ปิดแอปแล้วเปิดใหม่อีกครั้ง</string>
+    <string name="applock_settings_title">ล็อกแอป</string>
+    <string name="applock_settings_passcode">ล็อกด้วยรหัสผ่าน</string>
+    <string name="applock_settings_passcode_description">ขอรหัสผ่านเมื่อเปิดแอปและหลังจากไม่มีการใช้งานช่วงหนึ่ง</string>
+    <string name="applock_settings_biometric">ปลดล็อกด้วยไบโอเมตริก</string>
+    <string name="applock_settings_biometric_description">ลายนิ้วมือหรือใบหน้า ปิดเองหากไบโอเมตริกในอุปกรณ์นี้เปลี่ยน</string>
+    <string name="applock_settings_biometric_reason">เปิดการปลดล็อกด้วยไบโอเมตริก</string>
+    <string name="applock_back">กลับ</string>
     <string name="shell_status_offline">ออฟไลน์</string>
     <string name="shell_status_online">ออนไลน์</string>
 </resources>

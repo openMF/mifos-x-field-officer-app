@@ -18,6 +18,18 @@
 # adoption plan for the chosen fork. `blocking: true` rows must be adopted BEFORE the mechanical sync,
 # because the sync is what destroys the un-migrated shape.
 #
+# HOW A `detect` RUNS — the contract, so a row is never misread as "not adopted" because of WHERE it ran
+#   - It is ONE shell program (`>-` folds a multi-line detect into one line; never run it line by line).
+#   - `SRC` = the fork's source root and `TPL` = this template's checkout are exported.
+#   - cwd = the FRAMEWORK checkout (claude-product-cycle), because three rows name framework detectors
+#     by a framework-relative path (`.claude-runtime/scripts/sync-module-scaffold-audit.sh`,
+#     `…/sync-ksp-shell-audit.sh`, `…/sync-ownership-transition.sh`). Those rows are evaluable ONLY with
+#     that checkout present; `scripts/white-label/doctor.sh` has none and does not read this ledger.
+#     A row whose detector is absent is a LEDGER defect (queue it), never a verdict about the fork.
+#   - exit 0 = the PRE-migration shape is present → NOT ADOPTED; non-zero = adopted (or not applicable).
+# (Contract written 2026-12-25, after an audit ran the rows from the fork's cwd and read every framework
+# detector as "No such file" → NOT ADOPTED.)
+#
 # APPEND-ONLY, and `order` is the adoption sequence, not the authoring date — a later migration may
 # have to land first. Never renumber a shipped row: forks record adoption against these ids.
 #

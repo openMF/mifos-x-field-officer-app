@@ -13,7 +13,7 @@ shapes everything below.
 
 Two decisions depend on understanding this layer:
 
-1. **Removing it.** `scripts/remove-demo.sh --apply` (also reachable as
+1. **Removing it.** `scripts/remove-showcase.sh --apply` (also reachable as
    `scripts/white-label/fork-init.sh --clean`) must remove every trace. If the convention is broken
    anywhere, the strip leaves a module that does not configure, or deletes something the fork owns.
 2. **Learning from it.** Before writing a new feature, the demo for the matching archetype is the
@@ -49,9 +49,9 @@ where a fork registers its own bindings; their demo counterparts (`**/demo/di/De
 Where demo and framework content share a file, the demo half is wrapped:
 
 ```kotlin
-// demo:begin
+// showcase:begin
 include(":feature:loans")
-// demo:end
+// showcase:end
 ```
 
 Nine files carry fences today:
@@ -63,12 +63,12 @@ Nine files carry fences today:
 | `core/network/build.gradle.kts` · `.../di/ForkNetworkModule.kt` | demo endpoint plumbing |
 | `cmp-navigation/.../ForkShowcaseRegistry.kt` · `ForkBackboneRegistry.kt` | demo destinations |
 | `feature/home/.../di/HomeModule.kt` | the demo dashboard's bindings |
-| `sync/.../DataSyncWorker.kt` | demo sync jobs |
+| `core/sync/.../DataSyncWorker.kt` | demo sync jobs |
 | `app-profile/migration-ledger.yaml` | demo schema history |
 
 A fence that is opened and never closed, or demo code outside any fence, is the failure mode this
 convention exists to prevent — and it is invisible until someone strips. `fork-init --verify`
-(FV-6) checks both halves: no demo feature modules **and** no surviving `demo:begin` fences. A tree
+(FV-6) checks both halves: no demo feature modules **and** no surviving `showcase:begin` fences. A tree
 that passes the module check and fails the fence check is a strip that stopped halfway.
 
 ### 3. Demo feature modules are whole directories
@@ -78,7 +78,7 @@ Gradle graph stays consistent after removal.
 
 ## What the strip also does
 
-Beyond removal, `remove-demo.sh` **resets** two things, because deleting alone would leave the app
+Beyond removal, `remove-showcase.sh` **resets** two things, because deleting alone would leave the app
 broken rather than clean:
 
 - **The database schema** is reset to a fresh-fork baseline. Demo entities leaving would otherwise

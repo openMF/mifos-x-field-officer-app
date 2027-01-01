@@ -54,6 +54,12 @@ kotlin {
             api(libs.ktor.client.okhttp)
         }
 
+        // A local HTTPS server with its own CA, so a pin test fails on the PIN, not on an untrusted certificate.
+        desktopTest.dependencies {
+            implementation(libs.okhttp.mockwebserver)
+            implementation(libs.okhttp.tls)
+        }
+
         jsMain.dependencies {
             api(libs.ktor.client.js)
         }

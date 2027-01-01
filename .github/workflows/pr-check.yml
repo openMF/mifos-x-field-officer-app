@@ -2,8 +2,8 @@
 #
 # Runs Android + iOS + Desktop + Web checks in parallel on every PR + push to main/dev.
 #
-# All platforms (incl. iOS) now go through the actionhub reusable pr-check-v2 @v1.0.63, which fixed the
-# KMP/SwiftPM iOS job (macos-26 + Xcode 26, delegates to `fastlane ios build_ios`, konan/SwiftPM caching,
+# All platforms (incl. iOS) now go through the actionhub reusable pr-check @v1.0.83, which fixed the
+# KMP/SwiftPM iOS job (xcode-27 runner / Xcode 27, delegates to `fastlane ios build_ios`, konan/SwiftPM caching,
 # cancel-in-progress) AND added Gradle dependency/build caching to the desktop (3-OS matrix) + web jobs
 # that previously had none (the intermittent Maven/plugin-portal 429 source). The prior LOCAL iOS
 # workaround — needed only while the actionhub iOS step was broken on KMP (it called the ambiguous
@@ -18,15 +18,34 @@ concurrency:
   group: pr-check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# paths-ignore: skip the (expensive, multi-runner) platform builds when a change touches ONLY
+# documentation / markdown — none of it affects any compiled artifact. A PR that also changes code
+# still runs in full (paths-ignore skips a run only when EVERY changed path matches). The separate
+# docs-check + quality-gate workflows have their own triggers and still run on docs-only PRs.
+#
+# ⚠️ Maintainer note: if any of these PR-check contexts are marked a REQUIRED status check in branch
+# protection, a skipped run leaves that context permanently "pending" and blocks merge on a docs-only
+# PR. Only enable this where the PR-check contexts are NOT required (or pair it with a lightweight
+# "passthrough" job that reports success on the ignored paths).
 on:
   pull_request:
     branches: [main, dev]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.github/**/*.md'
   push:
     branches: [main, dev]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.github/**/*.md'
 
 jobs:
   validate:
-    uses: openMF/mifos-x-actionhub/.github/workflows/pr-check-v2.yaml@v1.0.81
+    uses: openMF/mifos-x-actionhub/.github/workflows/pr-check.yaml@v1.0.83
     with:
       platforms:            'android,ios,desktop,web'
       android_package_name: cmp-android
@@ -34,4 +53,13 @@ jobs:
       shared_module:        cmp-shared
       desktop_package_name: cmp-desktop
       web_package_name:     cmp-web
+      # iOS PR-check runs on the ABUNDANT standard macos-26 image, not the scarce custom
+      # `xcode-27` pool (KMPPT-117). The PR-check is simulator-only / debug / unsigned, so it does
+      # NOT need the iOS 27 SDK — that's an App Store UPLOAD requirement (ITMS-90725), enforced on
+      # the RELEASE lane, which stays on xcode-27. CMP references only 26.x symbols (the 27 SDK is a
+      # superset), so the 26 SDK has every symbol the build needs; this trades toolchain fidelity
+      # with release (27) for fast, non-queued PR feedback. When macos-26 is deprecated, bump both
+      # lines to the then-standard macos-27 image.
+      macos_runner:         'macos-26'
+      xcode_version:        '26'
     secrets: inherit

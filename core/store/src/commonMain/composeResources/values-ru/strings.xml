@@ -28,4 +28,12 @@
     <string name="error_category_quota">Квота исчерпана. Обновите план или подождите.</string>
     <string name="error_category_client">Не удалось выполнить запрос. Повторите попытку.</string>
     <string name="error_category_generic">Что-то пошло не так</string>
+    <string name="error_category_not_found">Не удалось найти то, что вы искали.</string>
+    <string name="error_category_forbidden">У вас нет прав на это действие.</string>
+    <string name="error_title_network">Нет подключения</string>
+    <string name="error_title_timeout">Слишком долго</string>
+    <string name="error_title_auth">Сеанс истёк</string>
+    <string name="error_title_server">Ошибка сервера</string>
+    <string name="error_title_not_found">Не найдено</string>
+    <string name="error_title_forbidden">Доступ запрещён</string>
 </resources>

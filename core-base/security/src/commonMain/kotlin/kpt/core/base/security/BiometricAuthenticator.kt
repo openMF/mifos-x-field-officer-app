@@ -16,8 +16,10 @@ package kpt.core.base.security
  * - Android: BiometricPrompt
  * - iOS: LAContext (LocalAuthentication)
  * - Desktop/JS: Returns [BiometricResult.Unavailable]
+ *
+ * It is also the platform's [BiometricKeyBinding]: the biometric-bound key [SecureVault] seals its data key with.
  */
-expect class BiometricAuthenticator() {
+expect class BiometricAuthenticator() : BiometricKeyBinding {
 
     /** Check if biometric hardware is available and enrolled. */
     fun isAvailable(): Boolean
@@ -39,6 +41,18 @@ expect class BiometricAuthenticator() {
      * unlock the app, so the caller asks for its own credential first. False where the platform cannot tell.
      */
     fun enrollmentChanged(): Boolean
+
+    /** Whether a biometric strong enough to bind a key is enrolled now. */
+    override fun canBindKey(): Boolean
+
+    /** Seals [secret] with the biometric-bound key; see [BiometricKeyBinding.seal]. */
+    override suspend fun seal(secret: ByteArray, reason: String): BiometricSealResult
+
+    /** Prompts and returns the sealed secret; see [BiometricKeyBinding.open]. */
+    override suspend fun open(sealed: ByteArray, reason: String): BiometricOpenResult
+
+    /** Deletes the biometric-bound key; see [BiometricKeyBinding.forget]. */
+    override fun forget()
 }
 
 /**

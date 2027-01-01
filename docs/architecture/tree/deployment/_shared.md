@@ -1,7 +1,7 @@
 # `deployment/_shared/`
 
 > Part of [`deployment/`](../deployment.md)  
-> **Measured:** 27 tracked files — 12× `.rb`, 11× `.sh`, 2× `.md`, 2× `.yaml`
+> **Measured:** 26 tracked files — 12× `.rb`, 10× `.sh`, 2× `.md`, 2× `.yaml`
 
 ### Contents
 

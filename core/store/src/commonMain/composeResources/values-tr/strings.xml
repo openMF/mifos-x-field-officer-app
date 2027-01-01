@@ -28,4 +28,12 @@
     <string name="error_category_quota">Kotanıza ulaştınız. Devam etmek için yükseltin veya bekleyin.</string>
     <string name="error_category_client">İstek başarısız oldu. Lütfen tekrar deneyin.</string>
     <string name="error_category_generic">Bir sorun oluştu</string>
+    <string name="error_category_not_found">Aradığınızı bulamadık.</string>
+    <string name="error_category_forbidden">Bunu yapma izniniz yok.</string>
+    <string name="error_title_network">Bağlantı yok</string>
+    <string name="error_title_timeout">Çok uzun sürüyor</string>
+    <string name="error_title_auth">Oturum sona erdi</string>
+    <string name="error_title_server">Sunucu hatası</string>
+    <string name="error_title_not_found">Bulunamadı</string>
+    <string name="error_title_forbidden">Erişim reddedildi</string>
 </resources>

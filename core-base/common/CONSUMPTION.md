@@ -10,11 +10,7 @@
    `expect val dispatcherManagerModule`) instead of hardcoding `Dispatchers.IO` / `.Default` /
    `.Main` — inject it into any class needing `.default`, `.main`, `.io`, `.unconfined`, or the
    long-lived `.appScope` (used by `TimeZoneMonitorImpl`'s `shareIn`).
-2. **Use the `ByteArray`/`String` Base64 extensions** (`ImageExtension.kt`) for KMP-safe encoding
-   instead of a platform-specific codec: `toBase64()`, `toBase64DataUri(mimeType)`,
-   `fromBase64()`/`fromBase64OrNull()`, `fromBase64DataUri()`/`fromBase64DataUriOrNull()`,
-   `extractMimeTypeFromDataUri()`.
-3. **Use `@Parcelize`/`Parcelable`** (`Parcelize.kt`, expect/actual) for any data class that must
+2. **Use `@Parcelize`/`Parcelable`** (`Parcelize.kt`, expect/actual) for any data class that must
    cross a platform boundary needing parcelable semantics (e.g. Android SavedStateHandle) —
    annotate the class with the expect `@Parcelize`; the actual resolves to the platform mechanism.
 4. **Include `CommonModule`** (already pulled in transitively by every module that depends on
@@ -31,4 +27,4 @@
 Canonical example: `core-base/data`'s Android `TimeZoneMonitorImpl` (injects `DispatcherManager`
 for `.io`/`.appScope`); `core/common`'s formatters, which sit alongside this module's re-export.
 
-Symbols: DispatcherManager, CommonModule, ByteArray.toBase64, String.fromBase64, Parcelize, Parcelable
+Symbols: DispatcherManager, CommonModule, Parcelize, Parcelable

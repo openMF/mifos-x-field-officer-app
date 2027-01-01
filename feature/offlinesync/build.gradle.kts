@@ -19,7 +19,7 @@ kotlin {
             implementation(projects.core.model)
             // sync/ — the WorkScheduler façade. DefaultOfflineSyncScheduler schedules OfflineSyncWorker
             // through it (never raw worker-kmp). sync/ sits above core/data, so this lands here, not there.
-            implementation(projects.sync)
+            implementation(projects.coreBase.sync)
             // The first-run screen's brand band (BrandBand / BrandPane, shared with sign-in and the app lock).
             implementation(projects.core.ui)
             implementation(libs.koin.compose.navigation)

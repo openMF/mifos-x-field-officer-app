@@ -1,0 +1,223 @@
+<%#
+  legal/privacy-policy/policy.md.erb — the privacy policy, rendered from app-profile/privacy.yaml by
+  syncForkConfig / the pre-commit hook (legal/privacy/inventory.rb sync). Template-owned: forks receive improvements to the legal STRUCTURE by sync; every
+  FACT (what is collected, who receives it, contacts) comes from the fork-owned inventory. Do not write a
+  fact here — add it to the inventory, where the privacy-inventory check can test it against the code.
+-%>
+<%- id = identity; app = id["APP_NAME"]; org = id["COMPANY_NAME"]; c = PrivacyInventory -%>
+# Privacy Policy — <%= app %>
+
+**Effective date:** <%= id["EFFECTIVE_DATE"] %>
+
+This policy explains what the **<%= app %>** app (`<%= id["APP_ID"] %>`) does with information, on
+Android, iOS, macOS, desktop and the web. It is published by <%= org %> ("we", "us").
+
+## 1. The short version
+
+<%- if accounts == "none" -%>
+- You do not need an account. There is no sign-in.
+<%- end -%>
+<%- unless device_categories.empty? -%>
+- These stay **on your device** and we never receive them: <%= device_categories.map { |cat| cat["name"].downcase }.join("; ") %>.
+<%- end -%>
+<%- consent_categories.each do |cat| -%>
+- **<%= cat["name"] %>** <%= consent_default_on?(cat) ? "are on unless you switch them off" : "are off until you switch them on" %> in **<%= cat["how_to_change"].to_s.split(" → ")[0..1].join(" → ") %>**, and you can change that at any time.
+<%- end -%>
+- To show public data, the app requests it from the services in section 5. Those requests do not contain your entries.
+<%- if commitments["sells_data"] == false -%>
+- We do not sell your information<%= commitments["shares_for_cross_context_ads"] == false ? ", share it for advertising" : "" %><%= commitments["tracking"] == false ? " or track you across other apps and websites" : "" %>.
+<%- end -%>
+
+## 2. Who is responsible
+
+<%= org %> decides how information in the app is handled (the "controller" under the GDPR and UK GDPR,
+the "Data Fiduciary" under India's Digital Personal Data Protection Act 2023).
+
+- Contact: **<%= id["LEGAL_CONTACT_EMAIL"] %>**<%= controller["address"].to_s.empty? ? "" : " · #{controller["address"]}" %>
+<%- g = grievance_officer -%>
+- Grievance officer (India) and privacy contact: <%= g["name"] %> — **<%= g["email"] %>**
+<%- if (d = controller["dpo"]) -%>
+- Data protection officer: <%= d["name"] %> — **<%= d["email"] %>**
+<%- end -%>
+<%- if (r = controller["eu_representative"]) -%>
+- EU representative: <%= r["name"] %> — **<%= r["email"] %>**
+<%- end -%>
+<%- if (r = controller["uk_representative"]) -%>
+- UK representative: <%= r["name"] %> — **<%= r["email"] %>**
+<%- end -%>
+
+## 3. Information that stays on your device
+
+| Information | Examples | Why | Where | Kept |
+|---|---|---|---|---|
+<%- device_categories.each do |cat| -%>
+| <%= c.cell(cat["name"]) %> | <%= c.cell(cat["examples"]) %> | <%= c.cell(cat["purpose"]) %> | <%= c.cell(cat["location"]) %> | <%= c.cell(cat["retention"]) %> |
+<%- end -%>
+
+We cannot see this information and it is not sent to us. Removing the app, or clearing its data,
+deletes it.
+
+## 4. Information sent from your device
+
+<%- if sent_categories.empty? -%>
+None. The app does not send information about you to us or anyone else.
+
+<%- else -%>
+| Information | What is sent | Why | Received by | Your choice |
+|---|---|---|---|---|
+<%- sent_categories.each do |cat| -%>
+| <%= c.cell(cat["name"]) %> | <%= c.cell(cat["examples"]) %> | <%= c.cell(cat["purpose"]) %> | <%= c.cell(Array(cat["services"]).map { |s| service(s)&.fetch("name", s) || s }.join(", ")) %> | <%= cat["basis"] == "consent" ? c.cell("#{consent_default_on?(cat) ? "On" : "Off"} by default — #{cat["how_to_change"]}") : "Required for the feature" %> |
+<%- end -%>
+
+<%- sent_categories.each do |cat| -%>
+<%- if cat["not_used_for"] -%>
+<%= cat["name"] %> are never used for <%= cat["not_used_for"] %>.
+<%- end -%>
+<%- if cat["note"] -%>
+<%= cat["note"] %>
+<%- end -%>
+<%- end -%>
+
+<%- end -%>
+## 5. Services the app connects to
+
+Like any internet request, each request reveals your device's IP address and basic technical details
+(such as the app version) to the service that receives it. Please also read each service's own policy.
+
+| Service | Used for | What it receives | Privacy policy |
+|---|---|---|---|
+<%- services.each do |s| -%>
+| <%= c.cell(s["name"]) %> | <%= c.cell(s["used_for"]) %> | <%= c.cell(s["sends"]) %> | <%= s["privacy_url"] %> |
+<%- end -%>
+
+<%- unless web["relay_note"].to_s.empty? -%>
+**Web version:** <%= web["relay_note"].to_s.gsub(/\s+/, " ").strip %>
+
+<%- end -%>
+## 6. Permissions
+
+The app asks only for the permissions below. Where your device lets you, you can refuse or withdraw a
+permission in its settings; only the feature that needs it stops working.
+
+| Platform | Permission | Why |
+|---|---|---|
+<%- %w[android ios].each do |platform| -%>
+<%- permissions(platform).each do |p| -%>
+| <%= platform == "ios" ? "iOS / macOS" : "Android" %> | `<%= p["id"] %>` | <%= c.cell(p["reason"]) %> |
+<%- end -%>
+<%- end -%>
+
+## 7. Why we process information (legal bases)
+
+| Information | Legal basis |
+|---|---|
+<%- categories.each do |cat| -%>
+| <%= c.cell(cat["name"]) %> | <%= {
+  "not_applicable" => "None needed — it stays on your device and we never receive it",
+  "consent" => "Your consent (GDPR / UK GDPR Art. 6(1)(a); DPDP Act s.6). You can withdraw it at any time, as easily as you gave it.",
+  "contract" => "Needed to provide the app you asked for (GDPR / UK GDPR Art. 6(1)(b))",
+  "legitimate_interests" => "Our legitimate interests in running and securing the app (GDPR / UK GDPR Art. 6(1)(f))",
+  "legal_obligation" => "A legal obligation (GDPR / UK GDPR Art. 6(1)(c))",
+}.fetch(cat["basis"].to_s, cat["basis"].to_s) %> |
+<%- end -%>
+
+<%- if commitments["automated_decisions"] == false -%>
+We do not make decisions about you by automated means that have legal or similarly significant effects.
+
+<%- end -%>
+## 8. How long information is kept
+
+<%- categories.each do |cat| -%>
+- **<%= cat["name"] %>:** <%= cat["retention"] %>.
+<%- end -%>
+
+## 9. How information is protected
+
+<%- controls.each do |ctl| -%>
+- <%= ctl["text"] %>
+<%- end -%>
+
+No method of storage or transmission is completely secure. If you lose your device, your device's own
+screen lock and encryption protect the information stored on it.
+
+## 10. International transfers
+
+<%- if transfer_services.empty? -%>
+We do not transfer information about you to other countries.
+
+<%- else -%>
+Some services in section 5 process information outside your country:
+
+<%- transfer_services.each do |s| -%>
+- **<%= s["name"] %>** (<%= s["location"] %>) — protected by <%= s["transfer_safeguard"] %>.
+<%- end -%>
+
+<%- end -%>
+## 11. Your rights
+
+**Everyone.** You can ask us what information we hold about you, and ask us to correct or delete it.
+You can withdraw consent at any time in the app, without affecting what was done before. We answer
+within <%= response_days %> days and will not treat you differently for using your rights. Because
+most information never leaves your device, we usually hold nothing that identifies you; where a
+service in section 5 holds information on our behalf (for example Google, for analytics), we will
+pass your request on.
+
+**European Economic Area and United Kingdom (GDPR, UK GDPR).** You also have the right to access,
+rectify, erase, restrict and port your data, and to object to processing based on legitimate
+interests. You can complain to your local data-protection authority — in the UK, the Information
+Commissioner's Office (ico.org.uk).
+
+**California and other US states (CCPA/CPRA and similar laws).**
+<%- if sent_categories.empty? -%>
+We do not collect personal information.
+<%- else -%>
+The categories of personal information that may be collected are those in section 4 (such as
+identifiers, internet or other electronic network activity, and diagnostic information), for the
+purposes listed there<%= consent_categories.size == sent_categories.size ? ", and only if you opt in" : "" %>.
+<%- end -%>
+We <%= commitments["sells_data"] == false ? "do not sell" : "may sell" %> personal information and <%= commitments["shares_for_cross_context_ads"] == false ? "do not share" : "may share" %> it for
+cross-context behavioural advertising. You have the right to know, delete and correct, and to use an
+authorised agent. We do not use or disclose sensitive personal information.
+
+**India (DPDP Act 2023).** You have the right to information about your data and its processing, to
+correction, completion, updating and erasure, to grievance redressal, and to nominate someone to
+exercise your rights if you die or become incapable. Contact the grievance officer in section 2
+first; if you are not satisfied, you can complain to the Data Protection Board of India.
+
+**Elsewhere** (for example Brazil's LGPD, Canada's PIPEDA, Australia's Privacy Act). You have the
+rights your local law gives you; contact us and we will honour them.
+
+To make a request, email **<%= contact_email %>**. We may ask for information to confirm the request
+is yours.
+
+## 12. Children
+
+<%= app %> is intended for people aged <%= minimum_age %> and over. It is not directed at children,
+and we do not knowingly collect information from anyone under <%= minimum_age %>. If you believe a
+child has sent us information, contact us and we will delete it.
+
+## 13. Security incidents
+
+If an incident affects information we are responsible for, we will notify the relevant authority and
+affected people as the law requires — under the GDPR and UK GDPR within 72 hours of becoming aware
+where required, and under India's DPDP Act to the Data Protection Board and each affected person.
+
+## 14. Changes to this policy
+
+We will update the effective date above when this policy changes. If a change materially affects how
+your information is used, we will tell you in the app or in the release notes before it takes effect,
+and ask for your consent again where the law requires it.
+
+## 15. Contact
+
+**<%= org %>**<%= controller["address"].to_s.empty? ? "" : " · #{controller["address"]}" %>
+Email: <%= id["LEGAL_CONTACT_EMAIL"] %>
+<%- unless id["APP_WEBSITE"].empty? -%>
+Website: <%= id["APP_WEBSITE"] %>
+<%- end -%>
+<%- unless id["SUPPORT_URL"].empty? -%>
+Support: <%= id["SUPPORT_URL"] %>
+<%- end -%>
+
+Governing law: <%= id["JURISDICTION"] %>. This does not limit any rights the law of your country gives
+you.

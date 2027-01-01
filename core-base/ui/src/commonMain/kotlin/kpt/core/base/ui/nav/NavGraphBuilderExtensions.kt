@@ -11,6 +11,7 @@ package kpt.core.base.ui.nav
 
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
@@ -18,6 +19,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import kpt.core.base.designsystem.theme.Motion
 import kpt.core.base.designsystem.theme.MotionSnapshot
+import kpt.core.base.ui.util.LocalAnimatedVisibilityScope
 import kpt.core.base.ui.util.RootTransitionProviders
 import kotlin.jvm.JvmSuppressWildcards
 import kotlin.reflect.KType
@@ -55,7 +57,7 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithSlideTransitions(
         popEnterTransition = RootTransitionProviders.Kpt.Enter.stay(motion),
         popExitTransition = RootTransitionProviders.Kpt.Exit.slideDown(motion),
         sizeTransform = null,
-        content = content,
+        content = { entry -> withVisibilityScope { content(entry) } },
     )
 }
 
@@ -94,7 +96,7 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithStayTransitions(
         popEnterTransition = RootTransitionProviders.Kpt.Enter.stay(motion),
         popExitTransition = RootTransitionProviders.Kpt.Exit.stay(motion),
         sizeTransform = null,
-        content = content,
+        content = { entry -> withVisibilityScope { content(entry) } },
     )
 }
 
@@ -138,7 +140,7 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithPushTransitions(
         popEnterTransition = RootTransitionProviders.Kpt.Enter.stay(motion),
         popExitTransition = RootTransitionProviders.Kpt.Exit.sharedAxisBack(motion),
         sizeTransform = null,
-        content = content,
+        content = { entry -> withVisibilityScope { content(entry) } },
     )
 }
 
@@ -169,6 +171,20 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithRootPushTransitions(
         popEnterTransition = RootTransitionProviders.Kpt.Enter.sharedAxisBack(motion),
         popExitTransition = RootTransitionProviders.Kpt.Exit.fadeThrough(motion),
         sizeTransform = null,
-        content = content,
+        content = { entry -> withVisibilityScope { content(entry) } },
     )
+}
+
+/**
+ * Publishes the destination's [AnimatedContentScope] as [LocalAnimatedVisibilityScope], so a screen
+ * can take part in a shared-element transition through `Modifier.sharedElementKey(...)` without the
+ * scope threading through its signature. Every `composableWith*Transitions` helper routes its
+ * content through here; a `NavHost` wrapped in `KptSharedTransitionLayout` supplies the other half.
+ */
+@PublishedApi
+@Composable
+internal fun AnimatedContentScope.withVisibilityScope(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalAnimatedVisibilityScope provides this) {
+        content()
+    }
 }

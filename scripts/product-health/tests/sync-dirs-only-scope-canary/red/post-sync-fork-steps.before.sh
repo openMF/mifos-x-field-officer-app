@@ -1,9 +1,9 @@
 post_sync_fork_steps() {
     if [ -f app-profile/package-ledger.yaml ] && grep -q 'status: removed' app-profile/package-ledger.yaml \
-       && [ -f scripts/remove-demo.sh ]; then
+       && [ -f scripts/remove-showcase.sh ]; then
         print_step "Re-applying the fork's demo strip (app-profile/package-ledger.yaml records it)"
-        bash scripts/remove-demo.sh --apply --no-format --no-regen >/dev/null \
-            || handle_error "remove-demo.sh failed after the sync — the tree still carries template demo code"
+        bash scripts/remove-showcase.sh --apply --no-format --no-regen >/dev/null \
+            || handle_error "remove-showcase.sh failed after the sync — the tree still carries template demo code"
         # The strip cuts demo blocks but leaves the imports they used; --no-format skips the slow Gradle
         # spotlessApply, so restore the formatting here with the fast conform tool. Its rc also carries
         # Detekt findings, which are the hooks' and CI's to report, not this step's.

@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
  * The Supabase access-point path, end to end on the NEUTRAL template.
  *
  * Lives under the ENDPOINT's own package (`kpt.core.network.lwmswhoxvvoagzkqxiyd`), not `config`, because it
- * depends on that endpoint's API facade: `remove-demo.sh` deletes an `owner: template` access point's
+ * depends on that endpoint's API facade: `remove-showcase.sh` deletes an `owner: template` access point's
  * package, and a test sitting outside it would survive holding an import of a class that no longer
  * exists — an unresolved reference in :core:network:commonTest for every cleaned fork.
  *

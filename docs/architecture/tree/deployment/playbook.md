@@ -18,7 +18,7 @@ This playbook provides step-by-step deployment procedures for all 5 platforms.
 | **iOS** | Firebase, TestFlight, App Store | 15-60 minutes |
 | **macOS** | TestFlight, App Store | 20-60 minutes |
 | **Desktop** | GitHub Releases | 10-20 minutes |
-| **Web** | GitHub Pages | 2-5 minutes |
+| **Web** | Cloudflare Pages (default), GitHub Pages, Netlify, Vercel — build target `web.target` (default `compatibility`) | 2-5 minutes |
 
 ---
 

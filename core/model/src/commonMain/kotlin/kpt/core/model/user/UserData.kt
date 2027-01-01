@@ -41,7 +41,10 @@ data class UserData(
     val isAuthenticated: Boolean,
     /** Whether the app-lock is currently satisfied. Reset on every cold start, unlike [isPasscodeEnabled]. */
     val isUnlocked: Boolean,
-    /** The app-lock passcode. Present only when [isPasscodeEnabled]. */
+    /**
+     * A salted one-way hash of the app-lock passcode (`pbkdf2-sha256$…`), or empty when none is set.
+     * Never the passcode itself: it can only be checked through `verifyPasscode` (KMPPT-102).
+     */
     val passcode: String,
     /**
      * Whether screenshots and screen recording are permitted; false hides the window from the recents thumbnail on the
@@ -73,14 +76,15 @@ data class UserData(
          */
         val DEFAULT = UserData(
             activeUserId = "",
-            passcode = "1234",
+            // No passcode until the user sets one. This was "1234": a default every install shared.
+            passcode = "",
             themeBrand = ThemeBrand.DEFAULT,
             darkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
             useDynamicColor = false,
             appLanguage = LanguageConfig.DEFAULT,
             isAuthenticated = AppSecurityConfig.SIGNED_IN_BY_DEFAULT,
             isUnlocked = true,
-            isPasscodeEnabled = false,
+            isPasscodeEnabled = AppSecurityConfig.APP_LOCK_ENABLED,
             isBiometricsEnabled = false,
             showOnboarding = false,
             // app-profile/app.yaml#security.first_run_onboarding (generated) — true only in a fork that ships an

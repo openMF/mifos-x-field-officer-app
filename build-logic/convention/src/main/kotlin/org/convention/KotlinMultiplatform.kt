@@ -78,6 +78,10 @@ internal fun Project.configureKotlinMultiplatform() {
         }
 
         compilerOptions {
+            // Treat all Kotlin warnings as errors (disabled by default), across EVERY KMP target —
+            // common, desktop, iOS, web — not just Android. Override by setting warningsAsErrors=true
+            // in your ~/.gradle/gradle.properties, or pass -PwarningsAsErrors=true (CI does this).
+            allWarningsAsErrors.set((project.findProperty("warningsAsErrors") as String?).toBoolean())
             freeCompilerArgs.add("-Xexpect-actual-classes")
             freeCompilerArgs.add("-opt-in=kotlin.RequiresOptIn")
             freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")

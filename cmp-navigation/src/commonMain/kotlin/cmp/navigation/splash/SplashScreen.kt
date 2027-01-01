@@ -11,16 +11,18 @@ package cmp.navigation.splash
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 
 /** Holding screen shown while `RootNavViewModel` resolves the real destination. */
 @Composable
 fun SplashScreen(modifier: Modifier = Modifier) {
     Surface(
-        color = Color.White,
+        // The holding frame before the first real screen: paint the theme's background, not a
+        // literal white that flashes under a dark-mode app.
+        color = MaterialTheme.colorScheme.background,
     ) {
         Box(modifier = modifier.fillMaxSize())
     }

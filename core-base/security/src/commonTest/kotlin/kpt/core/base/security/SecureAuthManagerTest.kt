@@ -9,6 +9,7 @@
  */
 package kpt.core.base.security
 
+import kpt.core.base.common.security.WipeTarget
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,7 +23,7 @@ class SecureAuthManagerTest {
     )
 
     private fun createManager(): SecureAuthManager {
-        val wiper = SecureWiper()
+        val wiper = SecureWiper(listOf(WipeTarget("test store") {}))
         val tracker = FailedAttemptTracker(policy, wiper)
         val session = SessionManager(policy)
         val biometric = BiometricAuthenticator()

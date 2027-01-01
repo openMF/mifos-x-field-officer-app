@@ -1,20 +1,20 @@
 # `cmp-navigation/`
 
 > **Kind:** Kotlin Multiplatform module  
-> **Measured:** 72 tracked files — 45× `.kt`, 20× `.xml`, 3× `.md`, 2× `.png`, 1× `.gitignore`
+> **Measured:** 77 tracked files — 50× `.kt`, 20× `.xml`, 3× `.md`, 2× `.png`, 1× `.gitignore`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `cmp-navigation/src/` | 68 |
+| `cmp-navigation/src/` | 73 |
 | (files at the root) | 4 |
 
 ## Modules
 
 | | |
 |---|---|
-| `cmp-navigation:src` | 45 Kotlin files |
+| `cmp-navigation:src` | 50 Kotlin files |
 
 ## Docs in the tree
 
@@ -35,6 +35,16 @@ root `LayoutDirection`, and no single screen owns either.
 
 **`RootNavViewModel` makes one decision in one place:** splash → onboarding → auth → lock → app. Two
 screens re-deriving that order is how an app ends up showing onboarding to a signed-in user.
+
+**The lock comes from the vault, not a preference (KMPPT-106).** `RootNavViewModel` combines
+`UserDataRepository.userData` with `SecureVault.state`: `VaultState.Locked` → `UserLocked`, and so does
+`isPasscodeEnabled` with no credential yet (the lock screen asks for one). `UserData.isUnlocked` is no
+longer read — a flag can say "unlocked" while the data key is not in memory. `UserLocked` navigates to
+`AppLockRoute` with options that clear the back stack, so the signed-in screens cannot stay underneath.
+`applock/` holds the lock screen (`AppLockViewModel`: enter / create + confirm / lockout countdown /
+biometric / forgot = erase) and the app-lock settings (`AppLockSettingsViewModel`), reached from the
+settings row the template wires through `ForkBackboneRegistry`. `ComposeApp` wraps the root in
+`SecurityGate`, which starts the session on unlock and locks the vault when the session times out.
 
 **The registries are fork seams.** `ForkBackboneRegistry`, `ForkFeatureRegistry` and `ForkTabRegistry` are where a
 fork contributes its own body, modules, destinations and tabs. The feature halves are DERIVED by

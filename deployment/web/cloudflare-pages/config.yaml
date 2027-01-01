@@ -5,14 +5,19 @@ host: cloudflare-pages
 tier: 2
 owning_capability: web-cloudflare-pages-publish
 output_format: web
-output_path: "cmp-web/build/dist/js/productionExecutable/"
+# Build task + dist dir are resolved per fork from web.target (compatibility | wasmJs | js) by
+# deployment/_shared/scripts/web-target.sh — never hardcoded. output_path below is the DEFAULT
+# (compatibility); script.sh uses the resolved path. Cloudflare supports every target.
+web_target_resolver: "deployment/_shared/scripts/web-target.sh"
+output_path: "cmp-web/build/dist/composeWebCompatibility/productionExecutable/"
 version_format: "git"
 signing: none
 distribution_groups: ["public"]
 retention: "indefinite"
 runners:
+  # script.sh resolves web.target → build → strip maps → stage _headers/_redirects → deploy.
   # --project-name comes from gradle/fork.properties at run time (fork-identity.sh) — never committed here.
-  local: { command: "wrangler pages deploy ./cmp-web/build/dist/js/productionExecutable --project-name=$(bash deployment/_shared/scripts/fork-identity.sh get web.cloudflare.project)" }
+  local: { command: "bash deployment/web/cloudflare-pages/script.sh" }
   ci:    { workflow_snippet: workflow-snippet.yml }
 requires_confirm: false
 enabled_by_default: false

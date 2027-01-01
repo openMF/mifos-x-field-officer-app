@@ -9,16 +9,16 @@
  */
 package kpt.feature.offlinesync.sync
 
+import kpt.core.base.sync.UniqueWorkPolicy
+import kpt.core.base.sync.WorkConstraints
+import kpt.core.base.sync.WorkNetwork
+import kpt.core.base.sync.WorkScheduler
+import kpt.core.base.sync.enqueueUniqueData
+import kpt.core.base.sync.schedulePeriodicData
 import kpt.core.data.offline.OfflineSyncScheduler
 import kpt.core.data.offline.work.OfflineSyncWorker
 import kpt.core.model.offline.RefreshMode
 import kpt.core.model.offline.RefreshSettings
-import kpt.sync.UniqueWorkPolicy
-import kpt.sync.WorkConstraints
-import kpt.sync.WorkNetwork
-import kpt.sync.WorkScheduler
-import kpt.sync.enqueueUniqueData
-import kpt.sync.schedulePeriodicData
 import kotlin.time.Duration.Companion.hours
 
 /**

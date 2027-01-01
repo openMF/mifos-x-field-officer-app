@@ -15,7 +15,8 @@ import com.russhwolf.settings.Settings
  * Platform-specific factory that creates an encrypted [Settings] instance.
  *
  * Returns the standard [Settings] interface — zero API change for consumers.
- * - Android: EncryptedSharedPreferences -> SharedPreferencesSettings
+ * - Android: plain SharedPreferences with values AES-256-GCM encrypted via `core-base/crypto`'s
+ *   FieldEncryptor (Keystore key); migrates the retired EncryptedSharedPreferences store once (KMPPT-99)
  * - iOS: KeychainSettings (serviceName = "kpt.secure")
  * - Desktop: AES-encrypted PropertiesSettings
  * - Web: AES-GCM via WebCrypto, key non-extractable in IndexedDB. The web actual additionally

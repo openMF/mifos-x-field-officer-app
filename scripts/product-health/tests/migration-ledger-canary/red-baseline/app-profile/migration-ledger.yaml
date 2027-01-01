@@ -25,13 +25,13 @@ version: 13
 
 # Units already folded into this fork's INITIAL schema. A fresh fork is created with the framework
 # tables in their current shape, so it needs no migration for them — it records them here instead.
-# `remove-demo.sh` sets this to every declared unit id when it resets a clean fork to v1.
+# `remove-showcase.sh` sets this to every declared unit id when it resets a clean fork to v1.
 baseline_units: [framework-submit-drafts drafts-unique-key]
 
 # The applied sequence. `unit:` ties a row to its declaration; `from`/`to` are this fork's numbering.
 migrations:
-  # demo:begin — the template showcase's own history. A fresh fork has no installed users to migrate,
-  # so remove-demo.sh drops these AND resets `version` to 1: they move together or Room sees an edge
+  # showcase:begin — the template showcase's own history. A fresh fork has no installed users to migrate,
+  # so remove-showcase.sh drops these AND resets `version` to 1: they move together or Room sees an edge
   # past the database's own version.
   - { from: 3,  to: 4,  unit: framework-fetched-at }
   - { from: 4,  to: 5,  unit: framework-submit-drafts }
@@ -43,4 +43,4 @@ migrations:
   - { from: 10, to: 11, unit: demo-cloud-todos }
   - { from: 11, to: 12, unit: framework-write-conflicts }
   - { from: 12, to: 13, unit: drafts-attempt-count }
-  # demo:end
+  # showcase:end

@@ -48,6 +48,8 @@ kotlin {
         // that physically cannot run them, and do it without an `expect`/`actual` per test.
         val nonWebTest = create("nonWebTest") { dependsOn(commonTest.get()) }
         desktopTest.get().dependsOn(nonWebTest)
+        // F1 (KMPPT-107): prove the Room DB is SQLCipher-encrypted at rest via the Sealite driver.
+        desktopTest.dependencies { implementation(libs.sealite) }
         // `androidHostTest` is created by the AGP KMP-library plugin (withHostTest, called from
         // the convention's finalizeDsl) — which runs AFTER this script's kotlin{} block, so the
         // set does not exist yet and neither a typed accessor nor getByName() can see it.

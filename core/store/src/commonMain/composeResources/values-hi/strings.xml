@@ -28,4 +28,12 @@
     <string name="error_category_quota">आपका कोटा समाप्त हो गया। जारी रखने के लिए अपग्रेड करें या प्रतीक्षा करें।</string>
     <string name="error_category_client">अनुरोध विफल रहा। कृपया पुनः प्रयास करें।</string>
     <string name="error_category_generic">कुछ गलत हो गया</string>
+    <string name="error_category_not_found">आप जो खोज रहे थे, वह हमें नहीं मिला।</string>
+    <string name="error_category_forbidden">आपको यह करने की अनुमति नहीं है।</string>
+    <string name="error_title_network">कोई कनेक्शन नहीं</string>
+    <string name="error_title_timeout">बहुत समय लग रहा है</string>
+    <string name="error_title_auth">सत्र समाप्त हो गया</string>
+    <string name="error_title_server">सर्वर त्रुटि</string>
+    <string name="error_title_not_found">नहीं मिला</string>
+    <string name="error_title_forbidden">पहुँच अस्वीकृत</string>
 </resources>

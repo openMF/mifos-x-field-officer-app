@@ -122,12 +122,9 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
     // The rail's and drawer's Create (D4): the fork's All actions sheet over the current tab.
     var createOpen by remember { mutableStateOf(false) }
 
-    // The dashboard chrome belongs to TAB ROOTS, and to exactly the destinations the bottom bar
-    // also serves — one condition for both bars, so they can never disagree. A drill-down (client
-    // detail, search) draws its own bar with a back arrow, and would
-    // otherwise stack two.
-    val isTabRoot = navigationItems.any { navBackStackEntry.isCurrentRoute(it.startDestinationRoute) }
-
+    // The dashboard chrome belongs to TAB ROOTS (one of navigationItems is the current route) — see
+    // `shouldShowNavigation` below. A drill-down (client detail, search) draws its own bar with a back
+    // arrow, and would otherwise stack two.
     KptRootScaffold(
         contentWindowInsets = WindowInsets(0.dp),
         navigationData = ScaffoldNavigationData(
@@ -156,7 +153,14 @@ internal fun AuthenticatedNavbarNavigationScreenContent(
                     }
                 }
             },
-            shouldShowNavigation = isTabRoot,
+            // A bar needs somewhere to switch TO: with fewer than two tabs (a single-screen app, or a
+            // fork that set ForkTabRegistry.tabs = listOf(HomeTab)) there is no navigation surface
+            // at all — not a one-item bar. The design decides tabs; the shell draws exactly that.
+            // (This guard subsumes the fork's earlier `isTabRoot` — being on a tab root is exactly
+            // "one of navigationItems is the current route".)
+            shouldShowNavigation = navigationItems.size >= 2 && navigationItems.any {
+                navBackStackEntry.isCurrentRoute(route = it.startDestinationRoute)
+            },
             keepsSideNavigation = navBackStackEntry.isOnSearch(),
             // Named tabs. The app being ported labels all four (Home · Clients · Centers · Groups)
             // and a field officer picks between them by name, not by a monochrome glyph.

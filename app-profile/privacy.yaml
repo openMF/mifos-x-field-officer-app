@@ -1,0 +1,239 @@
+# app-profile/privacy.yaml — the app's DATA INVENTORY (fork-owned, never synced).
+#
+# The single source of truth for what the app does with data. `./gradlew syncForkConfig` and the
+# pre-commit hook render the privacy policy, the Play Data safety CSV and the App Store privacy labels
+# from THIS file, so they cannot disagree with each other. `scripts/product-health/checks/privacy-inventory.sh` then checks
+# the file against the code:
+#
+#   PI-1/2  every network access point in app.yaml is listed under `services` (or `not_contacted`),
+#           and nothing is listed that app.yaml no longer declares
+#   PI-3    the web relay named here is the one app.yaml configures
+#   PI-4    a consent-based category starts in the state app.yaml#privacy sets
+#   PI-5/6  every Android permission and iOS usage description is declared here, and only those
+#   PI-7    every security claim is backed: `https` and `release_logging` are read from app.yaml,
+#           every other control names an `evidence` file that must exist
+#   PI-8    the Play Data safety answers agree with this inventory
+#   PI-9    the minimum age agrees with the Play target audience
+#   PI-10   every rendered output (legal/output/**, the store answers in app-profile and deployment/)
+#           is fresh — syncForkConfig and the pre-commit hook regenerate them
+#
+# Write ONLY what the app does today. A claim the code does not back is exactly what a regulator or
+# a store reviewer fines; when a control ships, add its row then. This is a template, not legal
+# advice: have the rendered policy reviewed for the places you publish in.
+#
+# Identity (app name, organization, contact, jurisdiction, effective date) is read from app.yaml
+# (`identity`, `org`, `legal`) — not repeated here.
+
+schema: 1
+
+# Who decides why and how data is processed (GDPR "controller", DPDP "Data Fiduciary").
+controller:
+  # Every key optional; absent = the org/legal values from app.yaml.
+  address: ""                              # postal address; GDPR Art. 13 asks for the controller's contact details
+  # India DPDP Act 2023 s.8(10): a contact who answers data-protection questions and complaints.
+  # Empty = "Privacy team, <legal.company_name>" at <legal.contact_email> from app.yaml, so a fork's
+  # policy names ITS contact without editing this file. Set them to name a specific person or mailbox.
+  grievance_officer:
+    name: ""
+    email: ""
+  # GDPR Art. 37 data protection officer — only when one is appointed.
+  dpo: null                                # { name: "", email: "" }
+  # GDPR Art. 27 / UK GDPR: a representative is required when you are outside the EU/UK and
+  # offer the app there, unless an exemption applies. Leave null if not appointed.
+  eu_representative: null                  # { name: "", email: "" }
+  uk_representative: null
+
+# Youngest user the app is intended for. India's DPDP treats anyone under 18 as a child and needs
+# verifiable parental consent, so 18 keeps the app out of that regime; it must match the Play
+# target audience (PI-9).
+minimum_age: 18
+
+# Whether the app has user accounts. None → nothing to "delete your account" for.
+accounts: none                             # none | optional | required
+
+# ── What the app handles ─────────────────────────────────────────────────────────────────────
+# storage:   device  — stays on the user's device; we never receive it
+#            service — sent to a service listed below
+# basis:     consent | contract | legitimate_interests | legal_obligation | not_applicable
+#            (`not_applicable` only for device-only data we never receive)
+# consent_setting: the app.yaml#privacy key that sets the starting state (PI-4)
+# play:      Play Data safety data-type and purpose ids (see data-safety.csv)
+# apple:     App Store privacy data types
+categories:
+
+  - id: preferences
+    name: Settings and preferences
+    examples: theme, language, app-lock setting, privacy choices
+    purpose: To remember your settings
+    storage: device
+    location: The app's on-device settings storage
+    basis: not_applicable
+    retention: Until you clear the app's data or uninstall the app
+
+  - id: cached-public-data
+    name: Downloaded public data
+    examples: exchange rates, interest-rate series, country indicators
+    purpose: So screens work offline
+    storage: device
+    location: The app's on-device cache
+    basis: not_applicable
+    retention: Replaced as it is refreshed; removed when you clear the app's data or uninstall the app
+
+  - id: analytics
+    name: Usage analytics
+    examples: which screens and features are used, app version, device model, operating system, an
+      app-instance identifier, and the approximate country or region derived from the request
+    purpose: To understand which features are used and improve the app
+    storage: service
+    services: [firebase]
+    basis: consent
+    consent_setting: analytics_enabled_by_default
+    how_to_change: Settings → Privacy → Share usage analytics
+    not_used_for: advertising, advertising identifiers or tracking you across other apps and websites
+    retention: Kept by Google for up to 2 months (the Google Analytics data-retention setting)
+    play:
+      data_types: [PSL_USER_INTERACTION, PSL_DEVICE_ID]
+      purposes: [PSL_ANALYTICS]
+    apple:
+      data_types: [Product Interaction, Device ID]
+      purposes: [Analytics]
+
+  - id: crash-reports
+    name: Crash reports
+    examples: stack trace, app version, device model, operating system and a crash-reporting
+      installation identifier
+    purpose: To find and fix crashes
+    storage: service
+    services: [firebase]
+    basis: consent
+    consent_setting: crash_reporting_enabled_by_default
+    how_to_change: Settings → Privacy → Send crash reports
+    note: When you switch crash reports off, reports that have not been sent yet are deleted.
+    retention: Kept by Google for 90 days
+    play:
+      data_types: [PSL_CRASH_LOGS, PSL_PERFORMANCE_DIAGNOSTICS, PSL_DEVICE_ID]
+      purposes: [PSL_APP_FUNCTIONALITY, PSL_ANALYTICS]
+    apple:
+      data_types: [Crash Data, Performance Data, Device ID]
+      purposes: [App Functionality, Analytics]
+
+# ── Who the app talks to ─────────────────────────────────────────────────────────────────────
+# One row per network access point in app.yaml (PI-1/2), plus services that are not access points
+# (analytics, hosting). Every request reveals the device's IP address and basic request details to
+# the service, so each is listed even when nothing personal is sent.
+services:
+  - id: supabase
+    access_point: lwmswhoxvvoagzkqxiyd
+    name: Supabase
+    used_for: Reading the app's public server configuration
+    sends: No personal data; the service sees your IP address
+    privacy_url: https://supabase.com/privacy
+    location: United States
+  - id: firebase
+    name: Google Firebase
+    used_for: Usage analytics and crash reports, only if you switch them on
+    sends: See the usage analytics and crash reports rows above
+    privacy_url: https://policies.google.com/privacy
+    location: United States and other countries where Google operates
+    transfer_safeguard: Google's Standard Contractual Clauses and its certification under the EU-U.S. Data Privacy Framework (and its UK and Swiss extensions)
+    processor: true
+  - id: cloudflare
+    name: Cloudflare (web version only)
+    used_for: Hosting the web version and relaying its public-data requests (see below)
+    sends: Your IP address and the request; Cloudflare does not receive your entries
+    privacy_url: https://www.cloudflare.com/privacypolicy/
+    location: Global network
+    transfer_safeguard: Cloudflare's Standard Contractual Clauses and its certification under the EU-U.S. Data Privacy Framework
+    processor: true
+    platforms: [web]
+
+# Access points app.yaml declares that the shipped app never contacts. Each needs a reason (PI-1).
+not_contacted:
+  - id: main
+    reason: Placeholder for a fork's own server (api.example.com); the template app sends nothing to it
+  - id: staging
+    reason: Placeholder for a fork's own staging server; the template app sends nothing to it
+
+# The web build's CORS relay (PI-3). Must equal app.yaml#network.web_cors.relay when mode is relay.
+web:
+  relay: /cors
+  relay_note: Some services do not accept requests from a web browser, so the web version sends those
+    public-data requests through the website's own relay, run by Cloudflare on the same site. No other
+    company sees them. The Android, iOS, macOS and desktop apps call the services directly.
+
+# Permissions the app requests. This is the SINGLE source of truth for every platform's permission
+# surface — declare here, and `./gradlew syncForkConfig` GENERATES each one (never hand-edit the
+# generated regions):
+#   • android[] → <uses-permission> in cmp-android/src/main/AndroidManifest.xml                    (PI-5)
+#   • ios[]     → NS…UsageDescription keys in cmp-ios/iosApp/Info.plist                             (PI-6)
+#   • macos[]   → com.apple.security.* sandbox entitlements in cmp-desktop/mac-app-store.entitlements,
+#                 plus — for an `id` carrying a `usage_key` (a privacy-sensitive capability) — that
+#                 NS…UsageDescription string in the packaged macOS Info.plist                       (PI-11)
+#   • web[]     → a Permissions-Policy <meta> in cmp-web index.html (browser feature gating)        (PI-12)
+# `reason` is the user-facing permission-dialog string (iOS/macOS) and the privacy-policy text.
+# Windows and Linux desktop have no permission-manifest concept; a browser grants device features at
+# use-time, so web[] only *gates* features via Permissions-Policy (an empty list gates nothing).
+permissions:
+  android:
+    - id: android.permission.INTERNET
+      reason: To download public data
+    - id: android.permission.POST_NOTIFICATIONS
+      reason: To show the bill reminders you set; asked for on Android 13 and later, and you can refuse
+  ios:
+    - id: NSPhotoLibraryAddUsageDescription
+      reason: To save an image to your photo library when you choose to; the app never reads your library
+    - id: NSBluetoothAlwaysUsageDescription
+      reason: Declared because a bundled library can request it; the app does not use Bluetooth
+    - id: NSContactsUsageDescription
+      reason: Declared because a bundled library can request it; the app does not access your contacts
+    - id: NSLocationWhenInUseUsageDescription
+      reason: Declared because a bundled library can request it; the app does not access your location
+  # macOS (Mac App Store sandbox). `id` is a com.apple.security.* entitlement key. The identity
+  # entitlements (application-identifier, team-identifier) are NOT declared here — syncForkConfig
+  # derives them from app-profile. Add `usage_key: NS…UsageDescription` ONLY for a privacy-sensitive
+  # capability (camera / microphone / location / contacts); `reason` is then its macOS dialog string.
+  macos:
+    - id: com.apple.security.app-sandbox
+      reason: Required for Mac App Store distribution
+    - id: com.apple.security.network.client
+      reason: To download public data
+    - id: com.apple.security.files.user-selected.read-only
+      reason: To read a file you choose, for export features
+  # Web (browser Permissions-Policy — https://www.w3.org/TR/permissions-policy-1/). `id` is a policy
+  # feature (geolocation, camera, microphone, …); `allow` is its allowlist (`self` = this origin,
+  # `()` = deny, `*` = any; default `()`). An empty list emits no Permissions-Policy meta. The app
+  # requests no device features in the browser, so nothing is gated by default.
+  web: []
+
+# Security measures the policy may claim (PI-7). `https` and `release_logging` are verified against
+# app.yaml; every other row needs an `evidence` path that exists in this repository.
+security_controls:
+  - id: https
+    text: All connections use HTTPS.
+  - id: release_logging
+    text: Release builds do not log network request or response contents, and credentials and keys are masked in any logs.
+  - id: passcode-hash
+    text: Your app-lock passcode is never stored. Only a salted one-way hash of it (PBKDF2-HMAC-SHA256) is kept, so it cannot be read back from the device.
+    evidence: core-base/security/src/commonMain/kotlin/kpt/core/base/security/PasscodeHasher.kt
+  - id: secrets-out-of-plain-settings
+    text: On Android and iOS, your passcode hash and sign-in state are kept in the platform's protected storage (a key held by Android Keystore, the Apple Keychain), never in plain settings.
+    evidence: core/datastore/src/commonMain/kotlin/kpt/core/datastore/prefs/UserPreferencesRepositoryImpl.kt
+  - id: complete-wipe
+    text: When the app erases your data, it deletes the encryption key, the protected settings and the database files, and does not report success if any of them could not be deleted.
+    evidence: core-base/security/src/commonMain/kotlin/kpt/core/base/security/SecureWiper.kt
+  # Add with KMPPT-107 (encrypted database) once it is merged — not before.
+  - id: consent-off
+    text: Analytics and crash reporting start switched off, and nothing is sent before your choice is read.
+    evidence: core-base/firebase/src/commonMain/kotlin/kpt/core/base/firebase/di/FirebaseModule.kt
+
+# Statements that apply to every category.
+commitments:
+  sells_data: false                       # CCPA/CPRA "sale"
+  shares_for_cross_context_ads: false     # CPRA "sharing"
+  tracking: false                         # Apple ATT "tracking"
+  automated_decisions: false              # GDPR Art. 22 decisions with legal effect
+
+# How users reach us and how fast we answer (GDPR one month, CCPA 45 days, DPDP "prescribed period").
+requests:
+  channel: email                          # requests go to the controller/grievance email
+  response_days: 30

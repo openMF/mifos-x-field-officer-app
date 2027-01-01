@@ -15,7 +15,19 @@ import io.github.mobilebytelabs.kmptoolkit.firebase.analytics.AnalyticsHelper
 import io.github.mobilebytelabs.kmptoolkit.firebase.analytics.di.AnalyticsModule
 import io.github.mobilebytelabs.kmptoolkit.firebase.crashlytics.CrashReporter
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+
+/**
+ * Koin qualifier for the kmptoolkit (Firebase) [CrashReporter] — see `docs/architecture/modules/core-base/firebase.md`.
+ *
+ * MUST be qualified: the app's crash seam `kpt.core.base.observability.CrashReporter` is a DIFFERENT
+ * type with the SAME simple name. On Kotlin/Wasm Koin's instance key collapses to the simple name
+ * (`"CrashReporter"`), so an unqualified `single<CrashReporter>` of the kmptoolkit type shadows the app
+ * seam and every `kpt.CrashReporter` injection (e.g. the eager `CloudTodoSyncOrchestrator`) resolves to
+ * a `LoggingCrashReporter` → `ClassCastException` at Koin start → blank web app (diagnosed 2026-12-14).
+ */
+const val FIREBASE_CRASH_REPORTER = "firebase-crash-reporter"
 
 /**
  * Base Firebase integration (the "main implementation", template-owned in core-base/firebase).
@@ -45,5 +57,5 @@ val firebaseModule: Module = module {
     // The SAME reporter the library auto-installs at process start (Android FirebaseInitProvider), so a
     // consent change reaches the instance that is actually capturing. Collection follows the user's consent
     // (setCollectionEnabled, driven by the app shell's consent applier); install() no longer forces it on.
-    single<CrashReporter> { FirebaseKit.crashReporter }
+    single<CrashReporter>(named(FIREBASE_CRASH_REPORTER)) { FirebaseKit.crashReporter }
 }

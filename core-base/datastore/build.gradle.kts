@@ -63,3 +63,26 @@ kotlin {
 afterEvaluate {
     tasks.matching { it.name == "wasmJsNodeTest" }.configureEach { enabled = true }
 }
+
+// The Android secure-settings migration off EncryptedSharedPreferences (KMPPT-99) needs a real
+// Keystore: both the retired store and the new FieldEncryptor path only work on a device/emulator,
+// so the migration is proven here. The cross-platform decorator logic runs on every host target in
+// EncryptingSettingsTest (commonTest).
+// Run: ./gradlew :core-base:datastore:connectedAndroidDeviceTest
+extensions.configure<com.android.build.api.variant.KotlinMultiplatformAndroidComponentsExtension> {
+    finalizeDsl { android ->
+        android.withDeviceTest {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
+    }
+}
+
+// The source set only exists once the Android DSL is finalized, so attach its dependencies lazily.
+kotlin.sourceSets.matching { it.name == "androidDeviceTest" }.configureEach {
+    dependencies {
+        implementation(libs.androidx.security.crypto)
+        implementation("androidx.test:runner:1.6.2")
+        implementation(libs.androidx.test.ext.junit)
+        implementation(libs.kotlin.test)
+    }
+}

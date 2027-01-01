@@ -28,7 +28,7 @@ buildkonfig {
     // `kpt.core.network.BuildKonfig` is imported without ceremony.
     packageName = "kpt.core.network"
     defaultConfigs {
-        // demo:begin — FRED is a DEMO access point; `scripts/remove-demo.sh` deletes FredApi/FredApiConfig
+        // showcase:begin — FRED is a DEMO access point; `scripts/remove-showcase.sh` deletes FredApi/FredApiConfig
         // and DemoNetworkModule, so this field must go with them. Unfenced, a cleaned fork kept a
         // BuildKonfig field for an API it no longer has.
         // FRED_API_KEY is a VAULT-managed client secret, NOT a hardcoded key. It is declared as the
@@ -41,7 +41,7 @@ buildkonfig {
             STRING, "FRED_API_KEY",
             System.getenv("FRED_API_KEY") ?: localProps.getProperty("FRED_API_KEY", ""),
         )
-        // demo:end
+        // showcase:end
         // syncForkConfig:buildkonfig:begin — GENERATED from `app-profile/app.yaml`: one field per
         // access point declaring `publishable_key_env:`/`api_key_env:`, plus every `network.build_config_fields`
         // entry. DO NOT HAND-EDIT — declare the key in app-profile and re-run `./gradlew syncForkConfig`.

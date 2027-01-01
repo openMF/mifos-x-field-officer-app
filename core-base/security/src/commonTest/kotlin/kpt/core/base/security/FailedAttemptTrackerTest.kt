@@ -9,6 +9,7 @@
  */
 package kpt.core.base.security
 
+import kpt.core.base.common.security.WipeTarget
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,7 +25,7 @@ class FailedAttemptTrackerTest {
     private fun createTracker(
         onLockout: () -> Unit = {},
     ): FailedAttemptTracker {
-        return FailedAttemptTracker(policy, SecureWiper(), onLockout)
+        return FailedAttemptTracker(policy, SecureWiper(listOf(WipeTarget("test store") {})), onLockout)
     }
 
     @Test

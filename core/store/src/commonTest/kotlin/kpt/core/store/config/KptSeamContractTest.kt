@@ -9,11 +9,13 @@
  */
 package kpt.core.store.config
 
+import kpt.core.base.ui.screen.DefaultLottieAnimations
 import kpt.core.base.ui.screen.ScreenStateDefaults
 import kpt.core.base.ui.screen.ScreenStateEmpty
 import kpt.core.base.ui.screen.ScreenStateError
 import kpt.core.base.ui.screen.ScreenStateLoading
 import kpt.core.base.ui.screen.ScreenStateNoNetwork
+import kpt.core.base.ui.screen.ScreenStateVisual
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -46,6 +48,8 @@ class KptSeamContractTest {
         // Declining is what lets the framework's categorised copy through.
         assertNull(ForkErrorMapper.message(RuntimeException("boom")))
         assertNull(ForkErrorMapper.message(IllegalStateException()))
+        // Same for the headline: declining keeps the framework's per-category title.
+        assertNull(ForkErrorMapper.title(RuntimeException("HTTP 404")))
     }
 
     @Test
@@ -96,5 +100,63 @@ class KptSeamContractTest {
         assertEquals("fork-empty", branded.empty.title, "the fork's override must win")
         assertEquals("framework-error", branded.error.title, "everything else must be inherited")
         assertEquals("m", branded.empty.message, "untouched fields of an overridden block survive")
+    }
+
+    @Test
+    fun a_fork_visual_or_title_wins_over_the_category_defaults() {
+        val template = ScreenStateError(
+            title = "framework-error",
+            visualFor = { DefaultLottieAnimations.errorVisual },
+            titleFor = { "Session expired" },
+        )
+        val defaults = ScreenStateDefaults(error = template)
+        val forkVisual = ScreenStateVisual.Lottie(spec = DefaultLottieAnimations.empty)
+        val err = RuntimeException("HTTP 401")
+
+        assertSame(defaults, defaults.keepForkErrorOverrides(template), "no fork change keeps the category defaults")
+
+        val visualOnly = defaults.copy(error = template.copy(visual = forkVisual)).keepForkErrorOverrides(template)
+        assertNull(visualOnly.error.visualFor, "the fork visual must show")
+        assertEquals("Session expired", visualOnly.error.titleFor?.invoke(err), "the title resolver stays")
+
+        val titleOnly = defaults.copy(error = template.copy(title = "fork-error")).keepForkErrorOverrides(template)
+        assertNull(titleOnly.error.titleFor, "the fork title must show")
+        assertEquals(template.visualFor, titleOnly.error.visualFor, "the visual resolver stays")
+    }
+
+    @Test
+    fun a_fork_that_builds_a_fresh_error_config_keeps_its_visual() {
+        // Rebuilding instead of copy() drops the template's resolvers; both are off by default in
+        // core-base, so the fork's visual and title show on every error rather than a library icon.
+        val template = ScreenStateError(
+            title = "framework-error",
+            visualFor = { DefaultLottieAnimations.errorVisual },
+            titleFor = { "Session expired" },
+        )
+        val forkVisual = ScreenStateVisual.Lottie(spec = DefaultLottieAnimations.empty)
+        val fresh = ScreenStateDefaults(error = ScreenStateError(visual = forkVisual, title = "fork-error"))
+            .keepForkErrorOverrides(template)
+
+        assertNull(fresh.error.visualFor)
+        assertNull(fresh.error.titleFor)
+    }
+
+    @Test
+    fun each_known_category_gets_its_own_headline() {
+        assertEquals(ErrorHeadline.Auth, errorHeadline(RuntimeException("HTTP 401")))
+        assertEquals(ErrorHeadline.Forbidden, errorHeadline(RuntimeException("HTTP 403")))
+        assertEquals(ErrorHeadline.NotFound, errorHeadline(RuntimeException("HTTP 404")))
+        assertEquals(ErrorHeadline.Server, errorHeadline(RuntimeException("HTTP 502")))
+        // A 408 means the server answered, and a 504 is slow rather than broken: neither is "No connection"
+        // or "Server error".
+        assertEquals(ErrorHeadline.Timeout, errorHeadline(RuntimeException("HTTP 408")))
+        assertEquals(ErrorHeadline.Timeout, errorHeadline(RuntimeException("HTTP 504")))
+    }
+
+    @Test
+    fun categories_without_a_headline_keep_the_configured_title() {
+        assertNull(errorHeadline(RuntimeException("HTTP 422")))
+        assertNull(errorHeadline(RuntimeException("HTTP 429")))
+        assertNull(errorHeadline(IllegalStateException("boom")))
     }
 }

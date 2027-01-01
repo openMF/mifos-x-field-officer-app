@@ -47,12 +47,12 @@ fun KptTheme(
         else -> if (darkTheme) darkScheme else lightScheme
     }.toKptColorScheme()
 
-    // The type scale is the fork's (`Type.kt#appTypography`), as the colour schemes are (`ForkTheme.kt`).
-    val mifosTypography = appTypography
+    // The type scale is the fork's (`ForkTypography.kt#appTypography`), as the colour schemes are (`ForkTheme.kt`).
+    val typography = appTypography
 
     val themeProvider = KptThemeProviderImpl(
         colors = colorScheme,
-        typography = mifosTypography,
+        typography = typography,
     )
 
     val screenStateDefaults = appScreenStateDefaults()

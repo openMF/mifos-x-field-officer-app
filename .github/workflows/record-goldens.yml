@@ -1,0 +1,62 @@
+# .github/workflows/record-goldens.yml — re-record device-free @Preview screenshot goldens
+#
+# Re-records every commonMain @Preview golden on CI and commits the result back to the branch you run
+# it from. Run it (Actions ▸ Record Screenshot Goldens ▸ Run workflow ▸ pick your branch) whenever a
+# screen's rendering changes ON PURPOSE — the Quality Gate's "Screenshot Goldens" job then verifies
+# against the regenerated baselines.
+#
+# Recording HERE is REQUIRED, not optional: Compose Desktop's Skiko sub-pixel glyph positioning differs
+# per OS, so every golden differs macOS↔Linux (~1.7%+ on text-dense screens). The committed goldens are
+# therefore Linux-canonical — the Quality Gate verifies on this same image, so the compare is ~0 against a
+# tight 0.5% changeThreshold. A local `./gradlew recordRoborazziDesktop` on a Mac renders with the wrong
+# Skiko and WILL fail CI; use this workflow to produce the committed baseline. The goldens are uploaded as
+# an artifact too, so a fork without push rights to the branch can download + commit them by hand.
+#
+# derive.rb is REQUIRED before recording (same reason as the verify job): previews showing the app's
+# brand header read BuildKonfig.APP_DISPLAY_NAME ← gradle/fork.properties, which is gitignored and so
+# absent on a fresh CI clone. Without this step the recording would bake in the placeholder "App Toolkit"
+# instead of the app-profile brand, and the committed goldens would be wrong for every branded fork.
+name: Record Screenshot Goldens
+run-name: "📸 Record Goldens · ${{ github.ref_name }}"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    name: Record + commit goldens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v5
+        with: { distribution: zulu, java-version: '17' }
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b  # v1.321.0 — honours .ruby-version
+        with:
+          bundler-cache: false
+      - name: Derive fork.properties from app-profile (brand → BuildKonfig.APP_DISPLAY_NAME)
+        run: ruby scripts/white-label/derive.rb
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Record goldens
+        run: ./gradlew recordRoborazziDesktop
+      - name: Commit regenerated goldens back to the branch
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -type d -path '*/src/desktopTest/resources/screenshots' -print0 | xargs -0 --no-run-if-empty git add
+          if git diff --cached --quiet; then
+            echo "✅ goldens already current with the Linux render — nothing to commit"
+            exit 0
+          fi
+          git commit -m "test(screenshots): re-record desktop @Preview goldens on CI (Linux)"
+          git push origin "HEAD:${{ github.ref_name }}"
+      - name: Upload goldens as artifact (fallback for no-push-rights forks)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: roborazzi-goldens
+          path: '**/src/desktopTest/resources/screenshots/**'

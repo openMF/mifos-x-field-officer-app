@@ -43,7 +43,7 @@ class AndroidApp : Application(), SingletonImageLoader.Factory, KoinComponent {
 
     override fun onCreate() {
         super.onCreate()
-        initKoin {
+        initKoin(isRelease = !BuildConfig.DEBUG) {
             androidContext(this@AndroidApp)
             androidLogger()
         }

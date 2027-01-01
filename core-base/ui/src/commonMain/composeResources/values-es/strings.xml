@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Actualizado %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Actualizado %1$s · actualizando…</string>
     <string name="dashboard_freshness_loading">Cargando…</string>
+    <string name="draft_unsaved">Tienes un borrador sin guardar</string>
+    <string name="draft_pending">Tienes un borrador guardado. Se enviará cuando vuelvas a estar en línea.</string>
+    <string name="draft_failed">Tienes un borrador guardado que el servidor no aceptó.</string>
+    <string name="draft_resume">Reanudar</string>
+    <string name="draft_discard">Descartar</string>
+    <string name="draft_save">Guardar como borrador</string>
+    <string name="draft_saved_offline">Sin conexión. Guardado como borrador: se enviará cuando vuelvas a estar en línea. Lo encontrarás en Ajustes › Sincronización y borradores.</string>
+    <string name="draft_saved">Guardado como borrador. Lo encontrarás en Ajustes › Sincronización y borradores.</string>
 </resources>

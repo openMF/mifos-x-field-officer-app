@@ -2,7 +2,7 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DESIGNSYSTEM.md`
-> **Measured:** 46 Kotlin files, 9 test files
+> **Measured:** 47 Kotlin files, 10 test files
 
 **Defines annotations:** `@ComponentDsl`, `@TopAppBarDsl`
 
@@ -41,10 +41,10 @@ Every screen is designed for three window widths — the Material window size cl
   `AdaptivePreview(WindowWidth.Expanded)`; the device-free render tier captures each as a golden. In a
   UI test, `AdaptivePreview(width)` plus `assertWidthIsEqualTo` pins the width a screen gives its content.
 
-<!-- api-docs:begin module=core-base/designsystem sha=4dade1299aee47951c36df1bd191e5d12e7d7144 -->
+<!-- api-docs:begin module=core-base/designsystem sha=a1e4cc6b4463060fbca5cb1e12b4ff11bbcc408b -->
 ## API reference
 
-_Generated from `core-base/designsystem` at tree `4dade1299aee` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/designsystem` at tree `a1e4cc6b4463` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -1206,8 +1206,8 @@ The full Material 3 color role set. Roles, not literal colors — a component as
         else -> if (darkTheme) darkScheme else lightScheme
     }.toKptColorScheme()
 
-    // The type scale is the fork's (`Type.kt#appTypography`), as the colour schemes are (`ForkTheme.kt`).
-    val mifosTypography = appTypography
+    // The type scale is the fork's (`ForkTypography.kt#appTypography`), as the colour schemes are (`ForkTheme.kt`).
+    val typography = appTypography
 ```
 
 </details>
@@ -1233,16 +1233,13 @@ interface KptTypography
 ```
 The Material 3 type scale — display through label, each in three sizes.
 
-<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/Theme.kt:37</code></summary>
+<details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/ForkTypography.kt:28</code></summary>
 
 ```kotlin
-    }.toKptColorScheme()
-
-    val typography = mifosTypography().toKptTypography()
-
-    val theme = KptThemeProviderImpl(
-        colors = colorScheme,
-        typography = typography,
+ * (the no-argument overload copies each style exactly, with no template adjustments).
+ */
+val appTypography: KptTypography
+    @Composable get() = Typography().toKptTypography(fontFamily)
 ```
 
 </details>
@@ -1751,6 +1748,17 @@ data class GridConfiguration(
 ```
 Spacing and padding for a `KptGrid`; defaults come from the theme spacing scale.
 
+<details><summary>Used in the template — <code>core-base/designsystem/src/commonTest/kotlin/kpt/core/base/designsystem/layout/KptGridColumnsUiTest.kt:61</code></summary>
+
+```kotlin
+    }
+
+    private fun config() = GridConfiguration(spacing = 8.dp, horizontalPadding = 0.dp)
+}
+```
+
+</details>
+
 ```kotlin
 data class BreakpointConfiguration(
 ```
@@ -2008,11 +2016,11 @@ Default `KptThemeProvider`, composing the five default scales into one design la
 <details><summary>Used in the template — <code>core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt:53</code></summary>
 
 ```kotlin
-    val mifosTypography = appTypography
+    val typography = appTypography
 
     val themeProvider = KptThemeProviderImpl(
         colors = colorScheme,
-        typography = mifosTypography,
+        typography = typography,
     )
 ```
 
@@ -2231,7 +2239,7 @@ object MotionSnapshot
 ```
 Last-read snapshot of the active `Motion`. Updated as a side effect whenever any `@Composable` site reads `MaterialTheme.motion`.
 
-<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/nav/NavGraphBuilderExtensions.kt:41</code></summary>
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/nav/NavGraphBuilderExtensions.kt:43</code></summary>
 
 ```kotlin
     deepLinks: List<NavDeepLink> = emptyList(),
@@ -2247,5 +2255,5 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithSlideTransitions(
 
 ---
 
-_66 type(s), 185 function(s)/property(ies); 241 carry KDoc at source; 21 authored example(s); 66 live call site(s)._
+_66 type(s), 185 function(s)/property(ies); 241 carry KDoc at source; 21 authored example(s); 67 live call site(s)._
 <!-- api-docs:end -->

@@ -111,7 +111,7 @@ fun <T> ScreenContent(
             is ScreenState.Empty -> empty()
             is ScreenState.NoNetwork -> noNetwork(current.isCaptivePortal)
             is ScreenState.Error -> error(current.error)
-            is ScreenState.Unauthenticated -> error(IllegalStateException("Unauthenticated"))
+            is ScreenState.Unauthenticated -> error(UnauthenticatedError)
             is ScreenState.Content -> {
                 // fillMaxSize so Content (refreshing indicator + caller's content)
                 // gets the full available height — otherwise this Column wraps and
@@ -188,6 +188,14 @@ private fun ScreenState<*>.transitionKey(): String = when (this) {
     is ScreenState.Unauthenticated -> "unauthenticated"
     is ScreenState.Content -> "content"
 }
+
+/**
+ * The error [ScreenState.Unauthenticated] renders through the error slot. [ScreenState.Unauthenticated]
+ * carries no throwable, so this stands in for one. Its message names the status, so `categorize()`
+ * reads it as Auth through the HTTP-code rule instead of a keyword match, and the sign-in visual,
+ * title and copy are used. A single instance, so `onShown` fires once rather than per recomposition.
+ */
+internal object UnauthenticatedError : IllegalStateException("HTTP 401 Unauthorized")
 
 // ── Default state composables ─────────────────────────────────────────────
 //
@@ -370,23 +378,28 @@ fun DefaultErrorContent(
 ) {
     LaunchedEffect(error) { config.onShown?.invoke(error) }
     val spacing = KptTheme.spacing
-    val message = config.messageFor(error)
+    // An explicit config is usually `LocalScreenStateDefaults.current.error.copy(...)`: let its own
+    // visual or title beat the per-category resolver it carried over.
+    val effective = config.keepStaticOverrides(LocalScreenStateDefaults.current.error)
+    val message = effective.messageFor(error)
+    val title = effective.titleFor?.invoke(error) ?: effective.title
+    val visual = effective.visualFor?.invoke(error) ?: effective.visual
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(spacing.lg)
             .semantics {
-                contentDescription = config.title?.let { "$it. $message" } ?: message
+                contentDescription = title?.let { "$it. $message" } ?: message
                 liveRegion = LiveRegionMode.Assertive
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        ScreenStateVisualRenderer(config.visual)
+        ScreenStateVisualRenderer(visual)
         Spacer(Modifier.height(spacing.md))
-        config.title?.let { title ->
+        title?.let { headline ->
             Text(
-                text = title,
+                text = headline,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
@@ -463,17 +476,31 @@ internal fun ScreenStateVisualRenderer(
             modifier = modifier,
         )
         is ScreenStateVisual.Lottie -> {
-            val composition by rememberLottieComposition { visual.spec() }
-            val painter = rememberLottiePainter(
-                composition = composition,
-                iterations = visual.iterations,
-                speed = visual.speed,
-            )
-            Image(
-                painter = painter,
-                contentDescription = null,
-                modifier = modifier,
-            )
+            // Keyed on the spec: with ScreenStateError.visualFor the visual can change while this call
+            // site stays composed (every ScreenState.Error shares one AnimatedContent slot), and an
+            // unkeyed composition would keep playing the first animation under the new error's copy.
+            val result = rememberLottieComposition(visual.spec) { visual.spec() }
+            val fallback = visual.fallback
+            if (fallback != null && result.isFailure) {
+                // The asset failed to load: show the icon so the state is never left blank.
+                Icon(
+                    imageVector = fallback,
+                    contentDescription = null,
+                    modifier = modifier,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                val painter = rememberLottiePainter(
+                    composition = result.value,
+                    iterations = visual.iterations,
+                    speed = visual.speed,
+                )
+                Image(
+                    painter = painter,
+                    contentDescription = null,
+                    modifier = modifier,
+                )
+            }
         }
         is ScreenStateVisual.Custom -> visual.content()
     }

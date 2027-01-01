@@ -2,7 +2,7 @@
 
 **Tier:** 2 (opt-in)
 **Owning capability:** `web-vercel-publish`
-**Output:** Kotlin/JS browser distribution → Vercel
+**Output:** Compose web for `app-profile#web.target` (default `compatibility` = Kotlin/Wasm + Kotlin/JS fallback) → Vercel
 
 ## What this deploys
 
@@ -19,9 +19,11 @@ SPA-fallback rewrites required for Compose Multiplatform Wasm features.
 
 ## Local deploy
 
+`script.sh` resolves `web.target`, builds the right Gradle task, strips source maps, and deploys —
+the task + dist dir are never hardcoded (`deployment/_shared/scripts/web-target.sh`):
+
 ```bash
-./gradlew :cmp-web:jsBrowserDistribution
-vercel deploy --prod --token=$VERCEL_TOKEN cmp-web/build/dist/js/productionExecutable
+VERCEL_TOKEN=… bash deployment/web/vercel/script.sh
 ```
 
 ## Secrets required

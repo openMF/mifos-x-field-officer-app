@@ -103,7 +103,6 @@ android {
     }
 
     buildFeatures {
-        dataBinding = true
         buildConfig = true
         resValues = true
     }
@@ -133,6 +132,17 @@ android {
     }
 }
 
+// Keep the SECOND Ktor engine out of the Android app. cmp-firebase (kmp-toolkit) declares
+// ktor-client-cio but never references it on Android (0 references in its classes.jar, measured
+// 2026-12-25); every HttpClient in core-base/network is OkHttp. Left in, CIO cost ~150 KB of dex,
+// dragged an older ktor-client-core onto the graph, and made Ktor's ServiceLoader engine choice
+// depend on classpath order. App-level because a KMP source-set `api(provider) { exclude }` has no
+// such overload; remove once kmp-toolkit drops the dependency at source.
+configurations.configureEach {
+    exclude(group = "io.ktor", module = "ktor-client-cio")
+    exclude(group = "io.ktor", module = "ktor-client-cio-jvm")
+}
+
 dependencies {
     implementation(platform(libs.firebase.bom))
 
@@ -143,7 +153,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.datastore)
     implementation(projects.core.platform)
-    implementation(projects.sync)
+    implementation(projects.core.sync)
 
     // Compose
     implementation(libs.androidx.core.ktx)

@@ -1,7 +1,10 @@
 # deployment/web/netlify/netlify.toml
+# CLI deploys use deployment/web/netlify/script.sh (resolves web.target → build → deploy) — that is the
+# authoritative path. This [build] block is only for Netlify's git-integrated builds; publish/command
+# default to web.target=compatibility. A fork on a different target adjusts these (or uses script.sh).
 [build]
-  publish = "cmp-web/build/dist/js/productionExecutable"
-  command = "./gradlew :cmp-web:jsBrowserDistribution"
+  publish = "cmp-web/build/dist/composeWebCompatibility/productionExecutable"
+  command = "./gradlew $(bash deployment/_shared/scripts/web-target.sh task)"
 
 [[headers]]
   for = "/*"

@@ -397,6 +397,56 @@ class OfflineSubmitSyncerTest {
         assertEquals(3, calls)
         assertEquals(SubmitOutboxStatus.FAILED, outbox.entries.single().status)
     }
+
+    // ─── drainOnce (scheduled/background drain, e.g. the DRAFT_TAG worker) ─────
+
+    @Test
+    fun `drainOnce drains every pending entry and returns Drained`() = runTest(UnconfinedTestDispatcher()) {
+        val outbox = FakeSubmitOutbox<String>()
+        outbox.save(formKey, "p1")
+        outbox.save("form2", "p2")
+        var submitCount = 0
+        val syncer = backgroundScope.offlineSubmitSyncer<String, Unit>(
+            outbox = outbox,
+            networkStatusFlow = MutableStateFlow(onlineWifi),
+            submitBlock = { submitCount++ },
+        )
+
+        val result = syncer.drainOnce()
+
+        assertEquals(DrainResult.Drained, result)
+        assertEquals(2, submitCount)
+        assertTrue(outbox.getAllPending().isEmpty(), "all entries SUBMITTED after a drain")
+    }
+
+    @Test
+    fun `drainOnce returns Incomplete on a network failure and keeps the entry PENDING`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val outbox = FakeSubmitOutbox<String>()
+            outbox.save(formKey, "kept offline")
+            val syncer = backgroundScope.offlineSubmitSyncer<String, Unit>(
+                outbox = outbox,
+                networkStatusFlow = MutableStateFlow(onlineWifi),
+                submitBlock = { throw UnknownHostException() },
+            )
+
+            val result = syncer.drainOnce()
+
+            assertEquals(DrainResult.Incomplete, result)
+            val entry = outbox.entries.single()
+            assertEquals(SubmitOutboxStatus.PENDING, entry.status, "a network failure leaves it PENDING to retry")
+            assertEquals(0, entry.attemptCount, "a network failure spends none of the attempt cap")
+        }
+
+    @Test
+    fun `drainOnce with an empty outbox is a no-op Drained`() = runTest(UnconfinedTestDispatcher()) {
+        val syncer = backgroundScope.offlineSubmitSyncer<String, Unit>(
+            outbox = FakeSubmitOutbox(),
+            networkStatusFlow = MutableStateFlow(onlineWifi),
+            submitBlock = { },
+        )
+        assertEquals(DrainResult.Drained, syncer.drainOnce())
+    }
 }
 
 /** Named like the JVM's: [kpt.core.base.store.error.categorize] reads the class name. */

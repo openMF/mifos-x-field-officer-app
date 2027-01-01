@@ -160,12 +160,17 @@ cs_resolve_strategy "gradle/libs.versions.toml"   # → catalog-3way
    untouched base and takes **all of theirs** — reproducing exactly the full-copy that `merge` exists
    to prevent, while printing *"Merged (…) — fork edits preserved"* over the top of the loss.
 
-   `resolve_merge_base()` therefore falls back to **`.template-version#template_sha`**, the commit the
-   tree last synced FROM — precisely the ancestor git cannot compute across unrelated histories, and
-   what that file's own header always claimed it was for. With neither available (a copied fork's
-   first-ever sync) the engine still falls back to `ours` but **warns per file** instead of reporting
-   a merge it did not perform. Pinned by `MB-1`–`MB-3` in
-   `scripts/product-health/checks/sync-merge-base.sh`.
+   `resolve_merge_base()` therefore uses **`.template-version#template_sha`** — the commit the tree
+   last synced FROM — **first**, in both topologies: it is the exact state every merge-owned file was
+   last reconciled against, so it is the diff3 ancestor by definition, and it is the one git cannot
+   compute across unrelated histories. `git merge-base` is the fallback for a fork that has never
+   synced or whose anchor is no longer fetchable. It is a fallback and not the first choice because
+   on a true fork `merge-base` is the git **fork-point** — the commit the repo was forked at, often many
+   syncs old — so every template change already synced since then reads as "incoming" again on each
+   run (the order was the reverse until 2026-12-25; a shared-history fork re-merged already-absorbed
+   changes on every sync). With neither available (a copied fork's first-ever sync) the engine still
+   falls back to `ours` but **warns per file** instead of reporting a merge it did not perform. Pinned
+   by `MB-1`–`MB-3` in `scripts/product-health/checks/sync-merge-base.sh`.
 
    `pbxproj-3way` (`**/*.xcodeproj/project.pbxproj`) delegates to
    `scripts/white-label/merge-pbxproj.rb`, because a line merge on an Xcode project is not merely
@@ -282,7 +287,7 @@ and exits before committing.
 
 A targeted sync (`--only deployment`) is partial by definition, so it never stamps `.template-version`
 and never runs the demo strip — the strip sweeps the whole fork and runs the fork's own
-`scripts/remove-demo.sh`, which is stale unless `scripts` was among the items. On one fork
+`scripts/remove-showcase.sh`, which is stale unless `scripts` was among the items. On one fork
 a `--only deployment` run did both: a pre-lineage-guard strip deleted 153 files, including the entities
 and migration spec of tables its live database still held. A full sync (or `--post-sync`) re-applies the
 strip with the current script. Proof: `scripts/product-health/tests/sync-dirs-only-scope-canary/`.

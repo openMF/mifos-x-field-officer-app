@@ -71,20 +71,24 @@ const val DEFAULT_USER_REFRESH_DEBOUNCE_MS: Long = 1_000L
  * - Preserves existing content during pull-to-refresh (lastContent cache)
  * - Detects captive portals (hotel WiFi login pages)
  *
- * Usage:
+ * Usage — the ONE read idiom. The repository builds the stream, the ViewModel derives with the
+ * stream-preserving operators (`ScreenDataStreamOperators.kt`) and EXPOSES it, the screen hands it
+ * to `ScreenContent(stream = …)`. Nothing is re-wrapped in a `StateFlow`; `retry` and `freshness`
+ * travel with the stream.
  * ```
- * class MyViewModel(store: Store<Long, Data>, networkMonitor: NetworkMonitor) : ViewModel() {
- *     private val stream = store.asScreenStream(
- *         key = clientId,
- *         networkMonitor = networkMonitor,
- *         scope = viewModelScope,
- *     )
- *     val uiState = stream.state
- *         .mapContent { data, _ -> transform(data) }
+ * // core/data — the repository owns the Store and the stream
+ * override fun itemsStream(scope: CoroutineScope): ScreenDataStream<List<Item>> =
+ *     itemsStore.asScreenStream(key = Unit, cacheKey = AppCacheKeys.Items.LIST, scope = scope)
+ *
+ * // feature — the ViewModel derives and exposes; S = Unit because the stream owns the state
+ * class ItemsViewModel(repository: ItemsRepository) : BaseViewModel<Unit, Nothing, ItemsAction>(Unit) {
+ *     val items: ScreenDataStream<ItemsUiState> = repository.itemsStream(viewModelScope)
+ *         .mapContent { items, _ -> ItemsUiState(items, total = items.sumOf { it.amount }) }
  *         .emptyIfContent { it.items.isEmpty() }
- *         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ScreenState.Loading)
- *     fun onRetry() = stream.retry()
  * }
+ *
+ * // screen — Loading / Empty / Error / NoNetwork / Content are the framework's; retry is wired
+ * ScreenContent(stream = viewModel.items) { ui, freshness -> ItemsList(ui) }
  * ```
  */
 
@@ -112,18 +116,21 @@ internal class ForceFreshLatch {
  */
 class ScreenDataStream<T> internal constructor(
     /**
-     * Cold Flow of ScreenState decisions. Consumer should call .stateIn() once.
-     * Intentionally cold Flow (not StateFlow) to avoid double-sharing
-     * when consumer applies mapContent/combineContent before stateIn.
+     * Cold Flow of ScreenState decisions. Intentionally cold (not a StateFlow): the screen wrapper
+     * (`ScreenContent(stream = …)` and siblings) is the single collector and shares it with the
+     * lifecycle. Derive with the stream operators (`mapContent` / `combineContent` / `emptyIfContent`
+     * on the STREAM, `ScreenDataStreamOperators.kt`) — never `state.mapContent(…).stateIn(…)`, which
+     * drops [freshness], [refresh] and [retry] and forces the screen to re-wire them by hand.
      */
     val state: Flow<ScreenState<T>>,
     /**
      * Cold sibling Flow of pure-staleness [FreshnessSignal]s — derived from the same
      * underlying [StoreData] snapshot as [state] but decoupled from `NetworkStatus`.
      *
-     * ViewModels typically convert this to `StateFlow<FreshnessSignal>` via
-     * `.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FreshnessSignal.initial())`
-     * and pass it into `FreshnessIndicator(signal, onRefresh)` next to the card title.
+     * A screen that shows a `FreshnessIndicator` outside the content slot collects it directly
+     * (`stream.freshness.collectAsStateWithLifecycle(FreshnessSignal.initial())`); inside the slot it
+     * arrives as the second `content` lambda argument. A derived stream carries its parent's
+     * freshness; a combined stream carries the worst band of its inputs.
      *
      * Defaults to an empty Flow for back-compat with test-only constructors that don't
      * supply a freshness stream; production code paths through `asScreenStream` always
@@ -149,6 +156,13 @@ class ScreenDataStream<T> internal constructor(
      * read pipeline, so the collector's subscription topology is unchanged.
      */
     private val forceLatch: ForceFreshLatch = ForceFreshLatch(),
+    /**
+     * Where [refresh] / [retry] / [refreshFresh] go for a DERIVED stream (`mapContent`,
+     * `combineScreenStreams`, `switchScreenStream`, … — `ScreenDataStreamOperators.kt`): its
+     * parent(s), resolved at call time so a switching stream always targets the inner stream that
+     * is live NOW. `null` for a root stream built by `asScreenStream`, which owns its own trigger.
+     */
+    private val refreshForwardsTo: (() -> List<ScreenDataStream<*>>)? = null,
 ) {
     private var lastRefreshMark: kotlin.time.TimeMark? = null
 
@@ -170,6 +184,10 @@ class ScreenDataStream<T> internal constructor(
      * post-mutation invalidate.
      */
     fun refresh(forceFresh: Boolean = false) {
+        refreshForwardsTo?.let { parents ->
+            parents().forEach { it.refresh(forceFresh) }
+            return
+        }
         if (userRefreshDebounceMs > 0L) {
             val mark = lastRefreshMark
             if (mark != null) {
@@ -209,6 +227,10 @@ class ScreenDataStream<T> internal constructor(
      * layer.
      */
     fun refreshFresh() {
+        refreshForwardsTo?.let { parents ->
+            parents().forEach { it.refreshFresh() }
+            return
+        }
         forceLatch.pending = true
         forceFreshTrigger.tryEmit(Unit)
         refreshTrigger.tryEmit(Unit)

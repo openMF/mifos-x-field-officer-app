@@ -10,7 +10,6 @@
 package kpt.core.base.platform.di
 
 import com.mobilebytelabs.kmptoolkit.appintents.di.appIntentsModule
-import com.mobilebytelabs.kmptoolkit.bubble.di.bubbleModule
 import com.mobilebytelabs.kmptoolkit.pdfgenerator.di.pdfModule
 import com.mobilebytelabs.kmptoolkit.toast.di.toastModule
 import kotlinx.coroutines.CoroutineDispatcher
@@ -84,15 +83,16 @@ val platformModule = module {
     // they are INCLUDED rather than re-declared here — the toolkit owns what its bindings are, and
     // hand-rolling them is the same duplication-that-drifts problem as wrapping the libraries.
     //
-    // bubbleModule binds BubblePermission alongside Bubble. A hand-rolled version once bound only
-    // Bubble, silently dropping the runtime permission gate a fork needs to request overlay access.
+    // cmp-bubble (bubbleModule) was removed 2026-12-25: its manifest merged SYSTEM_ALERT_WINDOW into
+    // every app while nothing rendered a bubble. A fork that wants overlays adds the dependency and
+    // `includes(bubbleModule())` in its own module — see core-base/platform/build.gradle.kts.
     //
     // The clipboard is not included: cmp-clipboard's manifest ships a `specialUse` foreground
     // service and boot receiver into every app, which Google Play makes each release declare. A
     // fork that wants it adds the dependency and `includes(clipboardModule())` in its own module.
     //
     // No wrapper interfaces: each library ships a public Fake* in its main artifact
-    // (FakeAppIntentsManager, FakeBubble, FakePdfManager, FakeAppReviewManager), so
+    // (FakeAppIntentsManager, FakePdfManager, FakeAppReviewManager), so
     // substitution in tests never needed a template-owned type, and insulation was already gone
     // once these types appeared in this module's public API.
     // The TOOLKIT's ShareManager and IntentManager, bound under [ToolkitQualifier] instead of
@@ -112,7 +112,6 @@ val platformModule = module {
     // `ProvideIntentManager(manager)`, which overrides the local.
     single<ToolkitShareManager>(ToolkitQualifier) { ToolkitShareManagerImpl() }
     single<ToolkitIntentManager>(ToolkitQualifier) { ToolkitIntentManagerImpl() }
-    includes(bubbleModule())
     includes(appIntentsModule)
     includes(pdfModule)
 }

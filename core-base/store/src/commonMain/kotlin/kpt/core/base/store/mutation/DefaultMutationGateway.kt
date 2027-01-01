@@ -101,7 +101,7 @@ class DefaultMutationGateway(
         }
         // Optimistic: apply the local pre-state before the call so the UI updates instantly.
         if (policy is MutationPolicy.Optimistic) {
-            runCatching { spec.localApply?.invoke(null) }
+            runCatching { spec.localApply?.invoke(null) }.onFailure { } // optimistic pre-apply is best-effort
         }
         return try {
             val result = spec.endpoint(spec.payload)

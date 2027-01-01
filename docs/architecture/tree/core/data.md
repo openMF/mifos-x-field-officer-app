@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATA.md`
-> **Measured:** 201 Kotlin files, 43 test files
+> **Measured:** 240 Kotlin files, 47 test files
 
 ## Codegen contracts owned here
 
@@ -19,7 +19,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`AccessControl`, `AccessControlImpl`, `AccountStores`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`, `CenterCommandRepository`, `CenterCommandRepositoryImpl`, `CenterRepository`, `CenterRepositoryImpl`  …and 107 more
+`AccessControl`, `AccessControlImpl`, `AccountRepository`, `AccountRepositoryImpl`, `AccountStores`, `AppLockController`, `AppLockGate`, `AppLockRepository`, `AuthCommandRepository`, `AuthCommandRepositoryImpl`, `BiometricHooks`, `BiometricMethod`, `BiometricOutcome`, `BiometricUnlock`  …and 144 more
 
 <!-- scaffold:end -->
 
@@ -27,10 +27,32 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=6ee3375f600634c4eca4f1258140acd47b93c04f -->
+**What this module is for.** The repository is the ONLY seam a ViewModel talks to. Each repository
+owns one or more `Store`s from `core/store` and turns them into `ScreenDataStream<T>`s
+(`store.asScreenStream(key, cacheKey = AppCacheKeys.X.LIST, scope, fetchPolicy)`, or
+`asPagingScreenStream` for infinite lists); writes go THROUGH the store (`MutationGateway` /
+`store.write`, the offline `MutableStore`'s write) — never a DAO write, never a DAO read beside a
+stream (`vm-stream-idiom.sh` VS-4). The `Impl` is annotated `@RepositoryBinding` and `data-ksp`
+generates its Koin binding; `RepositoryModule` carries zero domain imports so a template sync can
+replace it. Bookkeepers for two-way stores are `@DataProvider` functions here, not in `core/store`.
+
+**The shape of a repository, by read:** whole-list → `fun xsStream(scope): ScreenDataStream<List<X>>`
+(`LoanRepository.loansStream`) · single key → `fun xDetailStream(id, scope)` (`loanDetailStream`) ·
+dynamic key → `fun xStream(keyFlow: Flow<K>, scope)` (`CurrencyRepository.rateHistoryStream`) ·
+paged → `PagingScreenStream<X>` (`CryptoRepository.coinMarketsStream`) · policy switch →
+`spotRateStream(online = …)` (`FetchPolicy.NETWORK_ONLY` vs `CACHE_ONLY`). A derived figure (a total,
+a count) is NOT a repository function — the ViewModel derives it with `mapContent` on the stream so it
+can never disagree with the list rendered beside it.
+
+**What happens above it.** The ViewModel EXPOSES the stream (deriving with `mapContent` /
+`combineContent` / `combineScreenStreams` / `switchScreenStream`) and the screen hands it to
+`ScreenContent(stream = …)`; nothing is re-wrapped in a `StateFlow` (`vm-stream-idiom.sh` VS-1..3).
+Walkthrough: [`core/store-implementation.md`](store-implementation.md) · contract: [`core/data/CONSUMPTION.md`](../../../../core/data/CONSUMPTION.md).
+
+<!-- api-docs:begin module=core/data sha=767716a2bc945f5031745b655581b5b4de06bbbd -->
 ## API reference
 
-_Generated from `core/data` at tree `6ee3375f6006` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `767716a2bc94` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -69,6 +91,84 @@ True when the current user may use `entry`.
 fun AccessControl.canView(feature: AppFeature): Boolean = access.value.canView(feature)
 ```
 True when the current user may see `feature`.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockController.kt`
+
+```kotlin
+sealed interface PasscodeCheck
+```
+The outcome of a passcode entered on the lock screen or in Change passcode.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:148</code></summary>
+
+```kotlin
+    private fun check(entry: String, onCorrect: () -> Unit) {
+        when (val result = repository.check(entry)) {
+            PasscodeCheck.Correct -> {
+                setDigits("")
+                mutableStateFlow.value = state.copy(message = null)
+                onCorrect()
+            }
+```
+
+</details>
+
+```kotlin
+sealed interface BiometricOutcome
+```
+The outcome of a biometric unlock attempt.
+
+<details><summary>Used in the template — <code>feature/applock/src/commonMain/kotlin/kpt/feature/applock/ui/AppLockViewModel.kt:173</code></summary>
+
+```kotlin
+    private fun unlockWithBiometric(reason: String) = viewModelScope.launch {
+        when (biometric.authenticate(reason)) {
+            BiometricOutcome.Success -> unlocked()
+            // u_bio_fail: a refused biometric is an attempt, and the pad takes over.
+            BiometricOutcome.Rejected -> mutableStateFlow.value = state.copy(step = LockStep.Passcode)
+            // u_bio_cancel: dismissed or unavailable is not an attempt (FR-LOCK-07).
+            BiometricOutcome.Cancelled, BiometricOutcome.Unavailable -> Unit
+```
+
+</details>
+
+```kotlin
+class BiometricHooks(
+```
+The platform's biometric facts the controller needs, resolved by the app shell (core/platform + the `core-base/security` authenticator) so neither the controller nor the feature touches a platform API.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/applock/AppLockControllerTest.kt:76</code></summary>
+
+```kotlin
+            store = prefs,
+            policy = policy,
+            biometric = BiometricHooks(BiometricMethod.FINGERPRINT, { false }, { false }, {}),
+        )
+    }
+
+    private fun passcode(value: String) = SensitiveString.fromString(value)
+```
+
+</details>
+
+```kotlin
+class AppLockController(
+```
+The app lock's single seam over the TEMPLATE-MANAGED `core-base/security` primitives (feature appLock, business_logic `crud`): the `SecureVault` holds the passcode-wrapped data key, the `FailedAttemptTracker` keeps the persisted wrong-attempt ledger and runs the lockout ladder / wipe threshold, the `SecureAuthManager` is the one success entry (it resets the ledger and starts the security session), and the `SecureWiper` scrubs every credential buffer once the vault has seen it. This adapter translates their results into the UI's vocabulary and holds only the two non-secret prefs (`AppLockStore`: auto-lock timer + passcode length). Passcodes arrive as `SensitiveString`s and are closed here: nothing above this class keeps a credential after the check, and nothing in this class keeps one at all. `feature/applock` depends on THIS (a `core/` seam) for every vault operation; it reaches `core-base/security` directly only for the `SensitiveString` buffer type.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/applock/AppLockControllerTest.kt:69</code></summary>
+
+```kotlin
+        )
+        val prefs = InMemoryAppLockStore()
+        val controller = AppLockController(
+            vault = vault,
+            tracker = tracker,
+            auth = SecureAuthManager(tracker, session, BiometricAuthenticator()),
+            wiper = wiper,
+```
+
+</details>
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockGate.kt`
 
@@ -760,6 +860,199 @@ fun reconcileDatatables(stored: List<DatatableEntry>, forms: List<DatatableForm>
 ```
 Re-check datatable rows `stored` in a kept application against `forms` — the product's required datatables as the server reports them NOW, re-fetched at send time (an officer may have changed the product's entity checks while the application waited offline). - A column that no longer exists is DROPPED (the server rejects an unknown column). - A datatable that is new since the draft was saved is added as a blank row when it has no required field, or is a `NeedsReview` when it does. - A column that has BECOME required but carries no saved value is a `NeedsReview`. `NeedsReview` is not a failure — the kept application simply needs the officer to open it (which re-fetches the template and re-renders the datatable pages) and fill what the new schema asks.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/debts/DebtRepository.kt`
+
+```kotlin
+interface DebtRepository
+```
+Local-only debts & payoff (F4). Read side is offline-local Store5 (`ScreenDataStream`); payoff is folded from each debt's balance vs original. Writes are per-item mutations through the store.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/debts/impl/DebtRepositoryImpl.kt:45</code></summary>
+
+```kotlin
+ * the sole dependency on another feature's data, injected as the [AccountRepository] contract.
+ */
+@RepositoryBinding(binds = DebtRepository::class)
+internal class DebtRepositoryImpl(
+    @FromStore(AppStoreIds.Debts) private val debtsStore: Store<Unit, List<Debt>>,
+    @FromStore(AppStoreIds.DebtsMutable) private val debtsWriteStore: MutableStore<String, Debt>,
+    @FromStore(AppStoreIds.DebtPaymentsMutable)
+```
+
+</details>
+
+- `fun debts(scope: CoroutineScope): ScreenDataStream<List<Debt>>` — Reactive stream of all debts (the list screen reorders by payoff strategy in-domain).
+- `fun debtDetail(id: String, scope: CoroutineScope): ScreenDataStream<Debt>` — Reactive stream of a single debt (the detail screen); Empty when the id is absent/deleted.
+- `fun totalOwed(): Flow<Double>` — Total owed across every debt (the list hero).
+- `fun payments(debtId: String): Flow<List<DebtPayment>>` — Payment history for one debt, newest first (the detail list).
+- `suspend fun upsert(debt: Debt)` — Insert or update a debt.
+- `suspend fun delete(debtId: String)` — Delete a debt and all its payments.
+- `suspend fun recordPayment(payment: DebtPayment)` — Record a payment toward a debt: inserts the `DebtPayment`, reduces the debt's balance by the amount (floored at 0), and — when `DebtPayment.accountId` is set — debits the linked F1 account by the amount (the cross-feature seam).
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/devtools/DatabaseMaintenance.kt`
+
+```kotlin
+data class DatabaseHealth(
+```
+What a maintenance pass over the local database found — the raw-SQL showcase (KMPPT-128): every number here comes from a `PRAGMA`, which no DAO can declare.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/RoomDatabaseMaintenance.kt:29</code></summary>
+
+```kotlin
+) : DatabaseMaintenance {
+
+    override suspend fun inspect(): DatabaseHealth = database.withRawConnection { health() }
+
+    override suspend fun optimize(): DatabaseHealth = database.withRawConnection {
+        execute("PRAGMA optimize")
+        // Fold the write-ahead log back into the main file so the size reported below is the real one.
+```
+
+</details>
+
+```kotlin
+interface DatabaseMaintenance
+```
+Maintenance a DAO cannot express, run on the open Room connection from common code. The developer tools screen in Settings is its home; a fork's backup or diagnostics flow is the real consumer.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/RoomDatabaseMaintenance.kt:24</code></summary>
+
+```kotlin
+ * writer connection — exactly what [withRawConnection] provides and what no DAO can declare.
+ */
+@RepositoryBinding(binds = DatabaseMaintenance::class)
+class RoomDatabaseMaintenance(
+    private val database: AppDatabase,
+) : DatabaseMaintenance {
+```
+
+</details>
+
+- `suspend fun inspect(): DatabaseHealth` — Reads the health pragmas without changing anything.
+- `suspend fun optimize(): DatabaseHealth` — Runs `PRAGMA optimize` and checkpoints the write-ahead log, then re-reads the health pragmas so the caller sees the effect.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/devtools/FineractSandbox.kt`
+
+```kotlin
+sealed interface FineractSignIn
+```
+What signing in to the Fineract sandbox produced.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/SandboxFineractSession.kt:30</code></summary>
+
+```kotlin
+) : FineractSandbox {
+
+    override suspend fun signIn(username: String, password: String): FineractSignIn = runCatching {
+        val auth = api.authenticate(mapOf("username" to username, "password" to password))
+        val key = auth.base64EncodedAuthenticationKey
+        if (!auth.authenticated || key.isNullOrBlank()) return FineractSignIn.Rejected(NOT_AUTHENTICATED)
+        preferences.setAuthToken(key)
+```
+
+</details>
+
+```kotlin
+interface FineractSandbox
+```
+The auth-header showcase (KMPPT-128): sign in to the public Fineract sandbox, store the credential where the network layer's `AuthTokenSource` reads it, and prove the runtime `Authorization` header reached the server with the smallest authenticated call. The developer tools screen in Settings is its home.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/SandboxFineractSession.kt:24</code></summary>
+
+```kotlin
+ * that follows is the proof the header pipeline works with no client rebuild in between.
+ */
+@RepositoryBinding(binds = FineractSandbox::class)
+class SandboxFineractSession(
+    private val api: FineractApi,
+    private val preferences: UserPreferencesRepository,
+) : FineractSandbox {
+```
+
+</details>
+
+- `suspend fun signIn(username: String, password: String): FineractSignIn` — Authenticates, stores the returned key as the app's auth token, then reads the offices.
+- `suspend fun signOut()` — Clears the stored token; the next authenticated call goes out without a header again.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/devtools/ServerSwitcher.kt`
+
+```kotlin
+data class ServerOption(val id: String, val baseUrl: String, val active: Boolean)
+```
+One backend the main access point can be pointed at (the runtime-network-config showcase).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/NetworkConfigServerSwitcher.kt:27</code></summary>
+
+```kotlin
+) : ServerSwitcher {
+
+    override fun servers(): List<ServerOption> {
+        val mainKind = repository.declaredMain?.kind ?: return emptyList()
+        val activeId = repository.mainId
+        return repository.all()
+            .filter { it.kind == mainKind }
+```
+
+</details>
+
+```kotlin
+interface ServerSwitcher
+```
+The feature-facing port over `core-base/network`'s `NetworkConfigRepository`: list the servers the main access point can switch between, make one of them main, or clear the override. Settings → Developer tools is its home.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/NetworkConfigServerSwitcher.kt:22</code></summary>
+
+```kotlin
+ * `DynamicBaseUrlPlugin` with no client rebuild, which is the whole point of the capability.
+ */
+@RepositoryBinding(binds = ServerSwitcher::class)
+class NetworkConfigServerSwitcher(
+    private val repository: NetworkConfigRepository,
+) : ServerSwitcher {
+```
+
+</details>
+
+- `fun servers(): List<ServerOption>` — The configs the main slot can switch between (same kind as the declared main), the active one marked.
+- `fun select(id: String)` — Point the main access point at the config `id`; a later `servers` reflects it.
+- `fun reset()` — Clear every runtime network override — back to the app-profile declared main.
+- `val changed: Boolean` — Whether a non-declared main is in effect (the declared main is the first server listed).
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/NetworkConfigServerSwitcher.kt`
+
+```kotlin
+class NetworkConfigServerSwitcher(
+```
+`ServerSwitcher` over `core-base/network`'s `NetworkConfigRepository` — the runtime-network-config showcase.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/RoomDatabaseMaintenance.kt`
+
+```kotlin
+class RoomDatabaseMaintenance(
+```
+`DatabaseMaintenance` over the Room database through `core-base/database`'s `RawSqlConnection`: the raw-SQL showcase (KMPPT-128).
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/SandboxFineractSession.kt`
+
+```kotlin
+class SandboxFineractSession(
+```
+`FineractSandbox` over the generated `FineractApi` binding (`@ApiBinding("fineract")`, `auth: basic` in app-profile).
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/devtools/SandboxFineractSessionTest.kt:83</code></summary>
+
+```kotlin
+        override suspend fun clearUserData() = unused()
+
+        private fun unused(): Nothing = throw AssertionError("SandboxFineractSession must not touch this member")
+    }
+
+    private val accepted = FineractAuthResponseDto(
+        username = "mifos",
+```
+
+</details>
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/di/ForkRepositoryModule.kt`
 
 ```kotlin
@@ -924,6 +1217,44 @@ class DatatableSchemaChanged(message: String) : Exception(message)
 ```
 A kept create could not be re-sent unchanged because the server-side form changed while it waited.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/draft/FormDraftDataProviders.kt`
+
+```kotlin
+fun provideFormDraftRepository(dao: DraftDao): FormDraftRepository =
+```
+The one `FormDraftRepository` every form's `FormDraftSlot` is built over — resume-only ("Save & exit") and server-refused drafts, kept in the same `framework_submit_drafts` table the offline outboxes use, so Sync & Drafts lists them unchanged. `forms` is empty on purpose: `observeAll()` is the per-form lister a dedicated drafts screen would use, and the template's Sync & Drafts screen reads `DraftInventory` instead. A fork that wants a "My drafts" surface passes its form keys here.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/goals/GoalRepository.kt`
+
+```kotlin
+interface GoalRepository
+```
+Local-only savings goals (F3). Read side is offline-local Store5 (`ScreenDataStream`); progress is folded from the summed contributions. Writes are per-item mutations through the store.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/goals/impl/GoalRepositoryImpl.kt:45</code></summary>
+
+```kotlin
+ * sole dependency on another feature's data, injected as the [AccountRepository] contract.
+ */
+@RepositoryBinding(binds = GoalRepository::class)
+internal class GoalRepositoryImpl(
+    @FromStore(AppStoreIds.Goals) private val goalsStore: Store<Unit, List<Goal>>,
+    @FromStore(AppStoreIds.GoalsMutable) private val goalsWriteStore: MutableStore<String, Goal>,
+    @FromStore(AppStoreIds.GoalContributionsMutable)
+```
+
+</details>
+
+- `fun goals(scope: CoroutineScope): ScreenDataStream<List<Goal>>` — Reactive stream of all goals, newest first (the list screen).
+- `fun goalDetail(id: String, scope: CoroutineScope): ScreenDataStream<Goal>` — Reactive stream of a single goal (the detail screen); Empty when the id is absent/deleted.
+- `fun savedByGoal(): Flow<Map<String, Double>>` — Saved-so-far per goal id (goalId → summed contributions), for the list progress bars.
+- `fun savedForGoal(goalId: String): Flow<Double>` — Saved-so-far for one goal (the detail hero).
+- `fun totalSaved(): Flow<Double>` — Total saved across every goal (the list hero).
+- `fun contributions(goalId: String): Flow<List<GoalContribution>>` — Contribution history for one goal, newest first (the detail list).
+- `suspend fun upsert(goal: Goal)` — Insert or update a goal.
+- `suspend fun delete(goalId: String)` — Delete a goal and all its contributions.
+- `suspend fun addContribution(contribution: GoalContribution)` — Log a contribution. When `GoalContribution.accountId` is set, the linked F1 account's balance is debited by the amount (the cross-feature seam); otherwise it is a plain local record.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/group/GroupCommandRepository.kt`
 
 ```kotlin
@@ -972,6 +1303,156 @@ internal class FakeGroupRepository(
 - `fun groupsStream(scope: CoroutineScope): ScreenDataStream<List<Group>>` — Groups the officer services.
 - `fun groupWithMembersStream(groupId: Int, scope: CoroutineScope): ScreenDataStream<GroupWithAssociations>` — One group with its member clients (`groups/{id}?associations=all`) — the detail's Clients section.
 - `fun groupAccountsStream(groupId: Int, scope: CoroutineScope): ScreenDataStream<GroupAccounts>` — The group's loan and savings accounts (`groups/{id}/accounts`) — the detail's Accounts section.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/household/HouseholdDataProviders.kt`
+
+```kotlin
+fun provideHouseholdSyncRemote(): HouseholdSyncRemote = HouseholdSyncRemote()
+```
+The household cloud-sync demo remote (F8), provided as a singleton so its in-memory "server" state survives for the session — a replayed write must reach the same remote, not a fresh one.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/household/HouseholdRepository.kt`
+
+```kotlin
+interface HouseholdRepository
+```
+A shared household, local-first with optional cloud sync (F8 — the MUTABLE write-sync archetype).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/household/impl/HouseholdRepositoryImpl.kt:68</code></summary>
+
+```kotlin
+ * amount) for the user to resolve keep-mine / keep-theirs. No network, no secrets, no sign-in.
+ */
+@RepositoryBinding(binds = HouseholdRepository::class)
+internal class HouseholdRepositoryImpl(
+    @FromStore(AppStoreIds.Households) private val householdsStore: Store<Unit, List<Household>>,
+    @FromStore(AppStoreIds.HouseholdMembers) private val membersStore: Store<String, List<HouseholdMember>>,
+    @FromStore(AppStoreIds.SharedExpenses) private val expensesStore: Store<String, List<SharedExpense>>,
+```
+
+</details>
+
+- `fun home(scope: CoroutineScope): ScreenDataStream<HouseholdHome>` — The composed home read-model (household + members + balances + activity + sync status).
+- `fun members(scope: CoroutineScope): Flow<List<HouseholdMember>>` — Plain members flow of the current household — the paid-by picker options behind `home`, for a FORM that needs the values rather than a screen's load/empty/error states.
+- `fun conflicts(scope: CoroutineScope): ScreenDataStream<List<SharedExpenseConflict>>` — The current unresolved conflicts — the sync-settings list.
+- `suspend fun createHousehold(name: String)` — Create the local household (with the current user as its OWNER member).
+- `suspend fun addMember(name: String)` — Add a member to the current household.
+- `suspend fun addSharedExpense(description: String, amount: Double, paidByMemberId: String, split: SplitKind)` — Log a shared expense via the MutableStore; mirrors to the remote when cloud sync is on.
+- `suspend fun setCloudSync(enabled: Boolean)` — Turn cloud sync on (queues the local backlog + syncs) or off (back to local-only).
+- `suspend fun syncNow()` — Mirror every pending expense to the remote now.
+- `suspend fun resolveConflict(expenseId: String, keepMine: Boolean)` — Resolve one conflict: keep the local ("mine") value, or adopt the remote ("theirs") one.
+- `suspend fun currentExpenses(): List<SharedExpense>` — Current shared expenses of the household, one-shot (test + drain helper).
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/insights/InsightsRepository.kt`
+
+```kotlin
+interface InsightsRepository
+```
+Read-only analytics over the F1–F6 money data (F7).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/insights/impl/InsightsRepositoryImpl.kt:51</code></summary>
+
+```kotlin
+ * refresh — local data has nothing to refetch).
+ */
+@RepositoryBinding(binds = InsightsRepository::class)
+internal class InsightsRepositoryImpl(
+    private val transactionRepository: TransactionRepository,
+    private val accountRepository: AccountRepository,
+) : InsightsRepository {
+```
+
+</details>
+
+- `fun overview(period: Flow<InsightsPeriod>, scope: CoroutineScope): ScreenDataStream<InsightsOverview>` — The overview read-model (summary + spending trend + top categories + net-worth points).
+- `fun overviewFlow(period: Flow<InsightsPeriod>, scope: CoroutineScope): Flow<InsightsOverview>` — Plain `InsightsOverview` flow for the selected period — the values behind `overview`, for a caller (e.g.
+- `fun cashflowFlow(period: Flow<InsightsPeriod>, scope: CoroutineScope): Flow<CashflowSeries>` — Plain `CashflowSeries` flow for the selected period — the values behind `cashflow`.
+- `fun categoryBreakdown(period: Flow<InsightsPeriod>, scope: CoroutineScope): ScreenDataStream<CategoryBreakdown>` — Period spending split by category, highest-first — the spending-by-category screen.
+- `fun cashflow(period: Flow<InsightsPeriod>, scope: CoroutineScope): ScreenDataStream<CashflowSeries>` — Income vs expense per month across the period, oldest-first — the cash-flow screen.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/investments/HoldingRepository.kt`
+
+```kotlin
+interface HoldingRepository
+```
+Investments & watchlist (F6). Holdings + the watchlist are local (OFFLINE_LOCAL_ONLY Room); live prices come from a NETWORK_WITH_CACHE feed (`quotes`) that caches to Room so the portfolio values offline from last-known prices.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/investments/impl/HoldingRepositoryImpl.kt:41</code></summary>
+
+```kotlin
+ * portfolio value — this repository stays single-feature (no cross-feature seam).
+ */
+@RepositoryBinding(binds = HoldingRepository::class)
+internal class HoldingRepositoryImpl(
+    @FromStore(AppStoreIds.Holdings) private val holdingsStore: Store<Unit, List<Holding>>,
+    @FromStore(AppStoreIds.HoldingsMutable) private val holdingsWriteStore: MutableStore<String, Holding>,
+    @FromStore(AppStoreIds.WatchSymbolsMutable)
+```
+
+</details>
+
+- `fun holdings(scope: CoroutineScope): ScreenDataStream<List<Holding>>` — Reactive stream of all holdings (local).
+- `fun holdingDetail(id: String, scope: CoroutineScope): ScreenDataStream<Holding>` — Reactive stream of a single holding (the detail screen); Empty when absent/deleted.
+- `fun watchlist(): Flow<List<WatchSymbol>>` — The watchlist, newest first (local).
+- `fun quotes(symbols: List<String>, scope: CoroutineScope): ScreenDataStream<List<Quote>>` — Networked live quotes for `symbols` (NETWORK_WITH_CACHE). Empty list key → no fetch. Offline yields last-cached quotes with a stale `Quote.asOfMs`.
+- `suspend fun upsert(holding: Holding)` — Insert or update a holding.
+- `suspend fun delete(holdingId: String)` — Delete a holding.
+- `suspend fun addToWatchlist(watch: WatchSymbol)` — Add a symbol to the watchlist.
+- `suspend fun removeFromWatchlist(id: String)` — Remove a watchlist symbol by id.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/ledger/BudgetRepository.kt`
+
+```kotlin
+interface BudgetRepository
+```
+Monthly per-category budgets and the computed spent-vs-limit read (F2). Purely local, no sync. `budgetsForMonth` is the store-backed `ScreenDataStream` that drives the budgets screen's state (empty = no budgets set this month).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/ledger/impl/BudgetRepositoryImpl.kt:48</code></summary>
+
+```kotlin
+ * `(category, yearMonth)` index is never violated.
+ */
+@RepositoryBinding(binds = BudgetRepository::class)
+internal class BudgetRepositoryImpl(
+    @FromStore(AppStoreIds.Budgets) private val budgetsStore: Store<String, List<Budget>>,
+    @FromStore(AppStoreIds.BudgetsMutable) private val budgetsWriteStore: MutableStore<String, Budget>,
+    private val budgetDao: BudgetDao,
+```
+
+</details>
+
+- `fun budgetsForMonth(yearMonth: String, scope: CoroutineScope): ScreenDataStream<List<Budget>>` — Reactive stream of a month's budgets (store-backed) — drives the budgets screen state.
+- `fun categorySpend(yearMonth: String): Flow<List<CategorySpend>>` — Reactive budget-vs-actual rows for the month: one `CategorySpend` per category that has a budget OR any spend, newest-spend first. A category with spend but no budget has `limit = null`.
+- `fun budgetSummary(yearMonth: String): Flow<BudgetSummary>` — Reactive total-budgeted vs total-spent for the month (the budgets header).
+- `suspend fun upsertBudget(category: TransactionCategory, yearMonth: String, amountLimit: Double)` — Set (or overwrite) the monthly limit for a category. Reuses the existing row's id when a budget for `category` + `yearMonth` already exists, so the unique index is never violated.
+- `suspend fun deleteBudget(id: String)` — Delete a budget by id. No-op if absent.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/ledger/TransactionRepository.kt`
+
+```kotlin
+interface TransactionRepository
+```
+Local-only ledger of income/expense transactions (F2). Read side is offline-local Store5 (`ScreenDataStream`); writes are per-item mutations. Every read is scoped to a `YYYY-MM` month.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/insights/impl/InsightsRepositoryImpl.kt:53</code></summary>
+
+```kotlin
+@RepositoryBinding(binds = InsightsRepository::class)
+internal class InsightsRepositoryImpl(
+    private val transactionRepository: TransactionRepository,
+    private val accountRepository: AccountRepository,
+) : InsightsRepository {
+
+    override fun overviewFlow(period: Flow<InsightsPeriod>, scope: CoroutineScope): Flow<InsightsOverview> =
+```
+
+</details>
+
+- `fun transactionsForMonth(yearMonth: String, scope: CoroutineScope): ScreenDataStream<List<Transaction>>` — Reactive stream of a month's transactions, newest first (the list screen).
+- `fun transactionDetail(id: String, scope: CoroutineScope): ScreenDataStream<Transaction>` — Reactive stream of a single transaction (the detail screen); Empty when the id is absent.
+- `fun monthSummary(yearMonth: String): Flow<MonthSummary>` — Reactive income/expense/net totals for the month (the list header).
+- `suspend fun upsert(transaction: Transaction, adjustLinkedAccount: Boolean = true)` — Insert or update a transaction.
+- `suspend fun delete(id: String, adjustLinkedAccount: Boolean = true)` — Delete a transaction by id. When `adjustLinkedAccount` is true and it was linked to an account, that account's balance is reverted by the transaction's signed amount.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanCommandRepository.kt`
 
@@ -1054,6 +1535,41 @@ internal class LoanApprovalViewModel(
 - `suspend fun loanTemplate(clientId: Int, productId: Int): LoanTemplate?` — The INDIVIDUAL loan-application template for one (client, product) pair.
 - `fun loanReschedulesStream(loanId: Int, scope: CoroutineScope): ScreenDataStream<List<LoanRescheduleResponse>>` — Every reschedule proposed on one loan, with its status and timeline. A STREAM, unlike the two template reads: the list is the screen's subject and changes when the officer approves or rejects a row, so it has to re-read.
 - `suspend fun loanRescheduleReasons(): LoanRescheduleTemplate?` — The tenant's reschedule REASONS — a catalog, shared across loans, hence no key. A suspend one-shot like the other two templates: the propose form asks once when it opens.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/money/AccountRepository.kt`
+
+```kotlin
+interface AccountRepository
+```
+User's manual accounts and their balance history — purely local persistence, no remote sync. Backs the F1 Accounts & net worth feature (Money Toolkit).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/debts/impl/DebtRepositoryImpl.kt:53</code></summary>
+
+```kotlin
+    private val debtDao: DebtDao,
+    private val paymentDao: DebtPaymentDao,
+    private val accountRepository: AccountRepository,
+) : DebtRepository {
+
+    override fun debts(scope: CoroutineScope): ScreenDataStream<List<Debt>> = debtsStore.asScreenStream(
+        key = Unit,
+```
+
+</details>
+
+- `fun accountsStream(scope: CoroutineScope): ScreenDataStream<List<Account>>` — Observe all accounts as a Store5-backed `ScreenDataStream` (offline-local) for the list screen.
+- `fun accountDetailStream(id: String, scope: CoroutineScope): ScreenDataStream<Account>` — Observe a single account as a `ScreenDataStream` (absent id → Empty) for the detail screen.
+- `fun accounts(): Flow<List<Account>>` — Plain list flow of all accounts — for a FORM's account picker, where the caller needs the values (not a screen's loading/empty/error states).
+- `fun netWorth(): Flow<Double>` — Net worth: assets add their balance, liabilities subtract it. Reactive, computed in SQL.
+- `fun totalAssets(): Flow<Double>` — Sum of asset balances (every kind that is not a liability).
+- `fun totalLiabilities(): Flow<Double>` — Sum of liability balances.
+- `fun accountCount(): Flow<Int>` — Reactive account count.
+- `fun accountSnapshots(accountId: String): Flow<List<BalanceSnapshot>>` — Observe one account's balance snapshots, newest first — the detail trend + history.
+- `fun netWorthTrend(): Flow<List<Double>>` — The net-worth trend as a chronological series of points, oldest first — folded from every account's balance snapshots (liabilities subtract). Drives the Home net-worth sparkline.
+- `suspend fun upsert(account: Account)` — Insert-or-replace an account by `Account.id`. Idempotent.
+- `suspend fun delete(id: String)` — Delete an account by id and remove its balance snapshots. No-op if absent.
+- `suspend fun recordBalance(accountId: String, amount: Double, recordedAtMs: Long)` — Record a new balance for an account: append a `BalanceSnapshot` and update the account's current balance. `recordedAtMs` defaults to now at the call site.
+- `suspend fun adjustBalance(accountId: String, delta: Double, atMs: Long)` — Move an account's current balance by `delta` (signed: positive raises it, negative lowers it) without recording a history snapshot. The cross-feature seam the F2 ledger uses when a linked transaction is added, edited or removed.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/note/NoteCommandRepository.kt`
 
@@ -1298,6 +1814,45 @@ The background body of Settings → Offline sync.
 
 </details>
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/owner/DemoAccountRepository.kt`
+
+```kotlin
+interface DemoAccountRepository
+```
+The demo "signed-in" account — the feature-facing port over `core/datastore`'s `DemoAccountStore`.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/owner/impl/DemoAccountRepositoryImpl.kt:19</code></summary>
+
+```kotlin
+
+/** Thin adapter over the `Settings`-backed [DemoAccountStore]; the one place a feature reaches it. */
+@RepositoryBinding(binds = DemoAccountRepository::class)
+class DemoAccountRepositoryImpl(
+    private val store: DemoAccountStore,
+) : DemoAccountRepository {
+    override val accountIds: IntRange = DEMO_ACCOUNT_IDS
+```
+
+</details>
+
+- `val accountIds: IntRange` — The selectable demo accounts (jsonplaceholder users).
+- `val accountId: StateFlow<Int>` — The selected demo account id, re-emitted on every change.
+- `fun select(id: Int)` — Switch the demo account; owner-scoped stores re-stream for it.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/owner/DemoCurrentOwnerProviders.kt`
+
+```kotlin
+fun provideCurrentOwner(demoAccounts: DemoAccountStore): CurrentOwner = CurrentOwner
+```
+The template's `CurrentOwner` — the `owner-scoped-store` showcase's identity half.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/owner/impl/DemoAccountRepositoryImpl.kt`
+
+```kotlin
+class DemoAccountRepositoryImpl(
+```
+Thin adapter over the `Settings`-backed `DemoAccountStore`; the one place a feature reaches it.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/pathtracking/PathTrackingRepository.kt`
 
 ```kotlin
@@ -1420,6 +1975,18 @@ Reads reports, their parameters and their results.
 - `fun reportParametersStream(reportName: String, scope: CoroutineScope): ScreenDataStream<List<ReportParameter>>` — What `reportName` asks for — its parameters, in the server's order.
 - `suspend fun parameterOptions(parameterName: String, parentValues: Map<String, String>): List<ReportOption>?` — A SELECT parameter's options. `parentValues` narrow them (`R_officeId` for a loan-officer list); null when they could not be read.
 - `suspend fun runReport(reportName: String, values: Map<String, String>): Result<FullParameterListResponse>` — Runs `reportName` with `values` (`R_*` keys). Always from the server — a report is not cached data.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/sample/ShowcaseSampleSeeder.kt`
+
+```kotlin
+class ShowcaseSampleSeeder internal constructor()
+```
+The template's showcase sample data — one coherent dataset laid across EVERY data-bearing Money Toolkit feature so each demonstrates its UI populated, consistently, rather than one feature carrying hand-added rows and the rest blank.
+
+```kotlin
+fun provideShowcaseSampleSeeder(
+```
+Eager (`createdAtStart`): the seed runs on app start with nothing injecting it, exactly as the submit syncers do. `data-ksp` aggregates this `@DataProvider` with no central edit.
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/savings/SavingsAccountRepository.kt`
 
@@ -1548,6 +2115,69 @@ internal class SearchRecordViewModel(
 
 - `fun searchStream(keys: Flow<SearchRecordKey>, scope: CoroutineScope): ScreenDataStream<List<GenericSearchRecord>>` — Search results for each query `keys` emits.
 
+### `core/data/src/commonMain/kotlin/kpt/core/data/security/DeviceIntegrity.kt`
+
+```kotlin
+data class DeviceIntegritySnapshot(
+```
+What the platform's tamper detection found, read once per screen: the integrity facts a feature may show the user.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/security/impl/TamperDeviceIntegrity.kt:26</code></summary>
+
+```kotlin
+    private val detector: TamperDetector,
+) : DeviceIntegrity {
+    override fun snapshot(): DeviceIntegritySnapshot = DeviceIntegritySnapshot(
+        compromised = detector.isDeviceCompromised(),
+        debuggerAttached = detector.isDebuggerAttached(),
+    )
+}
+```
+
+</details>
+
+```kotlin
+fun interface DeviceIntegrity
+```
+The feature-facing port over the template-managed `core-base/security` tamper detection. Features ask for a `snapshot` and render it; they never reach the detector itself.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/security/VaultRepository.kt`
+
+```kotlin
+interface VaultRepository
+```
+The local document vault + net-new privacy settings (F9) — purely local (OFFLINE_LOCAL_ONLY). App lock / biometric / auto-lock are NOT here; they live in the app-lock feature, which this feature links to rather than duplicating.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/security/impl/VaultRepositoryImpl.kt:47</code></summary>
+
+```kotlin
+ * derived reactive reads. The demo persists document metadata only.
+ */
+@RepositoryBinding(binds = VaultRepository::class)
+internal class VaultRepositoryImpl(
+    @FromStore(AppStoreIds.VaultDocuments) private val documentsStore: Store<Unit, List<VaultDocument>>,
+    @FromStore(AppStoreIds.VaultDocumentsMutable) private val documentWriteStore: MutableStore<String, VaultDocument>,
+    @FromStore(AppStoreIds.SecuritySettingsMutable)
+```
+
+</details>
+
+- `fun documents(scope: CoroutineScope): ScreenDataStream<List<VaultDocument>>` — The document list (the vault screen).
+- `fun summary(): Flow<VaultSummary>` — The vault roll-up (count + total size) for the security-home entry card.
+- `fun analyticsConsent(): Flow<Boolean>` — The analytics-consent flag.
+- `suspend fun addDocument(title: String, type: DocumentType, sizeBytes: Long, note: String?)` — Add a document (metadata) via the MutableStore.
+- `suspend fun deleteDocument(id: String)` — Delete one document.
+- `suspend fun setAnalyticsConsent(enabled: Boolean)` — Set the analytics-consent flag.
+- `suspend fun wipeAllData()` — Wipe all local vault data + settings (the destructive data-wipe action).
+- `suspend fun exportData(): String` — A plain-text export of the vault contents, for the platform share sheet.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/security/impl/TamperDeviceIntegrity.kt`
+
+```kotlin
+class TamperDeviceIntegrity(
+```
+`DeviceIntegrity` over the `core-base/security` `TamperDetector`: root / jailbreak indicators and an attached debugger, per platform `actual`.
+
 ### `core/data/src/commonMain/kotlin/kpt/core/data/serverconfig/ServerConfigRepository.kt`
 
 ```kotlin
@@ -1644,6 +2274,35 @@ Reads staff and loan officers.
 </details>
 
 - `fun staffStream(officeId: Int, scope: CoroutineScope): ScreenDataStream<List<Staff>>` — Loan officers attached to one office.
+
+### `core/data/src/commonMain/kotlin/kpt/core/data/subscriptions/SubscriptionRepository.kt`
+
+```kotlin
+interface SubscriptionRepository
+```
+Local-only bills & subscriptions (F5). Read side is offline-local Store5 (`ScreenDataStream`); the monthly-cost roll-up normalizes each item's cadence. Writes are per-item mutations through the store.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/sample/ShowcaseSampleSeeder.kt:70</code></summary>
+
+```kotlin
+    debts: DebtRepository,
+    holdings: HoldingRepository,
+    subscriptions: SubscriptionRepository,
+): ShowcaseSampleSeeder {
+    if (!preferences.isSampleDataSeeded) {
+        scope.launch {
+            seedTransactionsAndBudgets(transactions, budgets)
+```
+
+</details>
+
+- `fun subscriptions(scope: CoroutineScope): ScreenDataStream<List<Subscription>>` — Reactive stream of all items (the list screen buckets by due date in-domain).
+- `fun subscriptionDetail(id: String, scope: CoroutineScope): ScreenDataStream<Subscription>` — Reactive stream of a single item (the detail screen); Empty when the id is absent/deleted.
+- `fun totalMonthlyCost(): Flow<Double>` — Total normalized monthly cost across every item (the list hero).
+- `fun payments(subscriptionId: String): Flow<List<SubscriptionPayment>>` — Payment history for one item, newest first (the detail list).
+- `suspend fun upsert(subscription: Subscription)` — Insert or update an item.
+- `suspend fun delete(subscriptionId: String)` — Delete an item and all its payments.
+- `suspend fun markPaid(payment: SubscriptionPayment)` — Mark an item paid: inserts the `SubscriptionPayment`, advances the item's next-due date by its cadence, and — when `SubscriptionPayment.accountId` is set — debits the linked F1 account by the amount (the cross-feature seam).
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/survey/SurveyCommandRepository.kt`
 
@@ -2542,7 +3201,8 @@ class OnboardingViewModel(
 - `val userData: StateFlow<UserData>` — The whole preference aggregate as hot state, so a screen has a value at first composition.
 - `fun userDataStream(scope: CoroutineScope): ScreenDataStream<UserData>` — Store5-backed read of the same preferences, as a `ScreenDataStream`. `userData` stays for the many call sites that just want the current value (auth, theme bootstrap).
 - `val authToken: String?` — The stored credential, or null when signed out. Synchronous read; prefer a stream when the value can change under you.
-- `val passcode: String` — The app-lock passcode.
+- `val hasPasscode: Boolean` — Whether an app-lock passcode is set. The passcode itself is never readable — see `verifyPasscode`.
+- `suspend fun verifyPasscode(candidate: String): Boolean` — True when `candidate` is the app-lock passcode. Slow on purpose; runs off the main thread.
 - `val observeLanguage: Flow<LanguageConfig>` — Selected language, re-emitting on change.
 - `val observeDarkThemeConfig: Flow<DarkThemeConfig>` — Dark-mode preference as a stream.
 - `val observeDynamicColorPreference: Flow<Boolean>` — Whether to derive the palette from platform dynamic colour.
@@ -2552,7 +3212,6 @@ class OnboardingViewModel(
 - `suspend fun setAnalyticsConsent(granted: Boolean)` — Records the user's analytics consent — given or withdrawn.
 - `suspend fun setCrashReportingConsent(granted: Boolean)` — Records the user's crash-reporting consent — given or withdrawn.
 - `suspend fun setLanguage(language: LanguageConfig)` — Persists the app language.
-- `suspend fun setThemeBrand(themeBrand: ThemeBrand)` — Persists the colour brand.
   _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/user/UserLogoutManager.kt`
@@ -2562,16 +3221,16 @@ interface UserLogoutManager
 ```
 Coordinates logout across the app: wipes local state and notifies observers. Centralised so "what must be cleared on logout" is answered once. A feature clearing its own slice is how one gets missed.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:60</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:62</code></summary>
 
 ```kotlin
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get(), get()) }
-}
+    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get()) }
 
-/**
- * Per-target repository bindings supplied by each `actual` — the pieces that cannot be expressed in
+    // KMPPT-107 F1: turn on at-rest encryption for the Room database by keying its SQLCipher driver
+    // off the SecureVault data key. The template-owned platformDatabaseModule<T> resolves this with
+    // getOrNull(), so BINDING it here is the whole opt-in — no platform builder changes. In the
 ```
 
 </details>
@@ -2594,16 +3253,16 @@ class UserLogoutManagerImpl(
 ```
 Default `UserLogoutManager`: clears every Store cache and draft row, then emits the logout event. Cache-clearing is the load-bearing half — a Store that survives logout would serve the previous user's data to the next one.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:60</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:62</code></summary>
 
 ```kotlin
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get(), get()) }
-}
+    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get()) }
 
-/**
- * Per-target repository bindings supplied by each `actual` — the pieces that cannot be expressed in
+    // KMPPT-107 F1: turn on at-rest encryption for the Room database by keying its SQLCipher driver
+    // off the SecureVault data key. The template-owned platformDatabaseModule<T> resolves this with
+    // getOrNull(), so BINDING it here is the whole opt-in — no platform builder changes. In the
 ```
 
 </details>
@@ -2617,5 +3276,5 @@ Creates a `MutableSharedFlow` with a buffer of `Int.MAX_VALUE` and the given `re
 
 ---
 
-_107 type(s), 245 function(s)/property(ies); 352 carry KDoc at source; 2 authored example(s); 102 live call site(s)._
+_135 type(s), 338 function(s)/property(ies); 473 carry KDoc at source; 2 authored example(s); 125 live call site(s)._
 <!-- api-docs:end -->

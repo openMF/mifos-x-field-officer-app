@@ -45,8 +45,11 @@ interface UserDataRepository {
      */
     val authToken: String?
 
-    /** The app-lock passcode. */
-    val passcode: String
+    /** Whether an app-lock passcode is set. The passcode itself is never readable — see [verifyPasscode]. */
+    val hasPasscode: Boolean
+
+    /** True when [candidate] is the app-lock passcode. Slow on purpose; runs off the main thread. */
+    suspend fun verifyPasscode(candidate: String): Boolean
 
     /** Selected language, re-emitting on change. */
     val observeLanguage: Flow<LanguageConfig>
@@ -102,7 +105,7 @@ interface UserDataRepository {
     /** Sets the first-run flag. */
     suspend fun setFirstTimeState(firstTimeState: Boolean)
 
-    /** Persists the app-lock passcode into the encrypted store. */
+    /** Stores a salted one-way hash of [passcode] in the encrypted store; the passcode itself is never kept. */
     suspend fun setPasscode(passcode: String)
 
     /** Resets every preference to its default and clears the encrypted entries. Called on logout. */

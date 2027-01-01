@@ -1,23 +1,24 @@
 # `core-base/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 523 tracked files — 441× `.kt`, 28× `.md`, 22× `.xml`, 13× `.kts`, 6× `.gitignore`
+> **Measured:** 602 tracked files — 517× `.kt`, 30× `.md`, 22× `.xml`, 14× `.kts`, 6× `.gitignore`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `core-base/store/` | 124 |
-| `core-base/ui/` | 110 |
-| `core-base/designsystem/` | 50 |
-| `core-base/security/` | 48 |
-| `core-base/network/` | 39 |
-| `core-base/database/` | 36 |
+| `core-base/store/` | 126 |
+| `core-base/ui/` | 117 |
+| `core-base/security/` | 54 |
+| `core-base/designsystem/` | 51 |
+| `core-base/database/` | 50 |
+| `core-base/crypto/` | 40 |
+| `core-base/network/` | 40 |
 | `core-base/platform/` | 30 |
-| `core-base/crypto/` | 23 |
-| `core-base/datastore/` | 22 |
-| `core-base/common/` | 16 |
-| `core-base/data/` | 12 |
+| `core-base/sync/` | 27 |
+| `core-base/datastore/` | 25 |
+| `core-base/common/` | 18 |
+| `core-base/data/` | 11 |
 | `core-base/observability/` | 8 |
 | `core-base/firebase/` | 4 |
 | (files at the root) | 1 |
@@ -26,19 +27,20 @@
 
 | | |
 |---|---|
-| `core-base:common` | 10 Kotlin files — [guide](core-base/common.md) |
-| `core-base:crypto` | 22 Kotlin files — [guide](core-base/crypto.md) |
-| `core-base:data` | 9 Kotlin files — [guide](core-base/data.md) |
-| `core-base:database` | 27 Kotlin files — [guide](core-base/database.md) |
-| `core-base:datastore` | 19 Kotlin files — [guide](core-base/datastore.md) |
-| `core-base:designsystem` | 46 Kotlin files — [guide](core-base/designsystem.md) |
+| `core-base:common` | 12 Kotlin files — [guide](core-base/common.md) |
+| `core-base:crypto` | 39 Kotlin files — [guide](core-base/crypto.md) |
+| `core-base:data` | 8 Kotlin files — [guide](core-base/data.md) |
+| `core-base:database` | 41 Kotlin files — [guide](core-base/database.md) |
+| `core-base:datastore` | 22 Kotlin files — [guide](core-base/datastore.md) |
+| `core-base:designsystem` | 47 Kotlin files — [guide](core-base/designsystem.md) |
 | `core-base:firebase` | 1 Kotlin files — [guide](core-base/firebase.md) |
-| `core-base:network` | 34 Kotlin files — [guide](core-base/network.md) |
+| `core-base:network` | 35 Kotlin files — [guide](core-base/network.md) |
 | `core-base:observability` | 4 Kotlin files — [guide](core-base/observability.md) |
 | `core-base:platform` | 25 Kotlin files — [guide](core-base/platform.md) |
-| `core-base:security` | 44 Kotlin files — [guide](core-base/security.md) |
-| `core-base:store` | 120 Kotlin files — [guide](core-base/store.md) |
-| `core-base:ui` | 80 Kotlin files — [guide](core-base/ui.md) |
+| `core-base:security` | 50 Kotlin files — [guide](core-base/security.md) |
+| `core-base:store` | 122 Kotlin files — [guide](core-base/store.md) |
+| `core-base:sync` | 24 Kotlin files — [guide](core-base/sync.md) |
+| `core-base:ui` | 87 Kotlin files — [guide](core-base/ui.md) |
 
 ## Docs in the tree
 
@@ -70,6 +72,8 @@ _Authored beside the code, where the module's own consumers read them._
 | `core-base/store/CONSUMPTION.md` | Consuming `core-base/store` (from `core/store`) |
 | `core-base/store/DEVELOPMENT.md` | `core-base/store` — DEVELOPMENT |
 | `core-base/store/README.md` | `core-base/store` — Framework-Shared State Infrastructure |
+| `core-base/sync/DEVELOPMENT.md` | `core-base/sync` — DEVELOPMENT |
+| `core-base/sync/README.md` | core-base/sync |
 | `core-base/ui/CONSUMPTION.md` | Consuming `core-base/ui` |
 | `core-base/ui/MOTION.md` | Motion — core-base/ui |
 | `core-base/ui/README.md` | Documentation: core-base/ui Module |
@@ -111,5 +115,5 @@ offline.
 
 ### Per-module detail
 
-Each module has its own guide with a generated API reference:
-[`docs/architecture/modules/core-base/`](../modules/core-base/).
+Each module has its own page with a generated API reference and authored notes:
+[`docs/architecture/tree/core-base/`](core-base/).

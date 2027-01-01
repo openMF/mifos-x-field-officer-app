@@ -28,4 +28,12 @@
     <string name="error_category_quota">Квоту вичерпано. Оновіть план або зачекайте.</string>
     <string name="error_category_client">Не вдалося виконати запит. Повторіть спробу.</string>
     <string name="error_category_generic">Щось пішло не так</string>
+    <string name="error_category_not_found">Не вдалося знайти те, що ви шукали.</string>
+    <string name="error_category_forbidden">У вас немає дозволу на цю дію.</string>
+    <string name="error_title_network">Немає з'єднання</string>
+    <string name="error_title_timeout">Це триває надто довго</string>
+    <string name="error_title_auth">Сеанс завершився</string>
+    <string name="error_title_server">Помилка сервера</string>
+    <string name="error_title_not_found">Не знайдено</string>
+    <string name="error_title_forbidden">Доступ заборонено</string>
 </resources>

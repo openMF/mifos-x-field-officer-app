@@ -9,11 +9,29 @@
  */
 package kpt.core.base.security
 
+import kotlin.concurrent.Volatile
+
+@Volatile
+private var declaredRelease: Boolean? = null
+
 /**
- * Platform-specific build type detection.
- *
- * Each platform provides its own heuristic to determine whether the app
- * is running in a release configuration. Used by [SecurityConfig] to
- * auto-configure security policies without consumer input.
+ * Records whether this is a release build, from a BUILD-TIME flag the app knows and a library does
+ * not (Android `BuildConfig.DEBUG`). Called once at startup by `initKoin`; from then on it is the
+ * answer [isReleaseBuild] gives on every platform.
  */
-expect fun isReleaseBuild(): Boolean
+fun declareReleaseBuild(isRelease: Boolean) {
+    declaredRelease = isRelease
+}
+
+/**
+ * Whether this is a release build: the value declared at startup ([declareReleaseBuild]), else the
+ * platform's own signal. Every platform fallback answers "release" when it cannot tell, because a
+ * release build treated as debug leaks logs and debug screens, while the reverse only hides them.
+ *
+ * Used for the log level, debug-only screens and release-gated security hardening (KMPPT-102
+ * replaced runtime guesses such as "no debugger attached means release").
+ */
+fun isReleaseBuild(): Boolean = declaredRelease ?: platformIsReleaseBuild()
+
+/** The platform's own release signal, used until the app declares one. */
+internal expect fun platformIsReleaseBuild(): Boolean

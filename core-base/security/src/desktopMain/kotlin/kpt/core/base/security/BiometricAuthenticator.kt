@@ -10,7 +10,7 @@
 package kpt.core.base.security
 
 /** Desktop (JVM) implementation of `BiometricAuthenticator`. */
-actual class BiometricAuthenticator actual constructor() {
+actual class BiometricAuthenticator actual constructor() : BiometricKeyBinding {
 
     /** `isAvailable` on Desktop (JVM). */
     actual fun isAvailable(): Boolean = false
@@ -25,4 +25,20 @@ actual class BiometricAuthenticator actual constructor() {
 
     /** The JVM cannot tell. */
     actual fun enrollmentChanged(): Boolean = false
+
+    /** No biometric to bind a key to. */
+    actual override fun canBindKey(): Boolean = false
+
+    /** Nothing seals on desktop; [secret] is still zeroed. */
+    actual override suspend fun seal(secret: ByteArray, reason: String): BiometricSealResult {
+        secret.fill(0)
+        return BiometricSealResult.Unavailable
+    }
+
+    /** Nothing was sealed. */
+    actual override suspend fun open(sealed: ByteArray, reason: String): BiometricOpenResult =
+        BiometricOpenResult.Unavailable
+
+    /** Nothing to delete. */
+    actual override fun forget() = Unit
 }

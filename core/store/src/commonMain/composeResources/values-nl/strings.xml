@@ -28,4 +28,12 @@
     <string name="error_category_quota">Je quotum is bereikt. Upgrade of wacht om door te gaan.</string>
     <string name="error_category_client">Verzoek mislukt. Probeer het opnieuw.</string>
     <string name="error_category_generic">Er is iets misgegaan</string>
+    <string name="error_category_not_found">We konden niet vinden wat je zocht.</string>
+    <string name="error_category_forbidden">Je hebt geen toestemming om dit te doen.</string>
+    <string name="error_title_network">Geen verbinding</string>
+    <string name="error_title_timeout">Duurt te lang</string>
+    <string name="error_title_auth">Sessie verlopen</string>
+    <string name="error_title_server">Serverfout</string>
+    <string name="error_title_not_found">Niet gevonden</string>
+    <string name="error_title_forbidden">Toegang geweigerd</string>
 </resources>

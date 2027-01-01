@@ -2,7 +2,7 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_NETWORK.md`
-> **Measured:** 34 Kotlin files, 1 test files
+> **Measured:** 35 Kotlin files, 2 test files
 
 **Defines annotations:** `@ApiBinding`
 
@@ -15,6 +15,27 @@
 ## Notes
 
 _Authored prose below this marker is preserved by the scaffolder._
+
+### TLS pinning, per access point (KMPPT-105)
+
+An access point that declares `pins` gets a client that refuses a TLS connection to its host unless the
+certificate chain carries one of those public keys — even a certificate a device trusts:
+
+```yaml
+- id: main
+  base_url: https://api.example.com/
+  pins:
+    - sha256/AAAA…=   # current key
+    - sha256/BBBB…=   # backup key — required
+```
+
+`syncForkConfig` writes them to `AccessPoint.pins` and refuses a malformed pin, a single pin (the next
+key rotation would lock out every installed app) and pins on an `http://` endpoint. `ktorfitFor` then
+builds the point's client with `pinnedHttpClient(host, pins, …)`: OkHttp's `CertificatePinner` on
+Android and desktop, Ktor's Darwin `CertificatePinner` on iOS. A browser gives page scripts no access to
+the certificate, so web builds cannot pin and rely on HTTPS. Pins bind to the DECLARED host: a runtime
+switch of the main server to another host is not pinned. `CertificatePinningTest` proves both outcomes on
+a real TLS handshake against a local CA.
 
 ### Runtime network configs — N declared, one main, all switchable
 
@@ -117,10 +138,10 @@ network-failure retry rules), `build-logic/convention/src/test/kotlin/WebCorsCon
 (parsing, validation, migration, generated JSON), `scripts/product-health/tests/web-cors-relay-canary/`
 (the worker itself).
 
-<!-- api-docs:begin module=core-base/network sha=7e204ff433a359bd3db944a9ae897724989cdda1 -->
+<!-- api-docs:begin module=core-base/network sha=0465896f73139fc79b930ea2f8db79b41c4659c3 -->
 ## API reference
 
-_Generated from `core-base/network` at tree `7e204ff433a3` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/network` at tree `0465896f7313` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -300,7 +321,7 @@ val stagingClient = httpClient {
 
 </details>
 
-<details><summary>Used in the template — <code>core-base/network/src/commonMain/kotlin/kpt/core/base/network/KtorHttpClient.kt:323</code></summary>
+<details><summary>Used in the template — <code>core-base/network/src/commonMain/kotlin/kpt/core/base/network/KtorHttpClient.kt:335</code></summary>
 
 ```kotlin
     // static-URL path is unchanged (no regression).
@@ -492,6 +513,11 @@ runtimeHeaders.clear(FineractHeaders.AUTH)
 expect fun httpClient(config: HttpClientConfig<*>.() -> Unit): HttpClient
 ```
 Creates a Ktor `HttpClient` on the target's own engine (OkHttp, Darwin, JS fetch, CIO).
+
+```kotlin
+expect fun pinnedHttpClient(host: String, pins: List<String>, config: HttpClientConfig<*>.() -> Unit): HttpClient
+```
+`httpClient` that refuses a TLS connection to `host` unless its certificate chain carries one of `pins` (`sha256/<base64 SHA-256 of the SubjectPublicKeyInfo>`).
 
 ```kotlin
 data class AuthProviders(
@@ -1006,5 +1032,5 @@ interface ApiService {
 
 ---
 
-_33 type(s), 26 function(s)/property(ies); 59 carry KDoc at source; 11 authored example(s); 29 live call site(s)._
+_33 type(s), 27 function(s)/property(ies); 60 carry KDoc at source; 11 authored example(s); 29 live call site(s)._
 <!-- api-docs:end -->

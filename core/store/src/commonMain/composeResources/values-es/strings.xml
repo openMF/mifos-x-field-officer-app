@@ -28,4 +28,12 @@
     <string name="error_category_quota">Has alcanzado tu cuota. Mejora tu plan o espera para continuar.</string>
     <string name="error_category_client">La solicitud falló. Inténtalo de nuevo.</string>
     <string name="error_category_generic">Algo salió mal</string>
+    <string name="error_category_not_found">No pudimos encontrar lo que buscabas.</string>
+    <string name="error_category_forbidden">No tienes permiso para hacer esto.</string>
+    <string name="error_title_network">Sin conexión</string>
+    <string name="error_title_timeout">Está tardando demasiado</string>
+    <string name="error_title_auth">Sesión expirada</string>
+    <string name="error_title_server">Error del servidor</string>
+    <string name="error_title_not_found">No encontrado</string>
+    <string name="error_title_forbidden">Acceso denegado</string>
 </resources>

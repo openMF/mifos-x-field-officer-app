@@ -24,6 +24,8 @@ kotlin {
             implementation(libs.jb.compose.foundation)
             implementation(libs.jb.lifecycle.compose)
             implementation(libs.koin.compose)
+            // The vault keeps its record and attempt ledger in the encrypted `secure` Settings (SettingsVaultStore).
+            implementation(libs.multiplatform.settings)
         }
 
         androidMain.dependencies {

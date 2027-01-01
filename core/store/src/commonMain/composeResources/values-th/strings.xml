@@ -28,4 +28,12 @@
     <string name="error_category_quota">คุณใช้โควตาครบแล้ว อัปเกรดหรือรอเพื่อดำเนินการต่อ</string>
     <string name="error_category_client">คำขอล้มเหลว โปรดลองใหม่</string>
     <string name="error_category_generic">เกิดข้อผิดพลาด</string>
+    <string name="error_category_not_found">เราไม่พบสิ่งที่คุณกำลังค้นหา</string>
+    <string name="error_category_forbidden">คุณไม่มีสิทธิ์ทำสิ่งนี้</string>
+    <string name="error_title_network">ไม่มีการเชื่อมต่อ</string>
+    <string name="error_title_timeout">ใช้เวลานานเกินไป</string>
+    <string name="error_title_auth">เซสชันหมดอายุ</string>
+    <string name="error_title_server">เซิร์ฟเวอร์ขัดข้อง</string>
+    <string name="error_title_not_found">ไม่พบ</string>
+    <string name="error_title_forbidden">ไม่มีสิทธิ์เข้าถึง</string>
 </resources>

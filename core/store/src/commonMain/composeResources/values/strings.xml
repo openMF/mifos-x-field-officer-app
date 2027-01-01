@@ -32,4 +32,13 @@
     <string name="error_category_quota">You've reached your quota. Upgrade or wait to continue.</string>
     <string name="error_category_client">Request failed. Please try again.</string>
     <string name="error_category_generic">Something went wrong</string>
+    <string name="error_category_not_found">We couldn't find what you were looking for.</string>
+    <string name="error_category_forbidden">You don't have permission to do this.</string>
+    <!-- Per-category headlines for the error state. A category without one keeps screenstate_error_title. -->
+    <string name="error_title_network">No connection</string>
+    <string name="error_title_timeout">Taking too long</string>
+    <string name="error_title_auth">Session expired</string>
+    <string name="error_title_server">Server error</string>
+    <string name="error_title_not_found">Not found</string>
+    <string name="error_title_forbidden">Access denied</string>
 </resources>

@@ -1,13 +1,13 @@
 # `scripts/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 571 tracked files — 187× `.kt`, 144× `.sh`, 80× `.md`, 55× `.yaml`, 12× `.gitkeep`
+> **Measured:** 663 tracked files — 187× `.kt`, 160× `.sh`, 80× `.md`, 80× `.xml`, 55× `.yaml`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `scripts/product-health/` | 508 |
+| `scripts/product-health/` | 600 |
 | `scripts/docs/` | 19 |
 | `scripts/white-label/` | 11 |
 | (files at the root) | 9 |
@@ -30,7 +30,7 @@
 | `scripts/ci/` | 9 | [ci](scripts/ci.md) |
 | `scripts/docs/` | 19 | [docs](scripts/docs.md) |
 | `scripts/ios/` | 5 | [ios](scripts/ios.md) |
-| `scripts/product-health/` | 508 | [product-health](scripts/product-health.md) |
+| `scripts/product-health/` | 600 | [product-health](scripts/product-health.md) |
 | `scripts/secrets/` | 5 | [secrets](scripts/secrets.md) |
 | `scripts/store/` | 4 | [store](scripts/store.md) |
 | `scripts/white-label/` | 11 | [white-label](scripts/white-label.md) |

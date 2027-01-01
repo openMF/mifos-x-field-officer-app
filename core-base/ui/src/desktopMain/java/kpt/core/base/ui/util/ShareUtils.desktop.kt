@@ -119,6 +119,34 @@ actual object ShareUtils {
         }
     }
 
+    /**
+     * `copySensitiveText` on desktop: cleared after [clearAfterSeconds] unless the app has lost clipboard
+     * ownership meanwhile — the user copied something else, which is left alone.
+     */
+    actual fun copySensitiveText(text: String, clearAfterSeconds: Int) {
+        val clipboard = try {
+            java.awt.Toolkit.getDefaultToolkit().systemClipboard
+        } catch (e: java.awt.HeadlessException) {
+            println("No clipboard available: ${e.message}")
+            return
+        }
+        copySensitiveTo(clipboard, text, clearAfterSeconds * 1_000L)
+    }
+
+    /** [copySensitiveText] on a given [clipboard] — separate so a test can use a private clipboard. */
+    internal fun copySensitiveTo(clipboard: java.awt.datatransfer.Clipboard, text: String, clearAfterMillis: Long) {
+        val owner = SensitiveClipboardOwner()
+        clipboard.setContents(java.awt.datatransfer.StringSelection(text), owner)
+        java.util.Timer("kpt-clipboard-clear", true).schedule(
+            object : java.util.TimerTask() {
+                override fun run() {
+                    if (owner.stillOwns) clipboard.setContents(java.awt.datatransfer.StringSelection(""), null)
+                }
+            },
+            clearAfterMillis,
+        )
+    }
+
     /** `shareApp` on Desktop (JVM). */
     actual suspend fun shareApp(storeLink: String, message: String) {
         val shareContent = if (message.isNotEmpty()) {
@@ -129,5 +157,20 @@ actual object ShareUtils {
         // On Desktop, we copy to clipboard and open the URL
         copyText(shareContent)
         openUrl(storeLink)
+    }
+}
+
+/** Whether a sensitive copy is still the clipboard content; the system calls [lostOwnership] when replaced. */
+internal class SensitiveClipboardOwner : java.awt.datatransfer.ClipboardOwner {
+    /** False once anything else has been copied. */
+    @Volatile
+    var stillOwns: Boolean = true
+        private set
+
+    override fun lostOwnership(
+        clipboard: java.awt.datatransfer.Clipboard?,
+        contents: java.awt.datatransfer.Transferable?,
+    ) {
+        stillOwns = false
     }
 }

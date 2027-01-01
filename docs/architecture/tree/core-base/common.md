@@ -2,13 +2,13 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_COMMON.md`
-> **Measured:** 10 Kotlin files, 0 test files
+> **Measured:** 12 Kotlin files, 1 test files
 
 **Defines annotations:** `@IgnoredOnParcel`, `@Parcelize`, `@TypeParceler`
 
 ## Principal types
 
-`DispatcherManager`, `DispatcherManagerImpl`, `IgnoredOnParcel`, `Parcel`, `Parcelable`, `Parceler`, `Parcelize`, `TypeParceler`
+`DispatcherManager`, `DispatcherManagerImpl`, `IgnoredOnParcel`, `Parcel`, `Parcelable`, `Parceler`, `Parcelize`, `ReleaseLogPolicy`, `TypeParceler`, `WipeTarget`
 
 <!-- scaffold:end -->
 
@@ -16,53 +16,16 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/common sha=b653a78d80ff4c798605036bc461dbe456574d5f -->
+<!-- api-docs:begin module=core-base/common sha=51dc7620b33954e21722f12a2be34a01b6c81ca5 -->
 ## API reference
 
-_Generated from `core-base/common` at tree `b653a78d80ff` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/common` at tree `51dc7620b339` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
 something a feature CALLS; re-declaring one of these in `core/**` is the duplicate-the-
 framework defect. A change here is a TEMPLATE change and flows upstream as a draft PR
 (RULE-TEMPLATE-MODULE-FIX-UPSTREAM-001), never a local fix.
-
-### `core-base/common/src/commonMain/kotlin/kpt/core/base/common/ImageExtension.kt`
-
-```kotlin
-fun ByteArray.toBase64(): String
-```
-Extension function to convert ByteArray to Base64 string
-
-```kotlin
-fun ByteArray.toBase64DataUri(mimeType: String = "application/octet-stream"): String
-```
-Extension function to convert ByteArray to Base64 string with data URI prefix
-
-```kotlin
-fun String.fromBase64(): ByteArray
-```
-Extension function to convert Base64 string to ByteArray
-
-```kotlin
-fun String.fromBase64OrNull(): ByteArray?
-```
-Extension function to safely convert Base64 string to ByteArray
-
-```kotlin
-fun String.fromBase64DataUri(): ByteArray
-```
-Extension function to convert Base64 data URI to ByteArray Handles data URIs in format: "data:mime/type;base64,actualBase64Data"
-
-```kotlin
-fun String.fromBase64DataUriOrNull(): ByteArray?
-```
-Extension function to safely convert Base64 data URI to ByteArray
-
-```kotlin
-fun String.extractMimeTypeFromDataUri(): String?
-```
-Extension function to extract MIME type from Base64 data URI
 
 ### `core-base/common/src/commonMain/kotlin/kpt/core/base/common/Parcelize.kt`
 
@@ -202,6 +165,30 @@ expect val dispatcherManagerModule: Module
 ```
 The per-platform `DispatcherManager` binding, supplied by each target's `actual`. Separate from `CommonModule` because the dispatcher set is the one part of this module that cannot be expressed in common code.
 
+### `core-base/common/src/commonMain/kotlin/kpt/core/base/common/logging/ReleaseLogPolicy.kt`
+
+```kotlin
+object ReleaseLogPolicy
+```
+The minimum log level for the whole app, set once at startup.
+
+<details><summary>Used in the template — <code>core-base/common/src/commonTest/kotlin/kpt/core/base/common/logging/ReleaseLogPolicyTest.kt:26</code></summary>
+
+```kotlin
+    @Test
+    fun releaseLogsWarningsAndErrorsOnly() {
+        ReleaseLogPolicy.apply(isRelease = true)
+        assertEquals(Severity.Warn, Logger.config.minSeverity)
+    }
+
+    @Test
+```
+
+</details>
+
+- `val RELEASE_MIN_SEVERITY: Severity = Severity.Warn` — Lowest severity a release build logs.
+- `fun apply(isRelease: Boolean)` — Applies the policy. `isRelease` must come from a build-time flag, not a runtime guess.
+
 ### `core-base/common/src/commonMain/kotlin/kpt/core/base/common/manager/DispatcherManager.kt`
 
 ```kotlin
@@ -229,7 +216,33 @@ internal class AccessControlImpl(
 - `val unconfined: CoroutineDispatcher` — The unconfined `CoroutineDispatcher` for the app.
 - `val appScope: CoroutineScope` — Application-lifetime scope for work that must outlive any screen — cancelled only at process end.
 
+### `core-base/common/src/commonMain/kotlin/kpt/core/base/common/security/WipeTarget.kt`
+
+```kotlin
+fun interface WipeTarget
+```
+One piece of local data that a security wipe must destroy — a key, a store, a database file.
+
+```kotlin
+fun WipeTarget(name: String, wipe: () -> Unit): WipeTarget = object : WipeTarget
+```
+A `WipeTarget` with an explicit `name`.
+
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/applock/AppLockControllerTest.kt:58</code></summary>
+
+```kotlin
+        val store = InMemoryVaultStore()
+        val session = SessionManager(policy, clock = { now })
+        val wiper = SecureWiper(listOf(WipeTarget("vault-store") { store.clear() }))
+        val tracker = FailedAttemptTracker(policy, wiper, ledger = InMemoryAttemptLedger(), clock = { now })
+        val vault = SecureVault(
+            store = store,
+            tracker = tracker,
+```
+
+</details>
+
 ---
 
-_7 type(s), 16 function(s)/property(ies); 23 carry KDoc at source; 0 authored example(s); 8 live call site(s)._
+_8 type(s), 13 function(s)/property(ies); 21 carry KDoc at source; 0 authored example(s); 10 live call site(s)._
 <!-- api-docs:end -->

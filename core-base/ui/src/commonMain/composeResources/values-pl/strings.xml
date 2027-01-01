@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Zaktualizowano %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Zaktualizowano %1$s · odświeżanie…</string>
     <string name="dashboard_freshness_loading">Ładowanie…</string>
+    <string name="draft_unsaved">Masz niezapisaną wersję roboczą</string>
+    <string name="draft_pending">Masz zapisaną wersję roboczą. Zostanie wysłana, gdy wrócisz do trybu online.</string>
+    <string name="draft_failed">Masz zapisaną wersję roboczą, której serwer nie zaakceptował.</string>
+    <string name="draft_resume">Wznów</string>
+    <string name="draft_discard">Odrzuć</string>
+    <string name="draft_save">Zapisz jako wersję roboczą</string>
+    <string name="draft_saved_offline">Brak połączenia. Zapisano jako wersję roboczą — zostanie wysłana, gdy wrócisz do trybu online. Znajdziesz ją w Ustawienia › Synchronizacja i wersje robocze.</string>
+    <string name="draft_saved">Zapisano jako wersję roboczą. Znajdziesz ją w Ustawienia › Synchronizacja i wersje robocze.</string>
 </resources>

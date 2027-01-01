@@ -22,7 +22,7 @@ package kpt.core.base.store.annotation
  *
  * Generated output is a BUILD ARTIFACT, never committed source. That removes a whole class of
  * question: nothing to hand-edit, nothing to keep in sync on a template sync, no ownership row to
- * declare for it, and nothing for `remove-demo.sh` to reset. Delete the package and its bindings
+ * declare for it, and nothing for `remove-showcase.sh` to reset. Delete the package and its bindings
  * cease to exist because the annotations went with it.
  *
  * Ownership stays where the strip reads it — `app-profile/app.yaml#core_store.packages[]`, one

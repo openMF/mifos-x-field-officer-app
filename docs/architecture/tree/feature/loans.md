@@ -1,9 +1,9 @@
 # `feature/loans/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 48 tracked files — 26× `.kt`, 20× `.xml`, 1× `.md`, 1× `.kts`
+> **Measured:** 50 tracked files — 28× `.kt`, 20× `.xml`, 1× `.md`, 1× `.kts`
 
-**26 Kotlin files** — 3 screen(s), 3 ViewModel(s).
+**28 Kotlin files** — 3 screen(s), 3 ViewModel(s).
 
 Screens: `AddOrEditLoanScreen`, `LoanDetailScreen`, `PersonalLoansListScreen`
 
@@ -30,10 +30,10 @@ It is a *tracker*, not a ledger: `principalRemaining`, `monthsRemaining` and `to
 user-maintained, not derived from a payment history. That is a deliberate scope line — a "log a payment"
 feature would recompute them, and until it exists the fields must not pretend to be computed.
 
-<!-- api-docs:begin module=feature/loans sha=1115e69e86836df63e8a0135d429e20272a86fe0 -->
+<!-- api-docs:begin module=feature/loans sha=9e3d56c72d12c62dddfa49b2d7a2ad1d8a912203 -->
 ## API reference
 
-_Generated from `feature/loans` at tree `1115e69e8683` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loans` at tree `9e3d56c72d12` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -46,13 +46,13 @@ rather than re-declaring what they already own.
 ```kotlin
 public class LoanReminderUseCase(
 ```
-Cross-module proof-of-concept demonstrating consumer use of `WorkScheduler`.
+Cross-module proof-of-concept demonstrating consumer use of the sync layer.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:53</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:60</code></summary>
 
 ```kotlin
 
-    // Cross-module use case — depends on WorkScheduler from kpt.sync.di.SyncModule.
+    // Cross-module use case — depends on SyncManager from core/sync's SyncModule.
     singleOf(::LoanReminderUseCase)
 }
 ```
@@ -105,7 +105,7 @@ fun AddOrEditLoanScreen(
 ```
 Combined add/edit screen. `loanId == null` → add a brand-new loan. `loanId != null` → edit.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/navigation/LoansNavigation.kt:90</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/navigation/LoansNavigation.kt:92</code></summary>
 
 ```kotlin
         composableWithPushTransitions<AddOrEditLoanRoute> { entry ->
@@ -126,7 +126,7 @@ class EditLoanViewModel(
 ```
 **The canonical multi-formKey `BaseMutationViewModel` (`MutationMode.Draft`) showcase.** Each instance is scoped to a single loan via `uniqueKey = loanId`.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:45</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:50</code></summary>
 
 ```kotlin
     }
@@ -134,8 +134,8 @@ class EditLoanViewModel(
         EditLoanViewModel(
             repository = get(),
             outbox = get(qualifier = AppOutboxQualifiers.Loan),
-            loanId = params.getOrNull(),
-        )
+            drafts = get(),
+            tracker = get(),
 ```
 
 </details>
@@ -145,6 +145,20 @@ data class LoanFormState(
 ```
 Multi-field form state for the add/edit loan screen. Default values render a sensible "blank form" — kind defaults to PERSONAL, dates default to a stable epoch so the form is deterministic in tests.
 
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/ui/AddOrEditLoanScreen.kt:268</code></summary>
+
+```kotlin
+/** The nine loan fields, in the order the form shows them — one place, so the screen stays readable. */
+@Composable
+internal fun LoanFormFields(form: LoanFormState, viewModel: EditLoanViewModel, enabled: Boolean) = Column(
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+) {
+    OutlinedTextField(
+        value = form.name,
+```
+
+</details>
+
 ### `feature/loans/src/commonMain/kotlin/kpt/feature/loans/ui/LoanDetailScreen.kt`
 
 ```kotlin
@@ -152,7 +166,7 @@ fun LoanDetailScreen(
 ```
 One loan's detail — figures, next due-date and a link to its amortization schedule.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/navigation/LoansNavigation.kt:79</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/navigation/LoansNavigation.kt:81</code></summary>
 
 ```kotlin
         composableWithPushTransitions<LoanDetailRoute> { entry ->
@@ -171,14 +185,14 @@ One loan's detail — figures, next due-date and a link to its amortization sche
 ```kotlin
 class LoanDetailViewModel(
 ```
-Read-side ViewModel for `LoanDetailScreen`.
+ViewModel for `LoanDetailScreen` — the SINGLE-KEY DETAIL read shape, plus its two edit-side companions.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:42</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:47</code></summary>
 
 ```kotlin
-    viewModel { PersonalLoansListViewModel(repository = get()) }
+    viewModel { PersonalLoansListViewModel(repository = get(), tracker = get()) }
     viewModel { params ->
-        LoanDetailViewModel(repository = get(), loanId = params.get())
+        LoanDetailViewModel(repository = get(), tracker = get(), loanId = params.get())
     }
     viewModel { params ->
         EditLoanViewModel(
@@ -197,7 +211,7 @@ Action sealed-hierarchy for the loan-detail MVI loop.
 ```kotlin
 fun PersonalLoansListScreen(
 ```
-The loan list, with per-row swipe actions and a summary header.
+The loan list, with per-row swipe actions and a summary header. Adaptive-panes showcase: the list is the main pane of an `AdaptiveListDetailPaneScaffold`.
 
 <details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/navigation/LoansNavigation.kt:71</code></summary>
 
@@ -208,7 +222,7 @@ The loan list, with per-row swipe actions and a summary header.
                 onBackClick = { navController.popBackStackSafely() },
                 onAddLoanClick = { navController.navigate(AddOrEditLoanRoute()) },
                 onLoanClick = { loanId -> navController.navigate(LoanDetailRoute(loanId)) },
-            )
+                onEditLoanClick = { loanId -> navController.navigate(AddOrEditLoanRoute(loanId = loanId)) },
 ```
 
 </details>
@@ -218,16 +232,16 @@ The loan list, with per-row swipe actions and a summary header.
 ```kotlin
 class PersonalLoansListViewModel(
 ```
-Read-side ViewModel for `PersonalLoansListScreen`.
+Read-side ViewModel for `PersonalLoansListScreen` — the LOCAL-LIST read shape.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:40</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/di/LoansModule.kt:45</code></summary>
 
 ```kotlin
- */
-val LoansModule = module {
-    viewModel { PersonalLoansListViewModel(repository = get()) }
+    factory { LoansAnalyticsTracker(analyticsHelper = get()) }
+
+    viewModel { PersonalLoansListViewModel(repository = get(), tracker = get()) }
     viewModel { params ->
-        LoanDetailViewModel(repository = get(), loanId = params.get())
+        LoanDetailViewModel(repository = get(), tracker = get(), loanId = params.get())
     }
     viewModel { params ->
 ```
@@ -239,7 +253,7 @@ data class LoansListUiState(
 ```
 Aggregated read-model for the loans list screen: the user-visible loans plus the consolidated totals tile rendered at the top of the screen.
 
-<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/ui/PersonalLoansListScreen.kt:181</code></summary>
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/ui/PersonalLoansListScreen.kt:347</code></summary>
 
 ```kotlin
 
@@ -258,6 +272,25 @@ sealed interface LoansListAction
 ```
 Action sealed-hierarchy for the loans-list MVI loop.
 
+```kotlin
+sealed interface LoansListEvent
+```
+One-shot events the screen reacts to (a toast, a navigation) — never state.
+
+<details><summary>Used in the template — <code>feature/loans/src/commonMain/kotlin/kpt/feature/loans/ui/PersonalLoansListScreen.kt:241</code></summary>
+
+```kotlin
+    EventsEffect(eventFlow = viewModel.eventFlow) { event ->
+        when (event) {
+            LoansListEvent.LoanDeleted -> toast.showToast(message = deletedMessage)
+        }
+    }
+
+    val sp = MaterialTheme.spacing
+```
+
+</details>
+
 ### `feature/loans/src/commonMain/kotlin/kpt/feature/loans/ui/TestTags.kt`
 
 ```kotlin
@@ -265,16 +298,16 @@ object TestTags
 ```
 Append-only test-tag registry for the personal-loans feature. Consumed by: - Per-screen Compose UI tests in `feature/loans/src/commonTest/` (`PersonalLoansListScreenUiTest`, `LoanDetailScreenUiTest`, `AddOrEditLoanScreenUiTest`).
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>
@@ -283,10 +316,16 @@ Append-only test-tag registry for the personal-loans feature. Consumed by: - Per
 - `const val ROW: String = "loans_list_row"` — Per-row tag prefix. Full tag = `"${ROW}_${loan.id}"` — allowing Maestro / Compose tests to pick a specific row without needing a synthetic label.
 - `const val FAB: String = "loans_list_fab"` — Extended FAB that opens the "New loan" screen.
 - `const val DELETE_CONFIRM: String = "loans_list_delete_confirm"` — Confirm button in the delete-loan alert dialog.
+- `const val PANES: String = "loans_list_panes"` — Root of the adaptive list-detail scaffold (list pane + detail pane on wide windows).
+- `const val DETAIL_PLACEHOLDER: String = "loans_list_detail_placeholder"` — The detail pane's "select a loan" placeholder — only composed when the pane is shown.
+- `const val DETAIL_PANE: String = "loans_list_detail_pane"` — The detail pane once a loan is selected beside the list.
 - `const val SCAFFOLD: String = "loan_detail_scaffold"` — Root `Scaffold` — always visible once the screen is composed.
+- `const val SHARE: String = "loan_detail_share"` — Share the loan summary to another app (share showcase).
 - `const val SCAFFOLD: String = "addedit_loan_scaffold"` — Root `Scaffold` — always visible once the screen is composed.
+- `const val SAVE_EXIT: String = "addedit_loan_save_exit"` — Top-bar "Save & exit" action (add mode) — keeps the unfinished form as a resume-only draft.
+- `const val SUBMIT: String = "addedit_loan_submit"` — The form's `SubmitButton` (Save Loan / Save changes) — enabled + progress derived from SubmitState.
 
 ---
 
-_13 type(s), 12 function(s)/property(ies); 25 carry KDoc at source; 0 authored example(s); 9 live call site(s)._
+_14 type(s), 18 function(s)/property(ies); 32 carry KDoc at source; 0 authored example(s); 11 live call site(s)._
 <!-- api-docs:end -->

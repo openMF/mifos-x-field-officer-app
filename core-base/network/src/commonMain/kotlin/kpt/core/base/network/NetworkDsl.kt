@@ -12,6 +12,7 @@ package kpt.core.base.network
 import de.jensklingenberg.ktorfit.Ktorfit
 import de.jensklingenberg.ktorfit.converter.Converter
 import io.ktor.client.HttpClientConfig
+import io.ktor.http.Url
 import org.koin.core.module.Module
 import org.koin.core.qualifier.Qualifier
 
@@ -63,17 +64,17 @@ fun AccessPointRegistry.ktorfitFor(
     return Ktorfit.Builder()
         .httpClient(
             client = sharedRestClient(accessPointId) {
-                httpClient(
-                    restClientConfig(
-                        ap = ap,
-                        headerProvider = headerProvider,
-                        runtimeHeaders = runtimeHeaders,
-                        onUnauthorized = onUnauthorized,
-                        networkConfigs = networkConfigs,
-                        policy = policy,
-                        debugBuild = debugBuild,
-                    ),
+                val config = restClientConfig(
+                    ap = ap,
+                    headerProvider = headerProvider,
+                    runtimeHeaders = runtimeHeaders,
+                    onUnauthorized = onUnauthorized,
+                    networkConfigs = networkConfigs,
+                    policy = policy,
+                    debugBuild = debugBuild,
                 )
+                // Pins bind to the DECLARED host: a runtime switch to another server (isMain) is not pinned.
+                if (ap.pins.isEmpty()) httpClient(config) else pinnedHttpClient(Url(ap.baseUrl).host, ap.pins, config)
             },
         )
         .apply { converterFactories.forEach { converterFactories(it) } }

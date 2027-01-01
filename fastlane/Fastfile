@@ -13,20 +13,24 @@ default_platform(:ios)
 platform :ios do
   desc "Build unsigned debug iOS app for PR checks (no signing, no archive)"
   lane :build_ios do
-    # E6 — SwiftPM/XCFramework. Assemble the Kotlin `ComposeApp`
-    # XCFramework the app links against; the `[KMP] Embed and Sign ComposeApp
-    # XCFramework` Run-Script phase re-assembles + embeds it during the build. A
-    # prodDebug PR check maps to the Debug XCFramework slice.
-    sh("cd .. && ./gradlew :cmp-shared:assembleComposeAppDebugXCFramework")
+    # The PR check builds the SIMULATOR slice ONLY. iosSimulatorArm64 is the cacheable Kotlin/Native
+    # target (its static cache warms via ~/.konan across runs); the device slice (iosArm64) has no
+    # reusable cache and is built on release, not here. This pre-step runs the full worker-kmp codegen
+    # the embed Run-Script fast path excludes for config-cache safety — AutoShim emits the commonMain
+    # `WorkerKmpAuto` expect that initKoin() references (KoinExt.kt), and CodegenIos emits the coherent
+    # iosMain set (ViewController + ForkIosHooks + WorkerKmpIosDefaults) — then links the sim slice.
+    # Measured clean: ~15 min cold (vs ~40 min both-slice), far faster warm. Do NOT swap this for
+    # assembleComposeAppDebugXCFramework: that also compiles the uncached device slice (the 40-min cost).
+    sh("cd .. && ./gradlew :cmp-shared:linkDebugFrameworkIosSimulatorArm64")
 
-    # kmp-product-flavors adoption replaced the single `iosApp` scheme with
-    # per-variant schemes (demoDebug / demoRelease / prodDebug / prodRelease).
-    # The PR check just needs one debug variant to compile — use prodDebug.
-    # Build from the plain `.xcodeproj` (there is no generated `.xcworkspace`).
+    # One debug variant on the simulator SDK proves iOS compiles (prodDebug; plain .xcodeproj, no
+    # generated .xcworkspace). The embed Run-Script relinks + stages the already-built simulator slice.
     build_ios_app(
       scheme:            "prodDebug",
       project:           "cmp-ios/iosApp.xcodeproj",
-      output_name:       "iosApp.ipa",
+      sdk:               "iphonesimulator",
+      destination:       "generic/platform=iOS Simulator",
+      output_name:       "iosApp.app",
       output_directory:  "cmp-ios/build",
       skip_codesigning:  true,
       skip_archive:      true

@@ -32,58 +32,52 @@ amplifies failure: if FX rate-limits, the user sees zero loans.
 
 ## How
 
-### 1. ViewModel — expose a list of per-card streams
+### 1. ViewModel — expose the per-card streams, as streams
 
 ```kotlin
 class HomeViewModel(
-    loansStream: ScreenDataStream<List<Loan>>,
-    billsStream: ScreenDataStream<List<BillReminder>>,
-    ratesStream: ScreenDataStream<RateSnapshot>,
-    fxStream: ScreenDataStream<FxSnapshot>,
-) : ViewModel() {
+    loanRepository: LoanRepository,
+    billRepository: BillReminderRepository,
+    ratesRepository: EconomicRatesRepository,
+    fxRepository: CurrencyRepository,
+) : BaseViewModel<Unit, Nothing, HomeAction>(Unit) {   // S = Unit: the streams own the state
+
+    val loans: ScreenDataStream<LoansSummary> = loanRepository.loansStream(viewModelScope)
+        .mapContent { loans, _ -> LoansSummary(loans) }
+    val bills: ScreenDataStream<List<BillReminder>> = billRepository.upcomingStream(viewModelScope)
+    /** Two FRED series as ONE card: Content only when both are, worst freshness, retry fans out. */
+    val rates: ScreenDataStream<RateSnapshot> = combineScreenStreams(
+        ratesRepository.seriesStream(FedFunds, viewModelScope),
+        ratesRepository.seriesStream(Mortgage30Y, viewModelScope),
+    ) { fed, mortgage -> RateSnapshot(fed, mortgage) }
+    val fx: ScreenDataStream<FxSnapshot> = fxRepository.exchangeRatesStream("USD", viewModelScope)
 
     /** Order = visual order of cards on the dashboard. */
-    val cards: StateFlow<List<ScreenState<*>>> = combine(
-        loansStream.state,
-        billsStream.state,
-        ratesStream.state,
-        fxStream.state,
-    ) { l, b, r, f -> listOf(l, b, r, f) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val cards: List<ScreenDataStream<*>> = listOf(loans, bills, rates, fx)
 
-    val progress: StateFlow<DashboardProgressState> = cards
-        .aggregateDashboardProgress()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            DashboardProgressState(0, 0, false, false, false),
-        )
-
-    fun onRetryCard(index: Int) {
-        when (index) {
-            0 -> loansStream.refresh()
-            1 -> billsStream.refresh()
-            2 -> ratesStream.refresh()
-            3 -> fxStream.refresh()
-        }
+    override fun handleAction(action: HomeAction) = when (action) {
+        HomeAction.RefreshAll -> cards.forEach { it.refresh() }
     }
 }
 ```
+
+Nothing is `stateIn`-ed and no `HomeUiState` copies the four decisions: each card's state lags
+nothing, and `retry()` / `freshness` stay on the stream that owns them
+(`scripts/product-health/checks/vm-stream-idiom.sh` fails the copy).
 
 ### 2. Screen — consume IndependentCardLayout
 
 ```kotlin
 @Composable
 fun HomeScreen(vm: HomeViewModel = koinViewModel()) {
-    val cards by vm.cards.collectAsStateWithLifecycle()
-    val progress by vm.progress.collectAsStateWithLifecycle()
+    // The progress bar needs the four VALUES; collect them here, once, with the framework's initial.
+    val states = vm.cards.map { it.state.collectAsStateWithLifecycle(ScreenState.Loading).value }
 
     Column {
-        DashboardProgressBar(state = progress)
+        DashboardProgressBar(state = states.toDashboardProgressState())
 
         IndependentCardLayout(
-            states = cards,
-            onRetry = vm::onRetryCard,
+            streams = vm.cards,            // one collector per card; onRetry defaults to streams[index].retry()
         ) { index, data, freshness ->
             when (index) {
                 0 -> LoansCard(data as List<Loan>, freshness)
@@ -97,9 +91,11 @@ fun HomeScreen(vm: HomeViewModel = koinViewModel()) {
 ```
 
 The `index` parameter is the contract that ties card slot → card content. Keep
-the order between `cards`, `onRetryCard`, and the per-index render branch in
-sync — extracting a typed sealed `CardSlot` enum is a common next refactor once
-you have ≥ 5 cards.
+the order between `cards` and the per-index render branch in sync — extracting a
+typed sealed `CardSlot` enum is a common next refactor once you have ≥ 5 cards.
+A dashboard whose cards are bespoke composables (`feature/home`'s `HomeDashboard`) collects each
+stream's state the same way and hands the VALUE to its stateless card — the preview/test seam stays
+stateless; the collection lives in the screen, never in the ViewModel.
 
 ---
 
@@ -108,7 +104,7 @@ you have ≥ 5 cards.
 - **Per-card refresh:** every card's `onRetry` only refreshes that one card's
   Store. The other cards are not touched.
 - **"Refresh all" affordance:** if you expose a screen-level pull-to-refresh,
-  iterate `cards.indices.forEach { vm.onRetryCard(it) }`. Cards backed by
+  `vm.cards.forEach { it.refresh() }` (a combined card forwards to every parent). Cards backed by
   `CACHE_ONLY` will re-emit instantly (they never hit the network); cards
   backed by `NETWORK_WITH_CACHE` or `NETWORK_ONLY` will fan out parallel
   network calls.

@@ -186,7 +186,7 @@ demo/sample code or your fork's customization seam**:
   revert your branding.
 
 Everything else under `core/` (the `infra` layer, framework services, base
-contracts) syncs normally. The `scripts/verify-demo-convention.sh` gate (C5) fails
+contracts) syncs normally. The `scripts/verify-showcase-convention.sh` gate (C5) fails
 CI if the `*/demo/*` exclusion is ever dropped from `scripts/white-label/sync-dirs.sh`, keeping this
 contract intact.
 

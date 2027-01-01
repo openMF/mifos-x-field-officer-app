@@ -31,6 +31,35 @@
     <string name="error_category_ratelimit">リクエストが多すぎます。しばらく待ってから再試行してください。</string>
     <string name="error_category_server">サーバーで問題が発生しています。しばらくしてから再試行してください。</string>
     <string name="error_category_generic">問題が発生しました</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">パスコードを入力</string>
+    <string name="applock_create_title">パスコードを作成</string>
+    <string name="applock_confirm_title">もう一度パスコードを入力</string>
+    <string name="applock_digits_hint">4〜8桁の数字</string>
+    <string name="applock_unlock">ロック解除</string>
+    <string name="applock_continue">続行</string>
+    <string name="applock_use_biometric">生体認証を使用</string>
+    <string name="applock_biometric_reason">アプリのロックを解除</string>
+    <string name="applock_wrong">パスコードが違います。ローカルデータが消去されるまであと%1$d回です。</string>
+    <string name="applock_locked_out">試行回数が多すぎます。%1$d秒後にもう一度お試しください。</string>
+    <string name="applock_mismatch">パスコードが一致しません。もう一度お試しください。</string>
+    <string name="applock_too_short">4桁以上で入力してください。</string>
+    <string name="applock_biometric_changed">この端末の生体認証が変更されました。パスコードを入力してください。</string>
+    <string name="applock_forgot">パスコードを忘れた場合</string>
+    <string name="applock_forgot_title">ローカルデータを消去しますか？</string>
+    <string name="applock_forgot_message">この端末に保存されているすべてのデータが消去されます。その後、新しいパスコードを設定します。</string>
+    <string name="applock_erase">消去</string>
+    <string name="applock_cancel">キャンセル</string>
+    <string name="applock_wiped">ローカルデータを消去しました。アプリを閉じて、もう一度開いてください。</string>
+    <string name="applock_wipe_incomplete">一部のローカルデータを消去できませんでした。アプリを閉じて、もう一度開いてください。</string>
+    <string name="applock_settings_title">アプリのロック</string>
+    <string name="applock_settings_passcode">パスコードでロック</string>
+    <string name="applock_settings_passcode_description">アプリを開いたときと、一定時間操作がなかったときにパスコードを求めます。</string>
+    <string name="applock_settings_biometric">生体認証でロック解除</string>
+    <string name="applock_settings_biometric_description">指紋または顔。この端末の生体認証が変更されるとオフになります。</string>
+    <string name="applock_settings_biometric_reason">生体認証によるロック解除をオンにする</string>
+    <string name="applock_back">戻る</string>
     <string name="shell_status_offline">オフライン</string>
     <string name="shell_status_online">オンライン</string>
 </resources>

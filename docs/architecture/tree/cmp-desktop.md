@@ -1,13 +1,13 @@
 # `cmp-desktop/`
 
 > **Kind:** Project area  
-> **Measured:** 12 tracked files — 2× `.md`, 2× `.entitlements`, 1× `.gitignore`, 1× `.kts`, 1× `.pro`
+> **Measured:** 13 tracked files — 2× `.md`, 2× `.entitlements`, 1× `.gitignore`, 1× `.kts`, 1× `.pro`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| (files at the root) | 8 |
+| (files at the root) | 9 |
 | `cmp-desktop/icons/` | 3 |
 | `cmp-desktop/src/` | 1 |
 

@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,13 @@ class MainActivity : AppCompatActivity() {
     private val lifecycleTracker by lazy { AppLifecycleTracker(analyticsHelper) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Edge-to-edge is enabled SYNCHRONOUSLY, before the window is created, with the default
+        // (auto, transparent-scrim) styles. `setupEdgeToEdge` below re-applies the theme-aware style
+        // once the preference flow emits — but that first call happens inside a STARTED-lifecycle
+        // coroutine, i.e. after the first frame, which Play's pre-launch analysis reads as "edge-to-edge
+        // may not display for all users" (release 2026.11.24). Calling it here first is the
+        // androidx.activity contract: it must precede super.onCreate / setContent.
+        enableEdgeToEdge()
         var shouldShowSplashScreen = true
         installSplashScreen().setKeepOnScreenCondition { shouldShowSplashScreen }
 

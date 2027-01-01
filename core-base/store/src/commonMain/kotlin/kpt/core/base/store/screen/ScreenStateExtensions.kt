@@ -125,11 +125,10 @@ fun <T, R> ScreenState<T>.canInteract(submitState: SubmitState<R>): Boolean =
  * Wraps any value in a [ScreenState.Content] with [DataFreshness.FRESH].
  * Use for utility or settings screens that hold local state and don't use Store5.
  *
- * Example:
+ * For a FLOW of local values prefer [asLocalScreenDataStream], which yields a [ScreenDataStream]
+ * the screen can hand to `ScreenContent(stream = …)` like any store-backed read:
  * ```kotlin
- * val screenState = stateFlow
- *     .map { it.asLocalScreenState() }
- *     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScreenState.Loading)
+ * val drafts: ScreenDataStream<List<Draft>> = draftInventory.observe().asLocalScreenDataStream()
  * ```
  */
 fun <T> T.asLocalScreenState(): ScreenState<T> =

@@ -70,8 +70,6 @@ if [ "$CHECK" -eq 1 ]; then
   bash "$TREE" --write      >/dev/null 2>&1
   bash "$GEN" --all --write >/dev/null 2>&1
   bash "$GEN" --sidebar    >/dev/null 2>&1
-  # Pages a PR deliberately leaves for another PR keep their committed copy, and are named here.
-  . scripts/docs/_deferred.sh && docs_apply_deferrals "$SNAP/docs" docs
   if diff -rq "$SNAP/docs" docs >/dev/null 2>&1; then
     rm -rf docs && cp -R "$SNAP/docs" docs
     # The generated half matches. Now the AUTHORED half: does its prose still name files that exist?

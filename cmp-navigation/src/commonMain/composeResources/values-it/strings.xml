@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Troppe richieste. Attendi e riprova.</string>
     <string name="error_category_server">I nostri server hanno un problema momentaneo. Riprova tra poco.</string>
     <string name="error_category_generic">Qualcosa è andato storto</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Inserisci il codice</string>
+    <string name="applock_create_title">Crea un codice</string>
+    <string name="applock_confirm_title">Inserisci di nuovo il codice</string>
+    <string name="applock_digits_hint">Da 4 a 8 cifre</string>
+    <string name="applock_unlock">Sblocca</string>
+    <string name="applock_continue">Continua</string>
+    <string name="applock_use_biometric">Usa la biometria</string>
+    <string name="applock_biometric_reason">Sblocca l'app</string>
+    <string name="applock_wrong">Codice errato. Restano %1$d tentativi prima che i dati locali vengano cancellati.</string>
+    <string name="applock_locked_out">Troppi tentativi. Riprova tra %1$d s.</string>
+    <string name="applock_mismatch">I codici non corrispondono. Riprova.</string>
+    <string name="applock_too_short">Usa almeno 4 cifre.</string>
+    <string name="applock_biometric_changed">La biometria di questo dispositivo è cambiata. Inserisci il codice.</string>
+    <string name="applock_forgot">Codice dimenticato?</string>
+    <string name="applock_forgot_title">Cancellare i dati locali?</string>
+    <string name="applock_forgot_message">Verrà cancellato tutto ciò che è salvato su questo dispositivo. Poi imposterai un nuovo codice.</string>
+    <string name="applock_erase">Cancella</string>
+    <string name="applock_cancel">Annulla</string>
+    <string name="applock_wiped">I dati locali sono stati cancellati. Chiudi l'app e riaprila.</string>
+    <string name="applock_wipe_incomplete">Non è stato possibile cancellare alcuni dati locali. Chiudi l'app e riaprila.</string>
+    <string name="applock_settings_title">Blocco dell'app</string>
+    <string name="applock_settings_passcode">Blocca con un codice</string>
+    <string name="applock_settings_passcode_description">Chiedi il codice all'apertura dell'app e dopo un periodo di inattività.</string>
+    <string name="applock_settings_biometric">Sblocca con la biometria</string>
+    <string name="applock_settings_biometric_description">Impronta o volto. Si disattiva se la biometria di questo dispositivo cambia.</string>
+    <string name="applock_settings_biometric_reason">Attiva lo sblocco biometrico</string>
+    <string name="applock_back">Indietro</string>
     <string name="shell_status_offline">Offline</string>
     <string name="shell_status_online">Online</string>
 </resources>

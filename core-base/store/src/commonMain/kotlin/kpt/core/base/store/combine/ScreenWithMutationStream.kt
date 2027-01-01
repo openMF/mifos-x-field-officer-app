@@ -23,7 +23,10 @@ import kotlinx.coroutines.flow.StateFlow
  * [DraftSubmitHandler]. This seam fuses them so the screen renders against a
  * single value.
  *
- * **ViewModel usage** (when implementations land — Phase 03):
+ * **ViewModel usage** — over a Store5 store (`StoreFactory.createScreenWithMutation(store = …)`)
+ * or over any already-built [kpt.core.base.store.screen.ScreenDataStream]
+ * (`createScreenWithMutation(readStream = …)`, the shape `feature/watchlist` showcases for an
+ * offline-local list with an inline remove):
  * ```kotlin
  * private val stream = StoreFactory.createScreenWithMutation(
  *     store = loanStore,
@@ -51,9 +54,9 @@ import kotlinx.coroutines.flow.StateFlow
  * }
  * ```
  *
- * Phase 01 introduces the contract + a default implementation; rollout to
- * existing ViewModels (e.g. `feature/bills/BillsAddViewModel`) is a follow-up
- * sweep in a later phase.
+ * Showcase: `feature/watchlist/.../WatchlistViewModel.kt` — the list and its in-flight removal
+ * in one `CombinedState<List<WatchlistItem>, String>`; the screen renders `read` through
+ * `ScreenContent(state = …)` and `mutation` as a per-row progress star or an inline failure banner.
  */
 interface ScreenWithMutationStream<R, W> {
 
