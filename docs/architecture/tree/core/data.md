@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=c9b9dda9592fcd6c1e03d1c9c8c803b2780ceae5 -->
+<!-- api-docs:begin module=core/data sha=6ee3375f600634c4eca4f1258140acd47b93c04f -->
 ## API reference
 
-_Generated from `core/data` at tree `c9b9dda9592f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `6ee3375f6006` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -999,6 +999,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun disburse(loanId: Int, request: LoanDisburseInput): MutationResult<Unit>` — Disburse an approved loan. Takes `LoanDisburseInput` — a `core/model` type — rather than the network DTO, because `feature/loan` must not depend on `core:network`.
 - `suspend fun submitPayment(` — Records a loan repayment.
 - `suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto): MutationResult<LoanChargeOffResponseDto>` — Charges off a loan.
+- `suspend fun closeLoanAsRescheduled(` — Closes an active loan as rescheduled.
 - `suspend fun assignLoanOfficer(` — Assigns or changes a loan's officer.
 - `suspend fun createLoanAccount(input: LoanApplicationInput): MutationResult<Int?>` — Submit a new INDIVIDUAL loan application. `MutationResult<Int?>`, not `MutationResult<HttpResponse>`: a feature module must not depend on `core:network`.
 - `suspend fun modifyApplication(loanId: Int, input: LoanApplicationInput): MutationResult<Unit>` — Modifies a Submitted-&-pending loan application (UPDATE_LOAN) — the same offline-resilient write path as `createLoanAccount`.
@@ -1007,7 +1008,6 @@ internal class LoanApprovalViewModel(
 - `suspend fun calculateLoanSchedule(input: LoanApplicationInput): MutationResult<RepaymentSchedule>` — Preview the repayment schedule for an application that has NOT been submitted. Returns the schedule itself — the preview page renders it, so handing back an `HttpResponse` would make the one caller parse a body from a feature module.
 - `suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>` — Adds a guarantor to a loan.
 - `suspend fun submitAccountTransfer(request: AccountTransferRequest): MutationResult<Unit>` — Move money between two accounts.
-- `suspend fun submitLoanReschedule(request: LoanRescheduleRequest): MutationResult<Unit>` — Propose a reschedule. `Unit` for the same reason as `submitAccountTransfer` — the endpoint returns a raw Ktor response and a feature cannot name one.
   _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`

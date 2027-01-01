@@ -16,6 +16,7 @@ import kpt.core.model.loan.AssignLoanOfficerRequestDto
 import kpt.core.model.loan.GuarantorRequestDto
 import kpt.core.model.loan.Loan
 import kpt.core.model.loan.LoanChargeOffRequestDto
+import kpt.core.model.loan.LoanCloseAsRescheduledRequestDto
 import kpt.core.model.loan.LoanRepaymentRequest
 import kpt.core.model.loan.LoanRepaymentResponse
 import kpt.core.model.loan.RejectLoanRequestDto
@@ -61,6 +62,8 @@ class FakeLoanCommandRepository(
         { MutationResult.Applied(Unit, synced = true) },
     private val scheduleResult: () -> MutationResult<RepaymentSchedule> =
         { MutationResult.Applied(RepaymentSchedule(), synced = true) },
+    private val closeAsRescheduledResult: () -> MutationResult<Unit> =
+        { MutationResult.Applied(Unit, synced = true) },
 ) : LoanCommandRepository {
 
     /** Every approval sent, in order — a test asserts the PAYLOAD, not merely that one was sent. */
@@ -102,6 +105,18 @@ class FakeLoanCommandRepository(
     }
 
     override suspend fun chargeOff(loanId: Int, request: LoanChargeOffRequestDto) = unused()
+
+    /** Every close-as-rescheduled command sent, in order — a test asserts the payload. */
+    val closedAsRescheduled: MutableList<Pair<Int, LoanCloseAsRescheduledRequestDto>> = mutableListOf()
+
+    override suspend fun closeLoanAsRescheduled(
+        loanId: Int,
+        request: LoanCloseAsRescheduledRequestDto,
+    ): MutationResult<Unit> {
+        closedAsRescheduled += loanId to request
+        gate?.await()
+        return closeAsRescheduledResult()
+    }
 
     override suspend fun assignLoanOfficer(loanId: Int, request: AssignLoanOfficerRequestDto) = unused()
 
