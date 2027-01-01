@@ -57,7 +57,7 @@ internal fun ClientCollateralDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: ClientCollateralDetailsViewModel = koinViewModel(),
 ) {
-    val collaterals by viewModel.collaterals.collectAsStateWithLifecycle()
+    val collaterals by viewModel.collaterals.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     AppScaffold(
         title = stringResource(Res.string.feature_client_general_collateral_title),

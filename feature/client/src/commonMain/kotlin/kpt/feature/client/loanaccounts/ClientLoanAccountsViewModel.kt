@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.emptyIfContent
@@ -83,13 +84,12 @@ internal class ClientLoanAccountsViewModel(
      * `emptyIfContent` AFTER filtering, so an over-narrow filter shows the Empty state rather than
      * a header reading "0 items" above nothing.
      */
-    val accounts: StateFlow<ScreenState<List<LoanAccount>>> = stream.state
+    val accounts: ScreenDataStream<List<LoanAccount>> = stream
         // `combineContent` is the substrate's own filter/sort seam — "Combines ScreenState with a
         // local state flow for reactive filter/sort/preferences" — so Loading, NoNetwork, Error and
         // Unauthenticated pass through untouched and only Content is filtered.
         .combineContent(stateFlow) { accounts, ui, _ -> accounts.loanAccounts.filtered(ui) }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * How many accounts the client has in total, regardless of filtering.

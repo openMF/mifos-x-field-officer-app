@@ -11,11 +11,8 @@ package kpt.feature.settings
 
 import androidx.lifecycle.viewModelScope
 import io.github.mobilebytelabs.kmptoolkit.firebase.analytics.AnalyticsHelper
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.user.UserDataRepository
@@ -49,7 +46,7 @@ class SettingsViewModel(
     private val stream = settingsRepository.userDataStream(viewModelScope)
 
     /** Projected preferences as the framework state model — the dialogs render this. */
-    val settingsState: StateFlow<ScreenState<UserEditableSettings>> = stream.state
+    val settingsState: ScreenDataStream<UserEditableSettings> = stream
         .mapContent { userData, _ ->
             UserEditableSettings(
                 brand = userData.themeBrand,
@@ -60,7 +57,6 @@ class SettingsViewModel(
                 crashReportingConsent = userData.crashReportingConsent,
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScreenState.Loading)
 
     /** Re-run the preferences read (wired to ScreenContent's retry affordance). */
     fun onRetry() = stream.retry()

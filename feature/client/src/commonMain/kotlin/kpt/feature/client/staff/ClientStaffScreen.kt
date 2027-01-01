@@ -78,7 +78,7 @@ internal fun ClientStaffScreen(
     viewModel: ClientStaffViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val options by viewModel.staffOptions.collectAsStateWithLifecycle()
+    val options by viewModel.staffOptions.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

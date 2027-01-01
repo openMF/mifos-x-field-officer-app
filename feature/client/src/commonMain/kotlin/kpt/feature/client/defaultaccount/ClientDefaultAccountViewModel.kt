@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
@@ -151,9 +152,8 @@ internal class ClientDefaultAccountViewModel(
      * says so with its own inline message — so it stays `Content(emptyList())` and the screen
      * renders that copy, which is also what the assign-staff port does with an empty option set.
      */
-    val accounts: StateFlow<ScreenState<List<SavingAccountOption>>> = templateStream.state
+    val accounts: ScreenDataStream<List<SavingAccountOption>> = templateStream
         .mapContent { template, _ -> template.savingAccountOptions }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * The account that is the client's default RIGHT NOW, or `null` when it is unknown.

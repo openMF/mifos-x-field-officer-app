@@ -74,7 +74,7 @@ internal fun ChargeDetailScreen(
     modifier: Modifier = Modifier,
     viewModel: ChargeDetailViewModel = koinViewModel(),
 ) {
-    val charge by viewModel.charge.collectAsStateWithLifecycle()
+    val charge by viewModel.charge.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

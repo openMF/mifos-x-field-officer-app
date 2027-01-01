@@ -100,7 +100,7 @@ internal fun ClientSignatureScreen(
     viewModel: ClientSignatureViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val signatureId by viewModel.signatureId.collectAsStateWithLifecycle()
+    val signatureId by viewModel.signatureId.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

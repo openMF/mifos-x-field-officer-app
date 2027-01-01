@@ -11,13 +11,11 @@ package kpt.feature.loan.profile
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -71,12 +69,11 @@ internal class LoanProfileViewModel(
 
     private val stream = repository.loanStream(loanId, viewModelScope)
 
-    val loan: StateFlow<ScreenState<LoanWithAssociations>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val loan: ScreenDataStream<LoanWithAssociations> = stream
 
     init {
         // Home's "Recently opened": record this visit once, when the record first loads.
-        loan.filterIsInstance<ScreenState.Content<LoanWithAssociations>>().take(1)
+        loan.state.filterIsInstance<ScreenState.Content<LoanWithAssociations>>().take(1)
             .onEach { content ->
                 val data = content.data
                 recents.record(
@@ -93,9 +90,8 @@ internal class LoanProfileViewModel(
     }
 
     /** The loan's status, derived from the same emission the detail renders. */
-    val status: StateFlow<ScreenState<LoanProfileStatus>> = stream.state
+    val status: ScreenDataStream<LoanProfileStatus> = stream
         .mapContent { loan, _ -> loan.status.toProfileStatus() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanProfileAction) {
         when (action) {

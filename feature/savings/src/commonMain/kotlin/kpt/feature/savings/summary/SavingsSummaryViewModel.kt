@@ -11,10 +11,7 @@ package kpt.feature.savings.summary
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.DateHelper
@@ -70,9 +67,8 @@ internal class SavingsSummaryViewModel(
 
     private val stream = repository.savingsAccountStream(accountType, accountId, viewModelScope)
 
-    val account: StateFlow<ScreenState<SavingsSummary>> = stream.state
+    val account: ScreenDataStream<SavingsSummary> = stream
         .mapContent { account, _ -> account.toSummary() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: SavingsSummaryAction) {
         when (action) {

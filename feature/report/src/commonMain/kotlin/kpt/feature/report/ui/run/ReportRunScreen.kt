@@ -88,7 +88,7 @@ internal fun ReportRunScreen(
     viewModel: ReportRunViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val parameters by viewModel.parameters.collectAsStateWithLifecycle()
+    val parameters by viewModel.parameters.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val options by viewModel.options.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 

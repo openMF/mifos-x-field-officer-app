@@ -12,16 +12,13 @@ package kpt.feature.loan.approval
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.loan.LoanCommandRepository
@@ -94,7 +91,7 @@ internal class LoanApprovalViewModel(
      * The screen seeds its editable fields from this on first Content — it does NOT re-seed on
      * every emission, or a refresh landing mid-edit would overwrite what the officer typed.
      */
-    val prefill: StateFlow<ScreenState<LoanApprovalPrefill>> = stream.state
+    val prefill: ScreenDataStream<LoanApprovalPrefill> = stream
         .mapContent { loan, _ ->
             LoanApprovalPrefill(
                 approvedAmount = loan.approvedPrincipal,
@@ -104,7 +101,6 @@ internal class LoanApprovalViewModel(
                     ?.takeIf { it.size >= DATE_PARTS },
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanApprovalAction) {
         when (action) {

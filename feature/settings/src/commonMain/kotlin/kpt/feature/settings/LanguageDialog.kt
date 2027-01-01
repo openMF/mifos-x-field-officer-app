@@ -46,7 +46,7 @@ import org.koin.compose.viewmodel.koinViewModel
 /** The language picker, wired to [SettingsViewModel]. */
 @Composable
 fun LanguageDialog(onDismiss: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
-    val settingsState by viewModel.settingsState.collectAsStateWithLifecycle()
+    val settingsState by viewModel.settingsState.state.collectAsStateWithLifecycle(ScreenState.Loading)
     LanguageDialog(
         onDismiss = onDismiss,
         settingsState = settingsState,

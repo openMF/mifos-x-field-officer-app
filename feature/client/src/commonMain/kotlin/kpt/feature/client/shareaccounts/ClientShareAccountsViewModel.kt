@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.emptyIfContent
@@ -66,12 +67,11 @@ internal class ClientShareAccountsViewModel(
     private val stream = repository.clientAccountsStream(state.clientId, viewModelScope)
 
     /** This client's share accounts, with the query applied. */
-    val accounts: StateFlow<ScreenState<List<ShareAccounts>>> = stream.state
+    val accounts: ScreenDataStream<List<ShareAccounts>> = stream
         .combineContent(stateFlow) { clientAccounts, ui, _ ->
             clientAccounts.shareAccounts.matching(ui.searchText)
         }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * How many share accounts the client has, before the query.

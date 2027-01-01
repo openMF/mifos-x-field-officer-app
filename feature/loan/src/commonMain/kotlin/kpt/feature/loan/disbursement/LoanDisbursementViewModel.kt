@@ -12,12 +12,10 @@ package kpt.feature.loan.disbursement
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -68,7 +66,7 @@ internal class LoanDisbursementViewModel(
     private val stream = repository.disburseTemplateStream(state.loanId, viewModelScope)
 
     /** Fineract's expected net disbursal amount and the tenant's payment types. */
-    val template: StateFlow<ScreenState<LoanDisbursementTemplate>> = stream.state
+    val template: ScreenDataStream<LoanDisbursementTemplate> = stream
         .mapContent { template, _ ->
             LoanDisbursementTemplate(
                 netDisbursalAmount = template.netDisbursalAmount,
@@ -82,7 +80,6 @@ internal class LoanDisbursementViewModel(
                 },
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanDisbursementAction) {
         when (action) {

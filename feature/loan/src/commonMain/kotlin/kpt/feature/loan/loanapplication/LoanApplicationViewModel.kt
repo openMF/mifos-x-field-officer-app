@@ -13,18 +13,17 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
+import kpt.core.base.store.screen.onFirstContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
 import kpt.core.base.store.submit.draft.SavedFormDraft
@@ -181,19 +180,15 @@ internal class LoanApplicationViewModel(
 
     private val productsStream = repository.loanProductsStream(viewModelScope)
 
-    /** CREATE warms every product's template once, when the product catalog first lands (see [products]). */
-    private var productTemplatesWarmed = false
-
     /** The tenant's loan products. Choosing one is what starts the form. */
-    val products: StateFlow<ScreenState<List<LoanProductOption>>> = productsStream.state
-        .onEach {
+    val products: ScreenDataStream<List<LoanProductOption>> = productsStream
+        .onFirstContent {
             // Warm every product's (client, product) template on the SAME stream the picker's list comes
-            // from, the moment the catalog lands — so picking a product is a cache hit, not a network
-            // wait. CREATE only (MODIFY loads just its one product); once per VM; fire-and-forget, so a
-            // warm failure just means the on-pick loadTemplate() fetches that product normally.
-            if (it is ScreenState.Content && !productTemplatesWarmed && state.mode != Mode.MODIFY) {
+            // from, the moment the catalog first lands — so picking a product is a cache hit, not a network
+            // wait. CREATE only (MODIFY loads just its one product); onFirstContent fires once; fire-and-forget,
+            // so a warm failure just means the on-pick loadTemplate() fetches that product normally.
+            if (state.mode != Mode.MODIFY) {
                 state.clientId.takeIf { c -> c > 0 }?.let { clientId ->
-                    productTemplatesWarmed = true
                     viewModelScope.launch { repository.prefetchProductTemplates(clientId) }
                 }
             }
@@ -216,7 +211,6 @@ internal class LoanApplicationViewModel(
             }
         }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanApplicationAction) {
         when (action) {

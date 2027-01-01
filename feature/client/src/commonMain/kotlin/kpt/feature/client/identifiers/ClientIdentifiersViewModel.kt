@@ -12,13 +12,10 @@ package kpt.feature.client.identifiers
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientCommandRepository
 import kpt.core.data.client.ClientRepository
@@ -77,8 +74,7 @@ internal class ClientIdentifiersViewModel(
      * The client's identity documents. `stateIn(… WhileSubscribed …)`, not an `init{}` hand-lift —
      * see `ClientListViewModel.screenState`.
      */
-    val identifiers: StateFlow<ScreenState<List<Identifier>>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val identifiers: ScreenDataStream<List<Identifier>> = stream
 
     override fun handleAction(action: ClientIdentifiersAction) {
         when (action) {

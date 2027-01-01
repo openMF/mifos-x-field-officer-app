@@ -95,7 +95,7 @@ internal fun ClientProfileScreen(
     viewModel: ClientProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val client by viewModel.client.collectAsStateWithLifecycle()
+    val client by viewModel.client.state.collectAsStateWithLifecycle(ScreenState.Loading)
     // The wired destination of each action row. FamilyMembers has none: the original's branch is an
     // empty `{}` and the row is not in the list.
     val actionHandlers = mapOf<ClientProfileActionItem, ((Int) -> Unit)?>(

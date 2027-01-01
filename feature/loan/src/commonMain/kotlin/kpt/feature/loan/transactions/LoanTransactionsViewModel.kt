@@ -11,10 +11,7 @@ package kpt.feature.loan.transactions
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -55,7 +52,7 @@ internal class LoanTransactionsViewModel(
 
     private val stream = repository.loanStream(loanId, viewModelScope)
 
-    val transactions: StateFlow<ScreenState<List<TransactionRow>>> = stream.state
+    val transactions: ScreenDataStream<List<TransactionRow>> = stream
         .mapContent { loan, _ ->
             val currencyCode = loan.currency?.code
             val maxDigits = loan.currency?.decimalPlaces
@@ -93,7 +90,6 @@ internal class LoanTransactionsViewModel(
         // checked `transactions.isEmpty()` in the screen and rendered its empty state there; this
         // moves the same decision to where the list is produced, so the screen has one branch.
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanTransactionsAction) {
         when (action) {

@@ -22,8 +22,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.dataOrNull
+import kpt.core.base.store.screen.onFirstContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.report.ReportRepository
 import kpt.core.model.objects.error.serverErrorMessage
@@ -58,8 +59,11 @@ internal class ReportRunViewModel(
 
     private val parametersStream = repository.reportParametersStream(state.reportName, viewModelScope)
 
-    val parameters: StateFlow<ScreenState<List<ReportParameter>>> = parametersStream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    /** The report's parameters, cached from the stream's first content for the sync reads in handleAction. */
+    private var latestParameters: List<ReportParameter>? = null
+
+    val parameters: ScreenDataStream<List<ReportParameter>> = parametersStream
+        .onFirstContent { latestParameters = it }
 
     /** Fetched option lists, by (parameter, parent values) — a pick must not re-fetch every list. */
     private val optionCache = mutableMapOf<Pair<String, Map<String, String>>, List<ReportOption>?>()
@@ -93,7 +97,7 @@ internal class ReportRunViewModel(
     override fun handleAction(action: ReportRunAction) {
         when (action) {
             is ReportRunAction.ValueChanged -> {
-                val params = parameters.value.dataOrNull.orEmpty()
+                val params = latestParameters.orEmpty()
                 // A child's value belonged to the PREVIOUS parent (an officer of the old office).
                 val children = params.filter { it.parentName == action.parameter }.map { it.name }.toSet()
                 mutableStateFlow.value = state.copy(
@@ -123,7 +127,7 @@ internal class ReportRunViewModel(
 
     private fun run() {
         if (state.isRunning) return
-        val params = parameters.value.dataOrNull ?: return
+        val params = latestParameters ?: return
         val values = params.associate { it.name to effectiveValue(it, state.values) }
         val missing = params
             .filter { it.displayType != ReportParameterType.HIDDEN && values[it.name].isNullOrBlank() && it.isRequired }

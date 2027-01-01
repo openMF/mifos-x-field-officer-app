@@ -88,7 +88,7 @@ internal fun ClientCollateralScreen(
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val offeredDraft by viewModel.offeredDraft.collectAsStateWithLifecycle()
-    val collaterals by viewModel.collaterals.collectAsStateWithLifecycle()
+    val collaterals by viewModel.collaterals.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

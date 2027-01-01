@@ -98,7 +98,7 @@ internal fun LoanApprovalScreen(
     viewModel: LoanApprovalViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val prefill by viewModel.prefill.collectAsStateWithLifecycle()
+    val prefill by viewModel.prefill.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

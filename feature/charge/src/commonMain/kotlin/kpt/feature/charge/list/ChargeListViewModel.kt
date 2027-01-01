@@ -12,12 +12,10 @@ package kpt.feature.charge.list
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
@@ -68,11 +66,10 @@ internal class ChargeListViewModel(
     /** Held, not collected inline — the pull gesture and the error's retry reach it. */
     private val stream = repository.chargesStream(resource, resourceId, viewModelScope)
 
-    val charges: StateFlow<ScreenState<List<ChargeUi>>> = stream.state
+    val charges: ScreenDataStream<List<ChargeUi>> = stream
         .mapContent { rows, _ -> rows.map { it.toUi() } }
         // An owner with no charges is EMPTY, not a list with no rows — one branch in the screen.
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: ChargeListAction) {
         when (action) {

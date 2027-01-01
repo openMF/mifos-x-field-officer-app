@@ -77,7 +77,7 @@ internal fun PathTrackingScreen(
     onNavigateBack: () -> Unit,
     viewModel: PathTrackingViewModel = koinViewModel(),
 ) {
-    val paths by viewModel.paths.collectAsStateWithLifecycle()
+    val paths by viewModel.paths.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val uriHandler = LocalUriHandler.current
     PathTrackingScreenContent(
         paths = paths,

@@ -40,9 +40,11 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.serialization.Serializable
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.base.store.screen.mapContent
+import kpt.core.base.store.screen.onFirstContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
 import kpt.core.base.store.submit.draft.SavedFormDraft
@@ -249,7 +251,10 @@ internal class CreateNewClientViewModel(
      * form back over the error. Office is mandatory on the payload, so it is a prerequisite here
      * rather than a race.
      */
-    val form: StateFlow<ScreenState<CreateClientForm>> = templateStream.state
+    /** The form template, cached from the stream's first content for the submit-time read below. */
+    private var latestForm: CreateClientForm? = null
+
+    val form: ScreenDataStream<CreateClientForm> = templateStream
         .mapContent { template, _ ->
             CreateClientForm(
                 genders = template.genderOptions.orEmpty().toOptions(sorted = false),
@@ -261,7 +266,8 @@ internal class CreateNewClientViewModel(
                     .map { ClientOption(id = it.id, label = it.name) }
                     .sortedBy { it.label },
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+        }
+        .onFirstContent { latestForm = it }
 
     /**
      * The address block's options, or `null` when the tenant has the address module off.
@@ -305,14 +311,13 @@ internal class CreateNewClientViewModel(
      * officer is pre-selected by [seedSignedInOfficer]. A staff row with no id cannot be sent, so it
      * is dropped.
      */
-    val staffOptions: StateFlow<ScreenState<List<ClientOption>>> = templateStream.state
+    val staffOptions: ScreenDataStream<List<ClientOption>> = templateStream
         .mapContent { template, _ ->
             template.staffOptions.orEmpty()
                 .filter { it.id > 0 }
                 .map { ClientOption(id = it.id, label = it.displayName) }
                 .sortedBy { it.label }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * Pre-select the signed-in officer's own office and staff — as the Mifos web Create Client form
@@ -526,7 +531,7 @@ internal class CreateNewClientViewModel(
     private fun submit() {
         // Needs the options to decide which fields the tenant actually offers — the original's own
         // `clientTemplate.genderOptions?.isNotEmpty() == true` guards, kept.
-        val formOptions = form.value.dataOrNull
+        val formOptions = latestForm
         if (state.isSubmitting || formOptions == null) return
 
         val hasAddressBlock = address.value != null

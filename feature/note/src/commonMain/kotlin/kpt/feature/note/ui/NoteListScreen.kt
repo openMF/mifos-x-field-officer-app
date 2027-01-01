@@ -69,7 +69,7 @@ internal fun NoteListScreen(
     modifier: Modifier = Modifier,
     viewModel: NoteListViewModel = koinViewModel(),
 ) {
-    val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val notes by viewModel.notes.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val ui by viewModel.stateFlow.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {

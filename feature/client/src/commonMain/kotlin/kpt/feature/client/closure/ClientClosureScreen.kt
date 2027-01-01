@@ -85,7 +85,7 @@ internal fun ClientClosureScreen(
     viewModel: ClientClosureViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val reasons by viewModel.reasons.collectAsStateWithLifecycle()
+    val reasons by viewModel.reasons.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

@@ -74,7 +74,7 @@ internal fun LoanTransactionsScreen(
     modifier: Modifier = Modifier,
     viewModel: LoanTransactionsViewModel = koinViewModel(),
 ) {
-    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val transactions by viewModel.transactions.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

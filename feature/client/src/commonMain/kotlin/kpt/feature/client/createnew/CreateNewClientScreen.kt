@@ -174,9 +174,9 @@ internal fun CreateNewClientScreen(
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val offeredDraft by viewModel.offeredDraft.collectAsStateWithLifecycle()
-    val form by viewModel.form.collectAsStateWithLifecycle()
+    val form by viewModel.form.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val address by viewModel.address.collectAsStateWithLifecycle()
-    val staffOptions by viewModel.staffOptions.collectAsStateWithLifecycle()
+    val staffOptions by viewModel.staffOptions.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

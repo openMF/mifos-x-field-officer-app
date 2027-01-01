@@ -25,14 +25,13 @@ import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.util.encodeToByteArray
 import io.github.vinceglb.filekit.dialogs.compose.util.toImageBitmap
 import io.github.vinceglb.filekit.dialogs.openFilePicker
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.mapContent
+import kpt.core.base.store.screen.onFirstContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.Constants
 import kpt.core.data.document.DocumentCommandRepository
@@ -90,9 +89,12 @@ internal class ClientSignatureViewModel(
      * Derived from the document list, so "is there a signature" and "which document is it" are one
      * answer rather than two fields that can disagree.
      */
-    val signatureId: StateFlow<ScreenState<Int?>> = stream.state
+    /** The existing signature's document id, cached from the stream's first content for the submit below. */
+    private var latestSignatureId: Int? = null
+
+    val signatureId: ScreenDataStream<Int?> = stream
         .mapContent { docs, _ -> docs.firstOrNull { it.name == SIGNATURE_NAME }?.id }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+        .onFirstContent { latestSignatureId = it }
 
     /** krop's cropper, held here because the crop is awaited across a suspend boundary. */
     val cropState: ImageCropper = imageCropper()
@@ -167,7 +169,7 @@ internal class ClientSignatureViewModel(
             extension = ImageFormat.PNG.name,
             description = SIGNATURE_DESCRIPTION,
         )
-        val existingId = (signatureId.value as? ScreenState.Content)?.data
+        val existingId = latestSignatureId
 
         val result = if (existingId == null) {
             commands.createDocument(Constants.CLIENTS, clientId, body)
