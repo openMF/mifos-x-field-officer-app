@@ -111,6 +111,9 @@ internal class LoanProfileViewModel(
             LoanProfileAction.OnAccountClick ->
                 sendEvent(LoanProfileEvent.OpenAccountDetails(loanId))
 
+            LoanProfileAction.OnRecoverGuaranteesClick ->
+                sendEvent(LoanProfileEvent.OpenRecoverGuarantees(loanId))
+
             // The STATUS comes from the screen, which holds the emission it rendered — the
             // original re-read `state.loanAccount` at tap time and silently did nothing if it was
             // null.
@@ -178,12 +181,14 @@ internal sealed interface LoanProfileEvent {
     data class OpenAction(val action: LoanPrimaryAction, val loanId: Int) : LoanProfileEvent
     data class OpenDetail(val item: LoanProfileActionItem, val loanId: Int) : LoanProfileEvent
     data class OpenAccountDetails(val loanId: Int) : LoanProfileEvent
+    data class OpenRecoverGuarantees(val loanId: Int) : LoanProfileEvent
 }
 
 internal sealed interface LoanProfileAction {
     data object NavigateBack : LoanProfileAction
     data object OnRetry : LoanProfileAction
     data object OnAccountClick : LoanProfileAction
+    data object OnRecoverGuaranteesClick : LoanProfileAction
     data class OnPrimaryActionClick(val status: LoanProfileStatus) : LoanProfileAction
     data class OnDetailItemClick(val item: LoanProfileActionItem) : LoanProfileAction
 }

@@ -31,6 +31,7 @@ import kpt.feature.loan.loanapplication.LoanApplicationScreen
 import kpt.feature.loan.profile.LoanPrimaryAction
 import kpt.feature.loan.profile.LoanProfileScreen
 import kpt.feature.loan.profile.components.LoanProfileActionItem
+import kpt.feature.loan.recoverguarantees.LoanRecoverGuaranteesScreen
 import kpt.feature.loan.repayment.LoanRepaymentScreen
 import kpt.feature.loan.rescheduleform.LoanRescheduleFormScreen
 import kpt.feature.loan.reschedules.LoanReschedulesScreen
@@ -150,6 +151,18 @@ fun NavController.navigateToLoanReschedules(loanId: Int) = navigate(LoanReschedu
 data class LoanRescheduleFormRoute(val loanId: Int)
 
 /**
+ * Recover unpaid balances from an active loan's guarantors.
+ *
+ * @property loanId the Fineract loan id
+ */
+@Serializable
+data class LoanRecoverGuaranteesRoute(val loanId: Int)
+
+/** Opens the recover-from-guarantor screen for loan [loanId]. */
+fun NavController.navigateToLoanRecoverGuarantees(loanId: Int) =
+    navigate(LoanRecoverGuaranteesRoute(loanId))
+
+/**
  * The loan-application LIFECYCLE wizard. Reached from the client's loan-accounts list "add account"
  * affordance. Create a NEW application for a client, or — with a [loanId] — modify a
  * Submitted-&-pending one. The modify/delete entry points are permission-gated GatedLinks on the
@@ -253,7 +266,15 @@ fun NavGraphBuilder.loanDestinations(navController: NavController, links: LoanLi
             },
             // The account-details screen is the rest of S4; the card is not clickable until then.
             onAccountDetails = null,
+            onRecoverGuarantees = navController::navigateToLoanRecoverGuarantees,
+            recoverGuaranteesAvailable = remember(access) {
+                access.isAllowed(FlowEntry(AppFeature.LOAN, UserAction.RECOVERGUARANTEES))
+            },
         )
+    }
+
+    composableWithPushTransitions<LoanRecoverGuaranteesRoute> {
+        LoanRecoverGuaranteesScreen(onBackPressed = navController::popBackStackSafely)
     }
 
     composableWithPushTransitions<LoanScheduleRoute> {

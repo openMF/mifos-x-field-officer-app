@@ -28,10 +28,10 @@ _Authored prose below this marker is preserved by the scaffolder._
 point is enough to put its host on the web relay allowlist. How the relay works and when to choose
 `direct`: [`core-base/network`](../core-base/network.md#web-cors--relay-by-default-direct-as-an-opt-in).
 
-<!-- api-docs:begin module=core/network sha=a805832ed16f4ca2d00e3c0333a0e19f019ac223 -->
+<!-- api-docs:begin module=core/network sha=36a5c73d686df4265a081e95c7b9b3fc26f822b2 -->
 ## API reference
 
-_Generated from `core/network` at tree `a805832ed16f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/network` at tree `36a5c73d686d` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/network/src/commonMain/kotlin/kpt/core/network/config/AppAccessPoints.kt`
@@ -1630,7 +1630,7 @@ data class GuarantorAccountTemplateDto(
 ```
 Server template for a guarantor account: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:222</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:227</code></summary>
 
 ```kotlin
             loanId: Int,
@@ -1682,7 +1682,7 @@ data class LoanDisburseRequestDto(
 ```
 Request body for a loan disburse.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:249</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:255</code></summary>
 
 ```kotlin
 
@@ -1724,7 +1724,7 @@ data class LoanDisburseTemplateDto(
 ```
 Server template for a loan disburse: the options its form offers.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:260</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:265</code></summary>
 
 ```kotlin
             request: AssignLoanOfficerRequestDto,
@@ -1745,7 +1745,7 @@ data class LoanOfficerOptionsTemplateDto(
 ```
 Server template for assigning a loan officer: the officers on offer.
 
-<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:254</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonTest/kotlin/kpt/core/data/loan/LoanCommandRepositoryTest.kt:259</code></summary>
 
 ```kotlin
             staffInSelectedOfficeOnly: Boolean,
@@ -1989,7 +1989,7 @@ data class LoansPayload(
 ```
 Created by nellyk on 2/20/2016.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:269</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/loan/impl/LoanCommandRepositoryImpl.kt:275</code></summary>
 
 ```kotlin
  * [withDatatables] is false for the schedule preview, which takes the loan terms only.

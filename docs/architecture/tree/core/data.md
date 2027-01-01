@@ -27,10 +27,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/data sha=6ee3375f600634c4eca4f1258140acd47b93c04f -->
+<!-- api-docs:begin module=core/data sha=a2e0027c63bb9ce431832612ee09dd97ccbe2268 -->
 ## API reference
 
-_Generated from `core/data` at tree `6ee3375f6006` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/data` at tree `a2e0027c63bb` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/access/AccessControl.kt`
@@ -1007,7 +1007,7 @@ internal class LoanApprovalViewModel(
 - `suspend fun createGroupLoanAccount(payload: GroupLoanPayload): MutationResult<Loan>` — Opens a group loan account.
 - `suspend fun calculateLoanSchedule(input: LoanApplicationInput): MutationResult<RepaymentSchedule>` — Preview the repayment schedule for an application that has NOT been submitted. Returns the schedule itself — the preview page renders it, so handing back an `HttpResponse` would make the one caller parse a body from a feature module.
 - `suspend fun createGuarantor(loanId: Int, request: GuarantorRequestDto): MutationResult<CreateGuarantorResponseDto>` — Adds a guarantor to a loan.
-- `suspend fun submitAccountTransfer(request: AccountTransferRequest): MutationResult<Unit>` — Move money between two accounts.
+- `suspend fun recoverLoanGuarantees(loanId: Int): MutationResult<Unit>` — Recovers unpaid balances from a loan's guarantors.
   _…more members; read the file._
 
 ### `core/data/src/commonMain/kotlin/kpt/core/data/loan/LoanDatatables.kt`

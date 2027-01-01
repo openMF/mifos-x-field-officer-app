@@ -221,4 +221,14 @@ class LoanProfileViewModelTest {
         assertEquals(LoanProfileActionItem.Details, loanProfileActionItems[1])
         assertEquals(LoanProfileActionItem.DeleteApplication, loanProfileActionItems.last())
     }
+
+    @Test
+    fun recoverGuaranteesTapEmitsOpenRecoverGuaranteesWithLoanId() = runTest(dispatcher) {
+        val vm = viewModel(loanId = 42)
+        vm.eventFlow.test {
+            vm.actionChannel.trySend(LoanProfileAction.OnRecoverGuaranteesClick)
+            assertEquals(LoanProfileEvent.OpenRecoverGuarantees(loanId = 42), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

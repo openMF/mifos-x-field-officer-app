@@ -234,3 +234,7 @@ deployment/fastlane/.listing_sync_state.json
 
 # Local Cloudflare emulation runtime (wrangler pages dev via deployment/_shared/scripts/web-local-serve.sh)
 /.wrangler/
+
+# Python bytecode cache
+__pycache__/
+*.pyc

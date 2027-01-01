@@ -2272,8 +2272,8 @@ internal val GENERATED_SCOPE: List<ScopeEntry> = listOf(
     ScopeEntry(
         AppFeature.LOAN,
         UserAction.RECOVERGUARANTEES,
-        ScopeStatus.PLANNED,
-        "MIFOSAC-697",
+        ScopeStatus.IMPLEMENTED,
+        "",
     ),
     ScopeEntry(
         AppFeature.LOAN,

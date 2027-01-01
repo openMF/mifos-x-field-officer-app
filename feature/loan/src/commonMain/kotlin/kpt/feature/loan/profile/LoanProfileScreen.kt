@@ -39,6 +39,7 @@ import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.ui.components.AppRowCard
+import kpt.core.ui.generated.resources.collateral
 import kpt.core.ui.util.TextUtil
 import kpt.feature.loan.generated.resources.Res
 import kpt.feature.loan.generated.resources.feature_loan_disburse_loan
@@ -53,6 +54,8 @@ import kpt.feature.loan.generated.resources.feature_loan_profile_status_active
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_overpaid
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_pending
 import kpt.feature.loan.generated.resources.feature_loan_profile_status_unknown
+import kpt.feature.loan.generated.resources.feature_loan_recover_guarantees
+import kpt.feature.loan.generated.resources.feature_loan_recover_guarantees_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_status_awaiting_disbursal
 import kpt.feature.loan.profile.components.LoanProfileActionItem
 import kpt.feature.loan.profile.components.loanProfileActionItems
@@ -60,6 +63,7 @@ import kpt.feature.loan.summary.LoanFinancialDetail
 import kpt.feature.loan.summary.toSummaryUi
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kpt.core.ui.generated.resources.Res as UiRes
 
 /**
  * Carried over from `6b66e8a43:feature/loan/loanAccountProfile/LoanAccountProfileScreen.kt` — the
@@ -91,8 +95,10 @@ internal fun LoanProfileScreen(
     onDetail: ((LoanProfileActionItem, Int) -> Unit)? = null,
     onPrimaryAction: ((LoanPrimaryAction, Int) -> Unit)? = null,
     onAccountDetails: ((Int) -> Unit)? = null,
+    onRecoverGuarantees: ((Int) -> Unit)? = null,
     availableDetails: List<LoanProfileActionItem> = emptyList(),
     availableActions: Set<LoanPrimaryAction> = emptySet(),
+    recoverGuaranteesAvailable: Boolean = false,
     viewModel: LoanProfileViewModel = koinViewModel(),
 ) {
     val loan by viewModel.loan.collectAsStateWithLifecycle()
@@ -104,6 +110,7 @@ internal fun LoanProfileScreen(
             is LoanProfileEvent.OpenDetail -> onDetail?.invoke(event.item, event.loanId)
             is LoanProfileEvent.OpenAction -> onPrimaryAction?.invoke(event.action, event.loanId)
             is LoanProfileEvent.OpenAccountDetails -> onAccountDetails?.invoke(event.loanId)
+            is LoanProfileEvent.OpenRecoverGuarantees -> onRecoverGuarantees?.invoke(event.loanId)
         }
     }
 
@@ -120,6 +127,7 @@ internal fun LoanProfileScreen(
             if (onPrimaryAction == null) emptySet() else availableActions
         },
         accountDetailsAvailable = onAccountDetails != null,
+        recoverGuaranteesAvailable = onRecoverGuarantees != null && recoverGuaranteesAvailable,
         modifier = modifier,
     )
 }
@@ -134,6 +142,7 @@ internal fun LoanProfileContent(
     availableDetails: List<LoanProfileActionItem> = emptyList(),
     availableActions: Set<LoanPrimaryAction> = emptySet(),
     accountDetailsAvailable: Boolean = false,
+    recoverGuaranteesAvailable: Boolean = false,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_loan_profile_account),
@@ -234,6 +243,25 @@ internal fun LoanProfileContent(
                     )
                 }
 
+                if (profileStatus == LoanProfileStatus.ACTIVE && recoverGuaranteesAvailable) {
+                    AppRowCard(
+                        title = stringResource(Res.string.feature_loan_recover_guarantees),
+                        imageVector = UiRes.drawable.collateral,
+                        leftValues = listOf(
+                            TextUtil(
+                                text = stringResource(Res.string.feature_loan_recover_guarantees_subtitle),
+                                style = AppTypography.bodySmall,
+                                color = KptTheme.colorScheme.secondary,
+                            ),
+                        ),
+                        rightValues = emptyList(),
+                        modifier = Modifier
+                            .testTag(LoanProfileTestTags.RECOVER_GUARANTEES)
+                            .clickable { onAction(LoanProfileAction.OnRecoverGuaranteesClick) }
+                            .padding(vertical = DesignToken.padding.medium),
+                    )
+                }
+
                 Spacer(Modifier.height(KptTheme.spacing.md))
             }
         }
@@ -314,6 +342,7 @@ internal object LoanProfileTestTags {
     const val CARD = "loanProfile:card"
     const val STATUS = "loanProfile:status"
     const val PRIMARY_ACTION = "loanProfile:primaryAction"
+    const val RECOVER_GUARANTEES = "loanProfile:recoverGuarantees"
     const val OUTSTANDING = "loanProfile:outstanding"
     const val OVERVIEW = "loanProfile:overview"
     const val TABLE = "loanProfile:table"

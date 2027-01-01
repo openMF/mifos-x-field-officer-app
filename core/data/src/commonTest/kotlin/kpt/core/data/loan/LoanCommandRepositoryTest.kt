@@ -216,6 +216,11 @@ class LoanCommandRepositoryTest {
             loanId: Int,
             request: GuarantorRequestDto,
         ): CreateGuarantorResponseDto = unused()
+
+        override suspend fun recoverLoanGuarantees(loanId: Int): GenericResponse {
+            sent += "recoverGuarantees:$loanId"
+            return GenericResponse()
+        }
         override suspend fun getGuarantorAccountTemplate(
             loanId: Int,
             clientId: Int,
@@ -393,10 +398,20 @@ class LoanCommandRepositoryTest {
         assertIs<MutationResult.Blocked>(offline.approveLoanApplication(1, approval))
         assertIs<MutationResult.Blocked>(offline.disburse(1, disbursement))
         assertIs<MutationResult.Blocked>(offline.submitPayment(1, LoanRepaymentRequest()))
+        assertIs<MutationResult.Blocked>(offline.recoverLoanGuarantees(1))
         assertIs<MutationResult.Blocked>(offline.closeLoanAsRescheduled(1, closeAsRescheduledRequest))
 
         assertEquals(emptyList(), sent)
         assertEquals(emptyMap(), loans.value)
+    }
+
+    @Test
+    fun recoverGuaranteesCallsEndpointAndReingestsLoan() = runTest {
+        val result = commands(isOnline = true).recoverLoanGuarantees(1)
+
+        assertIs<MutationResult.Applied<Unit>>(result)
+        assertEquals(listOf("recoverGuarantees:1"), sent)
+        assertEquals(5_000.0, loans.value[1]?.principal)
     }
 
     @Test
