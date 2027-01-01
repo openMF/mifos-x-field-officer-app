@@ -350,6 +350,17 @@ class LoanDisbursementViewModelTest {
     }
 
     @Test
+    fun confirmingSuccessNavigatesToTheLoanSummary() = runTest(dispatcher) {
+        val vm = viewModel(loanId = 42)
+        vm.eventFlow.test {
+            vm.actionChannel.trySend(LoanDisbursementAction.OnDisbursed)
+            testScheduler.advanceUntilIdle()
+            assertEquals(LoanDisbursementEvent.NavigateToSummary(42), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun retryReachesTheRead() = runTest(dispatcher) {
         val repository = FakeLoanRepository(disburseTemplate = templateState)
         val vm = viewModel(repository = repository)

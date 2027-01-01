@@ -87,6 +87,7 @@ internal class LoanDisbursementViewModel(
     override fun handleAction(action: LoanDisbursementAction) {
         when (action) {
             LoanDisbursementAction.NavigateBack -> sendEvent(LoanDisbursementEvent.NavigateBack)
+            LoanDisbursementAction.OnDisbursed -> sendEvent(LoanDisbursementEvent.NavigateToSummary(state.loanId))
             LoanDisbursementAction.OnRetry -> stream.retry()
 
             is LoanDisbursementAction.UpdateAmount ->
@@ -230,10 +231,12 @@ internal data class LoanDisbursementState(
 
 internal sealed interface LoanDisbursementEvent {
     data object NavigateBack : LoanDisbursementEvent
+    data class NavigateToSummary(val loanId: Int) : LoanDisbursementEvent
 }
 
 internal sealed interface LoanDisbursementAction {
     data object NavigateBack : LoanDisbursementAction
+    data object OnDisbursed : LoanDisbursementAction
     data object OnRetry : LoanDisbursementAction
     data object OnSubmit : LoanDisbursementAction
     data object CloseDialog : LoanDisbursementAction

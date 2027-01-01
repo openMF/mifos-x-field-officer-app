@@ -94,6 +94,7 @@ import kotlin.time.ExperimentalTime
 @Composable
 internal fun LoanDisbursementScreen(
     onBackPressed: () -> Unit,
+    onDisbursed: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoanDisbursementViewModel = koinViewModel(),
 ) {
@@ -103,6 +104,7 @@ internal fun LoanDisbursementScreen(
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {
             LoanDisbursementEvent.NavigateBack -> onBackPressed()
+            is LoanDisbursementEvent.NavigateToSummary -> onDisbursed(event.loanId)
         }
     }
 
@@ -155,7 +157,7 @@ internal fun LoanDisbursementContent(
             onConfirm = {
                 onAction(
                     if (dialog.status == ResultStatus.SUCCESS) {
-                        LoanDisbursementAction.NavigateBack
+                        LoanDisbursementAction.OnDisbursed
                     } else {
                         // Dismiss on failure, so the officer can correct the date Fineract
                         // objected to without re-entering the amount and note.

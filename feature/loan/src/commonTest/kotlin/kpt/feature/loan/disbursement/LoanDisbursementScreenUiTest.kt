@@ -15,11 +15,13 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.designsystem.theme.KptTheme
 import kpt.core.ui.components.ResultStatus
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class LoanDisbursementScreenUiTest {
@@ -106,6 +108,26 @@ class LoanDisbursementScreenUiTest {
         // snackbar plus a navigation from the composition body on success.
         onNodeWithTag(LoanDisbursementTestTags.STATUS_DIALOG).assertIsDisplayed()
         onNodeWithText("disbursement date cannot be before the approval date").assertIsDisplayed()
+    }
+
+    @Test
+    fun confirmingSuccessDispatchesOnDisbursed() = runComposeUiTest {
+        val actions = mutableListOf<LoanDisbursementAction>()
+        setContent {
+            KptTheme {
+                LoanDisbursementContent(
+                    state = filled().copy(
+                        dialogState = LoanDisbursementState.DialogState.ShowStatusDialog(
+                            status = ResultStatus.SUCCESS,
+                        ),
+                    ),
+                    template = template,
+                    onAction = actions::add,
+                )
+            }
+        }
+        onNodeWithText("Continue").performClick()
+        assertEquals(listOf<LoanDisbursementAction>(LoanDisbursementAction.OnDisbursed), actions)
     }
 
     @Test
