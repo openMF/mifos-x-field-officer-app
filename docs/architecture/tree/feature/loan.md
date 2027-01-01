@@ -40,10 +40,10 @@ the forms are cached with the template.
   be posted after creation.
 * The inputs are drawn by `DatatableFormFields` in `core/ui`. Datatable input is part of the draft.
 
-<!-- api-docs:begin module=feature/loan sha=a4257783f65d0e6ae82a46b70f00dd87d99109dd -->
+<!-- api-docs:begin module=feature/loan sha=4ba0560907e18b60af7da9b5986b5a96182d6a84 -->
 ## API reference
 
-_Generated from `feature/loan` at tree `a4257783f65d` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/loan` at tree `4ba0560907e1` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
