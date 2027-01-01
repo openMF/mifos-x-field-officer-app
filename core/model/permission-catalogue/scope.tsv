@@ -255,7 +255,6 @@ LOAN	CHARGEBACK	not-in-app	accounting / back-office loan operation
 LOAN	CHARGEOFF	backlog	
 LOAN	CHARGEREFUND	not-in-app	accounting / back-office loan operation
 LOAN	CLOSE	planned	MIFOSAC-693 · PR #2670
-LOAN	CLOSEASRESCHEDULED	planned	MIFOSAC-696
 LOAN	CONTRACT_TERMINATION	planned	MIFOSAC-699
 LOAN	CONTRACT_TERMINATION_UNDO	backlog	
 LOAN	CREATESCHEDULEEXCEPTIONS	not-in-app	accounting / back-office loan operation

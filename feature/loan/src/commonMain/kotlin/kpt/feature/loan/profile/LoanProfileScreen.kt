@@ -39,8 +39,11 @@ import kpt.core.designsystem.theme.AppTypography
 import kpt.core.designsystem.theme.DesignToken
 import kpt.core.model.objects.account.loan.loanWithAssociations.LoanWithAssociations
 import kpt.core.ui.components.AppRowCard
+import kpt.core.ui.generated.resources.autorenew
 import kpt.core.ui.util.TextUtil
 import kpt.feature.loan.generated.resources.Res
+import kpt.feature.loan.generated.resources.feature_loan_close_as_rescheduled
+import kpt.feature.loan.generated.resources.feature_loan_close_as_rescheduled_subtitle
 import kpt.feature.loan.generated.resources.feature_loan_disburse_loan
 import kpt.feature.loan.generated.resources.feature_loan_profile_account
 import kpt.feature.loan.generated.resources.feature_loan_profile_action_approve
@@ -60,6 +63,7 @@ import kpt.feature.loan.summary.LoanFinancialDetail
 import kpt.feature.loan.summary.toSummaryUi
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kpt.core.ui.generated.resources.Res as UiRes
 
 /**
  * Carried over from `6b66e8a43:feature/loan/loanAccountProfile/LoanAccountProfileScreen.kt` — the
@@ -91,8 +95,10 @@ internal fun LoanProfileScreen(
     onDetail: ((LoanProfileActionItem, Int) -> Unit)? = null,
     onPrimaryAction: ((LoanPrimaryAction, Int) -> Unit)? = null,
     onAccountDetails: ((Int) -> Unit)? = null,
+    onCloseAsRescheduled: ((Int) -> Unit)? = null,
     availableDetails: List<LoanProfileActionItem> = emptyList(),
     availableActions: Set<LoanPrimaryAction> = emptySet(),
+    closeAsRescheduledAvailable: Boolean = false,
     viewModel: LoanProfileViewModel = koinViewModel(),
 ) {
     val loan by viewModel.loan.collectAsStateWithLifecycle()
@@ -104,6 +110,7 @@ internal fun LoanProfileScreen(
             is LoanProfileEvent.OpenDetail -> onDetail?.invoke(event.item, event.loanId)
             is LoanProfileEvent.OpenAction -> onPrimaryAction?.invoke(event.action, event.loanId)
             is LoanProfileEvent.OpenAccountDetails -> onAccountDetails?.invoke(event.loanId)
+            is LoanProfileEvent.OpenCloseAsRescheduled -> onCloseAsRescheduled?.invoke(event.loanId)
         }
     }
 
@@ -120,6 +127,7 @@ internal fun LoanProfileScreen(
             if (onPrimaryAction == null) emptySet() else availableActions
         },
         accountDetailsAvailable = onAccountDetails != null,
+        closeAsRescheduledAvailable = onCloseAsRescheduled != null && closeAsRescheduledAvailable,
         modifier = modifier,
     )
 }
@@ -134,6 +142,7 @@ internal fun LoanProfileContent(
     availableDetails: List<LoanProfileActionItem> = emptyList(),
     availableActions: Set<LoanPrimaryAction> = emptySet(),
     accountDetailsAvailable: Boolean = false,
+    closeAsRescheduledAvailable: Boolean = false,
 ) {
     AppScaffold(
         title = stringResource(Res.string.feature_loan_profile_account),
@@ -234,6 +243,28 @@ internal fun LoanProfileContent(
                     )
                 }
 
+                if (profileStatus == LoanProfileStatus.ACTIVE &&
+                    account.chargedOff != true &&
+                    closeAsRescheduledAvailable
+                ) {
+                    AppRowCard(
+                        title = stringResource(Res.string.feature_loan_close_as_rescheduled),
+                        imageVector = UiRes.drawable.autorenew,
+                        leftValues = listOf(
+                            TextUtil(
+                                text = stringResource(Res.string.feature_loan_close_as_rescheduled_subtitle),
+                                style = AppTypography.bodySmall,
+                                color = KptTheme.colorScheme.secondary,
+                            ),
+                        ),
+                        rightValues = emptyList(),
+                        modifier = Modifier
+                            .testTag(LoanProfileTestTags.CLOSE_AS_RESCHEDULED)
+                            .clickable { onAction(LoanProfileAction.OnCloseAsRescheduledClick) }
+                            .padding(vertical = DesignToken.padding.medium),
+                    )
+                }
+
                 Spacer(Modifier.height(KptTheme.spacing.md))
             }
         }
@@ -317,4 +348,5 @@ internal object LoanProfileTestTags {
     const val OUTSTANDING = "loanProfile:outstanding"
     const val OVERVIEW = "loanProfile:overview"
     const val TABLE = "loanProfile:table"
+    const val CLOSE_AS_RESCHEDULED = "loanProfile:closeAsRescheduled"
 }
