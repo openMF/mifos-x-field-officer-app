@@ -178,7 +178,7 @@ class DataTableRowsTest {
         val vm = viewModel()
         rowsState.value = ScreenState.Content(json("""[{"id":1,"Notes":"a"},{"id":2,"Notes":"b"}]"""))
 
-        vm.rows.test {
+        vm.rows.state.test {
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
             val content = assertIs<ScreenState.Content<List<DataTableRow>>>(item)
@@ -194,7 +194,7 @@ class DataTableRowsTest {
         // The stream reports "no rows" as an empty Content (no `isEmpty` predicate); the ViewModel's
         // `emptyIfContent` turns it into Empty. With the predicate the deleted row stayed on screen.
         val vm = viewModel()
-        vm.rows.test {
+        vm.rows.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             rowsState.value = ScreenState.Content(json("""[{"id":3,"Notes":"a"}]"""))
             assertIs<ScreenState.Content<List<DataTableRow>>>(awaitItem())

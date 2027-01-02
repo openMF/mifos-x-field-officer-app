@@ -72,7 +72,7 @@ class ChargeListViewModelTest {
         )
         val vm = viewModel(repository = repository)
 
-        vm.charges.test {
+        vm.charges.state.test {
             val first = awaitItem()
             val row = ((if (first is ScreenState.Loading) awaitItem() else first) as ScreenState.Content).data.single()
             assertEquals(5, row.id)
@@ -86,7 +86,7 @@ class ChargeListViewModelTest {
     @Test
     fun anOwnerWithNoChargesIsEmpty() = runTest(dispatcher) {
         val vm = viewModel(repository = FakeChargeRepository(ScreenState.Content(emptyList())))
-        vm.charges.test {
+        vm.charges.state.test {
             var state = awaitItem()
             if (state is ScreenState.Loading) state = awaitItem()
             assertEquals(ScreenState.Empty, state)

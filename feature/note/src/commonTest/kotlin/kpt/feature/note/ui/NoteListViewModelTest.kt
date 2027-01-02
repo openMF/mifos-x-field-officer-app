@@ -88,7 +88,7 @@ class NoteListViewModelTest {
         repository.state.value = ScreenState.Content(listOf(note(1, "first"), note(2, "second")))
         runCurrent()
 
-        vm.notes.test {
+        vm.notes.state.test {
             val content = assertIs<ScreenState.Content<List<Note>>>(expectMostRecentItem())
             assertEquals(2, content.data.size)
             cancelAndIgnoreRemainingEvents()
@@ -105,7 +105,7 @@ class NoteListViewModelTest {
         repository.emit()
         runCurrent()
 
-        vm.notes.test {
+        vm.notes.state.test {
             val content = assertIs<ScreenState.Content<List<Note>>>(expectMostRecentItem())
             assertTrue(content.data.isEmpty())
             cancelAndIgnoreRemainingEvents()
@@ -170,7 +170,7 @@ class NoteListViewModelTest {
         // good content with an error screen because an unrelated mutation failed.
         assertEquals(NoteWriteError.Offline, vm.stateFlow.value.writeError)
         // …and the notes are STILL THERE. That is the half the regression is about.
-        vm.notes.test {
+        vm.notes.state.test {
             val content = assertIs<ScreenState.Content<List<Note>>>(expectMostRecentItem())
             assertEquals(1, content.data.size)
             cancelAndIgnoreRemainingEvents()

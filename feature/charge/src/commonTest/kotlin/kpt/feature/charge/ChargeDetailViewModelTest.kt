@@ -55,7 +55,7 @@ class ChargeDetailViewModelTest {
         val repository = FakeChargeRepository(ScreenState.Content(rows))
         val vm = viewModel(repository)
 
-        vm.charge.test {
+        vm.charge.state.test {
             val charge = assertIs<ScreenState.Content<kpt.feature.charge.ui.ChargeUi>>(settled()).data
             assertEquals("Fee", charge.name)
             assertEquals(true, charge.penalty)
@@ -69,7 +69,7 @@ class ChargeDetailViewModelTest {
         val repository = FakeChargeRepository(ScreenState.Content(rows))
         val vm = viewModel(repository)
 
-        vm.charge.test {
+        vm.charge.state.test {
             settled()
             // Deleted from the list screen: the same table, so the detail follows.
             repository.charges.value = ScreenState.Content(rows.filterNot { it.id == 5 })
