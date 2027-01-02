@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.designsystem.layout.currentWindowWidth
+import kpt.core.base.store.freshness.FreshnessSignal
+import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.model.recent.RecentRecord
 import kpt.core.model.search.SearchScope
@@ -57,7 +60,15 @@ fun SearchScreen(
     preselect: SearchType? = null,
     viewModel: SearchViewModel = koinViewModel { parametersOf(SearchScope.Everything) },
 ) {
-    val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+    val base by viewModel.stateFlow.collectAsStateWithLifecycle()
+    // The results stream is exposed, not copied into the ViewModel's state (vm-stream-idiom); the
+    // screen resolves it with the freshness error into the rows + server state it renders.
+    val found by viewModel.results.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val fresh by viewModel.results.freshness.collectAsStateWithLifecycle(FreshnessSignal.initial())
+    // Fold each emission onto the last rendered state so a failure keeps the rows already on screen.
+    val state by produceState(base, base, found, fresh) {
+        value = viewModel.foldResults(value, base, found, fresh.lastError)
+    }
     // An action opened Search for one kind (e.g. a client to add a note to) — select that chip so the
     // results are already narrowed. The officer can still tap "All" or another chip to widen it.
     LaunchedEffect(preselect) {
