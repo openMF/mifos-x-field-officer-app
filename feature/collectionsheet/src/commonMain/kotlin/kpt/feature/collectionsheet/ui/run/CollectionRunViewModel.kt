@@ -83,6 +83,8 @@ class CollectionRunViewModel(
         load()
         // Days late per loan, from each active loan's oldest unpaid installment — only for users who may read loans.
         if (access.canView(AppFeature.LOAN)) {
+            // stream-seed: reference data (days-late + amount-steps per loan) enriching the editable run's
+            // display — not the screen's primary read, which the run form owns as editable state.
             dashboard.loansStream(DashboardRepository.STATUS_ACTIVE, viewModelScope).state
                 .onEach { s ->
                     val loans = (s as? ScreenState.Content)?.data ?: return@onEach
@@ -98,17 +100,20 @@ class CollectionRunViewModel(
             RunKind.INDIVIDUAL -> sheets.individualCollectionSheetStream(
                 CollectScope(r.officeId, r.staffId, r.date).request(),
                 viewModelScope,
-            ).state.onEach { s ->
-                updateState {
-                    copy(
-                        sheet = when (s) {
-                            is ScreenState.Content -> ScreenState.Content(s.data.toRunSheet(), s.fetchedAt)
-                            ScreenState.Empty -> ScreenState.Content(IndividualCollectionSheet().toRunSheet())
-                            else -> s.withoutData()
-                        },
-                    )
-                }
-            }.launchIn(viewModelScope)
+            )
+                // stream-seed: the sheet loads once to seed the editable run; the officer then edits
+                // attendance + repayments on this working copy, so it lives in the form's state, not the stream.
+                .state.onEach { s ->
+                    updateState {
+                        copy(
+                            sheet = when (s) {
+                                is ScreenState.Content -> ScreenState.Content(s.data.toRunSheet(), s.fetchedAt)
+                                ScreenState.Empty -> ScreenState.Content(IndividualCollectionSheet().toRunSheet())
+                                else -> s.withoutData()
+                            },
+                        )
+                    }
+                }.launchIn(viewModelScope)
             RunKind.CENTRE, RunKind.GROUP -> viewModelScope.launch {
                 val request = CollectionSheetRequestPayload(
                     calendarId = r.calendarId,
@@ -237,6 +242,8 @@ class CollectionRunViewModel(
             uniqueKey = draft.uniqueKey,
         ).also { created ->
             handler = created
+            // stream-seed: this is the DraftSubmitHandler's submit-progress state (the write side), not a
+            // read ScreenDataStream — collected to drive `saving`/outcome, the standard SubmitHandler wiring.
             created.state.onEach { s -> onSubmitState(s) }.launchIn(viewModelScope)
         }
         h.submit(draft) { commands.submitRun(it) }
