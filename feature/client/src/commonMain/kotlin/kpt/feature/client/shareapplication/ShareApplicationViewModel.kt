@@ -12,15 +12,13 @@ package kpt.feature.client.shareapplication
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
 import kpt.core.base.store.submit.draft.SavedFormDraft
@@ -116,9 +114,8 @@ internal class ShareApplicationViewModel(
      * with two separate methods (`loadShareTemplate` / `loadShareTemplateFromProduct`) that
      * duplicated their success handling.
      */
-    val template: StateFlow<ScreenState<ShareTemplate>> =
-        repository.shareTemplateStream(state.clientId, null, viewModelScope).state
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val template: ScreenDataStream<ShareTemplate> =
+        repository.shareTemplateStream(state.clientId, null, viewModelScope)
 
     override fun handleAction(action: ShareApplicationAction) {
         when (action) {
@@ -269,7 +266,6 @@ internal class ShareApplicationViewModel(
         /** Fineract's locale for this payload, as the original sent it. */
         const val LOCALE = "en"
 
-        private const val STATE_TIMEOUT_MS = 5_000L
         private const val TAG = "ShareApplication"
     }
 }

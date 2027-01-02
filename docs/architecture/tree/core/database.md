@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATABASE.md`
-> **Measured:** 186 Kotlin files, 16 test files
+> **Measured:** 229 Kotlin files, 17 test files
 
 ## Codegen contracts owned here
 
@@ -16,7 +16,7 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 ## Principal types
 
-`ActualDisbursementDateEntity`, `AddressConfiguration`, `AddressTemplate`, `ApiResponseCacheDao`, `ApiResponseCacheEntity`, `CenterAccounts`, `CenterDao`, `CenterDateEntity`, `CenterDetail`, `CenterDetailEntity`, `CenterEntity`, `CenterPayloadEntity`, `CenterTypeConverters`, `CenterWithAssociations`  …and 146 more
+`AccountDao`, `AccountEntity`, `ActualDisbursementDateEntity`, `AddressConfiguration`, `AddressTemplate`, `ApiResponseCacheDao`, `ApiResponseCacheEntity`, `BalanceSnapshotDao`, `BalanceSnapshotEntity`, `BudgetDao`, `BudgetEntity`, `CategorySpendRow`, `CenterAccounts`, `CenterDao`  …and 189 more
 
 <!-- scaffold:end -->
 
@@ -24,10 +24,10 @@ Declared in [`../../CONTRACT.yaml`](../../CONTRACT.yaml); that file is the machi
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/database sha=efa755e715c5f0651c4dbef4c74afa8d128d4cbf -->
+<!-- api-docs:begin module=core/database sha=eb851b8c23cf0ccfc6675a481a08b10364dcbb0c -->
 ## API reference
 
-_Generated from `core/database` at tree `efa755e715c5` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/database` at tree `eb851b8c23cf` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/cache/dao/ApiResponseCacheDao.kt`
@@ -1447,6 +1447,111 @@ Room row for one entity-datatable check, cached so a loan can be started offline
 
 </details>
 
+### `core/database/src/commonMain/kotlin/kpt/core/database/debts/converter/DebtTypeConverters.kt`
+
+```kotlin
+class DebtTypeConverters
+```
+Room 3 `ColumnTypeConverter`s for the debts tables (F4). `DebtKind` persists as its enum `name` (TEXT). Adding an enum entry is forward-compatible; a rename needs a data migration.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/debts/dao/DebtDao.kt`
+
+```kotlin
+interface DebtDao
+```
+Room DAO for debts (F4). Reactive list + single reads; upsert + delete writes.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/debts/impl/DebtRepositoryImpl.kt:51</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.DebtPaymentsMutable)
+    private val paymentsWriteStore: MutableStore<String, DebtPayment>,
+    private val debtDao: DebtDao,
+    private val paymentDao: DebtPaymentDao,
+    private val accountRepository: AccountRepository,
+) : DebtRepository {
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<DebtEntity>>` — All debts, newest first (the list reorders by strategy in-domain).
+- `fun observeById(id: String): Flow<DebtEntity?>` — One debt by id, reactive; null when absent/deleted.
+- `suspend fun getById(id: String): DebtEntity?` — One debt by id, one-shot (form hydrate + payment balance read).
+- `fun observeTotalOwed(): Flow<Double>` — Total owed across all debts (the list hero).
+- `suspend fun upsert(debt: DebtEntity)` — Insert or replace a debt.
+- `suspend fun deleteById(id: String)` — Delete a debt by id.
+- `suspend fun clear()` — Wipe all debts (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/debts/dao/DebtPaymentDao.kt`
+
+```kotlin
+interface DebtPaymentDao
+```
+Room DAO for debt payments (F4). Per-debt history + append-only inserts.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/debts/impl/DebtRepositoryImpl.kt:52</code></summary>
+
+```kotlin
+    private val paymentsWriteStore: MutableStore<String, DebtPayment>,
+    private val debtDao: DebtDao,
+    private val paymentDao: DebtPaymentDao,
+    private val accountRepository: AccountRepository,
+) : DebtRepository {
+
+    override fun debts(scope: CoroutineScope): ScreenDataStream<List<Debt>> = debtsStore.asScreenStream(
+```
+
+</details>
+
+- `fun observeForDebt(debtId: String): Flow<List<DebtPaymentEntity>>` — Payments for one debt, newest first.
+- `fun observeAll(): Flow<List<DebtPaymentEntity>>` — All payments, newest first (for the write store's reader contract).
+- `suspend fun insert(payment: DebtPaymentEntity)` — Insert a payment.
+- `suspend fun deleteForDebt(debtId: String)` — Delete all payments for a debt (when the debt is deleted).
+- `suspend fun clearAccountLink(accountId: String)` — Null out a deleted account's link on payments (keeps history, drops the seam).
+- `suspend fun clear()` — Wipe all payments (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/debts/entity/DebtEntity.kt`
+
+```kotlin
+data class DebtEntity(
+```
+Persistent row for a debt (F4). Stored locally only. Mirrors `kpt.core.model.debts.Debt`; mapping lives in `core/store/debts/`. `kind` uses the `kpt.core.database.debts.converter.DebtTypeConverters`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/debts/dao/DebtDao.kt:25</code></summary>
+
+```kotlin
+    /** All debts, newest first (the list reorders by strategy in-domain). */
+    @Query("SELECT * FROM money_debts ORDER BY createdAtMs DESC")
+    fun observeAll(): Flow<List<DebtEntity>>
+
+    /** One debt by id, reactive; null when absent/deleted. */
+    @Query("SELECT * FROM money_debts WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<DebtEntity?>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/debts/entity/DebtPaymentEntity.kt`
+
+```kotlin
+data class DebtPaymentEntity(
+```
+Persistent row for one payment toward a debt (F4). Stored locally only. Mirrors `kpt.core.model.debts.DebtPayment`. The `debtId` index keeps the per-debt history read fast.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/debts/dao/DebtPaymentDao.kt:25</code></summary>
+
+```kotlin
+    /** Payments for one debt, newest first. */
+    @Query("SELECT * FROM money_debt_payments WHERE debtId = :debtId ORDER BY paidAtMs DESC")
+    fun observeForDebt(debtId: String): Flow<List<DebtPaymentEntity>>
+
+    /** All payments, newest first (for the write store's reader contract). */
+    @Query("SELECT * FROM money_debt_payments ORDER BY paidAtMs DESC")
+    fun observeAll(): Flow<List<DebtPaymentEntity>>
+```
+
+</details>
+
 ### `core/database/src/commonMain/kotlin/kpt/core/database/di/DatabaseModule.kt`
 
 ```kotlin
@@ -1454,7 +1559,7 @@ val DatabaseModule = module
 ```
 Koin module that provides the `AppDatabase` instance and the framework-infra DAO singletons.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:39</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:41</code></summary>
 
 ```kotlin
  */
@@ -1597,6 +1702,105 @@ Maps the stored row to its domain model.
 fun Document.toEntity(parentEntityType: String, parentEntityId: Int): DocumentEntity = DocumentEntity(
 ```
 `parentEntityType` / `parentEntityId` come from the REQUEST, not the response — Fineract's document payload does not echo the owner back, and they are the index this table is read by.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/goals/dao/GoalContributionDao.kt`
+
+```kotlin
+interface GoalContributionDao
+```
+Room DAO for goal contributions (F3). The per-goal history + the summed-saved projections are reactive so the goals list, detail progress and total-saved hero all stay live as contributions land.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/goals/impl/GoalRepositoryImpl.kt:52</code></summary>
+
+```kotlin
+    private val contributionsWriteStore: MutableStore<String, GoalContribution>,
+    private val goalDao: GoalDao,
+    private val contributionDao: GoalContributionDao,
+    private val accountRepository: AccountRepository,
+) : GoalRepository {
+
+    override fun goals(scope: CoroutineScope): ScreenDataStream<List<Goal>> = goalsStore.asScreenStream(
+```
+
+</details>
+
+- `fun observeForGoal(goalId: String): Flow<List<GoalContributionEntity>>` — Contributions for one goal, newest first.
+- `fun observeAll(): Flow<List<GoalContributionEntity>>` — All contributions, newest first (used to fold per-goal saved totals for the list).
+- `fun observeSavedForGoal(goalId: String): Flow<Double>` — Summed saved for one goal (0 when none).
+- `fun observeTotalSaved(): Flow<Double>` — Summed saved across every goal (the total-saved hero).
+- `suspend fun insert(contribution: GoalContributionEntity)` — Insert a contribution.
+- `suspend fun deleteForGoal(goalId: String)` — Delete all contributions for a goal (when the goal is deleted).
+- `suspend fun clearAccountLink(accountId: String)` — Null out a deleted account's link on contributions (keeps history, drops the seam).
+- `suspend fun clear()` — Wipe all contributions (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/goals/dao/GoalDao.kt`
+
+```kotlin
+interface GoalDao
+```
+Room DAO for savings goals (F3). Reactive reads back the goals list + a single goal; writes are upsert + delete. The reactive queries feed the Store5 OFFLINE_LOCAL_ONLY `GoalsStore`.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/goals/impl/GoalRepositoryImpl.kt:51</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.GoalContributionsMutable)
+    private val contributionsWriteStore: MutableStore<String, GoalContribution>,
+    private val goalDao: GoalDao,
+    private val contributionDao: GoalContributionDao,
+    private val accountRepository: AccountRepository,
+) : GoalRepository {
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<GoalEntity>>` — All goals, newest first.
+- `fun observeById(id: String): Flow<GoalEntity?>` — One goal by id, reactive; null when absent (deleted).
+- `suspend fun getById(id: String): GoalEntity?` — One goal by id, one-shot (form hydrate).
+- `suspend fun upsert(goal: GoalEntity)` — Insert or replace a goal.
+- `suspend fun deleteById(id: String)` — Delete a goal by id.
+- `suspend fun clear()` — Wipe all goals (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/goals/entity/GoalContributionEntity.kt`
+
+```kotlin
+data class GoalContributionEntity(
+```
+Persistent row for one contribution toward a goal (F3). Stored locally only. Mirrors `kpt.core.model.goals.GoalContribution`. The `goalId` index keeps the per-goal sum + history reads fast.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/goals/dao/GoalContributionDao.kt:29</code></summary>
+
+```kotlin
+    /** Contributions for one goal, newest first. */
+    @Query("SELECT * FROM money_goal_contributions WHERE goalId = :goalId ORDER BY contributedAtMs DESC")
+    fun observeForGoal(goalId: String): Flow<List<GoalContributionEntity>>
+
+    /** All contributions, newest first (used to fold per-goal saved totals for the list). */
+    @Query("SELECT * FROM money_goal_contributions ORDER BY contributedAtMs DESC")
+    fun observeAll(): Flow<List<GoalContributionEntity>>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/goals/entity/GoalEntity.kt`
+
+```kotlin
+data class GoalEntity(
+```
+Persistent row for a savings goal (F3). Stored locally only. Mirrors `kpt.core.model.goals.Goal`; mapping lives in `core/store/goals/`. All primitives — no converter.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/goals/dao/GoalDao.kt:28</code></summary>
+
+```kotlin
+    /** All goals, newest first. */
+    @Query("SELECT * FROM money_goals ORDER BY createdAtMs DESC")
+    fun observeAll(): Flow<List<GoalEntity>>
+
+    /** One goal by id, reactive; null when absent (deleted). */
+    @Query("SELECT * FROM money_goals WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<GoalEntity?>
+```
+
+</details>
 
 ### `core/database/src/commonMain/kotlin/kpt/core/database/group/converter/GroupTypeConverters.kt`
 
@@ -1769,6 +1973,416 @@ Created by ishankhanna on 29/06/14.
 
     override fun groupWithMembersStream(groupId: Int, scope: CoroutineScope): ScreenDataStream<GroupWithAssociations> =
         screenDataStreamForTesting(membersState)
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/converter/HouseholdTypeConverters.kt`
+
+```kotlin
+class HouseholdTypeConverters
+```
+Room 3 `ColumnTypeConverter`s for the household tables (F8). `MemberRole`, `SplitKind` and `SyncState` each persist as their enum `name` (TEXT). Adding an entry is forward-compatible; a rename needs a data migration.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/dao/HouseholdDao.kt`
+
+```kotlin
+interface HouseholdDao
+```
+Room DAO for the single local household (F8). The demo seeds at most one.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/household/impl/HouseholdRepositoryImpl.kt:76</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.HouseholdMembersMutable) private val memberWriteStore: MutableStore<String, HouseholdMember>,
+    @FromStore(AppStoreIds.SharedExpensesMutable) private val expenseWriteStore: MutableStore<String, SharedExpense>,
+    private val householdDao: HouseholdDao,
+    private val expenseDao: SharedExpenseDao,
+    private val remote: HouseholdSyncRemote,
+) : HouseholdRepository {
+```
+
+</details>
+
+- `fun observeCurrent(): Flow<HouseholdEntity?>` — The current household, reactive; null until one is created/joined.
+- `suspend fun getCurrent(): HouseholdEntity?` — The current household, one-shot.
+- `suspend fun upsert(household: HouseholdEntity)` — Insert or replace the household.
+- `suspend fun setCloudSync(id: String, enabled: Boolean)` — Toggle cloud sync for a household.
+- `suspend fun clear()` — Wipe (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/dao/HouseholdMemberDao.kt`
+
+```kotlin
+interface HouseholdMemberDao
+```
+Room DAO for household members (F8).
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/household/impl/HouseholdStore.kt:45</code></summary>
+
+```kotlin
+@StoreProvider(id = "householdMembers")
+@CacheKey(fn = "forHousehold", key = "householdMembers:{householdId}", params = ["householdId:String"])
+fun provideHouseholdMembersStore(dao: HouseholdMemberDao): Store<String, List<HouseholdMember>> =
+    StoreFactory.createOfflineStore(
+        sourceOfTruth = SourceOfTruth.of(
+            reader = { householdId: String ->
+                dao.observeByHousehold(householdId).map { rows -> rows.map { it.toDomain() } }
+```
+
+</details>
+
+- `fun observeByHousehold(householdId: String): Flow<List<HouseholdMemberEntity>>` — Members of a household, join order.
+- `fun observeById(id: String): Flow<HouseholdMemberEntity?>` — One member by id, reactive; null when absent.
+- `suspend fun upsert(member: HouseholdMemberEntity)` — Insert or replace a member.
+- `suspend fun deleteById(id: String)` — Remove a member.
+- `suspend fun clear()` — Wipe (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/dao/SharedExpenseDao.kt`
+
+```kotlin
+interface SharedExpenseDao
+```
+Room DAO for shared expenses (F8) — the MUTABLE write store's source of truth.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/household/impl/HouseholdRepositoryImpl.kt:77</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.SharedExpensesMutable) private val expenseWriteStore: MutableStore<String, SharedExpense>,
+    private val householdDao: HouseholdDao,
+    private val expenseDao: SharedExpenseDao,
+    private val remote: HouseholdSyncRemote,
+) : HouseholdRepository {
+
+    private val conflictResolver = SharedExpenseConflictResolver()
+```
+
+</details>
+
+- `fun observeByHousehold(householdId: String): Flow<List<SharedExpenseEntity>>` — A household's expenses, newest first (the activity list).
+- `fun observeById(id: String): Flow<SharedExpenseEntity?>` — One expense by id, reactive; null when absent.
+- `suspend fun getById(id: String): SharedExpenseEntity?` — One expense by id, one-shot (sync replay rebuilds the payload from here).
+- `suspend fun getExpenses(householdId: String): List<SharedExpenseEntity>` — A household's expenses, one-shot (the sync drain + cloud-toggle backlog).
+- `suspend fun upsert(expense: SharedExpenseEntity)` — Insert or replace an expense.
+- `suspend fun setSyncState(id: String, syncState: String)` — Update just the sync state (after a mirror lands, fails, or conflicts).
+- `suspend fun deleteById(id: String)` — Delete an expense by id.
+- `suspend fun clear()` — Wipe (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/entity/HouseholdEntity.kt`
+
+```kotlin
+data class HouseholdEntity(
+```
+Persistent row for a shared household (F8). Stored locally; cloud sync (when enabled) mirrors the shared-expense writes, not this record. Mirrors `kpt.core.model.household.Household`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/household/dao/HouseholdDao.kt:25</code></summary>
+
+```kotlin
+    /** The current household, reactive; null until one is created/joined. */
+    @Query("SELECT * FROM money_households ORDER BY createdAtMs ASC LIMIT 1")
+    fun observeCurrent(): Flow<HouseholdEntity?>
+
+    /** The current household, one-shot. */
+    @Query("SELECT * FROM money_households ORDER BY createdAtMs ASC LIMIT 1")
+    suspend fun getCurrent(): HouseholdEntity?
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/entity/HouseholdMemberEntity.kt`
+
+```kotlin
+data class HouseholdMemberEntity(
+```
+Persistent row for a household member (F8). Stored locally. `role` uses the `kpt.core.database.household.converter.HouseholdTypeConverters`. Mirrors `kpt.core.model.household.HouseholdMember`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/household/dao/HouseholdMemberDao.kt:25</code></summary>
+
+```kotlin
+    /** Members of a household, join order. */
+    @Query("SELECT * FROM money_household_members WHERE householdId = :householdId ORDER BY joinedAtMs ASC")
+    fun observeByHousehold(householdId: String): Flow<List<HouseholdMemberEntity>>
+
+    /** One member by id, reactive; null when absent. */
+    @Query("SELECT * FROM money_household_members WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<HouseholdMemberEntity?>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/household/entity/SharedExpenseEntity.kt`
+
+```kotlin
+data class SharedExpenseEntity(
+```
+Persistent row for a shared expense (F8) — the MUTABLE write-sync archetype's local source of truth. The write store commits here first, then mirrors to the demo remote; `syncState` records whether that mirror landed.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/household/dao/SharedExpenseDao.kt:25</code></summary>
+
+```kotlin
+    /** A household's expenses, newest first (the activity list). */
+    @Query("SELECT * FROM money_shared_expenses WHERE householdId = :householdId ORDER BY occurredAtMs DESC")
+    fun observeByHousehold(householdId: String): Flow<List<SharedExpenseEntity>>
+
+    /** One expense by id, reactive; null when absent. */
+    @Query("SELECT * FROM money_shared_expenses WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<SharedExpenseEntity?>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/investments/dao/HoldingDao.kt`
+
+```kotlin
+interface HoldingDao
+```
+Room DAO for portfolio holdings (F6). Reactive list + single reads; upsert + delete writes.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/investments/impl/HoldingRepositoryImpl.kt:48</code></summary>
+
+```kotlin
+    private val watchSymbolsWriteStore: MutableStore<String, WatchSymbol>,
+    @FromStore(AppStoreIds.Prices) private val pricesStore: Store<String, List<Quote>>,
+    private val holdingDao: HoldingDao,
+    private val watchSymbolDao: WatchSymbolDao,
+) : HoldingRepository {
+
+    override fun holdings(scope: CoroutineScope): ScreenDataStream<List<Holding>> =
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<HoldingEntity>>` — All holdings, newest first.
+- `fun observeById(id: String): Flow<HoldingEntity?>` — One holding by id, reactive; null when absent/deleted.
+- `suspend fun getById(id: String): HoldingEntity?` — One holding by id, one-shot (form hydrate).
+- `suspend fun upsert(holding: HoldingEntity)` — Insert or replace a holding.
+- `suspend fun deleteById(id: String)` — Delete a holding by id.
+- `suspend fun clear()` — Wipe all holdings (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/investments/dao/QuoteDao.kt`
+
+```kotlin
+interface QuoteDao
+```
+Room DAO for the cached price feed (F6) — the NETWORK_WITH_CACHE source-of-truth.
+
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/investments/impl/PricesStore.kt:44</code></summary>
+
+```kotlin
+    api: CoinGeckoApi,
+    networkMonitor: NetworkMonitor,
+    dao: QuoteDao,
+): Store<String, List<Quote>> {
+    val validator = DefaultValidator.withTtl<List<Quote>>(AppStoreRegistry.Ttl.PRICES)
+    return StoreFactory.createStore(
+        fetcher = Fetcher.of { symbols: String ->
+```
+
+</details>
+
+- `fun observeForSymbols(symbols: List<String>): Flow<List<QuoteEntity>>` — Cached quotes for a set of symbols, reactive.
+- `suspend fun upsertAll(quotes: List<QuoteEntity>)` — Insert or replace a batch of quotes (one atomic cache write).
+- `suspend fun clear()` — Wipe all cached quotes (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/investments/dao/WatchSymbolDao.kt`
+
+```kotlin
+interface WatchSymbolDao
+```
+Room DAO for watchlist symbols (F6). Reactive list; upsert + delete writes.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/investments/impl/HoldingRepositoryImpl.kt:49</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.Prices) private val pricesStore: Store<String, List<Quote>>,
+    private val holdingDao: HoldingDao,
+    private val watchSymbolDao: WatchSymbolDao,
+) : HoldingRepository {
+
+    override fun holdings(scope: CoroutineScope): ScreenDataStream<List<Holding>> =
+        holdingsStore.asScreenStream(
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<WatchSymbolEntity>>` — All watched symbols, newest first.
+- `suspend fun getAll(): List<WatchSymbolEntity>` — All watched symbols, one-shot (symbol-set read for the price fetch).
+- `suspend fun upsert(symbol: WatchSymbolEntity)` — Insert or replace a watched symbol.
+- `suspend fun deleteById(id: String)` — Remove a watched symbol by id.
+- `suspend fun clear()` — Wipe the watchlist (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/investments/entity/HoldingEntity.kt`
+
+```kotlin
+data class HoldingEntity(
+```
+Persistent row for a portfolio holding (F6). Stored locally only; the live price joins in-domain from the networked quote feed. Mirrors `kpt.core.model.investments.Holding`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/investments/dao/HoldingDao.kt:25</code></summary>
+
+```kotlin
+    /** All holdings, newest first. */
+    @Query("SELECT * FROM money_holdings ORDER BY createdAtMs DESC")
+    fun observeAll(): Flow<List<HoldingEntity>>
+
+    /** One holding by id, reactive; null when absent/deleted. */
+    @Query("SELECT * FROM money_holdings WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<HoldingEntity?>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/investments/entity/QuoteEntity.kt`
+
+```kotlin
+data class QuoteEntity(
+```
+Cached quote for one symbol (F6) — the source-of-truth for the NETWORK_WITH_CACHE price feed, so the portfolio shows last-known prices offline. Keyed by `symbol`. Mirrors `kpt.core.model.investments.Quote`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/investments/dao/QuoteDao.kt:25</code></summary>
+
+```kotlin
+    /** Cached quotes for a set of symbols, reactive. */
+    @Query("SELECT * FROM money_quotes WHERE symbol IN (:symbols)")
+    fun observeForSymbols(symbols: List<String>): Flow<List<QuoteEntity>>
+
+    /** Insert or replace a batch of quotes (one atomic cache write). */
+    @Upsert
+    suspend fun upsertAll(quotes: List<QuoteEntity>)
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/investments/entity/WatchSymbolEntity.kt`
+
+```kotlin
+data class WatchSymbolEntity(
+```
+Persistent row for a watchlist symbol (F6) — a tracked symbol with no position. Local only. Mirrors `kpt.core.model.investments.WatchSymbol`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/investments/dao/WatchSymbolDao.kt:25</code></summary>
+
+```kotlin
+    /** All watched symbols, newest first. */
+    @Query("SELECT * FROM money_watch_symbols ORDER BY createdAtMs DESC")
+    fun observeAll(): Flow<List<WatchSymbolEntity>>
+
+    /** All watched symbols, one-shot (symbol-set read for the price fetch). */
+    @Query("SELECT * FROM money_watch_symbols")
+    suspend fun getAll(): List<WatchSymbolEntity>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/ledger/converter/LedgerTypeConverters.kt`
+
+```kotlin
+class LedgerTypeConverters
+```
+Room 3 `ColumnTypeConverter`s for the ledger-domain tables (`money_transactions`, `money_budgets`).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/ledger/dao/BudgetDao.kt`
+
+```kotlin
+interface BudgetDao
+```
+Data-access object for the `money_budgets` table (F2 budgets). Reads are reactive `Flow`s scoped to a month; writes are `suspend`.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/ledger/impl/BudgetRepositoryImpl.kt:52</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.Budgets) private val budgetsStore: Store<String, List<Budget>>,
+    @FromStore(AppStoreIds.BudgetsMutable) private val budgetsWriteStore: MutableStore<String, Budget>,
+    private val budgetDao: BudgetDao,
+    private val transactionDao: TransactionDao,
+) : BudgetRepository {
+
+    override fun budgetsForMonth(yearMonth: String, scope: CoroutineScope): ScreenDataStream<List<Budget>> =
+```
+
+</details>
+
+- `fun observeForMonth(yearMonth: String): Flow<List<BudgetEntity>>` — Observe a month's budgets. Emits on every change.
+- `fun observeById(id: String): Flow<BudgetEntity?>` — Observe a single budget by `id`. Emits `null` if it has been deleted. Backs the write store.
+- `suspend fun getByCategoryMonth(category: TransactionCategory, yearMonth: String): BudgetEntity?` — One-shot read of the budget for a category + month, or null — used to overwrite in place.
+- `suspend fun upsert(entity: BudgetEntity)` — Insert-or-replace. The `id` is the primary key, so re-saving overwrites.
+- `suspend fun deleteById(id: String)` — Remove a budget by `id`. No-op if absent.
+- `suspend fun deleteAll()` — Clears every row. Called on logout via `StoreCacheManager.clearAll()` and the store's `deleteAll`.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/ledger/dao/TransactionDao.kt`
+
+```kotlin
+interface TransactionDao
+```
+Data-access object for the `money_transactions` table (F2).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/ledger/impl/BudgetRepositoryImpl.kt:53</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.BudgetsMutable) private val budgetsWriteStore: MutableStore<String, Budget>,
+    private val budgetDao: BudgetDao,
+    private val transactionDao: TransactionDao,
+) : BudgetRepository {
+
+    override fun budgetsForMonth(yearMonth: String, scope: CoroutineScope): ScreenDataStream<List<Budget>> =
+        budgetsStore.asScreenStream(
+```
+
+</details>
+
+- `fun observeForMonth(yearMonth: String): Flow<List<TransactionEntity>>` — Observe a month's transactions, newest first. Emits on every change.
+- `fun observeById(id: String): Flow<TransactionEntity?>` — Observe a single transaction by `id`. Emits `null` if it has been deleted.
+- `suspend fun getById(id: String): TransactionEntity?` — One-shot read for non-reactive callers (mappers, tests).
+- `fun observeMonthIncome(yearMonth: String): Flow<Double>` — Reactive sum of INCOME amounts in the month.
+- `fun observeMonthExpense(yearMonth: String): Flow<Double>` — Reactive sum of EXPENSE amounts in the month.
+- `fun observeCategorySpend(yearMonth: String): Flow<List<CategorySpendRow>>` — Reactive per-category EXPENSE spend for the month — the group-by aggregation that the budgets screen joins against each category's limit. Categories with no spend simply do not appear.
+- `suspend fun upsert(entity: TransactionEntity)` — Insert-or-replace. The `id` is the primary key, so re-saving overwrites.
+- `suspend fun deleteById(id: String)` — Remove a transaction by `id`. No-op if absent.
+- `suspend fun clearAccountLink(accountId: String)` — Drop the account link on every transaction that referenced a now-deleted F1 account — the transaction history is kept, only the dangling `TransactionEntity.accountId` is nulled.
+- `suspend fun deleteAll()` — Clears every row. Called on logout via `StoreCacheManager.clearAll()` and the store's `deleteAll`.
+
+```kotlin
+data class CategorySpendRow(
+```
+Projection row for `TransactionDao.observeCategorySpend` — one category and its summed expense for the month. The `category` column is read through the ledger converter.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/ledger/entity/BudgetEntity.kt`
+
+```kotlin
+data class BudgetEntity(
+```
+Persistent row for a monthly per-category spend limit (F2 budgets). Stored locally only. Mirrors `kpt.core.model.ledger.Budget`; mapping lives in `core/store/ledger/`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/ledger/dao/BudgetDao.kt:34</code></summary>
+
+```kotlin
+    /** Observe a month's budgets. Emits on every change. */
+    @Query("SELECT * FROM money_budgets WHERE yearMonth = :yearMonth ORDER BY category ASC")
+    fun observeForMonth(yearMonth: String): Flow<List<BudgetEntity>>
+
+    /** Observe a single budget by [id]. Emits `null` if it has been deleted. Backs the write store. */
+    @Query("SELECT * FROM money_budgets WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<BudgetEntity?>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/ledger/entity/TransactionEntity.kt`
+
+```kotlin
+data class TransactionEntity(
+```
+Persistent row for one ledger transaction (F2 Transactions & budgets). Stored locally only. Mirrors `kpt.core.model.ledger.Transaction`; mapping lives in `core/store/ledger/`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/ledger/dao/TransactionDao.kt:35</code></summary>
+
+```kotlin
+    /** Observe a month's transactions, newest first. Emits on every change. */
+    @Query("SELECT * FROM money_transactions WHERE yearMonth = :yearMonth ORDER BY occurredAtMs DESC, createdAtMs DESC")
+    fun observeForMonth(yearMonth: String): Flow<List<TransactionEntity>>
+
+    /** Observe a single transaction by [id]. Emits `null` if it has been deleted. */
+    @Query("SELECT * FROM money_transactions WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<TransactionEntity?>
 ```
 
 </details>
@@ -2182,6 +2796,114 @@ Room row for a loan with associations.
 
     /** Observes the `LoanWithAssociations` row whose `id` is `loanId`. */
     @Query("SELECT * FROM LoanWithAssociations WHERE id = :loanId LIMIT 1")
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/money/converter/MoneyTypeConverters.kt`
+
+```kotlin
+class MoneyTypeConverters
+```
+Room 3 `ColumnTypeConverter` collection for the money-domain tables (`money_accounts`, `money_balance_snapshots`).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/money/dao/AccountDao.kt`
+
+```kotlin
+interface AccountDao
+```
+Data-access object for the `money_accounts` table. Reads are reactive `Flow`s; writes are `suspend`. Standard Room 3 KMP shape.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/money/impl/AccountRepositoryImpl.kt:55</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.Accounts) private val accountsStore: Store<Unit, List<Account>>,
+    @FromStore(AppStoreIds.AccountsMutable) private val accountsWriteStore: MutableStore<String, Account>,
+    private val accountDao: AccountDao,
+    private val balanceSnapshotDao: BalanceSnapshotDao,
+) : AccountRepository {
+
+    override fun accountsStream(scope: CoroutineScope): ScreenDataStream<List<Account>> =
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<AccountEntity>>` — Observe all accounts, grouped by kind then name. Emits on every change.
+- `fun observeById(id: String): Flow<AccountEntity?>` — Observe a single account by `id`. Emits `null` if it has been deleted.
+- `suspend fun getById(id: String): AccountEntity?` — One-shot read for non-reactive callers (mappers, tests, migrations).
+- `fun count(): Flow<Int>` — Reactive account count — used by the list header.
+- `fun observeNetWorth(): Flow<Double>` — Reactive net worth: assets add their balance, liabilities (`LOAN`) subtract it. `COALESCE(..., 0.0)` keeps an empty table at zero rather than null.
+- `fun observeTotalAssets(): Flow<Double>` — Reactive sum of asset balances (everything that is not a `LOAN`).
+- `fun observeTotalLiabilities(): Flow<Double>` — Reactive sum of liability balances (`LOAN` kinds).
+- `suspend fun upsert(entity: AccountEntity)` — Insert-or-replace. The `id` is the primary key, so re-saving overwrites.
+- `suspend fun updateBalance(id: String, amount: Double, updatedAtMs: Long)` — Update just the balance of an account (used when a new snapshot is recorded). No-op if absent.
+- `suspend fun deleteById(id: String)` — Remove an account by `id`. No-op if absent. Its snapshots are removed separately.
+- `suspend fun deleteAll()` — Clears every row. Called on logout via `StoreCacheManager.clearAll()` and the store's `deleteAll`.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/money/dao/BalanceSnapshotDao.kt`
+
+```kotlin
+interface BalanceSnapshotDao
+```
+Data-access object for the `money_balance_snapshots` table (append-only balance history). A single account's trend reads `observeForAccount` (newest first); the net-worth sparkline reads `observeAll` (oldest first, chronological).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/money/impl/AccountRepositoryImpl.kt:56</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.AccountsMutable) private val accountsWriteStore: MutableStore<String, Account>,
+    private val accountDao: AccountDao,
+    private val balanceSnapshotDao: BalanceSnapshotDao,
+) : AccountRepository {
+
+    override fun accountsStream(scope: CoroutineScope): ScreenDataStream<List<Account>> =
+        accountsStore.asScreenStream(
+```
+
+</details>
+
+- `fun observeForAccount(accountId: String): Flow<List<BalanceSnapshotEntity>>` — Observe one account's snapshots, newest first — for the detail screen's history + trend.
+- `fun observeAll(): Flow<List<BalanceSnapshotEntity>>` — Observe every snapshot, oldest first — the chronological series the net-worth sparkline folds.
+- `suspend fun insert(entity: BalanceSnapshotEntity)` — Insert-or-replace a snapshot by its `BalanceSnapshotEntity.id`.
+- `suspend fun deleteForAccount(accountId: String)` — Remove every snapshot of an account — called when the account is deleted.
+- `suspend fun deleteAll()` — Clears every row. Called on logout via `StoreCacheManager.clearAll()` and the store's `deleteAll`.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/money/entity/AccountEntity.kt`
+
+```kotlin
+data class AccountEntity(
+```
+Persistent row for a manual financial account. Mirrors `kpt.core.model.money.Account`; mapping lives in `core/store/money/`. Stored locally only — no remote sync.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/money/impl/AccountRepositoryImpl.kt:88</code></summary>
+
+```kotlin
+
+    override fun accounts(): Flow<List<Account>> =
+        accountDao.observeAll().map { rows -> rows.map(AccountEntity::toDomain) }
+
+    override fun accountSnapshots(accountId: String): Flow<List<BalanceSnapshot>> =
+        balanceSnapshotDao.observeForAccount(accountId).map { rows -> rows.map(BalanceSnapshotEntity::toDomain) }
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/money/entity/BalanceSnapshotEntity.kt`
+
+```kotlin
+data class BalanceSnapshotEntity(
+```
+Persistent row for one recorded balance of an `AccountEntity` at a point in time. Append-only history, stored locally only. Indexed by `accountId` so a single account's trend query and the deletion-on-account-removal are cheap.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/money/impl/AccountRepositoryImpl.kt:91</code></summary>
+
+```kotlin
+
+    override fun accountSnapshots(accountId: String): Flow<List<BalanceSnapshot>> =
+        balanceSnapshotDao.observeForAccount(accountId).map { rows -> rows.map(BalanceSnapshotEntity::toDomain) }
+
+    override fun netWorthTrend(): Flow<List<Double>> =
+        combine(accountDao.observeAll(), balanceSnapshotDao.observeAll()) { accounts, snapshots ->
+            // Sign per account: assets add, liabilities subtract. Snapshots arrive oldest-first, so
 ```
 
 </details>
@@ -2928,6 +3650,108 @@ A COLUMN, not a table. This is embedded in its parent entity and persisted by a 
 
 </details>
 
+### `core/database/src/commonMain/kotlin/kpt/core/database/security/converter/SecurityTypeConverters.kt`
+
+```kotlin
+class SecurityTypeConverters
+```
+Room 3 `ColumnTypeConverter`s for the security tables (F9). `DocumentType` persists as its enum `name` (TEXT). Registered on `kpt.core.database.AppDatabase` via `@ColumnTypeConverters`.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/security/dao/SecuritySettingsDao.kt`
+
+```kotlin
+interface SecuritySettingsDao
+```
+Room DAO for the single-row security settings (F9).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/security/impl/VaultRepositoryImpl.kt:54</code></summary>
+
+```kotlin
+    private val settingsWriteStore: MutableStore<String, SecuritySettings>,
+    private val vaultDao: VaultDocumentDao,
+    private val settingsDao: SecuritySettingsDao,
+) : VaultRepository {
+
+    override fun documents(scope: CoroutineScope): ScreenDataStream<List<VaultDocument>> =
+        documentsStore.asScreenStream(
+```
+
+</details>
+
+- `fun observe(): Flow<SecuritySettingsEntity?>` — The settings row, reactive; null until first written.
+- `suspend fun upsert(settings: SecuritySettingsEntity)` — Insert or replace the settings row.
+- `suspend fun clear()` — Wipe (data-wipe action + logout).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/security/dao/VaultDocumentDao.kt`
+
+```kotlin
+interface VaultDocumentDao
+```
+Room DAO for the document vault (F9).
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/security/impl/VaultRepositoryImpl.kt:53</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.SecuritySettingsMutable)
+    private val settingsWriteStore: MutableStore<String, SecuritySettings>,
+    private val vaultDao: VaultDocumentDao,
+    private val settingsDao: SecuritySettingsDao,
+) : VaultRepository {
+
+    override fun documents(scope: CoroutineScope): ScreenDataStream<List<VaultDocument>> =
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<VaultDocumentEntity>>` — All documents, newest first.
+- `fun observeById(id: String): Flow<VaultDocumentEntity?>` — One document by id, reactive; null when absent.
+- `suspend fun getAll(): List<VaultDocumentEntity>` — All documents, one-shot (the wipe action enumerates ids to clear through the write store).
+- `suspend fun upsert(document: VaultDocumentEntity)` — Insert or replace a document.
+- `suspend fun deleteById(id: String)` — Delete a document by id.
+- `suspend fun clear()` — Wipe all documents (the data-wipe action + logout).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/security/entity/SecuritySettingsEntity.kt`
+
+```kotlin
+data class SecuritySettingsEntity(
+```
+Single-row security-settings record (F9) — the net-new privacy flags. App-lock / biometric / auto-lock settings live in the app-lock feature's own store, not here (no duplication).
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/security/dao/SecuritySettingsDao.kt:25</code></summary>
+
+```kotlin
+    /** The settings row, reactive; null until first written. */
+    @Query("SELECT * FROM money_security_settings LIMIT 1")
+    fun observe(): Flow<SecuritySettingsEntity?>
+
+    /** Insert or replace the settings row. */
+    @Upsert
+    suspend fun upsert(settings: SecuritySettingsEntity)
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/security/entity/VaultDocumentEntity.kt`
+
+```kotlin
+data class VaultDocumentEntity(
+```
+Persistent row for a vault document's METADATA (F9). The demo keeps metadata only; a fork wires the secure-storage seam to keep the bytes. `type` uses the `kpt.core.database.security.converter.SecurityTypeConverters`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/security/dao/VaultDocumentDao.kt:25</code></summary>
+
+```kotlin
+    /** All documents, newest first. */
+    @Query("SELECT * FROM money_vault_documents ORDER BY addedAtMs DESC")
+    fun observeAll(): Flow<List<VaultDocumentEntity>>
+
+    /** One document by id, reactive; null when absent. */
+    @Query("SELECT * FROM money_vault_documents WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<VaultDocumentEntity?>
+```
+
+</details>
+
 ### `core/database/src/commonMain/kotlin/kpt/core/database/serverconfig/dao/OwnServerDao.kt`
 
 ```kotlin
@@ -3111,6 +3935,110 @@ Room row for a staff member.
 
 </details>
 
+### `core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/converter/SubscriptionTypeConverters.kt`
+
+```kotlin
+class SubscriptionTypeConverters
+```
+Room 3 `ColumnTypeConverter`s for the subscriptions tables (F5). `SubscriptionKind` and `Cadence` each persist as their enum `name` (TEXT). Adding an enum entry is forward-compatible; a rename needs a data migration.
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/dao/SubscriptionDao.kt`
+
+```kotlin
+interface SubscriptionDao
+```
+Room DAO for subscriptions (F5). Reactive list + single reads; upsert + delete writes.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/subscriptions/impl/SubscriptionRepositoryImpl.kt:55</code></summary>
+
+```kotlin
+    @FromStore(AppStoreIds.SubscriptionPaymentsMutable)
+    private val paymentsWriteStore: MutableStore<String, SubscriptionPayment>,
+    private val subscriptionDao: SubscriptionDao,
+    private val paymentDao: SubscriptionPaymentDao,
+    private val accountRepository: AccountRepository,
+) : SubscriptionRepository {
+```
+
+</details>
+
+- `fun observeAll(): Flow<List<SubscriptionEntity>>` — All items, soonest-due first (the list buckets by due in-domain).
+- `fun observeById(id: String): Flow<SubscriptionEntity?>` — One item by id, reactive; null when absent/deleted.
+- `suspend fun getById(id: String): SubscriptionEntity?` — One item by id, one-shot (form hydrate + mark-paid advance read).
+- `suspend fun upsert(subscription: SubscriptionEntity)` — Insert or replace an item.
+- `suspend fun deleteById(id: String)` — Delete an item by id.
+- `suspend fun clear()` — Wipe all items (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/dao/SubscriptionPaymentDao.kt`
+
+```kotlin
+interface SubscriptionPaymentDao
+```
+Room DAO for subscription payments (F5). Per-item history + append-only inserts.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/subscriptions/impl/SubscriptionRepositoryImpl.kt:56</code></summary>
+
+```kotlin
+    private val paymentsWriteStore: MutableStore<String, SubscriptionPayment>,
+    private val subscriptionDao: SubscriptionDao,
+    private val paymentDao: SubscriptionPaymentDao,
+    private val accountRepository: AccountRepository,
+) : SubscriptionRepository {
+
+    override fun subscriptions(scope: CoroutineScope): ScreenDataStream<List<Subscription>> =
+```
+
+</details>
+
+- `fun observeForSubscription(subscriptionId: String): Flow<List<SubscriptionPaymentEntity>>` — Payments for one item, newest first.
+- `fun observeAll(): Flow<List<SubscriptionPaymentEntity>>` — All payments, newest first (for the write store's reader contract).
+- `suspend fun insert(payment: SubscriptionPaymentEntity)` — Insert a payment.
+- `suspend fun deleteForSubscription(subscriptionId: String)` — Delete all payments for an item (when the item is deleted).
+- `suspend fun clearAccountLink(accountId: String)` — Null out a deleted account's link on payments (keeps history, drops the seam).
+- `suspend fun clear()` — Wipe all payments (logout / cache clear).
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/entity/SubscriptionEntity.kt`
+
+```kotlin
+data class SubscriptionEntity(
+```
+Persistent row for a recurring bill / subscription (F5). Stored locally only. Mirrors `kpt.core.model.subscriptions.Subscription`; mapping lives in `core/store/subscriptions/`.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/dao/SubscriptionDao.kt:25</code></summary>
+
+```kotlin
+    /** All items, soonest-due first (the list buckets by due in-domain). */
+    @Query("SELECT * FROM money_subscriptions ORDER BY nextDueMs ASC")
+    fun observeAll(): Flow<List<SubscriptionEntity>>
+
+    /** One item by id, reactive; null when absent/deleted. */
+    @Query("SELECT * FROM money_subscriptions WHERE id = :id LIMIT 1")
+    fun observeById(id: String): Flow<SubscriptionEntity?>
+```
+
+</details>
+
+### `core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/entity/SubscriptionPaymentEntity.kt`
+
+```kotlin
+data class SubscriptionPaymentEntity(
+```
+Persistent row for one payment toward a subscription (F5). Stored locally only. Mirrors `kpt.core.model.subscriptions.SubscriptionPayment`. The `subscriptionId` index keeps the per-item history read fast.
+
+<details><summary>Used in the template — <code>core/database/src/commonMain/kotlin/kpt/core/database/subscriptions/dao/SubscriptionPaymentDao.kt:25</code></summary>
+
+```kotlin
+    /** Payments for one item, newest first. */
+    @Query("SELECT * FROM money_subscription_payments WHERE subscriptionId = :subscriptionId ORDER BY paidAtMs DESC")
+    fun observeForSubscription(subscriptionId: String): Flow<List<SubscriptionPaymentEntity>>
+
+    /** All payments, newest first (for the write store's reader contract). */
+    @Query("SELECT * FROM money_subscription_payments ORDER BY paidAtMs DESC")
+    fun observeAll(): Flow<List<SubscriptionPaymentEntity>>
+```
+
+</details>
+
 ### `core/database/src/commonMain/kotlin/kpt/core/database/survey/converter/SurveyTypeConverters.kt`
 
 ```kotlin
@@ -3245,5 +4173,5 @@ The current wall-clock time, in milliseconds since the Unix epoch.
 
 ---
 
-_153 type(s), 287 function(s)/property(ies); 428 carry KDoc at source; 1 authored example(s); 126 live call site(s)._
+_196 type(s), 399 function(s)/property(ies); 583 carry KDoc at source; 1 authored example(s); 162 live call site(s)._
 <!-- api-docs:end -->

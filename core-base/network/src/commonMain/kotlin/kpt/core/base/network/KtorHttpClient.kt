@@ -42,6 +42,18 @@ import co.touchlab.kermit.Logger.Companion as KermitLogger
 expect fun httpClient(config: HttpClientConfig<*>.() -> Unit): HttpClient
 
 /**
+ * [httpClient] that refuses a TLS connection to [host] unless its certificate chain carries one of
+ * [pins] (`sha256/<base64 SHA-256 of the SubjectPublicKeyInfo>`). Enforced by OkHttp's
+ * `CertificatePinner` on Android and desktop and by Ktor's Darwin `CertificatePinner` on iOS. A
+ * browser gives page scripts no access to the certificate, so web builds cannot pin and get a plain
+ * [httpClient]: there, HTTPS is the protection.
+ *
+ * Built per access point from [AccessPoint.pins] by [ktorfitFor]; other hosts the client may reach
+ * are not pinned.
+ */
+expect fun pinnedHttpClient(host: String, pins: List<String>, config: HttpClientConfig<*>.() -> Unit): HttpClient
+
+/**
  * Platform hook: installs the CORS relay plugin on web targets; no-op on native/Android/Desktop.
  *
  * Called automatically by [setupDefaultHttpClient] when [proxiedHosts] is non-empty.

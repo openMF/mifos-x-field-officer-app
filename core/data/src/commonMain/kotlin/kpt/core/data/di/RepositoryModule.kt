@@ -15,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kpt.core.base.common.di.CommonModule
 import kpt.core.base.data.infra.NetworkMonitor
+import kpt.core.base.database.DatabaseKeyProvider
+import kpt.core.base.security.SecureVault
 import kpt.core.data.user.UserLogoutManager
 import kpt.core.data.user.impl.UserLogoutManagerImpl
 import kpt.core.database.di.DatabaseModule
@@ -57,7 +59,17 @@ val DataModule = module {
     // App-scoped CoroutineScope for cross-VM long-running coroutines (framework infra).
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
-    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get(), get()) }
+    single<UserLogoutManager> { UserLogoutManagerImpl(get(), get(), get()) }
+
+    // KMPPT-107 F1: turn on at-rest encryption for the Room database by keying its SQLCipher driver
+    // off the SecureVault data key. The template-owned platformDatabaseModule<T> resolves this with
+    // getOrNull(), so BINDING it here is the whole opt-in — no platform builder changes. In the
+    // neutral (NoCredential) vault the key is always available, so the database opens as before, now
+    // encrypted; a fork with an app-lock passcode must not read the database before unlock.
+    single<DatabaseKeyProvider> {
+        val vault = get<SecureVault>()
+        DatabaseKeyProvider { vault.databaseKey() }
+    }
 }
 
 /**

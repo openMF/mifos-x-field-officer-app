@@ -10,20 +10,26 @@
 package kpt.core.base.crypto
 
 /**
- * Platform-specific secure key storage and retrieval.
+ * Owns the field-encryption key in the platform's key store. The key never leaves this class.
  *
- * - Android: Android Keystore (hardware-backed)
- * - iOS: Keychain Services
- * - Desktop: OS credential APIs (macOS Keychain, Linux libsecret, Windows DPAPI)
- * - Web: IndexedDB CryptoKey (non-extractable)
+ * There is deliberately no accessor for the key's bytes. It used to expose `getKey(): ByteArray?`,
+ * which an Android Keystore key cannot honour (hardware-backed keys are non-exportable, so `encoded`
+ * is null) — every Android encrypt threw and the caller stored plaintext instead (KMPPT-102). Each
+ * platform's [FieldEncryptor] reaches the key through an `internal` member of its own actual.
+ *
+ * - Android: Android Keystore, non-exportable
+ * - iOS: Keychain, `AfterFirstUnlockThisDeviceOnly` (never in backups, never migrated to another device)
+ * - Desktop: a key file under the user's home directory, owner-only permissions
+ * - Web: no persistent key; [FieldEncryptor.isSupported] is false there
+ *
+ * A key is created only when none exists. A key that exists but cannot be read right now (iOS before
+ * first unlock) is an error, never a reason to create a new one — replacing it would make every
+ * value written under the old key unreadable.
  */
 expect class SecureKeyProvider {
-    /** Retrieves the encryption key, or null if the key was lost (factory reset, etc.). */
-    fun getKey(): ByteArray?
+    /** True if the key exists in the platform key store. */
+    fun hasKey(): Boolean
 
-    /** Generates a new encryption key and stores it securely. */
-    fun generateKey(): ByteArray
-
-    /** Deletes the encryption key, making all encrypted data permanently unreadable. */
+    /** Deletes the key, making every value encrypted under it permanently unreadable. */
     fun deleteKey()
 }

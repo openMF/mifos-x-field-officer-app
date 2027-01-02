@@ -10,6 +10,7 @@
 package kpt.core.base.datastore.di
 
 import com.russhwolf.settings.Settings
+import kpt.core.base.common.security.WipeTarget
 import kpt.core.base.datastore.SecureSettingsFactory
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -30,4 +31,13 @@ val DatastoreBaseModule = module {
     includes(datastoreBasePlatformModule)
     single<Settings>(named("plain")) { Settings() }
     single<Settings>(named("secure")) { get<SecureSettingsFactory>().create() }
+
+    // A security wipe empties the encrypted store: the auth token, the passcode, the signed-in user.
+    single<WipeTarget>(named("wipe.secure-settings")) {
+        val secure = get<Settings>(named("secure"))
+        WipeTarget("secure settings") {
+            secure.clear()
+            check(secure.keys.isEmpty()) { "the secure settings still hold ${secure.keys.size} entries" }
+        }
+    }
 }

@@ -12,15 +12,16 @@ package kpt.feature.loan.repayment
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
-import kpt.core.base.store.screen.combineScreenStates
+import kpt.core.base.store.screen.combineScreenStreams
+import kpt.core.base.store.screen.dataOrNull
+import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.DateHelper
 import kpt.core.data.loan.LoanCommandRepository
@@ -92,8 +93,8 @@ internal class LoanRepaymentViewModel(
      * from another, and showed whichever had landed. A single state means the screen never draws
      * an amount-due from one loan beside a payment-type list fetched for another.
      */
-    val form: StateFlow<ScreenState<LoanRepaymentForm>> =
-        combineScreenStates(loanStream.state, templateStream.state) { loan, template ->
+    val form: ScreenDataStream<LoanRepaymentForm> =
+        combineScreenStreams(loanStream, templateStream) { loan, template ->
             LoanRepaymentForm(
                 clientName = loan.clientName.orEmpty(),
                 loanAccountNumber = loan.accountNo.orEmpty(),
@@ -109,44 +110,20 @@ internal class LoanRepaymentViewModel(
                     LoanPaymentType(id = it.id, name = it.name)
                 },
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+        }
 
     /**
-     * Whether a repayment for THIS loan is already queued offline.
+     * Whether a repayment for THIS loan is already queued offline — EXPOSED as a derived stream.
      *
-     * A `StateFlow<Boolean>` rather than a `ScreenState`, because the screen does not render the
-     * queue's loading or error — it only needs the answer, and a read that has not landed is
-     * treated as "not queued" so the form draws.
-     *
-     * ## `Eagerly`, NOT `WhileSubscribed` — and that is load-bearing
-     *
-     * [submit] reads this flow's CURRENT VALUE as its last line of defence against paying twice.
-     * Under `WhileSubscribed` the upstream only runs while something collects, so `.value` sits at
-     * the initial `false` whenever it does not — and a guard that reads `false` because nobody was
-     * looking is not a guard. Caught by `submitRefusesWhenOneWasQueuedWhileTheFormSatOpen`, which
-     * failed for exactly this reason: on device the screen happens to be collecting, so the bug
-     * would only have appeared as a double payment in the field.
-     *
-     * The cost is one queue subscription for the ViewModel's life, which is the right trade for a
-     * check that exists to stop money being recorded twice.
+     * The screen renders the banner from its Content (a state that has not landed unwraps to "not
+     * queued" so the form draws). [submit] does NOT trust a rendered value: it reads the queue
+     * THROUGH the stream at submit time (`queueStream.state.first`), which is fresher than a warm
+     * `.value` and is the last line of defence against paying twice
+     * (`submitRefusesWhenOneWasQueuedWhileTheFormSatOpen`). The loan's account number for the
+     * request is read the same way, from the loan stream, at submit time.
      */
-    val alreadyQueued: StateFlow<Boolean> = queueStream.state
-        .map { state -> (state as? ScreenState.Content)?.data.orEmpty().any { it.loanId == this.state.loanId } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    /**
-     * The loan's account number, for the request to name the account.
-     *
-     * `Eagerly` for the same reason as [alreadyQueued]: it is read by the WRITE, and a
-     * `WhileSubscribed` share hands back its initial `null` when no collector is active. That is
-     * how `accountNumber` arrived null in the first version of this ViewModel.
-     *
-     * Separate from [form] rather than read out of it, because [form] is a render-only state that
-     * legitimately stays `Loading` until BOTH reads land — the write needs only this one field.
-     */
-    private val accountNumber: StateFlow<String?> = loanStream.state
-        .map { (it as? ScreenState.Content)?.data?.accountNo }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val alreadyQueued: ScreenDataStream<Boolean> =
+        queueStream.mapContent { queued, _ -> queued.any { it.loanId == state.loanId } }
 
     override fun handleAction(action: LoanRepaymentAction) {
         when (action) {
@@ -196,8 +173,11 @@ internal class LoanRepaymentViewModel(
 
         viewModelScope.launch {
             // Re-checked at submit, not only at render: the form may have sat open while a sync
-            // elsewhere queued one, and a render-time flag is a read of a flow that can lag.
-            if (alreadyQueued.value) {
+            // elsewhere queued one. Read THROUGH the queue stream (the current settled value), so the
+            // guard never trusts a rendered flag that can lag.
+            val queuedNow = queueStream.state.first { it !is ScreenState.Loading }
+                .dataOrNull.orEmpty().any { it.loanId == state.loanId }
+            if (queuedNow) {
                 mutableStateFlow.value = state.copy(
                     isSubmitting = false,
                     dialogState = LoanRepaymentState.DialogState.AlreadyQueued,
@@ -207,10 +187,9 @@ internal class LoanRepaymentViewModel(
 
             val request = LoanRepaymentRequest(
                 loanId = state.loanId,
-                // From the eagerly-shared projection of the loan — see [accountNumber]. Keeping a
-                // copy in the editable state would be a second source that could go stale against
-                // the loan the header is showing.
-                accountNumber = accountNumber.value,
+                // Read from the loan stream at submit time — never a copy in the editable state that
+                // could go stale against the loan the header is showing.
+                accountNumber = loanStream.state.first { it !is ScreenState.Loading }.dataOrNull?.accountNo,
                 paymentTypeId = state.paymentTypeId?.toString(),
                 // The ONE place in this feature where `DateHelper` is correct in a payload — the
                 // declared format is the same constant the helper formats with. See the header.

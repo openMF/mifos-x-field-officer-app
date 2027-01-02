@@ -31,6 +31,35 @@
     <string name="error_category_ratelimit">Too many requests. Please wait and try again.</string>
     <string name="error_category_server">Our servers are having a moment. Try again in a bit.</string>
     <string name="error_category_generic">Something went wrong</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Enter your passcode</string>
+    <string name="applock_create_title">Create a passcode</string>
+    <string name="applock_confirm_title">Enter the passcode again</string>
+    <string name="applock_digits_hint">4 to 8 digits</string>
+    <string name="applock_unlock">Unlock</string>
+    <string name="applock_continue">Continue</string>
+    <string name="applock_use_biometric">Use biometrics</string>
+    <string name="applock_biometric_reason">Unlock the app</string>
+    <string name="applock_wrong">Wrong passcode. %1$d tries left before local data is erased.</string>
+    <string name="applock_locked_out">Too many tries. Try again in %1$d s.</string>
+    <string name="applock_mismatch">The passcodes did not match. Try again.</string>
+    <string name="applock_too_short">Use at least 4 digits.</string>
+    <string name="applock_biometric_changed">Biometrics changed on this device. Enter your passcode.</string>
+    <string name="applock_forgot">Forgot passcode?</string>
+    <string name="applock_forgot_title">Erase local data?</string>
+    <string name="applock_forgot_message">This erases everything stored on this device. You will then set a new passcode.</string>
+    <string name="applock_erase">Erase</string>
+    <string name="applock_cancel">Cancel</string>
+    <string name="applock_wiped">Local data was erased. Close the app and open it again.</string>
+    <string name="applock_wipe_incomplete">Some local data could not be erased. Close the app and open it again.</string>
+    <string name="applock_settings_title">App lock</string>
+    <string name="applock_settings_passcode">Lock with a passcode</string>
+    <string name="applock_settings_passcode_description">Ask for the passcode when the app opens and after a period of inactivity.</string>
+    <string name="applock_settings_biometric">Unlock with biometrics</string>
+    <string name="applock_settings_biometric_description">Fingerprint or face. Turns off if the biometrics on this device change.</string>
+    <string name="applock_settings_biometric_reason">Turn on biometric unlock</string>
+    <string name="applock_back">Back</string>
     <string name="shell_status_offline">Offline</string>
     <string name="draft_form_center">New centre</string>
     <string name="draft_form_fixed_deposit">Fixed deposit application</string>

@@ -123,7 +123,7 @@ internal fun DocumentListScreen(
     viewModel: DocumentListViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val documents by viewModel.documentList.collectAsStateWithLifecycle()
+    val documents by viewModel.documentList.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val preferences by viewModel.listPreferences.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val permissions = DocumentPermissions(

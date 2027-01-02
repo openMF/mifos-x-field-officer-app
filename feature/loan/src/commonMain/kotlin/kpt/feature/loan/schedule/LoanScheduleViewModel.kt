@@ -11,10 +11,7 @@ package kpt.feature.loan.schedule
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.loan.LoanRepository
@@ -49,7 +46,7 @@ internal class LoanScheduleViewModel(
 
     private val stream = repository.loanStream(loanId, viewModelScope)
 
-    val schedule: StateFlow<ScreenState<RepaymentScheduleTableData>> = stream.state
+    val schedule: ScreenDataStream<RepaymentScheduleTableData> = stream
         .mapContent { loan, _ ->
             // The currency travels WITH the periods. In the original the schedule and the loan
             // came from different requests, so a mid-flight refresh could format one request's
@@ -61,7 +58,6 @@ internal class LoanScheduleViewModel(
 
             toScheduleTable(all, periods, currencyCode, maxDigits)
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanScheduleAction) {
         when (action) {

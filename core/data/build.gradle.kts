@@ -31,6 +31,9 @@ kotlin {
             implementation(projects.coreBase.database)
             implementation(projects.coreBase.datastore)
             implementation(projects.coreBase.store)
+            // The app lock's seam over the template-managed vault: core/data/applock (AppLockController)
+            // adapts SecureVault so feature/applock never depends on core-base/security directly.
+            implementation(projects.coreBase.security)
             // api: re-export the relocated sync/monitor infra (NetworkMonitor, Synchronizer,
             // SyncManager, TimeZoneMonitor) so existing core/data consumers (features, sync,
             // cmp-android) keep the transitive visibility they had when it lived in core/data.

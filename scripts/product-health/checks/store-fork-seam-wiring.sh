@@ -51,6 +51,11 @@ need "$B/config/KptErrorMapper.kt" 'projectCopy\(error\)[[:space:]]*\?:' "FS-1" 
   "KptErrorMapper no longer consults the fork seam — a fork's error copy would never appear"
 need "$B/config/KptErrorMapper.kt" 'ForkErrorMapper::message' "FS-1" \
   "KptErrorMapper does not reference the ForkErrorMapper seam at all"
+# The headline follows the same rule, so a fork's domain error can carry a matching title.
+need "$B/config/KptErrorMapper.kt" 'projectTitle\(error\)[[:space:]]*\?:' "FS-1" \
+  "KptErrorMapper no longer consults the fork seam for the error title"
+need "$B/config/KptErrorMapper.kt" 'ForkErrorMapper::title' "FS-1" \
+  "KptErrorMapper does not reference ForkErrorMapper.title"
 
 # FS-2 — applied to the RETURNED value, not computed and discarded.
 need "$B/config/KptScreenStateDefaults.kt" '\)\.let\(ForkScreenStateDefaults::customize\)' "FS-2" \
@@ -64,6 +69,8 @@ need "$B/config/ForkErrorMapper.kt" '^object ForkErrorMapper : ErrorMessageOverr
   "the template's ForkErrorMapper is not the bare neutral implementation"
 deny "$B/config/ForkErrorMapper.kt" '^[[:space:]]*override fun message' "FS-3" \
   "the template OVERRIDES message — it would shadow the framework's categorised copy in every fork"
+deny "$B/config/ForkErrorMapper.kt" '^[[:space:]]*override fun title' "FS-3" \
+  "the template OVERRIDES title — it would shadow the framework's per-category headline in every fork"
 need "$B/config/ForkScreenStateDefaults.kt" '^object ForkScreenStateDefaults : ScreenStateOverrides$' "FS-3" \
   "the template's ForkScreenStateDefaults is not the bare neutral implementation"
 deny "$B/config/ForkScreenStateDefaults.kt" '^[[:space:]]*override fun customize' "FS-3" \
@@ -79,6 +86,8 @@ need "$B/config/KptScreenStateDefaults.kt" '^interface ScreenStateOverrides \{' 
   "ScreenStateOverrides is not declared in the template-owned KptScreenStateDefaults.kt"
 need "$B/config/KptErrorMapper.kt" 'fun message\(error: Throwable\): String\? = null' "FS-4" \
   "ErrorMessageOverrides.message lost its null default — a fork adding no override would break the fallback"
+need "$B/config/KptErrorMapper.kt" 'fun title\(error: Throwable\): String\? = null' "FS-4" \
+  "ErrorMessageOverrides.title lost its null default — every existing fork would break on the sync"
 need "$B/config/KptScreenStateDefaults.kt" 'fun customize\(defaults: ScreenStateDefaults\): ScreenStateDefaults = defaults' "FS-4" \
   "ScreenStateOverrides.customize lost its identity default — a new hook could not ship compatibly"
 

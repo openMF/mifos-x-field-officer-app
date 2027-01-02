@@ -50,7 +50,7 @@ class PathTrackingViewModelTest {
             ),
         )
         val vm = PathTrackingViewModel(FakeSessionRepository(User(userId = 32, officeId = 1)), repo)
-        val paths = (vm.paths.first { it is ScreenState.Content } as ScreenState.Content).data
+        val paths = (vm.paths.state.first { it is ScreenState.Content } as ScreenState.Content).data
         // The original passed the OFFICE id (1) to this user-keyed read.
         assertEquals(listOf(32), repo.requested)
         assertEquals(listOf(UserLatLng(19.4, -99.1), UserLatLng(19.5, -99.2)), paths.single().points)

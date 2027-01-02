@@ -81,7 +81,7 @@ internal fun ClientAddressScreen(
     onNavigateToSearch: (() -> Unit)? = null,
     viewModel: ClientAddressViewModel = koinViewModel(),
 ) {
-    val addresses by viewModel.addresses.collectAsStateWithLifecycle()
+    val addresses by viewModel.addresses.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

@@ -27,7 +27,7 @@ import io.github.mobilebytelabs.kmptoolkit.firebase.compose.rememberAnalyticsHel
  * ## Tracking a feature — do it in the feature's own package
  * A feature gets `kpt/core/firebase/<feature>/` — OUTSIDE `config/` entirely, not a child of it —
  * holding that feature's analytics and crash vocabulary under its own prefix; see `loans/`.
- * Keeping it out of `config/` is what lets `remove-demo.sh` strip a feature as one plain directory
+ * Keeping it out of `config/` is what lets `remove-showcase.sh` strip a feature as one plain directory
  * and leaves the whole template surface free of demo code.
  *
  * A fork's own feature package is undeclared, which resolves `fork`, so a sync never rewrites it;

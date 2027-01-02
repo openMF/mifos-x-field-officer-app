@@ -26,10 +26,10 @@ CoinGecko market list and coin detail — the **paging** showcase over a real re
 targeted refresh can evict one page rather than the whole list. The detail screen is reachable by deep
 link, which is why `CoinDetail` carries the market rank: a detail opened cold must not need the list.
 
-<!-- api-docs:begin module=feature/crypto sha=9507203d9c9f4c924154518ab2ecabb815907802 -->
+<!-- api-docs:begin module=feature/crypto sha=37ec8f1324b37fa5b35270cce10cc413a9454e61 -->
 ## API reference
 
-_Generated from `feature/crypto` at tree `9507203d9c9f` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/crypto` at tree `37ec8f1324b3` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -158,16 +158,16 @@ object TestTags
 ```
 Test-tag registry for the crypto feature. Consumed by: - `CoinMarketsScreen` via `Modifier.testTag(...)`.
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>

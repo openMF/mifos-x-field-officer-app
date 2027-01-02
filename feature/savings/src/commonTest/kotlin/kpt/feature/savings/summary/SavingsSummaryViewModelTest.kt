@@ -84,9 +84,8 @@ class SavingsSummaryViewModelTest {
     @Test
     fun `the account is addressed by type AND id`() = runTest(dispatcher) {
         val repo = repo(account())
-        viewModel(repo, accountType = "recurringdepositaccounts").account.test {
-            awaitItem()
-            // Both route arguments reach the stream. The same numeric id under a different type is
+        viewModel(repo, accountType = "recurringdepositaccounts").account.state.test {
+                        // Both route arguments reach the stream. The same numeric id under a different type is
             // a different account, so dropping the type would quietly fetch the wrong one.
             assertEquals(listOf("recurringdepositaccounts" to 55), repo.requestedKeys)
             cancelAndIgnoreRemainingEvents()
@@ -99,9 +98,8 @@ class SavingsSummaryViewModelTest {
         // and what the original's `!status?.active!!` threw on at four sites in the composition.
         val repo = repo(account(status = SavingsAccountStatus(approved = true)))
 
-        viewModel(repo).account.test {
-            awaitItem()
-            val summary = assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data
+        viewModel(repo).account.state.test {
+            val summary = awaitSummary().data
             assertEquals(SavingsAction.ACTIVATE, summary.available)
             cancelAndIgnoreRemainingEvents()
         }
@@ -111,9 +109,8 @@ class SavingsSummaryViewModelTest {
     fun `a status with every flag null offers nothing rather than crashing`() = runTest(dispatcher) {
         val repo = repo(account(status = SavingsAccountStatus()))
 
-        viewModel(repo).account.test {
-            awaitItem()
-            val summary = assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data
+        viewModel(repo).account.state.test {
+                        val summary = awaitSummary().data
             assertEquals(SavingsAction.NONE, summary.available)
             cancelAndIgnoreRemainingEvents()
         }
@@ -132,11 +129,10 @@ class SavingsSummaryViewModelTest {
             ),
         )
 
-        viewModel(repo).account.test {
-            awaitItem()
-            assertEquals(
+        viewModel(repo).account.state.test {
+                        assertEquals(
                 SavingsAction.APPROVE,
-                assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.available,
+                awaitSummary().data.available,
             )
             cancelAndIgnoreRemainingEvents()
         }
@@ -147,11 +143,10 @@ class SavingsSummaryViewModelTest {
         // The original drew an enabled Button labelled "Savings account closed" with `onClick = { }`.
         val repo = repo(account(status = SavingsAccountStatus(closed = true, active = true)))
 
-        viewModel(repo).account.test {
-            awaitItem()
-            assertEquals(
+        viewModel(repo).account.state.test {
+                        assertEquals(
                 SavingsAction.NONE,
-                assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.available,
+                awaitSummary().data.available,
             )
             cancelAndIgnoreRemainingEvents()
         }
@@ -164,11 +159,10 @@ class SavingsSummaryViewModelTest {
             SavingsAccountStatus(withdrawnByApplicant = true),
         ).forEach { status ->
             val repo = repo(account(status = status))
-            viewModel(repo).account.test {
-                awaitItem()
-                assertEquals(
+            viewModel(repo).account.state.test {
+                                assertEquals(
                     SavingsAction.NONE,
-                    assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.available,
+                    awaitSummary().data.available,
                 )
                 cancelAndIgnoreRemainingEvents()
             }
@@ -177,11 +171,10 @@ class SavingsSummaryViewModelTest {
 
     @Test
     fun `an active account can transact`() = runTest(dispatcher) {
-        viewModel(repo(account())).account.test {
-            awaitItem()
-            assertEquals(
+        viewModel(repo(account())).account.state.test {
+                        assertEquals(
                 SavingsAction.TRANSACT,
-                assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.available,
+                awaitSummary().data.available,
             )
             cancelAndIgnoreRemainingEvents()
         }
@@ -209,9 +202,8 @@ class SavingsSummaryViewModelTest {
             ),
         )
 
-        viewModel(repo).account.test {
-            awaitItem()
-            val row = assertIs<ScreenState.Content<SavingsSummary>>(awaitItem())
+        viewModel(repo).account.state.test {
+                        val row = awaitSummary()
                 .data.transactions.single()
             assertTrue(row.date.isNotBlank(), "expected a formatted date, got '${row.date}'")
             assertTrue(row.isDeposit)
@@ -232,9 +224,8 @@ class SavingsSummaryViewModelTest {
             ),
         )
 
-        viewModel(repo).account.test {
-            awaitItem()
-            val rows = assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.transactions
+        viewModel(repo).account.state.test {
+                        val rows = awaitSummary().data.transactions
             assertEquals(listOf("", ""), rows.map { it.date })
             assertEquals(listOf(500.0, 20.0), rows.map { it.amount })
             cancelAndIgnoreRemainingEvents()
@@ -243,9 +234,8 @@ class SavingsSummaryViewModelTest {
 
     @Test
     fun `every figure is formatted with the ACCOUNT currency`() = runTest(dispatcher) {
-        viewModel(repo(account())).account.test {
-            awaitItem()
-            val summary = assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data
+        viewModel(repo(account())).account.state.test {
+                        val summary = awaitSummary().data
             // One currency for the four totals AND the transaction rows. The original read
             // `summary.currency` for the totals and the account's for the rows.
             assertEquals("USD", summary.currencyCode)
@@ -276,9 +266,8 @@ class SavingsSummaryViewModelTest {
             ),
         )
 
-        viewModel(repo).account.test {
-            awaitItem()
-            val rows = assertIs<ScreenState.Content<SavingsSummary>>(awaitItem()).data.transactions
+        viewModel(repo).account.state.test {
+                        val rows = awaitSummary().data.transactions
             assertEquals(listOf(true, false), rows.map { it.isWithdrawal })
             assertEquals(listOf(false, true), rows.map { it.isReversed })
             cancelAndIgnoreRemainingEvents()
@@ -316,13 +305,18 @@ class SavingsSummaryViewModelTest {
         val repo = repo(account())
         val vm = viewModel(repo)
 
-        vm.account.test {
-            awaitItem()
-            awaitItem()
-            vm.trySendAction(SavingsSummaryAction.OnRefresh)
+        vm.account.state.test {
+            awaitSummary()
+                        vm.trySendAction(SavingsSummaryAction.OnRefresh)
             // Dispatched by `RefreshableScreenContent` from BOTH the pull gesture and the
             // error-state retry, which is why there is one member rather than two.
             cancelAndIgnoreRemainingEvents()
         }
     }
+}
+
+private suspend fun app.cash.turbine.ReceiveTurbine<ScreenState<SavingsSummary>>.awaitSummary(): ScreenState.Content<SavingsSummary> {
+    var item = awaitItem()
+    while (item is ScreenState.Loading) item = awaitItem()
+    return assertIs(item)
 }

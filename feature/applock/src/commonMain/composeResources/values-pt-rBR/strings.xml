@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">Bem-vindo de volta, %1$s</string>
+    <string name="feature_applock_welcome_no_name">Bem-vindo de volta</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">Desbloquear com %1$s</string>
+    <string name="feature_applock_method_fingerprint">impressão digital</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">sua chave de acesso</string>
+    <string name="feature_applock_use_passcode">Usar código em vez disso</string>
+    <string name="feature_applock_not_you">Não é %1$s?</string>
+    <string name="feature_applock_switch_account">Entrar com outra conta</string>
+    <string name="feature_applock_create_title">Crie um código</string>
+    <string name="feature_applock_create_body">Você o usará para desbloquear o app neste dispositivo.</string>
+    <string name="feature_applock_confirm_title">Digite novamente</string>
+    <string name="feature_applock_confirm_body">Digite os mesmos %1$d dígitos para confirmar.</string>
+    <string name="feature_applock_mismatch">Os códigos não coincidem. Tente de novo.</string>
+    <string name="feature_applock_locked_out">Tentativas demais. Tente de novo em %1$s. Mais %2$d códigos errados apagam tudo o que está guardado neste dispositivo.</string>
+    <string name="feature_applock_data_wiped">Códigos errados demais: tudo o que estava guardado neste dispositivo foi apagado. Defina um novo código para começar de novo.</string>
+    <string name="feature_applock_forgot">Esqueceu o código?</string>
+    <string name="feature_applock_keyboard_hint">Você também pode digitar os dígitos no teclado</string>
+    <string name="feature_applock_current_title">Digite seu código atual</string>
+    <string name="feature_applock_change_title">Alterar código</string>
+    <string name="feature_applock_biometric_title">Desbloquear com %1$s?</string>
+    <string name="feature_applock_biometric_body">Mais rápido do que digitar o código. O código continua funcionando e você pode desativar isso nas Configurações.</string>
+    <string name="feature_applock_turn_on">Ativar</string>
+    <string name="feature_applock_not_now">Agora não</string>
+    <string name="feature_applock_biometric_changed">As configurações de impressão digital ou rosto do seu dispositivo mudaram. Digite seu código para continuar.</string>
+    <string name="feature_applock_prompt_reason">Desbloquear %1$s</string>
+    <string name="feature_applock_security_title">Segurança</string>
+    <string name="feature_applock_autolock_header">Bloquear o app</string>
+    <string name="feature_applock_autolock_immediately">Imediatamente</string>
+    <string name="feature_applock_autolock_5s">Após 5 segundos</string>
+    <string name="feature_applock_autolock_30s">Após 30 segundos</string>
+    <string name="feature_applock_autolock_1m">Após 1 minuto</string>
+    <string name="feature_applock_autolock_5m">Após 5 minutos</string>
+    <string name="feature_applock_policy_note">Sua organização define o tempo máximo permitido, então opções mais longas não estão disponíveis.</string>
+    <string name="feature_applock_biometric_switch">Desbloquear com impressão digital ou rosto</string>
+    <string name="feature_applock_change_passcode">Alterar código</string>
+    <string name="feature_applock_cd_back">Voltar</string>
+    <string name="feature_applock_cd_backspace">Backspace</string>
+    <string name="feature_applock_cd_dots">%1$d de %2$d dígitos inseridos</string>
+    <string name="feature_applock_length">%1$d dígitos</string>
+    <string name="feature_applock_cd_length">Comprimento do código</string>
+    <string name="feature_applock_cd_keypad">Teclado do código</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="one">Código errado. %1$d tentativa restante.</item>
+        <item quantity="other">Código errado. %1$d tentativas restantes.</item>
+    </plurals>
+</resources>

@@ -12,13 +12,10 @@ package kpt.feature.client.closure
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientCommandRepository
@@ -71,9 +68,8 @@ internal class ClientClosureViewModel(
     private val stream = repository.clientCloseTemplateStream(viewModelScope)
 
     /** Tenant-configured closure reasons. A catalog — shared across clients, hence keyed `Unit`. */
-    val reasons: StateFlow<ScreenState<List<Narration>>> = stream.state
+    val reasons: ScreenDataStream<List<Narration>> = stream
         .mapContent { template, _ -> template.narrations }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: ClientClosureAction) {
         when (action) {

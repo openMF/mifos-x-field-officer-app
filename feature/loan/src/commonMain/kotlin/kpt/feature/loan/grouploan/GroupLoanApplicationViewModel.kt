@@ -12,14 +12,12 @@ package kpt.feature.loan.grouploan
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
@@ -129,7 +127,7 @@ internal class GroupLoanApplicationViewModel(
     private val productsStream = repository.loanProductsStream(viewModelScope)
 
     /** The tenant's loan products. Choosing one is what starts the form. */
-    val products: StateFlow<ScreenState<List<LoanProductOption>>> = productsStream.state
+    val products: ScreenDataStream<List<LoanProductOption>> = productsStream
         .mapContent { products, _ ->
             products.mapNotNull { product ->
                 LoanProductOption(
@@ -140,7 +138,6 @@ internal class GroupLoanApplicationViewModel(
             }
         }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: GroupLoanApplicationAction) {
         when (action) {

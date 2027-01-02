@@ -17,31 +17,32 @@ import kotlin.test.assertTrue
 
 class SecureNavHandlerTest {
 
-    private val handler = SecureNavHandler(DeepLinkValidator())
+    private val handler = SecureNavHandler(DeepLinkValidator(setOf("https"), setOf("app.example.com")))
 
     @Test
-    fun httpsLinkIsSafeByDefault() {
-        assertTrue(handler.isDeepLinkSafe("https://example.com/path"))
+    fun aDeclaredHostIsSafe() {
+        assertTrue(handler.isDeepLinkSafe("https://app.example.com/path"))
     }
 
     @Test
-    fun httpLinkIsRejectedByDefault() {
-        assertFalse(handler.isDeepLinkSafe("http://example.com/path"))
+    fun nothingIsSafeWithTheDefaultValidator() {
+        // An app that declares no deep links routes none (KMPPT-105: deny by default).
+        assertFalse(SecureNavHandler(DeepLinkValidator()).isDeepLinkSafe("https://app.example.com/path"))
     }
 
     @Test
-    fun customSchemeIsRejectedByDefault() {
+    fun anUndeclaredSchemeIsRejected() {
         assertFalse(handler.isDeepLinkSafe("myapp://callback"))
     }
 
     @Test
     fun sanitizeDeepLinkReturnsUriForSafeLinks() {
-        val uri = "https://api.mifos.org/v1/data"
+        val uri = "https://app.example.com/v1/data"
         assertEquals(uri, handler.sanitizeDeepLink(uri))
     }
 
     @Test
     fun sanitizeDeepLinkReturnsNullForRejectedLinks() {
-        assertNull(handler.sanitizeDeepLink("http://evil.com/steal"))
+        assertNull(handler.sanitizeDeepLink("https://evil.example/steal"))
     }
 }

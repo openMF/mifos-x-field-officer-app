@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Bijgewerkt %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Bijgewerkt %1$s · vernieuwen…</string>
     <string name="dashboard_freshness_loading">Laden…</string>
+    <string name="draft_unsaved">Je hebt een niet-opgeslagen concept</string>
+    <string name="draft_pending">Je hebt een opgeslagen concept. Het wordt verzonden zodra je weer online bent.</string>
+    <string name="draft_failed">Je hebt een opgeslagen concept dat de server niet heeft geaccepteerd.</string>
+    <string name="draft_resume">Hervatten</string>
+    <string name="draft_discard">Negeren</string>
+    <string name="draft_save">Opslaan als concept</string>
+    <string name="draft_saved_offline">Geen verbinding. Opgeslagen als concept: het wordt verzonden zodra je weer online bent. Je vindt het in Instellingen › Sync &amp; concepten.</string>
+    <string name="draft_saved">Opgeslagen als concept. Je vindt het in Instellingen › Sync &amp; concepten.</string>
 </resources>

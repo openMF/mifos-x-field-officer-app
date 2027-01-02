@@ -16,8 +16,14 @@ package kpt.core.base.security
 data class SecurityPolicy(
     /** Whether a biometric prompt gates sensitive operations. */
     val requireBiometricForSensitiveOps: Boolean = true,
-    /** Failed attempts before the app locks. Lockout is recoverable. */
+    /** Failed attempts before the first lockout delay. Lockout is recoverable: it ends when the delay does. */
     val lockAfterFailedAttempts: Int = 5,
+    /**
+     * Seconds the user must wait after each failure from [lockAfterFailedAttempts] on: the first entry after that
+     * attempt, the next after the one following, and the last entry for every failure after that. The count and the
+     * end of the delay are persisted, so restarting the app neither resets nor shortens them (KMPPT-106).
+     */
+    val lockoutDelaysSeconds: List<Int> = listOf(30, 60, 300, 900),
     /**
      * Failed attempts before local data is WIPED. Terminal and irreversible — must exceed [lockAfterFailedAttempts] so
      * the user meets the recoverable limit first.

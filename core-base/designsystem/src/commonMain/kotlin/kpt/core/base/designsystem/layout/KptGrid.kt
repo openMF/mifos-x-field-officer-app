@@ -180,7 +180,14 @@ data class GridConfiguration(
     @Composable
     fun getColumnsForCurrentScreen(): Int {
         val window = LocalWindowInfo.current
-        val screenWidth = window.containerSize.width.dp
+        val density = LocalDensity.current
+        // `containerSize.width` is in PIXELS — it must be converted to dp with the current density.
+        // `.dp` treated the raw pixel count AS dp, so every real device (where pixels far exceed dp)
+        // always resolved to the widest bucket: a 412dp phone reports ~1080px, `1080.dp` is ≥ the
+        // 840dp `md` threshold, so the 12-column "expanded" layout rendered on a phone — every tile a
+        // third of the width, its label wrapping one glyph per line. Convert, then the phone falls in
+        // the `xs` bucket (4 columns) and a span-4 tile is full width.
+        val screenWidth = with(density) { window.containerSize.width.toDp() }
 
         return when {
             screenWidth >= breakpoints.xl -> breakpoints.xlColumns

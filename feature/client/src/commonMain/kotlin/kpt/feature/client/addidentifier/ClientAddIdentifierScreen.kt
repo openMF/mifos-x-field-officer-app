@@ -97,7 +97,7 @@ internal fun ClientAddIdentifierScreen(
     viewModel: ClientAddIdentifierViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val template by viewModel.template.collectAsStateWithLifecycle()
+    val template by viewModel.template.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

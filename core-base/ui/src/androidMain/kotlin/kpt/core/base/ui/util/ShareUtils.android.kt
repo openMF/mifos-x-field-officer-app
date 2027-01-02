@@ -10,13 +10,17 @@
 package kpt.core.base.ui.util
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PersistableBundle
 import android.provider.Settings
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
@@ -181,18 +185,45 @@ actual object ShareUtils {
     /** `copyText` on Android. */
     actual fun copyText(text: String) {
         val context = activityProvider.invoke().application.baseContext
-        val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        val clip = android.content.ClipData.newPlainText("Copied Text", text)
-        clipboardManager.setPrimaryClip(clip)
-
         val isDebuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        if (!isDebuggable) {
-            Handler(Looper.getMainLooper()).postDelayed({
-                clipboardManager.setPrimaryClip(
-                    android.content.ClipData.newPlainText("", ""),
-                )
-            }, 60_000L)
+        copyToClipboard(context, text, sensitive = false, clearAfterMillis = if (isDebuggable) null else 60_000L)
+    }
+
+    /** `copySensitiveText` on Android: marked sensitive, cleared after [clearAfterSeconds] in every build. */
+    actual fun copySensitiveText(text: String, clearAfterSeconds: Int) {
+        val context = activityProvider.invoke().application.baseContext
+        copyToClipboard(context, text, sensitive = true, clearAfterMillis = clearAfterSeconds * 1_000L)
+    }
+
+    /**
+     * Puts [text] on the clipboard under a label unique to this copy, and clears it after
+     * [clearAfterMillis] only if that copy is still there — a later copy by the user is never erased.
+     * Android 10+ hides the clipboard from a backgrounded app; then a [sensitive] copy is cleared anyway
+     * (a secret left on the clipboard is the worse outcome) and a plain one is left alone.
+     */
+    private fun copyToClipboard(context: Context, text: String, sensitive: Boolean, clearAfterMillis: Long?) {
+        val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val label = "kpt-copy-${System.nanoTime()}"
+        val clip = ClipData.newPlainText(label, text)
+        if (sensitive) {
+            // ClipDescription.EXTRA_IS_SENSITIVE (API 33) by value: honoured there, ignored below it.
+            clip.description.extras = PersistableBundle().apply {
+                putBoolean("android.content.extra.IS_SENSITIVE", true)
+            }
         }
+        clipboardManager.setPrimaryClip(clip)
+        if (clearAfterMillis == null) return
+        Handler(Looper.getMainLooper()).postDelayed({
+            val current = runCatching { clipboardManager.primaryClipDescription }.getOrNull()
+            val replaced = current != null && current.label != label
+            val unknown = current == null && clipboardManager.hasPrimaryClip()
+            if (replaced || (unknown && !sensitive)) return@postDelayed
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                clipboardManager.clearPrimaryClip()
+            } else {
+                clipboardManager.setPrimaryClip(ClipData.newPlainText("", ""))
+            }
+        }, clearAfterMillis)
     }
 
     /** `shareApp` on Android. */

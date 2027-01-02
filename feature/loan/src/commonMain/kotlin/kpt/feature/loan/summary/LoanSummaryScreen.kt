@@ -135,7 +135,7 @@ internal fun LoanSummaryScreen(
     viewModel: LoanSummaryViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val summary by viewModel.summary.collectAsStateWithLifecycle()
+    val summary by viewModel.summary.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val snackbarHostState = remember { SnackbarHostState() }
     val copiedMessage = stringResource(Res.string.feature_loan_loan_id_copied)
 

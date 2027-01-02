@@ -11,14 +11,12 @@ package kpt.feature.client.profile
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
@@ -72,12 +70,11 @@ internal class ClientProfileViewModel(
     private val stream = repository.clientStream(clientId, viewModelScope)
 
     /** The client record. `stateIn(… WhileSubscribed …)`, not an `init{}` hand-lift. */
-    val client: StateFlow<ScreenState<Client>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val client: ScreenDataStream<Client> = stream
 
     init {
-        // Home's "Recently opened": record this visit once, when the record first loads.
-        client.filterIsInstance<ScreenState.Content<Client>>().take(1)
+        // stream-seed: a one-shot (take(1)) "recently opened" visit record on first load — a side-effect, not a copy into state.
+        client.state.filterIsInstance<ScreenState.Content<Client>>().take(1)
             .onEach { content ->
                 content.data.let {
                     recents.record(

@@ -28,4 +28,12 @@
     <string name="error_category_quota">لقد بلغت الحد المسموح. قم بالترقية أو انتظر للمتابعة.</string>
     <string name="error_category_client">فشل الطلب. يُرجى المحاولة مرة أخرى.</string>
     <string name="error_category_generic">حدث خطأ ما</string>
+    <string name="error_category_not_found">لم نتمكن من العثور على ما تبحث عنه.</string>
+    <string name="error_category_forbidden">ليس لديك إذن للقيام بذلك.</string>
+    <string name="error_title_network">لا يوجد اتصال</string>
+    <string name="error_title_timeout">يستغرق وقتًا طويلًا</string>
+    <string name="error_title_auth">انتهت الجلسة</string>
+    <string name="error_title_server">خطأ في الخادم</string>
+    <string name="error_title_not_found">غير موجود</string>
+    <string name="error_title_forbidden">تم رفض الوصول</string>
 </resources>

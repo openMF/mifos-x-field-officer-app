@@ -12,14 +12,12 @@ package kpt.feature.client.addaddress
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
 import kpt.core.base.store.submit.draft.SavedFormDraft
@@ -114,9 +112,7 @@ internal class ClientAddAddressViewModel(
      * `addressTemplateStream` already existed on the repository and had NO consumer before this
      * screen — the three dropdowns are its first readers.
      */
-    val template: StateFlow<ScreenState<AddressTemplate>> =
-        repository.addressTemplateStream(viewModelScope).state
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val template: ScreenDataStream<AddressTemplate> = repository.addressTemplateStream(viewModelScope)
 
     override fun handleAction(action: ClientAddAddressAction) {
         when (action) {
@@ -218,7 +214,6 @@ internal class ClientAddAddressViewModel(
 
     internal companion object {
         const val CLIENT_ID_KEY = "clientId"
-        private const val STATE_TIMEOUT_MS = 5_000L
         private const val TAG = "ClientAddAddress"
     }
 }

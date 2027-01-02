@@ -159,9 +159,10 @@ class RecurringDepositViewModelTest {
 
     @Test
     fun `a product with no id is not offered`() = runTest(dispatcher) {
-        viewModel().template.test {
-            assertEquals(ScreenState.Loading, awaitItem())
-            val form = assertIs<ScreenState.Content<RecurringDepositForm>>(awaitItem()).data
+        viewModel().template.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val form = assertIs<ScreenState.Content<RecurringDepositForm>>(item).data
             assertEquals(listOf(4), form.products.map { it.id })
         }
     }

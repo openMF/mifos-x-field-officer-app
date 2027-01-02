@@ -52,7 +52,7 @@ internal fun DataTableListScreen(
     modifier: Modifier = Modifier,
     viewModel: DataTableListViewModel = koinViewModel(),
 ) {
-    val dataTables by viewModel.dataTables.collectAsStateWithLifecycle()
+    val dataTables by viewModel.dataTables.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

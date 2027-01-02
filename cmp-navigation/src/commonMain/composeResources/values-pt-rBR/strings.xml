@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Muitas solicitações. Aguarde e tente novamente.</string>
     <string name="error_category_server">Nossos servidores estão instáveis. Tente daqui a pouco.</string>
     <string name="error_category_generic">Algo deu errado</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Digite sua senha</string>
+    <string name="applock_create_title">Crie uma senha</string>
+    <string name="applock_confirm_title">Digite a senha novamente</string>
+    <string name="applock_digits_hint">De 4 a 8 dígitos</string>
+    <string name="applock_unlock">Desbloquear</string>
+    <string name="applock_continue">Continuar</string>
+    <string name="applock_use_biometric">Usar biometria</string>
+    <string name="applock_biometric_reason">Desbloquear o app</string>
+    <string name="applock_wrong">Senha incorreta. Restam %1$d tentativas antes de os dados locais serem apagados.</string>
+    <string name="applock_locked_out">Muitas tentativas. Tente novamente em %1$d s.</string>
+    <string name="applock_mismatch">As senhas não coincidem. Tente novamente.</string>
+    <string name="applock_too_short">Use pelo menos 4 dígitos.</string>
+    <string name="applock_biometric_changed">A biometria deste dispositivo mudou. Digite sua senha.</string>
+    <string name="applock_forgot">Esqueceu a senha?</string>
+    <string name="applock_forgot_title">Apagar os dados locais?</string>
+    <string name="applock_forgot_message">Isso apaga tudo o que está armazenado neste dispositivo. Depois você criará uma nova senha.</string>
+    <string name="applock_erase">Apagar</string>
+    <string name="applock_cancel">Cancelar</string>
+    <string name="applock_wiped">Os dados locais foram apagados. Feche o app e abra-o novamente.</string>
+    <string name="applock_wipe_incomplete">Não foi possível apagar alguns dados locais. Feche o app e abra-o novamente.</string>
+    <string name="applock_settings_title">Bloqueio do app</string>
+    <string name="applock_settings_passcode">Bloquear com senha</string>
+    <string name="applock_settings_passcode_description">Pedir a senha ao abrir o app e após um período de inatividade.</string>
+    <string name="applock_settings_biometric">Desbloquear com biometria</string>
+    <string name="applock_settings_biometric_description">Digital ou rosto. Desativa se a biometria deste dispositivo mudar.</string>
+    <string name="applock_settings_biometric_reason">Ativar desbloqueio por biometria</string>
+    <string name="applock_back">Voltar</string>
     <string name="shell_status_offline">Off-line</string>
     <string name="shell_status_online">On-line</string>
 </resources>

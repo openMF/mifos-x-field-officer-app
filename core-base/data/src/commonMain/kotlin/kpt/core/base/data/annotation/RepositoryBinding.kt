@@ -35,11 +35,29 @@ import kotlin.reflect.KClass
  * Deleting a package deletes its annotations, so a stripped demo simply generates fewer bindings —
  * there is no committed module left holding a `single` for an implementation that no longer exists.
  *
+ * ### Secondary binds — joining a runtime-discovered group
+ *
+ * [alsoBinds] registers the SAME single under additional types via Koin `binds(...)`, so the one
+ * instance is resolvable both as its primary [binds] interface AND under each secondary type. The
+ * motivating case is group discovery: a repository that implements `Syncable` declares
+ * `alsoBinds = [Syncable::class]` and is then picked up by `getAll<Syncable>()` inside `DataSyncWorker`
+ * with no edit to the worker and no central list — the same runtime-discovery pattern `DraftDrainWorker`
+ * uses for `OfflineSubmitSyncer`. A fork makes its own repository join the data-sync group the same way:
+ * implement `Syncable`, add `alsoBinds = [Syncable::class]`, done. Because this is still the package's own
+ * annotation, a stripped demo drops its secondary bind with it.
+ *
+ * ```kotlin
+ * @RepositoryBinding(binds = CurrencyRepository::class, alsoBinds = [Syncable::class])
+ * internal class CurrencyRepositoryImpl(…) : CurrencyRepository   // : Syncable via CurrencyRepository
+ * ```
+ *
  * @param binds the interface to bind the implementation as.
+ * @param alsoBinds additional types the SAME single is also bound under (Koin `binds`), for
+ *   `getAll<T>()` group discovery. Each must be a supertype the implementation actually satisfies.
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.SOURCE)
-annotation class RepositoryBinding(val binds: KClass<*>)
+annotation class RepositoryBinding(val binds: KClass<*>, val alsoBinds: Array<KClass<*>> = [])
 
 /**
  * Resolves this parameter from the store registry rather than by bare type.

@@ -11,11 +11,7 @@ package kpt.feature.charge.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -54,15 +50,11 @@ internal class ChargeDetailViewModel(
 
     private val stream = repository.chargesStream(resource, resourceId, viewModelScope)
 
-    val charge: StateFlow<ScreenState<ChargeUi>> = stream.state
+    val charge: ScreenDataStream<ChargeUi> = stream
         .mapContent { rows, _ -> rows.firstOrNull { it.id == chargeId }?.toUi() }
         .emptyIfContent { it == null }
-        // Sound: after `emptyIfContent` no Content carries null.
-        .map {
-            @Suppress("UNCHECKED_CAST")
-            it as ScreenState<ChargeUi>
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+        // Sound: after `emptyIfContent` no Content carries null, so the non-null coerce is total.
+        .mapContent { charge, _ -> charge!! }
 
     override fun handleAction(action: ChargeDetailAction) {
         when (action) {

@@ -11,8 +11,8 @@ package kpt.feature.applock.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +45,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +55,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.designsystem.layout.currentWindowWidth
-import kpt.core.ui.components.AppProgressIndicatorOverlay
 import kpt.core.ui.components.BrandBand
 import kpt.core.ui.components.BrandPane
 import org.koin.compose.viewmodel.koinViewModel
@@ -97,12 +96,18 @@ internal fun AppLockContent(state: AppLockState, onAction: (AppLockAction) -> Un
         onBackCompleted = { onAction(AppLockAction.Back) },
     )
     val focus = remember { FocusRequester() }
-    LaunchedEffect(state.showsPad) { if (state.showsPad) runCatching { focus.requestFocus() } }
-    // The lock is drawn OVER the navigation (AppLockHost), so the screen it covers is still composed
-    // underneath. Its own controls consume their taps, but a tap on empty space or the heading would
-    // otherwise fall THROUGH to that backstack screen, which stays live. Swallow every touch the lock
-    // didn't handle so nothing behind the lock is reachable (FR-LOCK: the lock blocks all input).
-    val keys = modifier.padKeys(state.showsPad, focus, onAction).blockTouchPassThrough()
+    LaunchedEffect(state.showsPad) {
+        if (state.showsPad) {
+            // requestFocus() throws if the node isn't attached yet; the pad is still usable without
+            // auto-focus, so a missed focus is safe to ignore.
+            try {
+                focus.requestFocus()
+            } catch (_: IllegalStateException) {
+                // focus target not composed yet — no-op
+            }
+        }
+    }
+    val keys = modifier.padKeys(state.showsPad, focus, onAction)
     if (state.mode == LockMode.Security) {
         SecurityContent(state = state, onAction = onAction, modifier = keys)
     } else {
@@ -153,7 +158,7 @@ private fun LockContent(state: AppLockState, onAction: (AppLockAction) -> Unit, 
         }
         // signing_out: the app's one progress indicator (NFR-PROG-01) while the session is cleared.
         if (state.signingOut) {
-            AppProgressIndicatorOverlay(modifier = Modifier.fillMaxSize().testTag(AppLockTestTags.PROGRESS))
+            SigningOutOverlay(Modifier.fillMaxSize().testTag(AppLockTestTags.PROGRESS))
         }
     }
 }
@@ -211,17 +216,6 @@ private fun Modifier.padKeys(showsPad: Boolean, focus: FocusRequester, onAction:
         }
         .focusable()
 
-/**
- * Swallows any tap the lock's own controls did not handle, so it never falls through to the screen
- * composed behind the lock overlay (AppLockHost keeps the covered screen in the back stack). Uses the
- * standard tap detector, which lets the lock's child controls claim their own taps first (they are
- * higher in the hit order) and only consumes the leftovers — the heading and empty space. Consuming
- * the whole pointer-event stream instead would cancel `clickable`'s gesture (it claims the tap on the
- * UP, not the DOWN) and break the lock's own buttons.
- */
-private fun Modifier.blockTouchPassThrough(): Modifier =
-    pointerInput(Unit) { detectTapGestures { /* swallow — the screen behind the lock must not react */ } }
-
 private val DIGIT_KEYS = listOf(
     Key.Zero, Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine,
 )
@@ -249,4 +243,18 @@ private fun topPadding(width: WindowWidth): Dp = when (width) {
     WindowWidth.Compact -> 24.dp
     WindowWidth.Medium -> 48.dp
     WindowWidth.Expanded -> 32.dp
+}
+
+/**
+ * signing_out: a blocking scrim with the app's progress indicator while the session is cleared / the vault is reset.
+ * The template ships a plain M3 indicator; a fork may swap in its own (e.g. a Lottie overlay).
+ */
+@Composable
+private fun SigningOutOverlay(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+    }
 }

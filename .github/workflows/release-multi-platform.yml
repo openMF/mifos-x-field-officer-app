@@ -1,6 +1,6 @@
 # .github/workflows/release-multi-platform.yml
 #
-# Thin wrapper → openMF/mifos-x-actionhub/.github/workflows/release-multi-platform-v2.yaml@v1.0.76
+# Thin wrapper → openMF/mifos-x-actionhub/.github/workflows/release-multi-platform.yaml@v1.0.83
 #
 # All orchestration logic lives in the centralized reusable workflow.
 # This file just declares the dispatch inputs + passes secrets through.
@@ -223,7 +223,7 @@ jobs:
     # @v2.0.15, publish-desktop @v2.0.8, publish-web @v2.0.10 — all carry the flavor
     # dimension). The `with:` block below threads the single dispatched
     # `inputs.flavor` / `inputs.build_type` straight through.
-    uses: openMF/mifos-x-actionhub/.github/workflows/release-multi-platform-v2.yaml@v1.0.76
+    uses: openMF/mifos-x-actionhub/.github/workflows/release-multi-platform.yaml@v1.0.83
     with:
       version_tag:          ${{ inputs.version_tag }}
       android_package_name: cmp-android
@@ -253,9 +253,11 @@ jobs:
       # per-platform environment-gated ladder runs once for this flavor.
       flavor:               ${{ inputs.flavor }}
       build_type:           ${{ inputs.build_type }}
-      # Runner pools are NOT pinned here: actionhub writes its labels in its workflows (ubuntu-latest for
-      # Linux, macOS pinned per job). Pass a runner_pool_* input only to diverge from them on purpose.
-      # macos-15 or newer is required (macos-14 ships Xcode 16.1; Compose MP 1.11 needs Xcode 26.x).
+      # Runner pools are NOT pinned here — the actionhub v2 workflows own them: Linux/Android on
+      # ubuntu-latest, and the Apple jobs default to the `xcode-27` image (macOS 27, Apple Silicon),
+      # the only GA image shipping the iOS 27 SDK that Apple ITMS-90725 requires for uploads after
+      # April 2027 (macos-26 tops out at Xcode 26.x). Pass a runner_pool_* input only to diverge on
+      # purpose (e.g. a self-hosted Mac).
       # === FIX 2: opt into RULE-DEPLOYMENT-MANIFEST-001 deployment/<platform>/<target>/lane.rb layout ===
       # Our lanes live at deployment/Fastfile + deployment/<platform>/<target>/lane.rb,
       # not at root fastlane/Fastfile. The publish-* @v2.0.11 wrappers support this

@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Quá nhiều yêu cầu. Vui lòng đợi rồi thử lại.</string>
     <string name="error_category_server">Máy chủ của chúng tôi đang gặp sự cố. Hãy thử lại sau ít phút.</string>
     <string name="error_category_generic">Đã xảy ra lỗi</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Nhập mã khóa</string>
+    <string name="applock_create_title">Tạo mã khóa</string>
+    <string name="applock_confirm_title">Nhập lại mã khóa</string>
+    <string name="applock_digits_hint">Từ 4 đến 8 chữ số</string>
+    <string name="applock_unlock">Mở khóa</string>
+    <string name="applock_continue">Tiếp tục</string>
+    <string name="applock_use_biometric">Dùng sinh trắc học</string>
+    <string name="applock_biometric_reason">Mở khóa ứng dụng</string>
+    <string name="applock_wrong">Mã khóa không đúng. Còn %1$d lần thử trước khi dữ liệu trên máy bị xóa.</string>
+    <string name="applock_locked_out">Thử quá nhiều lần. Thử lại sau %1$d giây.</string>
+    <string name="applock_mismatch">Mã khóa không khớp. Hãy thử lại.</string>
+    <string name="applock_too_short">Dùng ít nhất 4 chữ số.</string>
+    <string name="applock_biometric_changed">Sinh trắc học trên thiết bị này đã thay đổi. Hãy nhập mã khóa.</string>
+    <string name="applock_forgot">Quên mã khóa?</string>
+    <string name="applock_forgot_title">Xóa dữ liệu trên máy?</string>
+    <string name="applock_forgot_message">Thao tác này xóa mọi thứ được lưu trên thiết bị này. Sau đó bạn sẽ đặt mã khóa mới.</string>
+    <string name="applock_erase">Xóa</string>
+    <string name="applock_cancel">Hủy</string>
+    <string name="applock_wiped">Dữ liệu trên máy đã bị xóa. Hãy đóng ứng dụng rồi mở lại.</string>
+    <string name="applock_wipe_incomplete">Không thể xóa một số dữ liệu trên máy. Hãy đóng ứng dụng rồi mở lại.</string>
+    <string name="applock_settings_title">Khóa ứng dụng</string>
+    <string name="applock_settings_passcode">Khóa bằng mã khóa</string>
+    <string name="applock_settings_passcode_description">Hỏi mã khóa khi mở ứng dụng và sau một thời gian không hoạt động.</string>
+    <string name="applock_settings_biometric">Mở khóa bằng sinh trắc học</string>
+    <string name="applock_settings_biometric_description">Vân tay hoặc khuôn mặt. Tự tắt nếu sinh trắc học trên thiết bị này thay đổi.</string>
+    <string name="applock_settings_biometric_reason">Bật mở khóa bằng sinh trắc học</string>
+    <string name="applock_back">Quay lại</string>
     <string name="shell_status_offline">Ngoại tuyến</string>
     <string name="shell_status_online">Trực tuyến</string>
 </resources>

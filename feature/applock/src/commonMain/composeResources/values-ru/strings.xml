@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">С возвращением, %1$s</string>
+    <string name="feature_applock_welcome_no_name">С возвращением</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">Разблокировать с помощью %1$s</string>
+    <string name="feature_applock_method_fingerprint">отпечатка</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">ключа доступа</string>
+    <string name="feature_applock_use_passcode">Использовать код вместо этого</string>
+    <string name="feature_applock_not_you">Вы не %1$s?</string>
+    <string name="feature_applock_switch_account">Войти в другой аккаунт</string>
+    <string name="feature_applock_create_title">Создайте код</string>
+    <string name="feature_applock_create_body">Он понадобится для разблокировки приложения на этом устройстве.</string>
+    <string name="feature_applock_confirm_title">Введите ещё раз</string>
+    <string name="feature_applock_confirm_body">Введите те же %1$d цифры для подтверждения.</string>
+    <string name="feature_applock_mismatch">Коды не совпадают. Попробуйте ещё раз.</string>
+    <string name="feature_applock_locked_out">Слишком много попыток. Повторите через %1$s. Ещё %2$d неверных кода сотрут всё, что сохранено на этом устройстве.</string>
+    <string name="feature_applock_data_wiped">Слишком много неверных кодов: всё, что было сохранено на этом устройстве, удалено. Задайте новый код, чтобы начать заново.</string>
+    <string name="feature_applock_forgot">Забыли код?</string>
+    <string name="feature_applock_keyboard_hint">Цифры также можно ввести с клавиатуры</string>
+    <string name="feature_applock_current_title">Введите текущий код</string>
+    <string name="feature_applock_change_title">Изменить код</string>
+    <string name="feature_applock_biometric_title">Разблокировать с помощью %1$s?</string>
+    <string name="feature_applock_biometric_body">Быстрее, чем вводить код. Код по-прежнему работает, и это можно отключить в настройках.</string>
+    <string name="feature_applock_turn_on">Включить</string>
+    <string name="feature_applock_not_now">Не сейчас</string>
+    <string name="feature_applock_biometric_changed">Настройки отпечатка или лица на вашем устройстве изменились. Введите код, чтобы продолжить.</string>
+    <string name="feature_applock_prompt_reason">Разблокировать %1$s</string>
+    <string name="feature_applock_security_title">Безопасность</string>
+    <string name="feature_applock_autolock_header">Блокировать приложение</string>
+    <string name="feature_applock_autolock_immediately">Сразу</string>
+    <string name="feature_applock_autolock_5s">Через 5 секунд</string>
+    <string name="feature_applock_autolock_30s">Через 30 секунд</string>
+    <string name="feature_applock_autolock_1m">Через 1 минуту</string>
+    <string name="feature_applock_autolock_5m">Через 5 минут</string>
+    <string name="feature_applock_policy_note">Ваша организация задаёт максимально допустимое время, поэтому более длинные варианты недоступны.</string>
+    <string name="feature_applock_biometric_switch">Разблокировка отпечатком или лицом</string>
+    <string name="feature_applock_change_passcode">Изменить код</string>
+    <string name="feature_applock_cd_back">Назад</string>
+    <string name="feature_applock_cd_backspace">Backspace</string>
+    <string name="feature_applock_cd_dots">Введено %1$d из %2$d цифр</string>
+    <string name="feature_applock_length">%1$d цифры</string>
+    <string name="feature_applock_cd_length">Длина кода</string>
+    <string name="feature_applock_cd_keypad">Клавиатура кода</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="one">Неверный код. Осталась %1$d попытка.</item>
+        <item quantity="few">Неверный код. Осталось %1$d попытки.</item>
+        <item quantity="many">Неверный код. Осталось %1$d попыток.</item>
+        <item quantity="other">Неверный код. Осталось %1$d попытки.</item>
+    </plurals>
+</resources>

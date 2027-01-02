@@ -1,9 +1,9 @@
 # `feature/alerts/`
 
 > Part of [`feature/`](../feature.md)  
-> **Measured:** 35 tracked files — 20× `.xml`, 13× `.kt`, 1× `.md`, 1× `.kts`
+> **Measured:** 36 tracked files — 20× `.xml`, 14× `.kt`, 1× `.md`, 1× `.kts`
 
-**13 Kotlin files** — 2 screen(s), 2 ViewModel(s).
+**14 Kotlin files** — 2 screen(s), 2 ViewModel(s).
 
 Screens: `AlertCreateScreen`, `AlertsListScreen`
 
@@ -26,10 +26,10 @@ Price alerts — a **draft-backed create form** plus a local alert store. `targe
 text rather than a parsed number so a partially typed value survives recomposition; parsing happens
 once, on submit.
 
-<!-- api-docs:begin module=feature/alerts sha=2ff95ac45f2ddf000a6509e7f17557a14d25da43 -->
+<!-- api-docs:begin module=feature/alerts sha=f34f3a04d8db33aaee2e1bff3e643cb1cb23886f -->
 ## API reference
 
-_Generated from `feature/alerts` at tree `2ff95ac45f2d` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/alerts` at tree `f34f3a04d8db` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -186,16 +186,16 @@ object TestTags
 ```
 Append-only test-tag registry for the alerts feature. Consumed by Compose UI tests in `feature/alerts/src/commonTest/`. APPEND-ONLY contract (RULE-KMP-COMPOSE-UITEST-001 CU-5).
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>

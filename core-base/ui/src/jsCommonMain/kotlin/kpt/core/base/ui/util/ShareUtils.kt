@@ -69,6 +69,17 @@ actual object ShareUtils {
 
     /** `copyText` on Web (JS/WasmJS). */
     actual fun copyText(text: String) {
+        writeBrowserClipboard(text)
+    }
+
+    /**
+     * `copySensitiveText` on the web: copied, NOT cleared. A page cannot read the clipboard back without
+     * a permission prompt, so it cannot tell whether the user copied something since — and clearing
+     * blindly would erase the user's own copy. [clearAfterSeconds] is therefore not applied here.
+     */
+    @Suppress("UnusedParameter") // clearAfterSeconds is honoured on every platform that can check the clipboard
+    actual fun copySensitiveText(text: String, clearAfterSeconds: Int) {
+        writeBrowserClipboard(text)
     }
 
     /** `shareApp` on Web (JS/WasmJS). */

@@ -21,9 +21,7 @@ import cmp.navigation.authenticated.AuthenticatedGraphRoute
 import cmp.navigation.rootnav.RootNavScreen
 import kpt.core.data.access.AccessControl
 import kpt.core.ui.access.LocalAccess
-import kpt.feature.applock.AppLockHost
 import kpt.feature.applock.securityDestination
-import kpt.feature.offlinesync.firstrun.FirstRunScreen
 import kpt.feature.offlinesync.sync.navigateToSyncDrafts
 import kpt.feature.settings.serverconfig.closeServerConfig
 import kpt.feature.settings.serverconfig.navigateToServerConfig
@@ -70,11 +68,10 @@ object ForkAppShell {
      */
     val root: @Composable (modifier: Modifier, onSplashScreenRemoved: () -> Unit) -> Unit =
         { modifier, onSplashScreenRemoved ->
-            // D3 app lock (MIFOSAC-859): drawn OVER the navigation, so unlocking returns to the screen the officer
-            // left. After a first sign-in it shows Get ready (offlineSync first run), then Create a passcode.
-            AppLockHost(getReady = { onDone -> FirstRunScreen(onContinue = onDone) }, modifier = modifier) {
-                RootNavScreen(onSplashScreenRemoved = onSplashScreenRemoved)
-            }
+            // App lock (KMPPT-106): the template's generic, app-profile-driven lock is a root DESTINATION
+            // (AppLockRoute), reached from RootNavScreen when RootNavViewModel sees the vault locked — not a
+            // fork-owned overlay. Adopted in the e6216d10 sync so every platform shares one managed lock.
+            RootNavScreen(modifier = modifier, onSplashScreenRemoved = onSplashScreenRemoved)
         }
 
     /**

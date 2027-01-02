@@ -11,10 +11,7 @@ package kpt.feature.client.address
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.model.objects.clients.ClientAddressEntity
@@ -57,8 +54,7 @@ internal class ClientAddressViewModel(
 
     private val stream = repository.clientAddressesStream(clientId, viewModelScope)
 
-    val addresses: StateFlow<ScreenState<List<ClientAddressEntity>>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val addresses: ScreenDataStream<List<ClientAddressEntity>> = stream
 
     override fun handleAction(action: ClientAddressAction) {
         when (action) {

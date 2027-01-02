@@ -16,6 +16,16 @@ ViewModels: `AppLockViewModel`
 
 _Authored below this marker; regeneration never touches it._
 
+The passcode / biometric gate that fronts the app after launch and after the auto-lock timer. It is the
+template's showcase for a **pure-UI feature with NO store**: `AppLockViewModel` holds only local
+interaction state in `S` (`AppLockState`: entered digits, lock step, auto-lock setting) and drives
+platform seams — `AppLockController` (lock timer, biometric availability), `AppLockGate` (setup done),
+`BiometricAuthenticator` (`expect`/`actual` per platform) — through typed `AppLockAction`s. The one
+reactive read it does take (`provider.identity()`, the signed-in officer for the header) is a seam flow,
+not a store stream, so it is folded into `S` rather than exposed as a `ScreenDataStream`; a feature with
+a store-backed read uses the stream idiom instead (`feature/loans`). Forks keep the gate and swap the
+provider; the passcode itself lives in `core/datastore` via `UserDataRepository`, never here.
+
 <!-- api-docs:begin module=feature/applock sha=2e75649f40e145601d702252a3be2a81a6256613 -->
 ## API reference
 

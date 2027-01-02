@@ -149,6 +149,7 @@ _Authored beside the code, where the module's own consumers read them._
 
 _Authored in depth, living in this area's own directory._
 
+- [feature/accounts/](feature/accounts.md)
 - [feature/add-to-watchlist/](feature/add-to-watchlist.md)
 - [feature/alerts/](feature/alerts.md)
 - [feature/amortization/](feature/amortization.md)
@@ -157,11 +158,19 @@ _Authored in depth, living in this area's own directory._
 - [feature/cloudtodo/](feature/cloudtodo.md)
 - [feature/crypto/](feature/crypto.md)
 - [feature/currency-rates/](feature/currency-rates.md)
+- [feature/debts/](feature/debts.md)
 - [feature/emi-calculator/](feature/emi-calculator.md)
+- [feature/goals/](feature/goals.md)
+- [feature/household/](feature/household.md)
+- [feature/insights/](feature/insights.md)
+- [feature/investments/](feature/investments.md)
 - [feature/loans/](feature/loans.md)
 - [feature/macro/](feature/macro.md)
 - [feature/rates/](feature/rates.md)
+- [feature/security/](feature/security.md)
 - [feature/showcase/](feature/showcase.md)
+- [feature/subscriptions/](feature/subscriptions.md)
+- [feature/transactions/](feature/transactions.md)
 - [feature/watchlist/](feature/watchlist.md)
 
 ## Deeper reading
@@ -176,7 +185,7 @@ stops two descriptions of one thing from drifting apart._
 
 The app's actual screens. Every module here is **one user-facing capability** — its ViewModel, its
 Compose screens, its navigation graph and its Koin module — and nothing else depends on it. That
-one-way dependency is what makes a feature removable: `scripts/remove-demo.sh` strips the demo
+one-way dependency is what makes a feature removable: `scripts/remove-showcase.sh` strips the demo
 features by deleting these directories and the aggregate regenerates without them.
 
 **Why the modules look repetitive.** Each shipped feature is also the canonical demo of one framework

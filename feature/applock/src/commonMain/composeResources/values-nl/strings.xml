@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">Welkom terug, %1$s</string>
+    <string name="feature_applock_welcome_no_name">Welkom terug</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">Ontgrendelen met %1$s</string>
+    <string name="feature_applock_method_fingerprint">vingerafdruk</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">je passkey</string>
+    <string name="feature_applock_use_passcode">Gebruik in plaats daarvan de toegangscode</string>
+    <string name="feature_applock_not_you">Niet %1$s?</string>
+    <string name="feature_applock_switch_account">Aanmelden met een ander account</string>
+    <string name="feature_applock_create_title">Maak een toegangscode</string>
+    <string name="feature_applock_create_body">Je gebruikt deze om de app op dit apparaat te ontgrendelen.</string>
+    <string name="feature_applock_confirm_title">Voer deze nogmaals in</string>
+    <string name="feature_applock_confirm_body">Voer dezelfde %1$d cijfers in ter bevestiging.</string>
+    <string name="feature_applock_mismatch">Toegangscodes komen niet overeen. Probeer opnieuw.</string>
+    <string name="feature_applock_locked_out">Te veel pogingen. Probeer over %1$s opnieuw. Nog %2$d onjuiste codes wissen alles wat op dit apparaat is opgeslagen.</string>
+    <string name="feature_applock_data_wiped">Te veel onjuiste codes: alles wat op dit apparaat was opgeslagen, is gewist. Stel een nieuwe toegangscode in om opnieuw te beginnen.</string>
+    <string name="feature_applock_forgot">Toegangscode vergeten?</string>
+    <string name="feature_applock_keyboard_hint">Je kunt de cijfers ook op je toetsenbord typen</string>
+    <string name="feature_applock_current_title">Voer je huidige toegangscode in</string>
+    <string name="feature_applock_change_title">Toegangscode wijzigen</string>
+    <string name="feature_applock_biometric_title">Ontgrendelen met %1$s?</string>
+    <string name="feature_applock_biometric_body">Sneller dan je toegangscode typen. De toegangscode blijft werken en je kunt dit uitschakelen in Instellingen.</string>
+    <string name="feature_applock_turn_on">Inschakelen</string>
+    <string name="feature_applock_not_now">Niet nu</string>
+    <string name="feature_applock_biometric_changed">De vingerafdruk- of gezichtsinstellingen van je apparaat zijn gewijzigd. Voer je toegangscode in om door te gaan.</string>
+    <string name="feature_applock_prompt_reason">%1$s ontgrendelen</string>
+    <string name="feature_applock_security_title">Beveiliging</string>
+    <string name="feature_applock_autolock_header">App vergrendelen</string>
+    <string name="feature_applock_autolock_immediately">Direct</string>
+    <string name="feature_applock_autolock_5s">Na 5 seconden</string>
+    <string name="feature_applock_autolock_30s">Na 30 seconden</string>
+    <string name="feature_applock_autolock_1m">Na 1 minuut</string>
+    <string name="feature_applock_autolock_5m">Na 5 minuten</string>
+    <string name="feature_applock_policy_note">Je organisatie bepaalt de langst toegestane tijd, dus langere opties zijn niet beschikbaar.</string>
+    <string name="feature_applock_biometric_switch">Ontgrendelen met vingerafdruk of gezicht</string>
+    <string name="feature_applock_change_passcode">Toegangscode wijzigen</string>
+    <string name="feature_applock_cd_back">Terug</string>
+    <string name="feature_applock_cd_backspace">Backspace</string>
+    <string name="feature_applock_cd_dots">%1$d van %2$d cijfers ingevoerd</string>
+    <string name="feature_applock_length">%1$d cijfers</string>
+    <string name="feature_applock_cd_length">Lengte van toegangscode</string>
+    <string name="feature_applock_cd_keypad">Toetsenblok voor toegangscode</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="one">Onjuiste toegangscode. Nog %1$d poging over.</item>
+        <item quantity="other">Onjuiste toegangscode. Nog %1$d pogingen over.</item>
+    </plurals>
+</resources>

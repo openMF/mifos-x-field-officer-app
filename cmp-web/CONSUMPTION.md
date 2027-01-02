@@ -5,7 +5,7 @@ that both call `initKoin()` and render `cmp-shared`'s `SharedApp` into the page.
 
 ## What's here
 
-- **`src/jsMain/kotlin/Application.kt`** — the classic Kotlin/JS entry (`js(IR)` target, output
+- **`src/jsMain/kotlin/Application.kt`** — the classic Kotlin/JS entry (`js` target, output
   `cmp-web.js`). Calls `initKoin()`, restores a `localStorage`-persisted `app_language`, then
   `onWasmReady { ComposeViewport(document.body!!) { ... } }` rendering `SharedApp`. Locale changes
   persist to `localStorage` and reload the page.
@@ -41,13 +41,48 @@ that both call `initKoin()` and render `cmp-shared`'s `SharedApp` into the page.
   there — host on Cloudflare Pages for the relay. Netlify and Vercel need their own function
   implementing the relay; none is provided.
 
+## Build target — Kotlin/JS vs Kotlin/Wasm
+
+This is a Compose Multiplatform UI, so Kotlin compiles it to the web via one of two backends (see
+[kotlinlang.org/docs/web-overview](https://kotlinlang.org/docs/web-overview.html)):
+
+| `web.target` | Kotlin backend | Gradle task | Dist dir | Reach / perf |
+|---|---|---|---|---|
+| `compatibility` *(default)* | Wasm + JS fallback | `:cmp-web:composeCompatibilityBrowserDistribution` | `cmp-web/build/dist/composeWebCompatibility/productionExecutable` | all browsers; wasm speed on modern ones |
+| `wasmJs` | Kotlin/Wasm (WasmGC) | `:cmp-web:wasmJsBrowserDistribution` | `cmp-web/build/dist/wasmJs/productionExecutable` | modern browsers only; fastest |
+| `js` | Kotlin/JS | `:cmp-web:jsBrowserDistribution` | `cmp-web/build/dist/js/productionExecutable` | universal; slower |
+
+The app code runs as JS or as WebAssembly depending on the target; **Skiko (the Compose renderer) is
+always wasm** — that `*.wasm` in the `js` dist is Skia, not your app. Kotlin recommends **Kotlin/Wasm
+for a shared Compose UI** (better rendering), so the template defaults to **`compatibility`**: wasm on
+modern browsers, automatic Kotlin/JS fallback on the rest — max reach, best performance.
+
+Set it once in `app-profile/platforms/web/web.yaml#web.target`, run `./gradlew syncForkConfig`. The
+task + dist dir are then resolved by **`deployment/_shared/scripts/web-target.sh`** — never pick a
+Gradle task by hand.
+
 ## Hosting
 
 Deploy with the release workflow's `web_host: cloudflare-pages` (needs the `CLOUDFLARE_API_TOKEN`
-and `CLOUDFLARE_ACCOUNT_ID` repository secrets; the Pages project defaults to the repository name).
-To deploy by hand: `./gradlew :cmp-web:jsBrowserDistribution`, then
-`wrangler pages deploy cmp-web/build/dist/js/productionExecutable --project-name=<project> --branch=main`.
-`wrangler pages dev <same dir>` serves it locally with the worker, exactly as Cloudflare runs it.
+and `CLOUDFLARE_ACCOUNT_ID` repository secrets; the Pages project is `app-profile#web.cloudflare_project`).
+To deploy by hand, the one-liner is **`bash deployment/web/cloudflare-pages/script.sh`** — it resolves
+`web.target`, builds, strips source maps (Pages rejects files >25 MiB), stages `_headers`/`_redirects`,
+and deploys. Equivalent long form:
+
+```bash
+read -r T TASK DIST < <(bash deployment/_shared/scripts/web-target.sh resolve)
+./gradlew "$TASK"
+wrangler pages deploy "$DIST" --project-name=<project> --branch=main
+```
+
+`wrangler pages dev "$DIST"` serves it locally with the worker, exactly as Cloudflare runs it.
+
+**Host capability matters for the target.** Cloudflare Pages serves `application/wasm` + brotli, sends
+`_headers` (COOP/COEP) and runs `_worker.js` — so it supports every target including threaded wasm +
+the relay. Netlify/Vercel honour headers but need their own relay function. **GitHub Pages cannot send
+headers or run the relay, so it is pinned to `js`** (`deployment/web/gh-pages/`); use Cloudflare for
+full wasm parity. Each provider's abilities + supported targets live in
+`core/registries/DEPLOYMENT_PROVIDER_REGISTRY.yaml#<provider>.web_capabilities`.
 
 ## What a fork touches
 

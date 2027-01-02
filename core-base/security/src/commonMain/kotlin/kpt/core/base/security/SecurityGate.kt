@@ -30,17 +30,19 @@ import co.touchlab.kermit.Logger
 import org.koin.compose.koinInject
 
 /**
- * Root security composable that auto-wires all runtime security behavior.
+ * Root security composable that auto-wires all runtime security behavior. `cmp-navigation`'s
+ * `ComposeApp` mounts it around the whole app (KMPPT-106); before that it was used nowhere.
  *
- * Wrap your app content with this to get:
- * - Tamper detection at startup (logs warning, updates [SecurityState.isCompromised])
- * - Session timeout check on every app resume
- * - Session touch on every user interaction (pointer input)
- * - Biometric re-authentication when session expires (if available)
+ * It gives the app:
+ * - Tamper detection at startup (logs a warning, updates [SecurityState.isCompromised])
+ * - The vault's state in [SecurityState.vaultState] — what the root navigation shows the lock screen from
+ * - A session that follows the vault: unlocking starts it, and an idle timeout ([SecurityPolicy.sessionTimeoutMinutes])
+ *   locks the vault again, which zeroes the data key in memory
+ * - Session timeout check on every app resume, session touch on every pointer input
  * - [LocalSecurityState] provided to the entire composable tree
  *
- * This composable does NOT block UI, show lock screens, or navigate.
- * Consumer apps read [LocalSecurityState] to decide how to respond.
+ * This composable does NOT draw a lock screen or navigate: the app's root navigation reads
+ * [SecurityState.vaultState] (or [SecureVault.state]) and routes to its own lock screen.
  *
  * Usage:
  * ```kotlin
@@ -59,15 +61,15 @@ fun SecurityGate(
 ) {
     val tamperDetector = koinInject<TamperDetector>()
     val sessionManager = koinInject<SessionManager>()
-    val biometric = koinInject<BiometricAuthenticator>()
+    val vault = koinInject<SecureVault>()
     val securityState = remember { SecurityState() }
 
-    // Collect session state from SessionManager
     val isSessionActive by sessionManager.isSessionActive.collectAsState()
+    val vaultState by vault.state.collectAsState()
     securityState.isSessionActive = isSessionActive
+    securityState.vaultState = vaultState
 
-    // Track whether the session was previously active to detect active→inactive transitions.
-    // This prevents biometric prompts on cold start when no session has been started yet.
+    // Track whether the session was previously active to detect the active → expired transition.
     val wasSessionActive = remember { mutableStateOf(false) }
 
     // One-time tamper check at startup
@@ -75,18 +77,22 @@ fun SecurityGate(
         val compromised = tamperDetector.isDeviceCompromised()
         securityState.isCompromised = compromised
         if (compromised) {
-            Logger.w("SecurityGate") { "Device integrity check failed" }
+            Logger.w(tag = "SecurityGate") { "Device integrity check failed" }
         }
     }
 
-    // Auto biometric re-auth when session transitions from active to inactive
-    LaunchedEffect(isSessionActive) {
-        if (wasSessionActive.value && !isSessionActive && biometric.isAvailable()) {
-            val result = biometric.authenticate("Session expired. Verify identity.")
-            if (result is BiometricResult.Success) {
-                sessionManager.startSession()
-            }
+    // An unlock (by credential or biometric, from any screen) starts the session; a lock ends it.
+    LaunchedEffect(vaultState) {
+        when (vaultState) {
+            is VaultState.Unlocked -> if (!sessionManager.isSessionActive.value) sessionManager.startSession()
+            is VaultState.Locked -> sessionManager.endSession()
+            VaultState.NoCredential -> Unit
         }
+    }
+
+    // The session expired from inactivity: lock the vault, so the data key leaves memory.
+    LaunchedEffect(isSessionActive) {
+        if (wasSessionActive.value && !isSessionActive) vault.lock()
         wasSessionActive.value = isSessionActive
     }
 

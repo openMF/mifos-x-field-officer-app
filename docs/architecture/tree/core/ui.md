@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/ui sha=f02d60bf74a81bb8c73d1a92fe0b37664ed17870 -->
+<!-- api-docs:begin module=core/ui sha=367ea27916284addafa1f9d80c28d30e01a4bd33 -->
 ## API reference
 
-_Generated from `core/ui` at tree `f02d60bf74a8` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/ui` at tree `367ea2791628` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/ui/src/commonMain/kotlin/kpt/core/ui/Transition.kt`
@@ -159,7 +159,7 @@ object RootTransitionProviders
 ```
 Contains standard "transition providers" that may be used to specify the `EnterTransition` and `ExitTransition` used when building a root `NavHost`, which requires a non-null value.
 
-<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/nav/NavGraphBuilderExtensions.kt:53</code></summary>
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/nav/NavGraphBuilderExtensions.kt:55</code></summary>
 
 ```kotlin
         typeMap = typeMap,
@@ -262,7 +262,7 @@ fun ColumnScope.KptNavigationRailItem(
 ```
 One item in `KptNavigationRail`.
 
-<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/bottombar/KptNavigationRail.kt:69</code></summary>
+<details><summary>Used in the template — <code>core/ui/src/commonMain/kotlin/kpt/core/ui/bottombar/KptNavigationRail.kt:71</code></summary>
 
 ```kotlin
         ) {

@@ -12,6 +12,7 @@ package kpt.feature.checkerinbox.ui
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -21,7 +22,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.asScreenDataStream
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -64,26 +67,27 @@ internal class CheckerInboxViewModel(
     private val rescheduleStream =
         if (InboxTab.RESCHEDULES in state.tabs) repository.rescheduleRequestsStream(viewModelScope) else null
 
-    val inbox: StateFlow<ScreenState<InboxView>> = (
-        taskStream?.state?.combineContent(stateFlow) { all, ui, _ ->
+    // Exposed, not copied into the ViewModel's state (vm-stream-idiom): the screen renders each with
+    // RefreshableScreenContent(stream.state). A tab the role cannot see has no stream, so an always-Empty
+    // stand-in keeps the type total.
+    val inbox: ScreenDataStream<InboxView> =
+        taskStream?.combineContent(stateFlow) { all, ui, _ ->
             InboxView(tasks = all.matching(ui.query, ui.filter).sortedByDescending { it.madeOnDate }, total = all.size)
-        } ?: flowOf(ScreenState.Empty)
-        )
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+        } ?: flowOf(ScreenState.Empty as ScreenState<InboxView>).asScreenDataStream()
 
-    val reschedules: StateFlow<ScreenState<List<RescheduleLoansTask>>> =
-        (rescheduleStream?.state ?: flowOf(ScreenState.Empty))
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val reschedules: ScreenDataStream<List<RescheduleLoansTask>> =
+        rescheduleStream ?: flowOf(ScreenState.Empty as ScreenState<List<RescheduleLoansTask>>).asScreenDataStream()
 
     /** True when the user may approve, reject or delete [task] (its own `_CHECKER` code, or a super grant). */
     fun canDecide(task: CheckerTask): Boolean = accessControl.access.value.canCheck(task.actionName, task.entityName)
 
-    private fun isDecidable(id: Int): Boolean =
-        inbox.value.dataOrNull?.tasks?.firstOrNull { it.id == id }?.let(::canDecide) == true
-
     /** The filter's action and entity choices; empty until read, and the filter still works by text. */
     val template: StateFlow<CheckerInboxSearchTemplate> = flow { repository.searchTemplate()?.let { emit(it) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), CheckerInboxSearchTemplate())
+
+    /** The tasks on screen right now — read THROUGH the exposed [inbox] stream (vm-stream-idiom). */
+    private suspend fun currentTasks(): List<CheckerTask> =
+        inbox.state.first { it !is ScreenState.Loading }.dataOrNull?.tasks.orEmpty()
 
     fun onRetry() {
         when (state.tab) {
@@ -137,9 +141,10 @@ internal class CheckerInboxViewModel(
                     else -> copy(expanded = if (expanded == action.id) null else action.id)
                 }
             }
-            // Only a task the user may decide can be selected for a bulk decision.
+            // Only a task the user may decide can be selected for a bulk decision. The action carries the
+            // task (the screen has it), so decidability is a synchronous access check — no stream read.
             is CheckerInboxAction.TaskLongPressed ->
-                if (isDecidable(action.id)) update { copy(selected = selected.toggle(action.id), expanded = null) }
+                if (canDecide(action.task)) update { copy(selected = selected.toggle(action.task.id), expanded = null) }
             CheckerInboxAction.SelectionCleared -> update { copy(selected = emptySet()) }
             else -> Unit
         }
@@ -147,9 +152,11 @@ internal class CheckerInboxViewModel(
 
     private fun handleDecision(action: CheckerInboxAction) {
         when (action) {
-            is CheckerInboxAction.DecideRequested -> update {
-                val ids = (action.id?.let { setOf(it) } ?: selected).filterTo(mutableSetOf(), ::isDecidable)
-                if (ids.isEmpty()) this else copy(confirm = PendingDecision(action.decision, ids))
+            is CheckerInboxAction.DecideRequested -> {
+                // A single task is checked against access here; the bulk selection is already decidable
+                // (TaskLongPressed only admits tasks the user may check), so it is trusted as-is.
+                val ids = action.task?.let { if (canDecide(it)) setOf(it.id) else emptySet() } ?: state.selected
+                if (ids.isNotEmpty()) update { copy(confirm = PendingDecision(action.decision, ids)) }
             }
             CheckerInboxAction.DecideCancelled -> update { copy(confirm = null) }
             CheckerInboxAction.DecideConfirmed -> decide()
@@ -190,7 +197,7 @@ internal class CheckerInboxViewModel(
         if (state.isDeciding) return
         update { copy(confirm = null, isDeciding = true) }
         viewModelScope.launch {
-            val labels = inbox.value.dataOrNull?.tasks.orEmpty().associate { it.id to it.label }
+            val labels = currentTasks().associate { it.id to it.label }
             val decided = mutableSetOf<Int>()
             var offline = false
             val failures = mutableListOf<DecisionFailure>()
@@ -309,11 +316,11 @@ internal sealed interface CheckerInboxAction {
     data class TabSelected(val tab: InboxTab) : CheckerInboxAction
     data class QueryChanged(val query: String) : CheckerInboxAction
     data class TaskClicked(val id: Int) : CheckerInboxAction
-    data class TaskLongPressed(val id: Int) : CheckerInboxAction
+    data class TaskLongPressed(val task: CheckerTask) : CheckerInboxAction
     data object SelectionCleared : CheckerInboxAction
 
     /** [id] for one task's own buttons; null for the selection. */
-    data class DecideRequested(val decision: Decision, val id: Int? = null) : CheckerInboxAction
+    data class DecideRequested(val decision: Decision, val task: CheckerTask? = null) : CheckerInboxAction
     data object DecideCancelled : CheckerInboxAction
     data object DecideConfirmed : CheckerInboxAction
     data object OutcomeDismissed : CheckerInboxAction

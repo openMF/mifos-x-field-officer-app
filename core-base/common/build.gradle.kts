@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.android)
         }
         commonTest.dependencies {
+            implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
         iosMain.dependencies {

@@ -9,8 +9,26 @@
  */
 package kpt.core.model.applock
 
+/** The platform's biometric method — drives the unlock label and icon. Resolved by `core/platform` at DI time. */
+enum class BiometricMethod {
+    /** Android fingerprint. */
+    FINGERPRINT,
+
+    /** iOS Face ID. */
+    FACE_ID,
+
+    /** macOS / iOS Touch ID. */
+    TOUCH_ID,
+
+    /** Windows Hello. */
+    WINDOWS_HELLO,
+
+    /** Web platform authenticator (passkey). */
+    PASSKEY,
+}
+
 /**
- * How long the app may sit unused before it locks (Settings › Security, FR-LOCK-05).
+ * How long the app may sit unused before it locks (Settings › Security).
  *
  * @property millis the idle time after which the app locks
  */
@@ -32,19 +50,21 @@ enum class AutoLockTimer(val millis: Long) {
 }
 
 /**
- * The institution's app-lock policy (FR-LOCK-05/06). A stricter policy wins over the officer's choice.
+ * The app-lock policy. A fork (or, later, a server field) may set a stricter limit; the stricter one wins over the
+ * user's choice.
  *
- * Read from app-profile until the server has a field for it (appLock docs.yaml#open_questions); this fork sets no
- * limit stricter than the longest timer.
+ * [MAX_ATTEMPTS] mirrors the template-managed [kpt.core.base.security.SecurityPolicy] `lockAfterFailedAttempts`: the
+ * vault locks at this count, and the app lock treats that as a sign-out / local reset so the vault's own data-wipe
+ * threshold is never reached from the lock screen.
  */
 object AppLockPolicy {
-    /** The longest auto-lock timer an officer may choose. */
+    /** The longest auto-lock timer a user may choose. */
     val MAX_AUTO_LOCK: AutoLockTimer = AutoLockTimer.M5
 
-    /** Wrong passcodes that sign the officer out (SecurityPolicy.lockAfterFailedAttempts). */
+    /** Wrong passcodes before the app signs out / resets (== SecurityPolicy.lockAfterFailedAttempts). */
     const val MAX_ATTEMPTS: Int = 5
 
-    /** The passcode lengths an officer may choose from when creating one. */
+    /** The passcode lengths a user may choose from when creating one. */
     val PASSCODE_LENGTHS: List<Int> = listOf(4, 6, 8)
 
     /** The length offered first, and assumed when none is stored. */
@@ -55,13 +75,14 @@ object AppLockPolicy {
 }
 
 /**
- * The app lock's stored settings. The passcode itself is never here — only whether one is set.
+ * The app lock's non-secret settings. The passcode itself is NEVER here (the template-managed
+ * [kpt.core.base.security.SecureVault] holds the passcode-wrapped data key); this is only the prefs the UI reads.
  *
- * @property hasPasscode a passcode hash is stored on this device
+ * @property hasPasscode a passcode is set on this device (the vault has a credential)
  * @property biometricEnabled fingerprint / face unlock is on
- * @property autoLock the officer's auto-lock timer
- * @property failedAttempts consecutive wrong passcodes since the last unlock
- * @property passcodeLength digits in the stored passcode — the officer's choice when they created it
+ * @property autoLock the user's auto-lock timer
+ * @property failedAttempts consecutive wrong passcodes since the last unlock (snapshot from the vault ledger)
+ * @property passcodeLength digits in the stored passcode — the user's choice when they created it
  */
 data class AppLockSettings(
     val hasPasscode: Boolean = false,
@@ -70,11 +91,3 @@ data class AppLockSettings(
     val failedAttempts: Int = 0,
     val passcodeLength: Int = AppLockPolicy.DEFAULT_PASSCODE_LENGTH,
 )
-
-/**
- * A stored passcode: a salted, stretched hash (MIFOSAC-718). The digits are never stored.
- *
- * @property hash hex of the derived key
- * @property salt hex of the random salt
- */
-data class PasscodeRecord(val hash: String, val salt: String)

@@ -73,9 +73,10 @@ class LoanTransactionsViewModelTest {
 
     private suspend fun rows(vm: LoanTransactionsViewModel): List<TransactionRow> {
         var result: List<TransactionRow>? = null
-        vm.transactions.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            result = assertIs<ScreenState.Content<List<TransactionRow>>>(awaitItem()).data
+        vm.transactions.state.test {
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
+            result = assertIs<ScreenState.Content<List<TransactionRow>>>(emitted).data
             cancelAndIgnoreRemainingEvents()
         }
         return assertNotNull(result)
@@ -128,9 +129,10 @@ class LoanTransactionsViewModelTest {
         val vm = viewModel()
         loanState.value = ScreenState.Content(loan())
 
-        vm.transactions.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+        vm.transactions.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }

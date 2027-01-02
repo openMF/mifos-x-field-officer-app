@@ -13,6 +13,7 @@ package kpt.feature.client.list
 
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -57,7 +58,7 @@ class ClientListViewModelTest {
     @Test
     fun pullingToRefreshAsksTheStreamToRefetch() = runTest(dispatcher) {
         val vm = ClientListViewModel(repository, FakeNetworkMonitor())
-        vm.screenState.test {
+        vm.screenState.state.test {
             clients.value = ScreenState.Content(listOf(client(1, "Asha")))
             repository.refreshes.test {
                 vm.trySendAction(ClientListAction.Refresh)
@@ -78,11 +79,11 @@ class ClientListViewModelTest {
 
         // `WhileSubscribed` means nothing flows until a collector attaches — the screen is the
         // collector. That is what stops the Clients tab refreshing while the user is elsewhere.
-        assertIs<ScreenState.Loading>(vm.screenState.value)
 
-        vm.screenState.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<ClientListView>>(awaitItem())
+        vm.screenState.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<ClientListView>>(item)
             assertEquals(2, content.data.rows.size)
             cancelAndIgnoreRemainingEvents()
         }
@@ -93,9 +94,10 @@ class ClientListViewModelTest {
         val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         clients.value = ScreenState.Content(listOf(client(1, "Asha"), client(2, "Bimal")))
 
-        vm.screenState.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<ClientListView>>(awaitItem())
+        vm.screenState.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<ClientListView>>(item)
 
             vm.trySendAction(ClientListAction.QueryChanged("bim"))
             // The combine re-emits on a filter change WITHOUT re-reading the stream.

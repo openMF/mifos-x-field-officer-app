@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">طلبات كثيرة جدًا. يُرجى الانتظار ثم المحاولة.</string>
     <string name="error_category_server">خوادمنا تواجه مشكلة مؤقتة. حاول بعد قليل.</string>
     <string name="error_category_generic">حدث خطأ ما</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">أدخل رمز المرور</string>
+    <string name="applock_create_title">أنشئ رمز مرور</string>
+    <string name="applock_confirm_title">أدخل رمز المرور مرة أخرى</string>
+    <string name="applock_digits_hint">من 4 إلى 8 أرقام</string>
+    <string name="applock_unlock">فتح القفل</string>
+    <string name="applock_continue">متابعة</string>
+    <string name="applock_use_biometric">استخدام القياسات الحيوية</string>
+    <string name="applock_biometric_reason">فتح التطبيق</string>
+    <string name="applock_wrong">رمز مرور خاطئ. تبقى %1$d محاولات قبل مسح البيانات المحلية.</string>
+    <string name="applock_locked_out">محاولات كثيرة. حاول مرة أخرى بعد %1$d ث.</string>
+    <string name="applock_mismatch">رمزا المرور غير متطابقين. حاول مرة أخرى.</string>
+    <string name="applock_too_short">استخدم 4 أرقام على الأقل.</string>
+    <string name="applock_biometric_changed">تغيرت القياسات الحيوية على هذا الجهاز. أدخل رمز المرور.</string>
+    <string name="applock_forgot">نسيت رمز المرور؟</string>
+    <string name="applock_forgot_title">مسح البيانات المحلية؟</string>
+    <string name="applock_forgot_message">سيؤدي هذا إلى مسح كل ما هو مخزن على هذا الجهاز. ستعيّن بعدها رمز مرور جديدًا.</string>
+    <string name="applock_erase">مسح</string>
+    <string name="applock_cancel">إلغاء</string>
+    <string name="applock_wiped">تم مسح البيانات المحلية. أغلق التطبيق وافتحه مرة أخرى.</string>
+    <string name="applock_wipe_incomplete">تعذر مسح بعض البيانات المحلية. أغلق التطبيق وافتحه مرة أخرى.</string>
+    <string name="applock_settings_title">قفل التطبيق</string>
+    <string name="applock_settings_passcode">القفل برمز مرور</string>
+    <string name="applock_settings_passcode_description">اطلب رمز المرور عند فتح التطبيق وبعد فترة من عدم النشاط.</string>
+    <string name="applock_settings_biometric">فتح القفل بالقياسات الحيوية</string>
+    <string name="applock_settings_biometric_description">بصمة الإصبع أو الوجه. يتوقف إذا تغيرت القياسات الحيوية على هذا الجهاز.</string>
+    <string name="applock_settings_biometric_reason">تفعيل فتح القفل بالقياسات الحيوية</string>
+    <string name="applock_back">رجوع</string>
     <string name="shell_status_offline">غير متصل</string>
     <string name="shell_status_online">متصل</string>
 </resources>

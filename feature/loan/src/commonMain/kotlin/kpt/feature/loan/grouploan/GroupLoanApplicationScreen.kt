@@ -133,7 +133,7 @@ internal fun GroupLoanApplicationScreen(
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val offeredDraft by viewModel.offeredDraft.collectAsStateWithLifecycle()
-    val products by viewModel.products.collectAsStateWithLifecycle()
+    val products by viewModel.products.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

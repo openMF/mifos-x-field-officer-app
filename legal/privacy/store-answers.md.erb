@@ -1,0 +1,54 @@
+<%#
+  legal/privacy/store-answers.md.erb — the answers to the store privacy questionnaires, rendered from
+  app-profile/privacy.yaml (syncForkConfig, the pre-commit hook, legal/generate.sh) alongside the privacy policy, so the listing and the
+  policy say the same thing. Template-owned; facts live in the inventory.
+-%>
+<%- app = identity["APP_NAME"] -%>
+# Store privacy answers — <%= app %>
+
+Generated from `app-profile/privacy.yaml`. Do not edit: change the inventory and commit (the pre-commit
+hook regenerates this), or run `./gradlew syncForkConfig`. The privacy policy URL for both stores: <%= identity["PRIVACY_POLICY_URL"] %>
+
+## Google Play — Data safety
+
+Import `play-data-safety.csv` (beside this file) in Play Console → App content → Data safety → Import
+from CSV. Summary of what it answers:
+
+- Collects or shares user data: **<%= collects_data? ? "Yes" : "No" %>**
+<%- if collects_data? -%>
+- Encrypted in transit: **<%= control?("https") ? "Yes" : "No" %>**
+- Users can request deletion: **Yes** — by email to <%= contact_email %>, and in-app for consent-based data
+<%- end -%>
+- Account creation: **<%= accounts == "none" ? "The app does not allow users to create an account" : accounts %>**
+<%- unless play_types.empty? -%>
+
+| Data type | Collected / shared | Required or optional | Purposes |
+|---|---|---|---|
+<%- play_types.each do |type, use| -%>
+| `<%= type %>` | Collected (not shared) | <%= use[:optional] ? "Optional" : "Required" %> | <%= use[:purposes].map { |p| "`#{p}`" }.join(", ") %> |
+<%- end -%>
+<%- end -%>
+
+"Shared" in Play's sense means transferred to a third party for its own use. Services that process data
+only on our behalf (for example Google Firebase) are not sharing.
+
+## Apple App Store — App Privacy
+
+`app-privacy-details.json` (beside this file, and in each Apple `app-content/`) is what fastlane's
+`upload_app_privacy_details_to_app_store` uploads. By hand: App Store Connect → App Privacy → Get Started.
+
+<%- if apple_types.empty? -%>
+- Do you or your third-party partners collect data from this app? **No**
+<%- else -%>
+- Do you or your third-party partners collect data from this app? **Yes**
+
+| Data type | Purposes | Linked to the user | Used for tracking |
+|---|---|---|---|
+<%- apple_types.each do |type, purposes| -%>
+| <%= type %> | <%= purposes.join(", ") %> | No | <%= commitments["tracking"] == false ? "No" : "Yes" %> |
+<%- end -%>
+<%- end -%>
+
+## Age
+
+- Intended for ages <%= minimum_age %> and over. Play target audience: <%= minimum_age.to_i >= 18 ? "18 and over" : "see the inventory" %>.

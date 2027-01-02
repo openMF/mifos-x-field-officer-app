@@ -12,17 +12,17 @@ package kpt.feature.documents.list
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.error.ErrorCategory
 import kpt.core.base.store.error.categorize
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.document.DocumentCommandRepository
 import kpt.core.data.document.DocumentPreferencesRepository
@@ -73,9 +73,8 @@ internal class DocumentListViewModel(
     )
 
     /** The record's documents, each presented by the entity's profile. */
-    val documentList: StateFlow<ScreenState<List<DocumentItem>>> = stream.state
-        .map { screen -> screen.mapContent { list -> list.map(profile::present) } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val documentList: ScreenDataStream<List<DocumentItem>> = stream
+        .mapContent { list, _ -> list.map(profile::present) }
 
     /** The profile's category order — empty when the entity has no categories (no chips). */
     val categories: List<String> = profile.categories.map { it.name }
@@ -84,7 +83,6 @@ internal class DocumentListViewModel(
     val listPreferences: StateFlow<DocumentListPreferences> = preferences.listPreferences
 
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), true)
 
     override fun handleAction(action: DocumentListAction) {
         when (action) {

@@ -2,13 +2,13 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_UI.md`
-> **Measured:** 80 Kotlin files, 14 test files
+> **Measured:** 87 Kotlin files, 18 test files
 
 **Defines annotations:** `@FeatureDestination`
 
 ## Principal types
 
-`AppInfo`, `BackgroundEvent`, `BaseMutationViewModel`, `BaseViewModel`, `DashboardProgressState`, `DefaultLottieAnimations`, `DisplayState`, `DraftPickerItem`, `FeatureDestination`, `FormDraftTestTags`, `FreshnessTint`, `FreshnessVisual`, `KptFadeThrough`, `KptSharedAxis`  …and 16 more
+`AppInfo`, `BackgroundEvent`, `BaseMutationViewModel`, `BaseViewModel`, `DashboardProgressState`, `DefaultLottieAnimations`, `DisplayState`, `DraftPickerItem`, `FeatureDestination`, `FormDraftTestTags`, `FreshnessTint`, `FreshnessVisual`, `KptFadeThrough`, `KptSharedAxis`  …and 19 more
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,27 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/ui sha=c4ef1f9581360c3d6a1032d85c82a4b6899ba30c -->
+### Copying secrets: `ShareUtils.copySensitiveText` (KMPPT-105)
+
+Use it for anything secret (account numbers, one-time codes, recovery keys); `copyText` is for
+ordinary text. A sensitive copy is cleared after `clearAfterSeconds` (default 60 — pass
+`SecurityPolicy.clipboardWipeSeconds` to follow the app's policy), but never erases something the user
+copied after it, where the platform lets the app check:
+
+| Platform | What happens |
+|---|---|
+| Android | marked sensitive (Android 13+ hides it from the preview and keyboard suggestions); cleared in every build type. A backgrounded app cannot read the clipboard on Android 10+, so then it is cleared regardless. |
+| iOS | written `localOnly` (Universal Clipboard does not sync it to the user's other devices) with a system expiration date |
+| Desktop | cleared unless the app lost clipboard ownership (the user copied something else) |
+| Web | copied but not cleared — a page cannot read the clipboard back without a permission prompt |
+
+`copyText` now only clears its own clip on Android (it used to erase a newer copy), and on the web it
+writes `navigator.clipboard` (it did nothing before).
+
+<!-- api-docs:begin module=core-base/ui sha=3aa52ce64629ed72bca1fcca417d76166f6360e0 -->
 ## API reference
 
-_Generated from `core-base/ui` at tree `c4ef1f958136` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/ui` at tree `3aa52ce64629` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -722,16 +739,16 @@ ScreenStateVisual.Lottie(spec = {
 
 </details>
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:86</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:90</code></summary>
 
 ```kotlin
-            loading = ScreenStateLoading.Skeleton(rowCount = 5),
-            empty = ScreenStateEmpty(
-                visual = ScreenStateVisual.Lottie(spec = DefaultLottieAnimations.empty),
-                title = emptyTitle,
-                message = emptyMessage,
-            ),
-            error = ScreenStateError(
+    ) {
+        val errorConfig = ScreenStateError(
+            visual = DefaultLottieAnimations.errorVisual,
+            title = errorTitle,
+            messageFor = errorMessageFor,
+            visualFor = ::appErrorVisual,
+            titleFor = errorTitleFor,
 ```
 
 </details>
@@ -740,6 +757,8 @@ ScreenStateVisual.Lottie(spec = {
 - `val error: suspend () -> LottieCompositionSpec = { loadJson("files/screenstate/error.json") }` — Animation for the error state.
 - `val noNetwork: suspend () -> LottieCompositionSpec = { loadJson("files/screenstate/no_network.json") }` — Animation for the no-network state.
 - `val loading: suspend () -> LottieCompositionSpec = { loadJson("files/screenstate/loading.json") }` — Animation for the loading state.
+- `val errorVisual = ScreenStateVisual.Lottie(spec = error, fallback = Icons.Default.Error)` — `error` as a ready-made visual, with the error icon drawn if the animation cannot load.
+- `val noNetworkVisual = ScreenStateVisual.Lottie(spec = noNetwork, fallback = Icons.Default.WifiOff)` — `noNetwork` as a ready-made visual, with the offline icon drawn if the animation cannot load.
 
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/screen/RefreshableScreenContent.kt`
 
@@ -1007,16 +1026,16 @@ data class ScreenStateError(
 ```
 Configuration for the error state.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:90</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:89</code></summary>
 
 ```kotlin
-                message = emptyMessage,
-            ),
-            error = ScreenStateError(
-                visual = ScreenStateVisual.Lottie(spec = DefaultLottieAnimations.error),
-                title = errorTitle,
-                messageFor = errorMessageFor,
-                retryText = errorRetry,
+        errorTitleFor,
+    ) {
+        val errorConfig = ScreenStateError(
+            visual = DefaultLottieAnimations.errorVisual,
+            title = errorTitle,
+            messageFor = errorMessageFor,
+            visualFor = ::appErrorVisual,
 ```
 
 </details>
@@ -1032,15 +1051,44 @@ fun defaultErrorMessage(error: Throwable): String = when (val cat = categorize(e
 Library default for `ScreenStateError.messageFor`. Routes through `categorize` so apps that don't supply a custom mapper still get sensible category-specific copy out of the box.
 
 ```kotlin
+fun ScreenStateError.keepStaticOverrides(base: ScreenStateError): ScreenStateError
+```
+Lets a plain `ScreenStateError.visual` or `ScreenStateError.title` override beat the per-category resolver it inherited from `base`.
+
+```kotlin
+val DefaultErrorVisualFor: (Throwable) -> ScreenStateVisual? = ::defaultErrorVisual
+```
+Opt-in value for `ScreenStateError.visualFor`; a val for the same equality reason as `DefaultErrorMessageFor`.
+
+<details><summary>Used in the template — <code>core-base/ui/src/commonTest/kotlin/kpt/core/base/ui/screen/ScreenStateDefaultsTest.kt:280</code></summary>
+
+```kotlin
+    private val categorized = ScreenStateError(
+        title = "Something went wrong",
+        visualFor = DefaultErrorVisualFor,
+        titleFor = { "Session expired" },
+    )
+
+    @Test
+```
+
+</details>
+
+```kotlin
+fun defaultErrorVisual(error: Throwable): ScreenStateVisual?
+```
+Ready-made `ScreenStateError.visualFor`: one icon per `ErrorCategory`.
+
+```kotlin
 data class ScreenStateNoNetwork(
 ```
 Configuration for the no-network state, including captive-portal variant. When the rendered state is `isCaptivePortal == true`, `DefaultNoNetworkContent` surfaces a primary CTA button labelled `captivePortalActionText`.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:96</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:105</code></summary>
 
 ```kotlin
-                retryText = errorRetry,
             ),
+            error = errorConfig,
             noNetwork = ScreenStateNoNetwork(
                 message = nonetMessage,
                 captivePortalMessage = captiveMessage,
@@ -1074,10 +1122,10 @@ sealed interface ScreenStateLoading
 ```
 Loading-state strategy. Library ships `Spinner` and `Skeleton`; consumers can supply `Custom`.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:84</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:98</code></summary>
 
 ```kotlin
-    ) {
+        )
         ScreenStateDefaults(
             loading = ScreenStateLoading.Skeleton(rowCount = 5),
             empty = ScreenStateEmpty(
@@ -1093,7 +1141,7 @@ sealed interface ScreenStateVisual
 ```
 Visual element for empty/error/no-network states. Sealed: extend by adding a new variant here and a branch in `ScreenStateVisualRenderer`.
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:86</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/config/KptScreenStateDefaults.kt:100</code></summary>
 
 ```kotlin
             loading = ScreenStateLoading.Skeleton(rowCount = 5),
@@ -1102,7 +1150,7 @@ Visual element for empty/error/no-network states. Sealed: extend by adding a new
                 title = emptyTitle,
                 message = emptyMessage,
             ),
-            error = ScreenStateError(
+            error = errorConfig,
 ```
 
 </details>
@@ -1151,6 +1199,20 @@ WithScreenStateDefaults(
 ) {
     ScreenContent(state = state, onRetry = ::onRetry) { bills -> /* ... */ }
 }
+```
+
+</details>
+
+<details><summary>Used in the template — <code>core-base/ui/src/commonTest/kotlin/kpt/core/base/ui/screen/ErrorStateVisualUiTest.kt:108</code></summary>
+
+```kotlin
+        setContent {
+            CompositionLocalProvider(LocalScreenStateDefaults provides app) {
+                WithScreenStateDefaults(app.copy(error = app.error.copy(title = "Account unavailable"))) {
+                    DefaultErrorContent(error = RuntimeException("HTTP 401"), onRetry = {})
+                }
+            }
+        }
 ```
 
 </details>
@@ -1456,14 +1518,28 @@ fun <T, R> MutationScreenContent(
 ```kotlin
 fun <R> SubmitButton(
 ```
-Submit button that auto-disables while a submission is in-flight. Wraps `KptButton` and derives `enabled` from `SubmitState` so callers never have to wire `enabled = !submitState.isSubmitting` manually.
+The one submit button: its enabled flag and its in-flight progress are driven by `SubmitState`, so a form never hand-wires `enabled = !submitState.isSubmitting` or drops a spinner into a `Button` content lambda. Wraps `KptButton`.
 
 <details><summary>Example</summary>
 
 ```kotlin
-SubmitButton(state = submitState, onClick = viewModel::onSubmit) {
+SubmitButton(state = submitState, enabled = form.isValid, onClick = viewModel::onSubmit) {
     Text("Save")
 }
+```
+
+</details>
+
+<details><summary>Used in the template — <code>core-base/ui/src/commonTest/kotlin/kpt/core/base/ui/submit/SubmitButtonUiTest.kt:36</code></summary>
+
+```kotlin
+        var clicks = 0
+        setContent {
+            SubmitButton(
+                state = SubmitState.Idle,
+                onClick = { clicks++ },
+                modifier = Modifier.testTag(BUTTON),
+            ) { Text("Save") }
 ```
 
 </details>
@@ -1471,7 +1547,42 @@ SubmitButton(state = submitState, onClick = viewModel::onSubmit) {
 ```kotlin
 fun SubmitButton(
 ```
-Boolean-driven overload for callers that already compute the enabled flag externally (e.g., `screenState.canInteract(submitState)`).
+Boolean-driven overload for callers that already compute the enabled flag externally (e.g., `screenState.canInteract(submitState)`). Carries no progress indicator, since it has no state to derive one from.
+
+<details><summary>Used in the template — <code>core-base/ui/src/commonTest/kotlin/kpt/core/base/ui/submit/SubmitButtonUiTest.kt:36</code></summary>
+
+```kotlin
+        var clicks = 0
+        setContent {
+            SubmitButton(
+                state = SubmitState.Idle,
+                onClick = { clicks++ },
+                modifier = Modifier.testTag(BUTTON),
+            ) { Text("Save") }
+```
+
+</details>
+
+```kotlin
+object SubmitButtonTestTags
+```
+Test tags the stateful `SubmitButton` applies, for Compose UI tests and Maestro flows.
+
+<details><summary>Used in the template — <code>core-base/ui/src/commonTest/kotlin/kpt/core/base/ui/submit/SubmitButtonUiTest.kt:44</code></summary>
+
+```kotlin
+        onNodeWithTag(BUTTON).assertIsEnabled().performClick()
+        assertEquals(1, clicks)
+        onNodeWithTag(SubmitButtonTestTags.PROGRESS).assertDoesNotExist()
+    }
+
+    @Test
+    fun submittingDisablesAndShowsProgress() = runComposeUiTest {
+```
+
+</details>
+
+- `const val PROGRESS: String = "submit_button_progress"` — The in-flight progress indicator shown while the state is `SubmitState.Submitting`.
 
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/submit/SubmitProgressOverlay.kt`
 
@@ -1641,7 +1752,8 @@ Platform-specific utility for sharing content with other applications. This expe
 - `fun callPhone(number: String)` — Initiates a phone call using the platform dialer UI.
 - `fun sendEmail(to: String, subject: String? = null, body: String? = null)` — Opens the platform email composer with the given parameters.
 - `fun sendViaSMS(number: String, message: String)` — Opens the platform SMS composer with the given parameters.
-- `fun copyText(text: String)` — Copies the given text to the system clipboard.
+- `fun copyText(text: String)` — Copies the given text to the system clipboard. On Android, release builds clear it after 60 seconds unless something else was copied meanwhile. For anything secret use `copySensitiveText`.
+- `fun copySensitiveText(text: String, clearAfterSeconds: Int = 60)` — Copies a secret (an account number, a one-time code, a recovery key) so that it does not linger where other apps, keyboards or other devices can read it (KMPPT-105): - Android: marked sensitive, so Android 13+ hides it from the clipboard preview and keyboard suggestions; cleared after `clearAfterSeconds` in every build type. - iOS: kept on this device only (not synced to the user's other devices by Universal Clipboard) and expired by the system after `clearAfterSeconds`. - Desktop: cleared after `clearAfterSeconds`. - Web: copied, but not cleared — a page cannot tell whether the user copied something since without asking for clipboard-read permission, and clearing blindly would erase their own copy. Clearing never erases something the user copied after this call, where the platform lets the app check. Pass `SecurityPolicy.clipboardWipeSeconds` to follow the app's policy.
 - `suspend fun shareApp(storeLink: String, message: String = "")` — Shares the app store link with a custom message. Opens the platform share sheet with the store link and message combined, allowing users to share the app with others via various apps.
 
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/util/SharedElementExt.kt`
@@ -1651,10 +1763,65 @@ val LocalAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> 
 ```
 CompositionLocal that provides access to an `AnimatedVisibilityScope` within the composition. Default value is null, requiring an explicit provider upstream in the composition.
 
+<details><summary>Used in the template — <code>core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/nav/NavGraphBuilderExtensions.kt:187</code></summary>
+
+```kotlin
+@Composable
+internal fun AnimatedContentScope.withVisibilityScope(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalAnimatedVisibilityScope provides this) {
+        content()
+    }
+}
+```
+
+</details>
+
 ```kotlin
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 ```
-CompositionLocal that provides access to a `SharedTransitionScope` within the composition. Used for creating shared element transitions between composables. Default value is null, requiring an explicit provider upstream in the composition.
+CompositionLocal that provides access to a `SharedTransitionScope` within the composition. Used for creating shared element transitions between composables.
+
+```kotlin
+fun KptSharedTransitionLayout(
+```
+A `SharedTransitionLayout` that publishes its scope as `LocalSharedTransitionScope`, so any screen inside the `NavHost` it wraps can share an element with another screen through `sharedElementModifier` alone — no scope plumbing through screen signatures. ```kotlin KptSharedTransitionLayout(modifier = Modifier.fillMaxSize()) { NavHost(navController, startDestination = …) { … } } ```
+
+<details><summary>Example</summary>
+
+```kotlin
+KptSharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+    NavHost(navController, startDestination = …) { … }
+}
+```
+
+</details>
+
+<details><summary>Used in the template — <code>core-base/ui/src/commonTest/kotlin/kpt/core/base/ui/util/SharedElementExtUiTest.kt:48</code></summary>
+
+```kotlin
+        var produced: Modifier? = null
+        setContent {
+            KptSharedTransitionLayout {
+                AnimatedVisibility(visible = true) {
+                    CompositionLocalProvider(LocalAnimatedVisibilityScope provides this) {
+                        val m = sharedElementModifier("k")
+                        produced = m
+```
+
+</details>
+
+```kotlin
+fun sharedElementModifier(key: String): Modifier
+```
+The modifier that marks a composable as the shared element `key` — the same key on a list row's title and on the detail screen's title makes the title travel between the two during the navigation transition.
+
+<details><summary>Example</summary>
+
+```kotlin
+Text(loan.name, modifier = Modifier.weight(1f).then(sharedElementModifier("loan-name-${loan.id}")))
+```
+
+</details>
 
 ### `core-base/ui/src/commonMain/kotlin/kpt/core/base/ui/util/StringExt.kt`
 
@@ -1982,5 +2149,5 @@ How a `BaseMutationViewModel` handles its submit — the single knob that replac
 
 ---
 
-_27 type(s), 147 function(s)/property(ies); 169 carry KDoc at source; 32 authored example(s); 60 live call site(s)._
+_28 type(s), 156 function(s)/property(ies); 179 carry KDoc at source; 34 authored example(s); 67 live call site(s)._
 <!-- api-docs:end -->

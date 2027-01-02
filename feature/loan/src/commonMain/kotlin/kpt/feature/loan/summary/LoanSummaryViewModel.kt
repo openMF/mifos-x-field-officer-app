@@ -11,10 +11,7 @@ package kpt.feature.loan.summary
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.CurrencyFormatter
@@ -74,11 +71,10 @@ internal class LoanSummaryViewModel(
 
     private val stream = repository.loanStream(state.loanId, viewModelScope)
 
-    val summary: StateFlow<ScreenState<LoanSummaryUi>> = stream.state
+    val summary: ScreenDataStream<LoanSummaryUi> = stream
         // The mapping is a top-level `toSummaryUi()` so the loan PROFILE can render the same figure
         // block from one set of numbers — see [kpt.feature.loan.summary.toSummaryUi].
         .mapContent { loan, _ -> loan.toSummaryUi() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: LoanSummaryAction) {
         when (action) {

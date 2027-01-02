@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">อัปเดตเมื่อ %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">อัปเดตเมื่อ %1$s · กำลังรีเฟรช…</string>
     <string name="dashboard_freshness_loading">กำลังโหลด…</string>
+    <string name="draft_unsaved">คุณมีฉบับร่างที่ยังไม่ได้บันทึก</string>
+    <string name="draft_pending">คุณมีฉบับร่างที่บันทึกไว้ จะส่งเมื่อคุณกลับมาออนไลน์</string>
+    <string name="draft_failed">คุณมีฉบับร่างที่บันทึกไว้ซึ่งเซิร์ฟเวอร์ไม่ยอมรับ</string>
+    <string name="draft_resume">ทำต่อ</string>
+    <string name="draft_discard">ละทิ้ง</string>
+    <string name="draft_save">บันทึกเป็นฉบับร่าง</string>
+    <string name="draft_saved_offline">ไม่มีการเชื่อมต่อ บันทึกเป็นฉบับร่าง — จะส่งเมื่อคุณกลับมาออนไลน์ คุณจะพบได้ที่ การตั้งค่า › ซิงค์และฉบับร่าง</string>
+    <string name="draft_saved">บันทึกเป็นฉบับร่างแล้ว คุณจะพบได้ที่ การตั้งค่า › ซิงค์และฉบับร่าง</string>
 </resources>

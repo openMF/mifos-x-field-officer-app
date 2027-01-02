@@ -89,6 +89,14 @@ tasks.register("printModulePaths") {
     }
 }
 
+// Is THIS invocation a web (Kotlin/JS + Kotlin/Wasm) distribution build? True when the requested
+// tasks include a browser-distribution / webpack / compatibility task. Used to free the Kotlin
+// compile JVMs before the node webpack step (see the compilerExecutionStrategy block below).
+val isWebDistributionBuild: Boolean = gradle.startParameter.taskNames.any { name ->
+    val leaf = name.substringAfterLast(':').lowercase()
+    leaf.contains("browserdistribution") || leaf.contains("webpack") || leaf.contains("composecompatibility")
+}
+
 // Force consistent versions across all subprojects to fix KLIB resolver duplicate warnings
 // The conflict is between org.jetbrains.androidx.* (CMP) and androidx.* (Google) transitive deps
 subprojects {
@@ -119,6 +127,28 @@ subprojects {
         val compose = extensions.getByName("compose") as ExtensionAware
         compose.extensions.configure<org.jetbrains.compose.DependencyCompatibilityExtension>("dependencyCompatibility") {
             exclude("io.coil-kt.coil3")
+        }
+    }
+
+    // Web (compatibility target) CI memory fix. The production web build ends in
+    // `:cmp-web:jsBrowserProductionWebpack` — node/webpack minifying the ~26 MB Kotlin/JS-fallback
+    // bundle needs ~4 GB. By default Kotlin compiles in a SEPARATE long-lived daemon (DAEMON
+    // strategy) that stays RSS-resident after compile; at webpack that idle ~6 GB Kotlin daemon + the
+    // 6 GB Gradle daemon (sized for Android D8, which the web build never runs) + node's ~4 GB collide
+    // and OOM the 16 GB ubuntu-latest runner (silent "runner received shutdown signal" mid-webpack).
+    // IN_PROCESS runs the web build's Kotlin compiles INSIDE the Gradle daemon, so there is NO second
+    // 6 GB Kotlin daemon at all — the webpack step then coexists with one daemon + node (~10 GB)
+    // instead of two daemons + node (~16 GB). (Kotlin 2.5.0's KotlinCompilerExecutionStrategy offers
+    // only DAEMON and IN_PROCESS — there is no out-of-process option.) This keeps the `compatibility`
+    // artifact byte-identical (JetBrains' recommended Wasm-primary + JS-fallback) and changes no
+    // compile ceiling, so no compile can regress. Scoped to web-distribution invocations ONLY
+    // (`isWebDistributionBuild`): Android/iOS/desktop builds keep the warm Kotlin daemon untouched, so
+    // local iteration speed is unchanged.
+    if (isWebDistributionBuild) {
+        tasks.withType<org.jetbrains.kotlin.gradle.tasks.CompileUsingKotlinDaemon>().configureEach {
+            compilerExecutionStrategy.set(
+                org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.IN_PROCESS,
+            )
         }
     }
 

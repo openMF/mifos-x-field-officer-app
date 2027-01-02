@@ -28,4 +28,12 @@
     <string name="error_category_quota">Quota atteint. Passez à une offre supérieure ou patientez.</string>
     <string name="error_category_client">Échec de la requête. Veuillez réessayer.</string>
     <string name="error_category_generic">Une erreur est survenue</string>
+    <string name="error_category_not_found">Nous n'avons pas trouvé ce que vous cherchez.</string>
+    <string name="error_category_forbidden">Vous n'avez pas l'autorisation de faire cela.</string>
+    <string name="error_title_network">Pas de connexion</string>
+    <string name="error_title_timeout">Cela prend trop de temps</string>
+    <string name="error_title_auth">Session expirée</string>
+    <string name="error_title_server">Erreur du serveur</string>
+    <string name="error_title_not_found">Introuvable</string>
+    <string name="error_title_forbidden">Accès refusé</string>
 </resources>

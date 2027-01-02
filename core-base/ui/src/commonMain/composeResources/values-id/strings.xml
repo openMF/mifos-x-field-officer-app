@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Diperbarui %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Diperbarui %1$s · menyegarkan…</string>
     <string name="dashboard_freshness_loading">Memuat…</string>
+    <string name="draft_unsaved">Anda punya draf yang belum disimpan</string>
+    <string name="draft_pending">Anda punya draf tersimpan. Akan dikirim saat Anda kembali online.</string>
+    <string name="draft_failed">Anda punya draf tersimpan yang tidak diterima server.</string>
+    <string name="draft_resume">Lanjutkan</string>
+    <string name="draft_discard">Buang</string>
+    <string name="draft_save">Simpan sebagai draf</string>
+    <string name="draft_saved_offline">Tidak ada koneksi. Disimpan sebagai draf — akan dikirim saat Anda kembali online. Anda dapat menemukannya di Pengaturan › Sinkronisasi &amp; Draf.</string>
+    <string name="draft_saved">Disimpan sebagai draf. Anda dapat menemukannya di Pengaturan › Sinkronisasi &amp; Draf.</string>
 </resources>

@@ -12,8 +12,13 @@ package kpt.feature.checkerinbox.ui
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.store.screen.ScreenState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -65,12 +70,18 @@ class CheckerInboxViewModelTest {
         commands: FakeCheckerInboxCommandRepository = FakeCheckerInboxCommandRepository(inbox),
         access: FakeAccessControl = FakeAccessControl.admin(),
     ) = CheckerInboxViewModel(inbox, commands, access).also { vm ->
-        backgroundScope.launch { vm.inbox.collect {} }
-        backgroundScope.launch { vm.reschedules.collect {} }
+        // inbox/reschedules are exposed streams (vm-stream-idiom); the screen collects them. Stand in
+        // for it here: keep inbox's resolved state for `shown`, and keep reschedules subscribed.
+        inboxStates[vm] = vm.inbox.state.stateIn(backgroundScope, SharingStarted.Eagerly, ScreenState.Loading)
+        backgroundScope.launch { vm.reschedules.state.collect {} }
         runCurrent()
     }
 
-    private val CheckerInboxViewModel.shown get() = inbox.value.dataOrNull!!.tasks.map { it.id }
+    private val inboxStates = mutableMapOf<CheckerInboxViewModel, StateFlow<ScreenState<InboxView>>>()
+
+    private val CheckerInboxViewModel.inboxNow get() = inboxStates.getValue(this).value
+
+    private val CheckerInboxViewModel.shown get() = inboxNow.dataOrNull!!.tasks.map { it.id }
 
     @Test
     fun newestFirstAndSearchMatchesTheMaker() = runTest(dispatcher) {
@@ -104,7 +115,7 @@ class CheckerInboxViewModelTest {
         // Nothing matches → an empty RESULT, not an empty inbox.
         apply(InboxFilter(action = "DELETE"))
         assertEquals(emptyList(), vm.shown)
-        assertEquals(3, vm.inbox.value.dataOrNull!!.total)
+        assertEquals(3, vm.inboxNow.dataOrNull!!.total)
     }
 
     @Test
@@ -133,12 +144,12 @@ class CheckerInboxViewModelTest {
             }
         }
         val vm = started(inbox, commands)
-        vm.trySendAction(CheckerInboxAction.TaskLongPressed(1))
+        vm.trySendAction(CheckerInboxAction.TaskLongPressed(tasks[0]))
         vm.trySendAction(CheckerInboxAction.TaskClicked(2)) // a tap while selecting toggles
         vm.trySendAction(CheckerInboxAction.TaskClicked(3))
         vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.APPROVE))
         vm.trySendAction(CheckerInboxAction.DecideConfirmed)
-        runCurrent()
+        advanceUntilIdle()
 
         assertEquals(listOf("approve" to 1, "approve" to 2, "approve" to 3), commands.decisions)
         val outcome = vm.stateFlow.value.outcome!!
@@ -154,11 +165,11 @@ class CheckerInboxViewModelTest {
         val inbox = FakeCheckerInboxRepository(tasks)
         val commands = FakeCheckerInboxCommandRepository(inbox) { MutationResult.Blocked(BlockReason.OFFLINE) }
         val vm = started(inbox, commands)
-        vm.trySendAction(CheckerInboxAction.TaskLongPressed(1))
+        vm.trySendAction(CheckerInboxAction.TaskLongPressed(tasks[0]))
         vm.trySendAction(CheckerInboxAction.TaskClicked(2))
         vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.REJECT))
         vm.trySendAction(CheckerInboxAction.DecideConfirmed)
-        runCurrent()
+        advanceUntilIdle()
 
         assertEquals(1, commands.decisions.size)
         assertTrue(vm.stateFlow.value.outcome!!.offline)
@@ -173,7 +184,7 @@ class CheckerInboxViewModelTest {
         vm.trySendAction(CheckerInboxAction.TaskClicked(3))
         runCurrent()
         assertEquals(3, vm.stateFlow.value.expanded)
-        vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.DELETE, id = 3))
+        vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.DELETE, tasks[2]))
         runCurrent()
         assertEquals(PendingDecision(Decision.DELETE, setOf(3)), vm.stateFlow.value.confirm)
         vm.trySendAction(CheckerInboxAction.DecideCancelled)
@@ -202,15 +213,15 @@ class CheckerInboxViewModelTest {
         assertTrue(vm.canDecide(tasks[0]))
         assertFalse(vm.canDecide(tasks[1]))
 
-        vm.trySendAction(CheckerInboxAction.TaskLongPressed(2))
-        vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.APPROVE, 2))
-        runCurrent()
+        vm.trySendAction(CheckerInboxAction.TaskLongPressed(tasks[1]))
+        vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.APPROVE, tasks[1]))
+        advanceUntilIdle()
         assertTrue(vm.stateFlow.value.selected.isEmpty())
         assertNull(vm.stateFlow.value.confirm)
 
-        vm.trySendAction(CheckerInboxAction.TaskLongPressed(1))
+        vm.trySendAction(CheckerInboxAction.TaskLongPressed(tasks[0]))
         vm.trySendAction(CheckerInboxAction.DecideRequested(Decision.APPROVE))
-        runCurrent()
+        advanceUntilIdle()
         assertEquals(setOf(1), vm.stateFlow.value.confirm?.ids)
     }
 

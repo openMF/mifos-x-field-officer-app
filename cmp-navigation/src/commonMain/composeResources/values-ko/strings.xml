@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.</string>
     <string name="error_category_server">서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해 주세요.</string>
     <string name="error_category_generic">문제가 발생했습니다</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">비밀번호 입력</string>
+    <string name="applock_create_title">비밀번호 만들기</string>
+    <string name="applock_confirm_title">비밀번호 다시 입력</string>
+    <string name="applock_digits_hint">4~8자리 숫자</string>
+    <string name="applock_unlock">잠금 해제</string>
+    <string name="applock_continue">계속</string>
+    <string name="applock_use_biometric">생체 인식 사용</string>
+    <string name="applock_biometric_reason">앱 잠금 해제</string>
+    <string name="applock_wrong">비밀번호가 틀렸습니다. 로컬 데이터가 삭제되기까지 %1$d번 남았습니다.</string>
+    <string name="applock_locked_out">시도 횟수가 너무 많습니다. %1$d초 후에 다시 시도하세요.</string>
+    <string name="applock_mismatch">비밀번호가 일치하지 않습니다. 다시 시도하세요.</string>
+    <string name="applock_too_short">4자리 이상 입력하세요.</string>
+    <string name="applock_biometric_changed">이 기기의 생체 인식 정보가 변경되었습니다. 비밀번호를 입력하세요.</string>
+    <string name="applock_forgot">비밀번호를 잊으셨나요?</string>
+    <string name="applock_forgot_title">로컬 데이터를 삭제할까요?</string>
+    <string name="applock_forgot_message">이 기기에 저장된 모든 데이터가 삭제됩니다. 그런 다음 새 비밀번호를 설정합니다.</string>
+    <string name="applock_erase">삭제</string>
+    <string name="applock_cancel">취소</string>
+    <string name="applock_wiped">로컬 데이터가 삭제되었습니다. 앱을 닫았다가 다시 여세요.</string>
+    <string name="applock_wipe_incomplete">일부 로컬 데이터를 삭제하지 못했습니다. 앱을 닫았다가 다시 여세요.</string>
+    <string name="applock_settings_title">앱 잠금</string>
+    <string name="applock_settings_passcode">비밀번호로 잠금</string>
+    <string name="applock_settings_passcode_description">앱을 열 때와 일정 시간 사용하지 않은 후에 비밀번호를 요청합니다.</string>
+    <string name="applock_settings_biometric">생체 인식으로 잠금 해제</string>
+    <string name="applock_settings_biometric_description">지문 또는 얼굴. 이 기기의 생체 인식 정보가 변경되면 꺼집니다.</string>
+    <string name="applock_settings_biometric_reason">생체 인식 잠금 해제 켜기</string>
+    <string name="applock_back">뒤로</string>
     <string name="shell_status_offline">오프라인</string>
     <string name="shell_status_online">온라인</string>
 </resources>

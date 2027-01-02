@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">مرحبًا بعودتك، %1$s</string>
+    <string name="feature_applock_welcome_no_name">مرحبًا بعودتك</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">فتح القفل بـ %1$s</string>
+    <string name="feature_applock_method_fingerprint">بصمة الإصبع</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">مفتاح المرور الخاص بك</string>
+    <string name="feature_applock_use_passcode">استخدم رمز المرور بدلاً من ذلك</string>
+    <string name="feature_applock_not_you">لست %1$s؟</string>
+    <string name="feature_applock_switch_account">تسجيل الدخول بحساب آخر</string>
+    <string name="feature_applock_create_title">أنشئ رمز مرور</string>
+    <string name="feature_applock_create_body">ستستخدمه لفتح قفل التطبيق على هذا الجهاز.</string>
+    <string name="feature_applock_confirm_title">أدخله مرة أخرى</string>
+    <string name="feature_applock_confirm_body">أدخل نفس الأرقام الـ %1$d للتأكيد.</string>
+    <string name="feature_applock_mismatch">رموز المرور غير متطابقة. حاول مرة أخرى.</string>
+    <string name="feature_applock_locked_out">محاولات كثيرة جدًا. حاول مرة أخرى خلال %1$s. %2$d رموز خاطئة إضافية ستمحو كل ما هو مخزَّن على هذا الجهاز.</string>
+    <string name="feature_applock_data_wiped">رموز خاطئة كثيرة جدًا: مُحي كل ما كان مخزَّنًا على هذا الجهاز. عيّن رمز مرور جديدًا للبدء من جديد.</string>
+    <string name="feature_applock_forgot">نسيت رمز المرور؟</string>
+    <string name="feature_applock_keyboard_hint">يمكنك أيضًا كتابة الأرقام على لوحة المفاتيح</string>
+    <string name="feature_applock_current_title">أدخل رمز المرور الحالي</string>
+    <string name="feature_applock_change_title">تغيير رمز المرور</string>
+    <string name="feature_applock_biometric_title">فتح القفل بـ %1$s؟</string>
+    <string name="feature_applock_biometric_body">أسرع من كتابة رمز المرور. يظل رمز المرور يعمل، ويمكنك إيقاف هذا من الإعدادات.</string>
+    <string name="feature_applock_turn_on">تشغيل</string>
+    <string name="feature_applock_not_now">ليس الآن</string>
+    <string name="feature_applock_biometric_changed">تغيّرت إعدادات بصمة الإصبع أو الوجه لجهازك. أدخل رمز المرور للمتابعة.</string>
+    <string name="feature_applock_prompt_reason">فتح قفل %1$s</string>
+    <string name="feature_applock_security_title">الأمان</string>
+    <string name="feature_applock_autolock_header">قفل التطبيق</string>
+    <string name="feature_applock_autolock_immediately">فورًا</string>
+    <string name="feature_applock_autolock_5s">بعد 5 ثوانٍ</string>
+    <string name="feature_applock_autolock_30s">بعد 30 ثانية</string>
+    <string name="feature_applock_autolock_1m">بعد دقيقة واحدة</string>
+    <string name="feature_applock_autolock_5m">بعد 5 دقائق</string>
+    <string name="feature_applock_policy_note">تحدد مؤسستك أطول مدة مسموح بها، لذا الخيارات الأطول غير متاحة.</string>
+    <string name="feature_applock_biometric_switch">فتح القفل ببصمة الإصبع أو الوجه</string>
+    <string name="feature_applock_change_passcode">تغيير رمز المرور</string>
+    <string name="feature_applock_cd_back">رجوع</string>
+    <string name="feature_applock_cd_backspace">مسح للخلف</string>
+    <string name="feature_applock_cd_dots">تم إدخال %1$d من %2$d أرقام</string>
+    <string name="feature_applock_length">%1$d أرقام</string>
+    <string name="feature_applock_cd_length">طول رمز المرور</string>
+    <string name="feature_applock_cd_keypad">لوحة أرقام رمز المرور</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="zero">رمز خاطئ. تبقّى %1$d محاولة.</item>
+        <item quantity="one">رمز خاطئ. تبقّت %1$d محاولة.</item>
+        <item quantity="two">رمز خاطئ. تبقّت %1$d محاولتان.</item>
+        <item quantity="few">رمز خاطئ. تبقّت %1$d محاولات.</item>
+        <item quantity="many">رمز خاطئ. تبقّت %1$d محاولة.</item>
+        <item quantity="other">رمز خاطئ. تبقّى %1$d محاولة.</item>
+    </plurals>
+</resources>

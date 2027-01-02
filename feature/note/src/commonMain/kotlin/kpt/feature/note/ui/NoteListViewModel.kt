@@ -12,12 +12,10 @@ package kpt.feature.note.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.Constants
@@ -70,8 +68,7 @@ internal class NoteListViewModel(
      * latter kept collecting for the ViewModel's whole lifetime, so a notes screen left on the back
      * stack went on refreshing. See `ClientListViewModel.screenState`.
      */
-    val notes: StateFlow<ScreenState<List<Note>>> = notesStream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val notes: ScreenDataStream<List<Note>> = notesStream
 
     override fun handleAction(action: NoteListAction) {
         when (action) {
@@ -157,9 +154,6 @@ internal class NoteListViewModel(
         const val RESOURCE_TYPE_KEY = "resourceType"
         const val RESOURCE_ID_KEY = "resourceId"
         const val TAG = "NoteListViewModel"
-
-        /** Template default — long enough to survive a rotation or a brief tab switch. */
-        const val STATE_TIMEOUT_MS = 5_000L
     }
 }
 

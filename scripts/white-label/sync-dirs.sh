@@ -98,7 +98,7 @@ SYNC_DIRS=(
     "cmp-web"
     "cmp-shared"
     "cmp-navigation" # shared root-nav module (include(":cmp-navigation")) — was missing pre-2026-07
-    "sync"           # shared :sync module (include(":sync")) — was missing pre-2026-07
+    # (the former top-level "sync" module is now core-base/sync + core/sync — covered by "core-base" + "core" below)
     "core-base"
     "core"          # framework infra (incl. core/*/infra) syncs; **/demo/** + core/store seam preserved per-fork by sync_directory's convention block (base-branch re-assert)
     "build-logic"
@@ -332,24 +332,24 @@ migrate_base() {
 # A sync restores whatever the template ships, so two things must be redone after EVERY sync, or the
 # fork does not build (measured 2026-11-03 on mifos-x-field-officer-app: template demo code back in
 # sync/DataSyncWorker.kt, and the template's sample access points over the fork's generated ones):
-#   1. the demo strip — `scripts/remove-demo.sh --apply`, ONLY when the fork stripped its demo, which
+#   1. the demo strip — `scripts/remove-showcase.sh --apply`, ONLY when the fork stripped its demo, which
 #      it records as `status: removed` rows in its own app-profile/package-ledger.yaml (a fork that
 #      keeps the demo is left alone); it keeps the fork's database lineage
 #   2. `./gradlew syncForkConfig` — every app-profile projection (access points, BuildKonfig fields,
 #      identity, icons) regenerated from the fork's app-profile/
 # Either failing stops the sync before it commits: the tree would not be the fork's.
 # Under --only the strip is SKIPPED: it sweeps the whole fork, not the synced items, and it runs the fork's
-# own scripts/remove-demo.sh — stale unless `scripts` was synced. On one fork, `--only deployment`
+# own scripts/remove-showcase.sh — stale unless `scripts` was synced. On one fork, `--only deployment`
 # (2026-11-14) ran a pre-lineage-guard copy and deleted 153 files, incl. the entities and migration spec of
 # tables its live v15 database still held. A full sync (or --post-sync) re-applies the strip.
 post_sync_fork_steps() {
     if [ -n "$ONLY_ITEMS" ]; then
         print_warning "--only: demo strip skipped (it sweeps the whole fork); a full sync re-applies it"
     elif [ -f app-profile/package-ledger.yaml ] && grep -q 'status: removed' app-profile/package-ledger.yaml \
-       && [ -f scripts/remove-demo.sh ]; then
+       && [ -f scripts/remove-showcase.sh ]; then
         print_step "Re-applying the fork's demo strip (app-profile/package-ledger.yaml records it)"
-        bash scripts/remove-demo.sh --apply --no-format --no-regen >/dev/null \
-            || handle_error "remove-demo.sh failed after the sync — the tree still carries template demo code"
+        bash scripts/remove-showcase.sh --apply --no-format --no-regen >/dev/null \
+            || handle_error "remove-showcase.sh failed after the sync — the tree still carries template demo code"
         # The strip cuts demo blocks but leaves the imports they used; --no-format skips the slow Gradle
         # spotlessApply, so restore the formatting here with the fast conform tool. Its rc also carries
         # Detekt findings, which are the hooks' and CI's to report, not this step's.
@@ -788,21 +788,29 @@ merge_contract_root_files() {
 # — so the merge silently produces exactly the full-copy that declaring `merge` was meant to prevent,
 # with a reassuring "Merged (…) — fork edits preserved" line printed over the top of the loss.
 #
-# `.template-version#template_sha` is the anchor for the copied case, and its own header already
-# says so ("anchors the next sync's 3-way merge base") — the merge loops simply were not reading it.
-# It records the template commit this tree last synced FROM, which is precisely the common ancestor
-# git cannot compute across unrelated histories.
+# `.template-version#template_sha` is the anchor for BOTH cases, and its own header already says so
+# ("anchors the next sync's 3-way merge base") — the merge loops simply were not reading it. It records
+# the template commit this tree last synced FROM: the exact state every merge-owned file was last
+# reconciled against, i.e. the diff3 ancestor by definition.
 #
-# Order: real merge-base (most accurate) → PREV_TEMPLATE_SHA (correct for copied forks) → empty
-# (first-ever sync of a copied fork with no anchor — the caller then falls back to ours, and the
-# loop WARNS rather than claiming a merge it did not perform).
+# Order: PREV_TEMPLATE_SHA (the last sync — correct in both topologies) → real `git merge-base` (a fork
+# that has never synced, or whose anchor is no longer fetchable) → empty (first-ever sync of a copied
+# fork with no anchor — the caller then falls back to ours, and the loop WARNS rather than claiming a
+# merge it did not perform).
+#
+# This order was the reverse until 2026-12-25 — "real merge-base (most accurate) → anchor". It is not
+# more accurate. `git merge-base` is the git FORK-POINT: on a true fork that is the commit the repo was
+# forked AT, often many syncs old, so every template change already synced since then reads as
+# "incoming" again on each run and is re-applied or re-conflicted against fork edits that had already
+# absorbed it. The framework's catalog merge and its FT-5b base resolution documented the anchor-first
+# order while this function did the opposite; mbs/election-india is a shared-history fork that hit it.
 resolve_merge_base() {
     local a="$1" b="$2" mb
-    mb="$(git merge-base "$a" "$b" 2>/dev/null)"
-    if [ -n "$mb" ]; then printf '%s' "$mb"; return 0; fi
-    if [ -n "${PREV_TEMPLATE_SHA:-}" ] && git cat-file -e "$PREV_TEMPLATE_SHA" 2>/dev/null; then
+    if [ -n "${PREV_TEMPLATE_SHA:-}" ] && git cat-file -e "${PREV_TEMPLATE_SHA}^{commit}" 2>/dev/null; then
         printf '%s' "$PREV_TEMPLATE_SHA"; return 0
     fi
+    mb="$(git merge-base "$a" "$b" 2>/dev/null)"
+    if [ -n "$mb" ]; then printf '%s' "$mb"; return 0; fi
     return 1
 }
 

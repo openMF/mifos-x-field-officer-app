@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.loadOnce
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.data.offline.OfflineSyncRepository
@@ -94,15 +95,19 @@ class FirstRunViewModel(
 
     init {
         viewModelScope.launch {
-            session.sessionStream(viewModelScope).state.filterIsInstance<ScreenState.Content<User>>().collect {
-                mutableStateFlow.value = state.copy(office = it.data.officeName.orEmpty())
-            }
+            // stream-seed: the office name is read once at first-run entry to label the screen
+            session.sessionStream(viewModelScope).loadOnce().state
+                .filterIsInstance<ScreenState.Content<User>>().collect {
+                    mutableStateFlow.value = state.copy(office = it.data.officeName.orEmpty())
+                }
         }
         viewModelScope.launch {
-            clients.clientsStream(viewModelScope).state.filterIsInstance<ScreenState.Content<List<Client>>>().collect {
-                roster = it.data.map { c -> SyncTarget(RecordKind.CLIENT, c.id, c.displayName.orEmpty()) }
-                mutableStateFlow.value = state.copy(clientCount = roster.size)
-            }
+            // stream-seed: the download roster is captured once at entry and owned by the sync afterwards
+            clients.clientsStream(viewModelScope).loadOnce().state
+                .filterIsInstance<ScreenState.Content<List<Client>>>().collect {
+                    roster = it.data.map { c -> SyncTarget(RecordKind.CLIENT, c.id, c.displayName.orEmpty()) }
+                    mutableStateFlow.value = state.copy(clientCount = roster.size)
+                }
         }
         viewModelScope.launch {
             network.isOnline.collect { mutableStateFlow.value = state.copy(online = it) }

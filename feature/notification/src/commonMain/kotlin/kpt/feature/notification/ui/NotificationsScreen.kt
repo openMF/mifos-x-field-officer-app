@@ -81,7 +81,7 @@ internal fun NotificationsScreen(
     viewModel: NotificationsViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val notifications by viewModel.notifications.collectAsStateWithLifecycle()
+    val notifications by viewModel.notifications.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val snackbar = remember { SnackbarHostState() }
     EventsEffect(eventFlow = viewModel.eventFlow) { event ->
         when (event) {

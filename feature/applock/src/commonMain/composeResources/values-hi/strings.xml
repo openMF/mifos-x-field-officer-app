@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">फिर से स्वागत है, %1$s</string>
+    <string name="feature_applock_welcome_no_name">फिर से स्वागत है</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">%1$s से अनलॉक करें</string>
+    <string name="feature_applock_method_fingerprint">फ़िंगरप्रिंट</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">आपकी पासकी</string>
+    <string name="feature_applock_use_passcode">इसके बजाय पासकोड का उपयोग करें</string>
+    <string name="feature_applock_not_you">%1$s नहीं हैं?</string>
+    <string name="feature_applock_switch_account">दूसरे खाते से साइन इन करें</string>
+    <string name="feature_applock_create_title">पासकोड बनाएँ</string>
+    <string name="feature_applock_create_body">आप इसका उपयोग इस डिवाइस पर ऐप अनलॉक करने के लिए करेंगे.</string>
+    <string name="feature_applock_confirm_title">इसे फिर से दर्ज करें</string>
+    <string name="feature_applock_confirm_body">पुष्टि के लिए वही %1$d अंक दर्ज करें.</string>
+    <string name="feature_applock_mismatch">पासकोड मेल नहीं खाते. फिर से प्रयास करें.</string>
+    <string name="feature_applock_locked_out">बहुत अधिक प्रयास. %1$s में फिर से प्रयास करें. %2$d और गलत पासकोड इस डिवाइस पर संग्रहीत सब कुछ मिटा देंगे.</string>
+    <string name="feature_applock_data_wiped">बहुत अधिक गलत पासकोड: इस डिवाइस पर संग्रहीत सब कुछ मिटा दिया गया. फिर से शुरू करने के लिए नया पासकोड सेट करें.</string>
+    <string name="feature_applock_forgot">पासकोड भूल गए?</string>
+    <string name="feature_applock_keyboard_hint">आप अंक अपने कीबोर्ड पर भी टाइप कर सकते हैं</string>
+    <string name="feature_applock_current_title">अपना मौजूदा पासकोड दर्ज करें</string>
+    <string name="feature_applock_change_title">पासकोड बदलें</string>
+    <string name="feature_applock_biometric_title">%1$s से अनलॉक करें?</string>
+    <string name="feature_applock_biometric_body">पासकोड टाइप करने से तेज़. पासकोड अब भी काम करता है, और आप इसे सेटिंग में बंद कर सकते हैं.</string>
+    <string name="feature_applock_turn_on">चालू करें</string>
+    <string name="feature_applock_not_now">अभी नहीं</string>
+    <string name="feature_applock_biometric_changed">आपके डिवाइस की फ़िंगरप्रिंट या चेहरा सेटिंग बदल गई. जारी रखने के लिए अपना पासकोड दर्ज करें.</string>
+    <string name="feature_applock_prompt_reason">%1$s अनलॉक करें</string>
+    <string name="feature_applock_security_title">सुरक्षा</string>
+    <string name="feature_applock_autolock_header">ऐप लॉक करें</string>
+    <string name="feature_applock_autolock_immediately">तुरंत</string>
+    <string name="feature_applock_autolock_5s">5 सेकंड बाद</string>
+    <string name="feature_applock_autolock_30s">30 सेकंड बाद</string>
+    <string name="feature_applock_autolock_1m">1 मिनट बाद</string>
+    <string name="feature_applock_autolock_5m">5 मिनट बाद</string>
+    <string name="feature_applock_policy_note">आपका संगठन अनुमत अधिकतम समय तय करता है, इसलिए लंबे विकल्प उपलब्ध नहीं हैं.</string>
+    <string name="feature_applock_biometric_switch">फ़िंगरप्रिंट या चेहरे से अनलॉक करें</string>
+    <string name="feature_applock_change_passcode">पासकोड बदलें</string>
+    <string name="feature_applock_cd_back">वापस</string>
+    <string name="feature_applock_cd_backspace">बैकस्पेस</string>
+    <string name="feature_applock_cd_dots">%2$d में से %1$d अंक दर्ज किए गए</string>
+    <string name="feature_applock_length">%1$d अंक</string>
+    <string name="feature_applock_cd_length">पासकोड की लंबाई</string>
+    <string name="feature_applock_cd_keypad">पासकोड कीपैड</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="one">गलत पासकोड. %1$d प्रयास शेष.</item>
+        <item quantity="other">गलत पासकोड. %1$d प्रयास शेष.</item>
+    </plurals>
+</resources>

@@ -47,7 +47,7 @@ class UserPreferencesClearUserDataTest {
         override val appScope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)
     }
 
-    private fun repo() = UserPreferencesRepositoryImpl(plain, secure, dispatchers)
+    private fun repo() = UserPreferencesRepositoryImpl(plain, secure, dispatchers, testVault(secure))
 
     @Test
     fun clearUserDataRemovesIdentityFromBothStores() = runTest {
@@ -63,6 +63,8 @@ class UserPreferencesClearUserDataTest {
         val reloaded = repo()
         val data = reloaded.userData.value
         assertNotEquals("9182", data.passcode, "passcode must not survive sign-out")
+        assertFalse(reloaded.hasPasscode, "no passcode, not even its hash, survives sign-out")
+        assertFalse(reloaded.verifyPasscode("9182"))
         assertEquals("", data.activeUserId, "activeUserId must not survive sign-out")
         assertFalse(data.isAuthenticated, "sign-out must leave the app unauthenticated")
         assertFalse(data.isUnlocked, "sign-out must leave the app locked")

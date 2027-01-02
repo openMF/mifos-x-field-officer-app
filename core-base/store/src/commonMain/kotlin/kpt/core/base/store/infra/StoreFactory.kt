@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kpt.core.base.store.combine.ScreenWithMutationStream
 import kpt.core.base.store.combine.internal.ScreenWithMutationStreamImpl
 import kpt.core.base.store.screen.FetchPolicy
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.asScreenStream
 import kpt.core.base.store.submit.SubmitHandler
 import org.mobilenativefoundation.store.core5.ExperimentalStoreApi
@@ -294,4 +295,42 @@ object StoreFactory {
             onRefresh = { readStream.refresh() },
         )
     }
+
+    /**
+     * [createScreenWithMutation] over an ALREADY-BUILT read pipeline — the form a screen needs
+     * when its read side is not a Store5 store: an `OFFLINE_LOCAL_ONLY` repository stream
+     * (`repository.watchlistStream(scope)`), a `combineScreenStates` fan-in, or any
+     * [ScreenDataStream] a repository hands out. The write half and the fused [CombinedState] are
+     * identical to the Store overload; only the read source differs, and [ScreenWithMutationStream.refresh]
+     * forwards to [ScreenDataStream.refresh].
+     *
+     * Showcase: `feature/watchlist` — the coin list and the in-flight removal travel in one
+     * `CombinedState<List<WatchlistItem>, String>`, so the screen has no second state holder.
+     *
+     * @param R Read-side domain payload type.
+     * @param W Write-side payload type submitted by the screen.
+     * @param readStream the read pipeline, built by whoever owns the data (usually the repository).
+     * @param submitHandler Caller-provided write handler typed at [W] (`viewModelScope.submitHandler<W>()`).
+     * @param submitBlock The actual write. Receives the payload [W] and returns it on success; throwing
+     *   transitions [submitHandler] to `Failed`.
+     * @param scope CoroutineScope (typically `viewModelScope`).
+     * @param pendingCountFlow Optional outbox-pending-count flow; default `flowOf(0)`.
+     * @param syncingFlow Optional background-sync indicator flow; default `flowOf(false)`.
+     */
+    fun <R : Any, W : Any> createScreenWithMutation(
+        readStream: ScreenDataStream<R>,
+        submitHandler: SubmitHandler<W>,
+        submitBlock: suspend (W) -> W,
+        scope: CoroutineScope,
+        pendingCountFlow: Flow<Int> = flowOf(0),
+        syncingFlow: Flow<Boolean> = flowOf(false),
+    ): ScreenWithMutationStream<R, W> = ScreenWithMutationStreamImpl(
+        readStream = readStream.state,
+        submitHandler = submitHandler,
+        submitBlock = submitBlock,
+        pendingCountFlow = pendingCountFlow,
+        syncingFlow = syncingFlow,
+        scope = scope,
+        onRefresh = { readStream.refresh() },
+    )
 }

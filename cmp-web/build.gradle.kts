@@ -91,12 +91,19 @@ compose.resources {
 
 val appDisplayName = libs.versions.appDisplayName.get()
 
-// Resolve the active flavor (Gradle property -PkmpFlavor=demo|prod; falls back to DSL default).
+// Resolve the active flavor (Gradle property -PkmpFlavor; falls back to the DSL default).
+// Web has no Android build types, so the flavor registry holds the DIMENSION flavors (demo|prod), not
+// variant names. -PkmpFlavor may be passed as a bare flavor ("demo"/"prod") OR, by habit from the
+// mobile targets, as a full variant ("demoRelease"/"demoDebug"). Resolve exact-first, then by the
+// flavor whose name prefixes the request — so the web <title> suffix stays FLAVOR-driven (demo →
+// " (Demo)", prod → "") whichever form is passed, and NEVER silently empties on an unmatched variant.
 val kmpFlavorExt = extensions.getByType<KmpFlavorExtension>()
-val activeFlavor: String = (findProperty("kmpFlavor") as? String)
+val requestedFlavor: String = (findProperty("kmpFlavor") as? String)
     ?: kmpFlavorExt.flavors.find { it.isDefault.getOrElse(false) }?.name
     ?: "prod"
-val activeFlavorConfig = kmpFlavorExt.flavors.findByName(activeFlavor)
+val activeFlavorConfig = kmpFlavorExt.flavors.findByName(requestedFlavor)
+    ?: kmpFlavorExt.flavors.find { requestedFlavor.startsWith(it.name) }
+val activeFlavor: String = activeFlavorConfig?.name ?: requestedFlavor
 val webTitleSuffix = activeFlavorConfig?.webTitleSuffix?.orNull ?: ""
 
 // index.html link-preview / SEO meta is white-labelled from the app-profile store SoT, materialized to

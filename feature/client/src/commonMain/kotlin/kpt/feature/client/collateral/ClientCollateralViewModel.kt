@@ -12,15 +12,13 @@ package kpt.feature.client.collateral
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
 import kpt.core.base.store.submit.draft.SavedFormDraft
@@ -96,8 +94,7 @@ internal class ClientCollateralViewModel(
     private val stream = repository.collateralItemsStream(viewModelScope)
 
     /** The collateral TYPES the tenant offers. A catalog, shared across clients. */
-    val collaterals: StateFlow<ScreenState<List<CollateralItem>>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val collaterals: ScreenDataStream<List<CollateralItem>> = stream
 
     override fun handleAction(action: ClientCollateralAction) {
         when (action) {

@@ -17,6 +17,8 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.common)
             implementation(projects.coreBase.common)
+            // PasscodeHasher: the passcode is stored only as a salted one-way hash (KMPPT-102).
+            implementation(projects.coreBase.security)
             // api, not implementation: core/ is the re-export boundary, so an app shell
             // reaches core-base types THROUGH here (G-CORE-BASE-ENCAP).
             api(projects.coreBase.datastore)

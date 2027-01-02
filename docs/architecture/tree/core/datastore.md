@@ -2,11 +2,11 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DATASTORE.md`
-> **Measured:** 19 Kotlin files, 6 test files
+> **Measured:** 22 Kotlin files, 8 test files
 
 ## Principal types
 
-`AppLockStore`, `AppReviewPromptState`, `AppReviewPromptStore`, `CollectionLogStore`, `DocumentListPreferencesStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `LastSentStore`, `OfflineSyncSettingsStore`, `RecentSearchStore`, `SettingsAppLockStore`, `SettingsAppReviewPromptStore`, `SettingsCollectionLogStore`, `SettingsDocumentListPreferencesStore`  …and 5 more
+`AppLockStore`, `AppReviewPromptState`, `AppReviewPromptStore`, `CollectionLogStore`, `DemoAccountStore`, `DocumentListPreferencesStore`, `ForkPreferencesRepository`, `ForkPreferencesRepositoryImpl`, `LastSentStore`, `OfflineSyncSettingsStore`, `RecentSearchStore`, `SettingsAppLockStore`, `SettingsAppReviewPromptStore`, `SettingsCollectionLogStore`  …and 7 more
 
 <!-- scaffold:end -->
 
@@ -14,11 +14,81 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/datastore sha=3a4570fda318e4ed08632105c2e30390ce19c1b4 -->
+### The passcode is the vault's credential (KMPPT-106)
+
+`UserPreferencesRepositoryImpl` takes the `SecureVault` and delegates the passcode trio to it:
+`hasPasscode` = the vault has a credential, `verifyPasscode` = `vault.unlock` (so it counts toward the
+persisted lockout), `setPasscode` = `vault.setCredential`. The passcode is never stored — not even the
+KMPPT-102 hash: on start the repository deletes any `passcode` left in the secure record, and a user
+who had one sets it again. Signing out (`clearUserData`) removes the credential when the vault is
+open, keeping the data key.
+
+<!-- api-docs:begin module=core/datastore sha=b07d39cc8e2269c6c74211de9fc92bd0ede239e3 -->
 ## API reference
 
-_Generated from `core/datastore` at tree `3a4570fda318` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/datastore` at tree `b07d39cc8e22` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
+
+### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/account/DemoAccountStore.kt`
+
+```kotlin
+interface DemoAccountStore
+```
+Which DEMO account the toolkit is "signed in" as — the template's stand-in for a session. The template has no login, yet `owner-scoped-store` needs a signed-in owner to partition by.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/owner/DemoCurrentOwnerProviders.kt:34</code></summary>
+
+```kotlin
+ */
+@DataProvider
+fun provideCurrentOwner(demoAccounts: DemoAccountStore): CurrentOwner = CurrentOwner {
+    demoAccounts.accountId.map { id ->
+        StoreReadResponse.Data(OwnerScope(id.toLong()), StoreReadResponseOrigin.SourceOfTruth)
+    }
+}
+```
+
+</details>
+
+- `val accountId: StateFlow<Int>` — The selected demo account id; `DEFAULT_DEMO_ACCOUNT_ID` until the user picks another.
+- `fun select(id: Int)` — Switch the demo account. Must be one of `DEMO_ACCOUNT_IDS`.
+
+```kotlin
+val DEMO_ACCOUNT_IDS: IntRange = 1..3
+```
+jsonplaceholder ships ten users; three are enough to show the partition moving.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/owner/impl/DemoAccountRepositoryImpl.kt:23</code></summary>
+
+```kotlin
+    private val store: DemoAccountStore,
+) : DemoAccountRepository {
+    override val accountIds: IntRange = DEMO_ACCOUNT_IDS
+    override val accountId: StateFlow<Int> = store.accountId
+    override fun select(id: Int) = store.select(id)
+}
+```
+
+</details>
+
+```kotlin
+class SettingsDemoAccountStore(private val settings: Settings) : DemoAccountStore
+```
+`Settings`-backed, like the other non-secret preferences.
+
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:54</code></summary>
+
+```kotlin
+    // The demo "signed-in" account the owner-scoped stores partition by (Profile tab picks it).
+    single<DemoAccountStore> {
+        SettingsDemoAccountStore(settings = get<Settings>(named("plain")))
+    }
+
+    // Sync state persister — Settings-backed (same store as user prefs).
+    // Read by Synchronizer at sync start; written on snapshot/changeList completion.
+```
+
+</details>
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/applock/AppLockStore.kt`
 
@@ -27,16 +97,16 @@ interface AppLockStore
 ```
 _No KDoc at source._
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockRepository.kt:42</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/applock/AppLockController.kt:107</code></summary>
 
 ```kotlin
- */
-class AppLockRepository(
+    private val auth: SecureAuthManager,
+    private val wiper: SecureWiper,
     private val store: AppLockStore,
-    private val hasher: PasscodeHasher,
+    private val policy: SecurityPolicy,
+    private val biometric: BiometricHooks,
 ) {
-    /** The current settings. */
-    val settings: StateFlow<AppLockSettings> = store.settings
+    private var wipeNoticePending = false
 ```
 
 </details>
@@ -120,7 +190,7 @@ val DatastoreModule = module
 ```
 Koin module for `core/datastore` — the fork's preference stores, over the plain and secure `Settings` instances that `DatastoreBaseModule` binds. Preferences only.
 
-<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:39</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/di/RepositoryModule.kt:41</code></summary>
 
 ```kotlin
  */
@@ -278,7 +348,7 @@ interface AppReviewPromptStore
 ```
 Persisted state behind the in-app review prompt — when it was last shown and whether the user already responded.
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:45</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:48</code></summary>
 
 ```kotlin
     // Review-prompt counters — Settings-backed, DEVICE-scoped (survives sign-out, unlike user prefs).
@@ -287,7 +357,7 @@ Persisted state behind the in-app review prompt — when it was last shown and w
         SettingsAppReviewPromptStore(plainSettings = get<Settings>(named("plain")))
     }
 
-    // Sync state persister — Settings-backed (same store as user prefs).
+    // The demo "signed-in" account the owner-scoped stores partition by (Profile tab picks it).
 ```
 
 </details>
@@ -300,7 +370,7 @@ class SettingsAppReviewPromptStore(
 ```
 `Settings`-backed `AppReviewPromptStore`, using the same plain store as user preferences.
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:46</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:49</code></summary>
 
 ```kotlin
     // Read once per launch by the app shell, which asks AppReviewConfig whether they justify a prompt.
@@ -308,8 +378,8 @@ class SettingsAppReviewPromptStore(
         SettingsAppReviewPromptStore(plainSettings = get<Settings>(named("plain")))
     }
 
-    // Sync state persister — Settings-backed (same store as user prefs).
-    // Read by Synchronizer at sync start; written on snapshot/changeList completion.
+    // The demo "signed-in" account the owner-scoped stores partition by (Profile tab picks it).
+    single<DemoAccountStore> {
 ```
 
 </details>
@@ -387,7 +457,8 @@ Repository interface for managing user preferences with reactive capabilities. T
 - `val userData: StateFlow<UserData>` — The whole preference aggregate as hot state. A StateFlow, not a Flow, because almost every screen reads it during composition and needs a value immediately.
 - `val authToken: String?` — The stored credential, or null when signed out. Synchronous read for a caller that already has one in hand; prefer `observeAuthToken` when the value can change under you.
 - `val observeAuthToken: Flow<String?>` — The credential as a stream, re-emitting on sign-in and sign-out.
-- `val passcode: String` — The app-lock passcode. Synchronous — the lock screen compares it on each keystroke.
+- `val hasPasscode: Boolean` — Whether an app-lock passcode is set. The passcode itself is never readable — see `verifyPasscode`.
+- `suspend fun verifyPasscode(candidate: String): Boolean` — True when `candidate` is the app-lock passcode. Only a salted one-way hash is stored (KMPPT-102), so this is the one way to check it. Deliberately slow; it runs off the main thread.
 - `val observeLanguage: Flow<LanguageConfig>` — Selected language, re-emitting on change so the locale switch takes effect without a restart.
 - `val observeDarkThemeConfig: Flow<DarkThemeConfig>` — Dark-mode preference as a stream.
 - `val observeDynamicColorPreference: Flow<Boolean>` — Whether to derive the palette from platform dynamic colour.
@@ -397,7 +468,6 @@ Repository interface for managing user preferences with reactive capabilities. T
 - `suspend fun setAuthToken(token: String?)` — Persist `token` into the ENCRYPTED store, or clear it when null. Call on sign-in with the value the auth endpoint returned (for Basic, the base64 of `user:password`; for OAuth, the access token) and on sign-out with null.
 - `suspend fun setLanguage(language: LanguageConfig)` — Persists the app language.
 - `suspend fun setThemeBrand(themeBrand: ThemeBrand)` — Persists the colour brand.
-- `suspend fun setDarkThemeConfig(darkThemeConfig: DarkThemeConfig)` — Persists the dark-mode preference.
   _…more members; read the file._
 
 ### `core/datastore/src/commonMain/kotlin/kpt/core/datastore/prefs/UserPreferencesRepositoryImpl.kt`
@@ -466,5 +536,5 @@ class SettingsRecentSearchStore(private val plainSettings: Settings) : RecentSea
 
 ---
 
-_19 type(s), 43 function(s)/property(ies); 59 carry KDoc at source; 0 authored example(s); 19 live call site(s)._
+_21 type(s), 46 function(s)/property(ies); 64 carry KDoc at source; 0 authored example(s); 22 live call site(s)._
 <!-- api-docs:end -->

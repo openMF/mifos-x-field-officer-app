@@ -25,7 +25,7 @@ import kpt.core.designsystem.theme.KptTheme
  */
 
 // i18n:skip — preview fixtures (the frames' demo server)
-private val previewState = SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1")
+private val previewState = SignInState()
 
 /**
  * One frame at the Stitch frame's own size, in the light theme the frames are drawn in — pinned, so a golden never
@@ -41,7 +41,15 @@ private fun Frame(state: SignInState, width: WindowWidth = WindowWidth.Compact) 
         WindowWidth.Expanded -> 1280.dp to 1024.dp
     }
     AdaptivePreview(width = w, height = h) {
-        KptTheme(darkTheme = false) { SignInContent(state = state, onAction = {}, onUpdateServerConfig = {}) }
+        KptTheme(darkTheme = false) {
+            SignInContent(
+                state = state,
+                onAction = {},
+                onUpdateServerConfig = {},
+                host = "apis.mifos.community",
+                tenant = "mifos-bank-1",
+            )
+        }
     }
 }
 

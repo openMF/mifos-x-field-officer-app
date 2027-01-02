@@ -88,9 +88,10 @@ class ClientProfileViewModelTest {
         val vm = viewModel()
         clientState.value = ScreenState.Content(client())
 
-        vm.client.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<Client>>(awaitItem())
+        vm.client.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<Client>>(item)
             assertEquals("Asha Devi", content.data.displayName)
             cancelAndIgnoreRemainingEvents()
         }
@@ -104,7 +105,7 @@ class ClientProfileViewModelTest {
 
         // The recents collector in init{} subscribes to [client], so the read state is already
         // current by the time the screen collects — no Loading in front of it.
-        vm.client.test {
+        vm.client.state.test {
             assertIs<ScreenState.Error>(awaitItem())
             cancelAndIgnoreRemainingEvents()
         }

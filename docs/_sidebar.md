@@ -37,7 +37,6 @@
   - [scripts/](/architecture/tree/scripts.md)
   - [secrets/](/architecture/tree/secrets.md)
   - [supabase/](/architecture/tree/supabase.md)
-  - [sync/](/architecture/tree/sync.md)
   - [tests/](/architecture/tree/tests.md)
   - [tools/](/architecture/tree/tools.md)
 
@@ -56,6 +55,7 @@
   - [core-base/retry-policy](/architecture/tree/core-base/retry-policy.md)
   - [core-base/security](/architecture/tree/core-base/security.md)
   - [core-base/store](/architecture/tree/core-base/store.md)
+  - [core-base/sync](/architecture/tree/core-base/sync.md)
   - [core-base/ui](/architecture/tree/core-base/ui.md)
 
 - **`core/` API reference**
@@ -71,8 +71,10 @@
   - [core/platform](/architecture/tree/core/platform.md)
   - [core/store-implementation](/architecture/tree/core/store-implementation.md)
   - [core/store](/architecture/tree/core/store.md)
+  - [core/sync](/architecture/tree/core/sync.md)
   - [core/ui](/architecture/tree/core/ui.md)
 
 - **Reference**
+  - [getting-started](/getting-started.md)
   - [onboarding](/onboarding.md)
   - [troubleshooting](/troubleshooting.md)

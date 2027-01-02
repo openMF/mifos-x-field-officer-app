@@ -12,14 +12,12 @@ package kpt.feature.savings.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
@@ -134,7 +132,7 @@ internal class SavingsApplicationViewModel(
     private val productsStream = repository.savingsProductsStream(viewModelScope)
 
     /** The tenant's savings products. Choosing one is what starts the form. */
-    val products: StateFlow<ScreenState<List<SavingsProductOption>>> = productsStream.state
+    val products: ScreenDataStream<List<SavingsProductOption>> = productsStream
         .mapContent { products, _ ->
             products.mapNotNull { product ->
                 // A product with no id cannot be applied for, so it is not offered.
@@ -145,7 +143,6 @@ internal class SavingsApplicationViewModel(
             }
         }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: SavingsApplicationAction) {
         when (action) {

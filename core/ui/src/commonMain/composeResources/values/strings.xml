@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Copyright 2025 Mifos Initiative
+    Copyright 2026 Mifos Initiative
 
     This Source Code Form is subject to the terms of the Mozilla Public
     License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -9,59 +9,54 @@
     See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
 -->
 <resources>
+    <!-- The fixed credit shown on the app lock, onboarding and About. Product branding (logo, app
+         name, organisation) is the fork's, from app-profile; this credit is the template's. -->
+    <string name="core_ui_powered_by">Powered by Mifos Initiative</string>
+
+    <!-- Brand band fact rows (expanded size class). -->
+    <string name="core_ui_brand_fact_offline">Works offline</string>
+    <string name="core_ui_brand_fact_sync">Syncs when online</string>
+    <string name="core_ui_brand_fact_secure">Secure on this device</string>
+
+    <!-- Content description for the brand band hero illustration. -->
+    <string name="core_ui_brand_cd_hero">Field officer in an indigo saree holding her smartphone</string>
     <string name="core_ui_no_internet">No Internet</string>
     <string name="core_ui_retry">Retry</string>
     <string name="core_ui_no_data">No Data</string>
     <string name="core_ui_something_went_wrong">Something went wrong</string>
     <string name="core_ui_core_common_working">Core Common Working</string>
     <string name="core_ui_click_to_add_new">Click to add new</string>
-
-    <!-- Client Fee -->
     <string name="core_ui_name">Name</string>
     <string name="core_ui_due_as_of">Due as of</string>
     <string name="core_ui_due">Due</string>
     <string name="core_ui_paid">Paid</string>
     <string name="core_ui_waived">Waived</string>
     <string name="core_ui_outstanding">Outstanding</string>
-
-    <!-- Loan -->
     <string name="core_ui_account_no">Account No</string>
     <string name="core_ui_loan_product">Loan Product</string>
     <string name="core_ui_original_loan">Original Loan</string>
     <string name="core_ui_amount_paid">Amount Paid</string>
     <string name="core_ui_loan_balance">Loan Balance</string>
     <string name="core_ui_type">Type</string>
-
-    <!-- Savings -->
     <string name="core_ui_savings_product">Savings Product</string>
     <string name="core_ui_last_active">Last Active</string>
     <string name="core_ui_balance">Balance</string>
-
-    <!-- Collateral -->
     <string name="core_ui_quantity">Quantity</string>
     <string name="core_ui_total_value">Total Value</string>
     <string name="core_ui_total_collateral_value">Total Collateral Value</string>
-
-    <!-- Identifier -->
     <string name="core_ui_document_type">Document Type</string>
     <string name="core_ui_document_id">Document ID</string>
     <string name="core_ui_document_key">Document Key</string>
     <string name="core_ui_status">Status</string>
     <string name="core_ui_description">Description</string>
     <string name="core_ui_identify_documents">Identify Documents</string>
-
-    <!-- Delinquency -->
     <string name="core_ui_action">Action</string>
     <string name="core_ui_pause">Pause</string>
     <string name="core_ui_resume">Resume</string>
     <string name="core_ui_start_date">Start Date</string>
     <string name="core_ui_end_date">End Date</string>
-
-    <!-- Charges -->
     <string name="core_ui_calculation_type">Calculation Type</string>
     <string name="core_ui_title_processing_fee">Processing Fee</string>
-
-    <!-- Sell Loan -->
     <string name="core_ui_cancelled">Cancelled</string>
     <string name="core_ui_completed">Completed</string>
     <string name="core_ui_pending">Pending</string>
@@ -70,11 +65,8 @@
     <string name="core_ui_transfer_external_id">Transfer External ID</string>
     <string name="core_ui_settlement_date">Settlement Date</string>
     <string name="core_ui_purchase_price_ratio">Purchase Price Ratio</string>
-
     <string name="core_ui_click_here_to_view_filled_state">Click Here To View Filled State.</string>
     <string name="core_ui_no_item_found">No Item Found</string>
-
-    <!-- Action Names -->
     <string name="core_ui_view_account">View Account</string>
     <string name="core_ui_edit_note">Edit Note</string>
     <string name="core_ui_delete_note">Delete Note</string>
@@ -87,31 +79,21 @@
     <string name="core_ui_edit">Edit</string>
     <string name="core_ui_delete">Delete</string>
     <string name="core_ui_view_details">View Details</string>
-
-    <!-- Note -->
     <string name="core_ui_note_createdBy">Created By:</string>
     <string name="core_ui_note_date">Date</string>
     <string name="core_ui_note_note">Note</string>
-
-    <!-- AppActionsIdentifierListingComponent -->
     <string name="listing_component_identifier_not_available">Not Available</string>
-
-    <!-- Client Documents-->
     <string name="client_documents_component_header_title">Document Name</string>
     <string name="client_documents_component_header_subtitle_description">Description</string>
     <string name="client_documents_component_header_subtitle_file_name">File Name</string>
-
-    <!-- AppFilePickerBottomSheet -->
     <string name="file_picker_bottom_sheet_gallery">Gallery</string>
     <string name="file_picker_bottom_sheet_files">Files</string>
     <string name="file_picker_bottom_sheet_more">More</string>
-
     <string name="error_field_empty">This field cannot be empty</string>
     <string name="error_invalid_characters">This field contains invalid characters</string>
     <string name="error_invalid_number">Invalid number entered</string>
     <string name="error_digits_only">This field should contain digits only</string>
     <string name="error_number_zero">Number should not be zero</string>
-
     <string name="ok">Ok</string>
     <string name="cancel">Cancel</string>
     <string name="name">Name</string>
@@ -119,11 +101,9 @@
     <string name="amount">Amount</string>
     <string name="type">Type</string>
     <string name="collected_on">Collected On</string>
-
     <string name="client_share_accounts_share_product">Share Product</string>
     <string name="client_share_accounts_pending_for_approval_shares">Pending For Approval Shares</string>
     <string name="client_share_accounts_approved_shares">Approved Shares</string>
-
     <string name="core_ui_document_viewer_open_failed">This PDF could not be opened.</string>
     <string name="core_ui_document_viewer_unsupported">This file type cannot be previewed. Use Share to open it in another app.</string>
     <string name="core_ui_document_viewer_image_description">Document image</string>
@@ -131,8 +111,6 @@
     <string name="core_ui_fab_create_client">Create client</string>
     <string name="core_ui_fab_create_center">Create centre</string>
     <string name="core_ui_fab_create_group">Create group</string>
-
-    <!-- Client / group / center list cards (list UI audit 2026-11-30) -->
     <string name="core_ui_status_active">Active</string>
     <string name="core_ui_status_pending">Pending</string>
     <string name="core_ui_status_closed">Closed</string>
@@ -159,16 +137,7 @@
     <string name="core_ui_list_remove_filter">Remove %1$s</string>
     <string name="core_ui_list_reset">Reset</string>
     <string name="core_ui_list_show">Show %1$s</string>
-    <!-- FR-BRAND-02: the fixed credit. "Mifos Initiative" is a proper name and is never translated. -->
-    <string name="core_ui_powered_by">Powered by Mifos Initiative</string>
-    <!-- The brand band / start pane shared by sign-in and the app lock (D2 + D3 frames). -->
-    <string name="core_ui_brand_fact_offline">Works offline</string>
-    <string name="core_ui_brand_fact_sync">Syncs when online</string>
-    <string name="core_ui_brand_fact_secure">Secure on this device</string>
-    <string name="core_ui_brand_cd_hero">Field officer in an indigo saree holding her smartphone</string>
-    <!-- D4 shell (MIFOSAC-860): the rail / drawer Create button. -->
     <string name="core_ui_nav_create">Create</string>
-    <!-- Datatable fields: the inputs of a tenant-defined datatable form. -->
     <string name="core_ui_datatable_required">Required</string>
     <string name="core_ui_datatable_not_a_number">Enter a number</string>
     <string name="core_ui_datatable_not_a_date">Pick a date</string>

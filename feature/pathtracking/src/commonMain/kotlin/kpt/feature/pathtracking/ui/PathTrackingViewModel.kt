@@ -12,15 +12,12 @@ package kpt.feature.pathtracking.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.serialization.json.Json
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.mapContent
+import kpt.core.base.store.screen.switchScreenStream
 import kpt.core.data.pathtracking.PathTrackingRepository
 import kpt.core.data.session.SessionRepository
 import kpt.core.model.objects.users.UserLatLng
@@ -42,17 +39,12 @@ internal class PathTrackingViewModel(
 
     private var stream: ScreenDataStream<List<UserLocation>>? = null
 
-    val paths: StateFlow<ScreenState<List<TrackedPath>>> = session.sessionStream(viewModelScope).state
-        .flatMapLatest { s ->
-            if (s is ScreenState.Content) {
-                repository.userPathsStream(s.data.userId.toInt(), viewModelScope).also { stream = it }
-                    .state.mapContent { rows, _ -> rows.map(UserLocation::toTrackedPath) }
-            } else {
-                // Re-typed unchanged — the transform never runs on a state without content.
-                flowOf(s).mapContent { _, _ -> emptyList() }
-            }
+    val paths: ScreenDataStream<List<TrackedPath>> = session.sessionStream(viewModelScope).state
+        .mapNotNull { (it as? ScreenState.Content)?.data?.userId }
+        .switchScreenStream { userId ->
+            repository.userPathsStream(userId.toInt(), viewModelScope).also { stream = it }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+        .mapContent { rows, _ -> rows.map(UserLocation::toTrackedPath) }
 
     fun onRefresh() {
         stream?.refresh(forceFresh = true)

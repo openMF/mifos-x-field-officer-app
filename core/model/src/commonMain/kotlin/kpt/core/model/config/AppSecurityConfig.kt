@@ -29,5 +29,32 @@ object AppSecurityConfig {
 
     /** `security.first_run_onboarding` — whether a fresh install shows onboarding once (false = skip it). */
     const val FIRST_RUN_ONBOARDING: Boolean = true
+
+    /** `security.app_lock_enabled` — app lock on/off; seeds UserData.isPasscodeEnabled. */
+    const val APP_LOCK_ENABLED: Boolean = true
+
+    /** `security.policy.require_biometric_for_sensitive_ops` — a biometric prompt gates sensitive ops. */
+    const val REQUIRE_BIOMETRIC_FOR_SENSITIVE_OPS: Boolean = true
+
+    /** `security.policy.lock_after_failed_attempts` — failed passcode attempts before the first lockout delay. */
+    const val LOCK_AFTER_FAILED_ATTEMPTS: Int = 5
+
+    /** `security.policy.wipe_after_failed_attempts` — failed attempts before local data is wiped (terminal). */
+    const val WIPE_AFTER_FAILED_ATTEMPTS: Int = 10
+
+    /** `security.policy.lockout_delays_seconds` — escalating wait after each failure from the lock threshold on. */
+    val LOCKOUT_DELAYS_SECONDS: List<Int> = listOf(30, 60, 300, 900)
+
+    /** `security.policy.session_timeout_minutes` — idle minutes before the session ends and re-auth is required. */
+    const val SESSION_TIMEOUT_MINUTES: Int = 30
+
+    /** `security.policy.clipboard_wipe_seconds` — seconds before a copied sensitive value is cleared. */
+    const val CLIPBOARD_WIPE_SECONDS: Int = 60
+
+    /** `security.deep_links.schemes` — the only deep-link schemes routed; empty = no deep links. */
+    val DEEP_LINK_SCHEMES: Set<String> = emptySet()
+
+    /** `security.deep_links.hosts` — hosts accepted for http/https deep links (`*.x` = subdomains). */
+    val DEEP_LINK_HOSTS: Set<String> = emptySet()
     // syncForkConfig:app-security:end
 }

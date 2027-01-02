@@ -87,11 +87,11 @@ internal fun CenterDetailScreen(
     viewModel: CenterDetailViewModel = koinViewModel(),
 ) {
     // Two independent flows — a failure in one must not blank the other.
-    val center by viewModel.center.collectAsStateWithLifecycle()
-    val groups by viewModel.groups.collectAsStateWithLifecycle()
+    val center by viewModel.center.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val groups by viewModel.groups.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val canActivate by viewModel.canActivate.collectAsStateWithLifecycle()
-    val meeting by viewModel.meeting.collectAsStateWithLifecycle()
-    val summary by viewModel.summary.collectAsStateWithLifecycle()
+    val meeting by viewModel.meeting.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val summary by viewModel.summary.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     LaunchedEffect(Unit) {
         viewModel.eventFlow.collect { event ->

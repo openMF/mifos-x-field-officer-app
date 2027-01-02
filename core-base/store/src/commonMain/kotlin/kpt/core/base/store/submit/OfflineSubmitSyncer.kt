@@ -102,6 +102,31 @@ class OfflineSubmitSyncer<P, R>(
     }
 
     /**
+     * Drain the outbox ONCE for a scheduled / background run — the counterpart to [start]'s long-lived
+     * connectivity-edge loop. A `DRAFT_TAG` worker calls this so drafts replay even when the app process is
+     * dead (the [start] loop only runs while the app is alive). Sweeps [retryAll] again while entries are
+     * requeued for another attempt (each round waits that entry's own backoff), then returns:
+     *  - [DrainResult.Drained] — nothing retryable is left PENDING (every entry SUBMITTED, permanently FAILED,
+     *    or past its attempt cap).
+     *  - [DrainResult.Incomplete] — the connection dropped mid-drain; the caller should reschedule (a worker
+     *    returns a retry). The network-failed entry stays PENDING and spent none of its attempt cap.
+     *
+     * Unlike [start] it does NOT watch connectivity itself — the scheduler (the worker's `net:` constraint)
+     * decides WHEN it runs. It shares the same [outbox] + [retryPolicy] as the live syncer, so attempt
+     * counts/caps stay consistent across the edge-triggered and scheduled paths. Delivery is at-least-once,
+     * exactly as the outbox already guarantees.
+     */
+    suspend fun drainOnce(): DrainResult {
+        while (true) {
+            when (retryAll()) {
+                Sweep.Settled -> return DrainResult.Drained
+                Sweep.Again -> Unit // each round already waits its own backoff inside retryAll
+                Sweep.NetworkDown -> return DrainResult.Incomplete
+            }
+        }
+    }
+
+    /**
      * Sweep, and sweep again while any entry was put back for another attempt.
      *
      * The edge-trigger fires ONCE per reconnect, so before this a failed attempt was final: the
@@ -158,7 +183,7 @@ class OfflineSubmitSyncer<P, R>(
             if (backoffMs > 0L) delay(backoffMs)
             outbox.markRetrying(entry.id)
             try {
-                submitBlock(entry.payload)
+                submitBlock(entry.payload).let { } // the submitted record isn't needed here; mark it done
                 outbox.markSubmitted(entry.id)
             } catch (e: CancellationException) {
                 // Cancelled = the connection went (collectLatest) or the scope ended — not the
@@ -191,6 +216,15 @@ class OfflineSubmitSyncer<P, R>(
         }
         return if (requeued) Sweep.Again else Sweep.Settled
     }
+}
+
+/** Outcome of a single [OfflineSubmitSyncer.drainOnce] pass. */
+enum class DrainResult {
+    /** Nothing retryable remains PENDING — every entry was SUBMITTED, permanently FAILED, or past its cap. */
+    Drained,
+
+    /** The connection dropped mid-drain; reschedule and drain again later. */
+    Incomplete,
 }
 
 /**

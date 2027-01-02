@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # checks/shell-portability.sh — tracked shell scripts must run on the RUNNERS, not just on a Mac.
 #
-# The trap this guards (hit 2026-09-09): scripts/remove-demo.sh used `sed -i ''`, which is BSD/macOS
+# The trap this guards (hit 2026-09-09): scripts/remove-showcase.sh used `sed -i ''`, which is BSD/macOS
 # syntax. GNU sed reads that '' as the SCRIPT argument and exits non-zero, so the ENTIRE demo strip
-# died on every Linux runner. Two product-health checks failed as a result — demo-strip-coherence
-# ("a cleaned fork cannot even be produced") and demo-strip-codegen-canary — and neither pointed at
+# died on every Linux runner. Two product-health checks failed as a result — showcase-strip-coherence
+# ("a cleaned fork cannot even be produced") and showcase-strip-codegen-canary — and neither pointed at
 # the real cause, because the check swallows the strip's output.
 #
 # It survived for as long as the script existed: the quality-gate job short-circuited before

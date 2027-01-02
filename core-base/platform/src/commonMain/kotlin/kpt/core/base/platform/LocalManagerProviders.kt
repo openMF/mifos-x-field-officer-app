@@ -14,7 +14,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import com.mobilebytelabs.kmptoolkit.appintents.compose.LocalAppIntentsManager
-import com.mobilebytelabs.kmptoolkit.bubble.Bubble
 import com.mobilebytelabs.kmptoolkit.pdfgenerator.PdfManager
 import kpt.core.base.platform.context.AppContext
 import kpt.core.base.platform.di.ToolkitQualifier
@@ -61,7 +60,6 @@ fun LocalManagerProvider(
         LocalUrlLauncher provides koinInject(),
         LocalShareManager provides koinInject(),
         LocalAppUpdateManager provides koinInject(),
-        LocalBubbleManager provides koinInject(),
         LocalPdfManager provides koinInject(),
         // The toolkit's own locals, provided from the SAME graph. They default to constructing a
         // separate impl rather than throwing, so leaving them unprovided would make a wrong import
@@ -154,10 +152,6 @@ val LocalShareManager: ProvidableCompositionLocal<ShareManager> =
 /** Checks for and starts app updates. Provided by [LocalManagerProvider]. */
 val LocalAppUpdateManager: ProvidableCompositionLocal<AppUpdateManager> =
     managerCompositionLocal("LocalAppUpdateManager")
-
-/** Shows floating bubbles, overlays and heads-up UI. Provided by [LocalManagerProvider]. */
-val LocalBubbleManager: ProvidableCompositionLocal<Bubble> =
-    managerCompositionLocal("LocalBubbleManager")
 
 /** Generates PDFs — statements, receipts, invoices. Provided by [LocalManagerProvider]. */
 val LocalPdfManager: ProvidableCompositionLocal<PdfManager> =

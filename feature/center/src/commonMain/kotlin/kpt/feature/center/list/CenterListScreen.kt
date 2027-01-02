@@ -79,7 +79,7 @@ internal fun CenterListScreen(
 ) {
     // TWO flows, deliberately. `screenState` is the stream, collected `WhileSubscribed` so it stops
     // when this screen is not on display. `stateFlow` is the screen's own filter state.
-    val rows by viewModel.screenState.collectAsStateWithLifecycle()
+    val rows by viewModel.screenState.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val ui by viewModel.stateFlow.collectAsStateWithLifecycle()
     val online by viewModel.isOnline.collectAsStateWithLifecycle()
 

@@ -85,7 +85,17 @@ plugins {
 buildCache {
     local {
         isEnabled = true
-        directory = File(rootDir, "build-cache")
+        // No `directory` override on purpose: use Gradle's default local cache under the Gradle user
+        // home (~/.gradle/caches/build-cache-1). On CI, gradle/actions/setup-gradle persists the
+        // Gradle home ("caches") across runs, so compiled task outputs (Kotlin compile, resource
+        // processing, …) are reused between PR builds instead of recompiling cold. The previous
+        // File(rootDir, "build-cache") put the cache INSIDE the checkout, which every fresh CI
+        // runner discards — so the local build cache gave zero cross-run benefit there.
+        //
+        // Maintainer tradeoff: the build cache can grow large and GitHub's ~10 GB per-repo
+        // Actions-cache budget may evict it (LRU). If that churns the cache, either cap it
+        // (removeUnusedEntriesAfterDays) or move to a shared remote build cache (HTTP / Develocity),
+        // which scales better than the per-runner GitHub cache.
     }
 }
 
@@ -131,6 +141,7 @@ include(":feature:home")
 include(":feature:profile")
 include(":feature:settings")
 include(":feature:onboarding")
+include(":feature:applock")
 
 include(":core-base:firebase")
 include(":core-base:common")
@@ -144,6 +155,7 @@ include(":core-base:observability")
 include(":core-base:platform")
 include(":core-base:security")
 include(":core-base:store")
+include(":core-base:sync")
 include(":core-base:ui")
 
 check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
@@ -153,7 +165,7 @@ check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
     https://developer.android.com/build/jdks#jdk-config-in-studio
     """.trimIndent()
 }
-include(":sync")
+include(":core:sync")
 
 // Fork-owned module-include seam (B1/T11 white-label). A fork adds its own `include(":feature:x")`
 // lines in `settings.local.gradle.kts` — never in this template-synced file. Guarded so a `--clean`

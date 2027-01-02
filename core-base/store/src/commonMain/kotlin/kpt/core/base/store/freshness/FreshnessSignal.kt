@@ -68,3 +68,13 @@ data class FreshnessSignal(
         )
     }
 }
+
+/**
+ * The worst (most stale) signal of several — what a surface fed by more than one stream shows, so
+ * the indicator surfaces the weakest source rather than whichever happened to emit last. Severity
+ * is [FreshnessBand]'s declaration order (`Initial < Fresh < Stale < VeryStale`). An empty
+ * collection yields [FreshnessSignal.initial]. Used by `combineScreenStreams`; call it directly for
+ * a hand-combined header indicator.
+ */
+fun Iterable<FreshnessSignal>.worst(): FreshnessSignal =
+    maxByOrNull { it.band.ordinal } ?: FreshnessSignal.initial()

@@ -112,8 +112,9 @@ internal fun LoanRepaymentScreen(
     viewModel: LoanRepaymentViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val form by viewModel.form.collectAsStateWithLifecycle()
-    val alreadyQueued by viewModel.alreadyQueued.collectAsStateWithLifecycle()
+    val form by viewModel.form.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val alreadyQueuedState by viewModel.alreadyQueued.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val alreadyQueued = (alreadyQueuedState as? ScreenState.Content)?.data ?: false
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

@@ -89,7 +89,7 @@ internal fun ClientGeneralScreen(
     onCollateralData: ((Int) -> Unit)? = null,
     viewModel: ClientGeneralViewModel = koinViewModel(),
 ) {
-    val performance by viewModel.performance.collectAsStateWithLifecycle()
+    val performance by viewModel.performance.state.collectAsStateWithLifecycle(ScreenState.Loading)
     // The wired destination of each action row; an action with none is absent rather than inert.
     val actionHandlers = mapOf<ClientGeneralActionItem, ((Int) -> Unit)?>(
         ClientGeneralActionItem.UpcomingCharges to onUpcomingCharges,

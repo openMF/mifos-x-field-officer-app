@@ -2,11 +2,11 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DATASTORE.md`
-> **Measured:** 19 Kotlin files, 3 test files
+> **Measured:** 22 Kotlin files, 5 test files
 
 ## Principal types
 
-`BrowserStorage`, `CachedSecureSettings`, `ChangeListVersions`, `SecureBlobStorage`, `SecureCipher`, `SecureSettingsFactory`, `SecureStoreCore`, `SettingsSyncStatePersister`, `SyncStatePersister`, `WebCryptoCipher`, `WebSecureStore`
+`BrowserStorage`, `CachedSecureSettings`, `ChangeListVersions`, `EncryptingSettings`, `SecureBlobStorage`, `SecureCipher`, `SecureSettingsFactory`, `SecureStoreCore`, `SettingsSyncStatePersister`, `SettingsValueCipher`, `SyncStatePersister`, `WebCryptoCipher`, `WebSecureStore`
 
 <!-- scaffold:end -->
 
@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/datastore sha=113f29fdddc49a33d230f1ddfcf56e0a6a0b35ca -->
+<!-- api-docs:begin module=core-base/datastore sha=6c0e90360eede62ddcb37dc9db9c385eb98926ca -->
 ## API reference
 
-_Generated from `core-base/datastore` at tree `113f29fdddc4` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/datastore` at tree `6c0e90360eed` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -32,16 +32,16 @@ expect class SecureSettingsFactory
 ```
 Platform-specific factory that creates an encrypted `Settings` instance. Returns the standard `Settings` interface — zero API change for consumers.
 
-<details><summary>Used in the template — <code>core-base/datastore/src/androidMain/kotlin/kpt/core/base/datastore/SecureSettingsFactory.kt:20</code></summary>
+<details><summary>Used in the template — <code>core-base/datastore/src/androidDeviceTest/kotlin/kpt/core/base/datastore/SecureSettingsMigrationTest.kt:73</code></summary>
 
 ```kotlin
+    @Test
+    fun freshInstallEncryptsValuesAtRest() {
+        val settings = SecureSettingsFactory(context).create()
+        settings.putString("passcode", "1234")
+        settings.putString("auth_token", "tok-abc")
 
-/** Android implementation of `SecureSettingsFactory`. */
-actual class SecureSettingsFactory(private val context: Context) {
-    /**
-     * Android secure settings, backed by EncryptedSharedPreferences with a Keystore-held master key. Synchronous: the
-     * key never leaves the Keystore but reads do not need to await it.
-     *
+        assertEquals("1234", settings.getStringOrNull("passcode"))
 ```
 
 </details>
@@ -58,7 +58,7 @@ val DatastoreBaseModule = module
 ```
 Provides two `Settings` instances via Koin named qualifiers: - `named("plain")`: Standard unencrypted settings - `named("secure")`: Encrypted settings backed by platform secure storage
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:33</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:35</code></summary>
 
 ```kotlin
  */
@@ -112,7 +112,7 @@ interface SyncStatePersister
 ```
 Persistence seam for the `Synchronizer`'s per-feature last-synced version map. Backed by Multiplatform Settings (same store used by `UserPreferencesRepositoryImpl` for plain user prefs) — survives process restart but not data wipe.
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:51</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:59</code></summary>
 
 ```kotlin
     // Sync state persister — Settings-backed (same store as user prefs).
@@ -133,7 +133,7 @@ class SettingsSyncStatePersister(
 ```
 `SyncStatePersister` backed by multiplatform-settings — the per-feature last-synced version map, serialised under a single key.
 
-<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:52</code></summary>
+<details><summary>Used in the template — <code>core/datastore/src/commonMain/kotlin/kpt/core/datastore/di/DatastoreModule.kt:60</code></summary>
 
 ```kotlin
     // Read by Synchronizer at sync start; written on snapshot/changeList completion.

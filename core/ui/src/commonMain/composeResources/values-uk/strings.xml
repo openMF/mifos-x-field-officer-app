@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="core_ui_powered_by">За підтримки Mifos Initiative</string>
+    <string name="core_ui_brand_fact_offline">Працює офлайн</string>
+    <string name="core_ui_brand_fact_sync">Синхронізується при підключенні</string>
+    <string name="core_ui_brand_fact_secure">Захищено на цьому пристрої</string>
+    <string name="core_ui_brand_cd_hero">Польовий працівник тримає смартфон</string>
+</resources>

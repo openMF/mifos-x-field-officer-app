@@ -9,6 +9,7 @@
  */
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /**
  * Pins the two `app.yaml#security` parses `syncForkConfig` generates `AppSecurityConfig` from. They
@@ -38,6 +39,34 @@ class SecurityDefaultsTest {
         assertEquals(false, screenCaptureAllowedByDefault(null))
         assertEquals(false, screenCaptureAllowedByDefault(mapOf("screen_capture_allowed_by_default" to "yes")))
         assertEquals(true, screenCaptureAllowedByDefault(mapOf("screen_capture_allowed_by_default" to true)))
+    }
+
+    @Test
+    fun deepLinksMissingBlockMeansNone() {
+        // KMPPT-105: deny by default — an app.yaml without the block routes no deep links.
+        assertEquals(emptyList<String>() to emptyList(), deepLinkPolicy(null))
+        assertEquals(emptyList<String>() to emptyList(), deepLinkPolicy(mapOf<String, Any?>()))
+        assertEquals(emptyList<String>() to emptyList(), deepLinkPolicy(mapOf("deep_links" to mapOf<String, Any?>())))
+    }
+
+    @Test
+    fun deepLinksAreNormalised() {
+        val block = mapOf("deep_links" to mapOf("schemes" to listOf("MyApp", "https", "myapp"), "hosts" to listOf(" Example.com ", "*.example.org")))
+        assertEquals(listOf("https", "myapp") to listOf("*.example.org", "example.com"), deepLinkPolicy(block))
+    }
+
+    @Test
+    fun malformedDeepLinkEntriesFailTheSync() {
+        listOf(
+            mapOf("schemes" to listOf("my app")),
+            mapOf("schemes" to listOf("https"), "hosts" to listOf("https://example.com")),
+            mapOf("schemes" to listOf("https"), "hosts" to listOf("*")),
+            mapOf("schemes" to listOf("https"), "hosts" to listOf("localhost")),
+            // Hosts only apply to http/https links.
+            mapOf("schemes" to listOf("myapp"), "hosts" to listOf("example.com")),
+        ).forEach { block ->
+            assertFailsWith<IllegalArgumentException>("$block") { deepLinkPolicy(mapOf("deep_links" to block)) }
+        }
     }
 
     @Test

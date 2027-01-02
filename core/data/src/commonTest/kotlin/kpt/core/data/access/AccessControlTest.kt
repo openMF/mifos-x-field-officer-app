@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.data.testVault
 import kpt.core.data.access.impl.AccessControlImpl
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
 import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
@@ -41,7 +42,7 @@ class AccessControlTest {
         val plain = MapSettings()
         val secure = MapSettings()
         ForkPreferencesRepositoryImpl(
-            delegate = UserPreferencesRepositoryImpl(plain, secure, dispatchers),
+            delegate = UserPreferencesRepositoryImpl(plain, secure, dispatchers, testVault(secure)),
             plainSettings = plain,
             secureSettings = secure,
             dispatcher = dispatchers,

@@ -20,6 +20,17 @@ actual fun httpClient(config: HttpClientConfig<*>.() -> Unit) = HttpClient(OkHtt
     config(this)
 }
 
+/** `pinnedHttpClient` on Android: OkHttp rejects a chain for [host] that carries none of [pins]. */
+actual fun pinnedHttpClient(host: String, pins: List<String>, config: HttpClientConfig<*>.() -> Unit) =
+    HttpClient(OkHttp) {
+        engine {
+            config {
+                certificatePinner(CertificatePinner.Builder().apply { pins.forEach { add(host, it) } }.build())
+            }
+        }
+        config(this)
+    }
+
 internal actual fun HttpClientConfig<*>.installProxyPlugin(
     proxiedHosts: List<String>,
     corsProxyBaseUrl: String,

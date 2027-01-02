@@ -102,20 +102,14 @@ if [ "$KOTLIN_BUILD_TYPE" = "Debug" ] && [ "${KMP_FORCE_XCFRAMEWORK:-0}" != "1" 
     ":cmp-shared:${KMP_ARCH_DIR}AggregateResources" \
     -x :cmp-shared:workerKmpAppCodegenAll -x :cmp-shared:workerKmpAppCodegenAndroid \
     -x :cmp-shared:workerKmpAppCodegenAutoShim -x :cmp-shared:workerKmpAppCodegenDesktop \
-    -x :cmp-shared:workerKmpAppCodegenIos -x :cmp-shared:workerKmpAppCodegenWeb \
-    -x :sync:workerKmpAppCodegenAll -x :sync:workerKmpAppCodegenAndroid \
-    -x :sync:workerKmpAppCodegenAutoShim -x :sync:workerKmpAppCodegenDesktop \
-    -x :sync:workerKmpAppCodegenIos -x :sync:workerKmpAppCodegenWeb
+    -x :cmp-shared:workerKmpAppCodegenIos -x :cmp-shared:workerKmpAppCodegenWeb
   FAST_SINGLE_ARCH=1
 else
   "$GRADLEW" -p "$REPO_ROOT" \
     ":cmp-shared:assembleComposeApp${KOTLIN_BUILD_TYPE}XCFramework" \
     -x :cmp-shared:workerKmpAppCodegenAll -x :cmp-shared:workerKmpAppCodegenAndroid \
     -x :cmp-shared:workerKmpAppCodegenAutoShim -x :cmp-shared:workerKmpAppCodegenDesktop \
-    -x :cmp-shared:workerKmpAppCodegenIos -x :cmp-shared:workerKmpAppCodegenWeb \
-    -x :sync:workerKmpAppCodegenAll -x :sync:workerKmpAppCodegenAndroid \
-    -x :sync:workerKmpAppCodegenAutoShim -x :sync:workerKmpAppCodegenDesktop \
-    -x :sync:workerKmpAppCodegenIos -x :sync:workerKmpAppCodegenWeb
+    -x :cmp-shared:workerKmpAppCodegenIos -x :cmp-shared:workerKmpAppCodegenWeb
 fi
 
 # Stage the SDK-matching `.framework` slice OUT of the freshly-assembled XCFramework into the

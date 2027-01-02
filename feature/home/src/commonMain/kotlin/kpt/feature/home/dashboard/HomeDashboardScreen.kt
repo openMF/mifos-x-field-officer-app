@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -75,7 +76,28 @@ fun HomeDashboardScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
-    val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+    // The cards are exposed streams (vm-stream-idiom); collect each and merge into the state the content
+    // renders, so one slow or failing card never blanks the others and the combined loading/error still holds.
+    val base by viewModel.stateFlow.collectAsStateWithLifecycle()
+    val greeting by viewModel.greeting.collectAsStateWithLifecycle(HomeGreeting())
+    val nextStop by (viewModel.nextStop ?: flowOf<ScreenState<NextStop>?>(null)).collectAsStateWithLifecycle(null)
+    val attention by (viewModel.attention ?: flowOf<ScreenState<Attention>?>(null)).collectAsStateWithLifecycle(null)
+    val submissions by (viewModel.submissions ?: flowOf<ScreenState<List<Submission>>?>(null))
+        .collectAsStateWithLifecycle(null)
+    val approvals by (viewModel.approvals ?: flowOf<ScreenState<Approvals>?>(null)).collectAsStateWithLifecycle(null)
+    val branch by (viewModel.branch ?: flowOf<ScreenState<BranchToday>?>(null)).collectAsStateWithLifecycle(null)
+    val portfolio by (viewModel.portfolio ?: flowOf<ScreenState<Portfolio>?>(null)).collectAsStateWithLifecycle(null)
+    val reports by (viewModel.reports ?: flowOf<ScreenState<List<HomeReport>>?>(null)).collectAsStateWithLifecycle(null)
+    val state = base.copy(
+        greeting = greeting,
+        nextStop = nextStop,
+        attention = attention,
+        submissions = submissions,
+        approvals = approvals,
+        branch = branch,
+        portfolio = portfolio,
+        reports = reports,
+    )
     // Global search (D5): the bar is its collapsed end, the overlay grows out of it. Everything Home can read.
     val search = rememberSearchBarState()
     HomeContent(

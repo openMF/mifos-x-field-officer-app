@@ -80,11 +80,28 @@ expect object ShareUtils {
     fun sendViaSMS(number: String, message: String)
 
     /**
-     * Copies the given text to the system clipboard.
+     * Copies the given text to the system clipboard. On Android, release builds clear it after 60
+     * seconds unless something else was copied meanwhile. For anything secret use [copySensitiveText].
      *
      * @param text The text to copy to clipboard
      */
     fun copyText(text: String)
+
+    /**
+     * Copies a secret (an account number, a one-time code, a recovery key) so that it does not linger
+     * where other apps, keyboards or other devices can read it (KMPPT-105):
+     * - Android: marked sensitive, so Android 13+ hides it from the clipboard preview and keyboard
+     *   suggestions; cleared after [clearAfterSeconds] in every build type.
+     * - iOS: kept on this device only (not synced to the user's other devices by Universal Clipboard)
+     *   and expired by the system after [clearAfterSeconds].
+     * - Desktop: cleared after [clearAfterSeconds].
+     * - Web: copied, but not cleared — a page cannot tell whether the user copied something since
+     *   without asking for clipboard-read permission, and clearing blindly would erase their own copy.
+     *
+     * Clearing never erases something the user copied after this call, where the platform lets the
+     * app check. Pass `SecurityPolicy.clipboardWipeSeconds` to follow the app's policy.
+     */
+    fun copySensitiveText(text: String, clearAfterSeconds: Int = 60)
 
     /**
      * Shares the app store link with a custom message.

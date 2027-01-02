@@ -28,4 +28,12 @@
     <string name="error_category_quota">已達配額上限。請升級或稍候繼續。</string>
     <string name="error_category_client">請求失敗。請重試。</string>
     <string name="error_category_generic">發生錯誤</string>
+    <string name="error_category_not_found">找不到您要尋找的內容。</string>
+    <string name="error_category_forbidden">您沒有權限執行此操作。</string>
+    <string name="error_title_network">沒有網路連線</string>
+    <string name="error_title_timeout">耗時過久</string>
+    <string name="error_title_auth">工作階段已過期</string>
+    <string name="error_title_server">伺服器錯誤</string>
+    <string name="error_title_not_found">找不到</string>
+    <string name="error_title_forbidden">拒絕存取</string>
 </resources>

@@ -20,7 +20,8 @@ Fetcher (network) ──► Store5 ──► SourceOfTruth (Room)
 Every screen-data flow goes through three layers:
 
 1. **Store5** — in-memory + Room cache; handles network/cache coordination
-2. **`asScreenStream()`** — converts `StoreResponse` flow to `Flow<ScreenState<T>>`
+2. **`asScreenStream()`** — wraps the `Store` into ONE object, `ScreenDataStream<T>`: a cold `state`
+   (`Flow<ScreenState<T>>`), a `freshness` flow, and `refresh()` / `retry()`
 3. **`DecisionEngine`** — pure function mapping `StoreData + NetworkStatus → ScreenState`
 
 ---
@@ -32,50 +33,87 @@ Every screen-data flow goes through three layers:
 | Variant | When |
 |---|---|
 | `Loading` | No cached data yet, waiting for first fetch |
-| `Content(data, freshness, fetchedAt)` | Data available (FRESH / STALE / UPDATING) |
+| `Content(data, fetchedAt, freshnessSignal)` | Data available; `freshnessSignal.band` says how stale, `isRefreshing` whether a refresh is in flight |
 | `NoNetwork` | Offline and no cached data; `isCaptivePortal` flag for portal detection |
 | `Error` | Non-network error with no cached data |
 | `Empty` | Fetch succeeded, server returned nothing |
 | `Unauthenticated` | Auth error — prompt re-login |
 
-`DataFreshness` inside `Content`:
-- `FRESH` — successfully fetched from network
-- `STALE` — cached data shown while offline or after a fetch error
-- `UPDATING` — background refresh in progress (show spinner overlay)
+`FreshnessSignal` (inside `Content` and on `stream.freshness`): `band` ∈ `Initial < Fresh < Stale <
+VeryStale` (derived from `lastSyncedAt` vs `ttl`), `isRefreshing` for the background-refresh overlay,
+`lastError` for "showing previous data" chips.
 
 ---
 
-## Read-Only Streams
+## Read-Only Streams — the ONE idiom
+
+The repository builds the stream; the ViewModel **derives on it and exposes it**; the screen hands it to
+the wrapper. Nothing is re-wrapped in a `StateFlow` — `retry` and `freshness` travel with the stream
+(enforced by `scripts/product-health/checks/vm-stream-idiom.sh`).
 
 ### Single-entity / list screen
 ```kotlin
-// ViewModel
-val uiState: StateFlow<ScreenState<List<Loan>>> = store
-    .asScreenStream(StoreRequest.cached(key, refresh = true))
-    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScreenState.Loading)
+// core/data — the repository owns the Store and the stream
+override fun loansStream(scope: CoroutineScope): ScreenDataStream<List<Loan>> =
+    loansStore.asScreenStream(key = Unit, cacheKey = AppCacheKeys.Loans.LIST, scope = scope, fetchPolicy = FetchPolicy.CACHE_ONLY)
 
-// Screen
-ScreenContent(uiState) { loans -> LoanList(loans) }
+// ViewModel — derive ON the stream, expose it; S = Unit because the stream owns the state
+val loans: ScreenDataStream<LoansListUiState> = repository.loansStream(viewModelScope)
+    .mapContent { loans, _ -> LoansListUiState(loans, totalEmi = loans.sumOf { it.monthlyPayment }) }
+
+// Screen — Loading / Empty / Error / NoNetwork / Content are the framework's; retry is already wired
+ScreenContent(stream = viewModel.loans) { ui, freshness -> LoanList(ui) }
 ```
+Showcases: `feature/loans/.../PersonalLoansListViewModel.kt`, `feature/alerts/.../AlertsListViewModel.kt`.
+
+### Derived content, two streams, dynamic key
+```kotlin
+// fold a local flow in (search query) and demote an empty filter to Empty
+val rates = stream.combineContent(stateFlow) { rates, local, _ -> rates.filter(local.query) }.emptyIfContent { it.isEmpty() }
+// two series as one card: Content only when both are, worst freshness, retry fans out to both
+val rates = combineScreenStreams(fedFundsStream, mortgageStream) { fed, mortgage -> RatesQuickView(fed, mortgage) }
+// the inputs ARE the key: re-key on every change; a null build renders Empty; retry hits the live inner stream
+val emi = stateFlow.map { EmiParams(it) }.switchScreenStream { p -> p.takeIf { it.isComputable }?.let { repository.emiStream(it, viewModelScope) } }
+```
+Showcases: `CurrencyRatesViewModel` (combineContent + switchScreenStream), `HomeViewModel` (combineScreenStreams),
+`EmiCalculatorViewModel` (switchScreenStream).
 
 ### Paginated screen
 ```kotlin
-val pager = Pager(PagingConfig(pageSize = 20)) {
-    StorePagingSource(store, keyFactory = { page -> LoanPageKey(page) })
-}
-val pagingFlow = pager.flow.cachedIn(viewModelScope)
+// core/data
+override fun coinMarketsStream(scope: CoroutineScope): PagingScreenStream<CoinMarket> =
+    coinMarketsStore.asPagingScreenStream(cacheKey = AppCacheKeys.Crypto.MARKETS, scope = scope)
 
-// Screen
-PagingScreenContent(pagingFlow) { loan -> LoanItem(loan) }
+// Screen — core-base/ui owns the LazyColumn, load-more trigger and footer states
+PagingScreenContent(stream = viewModel.markets) { coin -> CoinRow(coin) }
 ```
+Showcase: `feature/crypto/.../CoinMarketsViewModel.kt`.
 
-### Load-once (reference data, user profile)
+### Load-once (edit screens over a reactive local store)
 ```kotlin
-val uiState = loadOnceStream(
-    fetch = { apiService.getProfile() },
-    cache = { profileDao.observe() },
-).stateIn(...)
+val loanOnce: ScreenDataStream<Loan> = repository.loanDetailStream(loanId, viewModelScope).loadOnce()
+// stops after the first Content, so a concurrent write never overwrites an edit in progress;
+// pair it with the write side: MutationScreenContent(stream = viewModel.loanOnce, submitState = viewModel.editSubmit.state)
 ```
+Showcase: `feature/loans/.../LoanDetailViewModel.kt`. A freshness indicator OUTSIDE the content slot
+(a TopAppBar) collects `stream.freshness` in the screen: `viewModel.rates.freshness.collectAsStateWithLifecycle(FreshnessSignal.initial())`.
+
+### One-shot reaction to data (analytics, prefetch) — tap the stream, never collect it yourself
+```kotlin
+// WRONG — a second subscriber, started at construction, before any screen collects:
+init { loans.state.filterIsInstance<Content<…>>().take(1).onEach { track(it) }.launchIn(viewModelScope) }
+
+// RIGHT — a tap on the exposed stream; fires when the SCREEN's collector reaches the first Content
+val loans: ScreenDataStream<LoansListUiState> = repository.loansStream(viewModelScope)
+    .mapContent { loans, _ -> LoansListUiState(loans) }
+    .onFirstContent { tracker.trackListViewed(loanCount = it.loans.size) }
+
+// a one-shot READ for a side-effect (the kind for a delete event) goes THROUGH the store, not a DAO:
+val settled = loan.state.firstOrNull { it !is ScreenState.Loading }
+```
+The ViewModel never launches its own collector on a stream (`vm-stream-idiom.sh` VS-5): a hidden
+`init` collector starts the read early, is invisible from the API, and is a second subscriber on a
+stream designed to have one. Showcases: `PersonalLoansListViewModel`, `LoanDetailViewModel`.
 
 ---
 

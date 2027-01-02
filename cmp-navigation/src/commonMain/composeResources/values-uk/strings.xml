@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Забагато запитів. Зачекайте та спробуйте ще раз.</string>
     <string name="error_category_server">На наших серверах тимчасовий збій. Спробуйте трохи згодом.</string>
     <string name="error_category_generic">Щось пішло не так</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Введіть код доступу</string>
+    <string name="applock_create_title">Створіть код доступу</string>
+    <string name="applock_confirm_title">Введіть код доступу ще раз</string>
+    <string name="applock_digits_hint">Від 4 до 8 цифр</string>
+    <string name="applock_unlock">Розблокувати</string>
+    <string name="applock_continue">Продовжити</string>
+    <string name="applock_use_biometric">Використати біометрію</string>
+    <string name="applock_biometric_reason">Розблокувати застосунок</string>
+    <string name="applock_wrong">Неправильний код доступу. Залишилося спроб до видалення локальних даних: %1$d.</string>
+    <string name="applock_locked_out">Забагато спроб. Повторіть через %1$d с.</string>
+    <string name="applock_mismatch">Коди доступу не збігаються. Спробуйте ще раз.</string>
+    <string name="applock_too_short">Використайте щонайменше 4 цифри.</string>
+    <string name="applock_biometric_changed">Біометрія на цьому пристрої змінилася. Введіть код доступу.</string>
+    <string name="applock_forgot">Забули код доступу?</string>
+    <string name="applock_forgot_title">Видалити локальні дані?</string>
+    <string name="applock_forgot_message">Буде видалено все, що зберігається на цьому пристрої. Потім ви задасте новий код доступу.</string>
+    <string name="applock_erase">Видалити</string>
+    <string name="applock_cancel">Скасувати</string>
+    <string name="applock_wiped">Локальні дані видалено. Закрийте застосунок і відкрийте його знову.</string>
+    <string name="applock_wipe_incomplete">Не вдалося видалити частину локальних даних. Закрийте застосунок і відкрийте його знову.</string>
+    <string name="applock_settings_title">Блокування застосунку</string>
+    <string name="applock_settings_passcode">Блокувати кодом доступу</string>
+    <string name="applock_settings_passcode_description">Запитувати код доступу під час відкриття застосунку та після періоду бездіяльності.</string>
+    <string name="applock_settings_biometric">Розблокувати біометрією</string>
+    <string name="applock_settings_biometric_description">Відбиток пальця або обличчя. Вимикається, якщо біометрія на цьому пристрої зміниться.</string>
+    <string name="applock_settings_biometric_reason">Увімкнути розблокування біометрією</string>
+    <string name="applock_back">Назад</string>
     <string name="shell_status_offline">Не в мережі</string>
     <string name="shell_status_online">У мережі</string>
 </resources>

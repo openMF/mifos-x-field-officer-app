@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
@@ -75,14 +76,12 @@ internal class CenterDetailViewModel(
      * Activation date, next meeting and meeting frequency — the original's first block, from the
      * center-with-calendar read. Separate from [center]: the list entity carries neither.
      */
-    val meeting: StateFlow<ScreenState<CenterWithAssociations>> = meetingStream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val meeting: ScreenDataStream<CenterWithAssociations> = meetingStream
 
     /** The original's "Summary info" counts. Empty when the report returns no row for the center. */
-    val summary: StateFlow<ScreenState<CenterInfo>> = summaryStream.state
+    val summary: ScreenDataStream<CenterInfo> = summaryStream
         .emptyIfContent { it.isEmpty() }
         .mapContent { rows, _ -> rows.first() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * The center's own fields. `stateIn(… WhileSubscribed …)`, not an `init{}` collector — see
@@ -108,15 +107,14 @@ internal class CenterDetailViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), false)
 
-    val center: StateFlow<ScreenState<Center>> = centerStream.state
+    val center: ScreenDataStream<Center> = centerStream
         .mapContent { centers, _ -> centers.filter { it.id == centerId } }
         .emptyIfContent { it.isEmpty() }
         .mapContent { matches, _ -> matches.first() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     init {
-        // Home's "Recently opened": record this visit once, when the record first loads.
-        center.filterIsInstance<ScreenState.Content<Center>>().take(1)
+        // stream-seed: a one-shot (take(1)) "recently opened" visit record on first load — a side-effect, not a copy into state.
+        center.state.filterIsInstance<ScreenState.Content<Center>>().take(1)
             .onEach { content ->
                 val c = content.data
                 val id = (c.id ?: centerId).toLong()
@@ -133,10 +131,9 @@ internal class CenterDetailViewModel(
     // From the centre's OWN read (`centers/{id}?associations=groupMembers`), not the groups list
     // filtered by `centerId`: Fineract's `groups` list never carries `centerId` (measured on the
     // gateway 2026-10-25 — null on all 8 groups), so that filter matched nothing for every centre.
-    val groups: StateFlow<ScreenState<List<Group>>> = meetingStream.state
+    val groups: ScreenDataStream<List<Group>> = meetingStream
         .mapContent { center, _ -> center.groupMembers }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: CenterDetailAction) {
         when (action) {

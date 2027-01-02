@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Mac App Store entitlements. syncForkConfig writes cmp-desktop/mac-app-store.entitlements from
-  cmp-desktop/mac-app-store.entitlements.template, filling in the team id and application identifier
-  from app-profile (apple.team_id + identity.app_id). Edit the .template, never the generated file.
+  Mac App Store entitlements — GENERATED. syncForkConfig writes cmp-desktop/mac-app-store.entitlements
+  from this .template, substituting three placeholders:
+    - the sandbox-capability block (the com.apple.security.* keys) from the single source of truth
+      app-profile/privacy.yaml#permissions.macos (see PI-11). Add or remove a capability THERE.
+    - the application-identifier and team-identifier strings below, from app-profile identity
+      (apple.team_id + identity.app_id).
+  Edit this .template (identity lines) or privacy.yaml (capabilities), never the generated file.
 -->
 <plist version="1.0">
 <dict>
-    <!-- Required for Mac App Store -->
+    <!-- syncForkConfig: GENERATED from app-profile/privacy.yaml#permissions.macos. Do not hand-edit. -->
+    <!-- Required for Mac App Store distribution -->
     <key>com.apple.security.app-sandbox</key>
     <true/>
-    <!-- Network access for API clients -->
+    <!-- To download public data -->
     <key>com.apple.security.network.client</key>
     <true/>
-    <!-- Read-only access to user's files (for export features) -->
+    <!-- To read a file you choose, for export features -->
     <key>com.apple.security.files.user-selected.read-only</key>
     <true/>
     <!-- Application identifier required by TestFlight / Mac App Store provisioning profile -->

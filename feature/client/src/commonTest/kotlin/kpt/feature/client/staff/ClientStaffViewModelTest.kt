@@ -79,14 +79,15 @@ class ClientStaffViewModelTest {
         val vm = viewModel()
         template.value = ScreenState.Content(options("Asha", "Bimal"))
 
-        vm.staffOptions.test {
+        vm.staffOptions.state.test {
             // `awaitItem`, not `expectMostRecentItem`: WhileSubscribed means nothing flows until
             // this collector attaches, so the first item is still Loading and the Content arrives
             // only once the scheduler runs. `expectMostRecentItem` does not wait for it and reads
             // the initial value — a test that passes for the wrong reason, which bit this port
             // once already.
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<StaffOption>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<StaffOption>>>(item)
             // The screen reads STAFF, not the template envelope — that projection is what keeps
             // `core:network` off this module's classpath.
             assertEquals(listOf("Asha", "Bimal"), content.data.map { it.displayName })
@@ -100,9 +101,10 @@ class ClientStaffViewModelTest {
         template.value = ScreenState.Error(RuntimeException("boom"))
         testScheduler.advanceUntilIdle()
 
-        vm.staffOptions.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Error>(awaitItem())
+        vm.staffOptions.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Error>(item)
             cancelAndIgnoreRemainingEvents()
         }
         // The original raised `DialogState.Error` over an empty form. Loading and Error are states

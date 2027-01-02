@@ -11,14 +11,11 @@ package kpt.feature.groups.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
@@ -74,15 +71,14 @@ internal class GroupsDetailViewModel(
      * rather than as a detail page of blank fields. `mapContent` carries `fetchedAt` and
      * `freshnessSignal` through, which a hand-rolled `when` over the states would drop.
      */
-    val group: StateFlow<ScreenState<Group>> = stream.state
+    val group: ScreenDataStream<Group> = stream
         .mapContent { groups, _ -> groups.filter { it.id == groupId } }
         .emptyIfContent { it.isEmpty() }
         .mapContent { matches, _ -> matches.first() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     init {
-        // Home's "Recently opened": record this visit once, when the record first loads.
-        group.filterIsInstance<ScreenState.Content<Group>>().take(1)
+        // stream-seed: a one-shot (take(1)) "recently opened" visit record on first load — a side-effect, not a copy into state.
+        group.state.filterIsInstance<ScreenState.Content<Group>>().take(1)
             .onEach { content ->
                 val g = content.data
                 val id = (g.id ?: groupId).toLong()
@@ -102,17 +98,14 @@ internal class GroupsDetailViewModel(
     private val accountsStream = repository.groupAccountsStream(groupId, viewModelScope)
 
     /** The group's member clients — its own loading / error states, beside the fields. */
-    val members: StateFlow<ScreenState<List<Client>>> = membersStream.state
+    val members: ScreenDataStream<List<Client>> = membersStream
         .mapContent { group, _ -> group.clientMembers }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /** The group's loan and savings accounts. */
-    val accounts: StateFlow<ScreenState<GroupAccounts>> = accountsStream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val accounts: ScreenDataStream<GroupAccounts> = accountsStream
 
-    val canActivate: StateFlow<Boolean> = group.map { g ->
-        (g as? ScreenState.Content)?.data?.let { it.active != true } == true
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), false)
+    val canActivate: ScreenDataStream<Boolean> =
+        group.mapContent { grp, _ -> grp.active != true }
 
     override fun handleAction(action: GroupsDetailAction) {
         when (action) {
@@ -156,9 +149,6 @@ internal class GroupsDetailViewModel(
     private companion object {
         const val TAG = "GroupsDetail"
         const val GROUP_ID_KEY = "groupId"
-
-        /** Template default — long enough to survive a rotation or a brief tab switch. */
-        const val STATE_TIMEOUT_MS = 5_000L
     }
 }
 

@@ -33,3 +33,11 @@ internal actual fun HttpClientConfig<*>.installProxyPlugin(
 actual fun httpClient(config: HttpClientConfig<*>.() -> Unit) = HttpClient(Js) {
     config(this)
 }
+
+/**
+ * `pinnedHttpClient` on the web: a page script cannot see the server's certificate, so pins cannot be
+ * enforced here. The plain client is returned and HTTPS is the protection (see [AccessPoint.pins]).
+ */
+@Suppress("UnusedParameter") // host and pins are honoured on every platform that can pin
+actual fun pinnedHttpClient(host: String, pins: List<String>, config: HttpClientConfig<*>.() -> Unit) =
+    httpClient(config)

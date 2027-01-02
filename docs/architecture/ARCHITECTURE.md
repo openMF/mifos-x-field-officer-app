@@ -37,8 +37,6 @@ Every top-level area of the repository — measured facts, plus authored signifi
 - [`legal/`](tree/legal.md)
 - [`scripts/`](tree/scripts.md)
 - [`secrets/`](tree/secrets.md)
-- [`supabase/`](tree/supabase.md)
-- [`sync/`](tree/sync.md)
 - [`tests/`](tree/tests.md)
 - [`tools/`](tree/tools.md)
 
@@ -60,6 +58,7 @@ One guide per module, named 1:1 with its training-corpus surface.
 - [`core-base/platform`](tree/core-base/platform.md)
 - [`core-base/security`](tree/core-base/security.md)
 - [`core-base/store`](tree/core-base/store.md)
+- [`core-base/sync`](tree/core-base/sync.md)
 - [`core-base/ui`](tree/core-base/ui.md)
 
 **`core/`** — fork-owned implementation; the codegen target
@@ -75,6 +74,7 @@ One guide per module, named 1:1 with its training-corpus surface.
 - [`core/network`](tree/core/network.md)  ·  contracts: `@ApiBinding`
 - [`core/platform`](tree/core/platform.md)
 - [`core/store`](tree/core/store.md)  ·  contracts: `@StoreProvider`, `@CacheKey`
+- [`core/sync`](tree/core/sync.md)
 - [`core/ui`](tree/core/ui.md)
 
 ### Cross-cutting
@@ -104,6 +104,11 @@ Named recipes spanning two or more modules.
 - [`CONTRACT.yaml`](CONTRACT.yaml) — every module, annotation, processor, generated
   aggregate and seam. Verified equal to disk in both directions by
   `framework-verify-architecture-contract.sh`; write-gated by `architecture-contract-guard`.
+- [`CAPABILITIES.md`](CAPABILITIES.md) — **look here first**: every capability the template
+  provides, from the NEED side (need → module → entry symbol → the demo that proves it). Backed by
+  [`core/CAPABILITIES.yaml`](../../core/CAPABILITIES.yaml), verified by
+  `scripts/product-health/checks/capability-coverage.sh`; `feature-layer-boundary.sh` fails a
+  feature that re-implements one instead of consuming it.
 
 <!-- toc:end -->
 
@@ -212,6 +217,7 @@ Each re-exports its `core-base` counterpart where one exists and carries the for
 |---|---|
 | **core/store** | the fork's Store5 seam — `@StoreProvider` providers, `KptScreenStateDefaults` branding, `KptErrorMapper`, `ForkStoreModule` |
 | **core/data** | repositories — `@RepositoryBinding` + `@FromStore`; no DAO calls, no store construction |
+| **core/sync** | fork-owned sync-worker tier — adopt a `Syncable` (`@RepositoryBinding(alsoBinds = [Syncable::class])`, auto-discovered by the template-owned `DataSyncWorker`) or annotate a `@WorkerKmp` worker; `DataSyncWorker`/`DraftDrainWorker` are template-owned |
 | **core/database** | Room entities, DAOs and converters (`@DbEntity` / `@DbDao` / `@DbConverters`) |
 | **core/network** | Ktorfit/Supabase APIs, one package per access point (`@ApiBinding`) |
 | **core/model** | domain models and value objects shared by UI and network |
@@ -235,6 +241,7 @@ This is the architecture. Fixes flow upstream, never locally.
 | **core-base/network** | `HttpClient` factory, `NetworkResult`, `DynamicBaseUrlPlugin`, `@ApiBinding`, `NetworkBaseModule` |
 | **core-base/database** | Room plumbing and the `@DbEntity` / `@DbDao` / `@DbConverters` annotations |
 | **core-base/data** | `Synchronizer` and shared data infrastructure |
+| **core-base/sync** | `WorkScheduler`, `SyncManager`, `DraftSyncManager`, `Notifier`, `WorkerTags`/`PeriodicSpec`, `WorkerBootstrap` — scheduling + local notifications (worker-kmp + KMPNotifier); CALLED, never redeclared |
 | **core-base/datastore** | preference primitives, plain and secure |
 | **core-base/platform** | `AppContext` and the platform capability interfaces |
 | **core-base/security** | biometrics, tamper detection, certificate pinning |

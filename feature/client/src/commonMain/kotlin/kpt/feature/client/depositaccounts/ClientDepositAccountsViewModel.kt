@@ -11,13 +11,10 @@ package kpt.feature.client.depositaccounts
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.emptyIfContent
+import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.model.savings.SavingAccountDepositType
@@ -102,12 +99,11 @@ internal class ClientDepositAccountsViewModel(
      * AFTER the query so an over-narrow search shows the Empty state rather than a header counting
      * zero above nothing.
      */
-    val accounts: StateFlow<ScreenState<List<SavingsAccount>>> = stream.state
+    val accounts: ScreenDataStream<List<SavingsAccount>> = stream
         .combineContent(stateFlow) { clientAccounts, ui, _ ->
             clientAccounts.savingsAccounts.ofKind(ui.kind).matching(ui.searchText)
         }
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * How many accounts of this kind the client has, before the query.
@@ -116,11 +112,8 @@ internal class ClientDepositAccountsViewModel(
      * number that could have told an officer their search was too narrow reported the search's own
      * result — the same defect the loan-accounts port fixed.
      */
-    val totalCount: StateFlow<Int> = stream.state
-        .map { screen ->
-            (screen as? ScreenState.Content)?.data?.savingsAccounts?.ofKind(state.kind)?.size ?: 0
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), 0)
+    val totalCount: ScreenDataStream<Int> =
+        stream.mapContent { data, _ -> data.savingsAccounts.ofKind(state.kind).size }
 
     override fun handleAction(action: ClientDepositAccountsAction) {
         when (action) {
@@ -160,7 +153,6 @@ internal class ClientDepositAccountsViewModel(
     internal companion object {
         const val CLIENT_ID_KEY = "clientId"
         const val KIND_KEY = "kind"
-        private const val STATE_TIMEOUT_MS = 5_000L
     }
 }
 

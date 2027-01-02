@@ -58,6 +58,8 @@ OptionParser.new do |o|
   o.on('--key-id ID')    { |v| opts[:key_id] = v }
   o.on('--issuer ID')    { |v| opts[:issuer] = v }
   o.on('--p8 PATH')      { |v| opts[:p8] = v }
+  o.on('--key-id-file PATH') { |v| opts[:key_id] = File.read(v).strip }
+  o.on('--issuer-file PATH') { |v| opts[:issuer] = File.read(v).strip }
   o.on('--dry-run')      { opts[:dry_run] = true }
   o.on('--require-subscriptions') { opts[:require] = true }
 end.parse!

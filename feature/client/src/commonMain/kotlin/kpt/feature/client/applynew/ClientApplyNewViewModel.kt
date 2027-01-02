@@ -11,10 +11,7 @@ package kpt.feature.client.applynew
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.model.client.Client
@@ -65,8 +62,7 @@ internal class ClientApplyNewViewModel(
      * defect that bit this migration four times (see
      * `while-subscribed-read-off-the-composition-path`).
      */
-    val client: StateFlow<ScreenState<Client>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ScreenState.Loading)
+    val client: ScreenDataStream<Client> = stream
 
     override fun handleAction(action: ClientApplyNewAction) {
         when (action) {

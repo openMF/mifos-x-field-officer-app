@@ -95,8 +95,8 @@ internal fun LoanProfileScreen(
     availableActions: Set<LoanPrimaryAction> = emptySet(),
     viewModel: LoanProfileViewModel = koinViewModel(),
 ) {
-    val loan by viewModel.loan.collectAsStateWithLifecycle()
-    val status by viewModel.status.collectAsStateWithLifecycle()
+    val loan by viewModel.loan.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val status by viewModel.status.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

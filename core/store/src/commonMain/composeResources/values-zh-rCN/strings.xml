@@ -28,4 +28,12 @@
     <string name="error_category_quota">已达到配额上限。请升级或稍候继续。</string>
     <string name="error_category_client">请求失败。请重试。</string>
     <string name="error_category_generic">出了点问题</string>
+    <string name="error_category_not_found">找不到您要查找的内容。</string>
+    <string name="error_category_forbidden">您没有权限执行此操作。</string>
+    <string name="error_title_network">无网络连接</string>
+    <string name="error_title_timeout">耗时过长</string>
+    <string name="error_title_auth">会话已过期</string>
+    <string name="error_title_server">服务器错误</string>
+    <string name="error_title_not_found">未找到</string>
+    <string name="error_title_forbidden">访问被拒绝</string>
 </resources>

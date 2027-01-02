@@ -56,16 +56,12 @@ class CenterListViewModelTest {
         testScheduler.advanceUntilIdle()
 
         // `WhileSubscribed` means NOTHING flows until a collector attaches — the screen is the
-        // collector. Reading `.value` without one yields the initial state, which is exactly the
-        // property that stops off-screen tabs holding live refresh loops.
-        assertIs<ScreenState.Loading>(vm.screenState.value)
-
-        vm.screenState.test {
-            // `stateIn` replays its initial value to every new collector before the upstream
-            // starts — so the first item is always Loading, and skipping it is part of the
-            // contract rather than a quirk to work around.
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<CenterListView>>(awaitItem())
+        // collector. The stream is EXPOSED now (no `.value` to read without subscribing); collecting
+        // it yields Loading-then-rows, the property that stops off-screen tabs holding refresh loops.
+        vm.screenState.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<CenterListView>>(item)
             assertEquals(2, content.data.rows.size)
             cancelAndIgnoreRemainingEvents()
         }
@@ -77,9 +73,10 @@ class CenterListViewModelTest {
         val vm = CenterListViewModel(repo, network)
         repo.emit(center(1, name = "Alpha"), center(2, name = "Beta"))
 
-        vm.screenState.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<CenterListView>>(awaitItem())
+        vm.screenState.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<CenterListView>>(item)
             vm.trySendAction(CenterListAction.QueryChanged("bet"))
             // The combine re-emits on a filter change without re-reading the stream.
             val filtered = assertIs<ScreenState.Content<CenterListView>>(awaitItem())
@@ -139,7 +136,7 @@ class CenterListViewModelTest {
     fun pullingToRefreshAsksTheStreamToRefetch() = runTest(dispatcher) {
         val repo = repoWith()
         val vm = CenterListViewModel(repo, network)
-        vm.screenState.test {
+        vm.screenState.state.test {
             repo.refreshes.test {
                 vm.trySendAction(CenterListAction.Refresh)
                 awaitItem()

@@ -9,6 +9,9 @@
  */
 package kpt.core.base.ui.screen
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.WifiOff
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
 import kpt.core.base.ui.generated.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -47,6 +50,12 @@ object DefaultLottieAnimations {
 
     /** Animation for the loading state. */
     val loading: suspend () -> LottieCompositionSpec = { loadJson("files/screenstate/loading.json") }
+
+    /** [error] as a ready-made visual, with the error icon drawn if the animation cannot load. */
+    val errorVisual = ScreenStateVisual.Lottie(spec = error, fallback = Icons.Default.Error)
+
+    /** [noNetwork] as a ready-made visual, with the offline icon drawn if the animation cannot load. */
+    val noNetworkVisual = ScreenStateVisual.Lottie(spec = noNetwork, fallback = Icons.Default.WifiOff)
 }
 
 @OptIn(ExperimentalResourceApi::class)

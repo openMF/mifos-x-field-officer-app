@@ -78,7 +78,7 @@ pair (those no longer exist). The local `.github/workflows/` directory holds the
 | `release-multi-platform.yml` | `release-multi-platform-v2` | `workflow_dispatch` | Main release. Per-platform **rung** inputs (`<platform>_rung`) — pick the TOP rung to reach; lower rungs auto-fire. |
 | `release-android-only.yml` | `publish-android` (direct) | `workflow_dispatch` | Android-only minimal graph — bypasses the large multi-platform reusable graph (avoids a fork-side `startup_failure`). |
 | `pr-check.yml` | `pr-check-v2` | `pull_request` | PR validation — static analysis + per-platform debug builds. |
-| `quality-gate.yml` | *(local, no reusable)* | `pull_request` | Spotless + Detekt + Dependency Guard + Kover. Kept local (the reusable v2 bundles SBOM unconditionally, which breaks on Gradle 9 + KMP 2.3). |
+| `quality-gate.yml` | *(local, no reusable)* | `pull_request` | Spotless + Detekt + Dependency Guard + Kover + product health + **Derived files match app-profile** (runs `syncForkConfig`, fails if any committed derived file changes). Kept local (the reusable v2 bundles SBOM unconditionally, which breaks on Gradle 9 + KMP 2.3). |
 | `tag-weekly-release.yml` | `tag-weekly-release-v2` | `cron '0 4 * * 0'` + dispatch | Sunday Beta tag (`vYYYY.W##.0`, calver-week) → lands at **Stage 2 (Beta)**. |
 | `tag-monthly-release.yml` | `tag-monthly-release-v2` | `cron '30 3 1 * *'` + dispatch | Monthly Production tag (`vYYYY.MM.0`, calver-month) → lands at **Stage 3 (Production)**. |
 | `rollback.yml` | `rollback-v2` | `workflow_dispatch` | Per-platform release rollback. `reason` required (audit). Each platform job uses a `rollback-<platform>` environment with required reviewers. |

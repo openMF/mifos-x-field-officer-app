@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cmp.navigation.registry.ForkAppShell
+import kpt.core.base.security.SecurityGate
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.designsystem.theme.KptTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -92,7 +93,11 @@ fun ComposeApp(
                 androidTheme = uiState.isAndroidTheme,
                 useDynamicColor = ForkAppShell.dynamicColorOverride ?: uiState.isDynamicColorsEnabled,
             ) {
-                ForkAppShell.root(modifier, onSplashScreenRemoved)
+                // The vault's session (KMPPT-106): an unlock starts it, idling past the policy's timeout locks the
+                // vault, and root navigation shows the lock screen. Around everything, so no screen escapes it.
+                SecurityGate {
+                    ForkAppShell.root(modifier, onSplashScreenRemoved)
+                }
             }
         }
     }

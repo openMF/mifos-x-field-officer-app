@@ -115,7 +115,12 @@ class RepositoryBindingProcessor(
         return emptyList()
     }
 
-    private data class Row(val iface: String, val impl: String, val args: List<Pair<String, String>>)
+    private data class Row(
+        val iface: String,
+        val impl: String,
+        val args: List<Pair<String, String>>,
+        val alsoBinds: List<String> = emptyList(),
+    )
 
     private data class Prov(
         val fnName: String,
@@ -269,12 +274,21 @@ class RepositoryBindingProcessor(
 
     private fun spec(decl: KSClassDeclaration): Row? {
         val impl = decl.qualifiedName?.asString()
+        val bindingAnn = decl.annotations.firstOrNull { it.shortName.asString() == "RepositoryBinding" }
         val iface = (
-            decl.annotations
-                .firstOrNull { it.shortName.asString() == "RepositoryBinding" }
+            bindingAnn
                 ?.arguments?.firstOrNull { it.name?.asString() == "binds" }
                 ?.value as? KSType
             )?.declaration?.qualifiedName?.asString()
+        // `alsoBinds = [Syncable::class, …]` — secondary Koin bind types so the SAME single is also
+        // resolvable (and getAll-discoverable) under each. KSP hands an array-valued argument back as a
+        // List<KSType>; a type whose qualified name does not resolve is dropped (the declaring module may
+        // be off this round's classpath), never emitted as a bare token.
+        val alsoBinds = (
+            bindingAnn?.arguments?.firstOrNull { it.name?.asString() == "alsoBinds" }?.value as? List<*>
+            ).orEmpty()
+            .filterIsInstance<KSType>()
+            .mapNotNull { it.declaration.qualifiedName?.asString() }
         val ctor = decl.primaryConstructor
 
         // No `else`: exactly one branch runs, so the FIRST failing check is the one reported —
@@ -296,7 +310,7 @@ class RepositoryBindingProcessor(
         // branch, so `@FromQualifier("IO") ioDispatcher` was emitted as a bare `get()` and Koin bound
         // whichever CoroutineDispatcher came first (mifos-pay, 2026-11-07).
         val args = ctor.parameters.mapNotNull(::dependency)
-        return Row(iface, impl, args)
+        return Row(iface, impl, args, alsoBinds)
     }
 
     private fun render(rows: List<Row>, providers: List<Prov>): String {
@@ -313,6 +327,9 @@ class RepositoryBindingProcessor(
         }
         providers.forEach { imports += it.fnFqn }
         rows.forEach { imports += it.iface; imports += it.impl }
+        // Secondary binds: `.binds(arrayOf(T::class))` needs the Koin `binds` DSL + each secondary type.
+        if (rows.any { it.alsoBinds.isNotEmpty() }) imports += "org.koin.dsl.binds"
+        rows.forEach { r -> r.alsoBinds.forEach { imports += it } }
 
         return buildString {
             append(licenseHeader)
@@ -323,7 +340,8 @@ class RepositoryBindingProcessor(
             append(" *\n")
             append(" * To add a repository: annotate the implementation `@RepositoryBinding(binds = X::class)` and\n")
             append(" * mark its store parameters `@FromStore(\"<storeId>\")`. There is no wiring step — the\n")
-            append(" * constructor IS the dependency list.\n")
+            append(" * constructor IS the dependency list. Add `alsoBinds = [Syncable::class]` to also bind the\n")
+            append(" * single under a group type so `getAll<Syncable>()` discovers it (e.g. the data-sync group).\n")
             append(" *\n")
             append(" * Bindings that carry behaviour (submit syncers, the cloud-todo orchestrator, outbox\n")
             append(" * serializers) stay hand-written in `DemoRepositoryModule`: a lambda body is not a\n")
@@ -332,34 +350,47 @@ class RepositoryBindingProcessor(
             append(" * Pulled in by `DataModule` via `includes(GeneratedRepositoryBindings)`.\n")
             append(" */\n")
             append("val GeneratedRepositoryBindings: Module = module {\n")
-            providers.forEach { p ->
-                val eager = if (p.eager) "(createdAtStart = true)" else ""
-                val q = if (p.qualifier.isNotBlank()) {
-                    if (p.eager) "(qualifier = named(\"${p.qualifier}\"), createdAtStart = true)"
-                    else "(qualifier = named(\"${p.qualifier}\"))"
-                } else {
-                    eager
-                }
-                append("    single<${p.returns}>$q {\n")
-                append("        ${p.fnName}(\n")
-                p.args.forEach { (n, v) -> append("            $n = $v,\n") }
-                append("        )\n")
-                append("    }\n")
-            }
-            rows.forEach { r ->
-                val iface = r.iface.substringAfterLast('.')
-                val impl = r.impl.substringAfterLast('.')
-                if (r.args.isEmpty()) {
-                    append("    single<$iface> { $impl() }\n")
-                } else {
-                    append("    single<$iface> {\n")
-                    append("        $impl(\n")
-                    r.args.forEach { (n, v) -> append("            $n = $v,\n") }
-                    append("        )\n")
-                    append("    }\n")
-                }
-            }
+            providers.forEach { append(renderProvider(it)) }
+            rows.forEach { append(renderRow(it)) }
             append("}\n")
+        }
+    }
+
+    /** One `@DataProvider` factory → its `single<Return>(qualifier?) { fn(args) }` block. */
+    private fun renderProvider(p: Prov): String = buildString {
+        val q = when {
+            p.qualifier.isBlank() && !p.eager -> ""
+            p.qualifier.isBlank() -> "(createdAtStart = true)"
+            p.eager -> "(qualifier = named(\"${p.qualifier}\"), createdAtStart = true)"
+            else -> "(qualifier = named(\"${p.qualifier}\"))"
+        }
+        append("    single<${p.returns}>$q {\n")
+        append("        ${p.fnName}(\n")
+        p.args.forEach { (n, v) -> append("            $n = $v,\n") }
+        append("        )\n")
+        append("    }\n")
+    }
+
+    /**
+     * One `@RepositoryBinding` row → its `single<Iface> { Impl(args) }` block, with a trailing
+     * `.binds(arrayOf(T::class, …))` when `alsoBinds` is set (so the SAME single is `getAll<T>()`-discoverable).
+     */
+    private fun renderRow(r: Row): String = buildString {
+        val iface = r.iface.substringAfterLast('.')
+        val impl = r.impl.substringAfterLast('.')
+        val also = if (r.alsoBinds.isEmpty()) {
+            ""
+        } else {
+            ".binds(arrayOf(${r.alsoBinds.joinToString { "${it.substringAfterLast('.')}::class" }}))"
+        }
+        if (r.args.isEmpty()) {
+            append("    single<$iface> { $impl() }$also\n")
+        } else {
+            append("    single<$iface> {\n")
+            append("        $impl(\n")
+            r.args.forEach { (n, v) -> append("            $n = $v,\n") }
+            append("        )\n")
+            append("    }$also\n")
         }
     }
 

@@ -58,7 +58,7 @@ network:
   # Every access point declares `owner:` — the ONE field that decides its lifecycle:
   #
   #   owner: fork      the CONSUMER's endpoint. Kept by the customizer, never touched by a sync.
-  #   owner: template  the template's own showcase. `scripts/remove-demo.sh` DELETES the entry AND
+  #   owner: template  the template's own showcase. `scripts/remove-showcase.sh` DELETES the entry AND
   #                    its `kpt/core/network/<id>/` package, so "forking = starting clean" is a
   #                    declared property of each endpoint rather than a positional comment fence the
   #                    strip has to parse (such a fence could not express `project`, whose point
@@ -147,10 +147,10 @@ network:
 #       - com.acme.core.database.invoice.MoneyConverters
 #
 # Empty on the template: the demo showcase's own tables live in the `demo:` fenced regions of
-# AppDatabase.kt and are stripped by `scripts/remove-demo.sh`, not declared here.
+# AppDatabase.kt and are stripped by `scripts/remove-showcase.sh`, not declared here.
 database:
   entities:
-    # demo:begin — the showcase's tables. remove-demo.sh strips this fence, so a cleaned fork
+    # showcase:begin — the showcase's tables. remove-showcase.sh strips this fence, so a cleaned fork
     # regenerates AppDatabase with only the framework `infra` entities.
     - kpt.core.database.currency.entity.ExchangeRatesEntity
     - kpt.core.database.crypto.entity.CoinMarketEntity
@@ -162,9 +162,9 @@ database:
     - kpt.core.database.alerts.AlertEntity
     - kpt.core.database.economic.InterestRateSeriesEntity
     - kpt.core.database.cloudtodo.CloudTodoEntity
-    # demo:end
+    # showcase:end
   daos:
-    # demo:begin
+    # showcase:begin
     - {name: exchangeRatesDao, type: kpt.core.database.currency.dao.ExchangeRatesDao}
     - {name: cloudTodoDao, type: kpt.core.database.cloudtodo.CloudTodoDao}
     - {name: coinMarketDao, type: kpt.core.database.crypto.dao.CoinMarketDao}
@@ -175,7 +175,7 @@ database:
     - {name: billReminderDao, type: kpt.core.database.banking.dao.BillReminderDao}
     - {name: alertDao, type: kpt.core.database.alerts.AlertDao}
     - {name: interestRateSeriesDao, type: kpt.core.database.economic.InterestRateSeriesDao}
-    # demo:end
+    # showcase:end
   # TEMPLATE-owned: WHAT the template may add to a fork's schema. Deliberately carries NO version
   # numbers — each fork applies a unit at ITS OWN next free version and records that in the
   # fork-owned `app-profile/migration-ledger.yaml`. Identity is the `id`, not a position, which is
@@ -194,7 +194,7 @@ database:
     - { id: framework-write-conflicts, adds_table: framework_write_conflicts }
     - { id: drafts-attempt-count,      adds_column: framework_submit_drafts.attemptCount }
   packages:
-    # demo:begin
+    # showcase:begin
     - { id: alerts,     owner: template }
     - { id: banking,    owner: template }
     - { id: cloudtodo,  owner: template }
@@ -203,7 +203,7 @@ database:
     - { id: economic,   owner: template }
     - { id: watchlist,  owner: template }
     - { id: migrations, owner: template }   # the template's own schema-history specs
-    # demo:end
+    # showcase:end
 
 org:
   name: Mifos Initiative

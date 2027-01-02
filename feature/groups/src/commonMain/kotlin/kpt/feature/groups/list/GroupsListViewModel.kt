@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kpt.core.base.data.infra.NetworkMonitor
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -63,9 +64,8 @@ internal class GroupsListViewModel(
      * its Store subscription and its background refreshes alive. `WhileSubscribed` stops the
      * upstream 5s after the last collector detaches, and restarts it on return.
      */
-    val screenState: StateFlow<ScreenState<GroupsListView>> =
-        stream.state.applyFilters(stateFlow)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val screenState: ScreenDataStream<GroupsListView> =
+        stream.combineContent(stateFlow) { rows, filters, _ -> rows.viewFor(filters) }
 
     /** False while the device is offline: the list is the saved copy and the Create FAB is hidden. */
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline

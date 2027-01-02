@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.screen.mapContent
@@ -72,13 +73,12 @@ internal class LoanReschedulesViewModel(
 
     private val stream = repository.loanReschedulesStream(state.loanId, viewModelScope)
 
-    val history: StateFlow<ScreenState<List<RescheduleRow>>> = stream.state
+    val history: ScreenDataStream<List<RescheduleRow>> = stream
         .mapContent { reschedules, _ -> reschedules.map { it.toRow() } }
         // The empty decision lives HERE, not on the repository's stream as an `isEmpty` predicate.
         // One place, and provable without the real store — the same shape the transactions, charges
         // and client-loan-accounts lists use.
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     /**
      * Which reschedules are PENDING right now — shared EAGERLY, and that is load-bearing.

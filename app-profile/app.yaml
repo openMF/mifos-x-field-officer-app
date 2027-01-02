@@ -293,7 +293,7 @@ org:
 legal:
   company_name: Mifos Initiative
   jurisdiction: United States
-  effective_date: June 6, 2026
+  effective_date: December 8, 2026
   contact_email: team@mifos.org
 
 # Distinguished name baked into a generated Android keystore.
@@ -385,6 +385,31 @@ security:
   # privacy-consent page — before sign-in. Generated into AppSecurityConfig.FIRST_RUN_ONBOARDING, which
   # UserData.DEFAULT.firstTimeUser reads. ABSENT means `false` (the template ships no onboarding).
   first_run_onboarding: true
+  # Whether the app lock (feature/applock) is ON. It is the starting value of UserData.isPasscodeEnabled, so a
+  # fresh install with `true` is routed to create a passcode (Setup) and then locks on idle / background through
+  # core-base/security (SecureVault — passcode-derived key, persisted lockout, key-bound biometrics). The passcode
+  # length, biometric unlock and auto-lock timer are then managed in Settings › Security. ABSENT means `false`
+  # (opt-in per fork). The template ships `true` to showcase the feature; a fork sets its own.
+  app_lock_enabled: true
+  # The ONE security policy (KMPPT-107), generated into AppSecurityConfig and used to build the single
+  # SecurityPolicy in core-base/security. A fork tunes its risk thresholds here instead of editing
+  # core-base; every key is optional and ABSENT keeps the template default shown below.
+  policy:
+    require_biometric_for_sensitive_ops: true   # a biometric prompt gates sensitive operations
+    lock_after_failed_attempts: 5                # failed passcode attempts before the first (recoverable) lockout delay
+    wipe_after_failed_attempts: 10               # failed attempts before local data is WIPED (terminal; must exceed lock_after)
+    lockout_delays_seconds: [30, 60, 300, 900]   # escalating wait after each failure from lock_after on; the last repeats
+    session_timeout_minutes: 30                  # idle minutes before the session ends and re-auth is required
+    clipboard_wipe_seconds: 60                   # seconds before a copied sensitive value is cleared from the clipboard
+  # The deep links RootNavScreen routes to ForkDeepLinkRegistry — everything else is dropped first.
+  # DENY BY DEFAULT: the template ships no deep links, so both lists are empty. ABSENT means empty.
+  #   schemes  your custom scheme (`myapp` for myapp://…), and/or `https` for App Links / Universal Links
+  #   hosts    for https links only: the hosts you verified (`example.com`; `*.example.com` = its subdomains)
+  # A link with user info (`a@b`), an encoded or IP host, whitespace or a backslash is refused whatever
+  # these say (core-base/security DeepLinkValidator).
+  deep_links:
+    schemes: []
+    hosts: []
 # Privacy consent (GDPR Art. 6(1)(a) / 7): analytics and crash reporting are CONSENT-based processing, so
 # they must start OFF and be as easy to withdraw as to give (Settings → Privacy). These are only the
 # starting values for a fresh install; the user's own choice is persisted by core/datastore and wins.

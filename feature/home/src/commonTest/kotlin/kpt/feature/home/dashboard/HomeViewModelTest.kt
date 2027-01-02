@@ -14,6 +14,8 @@ package kpt.feature.home.dashboard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -157,18 +159,36 @@ class HomeViewModelTest {
         )
     }
 
-    private suspend fun Fixture.settled(): HomeState = vm.stateFlow.first { !it.isLoading }
+    /**
+     * The cards are exposed streams (vm-stream-idiom); merge them into the state exactly as the screen does,
+     * so the existing assertions on `it.approvals` / `it.nextStop` / `it.greeting` read the rendered whole.
+     */
+    private fun Fixture.merged(): Flow<HomeState> = combine(
+        vm.stateFlow,
+        vm.greeting,
+        vm.nextStop ?: flowOf<ScreenState<NextStop>?>(null),
+        vm.attention ?: flowOf<ScreenState<Attention>?>(null),
+        vm.submissions ?: flowOf<ScreenState<List<Submission>>?>(null),
+    ) { base, g, ns, at, sub ->
+        base.copy(greeting = g, nextStop = ns, attention = at, submissions = sub)
+    }
+        .combine(vm.approvals ?: flowOf<ScreenState<Approvals>?>(null)) { s, ap -> s.copy(approvals = ap) }
+        .combine(vm.branch ?: flowOf<ScreenState<BranchToday>?>(null)) { s, br -> s.copy(branch = br) }
+        .combine(vm.portfolio ?: flowOf<ScreenState<Portfolio>?>(null)) { s, pf -> s.copy(portfolio = pf) }
+        .combine(vm.reports ?: flowOf<ScreenState<List<HomeReport>>?>(null)) { s, rp -> s.copy(reports = rp) }
+
+    private suspend fun Fixture.settled(): HomeState = merged().first { !it.isLoading }
 
     /** Waits for one module's content. */
     private suspend fun <T> Fixture.content(module: (HomeState) -> ScreenState<T>?): T =
-        (vm.stateFlow.first { module(it) is ScreenState.Content }.let(module) as ScreenState.Content).data
+        (merged().first { module(it) is ScreenState.Content }.let(module) as ScreenState.Content).data
 
     @Test
     fun modulesFollowPermissionsNotARoleSomeoneWithBothSeesBoth() = runTest(dispatcher) {
         // Collection rights AND a checker right: both the field work and the approvals, no role picked.
         val tasks = listOf(CheckerTask(1, 1, "", "asha", "CREATE", "LOAN", "1"))
         val f = Fixture(officer + "APPROVE_LOAN_CHECKER" + "APPROVE_LOAN", inbox = FakeCheckerInboxRepository(tasks))
-        val state = f.vm.stateFlow.first { it.approvals is ScreenState.Content && it.attention is ScreenState.Content }
+        val state = f.merged().first { it.approvals is ScreenState.Content && it.attention is ScreenState.Content }
         assertTrue(HomeQuickAction.COLLECT in state.actions)
         assertTrue(HomeQuickAction.APPROVE_LOANS in state.actions)
         assertTrue(state.canCreate)
@@ -178,7 +198,7 @@ class HomeViewModelTest {
     fun theFieldOfficerIsGreetedByFirstNameWithTheirActionsInOrder() = runTest(dispatcher) {
         val f = Fixture(officer)
         // The name waits for the user record — never the username first and the name a moment later.
-        val state = f.vm.stateFlow.first { !it.isLoading && it.greeting.firstName.isNotEmpty() }
+        val state = f.merged().first { !it.isLoading && it.greeting.firstName.isNotEmpty() }
         assertEquals("Irving", state.greeting.firstName)
         assertEquals("IZ", state.greeting.initials)
         assertEquals("2026-10-26", state.greeting.businessDate)
@@ -224,7 +244,7 @@ class HomeViewModelTest {
             ),
             sheets = FakeCollectionSheetRepository(ScreenState.Content(IndividualCollectionSheet()), mapOf(2 to sheet)),
         )
-        val stop = f.vm.stateFlow
+        val stop = f.merged()
             .first { ((it.nextStop as? ScreenState.Content)?.data as? NextStop.Meeting)?.clients != null }
             .nextStop.let { assertIs<NextStop.Meeting>((it as ScreenState.Content).data) }
         assertEquals(listOf(Money(2000.0, "INR", "₹")), stop.due)
@@ -245,7 +265,7 @@ class HomeViewModelTest {
                 locations = mapOf(2 to listOf(CentreLocation(latitude = 12.9, longitude = 77.6))),
             ),
         )
-        val stop = f.vm.stateFlow
+        val stop = f.merged()
             .first { ((it.nextStop as? ScreenState.Content)?.data as? NextStop.Meeting)?.place != null }
             .nextStop.let { (it as ScreenState.Content).data as NextStop.Meeting }
         assertEquals(GeoPoint(12.9, 77.6), stop.place)
@@ -282,7 +302,7 @@ class HomeViewModelTest {
         val stop = assertIs<NextStop.Meeting>(f.content { it.nextStop })
         assertEquals("Centre 2", stop.name)
         assertEquals("10:00", stop.time)
-        assertEquals(2, f.vm.stateFlow.value.greeting.meetingsToday)
+        assertEquals(2, f.merged().first { (it.nextStop as? ScreenState.Content)?.data is NextStop.Meeting }.greeting.meetingsToday)
     }
 
     @Test
@@ -335,7 +355,7 @@ class HomeViewModelTest {
                 missingKyc = listOf(DashboardClient(5, "Asha"), DashboardClient(6, "Kamla")),
             ),
         )
-        val attention = f.vm.stateFlow.first { (it.attention as? ScreenState.Content)?.data?.missingKyc != null }
+        val attention = f.merged().first { (it.attention as? ScreenState.Content)?.data?.missingKyc != null }
             .attention.let { (it as ScreenState.Content).data }
         assertEquals(2, attention.missingKyc)
         assertFalse(attention.allCaughtUp)
@@ -379,7 +399,7 @@ class HomeViewModelTest {
                 identifiers = MutableStateFlow(ScreenState.Content(listOf(Identifier(id = 1, documentKey = "K1")))),
             ),
         )
-        val top = f.vm.stateFlow
+        val top = f.merged()
             .first { s ->
                 val top = (s.approvals as? ScreenState.Content)?.data?.top
                 top != null && (top[0].subject as? ApprovalSubject.Loan)?.product != null &&
@@ -467,14 +487,14 @@ class HomeViewModelTest {
         val approvals = f.content { it.approvals }
         assertEquals(listOf(1, 2, 3), approvals.top.map { it.auditId })
         assertEquals(5, approvals.total)
-        assertEquals(5, f.vm.stateFlow.value.greeting.pendingApprovals)
+        assertEquals(5, f.merged().first { it.approvals is ScreenState.Content }.greeting.pendingApprovals)
     }
 
     @Test
     fun approvingAsksFirstThenApprovesThatEntry() = runTest(dispatcher) {
         val tasks = listOf(CheckerTask(4, 1, "", "asha", "CREATE", "LOAN", "4"))
         val f = Fixture(officer + "APPROVE_LOAN_CHECKER", inbox = FakeCheckerInboxRepository(tasks))
-        f.vm.stateFlow.first { it.approvals is ScreenState.Content }
+        f.merged().first { it.approvals is ScreenState.Content }
         val approval = Approval(4, "CREATE", "LOAN", "asha")
         f.vm.trySendAction(HomeAction.Approve(approval))
         advanceUntilIdle()
@@ -489,11 +509,11 @@ class HomeViewModelTest {
     fun theSyncIconFollowsWaitingFailedAndOffline() = runTest(dispatcher) {
         val drafts = Drafts(listOf(draft(1, SubmitOutboxStatus.PENDING), draft(2, SubmitOutboxStatus.PENDING)))
         val f = Fixture(officer, drafts = drafts)
-        assertEquals(SyncIcon.Waiting, f.vm.stateFlow.first { it.sync.waiting == 2 }.sync.icon)
+        assertEquals(SyncIcon.Waiting, f.merged().first { it.sync.waiting == 2 }.sync.icon)
         f.network.online.value = false
-        assertEquals(SyncIcon.Offline, f.vm.stateFlow.first { !it.sync.online }.sync.icon)
+        assertEquals(SyncIcon.Offline, f.merged().first { !it.sync.online }.sync.icon)
         drafts.rows.value = drafts.rows.value + draft(3, SubmitOutboxStatus.FAILED)
-        assertEquals(SyncIcon.Failed, f.vm.stateFlow.first { it.sync.failed == 1 }.sync.icon)
+        assertEquals(SyncIcon.Failed, f.merged().first { it.sync.failed == 1 }.sync.icon)
     }
 
     @Test
@@ -510,14 +530,14 @@ class HomeViewModelTest {
         val recent = (1..7).map { RecentRecord(RecentKind.CLIENT, it.toLong(), "Client $it") } +
             RecentRecord(RecentKind.LOAN, 99, "Loan")
         val f = Fixture(officer, recent = recent)
-        val state = f.vm.stateFlow.first { it.recent.isNotEmpty() }
+        val state = f.merged().first { it.recent.isNotEmpty() }
         assertEquals((1L..5L).toList(), state.recent.map { it.id })
     }
 
     @Test
     fun readOnlyPermissionsGiveNoCreateAndNoActions() = runTest(dispatcher) {
         val f = Fixture(setOf("READ_CLIENT", "READ_REPORT", "READ_Active Loans"))
-        val state = f.vm.stateFlow.first { it.ready }
+        val state = f.merged().first { it.ready }
         assertFalse(state.canCreate)
         assertEquals(listOf(HomeQuickAction.REPORTS), state.actions)
         assertTrue(state.readOnly)
@@ -535,7 +555,7 @@ class HomeViewModelTest {
     fun branchTodayWithNoFigureIsNotShown() = runTest(dispatcher) {
         // Device-found 2026-12-09 (sandbox administrator): no loan book and nothing due drew an empty "— —" card.
         val f = Fixture(officer + "APPROVE_LOAN")
-        val state = f.vm.stateFlow.first { it.branch != null && it.branch !is ScreenState.Loading }
+        val state = f.merged().first { it.branch != null && it.branch !is ScreenState.Loading }
         assertIs<ScreenState.Empty>(state.branch)
     }
 
@@ -602,7 +622,7 @@ class HomeViewModelTest {
         val f = Fixture(setOf("READ_CLIENT"))
         f.settled()
         dispatcher.scheduler.advanceUntilIdle()
-        assertNull(f.vm.stateFlow.value.portfolio)
+        assertNull(f.merged().first { it.ready }.portfolio)
         assertTrue(f.dashboard.requested.none { it.startsWith("portfolio") })
     }
 
@@ -628,7 +648,7 @@ class HomeViewModelTest {
             val f = Fixture(perms)
             f.settled()
             dispatcher.scheduler.advanceUntilIdle()
-            val home = f.vm.stateFlow.value
+            val home = f.merged().first { it.ready && it.attention is ScreenState.Content }
             assertEquals(actions, home.actions)
             assertEquals(actions.any { it in creator || it == HomeQuickAction.OPEN_SAVINGS }, home.canCreate)
             // READ_CALENDAR + READ_CENTER, READ_LOAN, READ_DOCUMENT + READ_CLIENT and a *_CHECKER right: every role.

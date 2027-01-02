@@ -13,10 +13,13 @@ of the codebase.
 
 ## Step 1 — Set fork identity (one command)
 
-All fork identity lives in **six lines** at the top of `gradle/libs.versions.toml`.
-You never touch Android source files, iOS source files, Fastlane config, or
-`settings.gradle.kts` — a single Gradle task bridges the catalog to every
-platform automatically.
+All fork identity lives in **`app-profile/`** — the single source of truth. You edit
+`app-profile/app.yaml` (plus `app-profile/platforms/**`) and run `./gradlew syncForkConfig`; that one
+task derives `gradle/fork.properties`, `gradle/libs.versions.toml`, the iOS `Config.xcconfig`,
+per-module `BuildKonfig` and the rest **from** app-profile, so every platform picks up your identity
+automatically. You never touch Android/iOS source, Fastlane config, `settings.gradle.kts`, or the
+version catalog directly — the catalog is **generated**, so a hand-edit drifts from app-profile and
+`scripts/product-health/checks/appid-consistency.sh` FAILs CI.
 
 ### Option A — One-shot via `scripts/white-label/fork-init.sh` (recommended)
 
@@ -26,8 +29,10 @@ bash scripts/white-label/fork-init.sh com.myapp.example MyAwesomeApp "My Awesome
 ```
 
 That's it. The script:
-1. Rewrites the 5 identity lines in `gradle/libs.versions.toml`
-2. Runs `./gradlew syncForkConfig` to propagate changes to all platform config files
+1. Brands `app-profile/app.yaml` — the single source of truth (the `identity` + `org` blocks, and the
+   Apple signing identity in `app-profile/platforms/apple/apple.yaml`)
+2. Runs `./gradlew syncForkConfig`, which derives `gradle/fork.properties`, `gradle/libs.versions.toml`,
+   the iOS `Config.xcconfig`, per-module `BuildKonfig` and the other platform config **from** app-profile
 3. **Removes the demo showcase by default** — deletes the Money-Toolkit demo (10 feature
    modules + all demo data/domain packages) and resets the database schema, leaving a
    clean, branded, compiling framework shell for you to build on. This is the whole point
@@ -41,24 +46,31 @@ That's it. The script:
 > You can remove it later at any time with `bash scripts/white-label/fork-init.sh --clean --apply` (see
 > [Remove the demo showcase](#optional--remove-the-demo-showcase-customizersh---clean)).
 
-### Option B — Edit `libs.versions.toml` directly
+### Option B — Edit `app-profile/` directly
 
-Open `gradle/libs.versions.toml` and change only the six lines in the fork
-identity block (near the top of the `[versions]` section):
+Prefer the manual route? Edit the `identity` block in `app-profile/app.yaml`:
 
-```toml
-# ── Fork Identity — edit ONLY these 5 lines, then run ./gradlew syncForkConfig ──
-appId            = "com.myapp.example"   # Android applicationId + iOS bundle ID
-appDisplayName   = "My Awesome App"      # Android app_name, iOS CFBundleDisplayName
-desktopAppName   = "MyAwesomeAppDesktop" # JVM package name, dock name
-projectName      = "my-awesome-app"      # rootProject.name, Fastlane PROJECT_NAME
-iosTeamId        = "ABCDE12345"          # Apple Developer Team ID
+```yaml
+identity:
+  app_id: com.myapp.example      # Android applicationId + iOS bundle ID
+  app_name: My Awesome App       # Android app_name, iOS CFBundleDisplayName, settings footer
+  namespace: com.myapp.example   # mirrors app_id
 ```
 
-> Module Android namespaces (`kpt.*`) are a fixed framework label — **not** a fork setting. You do
-> NOT rename them; leave them as-is (see the table below).
+and your Apple Developer team id in `app-profile/platforms/apple/apple.yaml`:
 
-Then propagate to all platform config files:
+```yaml
+apple:
+  team_id: ABCDE12345
+```
+
+> **Never edit `gradle/libs.versions.toml` or `gradle/fork.properties` by hand.** Both are GENERATED
+> from `app-profile/` by `syncForkConfig`; a direct edit is overwritten on the next sync and
+> `scripts/product-health/checks/appid-consistency.sh` FAILs CI when the catalog and app-profile drift.
+> Module Android namespaces (`kpt.*`) are a fixed framework label — **not** a fork setting; leave them
+> as-is (see the table below).
+
+Then derive every platform config:
 
 ```bash
 ./gradlew syncForkConfig
@@ -68,6 +80,8 @@ Then propagate to all platform config files:
 
 | File | What changes |
 |------|-------------|
+| `gradle/fork.properties` | the generated build bridge (`app.id`, `app.display.name`, project name, …) |
+| `gradle/libs.versions.toml` | `appId`, `appDisplayName` catalog versions |
 | `cmp-ios/Configuration/Config.xcconfig` | `APP_BUNDLE_ID`, `APP_NAME`, `TEAM_ID` |
 | `local.properties` | `fork.app.id`, `fork.app.display.name`, `fork.project.name` |
 | `gradle.properties` | `fork.project.name` (→ `rootProject.name`) |
@@ -97,7 +111,7 @@ app. You do not rename source packages.
 ### Updating identity later
 
 ```bash
-# Edit libs.versions.toml, then:
+# Edit app-profile/app.yaml (+ platforms/**), then:
 ./gradlew syncForkConfig
 ```
 
@@ -226,6 +240,24 @@ and launch successfully. If the install fails:
 3. See [Troubleshooting Guide](../../../troubleshooting.md) for the
    common failure modes.
 
+## Step 6 — Describe your data, then generate the privacy policy
+
+Every store needs a privacy policy URL, and Play and the App Store each ask what data the app
+collects. Answer all three from one file:
+
+1. Edit **`app-profile/privacy.yaml`** — what your app stores and sends, which services it calls, the
+   permissions it requests, and your privacy contacts (including India's grievance officer). Write only
+   what the app does today.
+2. Fill the `legal:` block of `app-profile/app.yaml` (company, jurisdiction, effective date, contact).
+3. Run `./gradlew syncForkConfig` (or just commit — the pre-commit hook does it). The policy, the
+   terms, the Play Data safety CSV and the App Store privacy labels regenerate, and land where the
+   deploy lanes read them.
+4. Publish `legal/output/privacy-policy.md` at `org.privacy_url`.
+
+`product-health`'s `privacy-inventory` check then fails whenever the code and the inventory part ways
+— a new endpoint, permission or consent default, or an output nobody re-rendered. See
+[`legal/`](../legal.md).
+
 ---
 
 ## Optional — Remove the demo showcase (`scripts/white-label/fork-init.sh --clean`)
@@ -259,19 +291,19 @@ flowing in via [`sync-dirs`](../scripts/white-label/template-sync.md) without ev
   `kpt.core.<module>.demo.<domain>` (e.g. `kpt.core.data.demo.banking`). The
   `**/demo/**` glob is what `--clean` deletes and what `sync-dirs` excludes.
   Framework code **never** references a `demo/` package outside a demo-marked block.
-- **Demo edits in shared/central files are wrapped in `// demo:begin … // demo:end`
+- **Demo edits in shared/central files are wrapped in `// showcase:begin … // showcase:end`
   markers** — in the `@Database`, the Koin modules, the store registry,
   `settings.gradle.kts`, and the home/nav shell. `--clean` strips these blocks and
   leaves the surrounding framework code valid and compiling.
 - **Demo feature modules are `include(...)`d inside the `settings.gradle.kts`
   demo-marked block** — `--clean` deletes both the module directories and their includes.
 
-A CI gate — `scripts/verify-demo-convention.sh`, wired into the **Quality Gate**
+A CI gate — `scripts/verify-showcase-convention.sh`, wired into the **Quality Gate**
 workflow — fails the build on any drift from these rules, so the `--clean` removal
 stays safe as the codebase evolves. Run it locally any time:
 
 ```bash
-bash scripts/verify-demo-convention.sh
+bash scripts/verify-showcase-convention.sh
 ```
 
 ---
@@ -316,19 +348,20 @@ needs:
 
 ---
 
-## G10 — Migrating an existing fork to the identity-block system
+## G10 — Migrating an existing fork to the app-profile system
 
-If your fork was created from the template **before** the `libs.versions.toml`
-identity block was introduced, follow these steps once to adopt the new system.
+If your fork was created from the template **before** `app-profile/` became the identity source of
+truth — i.e. it set identity in the `gradle.properties` `APP_*` keys, or by hand-editing the
+`gradle/libs.versions.toml` identity lines — follow these steps once to adopt the current system.
 
 ### What changed
 
-| Before (legacy) | After (identity block) |
+| Before (legacy) | After (`app-profile/` SoT) |
 |----------------|----------------------|
-| Identity split across `gradle.properties`, `cmp-android/build.gradle.kts`, `cmp-ios/Configuration/Config.xcconfig`, `local.properties`, `settings.gradle.kts` | All identity in 5 lines of `gradle/libs.versions.toml` |
-| `Config.xcconfig` used `BUNDLE_ID` / `APP_NAME` keys (no `TEAM_ID`) | `Config.xcconfig` uses `APP_BUNDLE_ID` / `APP_NAME` / `TEAM_ID` |
+| Identity split across `gradle.properties` `APP_*` keys, `cmp-android/build.gradle.kts`, `Config.xcconfig`, `local.properties`, `settings.gradle.kts` — or hand-set in `gradle/libs.versions.toml` | All identity authored in `app-profile/app.yaml` (`+ platforms/**`); `syncForkConfig` derives `fork.properties`, the catalog, `Config.xcconfig`, `BuildKonfig` and more **from** it |
+| `Config.xcconfig` used `BUNDLE_ID` / `APP_NAME` keys (no `TEAM_ID`) | `Config.xcconfig` uses `APP_BUNDLE_ID` / `APP_NAME` / `TEAM_ID`, generated from app-profile |
 | Module `build.gradle.kts` files each declared an explicit `namespace` | `namespace` derived by convention plugin from `org.convention.BASE_MODULE_NAMESPACE` (`kpt`, framework-owned) + module path |
-| `scripts/white-label/fork-init.sh` renamed Kotlin source packages | `scripts/white-label/fork-init.sh` only edits `libs.versions.toml` + calls `syncForkConfig` |
+| `scripts/white-label/fork-init.sh` renamed Kotlin source packages | `scripts/white-label/fork-init.sh` brands `app-profile/app.yaml` + calls `syncForkConfig` (it never edits the catalog or `fork.properties` directly) |
 
 ### Migration steps
 
@@ -336,24 +369,24 @@ identity block was introduced, follow these steps once to adopt the new system.
    `build-logic/`, `cmp-android/build.gradle.kts`, `cmp-desktop/build.gradle.kts`,
    root `build.gradle.kts`, `settings.gradle.kts`, `scripts/white-label/fork-init.sh`).
 
-2. **Add the identity block to your `gradle/libs.versions.toml`** — insert
-   these six lines near the top of the `[versions]` section, replacing your
-   fork's current values:
+2. **Author your identity in `app-profile/app.yaml`** — set the `identity` block (and the Apple team id
+   in `app-profile/platforms/apple/apple.yaml`), replacing your fork's current values:
 
-   ```toml
-   appId            = "com.myapp.example"
-   appDisplayName   = "My Awesome App"
-   desktopAppName   = "MyAwesomeAppDesktop"
-   projectName      = "my-awesome-app"
-   iosTeamId        = "ABCDE12345"
+   ```yaml
+   identity:
+     app_id: com.myapp.example      # Android applicationId + iOS bundle ID
+     app_name: My Awesome App       # Android app_name, iOS CFBundleDisplayName
+     namespace: com.myapp.example   # mirrors app_id
    ```
 
-3. **Remove old identity properties from `gradle.properties`** — delete
-   `APP_ID_BASE`, `APP_NAME`, `APP_BUNDLE_DISPLAY_NAME`, `APP_BRAND_PREFIX`,
-   `APP_VERSION_BASE` if they exist. (Version config lives elsewhere.)
+3. **Remove old identity from the generated layer** — delete any `APP_ID_BASE`, `APP_NAME`,
+   `APP_BUNDLE_DISPLAY_NAME`, `APP_BRAND_PREFIX`, `APP_VERSION_BASE` keys left in `gradle.properties`
+   (they are no longer read), and stop hand-setting the identity lines in `gradle/libs.versions.toml` —
+   `syncForkConfig` now owns them.
 
-4. **Run `./gradlew syncForkConfig`** — regenerates `Config.xcconfig`,
-   `local.properties`, and `gradle.properties` from the catalog.
+4. **Run `./gradlew syncForkConfig`** — regenerates `gradle/fork.properties`, `gradle/libs.versions.toml`,
+   `Config.xcconfig`, `local.properties` and `gradle.properties` **from** `app-profile/`. Never hand-edit
+   those generated files (`appid-consistency.sh` FAILs CI on drift).
 
 5. **Verify `cmp-ios/Configuration/Config.xcconfig`** — it should now contain
    `APP_BUNDLE_ID`, `APP_NAME`, and `TEAM_ID` with your fork's values.
@@ -366,9 +399,8 @@ identity block was introduced, follow these steps once to adopt the new system.
    derives every namespace from the framework-owned `BASE_MODULE_NAMESPACE` (`kpt`) + module path.
    Run `./gradlew :cmp-android:assembleDebug` to confirm no namespace conflicts.
 
-7. **Commit** — the only files that should now carry your fork's package
-   identity are `gradle/libs.versions.toml`, `cmp-ios/Configuration/Config.xcconfig`,
-   `local.properties`, and `gradle.properties`.
+7. **Commit** — the only file that now carries your fork's identity is `app-profile/` (the SoT);
+   `gradle/fork.properties`, `gradle/libs.versions.toml` and `Config.xcconfig` are generated outputs.
 
 After migration, your fork will receive all future `build-logic/` and
 `cmp-*/build.gradle.kts` improvements via `sync-dirs` without overwriting

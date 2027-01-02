@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Слишком много запросов. Подождите и повторите.</string>
     <string name="error_category_server">На наших серверах сбой. Повторите чуть позже.</string>
     <string name="error_category_generic">Что-то пошло не так</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Введите код-пароль</string>
+    <string name="applock_create_title">Создайте код-пароль</string>
+    <string name="applock_confirm_title">Введите код-пароль ещё раз</string>
+    <string name="applock_digits_hint">От 4 до 8 цифр</string>
+    <string name="applock_unlock">Разблокировать</string>
+    <string name="applock_continue">Продолжить</string>
+    <string name="applock_use_biometric">Использовать биометрию</string>
+    <string name="applock_biometric_reason">Разблокировать приложение</string>
+    <string name="applock_wrong">Неверный код-пароль. Осталось попыток до удаления локальных данных: %1$d.</string>
+    <string name="applock_locked_out">Слишком много попыток. Повторите через %1$d с.</string>
+    <string name="applock_mismatch">Коды-пароли не совпадают. Попробуйте ещё раз.</string>
+    <string name="applock_too_short">Используйте не менее 4 цифр.</string>
+    <string name="applock_biometric_changed">Биометрия на этом устройстве изменилась. Введите код-пароль.</string>
+    <string name="applock_forgot">Забыли код-пароль?</string>
+    <string name="applock_forgot_title">Удалить локальные данные?</string>
+    <string name="applock_forgot_message">Будет удалено всё, что хранится на этом устройстве. Затем вы зададите новый код-пароль.</string>
+    <string name="applock_erase">Удалить</string>
+    <string name="applock_cancel">Отмена</string>
+    <string name="applock_wiped">Локальные данные удалены. Закройте приложение и откройте его снова.</string>
+    <string name="applock_wipe_incomplete">Не удалось удалить часть локальных данных. Закройте приложение и откройте его снова.</string>
+    <string name="applock_settings_title">Блокировка приложения</string>
+    <string name="applock_settings_passcode">Блокировать код-паролем</string>
+    <string name="applock_settings_passcode_description">Запрашивать код-пароль при открытии приложения и после периода бездействия.</string>
+    <string name="applock_settings_biometric">Разблокировать биометрией</string>
+    <string name="applock_settings_biometric_description">Отпечаток пальца или лицо. Отключается, если биометрия на этом устройстве изменится.</string>
+    <string name="applock_settings_biometric_reason">Включить разблокировку биометрией</string>
+    <string name="applock_back">Назад</string>
     <string name="shell_status_offline">Не в сети</string>
     <string name="shell_status_online">В сети</string>
 </resources>

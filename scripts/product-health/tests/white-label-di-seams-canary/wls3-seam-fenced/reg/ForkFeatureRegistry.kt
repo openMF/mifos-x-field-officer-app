@@ -1,6 +1,6 @@
     val featureKoinModules: List<Module> = listOf(
-        // demo:begin
+        // showcase:begin
         ForkNetworkModule,
         DemoNetworkModule,
-        // demo:end
+        // showcase:end
     )

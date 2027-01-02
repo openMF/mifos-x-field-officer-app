@@ -2,7 +2,7 @@
 
 > **Layer:** core — fork-owned; a codegen target
 > **Corpus surface:** `CORE_DESIGNSYSTEM.md`
-> **Measured:** 69 Kotlin files, 6 test files
+> **Measured:** 71 Kotlin files, 7 test files
 
 ## Principal types
 
@@ -14,10 +14,35 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/designsystem sha=0b6de1d1f369bd712f96f083288295b278a7f79b -->
+### Theming a fork: colour and type are both fork-owned
+
+`KptTheme.kt` is template code; what it applies is the fork's. Colour comes from `ForkTheme.kt`
+(`lightScheme` / `darkScheme`, built from the hex values in `Color.kt`); type comes from `Type.kt`
+(`fontFamily`) and `ForkTypography.kt` (`appTypography`, the whole scale). The template's `appTypography` is the
+stock Material 3 scale set in `fontFamily`. A fork whose design system has its own sizes or weights returns that
+scale instead, built with the no-argument `toKptTypography()`, which copies every style exactly:
+
+```kotlin
+val appTypography: KptTypography
+    @Composable get() = Typography(
+        headlineMedium = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 36.sp),
+        // …
+    ).toKptTypography()
+```
+
+`appTypography` lives in its own file because `Type.kt` is fork-owned and never re-synced: a fork that adopted the
+template before the seam existed has no `appTypography` in its `Type.kt`, while the synced `KptTheme.kt` calls it.
+A fork-owned file the template ships for the first time is seeded by the sync, so `ForkTypography.kt` reaches every
+fork once and is the fork's from then on.
+
+`KptThemeTypographyUiTest` (template-owned) checks that `MaterialTheme.typography` inside `KptTheme` is
+`appTypography`. It is a Compose UI test, so it runs on desktop and iOS; `*UiTest` classes are excluded from
+Android host tests, which cannot run Compose's test harness.
+
+<!-- api-docs:begin module=core/designsystem sha=29837cebc77b57a27bf61a2c3c6cd808d526ceb8 -->
 ## API reference
 
-_Generated from `core/designsystem` at tree `0b6de1d1f369` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/designsystem` at tree `29837cebc77b` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/chart/ChartTokens.kt`
@@ -2145,6 +2170,13 @@ val darkScheme = darkColorScheme(
 ```
 The assembled Material 3 dark scheme, wired from the palette tokens in `Color.kt`.
 
+### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/ForkTypography.kt`
+
+```kotlin
+val appTypography: KptTypography
+```
+The type scale `KptTheme` applies. The template ships the stock Material 3 scale set in `fontFamily`. A fork whose design system has its own sizes or weights returns that scale here, e.g.
+
 ### `core/designsystem/src/commonMain/kotlin/kpt/core/designsystem/theme/KptTheme.kt`
 
 ```kotlin
@@ -2285,5 +2317,5 @@ Click handling with the app's ripple and accessibility semantics already attache
 
 ---
 
-_32 type(s), 241 function(s)/property(ies); 271 carry KDoc at source; 6 authored example(s); 72 live call site(s)._
+_32 type(s), 242 function(s)/property(ies); 272 carry KDoc at source; 6 authored example(s); 72 live call site(s)._
 <!-- api-docs:end -->

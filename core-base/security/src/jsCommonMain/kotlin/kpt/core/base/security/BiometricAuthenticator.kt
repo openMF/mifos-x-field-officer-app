@@ -10,7 +10,7 @@
 package kpt.core.base.security
 
 /** Web (JS/WasmJS) implementation of `BiometricAuthenticator`. */
-actual class BiometricAuthenticator actual constructor() {
+actual class BiometricAuthenticator actual constructor() : BiometricKeyBinding {
 
     /** `isAvailable` on Web (JS/WasmJS). */
     actual fun isAvailable(): Boolean = false
@@ -25,4 +25,20 @@ actual class BiometricAuthenticator actual constructor() {
 
     /** The browser does not say. */
     actual fun enrollmentChanged(): Boolean = false
+
+    /** No platform authenticator the app can bind a key to. */
+    actual override fun canBindKey(): Boolean = false
+
+    /** Nothing seals on the web; [secret] is still zeroed. */
+    actual override suspend fun seal(secret: ByteArray, reason: String): BiometricSealResult {
+        secret.fill(0)
+        return BiometricSealResult.Unavailable
+    }
+
+    /** Nothing was sealed. */
+    actual override suspend fun open(sealed: ByteArray, reason: String): BiometricOpenResult =
+        BiometricOpenResult.Unavailable
+
+    /** Nothing to delete. */
+    actual override fun forget() = Unit
 }

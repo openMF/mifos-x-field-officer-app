@@ -19,13 +19,23 @@ jobs:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: bash deployment/_shared/scripts/secrets-pull.sh --required-for web-cloudflare-pages-publish
 
-      - name: Build web dist
-        run: ./gradlew :cmp-web:jsBrowserDistribution
-
-      - name: Stage _headers + _redirects + wrangler.toml
+      - name: Resolve web.target (task + dist dir)
         run: |
-          cp deployment/web/cloudflare-pages/_headers cmp-web/build/dist/js/productionExecutable/_headers
-          cp deployment/web/cloudflare-pages/_redirects cmp-web/build/dist/js/productionExecutable/_redirects
+          read -r T TASK DIST < <(bash deployment/_shared/scripts/web-target.sh resolve)
+          echo "WEB_TARGET=$T"   >> "$GITHUB_ENV"
+          echo "WEB_TASK=$TASK"  >> "$GITHUB_ENV"
+          echo "WEB_DIST=$DIST"  >> "$GITHUB_ENV"
+
+      - name: Build web dist
+        run: ./gradlew "$WEB_TASK"
+
+      - name: Stage dist (strip source maps) + _headers + _redirects
+        run: |
+          rm -rf cmp-web/build/web-cloudflare-stage
+          mkdir -p cmp-web/build/web-cloudflare-stage
+          rsync -a --exclude='*.map' "$WEB_DIST/" cmp-web/build/web-cloudflare-stage/
+          cp deployment/web/cloudflare-pages/_headers   cmp-web/build/web-cloudflare-stage/_headers
+          cp deployment/web/cloudflare-pages/_redirects cmp-web/build/web-cloudflare-stage/_redirects
 
       - name: Resolve this fork's Cloudflare Pages project
         run: echo "CF_PAGES_PROJECT=$(bash deployment/_shared/scripts/fork-identity.sh get web.cloudflare.project)" >> "$GITHUB_ENV"
@@ -35,4 +45,4 @@ jobs:
         with:
           apiToken:  ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command:   pages deploy cmp-web/build/dist/js/productionExecutable --project-name=${{ env.CF_PAGES_PROJECT }}
+          command:   pages deploy cmp-web/build/web-cloudflare-stage --project-name=${{ env.CF_PAGES_PROJECT }} --branch=main

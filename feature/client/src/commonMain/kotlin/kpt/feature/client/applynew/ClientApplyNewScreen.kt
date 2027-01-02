@@ -79,7 +79,7 @@ internal fun ClientApplyNewScreen(
     onApplyFixedDeposit: ((Int) -> Unit)? = null,
     viewModel: ClientApplyNewViewModel = koinViewModel(),
 ) {
-    val client by viewModel.client.collectAsStateWithLifecycle()
+    val client by viewModel.client.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

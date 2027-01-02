@@ -23,13 +23,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.base.security.SecureVault
+import kpt.core.base.security.UnlockResult
+import kpt.core.base.security.VaultState
 import kpt.core.model.user.DarkThemeConfig
 import kpt.core.model.user.LanguageConfig
 import kpt.core.model.user.ThemeBrand
 import kpt.core.model.user.UserData
 
-private const val USER_DATA_KEY = "user_data_key"
-private const val SECURE_DATA_KEY = "secure_data_key"
+internal const val USER_DATA_KEY = "user_data_key"
+internal const val SECURE_DATA_KEY = "secure_data_key"
 
 /** Encrypted-store key for the API credential. Secure store, never the plain one. */
 private const val AUTH_TOKEN_KEY = "auth_token"
@@ -45,36 +48,56 @@ class UserPreferencesRepositoryImpl(
     private val plainSettings: Settings,
     private val secureSettings: Settings,
     private val dispatcher: DispatcherManager,
+    /**
+     * The passcode IS the vault's credential (KMPPT-106): it is never stored, not even as a hash, and
+     * checking it is unlocking the vault, which counts toward the persisted lockout.
+     */
+    private val vault: SecureVault,
 ) : UserPreferencesRepository {
 
     init {
         migrateIfNeeded()
+        dropStoredPasscode()
     }
 
     /**
-     * One-time migrate from legacy single-store to split plain/secure stores.
-     * Write-before-delete: writes to both new stores first, then removes old key.
+     * Deletes the passcode left in the record by earlier versions — typed before KMPPT-102, hashed
+     * after it. A hash is still a target for an offline guess, and the vault now checks the passcode,
+     * so the record has no use for it. A user who had one is asked to set the passcode again.
+     */
+    private fun dropStoredPasscode() {
+        val secure = secureSettings.decodeValueOrNull(
+            key = SECURE_DATA_KEY,
+            serializer = UserData.serializer(),
+        ) ?: return
+        if (secure.passcode.isEmpty()) return
+        secureSettings.putSecurePreference(secure.copy(passcode = ""))
+    }
+
+    /**
+     * Moves secrets out of the plain store, once, on every install that still has them there.
+     *
+     * Two layouts carry them: the legacy single store (everything in plain only) and every install
+     * written before KMPPT-102, where each preference write put the whole record in BOTH stores. In
+     * both, the encrypted copy is made first and the plain record is rewritten without secrets only
+     * after it, so a crash in between leaves the secret readable rather than lost.
      */
     private fun migrateIfNeeded() {
-        val legacy = plainSettings.decodeValueOrNull(
+        val stored = plainSettings.decodeValueOrNull(
             key = USER_DATA_KEY,
             serializer = UserData.serializer(),
         ) ?: return
 
-        // Check if secure store already has data (already migrated)
+        // Already clean: nothing to move. Copying a clean record into an emptied encrypted store would
+        // invent blank secrets; the load path treats that case as signed out instead.
+        if (stored == stored.withoutSecrets()) return
+
         val existing = secureSettings.decodeValueOrNull(
             key = SECURE_DATA_KEY,
             serializer = UserData.serializer(),
         )
-        if (existing != null) return
-
-        // Write secure fields to secure store first
-        secureSettings.encodeValue(
-            key = SECURE_DATA_KEY,
-            serializer = UserData.serializer(),
-            value = legacy,
-        )
-        // Plain store retains the full UserData for UI fields (shared key)
+        if (existing == null) secureSettings.putSecurePreference(stored)
+        plainSettings.putUserPreference(stored)
     }
 
     private fun loadCombinedUserData(): UserData {
@@ -94,7 +117,14 @@ class UserPreferencesRepositoryImpl(
                 isUnlocked = secureData.isUnlocked,
             )
             secureData != null -> secureData
-            plainData != null -> plainData
+            // The encrypted store is gone (reset Keystore, unreadable file recreated empty). The plain
+            // record holds no secrets, so there is nothing to recover: treat it as signed out and locked.
+            plainData != null -> plainData.copy(
+                activeUserId = UserData.DEFAULT.activeUserId,
+                passcode = UserData.DEFAULT.passcode,
+                isAuthenticated = UserData.DEFAULT.isAuthenticated,
+                isUnlocked = false,
+            )
             else -> UserData.DEFAULT
         }
     }
@@ -125,8 +155,10 @@ class UserPreferencesRepositoryImpl(
         _authToken.value = token?.takeIf { it.isNotBlank() }
     }
 
-    override val passcode: String
-        get() = _userData.value.passcode
+    override val hasPasscode: Boolean
+        get() = vault.state.value != VaultState.NoCredential
+
+    override suspend fun verifyPasscode(candidate: String): Boolean = vault.unlock(candidate) == UnlockResult.Unlocked
 
     override val observeLanguage: Flow<LanguageConfig>
         get() = _userData.map { it.appLanguage }
@@ -183,7 +215,7 @@ class UserPreferencesRepositoryImpl(
     override suspend fun setFirstTimeState(firstTimeState: Boolean) =
         updatePreference { it.copy(firstTimeUser = firstTimeState) }
 
-    override suspend fun setPasscode(passcode: String) = updatePreference { it.copy(passcode = passcode) }
+    override suspend fun setPasscode(passcode: String) = vault.setCredential(passcode)
 
     override suspend fun setScreenCapturePreference(isScreenCaptureEnabled: Boolean) =
         updatePreference { it.copy(enableScreenCapture = isScreenCaptureEnabled) }
@@ -203,9 +235,9 @@ class UserPreferencesRepositoryImpl(
      * toggles are device preferences a person expects to survive signing out.
      *
      * This previously flipped `isAuthenticated` alone, which left `activeUserId` and `passcode`
-     * readable on disk — in BOTH stores, because [putUserPreference] writes the whole blob to the
-     * plain store as well (the migration keeps the full record there "for UI fields"). On a shared
-     * device the next person inherited them. The auth token is removed too; it lives under its own
+     * readable on disk. Since KMPPT-102 the plain store never holds them ([putUserPreference] writes
+     * [withoutSecrets]); this clears the encrypted copy, so the next person on a shared device
+     * inherits nothing. The auth token is removed too; it lives under its own
      * key and no `UserData` write touches it.
      *
      * Device-scoped counters (e.g. `AppReviewPromptStore`) are deliberately NOT part of `UserData`
@@ -228,16 +260,34 @@ class UserPreferencesRepositoryImpl(
             _authToken.value = null
             _userData.value = cleared
         }
+        // The passcode was this person's too. Signing out happens from inside the app, so the vault is
+        // open and drops the credential; the data key stays, held by the device key, until a wipe.
+        if (vault.state.value is VaultState.Unlocked) vault.removeCredential()
     }
 }
 
+/**
+ * Writes the PLAIN (unencrypted) copy, always without secrets. This is the only writer of
+ * [USER_DATA_KEY], so no caller can put the passcode or identity on disk unencrypted.
+ */
 private fun Settings.putUserPreference(preference: UserData) {
     encodeValue(
         key = USER_DATA_KEY,
         serializer = UserData.serializer(),
-        value = preference,
+        value = preference.withoutSecrets(),
     )
 }
+
+/**
+ * The record with its secret and session fields blanked: what the plain store may hold. The real
+ * values live only in the encrypted store, which [UserPreferencesRepositoryImpl] always prefers.
+ */
+internal fun UserData.withoutSecrets(): UserData = copy(
+    activeUserId = "",
+    passcode = "",
+    isAuthenticated = false,
+    isUnlocked = false,
+)
 
 private fun Settings.putSecurePreference(preference: UserData) {
     encodeValue(

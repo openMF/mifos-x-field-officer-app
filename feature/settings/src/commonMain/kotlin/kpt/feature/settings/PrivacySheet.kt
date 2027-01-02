@@ -71,7 +71,7 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 fun PrivacySheet(onDismiss: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
-    val settingsState by viewModel.settingsState.collectAsStateWithLifecycle()
+    val settingsState by viewModel.settingsState.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val urlLauncher = LocalUrlLauncher.current
     PrivacySheet(
         settingsState = settingsState,

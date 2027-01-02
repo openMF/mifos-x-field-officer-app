@@ -1,13 +1,13 @@
 # `.github/`
 
 > **Kind:** GitHub Actions  
-> **Measured:** 16 tracked files — 11× `.yml`, 2× `.md`, 2× `.yaml`, 1× `.properties`
+> **Measured:** 17 tracked files — 12× `.yml`, 2× `.md`, 2× `.yaml`, 1× `.properties`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `.github/workflows/` | 13 |
+| `.github/workflows/` | 14 |
 | (files at the root) | 3 |
 
 ## Workflows
@@ -21,6 +21,7 @@
 | `docs-refresh.yml` | Docs · refresh and publish |
 | `pr-check.yml` | PR Check |
 | `quality-gate.yml` | Quality Gate |
+| `record-goldens.yml` | Record Screenshot Goldens |
 | `release-android-only.yml` | Release · Android Only |
 | `release-multi-platform.yml` | Release · Multi-Platform |
 | `rollback.yml` | Rollback |
@@ -32,7 +33,7 @@
 
 | Unit | Files | Page |
 |---|---:|---|
-| `.github/workflows/` | 13 | [workflows](github/workflows.md) |
+| `.github/workflows/` | 14 | [workflows](github/workflows.md) |
 
 ## Docs in the tree
 

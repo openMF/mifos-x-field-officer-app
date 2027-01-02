@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kpt.core.base.common.manager.DispatcherManager
 import kpt.core.base.store.infra.StoreFactory
+import kpt.core.data.testVault
 import kpt.core.data.offline.impl.AccountStores
 import kpt.core.data.offline.impl.EntityStores
 import kpt.core.data.offline.impl.OfflineSyncEngine
@@ -77,7 +78,7 @@ class OfflineSyncRepositoryTest {
 
     private val plain = MapSettings()
     private val preferences = ForkPreferencesRepositoryImpl(
-        delegate = UserPreferencesRepositoryImpl(plain, MapSettings(), dispatchers),
+        delegate = UserPreferencesRepositoryImpl(plain, MapSettings(), dispatchers, testVault(MapSettings())),
         plainSettings = plain,
         secureSettings = MapSettings(),
         dispatcher = dispatchers,

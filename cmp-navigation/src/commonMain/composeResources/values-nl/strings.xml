@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Te veel verzoeken. Wacht even en probeer het opnieuw.</string>
     <string name="error_category_server">Onze servers hebben even een probleem. Probeer het zo weer.</string>
     <string name="error_category_generic">Er is iets misgegaan</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Voer je toegangscode in</string>
+    <string name="applock_create_title">Maak een toegangscode</string>
+    <string name="applock_confirm_title">Voer de toegangscode opnieuw in</string>
+    <string name="applock_digits_hint">4 tot 8 cijfers</string>
+    <string name="applock_unlock">Ontgrendelen</string>
+    <string name="applock_continue">Doorgaan</string>
+    <string name="applock_use_biometric">Biometrie gebruiken</string>
+    <string name="applock_biometric_reason">App ontgrendelen</string>
+    <string name="applock_wrong">Onjuiste toegangscode. Nog %1$d pogingen voordat lokale gegevens worden gewist.</string>
+    <string name="applock_locked_out">Te veel pogingen. Probeer het over %1$d s opnieuw.</string>
+    <string name="applock_mismatch">De toegangscodes komen niet overeen. Probeer het opnieuw.</string>
+    <string name="applock_too_short">Gebruik minstens 4 cijfers.</string>
+    <string name="applock_biometric_changed">De biometrie op dit apparaat is gewijzigd. Voer je toegangscode in.</string>
+    <string name="applock_forgot">Toegangscode vergeten?</string>
+    <string name="applock_forgot_title">Lokale gegevens wissen?</string>
+    <string name="applock_forgot_message">Hiermee wordt alles gewist wat op dit apparaat is opgeslagen. Daarna stel je een nieuwe toegangscode in.</string>
+    <string name="applock_erase">Wissen</string>
+    <string name="applock_cancel">Annuleren</string>
+    <string name="applock_wiped">Lokale gegevens zijn gewist. Sluit de app en open hem opnieuw.</string>
+    <string name="applock_wipe_incomplete">Sommige lokale gegevens konden niet worden gewist. Sluit de app en open hem opnieuw.</string>
+    <string name="applock_settings_title">App-vergrendeling</string>
+    <string name="applock_settings_passcode">Vergrendelen met een toegangscode</string>
+    <string name="applock_settings_passcode_description">Vraag om de toegangscode bij het openen van de app en na een periode van inactiviteit.</string>
+    <string name="applock_settings_biometric">Ontgrendelen met biometrie</string>
+    <string name="applock_settings_biometric_description">Vingerafdruk of gezicht. Wordt uitgeschakeld als de biometrie op dit apparaat verandert.</string>
+    <string name="applock_settings_biometric_reason">Biometrisch ontgrendelen inschakelen</string>
+    <string name="applock_back">Terug</string>
     <string name="shell_status_offline">Offline</string>
     <string name="shell_status_online">Online</string>
 </resources>

@@ -11,9 +11,7 @@ package kpt.feature.client.collateraldetails
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -49,10 +47,9 @@ internal class ClientCollateralDetailsViewModel(
 
     private val stream = repository.clientCollateralStream(clientId, viewModelScope)
 
-    val collaterals: StateFlow<ScreenState<List<CollateralItemResult>>> = stream.state
+    val collaterals: ScreenDataStream<List<CollateralItemResult>> = stream
         // No collateral is Empty (the screen's empty slot); the stream reports it as empty Content.
         .emptyIfContent { it.isEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: ClientCollateralDetailsAction) {
         when (action) {

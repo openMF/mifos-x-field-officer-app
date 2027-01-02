@@ -218,6 +218,8 @@ class CollectTodayViewModel(
         if (!state.officeWide) return
         val editor = ScopeEditor(officeId = scope.officeId, staffId = scope.staffId, date = scope.date)
         updateState { copy(scopeEditor = editor) }
+        // stream-seed: loads the scope editor's office options once the editor is open — picker data, not a
+        // screen read copied into state.
         offices.officesStream(viewModelScope).state
             .mapNotNull { (it as? ScreenState.Content)?.data }
             .onEach { list -> editScope { copy(offices = list.map { Pick(it.id, it.name.orEmpty()) }) } }
@@ -231,6 +233,8 @@ class CollectTodayViewModel(
     }
 
     private fun loadOfficers(officeId: Int) {
+        // stream-seed: loads the scope editor's officer options for the chosen office — picker data, not a
+        // screen read copied into state.
         staff.staffStream(officeId, viewModelScope).state
             .mapNotNull { (it as? ScreenState.Content)?.data }
             .onEach { list ->

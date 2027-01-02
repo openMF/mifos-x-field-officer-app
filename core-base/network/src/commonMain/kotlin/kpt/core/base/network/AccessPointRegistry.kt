@@ -82,6 +82,15 @@ data class AccessPoint(
      * [SupabaseClientFactory] reads it directly, so a fork never wires a key by hand.
      */
     val supabase: SupabaseSpec? = null,
+    /**
+     * TLS public-key pins for [baseUrl]'s host (`sha256/<base64 SPKI hash>`), from
+     * `app-profile/app.yaml#network.access_points[].pins`. Empty = no pinning. When set, a connection
+     * whose certificate chain carries none of these keys fails, even if the certificate is otherwise
+     * trusted — on Android and desktop (OkHttp) and iOS (Darwin). Browsers cannot pin, so web builds
+     * rely on HTTPS alone. `syncForkConfig` requires at least two pins, one a backup key, so rotating
+     * a certificate cannot lock every installed app out.
+     */
+    val pins: List<String> = emptyList(),
 ) {
     /**
      * The URL requests are actually made against — [baseUrl] + [basePath], normalised.

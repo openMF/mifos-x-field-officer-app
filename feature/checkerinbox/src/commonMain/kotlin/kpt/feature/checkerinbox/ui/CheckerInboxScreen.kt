@@ -124,8 +124,8 @@ internal fun CheckerInboxScreen(
     viewModel: CheckerInboxViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val inbox by viewModel.inbox.collectAsStateWithLifecycle()
-    val reschedules by viewModel.reschedules.collectAsStateWithLifecycle()
+    val inbox by viewModel.inbox.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val reschedules by viewModel.reschedules.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val template by viewModel.template.collectAsStateWithLifecycle()
 
     EventsEffect(viewModel.eventFlow) { event ->
@@ -300,7 +300,7 @@ private fun SelectionBar(count: Int, onAction: (CheckerInboxAction) -> Unit) {
                 style = KptTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            DecisionIcons(onAction, id = null)
+            DecisionIcons(onAction, task = null)
         }
     }
 }
@@ -309,12 +309,12 @@ private fun SelectionBar(count: Int, onAction: (CheckerInboxAction) -> Unit) {
 @Composable
 private fun DecisionIcons(
     onAction: (CheckerInboxAction) -> Unit,
-    id: Int?,
+    task: CheckerTask?,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
         IconButton(
-            onClick = { onAction(CheckerInboxAction.DecideRequested(Decision.APPROVE, id)) },
+            onClick = { onAction(CheckerInboxAction.DecideRequested(Decision.APPROVE, task)) },
             modifier = Modifier.testTag(CheckerInboxTestTags.APPROVE),
         ) {
             Icon(
@@ -324,7 +324,7 @@ private fun DecisionIcons(
             )
         }
         IconButton(
-            onClick = { onAction(CheckerInboxAction.DecideRequested(Decision.REJECT, id)) },
+            onClick = { onAction(CheckerInboxAction.DecideRequested(Decision.REJECT, task)) },
             modifier = Modifier.testTag(CheckerInboxTestTags.REJECT),
         ) {
             Icon(
@@ -334,7 +334,7 @@ private fun DecisionIcons(
             )
         }
         IconButton(
-            onClick = { onAction(CheckerInboxAction.DecideRequested(Decision.DELETE, id)) },
+            onClick = { onAction(CheckerInboxAction.DecideRequested(Decision.DELETE, task)) },
             modifier = Modifier.testTag(CheckerInboxTestTags.DELETE),
         ) {
             Icon(
@@ -364,7 +364,7 @@ private fun TaskCard(
             .padding(horizontal = KptTheme.spacing.md)
             .combinedClickable(
                 onClick = { onAction(CheckerInboxAction.TaskClicked(task.id)) },
-                onLongClick = if (canDecide) ({ onAction(CheckerInboxAction.TaskLongPressed(task.id)) }) else null,
+                onLongClick = if (canDecide) ({ onAction(CheckerInboxAction.TaskLongPressed(task)) }) else null,
             )
             .testTag(CheckerInboxTestTags.task(task.id)),
     ) {
@@ -390,7 +390,7 @@ private fun TaskCard(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = KptTheme.spacing.sm),
                 horizontalArrangement = Arrangement.End,
-            ) { DecisionIcons(onAction, id = task.id) }
+            ) { DecisionIcons(onAction, task = task) }
         }
     }
 }

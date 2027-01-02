@@ -20,6 +20,7 @@ import kotlinx.datetime.LocalDate
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.loadOnce
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.Constants
 import kpt.core.data.center.CenterCommandRepository
@@ -70,7 +71,8 @@ internal class ActivateViewModel(
         // The date the activation is for: the SERVER's business date. Fineract refuses one in its
         // future, and a server can run behind the calendar (mifos-bank-1 on 2026-03-05 in December) —
         // dated by the phone, every activation there failed.
-        dashboard.businessDateStream(viewModelScope).state
+        // stream-seed: the activation's default date is the server business date, read once at entry
+        dashboard.businessDateStream(viewModelScope).loadOnce().state
             .filterIsInstance<ScreenState.Content<String>>()
             .onEach { date ->
                 runCatching { LocalDate.parse(date.data.take(ISO_DATE_LENGTH)) }.getOrNull()

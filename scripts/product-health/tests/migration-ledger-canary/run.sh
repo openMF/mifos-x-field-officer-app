@@ -41,7 +41,7 @@ expect_fail_on red-version     LG-5
 # LG-6 had NO leg, which is how it went vacuous: AppDatabase stopped being committed source, its
 # File.exist? guard turned false, and the check silently stopped running while the suite stayed green.
 expect_fail_on red-lg6         LG-6
-# LG-7: the fused-id ledger remove-demo.sh used to write (`paste -d', '` cycles its delimiters).
+# LG-7: the fused-id ledger remove-showcase.sh used to write (`paste -d', '` cycles its delimiters).
 expect_fail_on red-baseline    LG-7
 # LG-2 needs a committed ledger to diff against; feed it explicitly.
 LG_HEAD="$(cat "$HERE/red-renumber/head-ledger.yaml")"

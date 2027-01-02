@@ -42,7 +42,7 @@ class SessionManager(
     fun startSession() {
         lastActivityTime = clock()
         _isSessionActive.value = true
-        Logger.d("SessionManager") { "Session started" }
+        Logger.d(tag = "SessionManager") { "Session started" }
     }
 
     /** Record user activity to reset the inactivity timer. */
@@ -63,7 +63,7 @@ class SessionManager(
         val timeoutMs = policy.sessionTimeoutMinutes * 60 * 1_000L
 
         return if (elapsed >= timeoutMs) {
-            Logger.d("SessionManager") { "Session expired after ${policy.sessionTimeoutMinutes}min" }
+            Logger.d(tag = "SessionManager") { "Session expired after ${policy.sessionTimeoutMinutes}min" }
             endSession()
             onSessionExpired()
             true
@@ -75,7 +75,7 @@ class SessionManager(
     /** End the current session. */
     fun endSession() {
         _isSessionActive.value = false
-        Logger.d("SessionManager") { "Session ended" }
+        Logger.d(tag = "SessionManager") { "Session ended" }
     }
 }
 

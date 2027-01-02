@@ -59,7 +59,7 @@ import org.koin.compose.viewmodel.koinViewModel
 /** The theme settings dialog, wired to [SettingsViewModel]. */
 @Composable
 fun SettingsDialog(onDismiss: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
-    val settingsState by viewModel.settingsState.collectAsStateWithLifecycle()
+    val settingsState by viewModel.settingsState.state.collectAsStateWithLifecycle(ScreenState.Loading)
     SettingsDialog(
         onDismiss = onDismiss,
         settingsState = settingsState,

@@ -86,10 +86,11 @@ internal fun GroupsDetailScreen(
     onOpenClient: ((Int) -> Unit)? = null,
     viewModel: GroupsDetailViewModel = koinViewModel(),
 ) {
-    val group by viewModel.group.collectAsStateWithLifecycle()
-    val canActivate by viewModel.canActivate.collectAsStateWithLifecycle()
-    val members by viewModel.members.collectAsStateWithLifecycle()
-    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val group by viewModel.group.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val canActivateState by viewModel.canActivate.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val canActivate = (canActivateState as? ScreenState.Content)?.data ?: false
+    val members by viewModel.members.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val accounts by viewModel.accounts.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     LaunchedEffect(Unit) {
         viewModel.eventFlow.collect { event ->

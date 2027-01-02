@@ -71,9 +71,10 @@ class ClientClosureViewModelTest {
         val vm = viewModel()
         closeTemplate.value = ScreenState.Content(template("Withdrawn", "Transferred"))
 
-        vm.reasons.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<Narration>>>(awaitItem())
+        vm.reasons.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<Narration>>>(item)
             assertEquals(listOf("Withdrawn", "Transferred"), content.data.map { it.name })
             cancelAndIgnoreRemainingEvents()
         }
@@ -85,9 +86,10 @@ class ClientClosureViewModelTest {
         closeTemplate.value = ScreenState.Error(RuntimeException("boom"))
         testScheduler.advanceUntilIdle()
 
-        vm.reasons.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Error>(awaitItem())
+        vm.reasons.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Error>(item)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(null, vm.stateFlow.value.dialogState)

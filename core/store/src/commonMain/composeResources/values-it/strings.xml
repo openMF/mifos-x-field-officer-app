@@ -28,4 +28,12 @@
     <string name="error_category_quota">Hai raggiunto la quota. Esegui l'upgrade o attendi per continuare.</string>
     <string name="error_category_client">Richiesta non riuscita. Riprova.</string>
     <string name="error_category_generic">Qualcosa è andato storto</string>
+    <string name="error_category_not_found">Non abbiamo trovato quello che cercavi.</string>
+    <string name="error_category_forbidden">Non hai l'autorizzazione per farlo.</string>
+    <string name="error_title_network">Nessuna connessione</string>
+    <string name="error_title_timeout">Ci vuole troppo tempo</string>
+    <string name="error_title_auth">Sessione scaduta</string>
+    <string name="error_title_server">Errore del server</string>
+    <string name="error_title_not_found">Non trovato</string>
+    <string name="error_title_forbidden">Accesso negato</string>
 </resources>

@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kpt.core.base.store.screen.ScreenState
 import kpt.core.data.testing.ExperimentalDataTestingApi
 import kpt.core.data.testing.FakeSearchRecordRepository
 import kpt.core.model.objects.searchrecord.GenericSearchRecord
@@ -70,12 +71,17 @@ class SearchRecordViewModelTest {
      * A started VM: [SearchRecordViewModel.screen] is `WhileSubscribed`, so — as on device — it reads only while
      * collected.
      */
+    private var latestResults: ScreenState<List<GenericSearchRecord>> = ScreenState.Loading
+
     private fun TestScope.started(type: RecordType = RecordType.ADDRESS) = viewModel(type).also { vm ->
-        backgroundScope.launch { vm.screen.collect {} }
+        latestResults = ScreenState.Loading
+        backgroundScope.launch { vm.results.state.collect { latestResults = it } }
         runCurrent()
     }
 
-    private val SearchRecordViewModel.shown get() = screen.value
+    // The ViewModel now EXPOSES the results stream; the screen composes [toScreen] from the input,
+    // the settled query and the stream — so the test composes the same way to assert what shows.
+    private val SearchRecordViewModel.shown get() = toScreen(stateFlow.value, settledQuery.value, latestResults)
 
     private fun SearchRecordViewModel.type(query: String) = trySendAction(SearchRecordAction.SearchQueryChanged(query))
 
@@ -167,7 +173,7 @@ class SearchRecordViewModelTest {
         // The fake, like the real stream, emits NOTHING until its first key.
         val silent = FakeSearchRecordRepository()
         val vm = SearchRecordViewModel(SavedStateHandle(mapOf("type" to RecordType.ADDRESS.name)), silent)
-        backgroundScope.launch { vm.screen.collect {} }
+        backgroundScope.launch { vm.results.state.collect { latestResults = it } }
         runCurrent()
 
         vm.type("d")

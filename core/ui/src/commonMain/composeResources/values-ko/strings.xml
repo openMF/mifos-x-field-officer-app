@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="core_ui_powered_by">Mifos Initiative 제공</string>
+    <string name="core_ui_brand_fact_offline">오프라인에서 작동</string>
+    <string name="core_ui_brand_fact_sync">온라인이 되면 동기화</string>
+    <string name="core_ui_brand_fact_secure">이 기기에서 안전</string>
+    <string name="core_ui_brand_cd_hero">스마트폰을 든 현장 담당자</string>
+</resources>

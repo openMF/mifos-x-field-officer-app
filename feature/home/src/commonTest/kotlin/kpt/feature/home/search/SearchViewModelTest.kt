@@ -12,6 +12,11 @@
 package kpt.feature.home.search
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -75,10 +80,21 @@ class SearchViewModelTest {
     private val everything =
         FakeAccessControl("READ_CLIENT", "READ_GROUP", "READ_CENTER", "READ_LOAN", "READ_SAVINGSACCOUNT")
 
-    private fun TestScope.model(access: FakeAccessControl = everything, scope: SearchScope = SearchScope.Everything) =
-        SearchViewModel(scope, search, recents, opened, access).also { runCurrent() }
+    /** The latest resolved state per model — the results stream is exposed, so a collector stands in for the screen. */
+    private val resolvedStates = mutableMapOf<SearchViewModel, StateFlow<SearchState>>()
 
-    private val SearchViewModel.now get() = stateFlow.value
+    private fun TestScope.model(access: FakeAccessControl = everything, scope: SearchScope = SearchScope.Everything) =
+        SearchViewModel(scope, search, recents, opened, access).also { vm ->
+            // `results` is WhileSubscribed and exposed (vm-stream-idiom); collect it so the VM's pipeline runs,
+            // resolving it with the freshness error exactly as SearchScreen does, and read the result as `now`.
+            resolvedStates[vm] = combine(vm.stateFlow, vm.results.state, vm.results.freshness) { base, found, fresh ->
+                Triple(base, found, fresh.lastError)
+            }.scan(vm.stateFlow.value) { acc, (base, found, error) -> vm.foldResults(acc, base, found, error) }
+                .stateIn(backgroundScope, SharingStarted.Eagerly, vm.stateFlow.value)
+            runCurrent()
+        }
+
+    private val SearchViewModel.now get() = resolvedStates.getValue(this).value
 
     private fun TestScope.type(model: SearchViewModel, text: String) {
         model.trySendAction(SearchAction.QueryChanged(text))

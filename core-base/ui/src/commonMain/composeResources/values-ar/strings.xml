@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">تم التحديث %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">تم التحديث %1$s · جارٍ التحديث…</string>
     <string name="dashboard_freshness_loading">جارٍ التحميل…</string>
+    <string name="draft_unsaved">لديك مسودة غير محفوظة</string>
+    <string name="draft_pending">لديك مسودة محفوظة. ستُرسل عند عودتك إلى الاتصال بالإنترنت.</string>
+    <string name="draft_failed">لديك مسودة محفوظة لم يقبلها الخادم.</string>
+    <string name="draft_resume">استئناف</string>
+    <string name="draft_discard">تجاهل</string>
+    <string name="draft_save">حفظ كمسودة</string>
+    <string name="draft_saved_offline">لا يوجد اتصال. حُفظت كمسودة — ستُرسل عند عودتك إلى الاتصال بالإنترنت. يمكنك العثور عليها في الإعدادات › المزامنة والمسودات.</string>
+    <string name="draft_saved">حُفظت كمسودة. يمكنك العثور عليها في الإعدادات › المزامنة والمسودات.</string>
 </resources>

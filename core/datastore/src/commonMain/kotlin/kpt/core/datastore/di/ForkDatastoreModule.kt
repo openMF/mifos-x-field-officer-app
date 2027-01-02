@@ -11,8 +11,6 @@ package kpt.core.datastore.di
 
 import com.russhwolf.settings.Settings
 import kpt.core.base.common.manager.DispatcherManager
-import kpt.core.datastore.applock.AppLockStore
-import kpt.core.datastore.applock.SettingsAppLockStore
 import kpt.core.datastore.collect.CollectionLogStore
 import kpt.core.datastore.collect.SettingsCollectionLogStore
 import kpt.core.datastore.documents.DocumentListPreferencesStore
@@ -52,12 +50,7 @@ val ForkDatastoreModule = module {
     }
     single<OfflineSyncSettingsStore> { SettingsOfflineSyncSettingsStore(plainSettings = get<Settings>(named("plain"))) }
     single<LastSentStore> { SettingsLastSentStore(plainSettings = get<Settings>(named("plain"))) }
-    single<AppLockStore> {
-        SettingsAppLockStore(
-            plainSettings = get<Settings>(named("plain")),
-            secureSettings = get<Settings>(named("secure")),
-        )
-    }
+    // AppLockStore is bound by cmp-navigation's AppLockWiringModule (KMPPT-106 template app-lock) — not here.
     single<RecentSearchStore> { SettingsRecentSearchStore(plainSettings = get<Settings>(named("plain"))) }
     single<CollectionLogStore> { SettingsCollectionLogStore(plainSettings = get<Settings>(named("plain"))) }
     single<DocumentListPreferencesStore> {

@@ -107,8 +107,9 @@ internal fun ClientLoanAccountsScreen(
     viewModel: ClientLoanAccountsViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
-    val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val totalCountState by viewModel.totalCount.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val totalCount = (totalCountState as? ScreenState.Content)?.data ?: 0
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

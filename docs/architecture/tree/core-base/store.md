@@ -2,7 +2,7 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_STORE.md`
-> **Measured:** 120 Kotlin files, 53 test files
+> **Measured:** 122 Kotlin files, 54 test files
 
 **Defines annotations:** `@CacheKey`, `@ExperimentalScreenDataStreamTestingApi`, `@FromQualifier`, `@StoreProvider`
 
@@ -10,7 +10,7 @@
 
 ## Principal types
 
-`BatchResult`, `BatchSubmitHandler`, `BatchSubmitMode`, `BlockReason`, `CacheKey`, `CombinedState`, `CommandSpec`, `ConflictEntry`, `ConflictInbox`, `ConflictReport`, `ConflictResolution`, `ConflictStrategy`, `CurrentOwner`, `DataOrigin`  …and 65 more
+`BatchResult`, `BatchSubmitHandler`, `BatchSubmitMode`, `BlockReason`, `CacheKey`, `CombinedState`, `CommandSpec`, `ConflictEntry`, `ConflictInbox`, `ConflictReport`, `ConflictResolution`, `ConflictStrategy`, `CurrentOwner`, `DataOrigin`  …and 66 more
 
 <!-- scaffold:end -->
 
@@ -18,10 +18,32 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/store sha=d77288290b8624d72f8a0a89a419615843927b2b -->
+**What this module is for.** The offline-first read/write engine every feature CALLS and none
+re-implements: `StoreFactory` (the archetype factories over Store5), `asScreenStream` /
+`asPagingScreenStream` / `asLoadOnceStream` (a `Store` → ONE `ScreenDataStream` object: cold `state`,
+`freshness`, `refresh()` / `retry()`), `DecisionEngine` (the single place `StoreData + NetworkStatus`
+becomes `ScreenState`), `FetchPolicy` + the SWR band gate, `SubmitHandler` / `DraftSubmitHandler` /
+`MutationGateway` / `SubmitOutbox` for writes, `OwnerScopedStore` for per-owner records. Because it is
+framework-shared and read-only to generators, its documentation must be exact — a generator that
+misreads `asScreenStream` emits a screen that compiles and mishandles offline.
+
+**The read idiom it defines (and why the stream is one object).** `ScreenDataStream` carries state,
+freshness and refresh together so a screen wrapper (`ScreenContent(stream = …)`, `PagingScreenContent`,
+`MutationScreenContent`, `IndependentCardLayout(streams = …)`) can own Loading / Empty / Error /
+NoNetwork / Content AND the retry affordance from one handle. Derivation stays inside the type:
+`ScreenDataStream.mapContent` / `combineContent` / `emptyIfContent` / `mapError` / `loadOnce()`,
+`combineScreenStreams(a, b, …)` (Content only when all are; worst freshness; refresh fans out),
+`Flow<K>.switchScreenStream { … }` (dynamic key; refresh targets the live inner stream),
+`Flow<T>.asLocalScreenDataStream()` (a non-store local source). The `Flow<ScreenState<T>>` operators of
+the same names remain for test code and the screen-wrapper internals — a ViewModel that uses them with
+`stateIn` is re-wrapping, which `vm-stream-idiom.sh` fails. Read path end to end:
+[`cross-cutting/store-architecture.md`](../../cross-cutting/store-architecture.md) §3; the worked
+screens: [`core/store-implementation.md`](../core/store-implementation.md).
+
+<!-- api-docs:begin module=core-base/store sha=5a1093e09bd549a198fb87a0d152c3b96160ae31 -->
 ## API reference
 
-_Generated from `core-base/store` at tree `d77288290b86` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/store` at tree `5a1093e09bd5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -116,7 +138,7 @@ data class CombinedState<R, W>(
 ```
 Snapshot pairing the read-side `ScreenState` with the write-side `SubmitState` — the single value a screen needs to render every read-write cycle (form preload, submission progress, post-submit outcome, offline outbox indicator).
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/combine/ScreenWithMutationStream.kt:65</code></summary>
+<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/combine/ScreenWithMutationStream.kt:68</code></summary>
 
 ```kotlin
      * on each subscription.
@@ -315,6 +337,11 @@ Pure-staleness signal carried by `kpt.core.base.store.screen.ScreenDataStream.fr
 
 </details>
 
+```kotlin
+fun Iterable<FreshnessSignal>.worst(): FreshnessSignal =
+```
+The worst (most stale) signal of several — what a surface fed by more than one stream shows, so the indicator surfaces the weakest source rather than whichever happened to emit last.
+
 ### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/infra/ConflictStrategy.kt`
 
 ```kotlin
@@ -322,16 +349,16 @@ sealed interface ConflictStrategy<O>
 ```
 Policy for reconciling a server-side value with a local-side value when both have diverged — the classic "I edited offline, the server also changed" conflict that surfaces during outbox sync, optimistic-UI rollback, and eventually-consistent reads. Wired into `StoreFactory.createMutableStore` as an optional parameter so forks can pick a default. The strategy itself is plain Kotlin — Store5's `org.mobilenativefoundation.store.store5.Updater` interface does not directly consume a `ConflictStrategy`; instead, the recommended pattern is for the fork's `Updater` block to call `conflictStrategy.resolve(server, client)` and write back the resolved value. The `StoreFactory` parameter is therefore exposed for *future* automated wiring + as a discovery hook (and the forks' Updater code documents which strategy is in use). Four shipping strategies cover the dominant cases — see the per-class KDoc. Forks needing bespoke merge logic should implement their own `ConflictStrategy<O>` directly.
 
-<details><summary>Used in the template — <code>core-base/store/src/commonTest/kotlin/kpt/core/base/store/infra/ConflictStrategyTest.kt:30</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/household/impl/SharedExpenseConflictResolver.kt:26</code></summary>
 
 ```kotlin
-    @Test
-    fun `ServerWins returns server value`() {
-        val strategy = ConflictStrategy.ServerWins<Record>()
-        val server = Record(id = "S", updatedAt = 100L)
-        val client = Record(id = "C", updatedAt = 200L)
+ */
+class SharedExpenseConflictResolver(
+    private val strategy: ConflictStrategy<SharedExpense> = ConflictStrategy.ClientWins(),
+) {
 
-        assertEquals(server, strategy.resolve(server, client))
+    /** Outcome of reconciling one server echo against the client value. */
+    data class Resolution(
 ```
 
 </details>
@@ -378,16 +405,16 @@ class DefaultValidator<Output : Any>(
 ```
 A TTL-based `Validator` that marks cached data as stale after a given duration. Tracks when data was last fetched using `TimeSource.Monotonic` and considers it invalid once the `ttl` has elapsed. Call `markFresh` when fresh data arrives.
 
-<details><summary>Used in the template — <code>core-base/store/src/commonTest/kotlin/kpt/core/base/store/infra/DefaultValidatorTest.kt:23</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/investments/impl/PricesStore.kt:46</code></summary>
 
 ```kotlin
-    @Test
-    fun isValid_beforeFirstFetch_returnsTrue() = runTest {
-        val validator = DefaultValidator<String>(ttl = 5.minutes)
-        assertTrue(validator.isValid("data"))
-    }
-
-    @Test
+    dao: QuoteDao,
+): Store<String, List<Quote>> {
+    val validator = DefaultValidator.withTtl<List<Quote>>(AppStoreRegistry.Ttl.PRICES)
+    return StoreFactory.createStore(
+        fetcher = Fetcher.of { symbols: String ->
+            networkMonitor.executeWithRetry(RetryPolicy { maxAttempts = 1 }) {
+                val now = Clock.System.now().toEpochMilliseconds()
 ```
 
 </details>
@@ -516,6 +543,7 @@ Factory for creating `Store` and `MutableStore` instances with sensible defaults
 - `fun <Key : Any, Network : Any, Local : Any, Output : Any> createMutableStore(` — Creates a `MutableStore` that supports reads, writes, and offline sync. Uses a `Converter` to transform between network, local, and output types.
 - `fun <Key : Any, R : Any, W : Any> createScreenWithMutation(` — Creates a `ScreenWithMutationStream` — a fused read + write + sync seam for screens that both display data and submit mutations against the same domain object (edit forms, settings panels, in-place record updates).
 - `val readStream = store.asScreenStream(`
+- `fun <R : Any, W : Any> createScreenWithMutation(` — `createScreenWithMutation` over an ALREADY-BUILT read pipeline — the form a screen needs when its read side is not a Store5 store: an `OFFLINE_LOCAL_ONLY` repository stream (`repository.watchlistStream(scope)`), a `combineScreenStates` fan-in, or any `ScreenDataStream` a repository hands out. The write half and the fused `CombinedState` are identical to the Store overload; only the read source differs, and `ScreenWithMutationStream.refresh` forwards to `ScreenDataStream.refresh`. Showcase: `feature/watchlist` — the coin list and the in-flight removal travel in one `CombinedState<List<WatchlistItem>, String>`, so the screen has no second state holder.
 
 ### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/infra/StoreRegistry.kt`
 
@@ -1178,16 +1206,14 @@ data class OwnerScope(
 ```
 WHOSE records a scoped store should read — the key of an owner-partitioned `Store<OwnerScope, T>`. `ownerId` `null` means UNSCOPED: a principal entitled to the whole set (an office-level or admin user).
 
-<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/center/CenterStore.kt:49</code></summary>
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/owner/DemoCurrentOwnerProviders.kt:36</code></summary>
 
 ```kotlin
-    service: CenterApi,
-    dao: CenterDao,
-): Store<OwnerScope, List<Center>> = StoreFactory.createStore(
-    // Walks EVERY page, not just the first — a single `limit = 100` call hid every centre past the first
-    // hundred. The directory needs the whole list for the A–Z rail and a complete offline cache.
-    fetcher = Fetcher.of { _: OwnerScope ->
-        fetchAllPages { offset, limit -> service.getCenters(b = true, offset = offset, limit = limit) }
+fun provideCurrentOwner(demoAccounts: DemoAccountStore): CurrentOwner = CurrentOwner {
+    demoAccounts.accountId.map { id ->
+        StoreReadResponse.Data(OwnerScope(id.toLong()), StoreReadResponseOrigin.SourceOfTruth)
+    }
+}
 ```
 
 </details>
@@ -1294,6 +1320,114 @@ Creates a `ScreenDataStream` from this Store, fusing network state via cmp-netwo
 fun <Key : Any, Output : Any> Store<Key, Output>.asScreenStream(
 ```
 Overload accepting a Flow<Key> for dynamic keys (e.g., selected client from DataStore). Re-streams from Store when key changes. Resets lastContent on key change.
+
+### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/screen/ScreenDataStreamOperators.kt`
+
+```kotlin
+fun <T, R> ScreenDataStream<T>.mapContent(
+```
+Transform the Content payload, keeping Loading / Empty / Error / NoNetwork — and keeping the stream.
+
+<details><summary>Example</summary>
+
+```kotlin
+val loans: ScreenDataStream<LoansListUiState> = repository.loansStream(viewModelScope)
+    .mapContent { loans, _ -> LoansListUiState(loans, totalEmi = loans.sumOf { it.monthlyPayment }) }
+// screen: ScreenContent(stream = viewModel.loans) { ui, _ -> … }
+```
+
+</details>
+
+```kotlin
+fun <T, S, R> ScreenDataStream<T>.combineContent(
+```
+Fold a sibling (non-store) flow into the Content payload — a search query, a local toggle, a derived total. The sibling never decides Loading/Error; only this stream's state does.
+
+```kotlin
+fun <T> ScreenDataStream<T>.emptyIfContent(
+```
+Demote a Content whose payload is "nothing to show" (an empty list after a filter) to `ScreenState.Empty`.
+
+```kotlin
+fun <T> ScreenDataStream<T>.mapError(
+```
+Re-shape the error carried by `ScreenState.Error` (domain mapping) without touching any other state.
+
+```kotlin
+fun <T> ScreenDataStream<T>.loadOnce(): ScreenDataStream<T> = derivedStream(
+```
+Stop after the first `ScreenState.Content` — the edit-screen shape.
+
+```kotlin
+fun <T> ScreenDataStream<T>.onFirstContent(action: (T) -> Unit): ScreenDataStream<T>
+```
+Run `action` once, with the payload of the FIRST `ScreenState.Content` this stream delivers to its collector — the "screen viewed with N items" analytics hook, or any one-shot reaction to data arriving.
+
+<details><summary>Example</summary>
+
+```kotlin
+val loans = repository.loansStream(viewModelScope)
+    .mapContent { loans, _ -> LoansListUiState(loans) }
+    .onFirstContent { tracker.trackListViewed(loanCount = it.loans.size) }
+```
+
+</details>
+
+```kotlin
+fun <T> Flow<T>.asLocalScreenDataStream(): ScreenDataStream<T> =
+```
+Lift a plain `Flow<T>` (a Room query, a settings flow, an in-memory list — anything that is NOT a Store) into a `ScreenDataStream`: Loading first, then Content per emission, Error on throw.
+
+```kotlin
+fun <T> Flow<ScreenState<T>>.asScreenDataStream(): ScreenDataStream<T> =
+```
+Wrap an already-decided `Flow<ScreenState<T>>` as a stream with no-op refresh. See `asLocalScreenDataStream`.
+
+<details><summary>Used in the template — <code>feature/about/src/commonMain/kotlin/kpt/feature/about/ui/AboutScreen.kt:90</code></summary>
+
+```kotlin
+    viewModel: AboutViewModel = koinViewModel(),
+) {
+    val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+
+    // core-BASE's ShareUtils — the one MainActivity wires with `setActivityProvider`. core/ui has a
+    // look-alike copy that nothing wires; calling it threw on the first tap (device, 2026-10-24).
+    EventsEffect(viewModel.eventFlow) { event ->
+```
+
+</details>
+
+```kotlin
+fun <A, B, R> combineScreenStreams(
+```
+Combine two streams into one: Content only when BOTH are Content (any Loading → Loading, any Error → Error — see `combineScreenStates`); freshness is the worst band of the inputs; refresh and retry fan out to both.
+
+```kotlin
+fun <A, B, C, R> combineScreenStreams(
+```
+Three-way `combineScreenStreams`.
+
+```kotlin
+fun <A, B, C, D, R> combineScreenStreams(
+```
+Four-way `combineScreenStreams`.
+
+```kotlin
+fun <K, T> Flow<K>.switchScreenStream(
+```
+The dynamic-key shape: every distinct key opens the stream `build` returns, replacing the previous one (`flatMapLatest`).
+
+<details><summary>Example</summary>
+
+```kotlin
+val emi: ScreenDataStream<EmiResult> = stateFlow
+    .map { EmiParams(it.principal, it.ratePercent, it.tenureMonths) }
+    .switchScreenStream { params ->
+        params.takeIf { it.isComputable }?.let { repository.emiStream(it, viewModelScope) }
+    }
+```
+
+</details>
 
 ### `core-base/store/src/commonMain/kotlin/kpt/core/base/store/screen/ScreenState.kt`
 
@@ -1430,9 +1564,7 @@ Wraps any value in a `ScreenState.Content` with `DataFreshness.FRESH`. Use for u
 <details><summary>Example</summary>
 
 ```kotlin
-val screenState = stateFlow
-    .map { it.asLocalScreenState() }
-    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScreenState.Loading)
+val drafts: ScreenDataStream<List<Draft>> = draftInventory.observe().asLocalScreenDataStream()
 ```
 
 </details>
@@ -1958,6 +2090,24 @@ syncer.start()
 </details>
 
 ```kotlin
+enum class DrainResult
+```
+Outcome of a single `OfflineSubmitSyncer.drainOnce` pass.
+
+<details><summary>Used in the template — <code>core/sync/src/commonMain/kotlin/kpt/core/sync/infra/DraftDrainWorker.kt:60</code></summary>
+
+```kotlin
+            // Drain every outbox (don't short-circuit — one Incomplete must not skip the rest).
+            val results = syncers.map { it.drainOnce() }
+            if (results.all { it == DrainResult.Drained }) WorkResult.success() else WorkResult.retry()
+        }.getOrElse { WorkResult.retry() }
+    }
+}
+```
+
+</details>
+
+```kotlin
 fun <P, R> CoroutineScope.offlineSubmitSyncer(
 ```
 Creates an `OfflineSubmitSyncer` bound to this `CoroutineScope`.
@@ -2037,16 +2187,16 @@ data class RetryPolicy(
 ```
 Exponential-backoff-with-jitter retry policy for outbox-style retries. Pure data — no scheduler, no side effects. Consumers compute the next delay via `delayFor` and apply it themselves (e.g. `delay(policy.delayFor(attempt))`).
 
-<details><summary>Used in the template — <code>core-base/store/src/commonMain/kotlin/kpt/core/base/store/submit/OfflineSubmitSyncer.kt:77</code></summary>
+<details><summary>Used in the template — <code>core/store/src/commonMain/kotlin/kpt/core/store/investments/impl/PricesStore.kt:49</code></summary>
 
 ```kotlin
-     * 1s/2s/4s backoff, ±25% jitter).
-     */
-    private val retryPolicy: RetryPolicy = RetryPolicy(),
-) {
-
-    /**
-     * Begin watching [networkStatusFlow]. The status is mapped through [retryOnStatus] to
+    return StoreFactory.createStore(
+        fetcher = Fetcher.of { symbols: String ->
+            networkMonitor.executeWithRetry(RetryPolicy { maxAttempts = 1 }) {
+                val now = Clock.System.now().toEpochMilliseconds()
+                api.getSimplePrices(ids = symbols).mapNotNull { (id, entry) ->
+                    entry.usd?.let { price ->
+                        Quote(
 ```
 
 </details>
@@ -2438,5 +2588,5 @@ Why a write did not land, for a FAILED draft. `reasonOf` extracts the server's o
 
 ---
 
-_77 type(s), 128 function(s)/property(ies); 190 carry KDoc at source; 22 authored example(s); 87 live call site(s)._
+_78 type(s), 142 function(s)/property(ies); 205 carry KDoc at source; 25 authored example(s); 89 live call site(s)._
 <!-- api-docs:end -->

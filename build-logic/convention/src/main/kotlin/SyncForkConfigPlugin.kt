@@ -47,6 +47,72 @@ internal fun firstRunOnboarding(security: Map<*, *>?): Boolean =
     security?.get("first_run_onboarding")?.toString()?.trim()?.lowercase() == "true"
 
 /**
+ * `app.yaml#security.app_lock_enabled` → `AppSecurityConfig.APP_LOCK_ENABLED`, the starting value of
+ * `UserData.isPasscodeEnabled`. Absent means `false`: the app lock (feature/applock) is opt-in per fork, so a
+ * fresh install is not asked to set a passcode unless app.yaml enables it. With `true`, `RootNavViewModel` routes
+ * a fresh install to set a passcode (Setup) and then locks on idle / background through core-base/security.
+ */
+internal fun appLockEnabled(security: Map<*, *>?): Boolean =
+    security?.get("app_lock_enabled")?.toString()?.trim()?.lowercase() == "true"
+
+private val CERTIFICATE_PIN = Regex("^sha256/[A-Za-z0-9+/]{43}=$")
+
+/**
+ * `app.yaml#network.access_points[].pins` → `AccessPoint.pins` (KMPPT-105). Absent or empty = no pinning.
+ * Each pin is `sha256/` + the base64 SHA-256 of the certificate's SubjectPublicKeyInfo. Fails the sync
+ * rather than shipping a pin set that would break the app on every device:
+ * - a malformed pin (it would match nothing, so every request to the host would fail);
+ * - a single pin — the next certificate rotation would lock out every installed app, so a backup key's
+ *   pin is required;
+ * - pins on a non-HTTPS endpoint, which has no certificate to check.
+ */
+internal fun certificatePins(accessPoint: Map<*, *>): List<String> {
+    val id = accessPoint["id"]
+    val pins = (accessPoint["pins"] as? List<*>).orEmpty().map { it?.toString()?.trim().orEmpty() }.distinct()
+    if (pins.isEmpty()) return pins
+    pins.firstOrNull { !CERTIFICATE_PIN.matches(it) }?.let {
+        throw IllegalArgumentException("app.yaml access point '$id': pin '$it' is not sha256/<44-character base64>")
+    }
+    require(pins.size >= 2) {
+        "app.yaml access point '$id': declare at least two pins — the current key and a backup — or a certificate " +
+            "rotation locks every installed app out"
+    }
+    require(accessPoint["base_url"]?.toString()?.startsWith("https://") == true) {
+        "app.yaml access point '$id': pins need an https:// base_url"
+    }
+    return pins
+}
+
+private val DEEP_LINK_SCHEME = Regex("^[a-z][a-z0-9+.-]*$")
+private val DEEP_LINK_HOST = Regex("^(\\*\\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
+
+/**
+ * `app.yaml#security.deep_links` → `AppSecurityConfig.DEEP_LINK_SCHEMES` / `DEEP_LINK_HOSTS`, the only
+ * deep links `RootNavScreen` routes (KMPPT-105). Absent means none: deep links are denied by default.
+ * Values are lower-cased and de-duplicated; a malformed entry fails the sync rather than being dropped,
+ * because a dropped host silently breaks the fork's App Links and a typo'd scheme silently opens nothing.
+ *
+ * @return the accepted schemes and hosts, each sorted.
+ */
+internal fun deepLinkPolicy(security: Map<*, *>?): Pair<List<String>, List<String>> {
+    val block = security?.get("deep_links") as? Map<*, *> ?: return emptyList<String>() to emptyList()
+    fun list(key: String, pattern: Regex, example: String): List<String> =
+        (block[key] as? List<*> ?: emptyList<Any?>()).map { raw ->
+            val value = raw?.toString()?.trim()?.lowercase().orEmpty()
+            require(pattern.matches(value)) {
+                "app.yaml#security.deep_links.$key: '$raw' is not valid (e.g. $example)"
+            }
+            value
+        }.distinct().sorted()
+    val schemes = list("schemes", DEEP_LINK_SCHEME, "myapp or https")
+    val hosts = list("hosts", DEEP_LINK_HOST, "example.com or *.example.com")
+    require(hosts.isEmpty() || schemes.any { it == "http" || it == "https" }) {
+        "app.yaml#security.deep_links.hosts only applies to http/https links — add https to schemes"
+    }
+    return schemes to hosts
+}
+
+/**
  * The keys of an `app.yaml#network.build_config_fields` row that `syncForkConfig` does not act on. A key
  * the plugin skipped used to be dropped silently: a fork on a build-logic older than `secret_alias:`
  * declared it, got no secrets row, and compiled the field as "". An unknown key now fails the sync.
@@ -467,6 +533,7 @@ abstract class SyncForkConfigTask : DefaultTask() {
             regenerateAppReviewConfig(root, appProfile)
             regenerateAppSecurityConfig(root, appProfile)
             regenerateAppPrivacyConfig(root, appProfile)
+            regeneratePermissions(root)
             regenerateAppOrgLinks(root, appProfile)
             regenerateAppOrg(root, appProfile)
             reconcileMigrationLedger(root, appProfile)
@@ -773,6 +840,14 @@ abstract class SyncForkConfigTask : DefaultTask() {
         }
         deriveForkMedia()
 
+        // ── 6d2. Legal outputs ────────────────────────────────────────────────
+        // The privacy policy, terms and both stores' privacy answers are DERIVED from app-profile
+        // (app.yaml identity + privacy.yaml, the data inventory), so they regenerate here with every
+        // other derived file instead of waiting for someone to remember legal/generate.sh. BEFORE 6e:
+        // 6e copies the Play CSV and App Store JSON this writes into deployment/, and copying first
+        // would ship the previous answers.
+        generateLegalOutputs(root)
+
         // ── 6e. Copy managed structured docs to deployment ─────────────────────
         fun copyIfExists(srcRel: String, dstRel: String) {
             val s = File(root, srcRel)
@@ -829,8 +904,9 @@ abstract class SyncForkConfigTask : DefaultTask() {
             val body = entitlementsTemplate.readText(Charsets.UTF_8)
                 .replace("{{APPLE_TEAM_ID}}", teamId)
                 .replace("{{APPLE_APP_IDENTIFIER}}", "$teamId.$bundleId")
+                .replace("{{PRIVACY_ENTITLEMENTS}}", macosEntitlementsXml(root))
             entitlementsOut.writeText(body, Charsets.UTF_8)
-            logger.lifecycle("syncForkConfig: wrote cmp-desktop/mac-app-store.entitlements (team=$teamId, appId=$bundleId)")
+            logger.lifecycle("syncForkConfig: wrote cmp-desktop/mac-app-store.entitlements (team=$teamId, appId=$bundleId, ${macosPerms(root).size} sandbox entitlements from privacy.yaml)")
         } else {
             logger.warn("syncForkConfig: cmp-desktop/mac-app-store.entitlements.template missing — skipping entitlements emit")
         }
@@ -909,6 +985,33 @@ abstract class SyncForkConfigTask : DefaultTask() {
         out.lines().filter { it.isNotBlank() }.forEach { logger.lifecycle("syncForkConfig: $it") }
         if (rc != 0) {
             throw org.gradle.api.GradleException("syncForkConfig: secrets-needs generation failed (exit $rc) — see above")
+        }
+    }
+
+    /**
+     * Run `legal/privacy/inventory.rb sync`: renders the privacy policy, terms, Play Data safety CSV
+     * (into legal/output/ AND the app-profile copy the Play deploy reads) and the App Store answers.
+     * A missing Ruby is a warning, like [generateSecretsNeeds]: product-health's privacy-inventory
+     * check (PI-10) fails CI if the outputs were left stale. A render ERROR (an inventory naming an
+     * unknown Play data type, or no legal identity) fails the sync.
+     */
+    private fun generateLegalOutputs(root: File) {
+        val generator = File(root, "legal/privacy/inventory.rb")
+        if (!generator.isFile) return
+        val proc = try {
+            ProcessBuilder("ruby", generator.path, "sync", root.path)
+                .directory(root)
+                .redirectErrorStream(true)
+                .start()
+        } catch (e: java.io.IOException) {
+            logger.warn("syncForkConfig: ruby not found — legal/output/ NOT regenerated (${e.message})")
+            return
+        }
+        val out = proc.inputStream.bufferedReader().readText().trim()
+        val rc = proc.waitFor()
+        out.lines().filter { it.isNotBlank() }.forEach { logger.lifecycle("syncForkConfig: $it") }
+        if (rc != 0) {
+            throw org.gradle.api.GradleException("syncForkConfig: legal output generation failed (exit $rc) — see above")
         }
     }
 
@@ -1029,6 +1132,16 @@ abstract class SyncForkConfigTask : DefaultTask() {
             if (basePath != null) sb.append("            basePath = \"${esc(basePath)}\",\n")
             sb.append("            loggableHost = \"${esc(host)}\",\n")
             if (proxied != null) sb.append("            proxiedHost = \"${esc(proxied)}\",\n")
+            val pins = try {
+                certificatePins(m)
+            } catch (e: IllegalArgumentException) {
+                throw org.gradle.api.GradleException("syncForkConfig: ${e.message}")
+            }
+            if (pins.isNotEmpty()) {
+                sb.append("            pins = listOf(\n")
+                pins.forEach { sb.append("                \"${esc(it)}\",\n") }
+                sb.append("            ),\n")
+            }
             // Declared headers. A `value:` is baked in; a `runtime:` emits the KEY only — the value
             // is written to RuntimeHeaderStore at login and read again on every request, because a
             // credential captured when this singleton client was built could never become a token
@@ -1337,6 +1450,7 @@ abstract class SyncForkConfigTask : DefaultTask() {
         val allowCapture = screenCaptureAllowedByDefault(security)
         val signedIn = signedInByDefault(security)
         val onboarding = firstRunOnboarding(security)
+        val appLock = appLockEnabled(security)
 
         val sb = StringBuilder()
         sb.append("// syncForkConfig:app-security:begin — GENERATED from app-profile/app.yaml#security. Do not hand-edit.\n")
@@ -1345,11 +1459,49 @@ abstract class SyncForkConfigTask : DefaultTask() {
         sb.append("    /** `security.signed_in_by_default` — whether a fresh install starts signed in (false = the app has a login). */\n")
         sb.append("    const val SIGNED_IN_BY_DEFAULT: Boolean = ").append(signedIn).append("\n\n")
         sb.append("    /** `security.first_run_onboarding` — whether a fresh install shows onboarding once (false = skip it). */\n")
-        sb.append("    const val FIRST_RUN_ONBOARDING: Boolean = ").append(onboarding).append("\n")
+        sb.append("    const val FIRST_RUN_ONBOARDING: Boolean = ").append(onboarding).append("\n\n")
+        sb.append("    /** `security.app_lock_enabled` — app lock on/off; seeds UserData.isPasscodeEnabled. */\n")
+        sb.append("    const val APP_LOCK_ENABLED: Boolean = ").append(appLock).append("\n\n")
+
+        // security.policy.* — the one SecurityPolicy, generated from app-profile (KMPPT-107). A fork tunes
+        // its risk thresholds here instead of in core-base; absent keys keep the template defaults.
+        val policy = security?.get("policy") as? Map<*, *>
+        fun pInt(k: String, d: Int) = (policy?.get(k) as? Number)?.toInt() ?: d
+        fun pBool(k: String, d: Boolean) =
+            policy?.get(k)?.toString()?.trim()?.lowercase()?.let { it == "true" } ?: d
+        val reqBiometric = pBool("require_biometric_for_sensitive_ops", true)
+        val lockAfter = pInt("lock_after_failed_attempts", 5)
+        val wipeAfter = pInt("wipe_after_failed_attempts", 10)
+        val sessionTimeout = pInt("session_timeout_minutes", 30)
+        val clipboardWipe = pInt("clipboard_wipe_seconds", 60)
+        val lockoutDelays = (policy?.get("lockout_delays_seconds") as? List<*>)
+            ?.mapNotNull { (it as? Number)?.toInt() }?.takeIf { it.isNotEmpty() } ?: listOf(30, 60, 300, 900)
+        fun kotlinIntList(values: List<Int>) =
+            if (values.isEmpty()) "emptyList()" else values.joinToString(", ", "listOf(", ")")
+        sb.append("    /** `security.policy.require_biometric_for_sensitive_ops` — a biometric prompt gates sensitive ops. */\n")
+        sb.append("    const val REQUIRE_BIOMETRIC_FOR_SENSITIVE_OPS: Boolean = ").append(reqBiometric).append("\n\n")
+        sb.append("    /** `security.policy.lock_after_failed_attempts` — failed passcode attempts before the first lockout delay. */\n")
+        sb.append("    const val LOCK_AFTER_FAILED_ATTEMPTS: Int = ").append(lockAfter).append("\n\n")
+        sb.append("    /** `security.policy.wipe_after_failed_attempts` — failed attempts before local data is wiped (terminal). */\n")
+        sb.append("    const val WIPE_AFTER_FAILED_ATTEMPTS: Int = ").append(wipeAfter).append("\n\n")
+        sb.append("    /** `security.policy.lockout_delays_seconds` — escalating wait after each failure from the lock threshold on. */\n")
+        sb.append("    val LOCKOUT_DELAYS_SECONDS: List<Int> = ").append(kotlinIntList(lockoutDelays)).append("\n\n")
+        sb.append("    /** `security.policy.session_timeout_minutes` — idle minutes before the session ends and re-auth is required. */\n")
+        sb.append("    const val SESSION_TIMEOUT_MINUTES: Int = ").append(sessionTimeout).append("\n\n")
+        sb.append("    /** `security.policy.clipboard_wipe_seconds` — seconds before a copied sensitive value is cleared. */\n")
+        sb.append("    const val CLIPBOARD_WIPE_SECONDS: Int = ").append(clipboardWipe).append("\n\n")
+
+        val (schemes, hosts) = deepLinkPolicy(security)
+        fun kotlinSet(values: List<String>) =
+            if (values.isEmpty()) "emptySet()" else values.joinToString(", ", "setOf(", ")") { "\"$it\"" }
+        sb.append("    /** `security.deep_links.schemes` — the only deep-link schemes routed; empty = no deep links. */\n")
+        sb.append("    val DEEP_LINK_SCHEMES: Set<String> = ").append(kotlinSet(schemes)).append("\n\n")
+        sb.append("    /** `security.deep_links.hosts` — hosts accepted for http/https deep links (`*.x` = subdomains). */\n")
+        sb.append("    val DEEP_LINK_HOSTS: Set<String> = ").append(kotlinSet(hosts)).append("\n")
         sb.append("    // syncForkConfig:app-security:end")
 
         if (patchSentinel(file, "// syncForkConfig:app-security:begin", "// syncForkConfig:app-security:end", sb.toString())) {
-            logger.lifecycle("syncForkConfig: regenerated AppSecurityConfig (screenCaptureAllowedByDefault=$allowCapture, signedInByDefault=$signedIn, firstRunOnboarding=$onboarding)")
+            logger.lifecycle("syncForkConfig: regenerated AppSecurityConfig (screenCaptureAllowedByDefault=$allowCapture, signedInByDefault=$signedIn, firstRunOnboarding=$onboarding, deepLinks=${schemes.size} scheme(s)/${hosts.size} host(s))")
         }
     }
 
@@ -1427,6 +1579,173 @@ abstract class SyncForkConfigTask : DefaultTask() {
         }
     }
 
+    /**
+     * Permissions SoT → platform manifests. `app-profile/privacy.yaml#permissions` is the single
+     * declaration of every Android permission (`android[]`) and iOS usage description (`ios[]`, each
+     * `id` + user-facing `reason`). This projects it into the committed manifests between
+     * `syncForkConfig:permissions:begin/end` markers, so a fork declares a permission ONCE and it lands
+     * in cmp-android/AndroidManifest.xml and the cmp-ios Info.plist. Entries OUTSIDE the markers
+     * (uses-feature, the Firebase AD_ID removal, every non-permission plist key) are preserved.
+     * `scripts/product-health/checks/privacy-inventory.sh` (PI-5/PI-6) then holds the rendered
+     * manifests to the SoT. Fail-soft: absent privacy.yaml, missing markers, or an empty list → no-op.
+     */
+    private fun regeneratePermissions(root: File) {
+        val pf = File(root, "app-profile/privacy.yaml")
+        if (!pf.isFile) return
+        val privacy = runCatching { pf.inputStream().use { Yaml().load<Any?>(it) } }.getOrNull() as? Map<*, *> ?: return
+        val perms = privacy["permissions"] as? Map<*, *> ?: return
+
+        fun rows(platform: String): List<Pair<String, String>> =
+            ((perms[platform] as? List<*>) ?: emptyList<Any?>())
+                .mapNotNull { it as? Map<*, *> }
+                .mapNotNull { m ->
+                    val id = m["id"]?.toString()?.trim().orEmpty()
+                    if (id.isEmpty()) null else id to (m["reason"]?.toString()?.trim().orEmpty())
+                }
+
+        // Android: <uses-permission> list, each carrying its reason as a leading XML comment.
+        val android = rows("android")
+        if (android.isNotEmpty()) {
+            val sb = StringBuilder()
+            sb.append("    <!-- syncForkConfig:permissions:begin — GENERATED from app-profile/privacy.yaml#permissions.android. Do not hand-edit. -->\n")
+            for ((id, reason) in android) {
+                if (reason.isNotEmpty()) sb.append("    <!-- ").append(xmlComment(reason)).append(" -->\n")
+                sb.append("    <uses-permission android:name=\"").append(id).append("\" />\n")
+            }
+            sb.append("    <!-- syncForkConfig:permissions:end -->")
+            if (patchSentinel(
+                    File(root, "cmp-android/src/main/AndroidManifest.xml"),
+                    "    <!-- syncForkConfig:permissions:begin",
+                    "    <!-- syncForkConfig:permissions:end",
+                    sb.toString(),
+                )
+            ) {
+                logger.lifecycle("syncForkConfig: regenerated ${android.size} Android uses-permission from privacy.yaml")
+            }
+        }
+
+        // iOS: NS…UsageDescription key/string pairs (reason is the user-facing dialog text).
+        val ios = rows("ios")
+        if (ios.isNotEmpty()) {
+            val sb = StringBuilder()
+            sb.append("\t<!-- syncForkConfig:permissions:begin — GENERATED from app-profile/privacy.yaml#permissions.ios. Do not hand-edit. -->\n")
+            for ((id, reason) in ios) {
+                sb.append("\t<key>").append(id).append("</key>\n")
+                sb.append("\t<string>").append(xmlText(reason)).append("</string>\n")
+            }
+            sb.append("\t<!-- syncForkConfig:permissions:end -->")
+            if (patchSentinel(
+                    File(root, "cmp-ios/iosApp/Info.plist"),
+                    "\t<!-- syncForkConfig:permissions:begin",
+                    "\t<!-- syncForkConfig:permissions:end",
+                    sb.toString(),
+                )
+            ) {
+                logger.lifecycle("syncForkConfig: regenerated ${ios.size} iOS Info.plist usage descriptions from privacy.yaml")
+            }
+        }
+
+        // macOS: NS…UsageDescription strings for sandbox-gated privacy capabilities → a generated
+        // Info.plist fragment that cmp-desktop/build.gradle.kts feeds to Compose's macOS.infoPlist.
+        // Only macos[] rows carrying a `usage_key` contribute (camera/mic/location/contacts); the
+        // sandbox entitlement keys themselves are emitted into mac-app-store.entitlements at step 6f.
+        run {
+            val usage = macosPerms(root).filter { it.usageKey.isNotEmpty() }
+            val out = File(root, "cmp-desktop/mac-privacy-infoplist.xml")
+            val sb = StringBuilder()
+            sb.append("<!-- GENERATED from app-profile/privacy.yaml#permissions.macos (usage_key rows). Do not hand-edit. -->\n")
+            for (p in usage) {
+                sb.append("<key>").append(p.usageKey).append("</key>\n")
+                sb.append("<string>").append(xmlText(p.reason)).append("</string>\n")
+            }
+            val next = sb.toString()
+            if (!out.isFile || out.readText() != next) {
+                out.parentFile?.mkdirs()
+                out.writeText(next)
+                logger.lifecycle("syncForkConfig: regenerated ${usage.size} macOS Info.plist usage descriptions from privacy.yaml")
+            }
+        }
+
+        // Web: a Permissions-Policy <meta> gating browser device features, written into each cmp-web
+        // index.html between the permissions markers. Empty web[] → an empty region (no meta) so the
+        // browser's defaults are unchanged. `allow` is the policy allowlist (default `()` = deny).
+        run {
+            val web = ((perms["web"] as? List<*>) ?: emptyList<Any?>())
+                .mapNotNull { it as? Map<*, *> }
+                .mapNotNull { m ->
+                    val id = m["id"]?.toString()?.trim().orEmpty()
+                    if (id.isEmpty()) {
+                        null
+                    } else {
+                        val allow = m["allow"]?.toString()?.trim().takeUnless { it.isNullOrEmpty() } ?: "()"
+                        id to allow
+                    }
+                }
+            val policy = web.joinToString(", ") { (id, allow) -> "$id=$allow" }
+            val sb = StringBuilder()
+            sb.append("    <!-- syncForkConfig:permissions:begin — GENERATED from app-profile/privacy.yaml#permissions.web. Do not hand-edit. -->\n")
+            if (policy.isNotEmpty()) {
+                sb.append("    <meta http-equiv=\"Permissions-Policy\" content=\"").append(xmlText(policy)).append("\">\n")
+            }
+            sb.append("    <!-- syncForkConfig:permissions:end -->")
+            for (sset in listOf("jsMain", "wasmJsMain")) {
+                if (patchSentinel(
+                        File(root, "cmp-web/src/$sset/resources/index.html"),
+                        "    <!-- syncForkConfig:permissions:begin",
+                        "    <!-- syncForkConfig:permissions:end",
+                        sb.toString(),
+                    )
+                ) {
+                    logger.lifecycle("syncForkConfig: regenerated cmp-web/$sset Permissions-Policy (${web.size} feature(s)) from privacy.yaml")
+                }
+            }
+        }
+    }
+
+    /** One macOS permission row: a `com.apple.security.*` entitlement `id`, its `reason`, and an
+     *  optional `usageKey` (NS…UsageDescription) for a privacy-sensitive capability. */
+    private data class MacPerm(val id: String, val reason: String, val usageKey: String)
+
+    /** Parse app-profile/privacy.yaml#permissions.macos. Fail-soft: absent file/key → empty list. */
+    private fun macosPerms(root: File): List<MacPerm> {
+        val pf = File(root, "app-profile/privacy.yaml")
+        if (!pf.isFile) return emptyList()
+        val privacy = runCatching { pf.inputStream().use { Yaml().load<Any?>(it) } }.getOrNull() as? Map<*, *>
+            ?: return emptyList()
+        val perms = privacy["permissions"] as? Map<*, *> ?: return emptyList()
+        return ((perms["macos"] as? List<*>) ?: emptyList<Any?>())
+            .mapNotNull { it as? Map<*, *> }
+            .mapNotNull { m ->
+                val id = m["id"]?.toString()?.trim().orEmpty()
+                if (id.isEmpty()) {
+                    null
+                } else {
+                    MacPerm(id, m["reason"]?.toString()?.trim().orEmpty(), m["usage_key"]?.toString()?.trim().orEmpty())
+                }
+            }
+    }
+
+    /** The `<key>com.apple.security.*</key><true/>` block substituted for `{{PRIVACY_ENTITLEMENTS}}`
+     *  in cmp-desktop/mac-app-store.entitlements.template (each at 4-space dict indent). */
+    private fun macosEntitlementsXml(root: File): String {
+        val sb = StringBuilder()
+        sb.append("<!-- syncForkConfig: GENERATED from app-profile/privacy.yaml#permissions.macos. Do not hand-edit. -->")
+        for (p in macosPerms(root)) {
+            sb.append("\n    ")
+            if (p.reason.isNotEmpty()) sb.append("<!-- ").append(xmlComment(p.reason)).append(" -->\n    ")
+            sb.append("<key>").append(p.id).append("</key>\n    <true/>")
+        }
+        return sb.toString()
+    }
+
+    /** Escape a string for an XML text node (plist <string> value). */
+    private fun xmlText(s: String): String =
+        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    /** Make a string safe inside an XML comment (comments may not contain `--` or end with `-`). */
+    private fun xmlComment(s: String): String =
+        s.replace(Regex("-{2,}"), "—").replace(">", "&gt;").trimEnd('-')
+
     private fun declaredStores(appProfile: Map<String, Any?>): List<Map<*, *>> {
         val block = (appProfile["core_store"] as? Map<*, *>).orEmpty()
         return ((block["stores"] as? List<*>) ?: emptyList<Any?>()).mapNotNull { it as? Map<*, *> }
@@ -1456,7 +1775,7 @@ abstract class SyncForkConfigTask : DefaultTask() {
      * `kpt/core/network/<id>/{api,dto}`.
      *
      * Endpoint code used to live in DOMAIN packages under `demo/` (`demo/economic` held BOTH the fred
-     * and worldbank APIs), which tied it to the demo lifecycle: `remove-demo.sh` deletes every
+     * and worldbank APIs), which tied it to the demo lifecycle: `remove-showcase.sh` deletes every
      * a `demo` package, so a fork's endpoint code could not live beside the template's, and a
      * cleaned fork had nowhere structural to put an API at all. Naming the package for the ACCESS
      * POINT makes the layout a pure projection of app-profile — declare an endpoint, get a package,

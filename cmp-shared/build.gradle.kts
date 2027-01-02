@@ -19,10 +19,14 @@ plugins {
     // the KMP `binaries.framework { }` export below; the XCFramework the iOS app
     // consumes therefore ships the SKIE-enhanced Swift API. See 07-ios-swiftpm.md.
     alias(libs.plugins.skie)
-    // worker-kmp v4.0.0 — applies @WorkerKmpApp/@WorkerKmpWorkers codegen pipeline.
-    // KSP processor scans this module's commonMain for @WorkerKmpWorkers (see
-    // cmp/shared/WorkerDeclarations.kt) + emits per-platform installWorkerKmp{Platform}
-    // files + the commonMain WorkerKmpAuto.kt shim into build/generated/worker-kmp-app/.
+    // worker-kmp — applies the worker-app codegen pipeline on this app-shell module. As of 4.0.15 the
+    // plugin AGGREGATES CROSS-MODULE: it scans the dependency-closure commonMain for every @WorkerKmp
+    // self-annotated worker (DataSyncWorker + DraftDrainWorker in core/sync, NotificationWorker in
+    // core-base/sync) AND any @WorkerKmpWorker in this module's own seam (ForkWorkerDeclarations.kt), then
+    // emits per-platform installWorkerKmp{Platform} files + the commonMain WorkerKmpAuto.kt shim into
+    // build/generated/worker-kmp-app/. There is NO central per-worker manifest and NO worker-app annotation
+    // in this module's own source: worker-kmp 4.0.16 synthesizes the registration-only codegen model from
+    // the cross-module scan when KSP emits none, so the scan alone drives WorkerKmpAuto generation.
     // No `version` since the plugin is already on the buildscript classpath via the
     // composite-build substitution from build-logic/convention — adding `version` would
     // cause Gradle's "plugin is already on the classpath with an unknown version" error.
@@ -67,36 +71,48 @@ kotlin {
             implementation(projects.core.ui)
             // core/platform re-exports the core-base/platform surface the app-shell uses.
             implementation(projects.core.platform)
+            // initKoin applies the release log level (core-base/common) before anything logs; its
+            // default release flag is core-base/security's isReleaseBuild().
+            implementation(projects.coreBase.common)
+            implementation(projects.coreBase.security)
 
             implementation(libs.coil.kt.compose)
 
-            // worker-kmp v4.0.0 — @WorkerKmpWorkers annotation site lives in this module
-            // (cmp.shared.WorkerDeclarations.kt). Codegen runs in this module's build/
-            // directory (consumer-side, not in published worker-kmp jars).
+            // worker-kmp app annotations — carries @WorkerKmpWorker/@WorkerKmpApp for this module's fork
+            // seam (ForkWorkerDeclarations.kt). Codegen runs in this module's build/ directory
+            // (consumer-side, not in published worker-kmp jars).
             implementation(libs.worker.app.annotations)
-            // worker-kmp core — required DIRECTLY here (not just transitively via :sync) so the
-            // @WorkerKmpWorkers KSP codegen can resolve the referenced workers' `CoroutineWorker`
-            // supertype during commonMain metadata processing. KSP metadata resolution does not
-            // traverse transitive klibs, so a transitive-only dep fails supertype resolution
-            // ("must extend CoroutineWorker; found supertypes: ...").
+            // worker-kmp core — required DIRECTLY here (not just transitively via core/sync) so the
+            // worker-app codegen can resolve the aggregated workers' `CoroutineWorker` supertype during
+            // commonMain metadata processing. Metadata resolution does not traverse transitive klibs, so a
+            // transitive-only dep fails supertype resolution ("must extend CoroutineWorker; found ...").
             implementation(libs.worker.kmp)
-            // The @WorkerKmpWorkers codegen emits `Generated_WorkerKmpInit.kt` per platform,
-            // which references worker-koin (WorkerKmpHost / loadKoinModules / getKoin) + each
-            // platform's WorkManager factory (desktopWorkManagerFactory, androidWorkManagerFactory,
-            // …). The `worker-compose-all` umbrella supplies the koin integration + all platform
-            // factories the generated code compiles against (same dep the worker-compose
-            // convention adds to :sync).
+            // The codegen emits `Generated_WorkerKmpInit.kt` per platform, which references worker-koin
+            // (WorkerKmpHost / loadKoinModules / getKoin) + each platform's WorkManager factory
+            // (desktopWorkManagerFactory, androidWorkManagerFactory, …). The `worker-compose-all` umbrella
+            // supplies the koin integration + all platform factories the generated code compiles against
+            // (same dep the worker-compose convention adds to core/sync).
             implementation(libs.worker.compose.all)
-            // Worker classes referenced from the @WorkerKmpWorkers annotation live here.
-            implementation(projects.sync)
-            // DataSyncWorker's constructor params come from core:data (CurrencyRepository,
-            // MacroIndicatorsRepository) + core:datastore (SyncStatePersister). The
-            // @WorkerKmpWorkers KSP codegen reads every worker ctor param type for Koin
-            // autowiring, and KSP metadata resolution needs them on the DIRECT classpath
-            // (transitive-via-:sync klibs are not resolved) — else "could not resolve type
-            // of constructor parameter ...".
+            // The cross-module-aggregated workers live here: DataSyncWorker + DraftDrainWorker (core/sync),
+            // NotificationWorker (core-base/sync, transitively via core/sync's api(coreBase.sync)). The
+            // generated register<Worker>{…} code compiles against these classes, so core/sync stays a
+            // DIRECT dep even though no cmp-shared source references the workers any more.
+            implementation(projects.core.sync)
+            // core:data carries the demo's `Syncable` repositories (CurrencyRepository,
+            // MacroIndicatorsRepository), bound via `@RepositoryBinding(alsoBinds = [Syncable::class])`.
+            // DataSyncWorker discovers them at runtime through `getAll<Syncable>()`, so they are no longer
+            // worker ctor params — but core:data must still be on the app graph (DIRECT dep) so those
+            // generated Syncable bindings exist for the worker to find; a stripped demo drops both the
+            // package and its bindings, leaving the discovery empty. core:datastore provides
+            // SyncStatePersister (DataSyncWorker's one remaining ctor param); the worker-app codegen reads
+            // it off the DIRECT classpath (transitive-via-core/sync klibs are not resolved for metadata).
             implementation(projects.core.data)
             implementation(projects.core.datastore)
+        }
+
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
 
         desktopMain.dependencies {

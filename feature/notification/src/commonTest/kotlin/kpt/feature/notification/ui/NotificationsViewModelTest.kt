@@ -47,7 +47,7 @@ class NotificationsViewModelTest {
         vm.trySendAction(NotificationsAction.MarkAllRead)
         advanceUntilIdle()
         assertEquals(1, repo.markedRead)
-        val rows = (vm.notifications.first { it is ScreenState.Content } as ScreenState.Content).data
+        val rows = (vm.notifications.state.first { it is ScreenState.Content } as ScreenState.Content).data
         assertTrue(rows.all { it.isRead })
     }
 

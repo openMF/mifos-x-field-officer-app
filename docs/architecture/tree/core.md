@@ -1,40 +1,43 @@
 # `core/`
 
 > **Kind:** Kotlin Multiplatform module group  
-> **Measured:** 1505 tracked files — 1303× `.kt`, 57× `.xml`, 35× `.md`, 27× `.ttf`, 24× `.kts`
+> **Measured:** 1650 tracked files — 1427× `.kt`, 75× `.xml`, 35× `.md`, 27× `.ttf`, 26× `.kts`
 
 ## Shape
 
 | Path | Files |
 |---|---:|
-| `core/model/` | 474 |
-| `core/data/` | 210 |
-| `core/database/` | 205 |
-| `core/ui/` | 153 |
-| `core/store/` | 133 |
+| `core/model/` | 486 |
+| `core/data/` | 249 |
+| `core/database/` | 248 |
+| `core/ui/` | 171 |
+| `core/store/` | 155 |
 | `core/network/` | 127 |
-| `core/designsystem/` | 108 |
+| `core/designsystem/` | 110 |
+| `core/datastore/` | 31 |
 | `core/common/` | 30 |
-| `core/datastore/` | 28 |
 | `core/firebase/` | 14 |
 | `core/domain/` | 12 |
 | `core/platform/` | 11 |
+| `core/sync/` | 5 |
+| (files at the root) | 1 |
 
 ## Modules
 
 | | |
 |---|---|
 | `core:common` | 21 Kotlin files — [guide](core/common.md) |
-| `core:data` | 201 Kotlin files — [guide](core/data.md) |
-| `core:database` | 186 Kotlin files — [guide](core/database.md) |
-| `core:datastore` | 19 Kotlin files — [guide](core/datastore.md) |
-| `core:designsystem` | 69 Kotlin files — [guide](core/designsystem.md) |
+| `core:data` | 240 Kotlin files — [guide](core/data.md) |
+| `core:database` | 229 Kotlin files — [guide](core/database.md) |
+| `core:datastore` | 22 Kotlin files — [guide](core/datastore.md) |
+| `core:designsystem` | 71 Kotlin files — [guide](core/designsystem.md) |
 | `core:domain` | 3 Kotlin files — [guide](core/domain.md) |
 | `core:firebase` | 6 Kotlin files — [guide](core/firebase.md) |
-| `core:model` | 454 Kotlin files — [guide](core/model.md) |
+| `core:model` | 466 Kotlin files — [guide](core/model.md) |
 | `core:network` | 117 Kotlin files — [guide](core/network.md) |
 | `core:platform` | 5 Kotlin files — [guide](core/platform.md) |
-| `core:store` | 106 Kotlin files — [guide](core/store.md) |
+| `core:store` | 128 Kotlin files — [guide](core/store.md) |
+| `core:sync` | 3 Kotlin files — [guide](core/sync.md) |
 | `core:ui` | 116 Kotlin files — [guide](core/ui.md) |
 
 ## Docs in the tree
@@ -102,5 +105,5 @@ remember.
 
 ### Per-module detail
 
-Each module has its own guide with a generated API reference:
-[`docs/architecture/modules/core/`](../modules/core/).
+Each module has its own page with a generated API reference and authored notes:
+[`docs/architecture/tree/core/`](core/).

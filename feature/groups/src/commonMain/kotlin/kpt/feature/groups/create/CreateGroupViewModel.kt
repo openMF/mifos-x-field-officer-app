@@ -11,13 +11,12 @@ package kpt.feature.groups.create
 
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.emptyIfContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
@@ -95,11 +94,9 @@ internal class CreateGroupViewModel(
     val offeredDraft: StateFlow<SavedFormDraft?> = draft.offered
 
     /** The offices a group may be opened in. */
-    val offices: StateFlow<ScreenState<List<Office>>> =
-        officeRepository.officesStream(viewModelScope).state
-            // No offices is Empty (the screen's empty slot); the stream reports it as empty Content.
-            .emptyIfContent { it.isEmpty() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    // No offices is Empty (the screen's empty slot); the stream reports it as empty Content.
+    val offices: ScreenDataStream<List<Office>> =
+        officeRepository.officesStream(viewModelScope).emptyIfContent { it.isEmpty() }
 
     override fun handleAction(action: CreateGroupAction) {
         when (action) {
@@ -199,7 +196,6 @@ internal class CreateGroupViewModel(
         /** One pattern formats the dates AND declares `dateFormat`. */
         val SUBMIT_DATE_FORMAT = DateFormatPattern.NUMERIC_DASH
         const val LOCALE = "en"
-        private const val STATE_TIMEOUT_MS = 5_000L
         private const val TAG = "CreateGroup"
     }
 }

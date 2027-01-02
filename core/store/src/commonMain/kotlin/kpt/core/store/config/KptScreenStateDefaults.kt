@@ -11,6 +11,8 @@ package kpt.core.store.config
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import kpt.core.base.store.error.ErrorCategory
+import kpt.core.base.store.error.categorize
 import kpt.core.base.ui.screen.DefaultLottieAnimations
 import kpt.core.base.ui.screen.ScreenStateDefaults
 import kpt.core.base.ui.screen.ScreenStateEmpty
@@ -18,6 +20,8 @@ import kpt.core.base.ui.screen.ScreenStateError
 import kpt.core.base.ui.screen.ScreenStateLoading
 import kpt.core.base.ui.screen.ScreenStateNoNetwork
 import kpt.core.base.ui.screen.ScreenStateVisual
+import kpt.core.base.ui.screen.defaultErrorVisual
+import kpt.core.base.ui.screen.keepStaticOverrides
 import kpt.core.store.generated.resources.Res
 import kpt.core.store.generated.resources.screenstate_captive_action
 import kpt.core.store.generated.resources.screenstate_captive_message
@@ -68,6 +72,7 @@ fun appScreenStateDefaults(): ScreenStateDefaults {
     val captiveAction = stringResource(Res.string.screenstate_captive_action)
 
     val errorMessageFor = rememberAppErrorMessageFor()
+    val errorTitleFor = rememberAppErrorTitleFor()
 
     return remember(
         emptyTitle,
@@ -79,7 +84,16 @@ fun appScreenStateDefaults(): ScreenStateDefaults {
         captiveMessage,
         captiveAction,
         errorMessageFor,
+        errorTitleFor,
     ) {
+        val errorConfig = ScreenStateError(
+            visual = DefaultLottieAnimations.errorVisual,
+            title = errorTitle,
+            messageFor = errorMessageFor,
+            visualFor = ::appErrorVisual,
+            titleFor = errorTitleFor,
+            retryText = errorRetry,
+        )
         ScreenStateDefaults(
             loading = ScreenStateLoading.Skeleton(rowCount = 5),
             empty = ScreenStateEmpty(
@@ -87,20 +101,32 @@ fun appScreenStateDefaults(): ScreenStateDefaults {
                 title = emptyTitle,
                 message = emptyMessage,
             ),
-            error = ScreenStateError(
-                visual = ScreenStateVisual.Lottie(spec = DefaultLottieAnimations.error),
-                title = errorTitle,
-                messageFor = errorMessageFor,
-                retryText = errorRetry,
-            ),
+            error = errorConfig,
             noNetwork = ScreenStateNoNetwork(
                 message = nonetMessage,
                 captivePortalMessage = captiveMessage,
                 captivePortalActionText = captiveAction,
                 retryText = nonetRetry,
             ),
-        ).let(ForkScreenStateDefaults::customize)
+        ).let(ForkScreenStateDefaults::customize).keepForkErrorOverrides(errorConfig)
     }
+}
+
+/**
+ * A fork that swaps only the error [ScreenStateError.visual] or [ScreenStateError.title] expects to
+ * see it on every error, so the per-category resolver it inherited from [template] is dropped. The
+ * same rule `core-base` applies to screen overrides; see [keepStaticOverrides].
+ */
+internal fun ScreenStateDefaults.keepForkErrorOverrides(template: ScreenStateError): ScreenStateDefaults {
+    val kept = error.keepStaticOverrides(template)
+    return if (kept === error) this else copy(error = kept)
+}
+
+/** Network failures reuse the bundled offline animation; every other category keeps its library icon. */
+private fun appErrorVisual(error: Throwable): ScreenStateVisual? = if (categorize(error) == ErrorCategory.Network) {
+    DefaultLottieAnimations.noNetworkVisual
+} else {
+    defaultErrorVisual(error)
 }
 
 /**

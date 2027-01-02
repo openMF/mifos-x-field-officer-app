@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kpt.core.base.data.infra.NetworkMonitor
 import kpt.core.base.store.mutation.BlockReason
@@ -60,18 +61,22 @@ class ProfileViewModel(
     private val auth: AuthCommandRepository,
 ) : BaseViewModel<ProfileUiState, ProfileEvent, ProfileAction>(ProfileUiState()) {
 
-    /** The stored session; null until it first loads. Shared, so it is read once. */
-    private val session: StateFlow<User?> = sessions.sessionStream(viewModelScope).state
+    /**
+     * The stored session; null until it first loads. `shareIn` so the three consumers below share
+     * ONE subscription (the user record is opened once) — internal plumbing, never a re-wrapped
+     * ScreenState handed to the screen.
+     */
+    private val session: Flow<User?> = sessions.sessionStream(viewModelScope).state
         .mapNotNull { (it as? ScreenState.Content<User>)?.data }
-        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+        .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
     /** The user record's stream, keyed on the session's user — created once per user, as before. */
     private var userStream: ScreenDataStream<DashboardUser>? = null
-    private val me: StateFlow<ScreenState<DashboardUser>> = session.filterNotNull()
+    private val me: Flow<ScreenState<DashboardUser>> = session.filterNotNull()
         .map { it.userId }
         .distinctUntilChanged()
         .flatMapLatest { id -> dashboard.userStream(id, viewModelScope).also { userStream = it }.state }
-        .stateIn(viewModelScope, SharingStarted.Lazily, ScreenState.Loading)
+        .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
     /** The linked staff record, for the Loan officer / Staff label. Only read when there is a link. */
     private val staffRecord: Flow<Boolean?> = combine(me, session.filterNotNull()) { state, user ->

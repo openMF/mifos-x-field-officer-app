@@ -32,7 +32,7 @@ package kpt.core.base.network.annotation
  * What DID belong on the class is the class itself. The point used to carry `api: <fully.qualified.Name>`
  * — a string restating a type that already exists, checked only by a gate at build time. As an
  * annotation it is checked by the compiler, cannot drift from a rename, and travels with the class
- * when `remove-demo.sh` deletes its package.
+ * when `remove-showcase.sh` deletes its package.
  *
  * ## One type, several endpoints
  * A backend can expose the same resource on more than one endpoint — Apache Fineract serves its client,

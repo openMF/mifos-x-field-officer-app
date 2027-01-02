@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Terlalu banyak permintaan. Harap tunggu dan coba lagi.</string>
     <string name="error_category_server">Server kami sedang bermasalah. Coba lagi sebentar lagi.</string>
     <string name="error_category_generic">Terjadi kesalahan</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Masukkan kode sandi</string>
+    <string name="applock_create_title">Buat kode sandi</string>
+    <string name="applock_confirm_title">Masukkan kode sandi lagi</string>
+    <string name="applock_digits_hint">4 sampai 8 digit</string>
+    <string name="applock_unlock">Buka kunci</string>
+    <string name="applock_continue">Lanjutkan</string>
+    <string name="applock_use_biometric">Gunakan biometrik</string>
+    <string name="applock_biometric_reason">Buka kunci aplikasi</string>
+    <string name="applock_wrong">Kode sandi salah. Sisa %1$d percobaan sebelum data lokal dihapus.</string>
+    <string name="applock_locked_out">Terlalu banyak percobaan. Coba lagi dalam %1$d dtk.</string>
+    <string name="applock_mismatch">Kode sandi tidak cocok. Coba lagi.</string>
+    <string name="applock_too_short">Gunakan minimal 4 digit.</string>
+    <string name="applock_biometric_changed">Biometrik di perangkat ini berubah. Masukkan kode sandi.</string>
+    <string name="applock_forgot">Lupa kode sandi?</string>
+    <string name="applock_forgot_title">Hapus data lokal?</string>
+    <string name="applock_forgot_message">Ini menghapus semua yang tersimpan di perangkat ini. Setelah itu Anda membuat kode sandi baru.</string>
+    <string name="applock_erase">Hapus</string>
+    <string name="applock_cancel">Batal</string>
+    <string name="applock_wiped">Data lokal telah dihapus. Tutup aplikasi lalu buka kembali.</string>
+    <string name="applock_wipe_incomplete">Sebagian data lokal tidak dapat dihapus. Tutup aplikasi lalu buka kembali.</string>
+    <string name="applock_settings_title">Kunci aplikasi</string>
+    <string name="applock_settings_passcode">Kunci dengan kode sandi</string>
+    <string name="applock_settings_passcode_description">Minta kode sandi saat aplikasi dibuka dan setelah tidak aktif beberapa saat.</string>
+    <string name="applock_settings_biometric">Buka kunci dengan biometrik</string>
+    <string name="applock_settings_biometric_description">Sidik jari atau wajah. Nonaktif jika biometrik di perangkat ini berubah.</string>
+    <string name="applock_settings_biometric_reason">Aktifkan buka kunci biometrik</string>
+    <string name="applock_back">Kembali</string>
     <string name="shell_status_offline">Offline</string>
     <string name="shell_status_online">Online</string>
 </resources>

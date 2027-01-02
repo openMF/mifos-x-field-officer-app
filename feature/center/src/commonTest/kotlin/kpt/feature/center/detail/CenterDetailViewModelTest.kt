@@ -62,9 +62,10 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emit(center(1), center(7, name = "Target"), center(9))
 
-        vm.center.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<Center>>(awaitItem())
+        vm.center.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<Center>>(item)
             assertEquals("Target", content.data.name)
             cancelAndIgnoreRemainingEvents()
         }
@@ -78,9 +79,10 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emit(center(1), center(2))
 
-        vm.center.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+        vm.center.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -93,9 +95,10 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emitMembers(group(1, centerId = 7), group(3, centerId = 7))
 
-        vm.groups.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<Group>>>(awaitItem())
+        vm.groups.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<Group>>>(item)
             assertEquals(listOf(1, 3), content.data.map { it.id })
             cancelAndIgnoreRemainingEvents()
         }
@@ -109,9 +112,10 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emitMembers()
 
-        vm.groups.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+        vm.groups.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -126,9 +130,10 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emit(center(7, name = "Still here"))
 
-        vm.center.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<Center>>(awaitItem())
+        vm.center.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<Center>>(item)
 
             centers.meetingState.value = ScreenState.Error(RuntimeException("groups boom"))
             testScheduler.advanceUntilIdle()
@@ -148,9 +153,10 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emitMembers(group(1, centerId = 7))
 
-        vm.groups.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<List<Group>>>(awaitItem())
+        vm.groups.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<List<Group>>>(item)
 
             centers.state.value = ScreenState.Error(RuntimeException("center boom"))
             testScheduler.advanceUntilIdle()
@@ -165,7 +171,7 @@ class CenterDetailViewModelTest {
         val centers = FakeCenterRepository()
         val vm = viewModel(centers)
         centers.summaryState.value = ScreenState.Content(listOf(CenterInfo(activeClients = 12, overdueClientLoans = 2)))
-        vm.summary.test {
+        vm.summary.state.test {
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
             val info = assertIs<ScreenState.Content<CenterInfo>>(item).data

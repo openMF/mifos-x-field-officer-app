@@ -85,7 +85,7 @@ internal fun LoanScheduleScreen(
     modifier: Modifier = Modifier,
     viewModel: LoanScheduleViewModel = koinViewModel(),
 ) {
-    val schedule by viewModel.schedule.collectAsStateWithLifecycle()
+    val schedule by viewModel.schedule.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

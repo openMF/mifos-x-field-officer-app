@@ -232,5 +232,7 @@ deployment/fastlane/.listing_sync_state.json
 /idea-layer/
 /maestro/
 
-# Local Cloudflare emulation runtime (wrangler pages dev via deployment/_shared/scripts/web-local-serve.sh)
-/.wrangler/
+# Web-deploy CLI caches/state (created by deployment/web/*/script.sh at deploy time — regenerable).
+.wrangler/
+.vercel/
+.netlify/

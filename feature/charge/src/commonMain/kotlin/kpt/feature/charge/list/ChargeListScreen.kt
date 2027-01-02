@@ -83,7 +83,7 @@ internal fun ChargeListScreen(
     modifier: Modifier = Modifier,
     viewModel: ChargeListViewModel = koinViewModel(),
 ) {
-    val charges by viewModel.charges.collectAsStateWithLifecycle()
+    val charges by viewModel.charges.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val ui by viewModel.stateFlow.collectAsStateWithLifecycle()
 
     EventsEffect(viewModel.eventFlow) { event ->

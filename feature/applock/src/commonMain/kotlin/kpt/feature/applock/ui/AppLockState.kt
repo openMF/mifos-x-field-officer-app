@@ -9,9 +9,9 @@
  */
 package kpt.feature.applock.ui
 
-import kpt.core.data.applock.BiometricMethod
 import kpt.core.model.applock.AppLockPolicy
 import kpt.core.model.applock.AutoLockTimer
+import kpt.core.model.applock.BiometricMethod
 
 /** The three uses of the one lock route (ui.yaml#modes). */
 enum class LockMode {
@@ -57,9 +57,18 @@ sealed interface PadMessage {
     /**
      * passcode_wrong: "Wrong passcode. {n} attempts left."
      *
-     * @property attemptsLeft wrong passcodes still allowed
+     * @property attemptsLeft wrong passcodes still allowed before the first lockout delay
      */
     data class Wrong(val attemptsLeft: Int) : PadMessage
+
+    /**
+     * locked_out: "Too many attempts. Try again in m:ss." — the FailedAttemptTracker's delay, counted down live; the
+     * pad is disabled until it ends.
+     *
+     * @property remainingSeconds seconds left in the delay
+     * @property attemptsBeforeWipe wrong passcodes left before local data is erased
+     */
+    data class LockedOut(val remainingSeconds: Int, val attemptsBeforeWipe: Int) : PadMessage
 }
 
 /**
@@ -95,6 +104,8 @@ data class Officer(
  * @property autoLock the officer's timer
  * @property maxAutoLock the institution's limit
  * @property signingOut the sign-out overlay is showing (signing_out)
+ * @property lockedOut a lockout delay is running: the pad is disabled and [message] counts it down (locked_out)
+ * @property wipedNotice setup follows a wipe: the Create step explains why (data_wiped)
  */
 data class AppLockState(
     val mode: LockMode,
@@ -111,9 +122,14 @@ data class AppLockState(
     val autoLock: AutoLockTimer = AutoLockTimer.M5,
     val maxAutoLock: AutoLockTimer = AppLockPolicy.MAX_AUTO_LOCK,
     val signingOut: Boolean = false,
+    val lockedOut: Boolean = false,
+    val wipedNotice: Boolean = false,
 ) {
     /** A pad (dots + number pad) is on screen. */
     val showsPad: Boolean get() = step in PAD_STEPS
+
+    /** The pad takes input: on screen, not signing out, and no lockout delay running. */
+    val padEnabled: Boolean get() = showsPad && !signingOut && !lockedOut
 
     private companion object {
         val PAD_STEPS = setOf(LockStep.Create, LockStep.Confirm, LockStep.Passcode, LockStep.Current)

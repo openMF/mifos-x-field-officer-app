@@ -12,15 +12,13 @@ package kpt.feature.savings.recurring
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
@@ -124,9 +122,8 @@ internal class RecurringDepositViewModel(
      * Unlike the loan and savings wizards there is no per-product cascade: the recurring-deposit
      * template endpoint is keyed on the client alone, so choosing a product does not re-ask.
      */
-    val template: StateFlow<ScreenState<RecurringDepositForm>> = stream.state
+    val template: ScreenDataStream<RecurringDepositForm> = stream
         .mapContent { template, _ -> template.toForm() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: RecurringDepositAction) {
         when (action) {

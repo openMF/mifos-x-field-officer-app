@@ -14,13 +14,19 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.saveImageToGallery
 import platform.Foundation.NSCharacterSet
+import platform.Foundation.NSDate
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.URLQueryAllowedCharacterSet
+import platform.Foundation.dateWithTimeIntervalSinceNow
 import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
+import platform.UIKit.UIPasteboard
+import platform.UIKit.UIPasteboardOptionExpirationDate
+import platform.UIKit.UIPasteboardOptionLocalOnly
+import platform.UniformTypeIdentifiers.UTTypePlainText
 
 /** Apple/native implementation of `ShareUtils`. */
 @Suppress("CAST_NEVER_SUCCEEDS")
@@ -122,6 +128,21 @@ actual object ShareUtils {
     /** `copyText` on Apple/native. */
     actual fun copyText(text: String) {
         platform.UIKit.UIPasteboard.generalPasteboard.string = text
+    }
+
+    /**
+     * `copySensitiveText` on Apple: written `localOnly` (Universal Clipboard does not send it to the user's
+     * other devices) with an expiration date, so the system removes it after [clearAfterSeconds] even if
+     * the app is no longer running — and only while it is still the current item.
+     */
+    actual fun copySensitiveText(text: String, clearAfterSeconds: Int) {
+        UIPasteboard.generalPasteboard.setItems(
+            items = listOf(mapOf(UTTypePlainText.identifier to text)),
+            options = mapOf<Any?, Any>(
+                UIPasteboardOptionLocalOnly to true,
+                UIPasteboardOptionExpirationDate to NSDate.dateWithTimeIntervalSinceNow(clearAfterSeconds.toDouble()),
+            ),
+        )
     }
 
     /** `shareApp` on Apple/native. */

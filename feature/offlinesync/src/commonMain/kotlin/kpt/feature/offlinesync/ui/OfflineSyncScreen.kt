@@ -105,7 +105,7 @@ internal fun OfflineSyncScreen(
     viewModel: OfflineSyncViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val pickerRows by viewModel.pickerRows.collectAsStateWithLifecycle()
+    val pickerRows by viewModel.pickerRows.state.collectAsStateWithLifecycle(ScreenState.Loading)
     EventsEffect(eventFlow = viewModel.eventFlow) { event ->
         when (event) {
             OfflineSyncEvent.NavigateBack -> onNavigateBack()

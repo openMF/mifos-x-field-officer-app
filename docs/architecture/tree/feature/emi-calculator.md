@@ -28,10 +28,10 @@ memory. It also means the result reaches the screen as a `ScreenState` like ever
 so the calculator renders through the same wrapper as the rest of the app rather than a bespoke
 nullable `StateFlow`.
 
-<!-- api-docs:begin module=feature/emi-calculator sha=2944c2dfc823d0bf1971686f67b7c5b09d385f12 -->
+<!-- api-docs:begin module=feature/emi-calculator sha=463df7d783c421608dfb4cca0cb5841f25cd3fdb -->
 ## API reference
 
-_Generated from `feature/emi-calculator` at tree `2944c2dfc823` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/emi-calculator` at tree `463df7d783c4` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -87,7 +87,7 @@ Stateful entry point — resolves the ViewModel and hands its state to `EmiCalcu
 ```kotlin
 class EmiCalculatorViewModel(
 ```
-EMI calculator — the `calculator_pure` combo on the DYNAMIC-KEY read shape. The form inputs ARE the Store key, so each distinct parameter set is its own cache entry and `flatMapLatest` re-streams on every change.
+EMI calculator — the `calculator_pure` combo on the DYNAMIC-KEY read shape. The form inputs ARE the Store key, so each distinct parameter set is its own cache entry and `switchScreenStream` re-keys on every change.
 
 <details><summary>Used in the template — <code>feature/emi-calculator/src/commonMain/kotlin/kpt/feature/emicalculator/di/EmiCalculatorModule.kt:32</code></summary>
 
@@ -105,7 +105,7 @@ data class EmiState(
 ```
 The calculator's inputs.
 
-<details><summary>Used in the template — <code>feature/emi-calculator/src/commonMain/kotlin/kpt/feature/emicalculator/ui/EmiCalculatorScreen.kt:92</code></summary>
+<details><summary>Used in the template — <code>feature/emi-calculator/src/commonMain/kotlin/kpt/feature/emicalculator/ui/EmiCalculatorScreen.kt:93</code></summary>
 
 ```kotlin
 @Composable
@@ -124,7 +124,7 @@ sealed class EmiAction
 ```
 One action per input.
 
-<details><summary>Used in the template — <code>feature/emi-calculator/src/commonMain/kotlin/kpt/feature/emicalculator/ui/EmiCalculatorScreen.kt:80</code></summary>
+<details><summary>Used in the template — <code>feature/emi-calculator/src/commonMain/kotlin/kpt/feature/emicalculator/ui/EmiCalculatorScreen.kt:81</code></summary>
 
 ```kotlin
         emiState = emiState,
@@ -132,7 +132,7 @@ One action per input.
         onPrincipalChange = { viewModel.trySendAction(EmiAction.UpdatePrincipal(it)) },
         onRateChange = { viewModel.trySendAction(EmiAction.UpdateRate(it)) },
         onTenureChange = { viewModel.trySendAction(EmiAction.UpdateTenure(it)) },
-        onRetry = viewModel::onRetry,
+        onRetry = viewModel.emi::retry,
         modifier = modifier,
 ```
 
@@ -145,16 +145,16 @@ object TestTags
 ```
 Append-only test-tag registry for the emi-calculator feature. Consumed by Compose UI tests in `feature/emi-calculator/src/commonTest/`. APPEND-ONLY contract (RULE-KMP-COMPOSE-UITEST-001 CU-5).
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>

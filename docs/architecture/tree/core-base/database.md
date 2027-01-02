@@ -2,13 +2,13 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DATABASE.md`
-> **Measured:** 27 Kotlin files, 0 test files
+> **Measured:** 41 Kotlin files, 7 test files
 
 **Defines annotations:** `@DbConverters`, `@DbDao`, `@DbEntity`
 
 ## Principal types
 
-`AppDatabaseFactory`, `BookkeeperDao`, `BookkeeperEntity`, `ConflictDao`, `ConflictEntity`, `DatabaseNaming`, `DbConverters`, `DbDao`, `DbEntity`, `DraftDao`, `DraftEntity`, `FetchedAtDao`, `FetchedAtEntity`, `RawSqlConnection`
+`AppDatabaseFactory`, `BookkeeperDao`, `BookkeeperEntity`, `ConflictDao`, `ConflictEntity`, `DatabaseKeyProvider`, `DatabaseNaming`, `DbConverters`, `DbDao`, `DbEntity`, `DraftDao`, `DraftEntity`, `FetchedAtDao`, `FetchedAtEntity`  …and 1 more
 
 <!-- scaffold:end -->
 
@@ -16,16 +16,23 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/database sha=3f7a301c14e2a5bf3559fd128a6024ce1df27ce1 -->
+<!-- api-docs:begin module=core-base/database sha=8239f88b11e638504efa21e7215658a4059b79d7 -->
 ## API reference
 
-_Generated from `core-base/database` at tree `3f7a301c14e2` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/database` at tree `8239f88b11e6` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
 something a feature CALLS; re-declaring one of these in `core/**` is the duplicate-the-
 framework defect. A change here is a TEMPLATE change and flows upstream as a draft PR
 (RULE-TEMPLATE-MODULE-FIX-UPSTREAM-001), never a local fix.
+
+### `core-base/database/src/commonMain/kotlin/kpt/core/base/database/DatabaseKeyProvider.kt`
+
+```kotlin
+fun interface DatabaseKeyProvider
+```
+Supplies the 32-byte key the SQLCipher (Sealite) driver opens the database under (KMPPT-107). This is the SEAM, and it is OPT-IN.
 
 ### `core-base/database/src/commonMain/kotlin/kpt/core/base/database/DatabaseNaming.kt`
 
@@ -50,6 +57,20 @@ actual val platformModule: Module = platformDatabaseModule<AppDatabase>(appDatab
 class RawSqlConnection internal constructor(private val connection: PooledConnection)
 ```
 Raw SQL against a Room database from common code, for statements a DAO cannot declare: `ATTACH` / `DETACH`, `PRAGMA`, or SQL over a schema Room does not know (an attached file). Obtained from `withRawConnection`.
+
+<details><summary>Used in the template — <code>core/data/src/commonMain/kotlin/kpt/core/data/devtools/impl/RoomDatabaseMaintenance.kt:38</code></summary>
+
+```kotlin
+    }
+
+    private suspend fun RawSqlConnection.health(): DatabaseHealth = DatabaseHealth.from(
+        quickCheck = query("PRAGMA quick_check").map { row -> row["quick_check"] as? String },
+        pageCount = scalar("PRAGMA page_count", "page_count"),
+        pageSize = scalar("PRAGMA page_size", "page_size"),
+        userVersion = scalar("PRAGMA user_version", "user_version"),
+```
+
+</details>
 
 ```kotlin
 suspend fun <R> RoomDatabase.withRawConnection(block: suspend RawSqlConnection.() -> R): R =
@@ -320,5 +341,5 @@ Persistent record of the last successful network fetch for a Store, keyed by the
 
 ---
 
-_13 type(s), 26 function(s)/property(ies); 39 carry KDoc at source; 2 authored example(s); 11 live call site(s)._
+_13 type(s), 27 function(s)/property(ies); 40 carry KDoc at source; 2 authored example(s); 12 live call site(s)._
 <!-- api-docs:end -->

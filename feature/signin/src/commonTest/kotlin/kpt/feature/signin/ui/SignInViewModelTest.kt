@@ -12,6 +12,7 @@ package kpt.feature.signin.ui
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -20,6 +21,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.dataOrNull
 import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
 import kpt.core.data.serverconfig.SignInPrefill
@@ -302,8 +305,9 @@ class SignInViewModelTest {
     fun theServerRowNamesTheSavedTenantAndHost() = runTest(dispatcher) {
         val model = signInViewModel(FakeAuth(MutationResult.Applied(response(true), synced = true)))
         runCurrent()
-        assertTrue(model.stateFlow.value.instanceTenant.isNotBlank())
-        assertTrue(model.stateFlow.value.instanceHost.isNotBlank())
+        val config = model.server.state.first { it is ScreenState.Content }.dataOrNull
+        assertTrue(config?.tenant?.isNotBlank() == true)
+        assertTrue(config?.endPoint?.isNotBlank() == true)
     }
 
     /** D2a "Try as {role}": the published demo sign-in fills the form once, then is gone. */

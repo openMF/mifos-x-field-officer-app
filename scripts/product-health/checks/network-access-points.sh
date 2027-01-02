@@ -5,7 +5,7 @@
 # `app-profile/app.yaml#network.access_points` is the SoT. `./gradlew syncForkConfig` projects it onto
 # four committed Kotlin surfaces:
 #
-#   AppAccessPoints.kt        the registry list          (NAP-1 ids · NAP-2 fields)
+#   AppAccessPoints.kt        the registry list          (NAP-1 ids · NAP-2 fields, incl. TLS pins)
 #   AppUrlTypes.kt            the UrlType vocabulary     (NAP-3)
 #   di/GeneratedApiBindings.kt the Koin bindings         (NAP-4)
 #   AppAccessPoints.kt `supabase =`  each Supabase point's publishable key (NAP-5 spec · NAP-6 no committed key)
@@ -94,6 +94,7 @@ else
       "base"  => b[/baseUrl\s*=\s*"([^"]*)"/, 1],
       "host"  => b[/loggableHost\s*=\s*"([^"]*)"/, 1],
       "proxy" => b[/proxiedHost\s*=\s*"([^"]*)"/, 1],
+      "pins"  => (b[/pins\s*=\s*listOf\((.*?)\)/m, 1] || "").scan(/"([^"]*)"/).flatten,
     }
   end
   declared = points.map { |p| p["id"].to_s }
@@ -113,6 +114,8 @@ else
     want_proxy = p["proxied_host"].to_s.strip
     have_proxy = e["proxy"].to_s
     diffs << "proxiedHost #{have_proxy.inspect} != #{want_proxy.inspect}"       if have_proxy != want_proxy
+    want_pins = Array(p["pins"]).map { |x| x.to_s.strip }.uniq
+    diffs << "pins #{e['pins'].inspect} != #{want_pins.inspect}"                  if e["pins"] != want_pins
     fail = bad("❌ NAP-2 '#{p['id']}' stale in AppAccessPoints: #{diffs.join('; ')}\n     → run `./gradlew syncForkConfig`") if diffs.any?
   end
 end

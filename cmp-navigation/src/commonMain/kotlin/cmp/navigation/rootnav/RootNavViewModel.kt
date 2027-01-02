@@ -11,32 +11,37 @@ package cmp.navigation.rootnav
 
 import androidx.lifecycle.viewModelScope
 import cmp.navigation.rootnav.RootNavAction.Internal.UserStateUpdateReceive
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kpt.core.base.security.SecureVault
+import kpt.core.base.security.VaultState
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.user.UserDataRepository
 import kpt.core.model.user.AuthState
 import kpt.core.model.user.UserData
 
 /**
- * Decides which top-level destination the app opens on, from auth state and preferences.
+ * Decides which top-level destination the app opens on, from auth state, preferences and the vault.
  *
  * One place makes the call so the splash → onboarding → auth → lock → app order cannot be re-derived differently by
- * two screens.
+ * two screens. Whether the app is locked comes from [SecureVault.state] alone (KMPPT-106): a preference flag
+ * could say "unlocked" while the data key is not in memory, the vault cannot.
  */
 class RootNavViewModel(
     userDataRepository: UserDataRepository,
+    vault: SecureVault,
 ) : BaseViewModel<RootNavState, Unit, RootNavAction>(
     initialState = RootNavState.Splash,
 ) {
 
     init {
-        userDataRepository.userData.map { userData ->
+        combine(userDataRepository.userData, vault.state) { userData, vaultState ->
             UserStateUpdateReceive(
                 authState = AuthState.Authenticated("sample-token"),
                 userData = userData,
+                vaultState = vaultState,
             )
         }.onEach(::handleAction)
             .launchIn(viewModelScope)
@@ -57,13 +62,14 @@ class RootNavViewModel(
 
             !userData.isAuthenticated -> RootNavState.Auth
 
-            userData.passcode.isEmpty() -> RootNavState.UserLocked
+            // A passcode is set and has not been entered since launch or the last lock.
+            action.vaultState is VaultState.Locked -> RootNavState.UserLocked
 
-            userData.isUnlocked -> {
-                RootNavState.UserUnlocked(userData.activeUserId)
-            }
+            // Passcode lock is on but no passcode is set yet: the lock screen must set one first.
+            // Only when lock is on — a fresh install has neither, and must not be stopped here.
+            userData.isPasscodeEnabled && action.vaultState == VaultState.NoCredential -> RootNavState.UserLocked
 
-            else -> RootNavState.UserLocked
+            else -> RootNavState.UserUnlocked(userData.activeUserId)
         }
 
         mutableStateFlow.update { updatedRootNavState }
@@ -106,6 +112,8 @@ sealed class RootNavAction {
             val authState: AuthState,
             /** The new preferences. */
             val userData: UserData,
+            /** The vault at the same moment — whether a passcode is set and whether it has been entered. */
+            val vaultState: VaultState,
         ) : RootNavAction()
     }
 }

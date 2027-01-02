@@ -107,7 +107,7 @@ internal fun SavingsSummaryScreen(
     onMoreInfo: ((Int) -> Unit)? = null,
     viewModel: SavingsSummaryViewModel = koinViewModel(),
 ) {
-    val account by viewModel.account.collectAsStateWithLifecycle()
+    val account by viewModel.account.state.collectAsStateWithLifecycle(ScreenState.Loading)
     var detail by remember { mutableStateOf<SavingsTransactionRow?>(null) }
 
     EventsEffect(viewModel.eventFlow) { event ->

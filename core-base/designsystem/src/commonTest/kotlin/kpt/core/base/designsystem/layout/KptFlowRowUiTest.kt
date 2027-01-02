@@ -78,4 +78,20 @@ class KptFlowRowUiTest {
         onNodeWithTag("a").assertIsDisplayed()
         onNodeWithTag("b").assertIsDisplayed()
     }
+
+    @Test
+    fun rowSpacingSeparatesWrappedLines() = runComposeUiTest {
+        // Two 20dp items per line, 12dp between lines: the third item starts 32dp below the first.
+        setContent {
+            KptFlowRow(maxItemsInEachRow = 2, rowSpacing = 12.dp) {
+                Box(Modifier.size(20.dp).testTag("a"))
+                Box(Modifier.size(20.dp).testTag("b"))
+                Box(Modifier.size(20.dp).testTag("c"))
+            }
+        }
+        val first = onNodeWithTag("a").fetchSemanticsNode().positionInRoot.y
+        val third = onNodeWithTag("c").fetchSemanticsNode().positionInRoot.y
+        val expected = with(density) { 32.dp.toPx() }
+        kotlin.test.assertEquals(expected, third - first, absoluteTolerance = 1f)
+    }
 }

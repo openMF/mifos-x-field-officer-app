@@ -63,7 +63,7 @@ val NetworkModule = module {
     // Every declared endpoint's Koin binding, GENERATED from app-profile#network.access_points into
     // the sibling [GeneratedApiBindings] (same package — no import, so this file keeps its zero-demo
     // -imports property and stays blind-copyable on a template sync). It lives HERE rather than in the
-    // demo aggregator because it is derived from the FORK's SoT: `remove-demo.sh` deletes every
+    // demo aggregator because it is derived from the FORK's SoT: `remove-showcase.sh` deletes every
     // `**/demo/**` package, which used to take the generated file with it and turn every later
     // syncForkConfig into a silent no-op for a cleaned fork.
     includes(GeneratedApiBindings)

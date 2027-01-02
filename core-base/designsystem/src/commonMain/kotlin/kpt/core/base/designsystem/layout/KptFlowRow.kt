@@ -17,12 +17,17 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import kotlin.math.max
 
 /**
  * Row that wraps onto additional lines when content exceeds the available width.
+ *
+ * [rowSpacing] is the gap between wrapped lines; [horizontalArrangement] spaces the items within a
+ * line (a `spacedBy` there and the same value here gives the even chip grid a filter row wants).
  */
 @Composable
 fun KptFlowRow(
@@ -30,6 +35,7 @@ fun KptFlowRow(
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     maxItemsInEachRow: Int = Int.MAX_VALUE,
+    rowSpacing: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     Layout(
@@ -39,6 +45,7 @@ fun KptFlowRow(
         val sequences = mutableListOf<List<Placeable>>()
         val crossAxisSizes = mutableListOf<Int>()
         val crossAxisPositions = mutableListOf<Int>()
+        val rowGap = rowSpacing.roundToPx()
 
         var mainAxisSpace = 0
         var crossAxisSpace = 0
@@ -81,6 +88,9 @@ fun KptFlowRow(
             crossAxisSpace += currentCrossAxisSize
         }
 
+        // The gaps between wrapped lines are part of the measured height.
+        crossAxisSpace += rowGap * (sequences.size - 1).coerceAtLeast(0)
+
         val mainAxisLayoutSize = max(mainAxisSpace, constraints.minWidth)
         val crossAxisLayoutSize = max(crossAxisSpace, constraints.minHeight)
 
@@ -91,7 +101,7 @@ fun KptFlowRow(
         // identical twin, has always read the right list here.
         crossAxisSizes.fastForEach { size ->
             crossAxisPositions += crossAxisPosition
-            crossAxisPosition += size
+            crossAxisPosition += size + rowGap
         }
 
         layout(mainAxisLayoutSize, crossAxisLayoutSize) {

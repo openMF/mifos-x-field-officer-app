@@ -12,13 +12,10 @@ package kpt.feature.client.transfer
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientCommandRepository
 import kpt.core.data.office.OfficeRepository
@@ -61,8 +58,7 @@ internal class ClientTransferViewModel(
     private val stream = offices.officesStream(viewModelScope)
 
     /** Destination offices. A tenant-level catalog, shared across clients. */
-    val offices: StateFlow<ScreenState<List<Office>>> = stream.state
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val offices: ScreenDataStream<List<Office>> = stream
 
     override fun handleAction(action: ClientTransferAction) {
         when (action) {

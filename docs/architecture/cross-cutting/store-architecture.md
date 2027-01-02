@@ -89,7 +89,7 @@ Rules that hold at every step:
 - A feature module sees only `core/data` + `core/domain` — never `core/store` or `core/network`.
 - `cacheKey` comes from `AppCacheKeys` (`core/store`), never an inline string literal. (The demo
   showcase's own keys live in the fork-owned `DemoCacheKeys` under `core/store/**/demo/`, so
-  `remove-demo.sh` strips them without touching the template seam.) Static keys are
+  `remove-showcase.sh` strips them without touching the template seam.) Static keys are
   constants (`AppCacheKeys.MY_THINGS`); per-key streams use typed builders (`AppCacheKeys.myThing(id)`) so the
   format lives in one place and cannot drift or collide.
 
@@ -332,15 +332,61 @@ Every dependency is a lambda or interface, so it is testable without a fake Stor
 
 ---
 
+## Records-scoping (the OwnerStore)
+
+The logout purge (§6) is the baseline shared-device guard. On top of it, a store over an **owned
+record** — one whose Room entity carries an `officeId` column (clients, groups, centres, loans,
+savings …), i.e. the signed-in user's own book of business — is **partitioned per owner** and **fails
+closed**: an unresolved / signed-out user reads *nothing*, and a sign-out → sign-in on a shared device
+never observes the previous owner's cached rows (its cache lives in a different Store5 partition).
+Reference / catalogue data (products, offices, staff, templates, enums) is **not** owner-owned and
+stays Global.
+
+### The mechanism (template-owned, in `core-base/store/scope`)
+
+- `OwnerScope(ownerId: Long?)` — *whose* records (`null` = the unscoped principal: a genuine
+  office/admin user, never a fallback for "couldn't resolve").
+- `CurrentOwner` — the fork's single binding that resolves the session → `OwnerScope`, **fail-closed**
+  (no session → `Error`). This is the one place "whose records" is decided.
+- `OwnerScopedStore<T>` — wraps a `Store<OwnerScope, T>` and presents `Store<Unit, T>` (whole-set stores).
+- `OwnerKeyedStore<K, V>` — wraps a `Store<OwnerKey<K>, V>` and presents `Store<K, V>` (per-id detail
+  stores); the caller still passes the natural key, the owner is folded in beside it.
+
+### How to make a store owner-scoped — two shapes
+
+| Store shape | Declare | store-ksp |
+|---|---|---|
+| whole set `Store<Unit, List<T>>` | `@StoreProvider(scope = Owner)`, return the inner `Store<OwnerScope, List<T>>` | auto-wraps in `OwnerScopedStore`, no hand-wiring |
+| per-id detail `Store<Int, T>` / `Store<SomeKey, T>` | take a `CurrentOwner` param, wrap yourself in `OwnerKeyedStore(owner, byOwner = …)` keyed by `OwnerKey` | binds under `Store` via the provider's declared return type |
+
+The whole-set `scope = Owner` path requires `logout = true` and a `Store<OwnerScope, …>` return (both
+compiler-/processor-enforced). The SoT reader uses the owner as **defense-in-depth** (e.g.
+`dao.getClientsByOfficeId(id)` for a list, or `dao.getLoanById(key.key)` for a detail — the owner
+partitions the cache either way).
+
+### Policy, not plumbing
+
+The template owns the *mechanism*; the fork owns the *policy* — it binds exactly one `CurrentOwner`
+(what an owner id means — here `officeId`) in `ForkStoreModule`, and nothing else. **`G-OWNER-STORE-SCOPE`
+(RULE-STORE-OWNER-SCOPE-001)** keeps it honest: a new owned-record list store left Global fails CI
+unless it carries an inline `// owner-scope: global -- <reason>` waiver (OSC-1), and every generated
+owner-scoped binding must be a typed `single<Store<…>>` so Koin resolves it (OSC-2).
+
+---
+
 ## 7. Adding a store — checklist
 
 1. Pick the archetype (§2) → it determines the factory and `FetchPolicy`.
 2. Author `provide<Name>Store(...)` in `core/store`, returning `Store<Key, DomainModel>`. Map
    entity→domain inside `SourceOfTruth.reader`.
 3. Annotate the provider: `@StoreProvider(id = …)` plus a `@CacheKey` per stream. Both are generated.
-4. Bind it in `StoreModule` and add it to the logout-clear list.
-5. Consume it from a `core/data` repository via `asScreenStream` — never from a feature module.
-6. If it is writable, route mutations through `MutationGateway` (§4) — never a DAO write.
+4. **Owner-scoping** — if it stores an owned record (its entity has an `officeId` column), make it an
+   OwnerStore (see *Records-scoping* above): `scope = Owner` for a list, `OwnerKeyedStore` for a detail.
+   If it is genuinely global reference data, no action — but a Global *list* over an owned entity needs
+   an inline `// owner-scope: global -- <reason>` waiver or CI fails.
+5. Bind it in `StoreModule` and add it to the logout-clear list.
+6. Consume it from a `core/data` repository via `asScreenStream` — never from a feature module.
+7. If it is writable, route mutations through `MutationGateway` (§4) — never a DAO write.
 
 ---
 

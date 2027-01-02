@@ -63,7 +63,8 @@ internal class FakeUserDataRepository(
 
     override fun userDataStream(scope: CoroutineScope): ScreenDataStream<UserData> = unused()
     override val authToken: String? get() = unused()
-    override val passcode: String get() = unused()
+    override val hasPasscode: Boolean get() = unused()
+    override suspend fun verifyPasscode(candidate: String): Boolean = unused()
     override suspend fun setThemeBrand(themeBrand: ThemeBrand) = unused()
     override suspend fun setDarkThemeConfig(darkThemeConfig: DarkThemeConfig) = unused()
     override suspend fun setDynamicColorPreference(useDynamicColor: Boolean) = unused()

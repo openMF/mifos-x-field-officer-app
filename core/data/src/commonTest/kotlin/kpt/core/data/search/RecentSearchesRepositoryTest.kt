@@ -17,6 +17,7 @@ import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kpt.core.base.common.manager.DispatcherManager
+import kpt.core.data.testVault
 import kpt.core.data.search.impl.RecentSearchesRepositoryImpl
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
 import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
@@ -37,7 +38,7 @@ class RecentSearchesRepositoryTest {
     private val plain = MapSettings()
     private val preferences = MapSettings().let { secure ->
         ForkPreferencesRepositoryImpl(
-            UserPreferencesRepositoryImpl(plain, secure, dispatchers),
+            UserPreferencesRepositoryImpl(plain, secure, dispatchers, testVault(secure)),
             plain,
             secure,
             dispatchers,

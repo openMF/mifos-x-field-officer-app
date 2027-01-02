@@ -85,7 +85,7 @@ internal fun ClientListScreen(
 ) {
     // TWO flows: `screenState` is the stream (collected WhileSubscribed, so it stops when the
     // Clients tab is not on display); `stateFlow` is the filter state the chips read.
-    val rows by viewModel.screenState.collectAsStateWithLifecycle()
+    val rows by viewModel.screenState.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val ui by viewModel.stateFlow.collectAsStateWithLifecycle()
     val online by viewModel.isOnline.collectAsStateWithLifecycle()
 

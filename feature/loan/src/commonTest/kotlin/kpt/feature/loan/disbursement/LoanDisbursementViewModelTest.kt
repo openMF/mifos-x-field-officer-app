@@ -99,9 +99,10 @@ class LoanDisbursementViewModelTest {
     fun theTemplateCarriesFineractsExpectedAmountAndTheTenantsPaymentTypes() = runTest(dispatcher) {
         val vm = viewModel()
 
-        vm.template.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val template = assertIs<ScreenState.Content<LoanDisbursementTemplate>>(awaitItem()).data
+        vm.template.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val template = assertIs<ScreenState.Content<LoanDisbursementTemplate>>(item).data
             assertEquals(10_000.0, template.netDisbursalAmount)
             assertEquals(listOf(1, 4), template.paymentTypes.map { it.id })
             assertEquals("INR", template.currencyCode)
@@ -127,9 +128,10 @@ class LoanDisbursementViewModelTest {
         )
         val vm = viewModel()
 
-        vm.template.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val types = assertIs<ScreenState.Content<LoanDisbursementTemplate>>(awaitItem())
+        vm.template.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val types = assertIs<ScreenState.Content<LoanDisbursementTemplate>>(item)
                 .data.paymentTypes
             assertEquals(listOf(4), types.map { it.id })
             cancelAndIgnoreRemainingEvents()

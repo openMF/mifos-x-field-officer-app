@@ -593,7 +593,7 @@ The template uses **two separate settings stores**:
 | Store | Qualifier | Backend | Use For |
 |-------|-----------|---------|---------|
 | Plain | `named("plain")` | Standard SharedPreferences / Properties file | UI preferences (theme, language, layout) |
-| Secure | `named("secure")` | EncryptedSharedPreferences (Android), Keychain (iOS), DPAPI (Desktop) | Credentials, tokens, PII |
+| Secure | `named("secure")` | FieldEncryptor-encrypted SharedPreferences (Android), Keychain (iOS), AES-GCM file (Desktop) | Credentials, tokens, PII |
 
 ### 8.2 Module Dependencies
 
@@ -705,7 +705,7 @@ class UserPreferencesRepositoryImpl(...) {
 
 | Platform | Backend | Hardware-Backed? |
 |----------|---------|:----------------:|
-| Android | `EncryptedSharedPreferences` (AES-256-GCM via AndroidKeyStore) | Yes |
+| Android | Plain SharedPreferences, values AES-256-GCM via `FieldEncryptor` (AndroidKeyStore key) | Yes |
 | iOS | `KeychainSettings` (Keychain Services, service: `"${app_id}.secure"` — from `app-profile`) | Yes |
 | Desktop | `PropertiesSettings` (file-based, upgrade to OS Keychain planned) | No |
 | JS/WasmJS | In-memory (upgrade to IndexedDB CryptoKey planned) | No |
@@ -1029,7 +1029,7 @@ fun verifyTypeConverterEncryption() {
 | **DB Path** | `Context.getDatabasePath()` | `%APPDATA%` / `~/Library` / `~/.local/share` | `NSDocumentDirectory` | OPFS | OPFS |
 | **Field Encryption** | AES-256-GCM (Cipher) | AES-256-GCM (BouncyCastle) | AES-256-CBC (CCCrypt) | Stub (no-op) | Stub (no-op) |
 | **Key Storage** | Android Keystore (HW) | BouncyCastle (SW) | Keychain Services (HW) | N/A | N/A |
-| **Secure Settings** | EncryptedSharedPreferences | PropertiesSettings (file) | KeychainSettings | In-memory | In-memory |
+| **Secure Settings** | FieldEncryptor-encrypted SharedPreferences | PropertiesSettings (file) | KeychainSettings | WebCrypto | WebCrypto |
 | **Biometric Auth** | BiometricPrompt | Stub | LocalAuthentication | Stub | Stub |
 | **Tamper Detection** | Play Integrity API | Stub | Jailbreak heuristics | N/A | N/A |
 | **Coroutine Dispatcher** | `Dispatchers.IO` | `Dispatchers.IO` | `Dispatchers.Default` | `Dispatchers.Default` | `Dispatchers.Default` |

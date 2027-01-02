@@ -26,3 +26,4 @@ docs/architecture/tree/feature/report.md	queued upstream: per-fork feature guide
 docs/architecture/tree/feature/savings.md	queued upstream: per-fork feature guides are generated from the fork's own feature modules; the contract owns docs/architecture/tree/feature/** as template, so --mirror deletes them
 docs/architecture/tree/feature/searchrecord.md	queued upstream: per-fork feature guides are generated from the fork's own feature modules; the contract owns docs/architecture/tree/feature/** as template, so --mirror deletes them
 docs/architecture/tree/feature/signin.md	queued upstream: per-fork feature guides are generated from the fork's own feature modules; the contract owns docs/architecture/tree/feature/** as template, so --mirror deletes them
+scripts/docs/_deferred.sh	queued upstream: fork-owned docs-deferral helper (reads app-profile/docs-check-deferred.tsv per #355/KMPPT-141); sourced by scripts/docs/refresh.sh

@@ -14,10 +14,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core/firebase sha=7b52cc099d92fdb35620670797b391953385cab5 -->
+<!-- api-docs:begin module=core/firebase sha=33633bbef9f5cac7e978a733e9638dcec9e850a9 -->
 ## API reference
 
-_Generated from `core/firebase` at tree `7b52cc099d92` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core/firebase` at tree `33633bbef9f5` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 ### `core/firebase/src/commonMain/kotlin/kpt/core/firebase/config/analytics/KptAnalyticsEvents.kt`

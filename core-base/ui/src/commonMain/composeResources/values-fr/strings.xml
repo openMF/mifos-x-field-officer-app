@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Mis à jour %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Mis à jour %1$s · actualisation…</string>
     <string name="dashboard_freshness_loading">Chargement…</string>
+    <string name="draft_unsaved">Vous avez un brouillon non enregistré</string>
+    <string name="draft_pending">Vous avez un brouillon enregistré. Il sera envoyé dès que vous serez de nouveau en ligne.</string>
+    <string name="draft_failed">Vous avez un brouillon enregistré que le serveur n'a pas accepté.</string>
+    <string name="draft_resume">Reprendre</string>
+    <string name="draft_discard">Ignorer</string>
+    <string name="draft_save">Enregistrer comme brouillon</string>
+    <string name="draft_saved_offline">Pas de connexion. Enregistré comme brouillon : il sera envoyé dès que vous serez de nouveau en ligne. Vous le trouverez dans Réglages › Sync et brouillons.</string>
+    <string name="draft_saved">Enregistré comme brouillon. Vous le trouverez dans Réglages › Sync et brouillons.</string>
 </resources>

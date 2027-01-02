@@ -119,25 +119,27 @@ fun RevealSwipe(
         }
     }
 
-    val backgroundStartClick = remember(coroutineScope, state, onBackgroundStartClick) {
+    // Typed () -> Unit so the clickable callbacks below don't coerce the callback's Boolean "handled"
+    // result to Unit at the call site; the result is irrelevant to a background-tap, so it is dropped here.
+    val backgroundStartClick: () -> Unit = remember(coroutineScope, state, onBackgroundStartClick) {
         {
             if (closeOnBackgroundClick) {
                 coroutineScope.launch {
                     state.reset()
                 }
             }
-            onBackgroundStartClick()
+            onBackgroundStartClick().let { } // the "handled" flag is irrelevant to a background tap
         }
     }
 
-    val backgroundEndClick = remember(coroutineScope, state, onBackgroundEndClick) {
+    val backgroundEndClick: () -> Unit = remember(coroutineScope, state, onBackgroundEndClick) {
         {
             if (closeOnBackgroundClick) {
                 coroutineScope.launch {
                     state.reset()
                 }
             }
-            onBackgroundEndClick()
+            onBackgroundEndClick().let { } // the "handled" flag is irrelevant to a background tap
         }
     }
 

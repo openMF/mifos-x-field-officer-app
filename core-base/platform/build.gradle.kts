@@ -29,11 +29,11 @@ kotlin {
             implementation(libs.cmp.intent.launcher)
             implementation(libs.cmp.open.url)
             implementation(libs.cmp.inapp.update)
-            // Review, app-intents, bubble and PDF. Each resolves the target itself, so none needs an
+            // Review, app-intents and PDF. Each resolves the target itself, so none needs an
             // expect/actual here. All but review are bound in platformModule as the toolkit's own
             // types rather than behind a template wrapper — see the note there.
             // `api`, not `implementation`: these types appear in this module's PUBLIC signatures —
-            // LocalBubbleManager / LocalPdfManager / LocalAppIntentsManager are typed with them, and
+            // LocalPdfManager / LocalAppIntentsManager are typed with them, and
             // AppReviewManager.capabilities returns AppReviewCapabilities. Declared `implementation`
             // they compile here but a consumer reading `LocalPdfManager.current` cannot name the
             // type it gets back.
@@ -41,9 +41,13 @@ kotlin {
             // and a boot receiver (the clipboard monitor) into every app that depends on it, which
             // Google Play then asks every store release to declare. A fork that wants it adds
             // `libs.cmp.clipboard` and `clipboardModule()` in its own module.
+            // cmp-bubble is NOT here either (removed 2026-12-25): its manifest merges
+            // `SYSTEM_ALERT_WINDOW` (draw-over-other-apps) into every app, a permission Play reviews
+            // and users see — and nothing in the template or any fork rendered a bubble. A fork that
+            // wants overlays adds `io.github.mobilebytelabs:cmp-bubble` + `includes(bubbleModule())`
+            // in its own module and justifies the permission in its store listing.
             api(libs.cmp.app.review)
             api(libs.cmp.app.intents)
-            api(libs.cmp.bubble)
             api(libs.cmp.pdf.generator)
             // Bound (not rendered) here: toastModule binds ONE ToastHostState and exposes the same
             // instance as ToastDispatcher, so a ViewModel injecting the dispatcher and the

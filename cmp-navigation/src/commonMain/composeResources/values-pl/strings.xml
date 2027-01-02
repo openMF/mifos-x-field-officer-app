@@ -29,6 +29,35 @@
     <string name="error_category_ratelimit">Zbyt wiele żądań. Poczekaj i spróbuj ponownie.</string>
     <string name="error_category_server">Nasze serwery mają chwilowy problem. Spróbuj za chwilę.</string>
     <string name="error_category_generic">Coś poszło nie tak</string>
+
+    <!-- App lock (KMPPT-106) -->
+    <string name="applock_enter_title">Wpisz kod dostępu</string>
+    <string name="applock_create_title">Utwórz kod dostępu</string>
+    <string name="applock_confirm_title">Wpisz kod ponownie</string>
+    <string name="applock_digits_hint">Od 4 do 8 cyfr</string>
+    <string name="applock_unlock">Odblokuj</string>
+    <string name="applock_continue">Dalej</string>
+    <string name="applock_use_biometric">Użyj biometrii</string>
+    <string name="applock_biometric_reason">Odblokuj aplikację</string>
+    <string name="applock_wrong">Błędny kod. Pozostało prób przed usunięciem danych lokalnych: %1$d.</string>
+    <string name="applock_locked_out">Zbyt wiele prób. Spróbuj ponownie za %1$d s.</string>
+    <string name="applock_mismatch">Kody nie są zgodne. Spróbuj ponownie.</string>
+    <string name="applock_too_short">Użyj co najmniej 4 cyfr.</string>
+    <string name="applock_biometric_changed">Biometria na tym urządzeniu się zmieniła. Wpisz kod dostępu.</string>
+    <string name="applock_forgot">Nie pamiętasz kodu?</string>
+    <string name="applock_forgot_title">Usunąć dane lokalne?</string>
+    <string name="applock_forgot_message">Spowoduje to usunięcie wszystkiego, co jest zapisane na tym urządzeniu. Następnie ustawisz nowy kod.</string>
+    <string name="applock_erase">Usuń</string>
+    <string name="applock_cancel">Anuluj</string>
+    <string name="applock_wiped">Dane lokalne zostały usunięte. Zamknij aplikację i otwórz ją ponownie.</string>
+    <string name="applock_wipe_incomplete">Nie udało się usunąć części danych lokalnych. Zamknij aplikację i otwórz ją ponownie.</string>
+    <string name="applock_settings_title">Blokada aplikacji</string>
+    <string name="applock_settings_passcode">Blokuj kodem dostępu</string>
+    <string name="applock_settings_passcode_description">Pytaj o kod przy otwieraniu aplikacji i po okresie bezczynności.</string>
+    <string name="applock_settings_biometric">Odblokuj biometrią</string>
+    <string name="applock_settings_biometric_description">Odcisk palca lub twarz. Wyłącza się, gdy biometria na tym urządzeniu się zmieni.</string>
+    <string name="applock_settings_biometric_reason">Włącz odblokowanie biometryczne</string>
+    <string name="applock_back">Wstecz</string>
     <string name="shell_status_offline">Offline</string>
     <string name="shell_status_online">Online</string>
 </resources>

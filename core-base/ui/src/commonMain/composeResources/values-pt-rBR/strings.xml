@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Atualizado %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Atualizado %1$s · atualizando…</string>
     <string name="dashboard_freshness_loading">Carregando…</string>
+    <string name="draft_unsaved">Você tem um rascunho não salvo</string>
+    <string name="draft_pending">Você tem um rascunho salvo. Ele será enviado quando você voltar a ficar online.</string>
+    <string name="draft_failed">Você tem um rascunho salvo que o servidor não aceitou.</string>
+    <string name="draft_resume">Retomar</string>
+    <string name="draft_discard">Descartar</string>
+    <string name="draft_save">Salvar como rascunho</string>
+    <string name="draft_saved_offline">Sem conexão. Salvo como rascunho: será enviado quando você voltar a ficar online. Você o encontra em Configurações › Sincronização e rascunhos.</string>
+    <string name="draft_saved">Salvo como rascunho. Você o encontra em Configurações › Sincronização e rascunhos.</string>
 </resources>

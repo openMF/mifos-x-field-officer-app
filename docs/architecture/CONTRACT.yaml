@@ -85,7 +85,17 @@ codegen_contracts:
       and the purge, so they cannot disagree; `logout = false` only for a MutableStore, which
       Store5 5.1 cannot register. Provider parameters resolve by type; one annotated
       @FromQualifier("<name>") resolves by name — e.g. the self-service binding of an API served by
-      several access points.
+      several access points. `scope` (StoreScope, default Global) is the records-scoping facet for a
+      WHOLE-SET owned-record store: `scope = Owner` makes store-ksp bind the provider behind
+      `OwnerScopedStore(owner = get(), byOwner = <provider>())` (owner injected from the fork's
+      CurrentOwner, fail-closed per signed-in owner), so the store is partitioned out-of-box with no
+      hand-wiring; such a provider must return `Store<OwnerScope, T>` and declare `logout = true`
+      (both compiler- / processor-enforced). A PER-ID owned-record detail store is not facet-driven:
+      the provider takes a CurrentOwner param and wraps its inner store in `OwnerKeyedStore(owner, …)`
+      keyed by `OwnerKey`, returning `Store<K, V>` (Koin binds it under Store via the declared return
+      type). The scope primitives (OwnerScope, OwnerKey, CurrentOwner, OwnerScopedStore,
+      OwnerKeyedStore) live in core-base/store/scope. Enforced by G-OWNER-STORE-SCOPE
+      (RULE-STORE-OWNER-SCOPE-001); full pattern in cross-cutting/store-architecture.md §Records-scoping.
 
   - annotation: CacheKey
     defined_in: core-base/store
@@ -154,6 +164,10 @@ codegen_contracts:
       RepositoryModule carries ZERO domain imports by design — that is what lets a template sync
       blind-copy it, and lets a stripped fork generate fewer bindings because deleting a package
       takes its annotations with it. A hand-written single<XRepository> breaks both.
+      `alsoBinds = [T::class, …]` (optional) emits Koin `.binds(arrayOf(T::class))` so the SAME single is
+      also resolvable under each secondary type for `getAll<T>()` group discovery — a repository joins the
+      data-sync group with `alsoBinds = [Syncable::class]` (DataSyncWorker discovers every Syncable at
+      runtime), no worker edit and no central list. Dropping the package drops its secondary bind too.
 
   - annotation: DataProvider
     defined_in: core-base/data

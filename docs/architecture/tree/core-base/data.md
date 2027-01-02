@@ -2,13 +2,13 @@
 
 > **Layer:** core-base — framework-shared; generators CONSUME, never write
 > **Corpus surface:** `CORE_BASE_DATA.md`
-> **Measured:** 9 Kotlin files, 0 test files
+> **Measured:** 8 Kotlin files, 0 test files
 
 **Defines annotations:** `@DataProvider`, `@FromQualifier`, `@FromStore`, `@RepositoryBinding`
 
 ## Principal types
 
-`DataProvider`, `FromQualifier`, `FromStore`, `NetworkChange`, `NetworkMonitorContract`, `NetworkMonitorImpl`, `RepositoryBinding`, `SyncManager`, `Syncable`, `Synchronizer`, `TimeZoneMonitor`, `TimeZoneMonitorImpl`
+`DataProvider`, `FromQualifier`, `FromStore`, `NetworkChange`, `NetworkMonitorContract`, `NetworkMonitorImpl`, `RepositoryBinding`, `Syncable`, `Synchronizer`, `TimeZoneMonitor`, `TimeZoneMonitorImpl`
 
 <!-- scaffold:end -->
 
@@ -16,10 +16,10 @@
 
 _Authored prose below this marker is preserved by the scaffolder._
 
-<!-- api-docs:begin module=core-base/data sha=e6a4950697ff0dc578f5cffeb8d5c39da62a73ec -->
+<!-- api-docs:begin module=core-base/data sha=c840f1226b7961c34708c1ee3865c94db231198f -->
 ## API reference
 
-_Generated from `core-base/data` at tree `e6a4950697ff` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `core-base/data` at tree `c840f1226b79` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **framework-shared and read-only to generators** (D9). Everything below is
@@ -30,7 +30,7 @@ framework defect. A change here is a TEMPLATE change and flows upstream as a dra
 ### `core-base/data/src/commonMain/kotlin/kpt/core/base/data/annotation/RepositoryBinding.kt`
 
 ```kotlin
-annotation class RepositoryBinding(val binds: KClass<*>)
+annotation class RepositoryBinding(val binds: KClass<*>, val alsoBinds: Array<KClass<*>> = [])
 ```
 Marks a repository implementation so its Koin binding is DERIVED, not hand-written.
 
@@ -43,6 +43,8 @@ internal class LoanRepositoryImpl(
     @FromStore("loansMutable") private val loansWriteStore: MutableStore<String, Loan>,
     private val loanDao: LoanDao,
 ) : LoanRepository
+@RepositoryBinding(binds = CurrencyRepository::class, alsoBinds = [Syncable::class])
+internal class CurrencyRepositoryImpl(…) : CurrencyRepository   // : Syncable via CurrencyRepository
 ```
 
 </details>
@@ -173,16 +175,6 @@ Framework contract for `NetworkMonitor` implementations. The bundled `cmp-networ
 - `const val DEFAULT_DEBOUNCE_MS: Long = 300L` — Default reconnect-debounce window — sensible balance for most apps.
 - `const val MAX_DEBOUNCE_MS: Long = 5_000L` — Upper bound — beyond this, the user perceives the app as unresponsive to network changes.
 
-### `core-base/data/src/commonMain/kotlin/kpt/core/base/data/infra/SyncManager.kt`
-
-```kotlin
-interface SyncManager
-```
-Observer surface for the in-flight sync state. NiA-port. Single binary signal — `isSyncing` — collected by composables that want to surface "Refreshing…" indicators globally (typically the top app bar, the home dashboard hero, etc.).
-
-- `val isSyncing: Flow<Boolean>` — Whether a sync is in flight — drives the refreshing affordance without each screen tracking it.
-- `fun requestSync()` — Requests a sync. Advisory: the manager may coalesce it with one already running.
-
 ### `core-base/data/src/commonMain/kotlin/kpt/core/base/data/infra/Synchronizer.kt`
 
 ```kotlin
@@ -236,6 +228,20 @@ interface Syncable
 ```
 Adopter contract. A `Syncable` knows how to bring its slice of local state up to date with the network. At v1 the contract is intentionally minimal (no payload arg) — the worker enqueues all-pinned-keys per adopter at fixed defaults.
 
+<details><summary>Used in the template — <code>core/sync/src/commonMain/kotlin/kpt/core/sync/infra/DataSyncWorker.kt:72</code></summary>
+
+```kotlin
+    override suspend fun doWork(): WorkResult {
+        workingVersions = persister.read()
+        val syncables = KoinPlatform.getKoin().getAll<Syncable>()
+        val ok = runCatching {
+            coroutineScope {
+                syncables.map { syncable -> async { syncable.syncWith(this@DataSyncWorker) } }
+                    .awaitAll().all { it }
+```
+
+</details>
+
 - `suspend fun syncWith(synchronizer: Synchronizer): Boolean` — Syncs this entity using `synchronizer`. Returns false if the sync could not complete, so the caller leaves the stored version untouched and retries.
 
 ```kotlin
@@ -277,5 +283,5 @@ Singleton NetworkMonitor backed by cmp-network-monitor. Auto-initializes on firs
 
 ---
 
-_12 type(s), 15 function(s)/property(ies); 27 carry KDoc at source; 2 authored example(s); 9 live call site(s)._
+_11 type(s), 13 function(s)/property(ies); 24 carry KDoc at source; 2 authored example(s); 10 live call site(s)._
 <!-- api-docs:end -->

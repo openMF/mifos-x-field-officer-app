@@ -23,10 +23,10 @@ ViewModels: `ConflictViewModel`, `FirstRunViewModel`, `OfflineSyncViewModel`, `S
 
 _Authored below this marker; regeneration never touches it._
 
-<!-- api-docs:begin module=feature/offlinesync sha=da9b8c047da0fb53abe26ba98409994f85944a4b -->
+<!-- api-docs:begin module=feature/offlinesync sha=5d51407b9dad88704d179d9ddb8531e6e48eb2d3 -->
 ## API reference
 
-_Generated from `feature/offlinesync` at tree `da9b8c047da0` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/offlinesync` at tree `5d51407b9dad` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published

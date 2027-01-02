@@ -12,15 +12,13 @@ package kpt.feature.home.search
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kpt.core.base.store.error.ErrorCategory
 import kpt.core.base.store.error.categorize
-import kpt.core.base.store.freshness.FreshnessSignal
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.switchScreenStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.access.AccessControl
 import kpt.core.data.recent.RecentRecordsRepository
@@ -59,8 +57,21 @@ class SearchViewModel(
     /** The search to run; null shows the recents. Each new value cancels the one before. */
     private val request = MutableStateFlow<Request?>(null)
 
-    /** The stream of the search on screen, for Retry. */
-    private var current: ScreenDataStream<List<SearchHit>>? = null
+    /**
+     * The results for the current [request] — one stream per query from the `globalSearch` store
+     * (NETWORK_WITH_CACHE); a newer query abandons the older (switchScreenStream). The screen collects
+     * this and resolves it WITH the freshness error (via [resolveSearch]) into the rows + server state
+     * it shows. Exposed rather than copied into the ViewModel's state (vm-stream-idiom).
+     */
+    val results: ScreenDataStream<List<SearchHit>> =
+        request
+            .transformLatest { r ->
+                // A non-immediate request waits out the debounce; a newer keystroke cancels it here.
+                if (r != null && !r.immediate) delay(SEARCH_DEBOUNCE_MS)
+                update { copy(searched = r?.query) }
+                emit(r?.let { GlobalSearchKey(it.query, it.types) })
+            }
+            .switchScreenStream { key -> key?.let { search.searchStream(it, viewModelScope) } }
 
     init {
         viewModelScope.launch {
@@ -70,13 +81,6 @@ class SearchViewModel(
         }
         viewModelScope.launch { recentSearches.recent(scope.id).collect { update { copy(recentSearches = it) } } }
         viewModelScope.launch { recentRecords.recent.collect { update { copy(recentlyOpened = it.take(KEEP)) } } }
-        viewModelScope.launch {
-            request.collectLatest { r ->
-                if (r == null) return@collectLatest
-                if (!r.immediate) delay(SEARCH_DEBOUNCE_MS)
-                run(r)
-            }
-        }
     }
 
     override fun handleAction(action: SearchAction) {
@@ -100,7 +104,7 @@ class SearchViewModel(
             is SearchAction.SelectChip -> selectChip(action.type)
             is SearchAction.SeeAll -> selectChip(action.type)
             SearchAction.SearchAllTypes -> selectChip(null)
-            SearchAction.Retry -> current?.retry()
+            SearchAction.Retry -> results.retry()
             is SearchAction.RunRecent -> {
                 update { copy(query = action.query) }
                 search(immediate = true)
@@ -132,19 +136,13 @@ class SearchViewModel(
         request.value = Request(query, types, immediate)
     }
 
-    private suspend fun run(r: Request) {
-        update { copy(searched = r.query, hits = null, serverState = ServerState.Waiting) }
-        val stream = search.searchStream(GlobalSearchKey(r.query, r.types), viewModelScope)
-        current = stream
-        // A failed fetch with rows on screen is not on the Content — DecisionEngine keeps network state off it and
-        // reports it on the sibling freshness flow (device-found 2026-12-09: no offline line in airplane mode).
-        combine(stream.state, stream.freshness.onStart { emit(FreshnessSignal.initial()) }) { found, signal ->
-            found to signal.lastError
-        }.collect { (found, error) -> update { resolve(found, error) } }
-    }
-
-    /** The stream's state as the screen's: rows so far, and where the server's answer stands. */
-    private fun SearchState.resolve(found: ScreenState<List<SearchHit>>, error: Throwable?): SearchState =
+    /**
+     * The stream's state as the screen's: rows so far, and where the server's answer stands. Called by
+     * the screen with the collected [results] state + freshness error — a failed fetch with rows on
+     * screen is not on the Content (DecisionEngine keeps network state off it and reports it on the
+     * sibling freshness flow; device-found 2026-12-09: no offline line in airplane mode).
+     */
+    internal fun SearchState.resolve(found: ScreenState<List<SearchHit>>, error: Throwable?): SearchState =
         when (found) {
             is ScreenState.Content -> copy(
                 hits = found.data,
@@ -160,6 +158,23 @@ class SearchViewModel(
             is ScreenState.Error -> copy(hits = hits.orEmpty(), serverState = found.error.serverState())
             ScreenState.Unauthenticated -> copy(hits = hits.orEmpty(), serverState = ServerState.Failed)
         }
+
+    /**
+     * Folds an exposed [results] emission onto the previously rendered state, so a failure — offline, a
+     * server error, or a bare NoNetwork — keeps the rows already on screen. This is the preservation the
+     * old ViewModel got for free by accumulating the stream into its state; done screen-side here because
+     * the stream is exposed, not copied in (vm-stream-idiom). A new search (the searched query changed)
+     * starts with no rows.
+     */
+    internal fun foldResults(
+        prior: SearchState,
+        base: SearchState,
+        found: ScreenState<List<SearchHit>>,
+        error: Throwable?,
+    ): SearchState {
+        val carried = if (prior.searched == base.searched) prior.hits else null
+        return base.copy(hits = carried, serverState = prior.serverState).resolve(found, error)
+    }
 
     /** Saves [query] to Recent searches — when a result is opened or the Search key pressed. */
     private fun remember(query: String) {

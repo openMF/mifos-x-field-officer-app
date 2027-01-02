@@ -23,6 +23,7 @@ import kpt.core.base.network.HeaderSpec
 import kpt.core.base.network.NetworkConfigRepository
 import kpt.core.base.store.infra.StoreCacheManager
 import kpt.core.base.store.mutation.MutationResult
+import kpt.core.data.testVault
 import kpt.core.data.auth.impl.AuthCommandRepositoryImpl
 import kpt.core.data.infra.testMutationGateway
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
@@ -59,7 +60,7 @@ class AuthCommandRepositoryTest {
         val plain = MapSettings()
         val secure = MapSettings()
         ForkPreferencesRepositoryImpl(
-            delegate = UserPreferencesRepositoryImpl(plain, secure, dispatchers),
+            delegate = UserPreferencesRepositoryImpl(plain, secure, dispatchers, testVault(secure)),
             plainSettings = plain,
             secureSettings = secure,
             dispatcher = dispatchers,

@@ -12,4 +12,12 @@
     <string name="dashboard_freshness_updated">Aggiornato %1$s</string>
     <string name="dashboard_freshness_updated_refreshing">Aggiornato %1$s · aggiornamento…</string>
     <string name="dashboard_freshness_loading">Caricamento…</string>
+    <string name="draft_unsaved">Hai una bozza non salvata</string>
+    <string name="draft_pending">Hai una bozza salvata. Verrà inviata quando torni online.</string>
+    <string name="draft_failed">Hai una bozza salvata che il server non ha accettato.</string>
+    <string name="draft_resume">Riprendi</string>
+    <string name="draft_discard">Scarta</string>
+    <string name="draft_save">Salva come bozza</string>
+    <string name="draft_saved_offline">Nessuna connessione. Salvata come bozza: verrà inviata quando torni online. La trovi in Impostazioni › Sincronizzazione e bozze.</string>
+    <string name="draft_saved">Salvata come bozza. La trovi in Impostazioni › Sincronizzazione e bozze.</string>
 </resources>

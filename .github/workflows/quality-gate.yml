@@ -28,7 +28,7 @@ jobs:
       # Pure bash + grep + find — no Java/Gradle. Fails on any demo⇄framework
       # separation drift so `scripts/white-label/customize.sh --clean` stays a safe, source-valid removal.
       - name: Verify demo⇄framework separation convention
-        run: bash scripts/verify-demo-convention.sh
+        run: bash scripts/verify-showcase-convention.sh
       # Product health — reads gradle/fork.properties (the project-level single source of truth) and
       # runs every scripts/product-health/checks/*.sh: fork-identity (FAILs a fork still on the template's
       # openMF/Mifos signing+org identity — Apple 90288) + appid-consistency (FAILs if fork.properties
@@ -117,6 +117,50 @@ jobs:
       # THIRD_PARTY_LICENSES.md must match the dependency graph (docs/architecture/cross-cutting/third-party-licences.md).
       - run: ./gradlew checkThirdPartyLicenses
 
+  # Everything syncForkConfig derives from app-profile is COMMITTED (Kotlin config, the version
+  # catalog, Config.xcconfig, the web relay allowlist, the legal documents and store privacy answers,
+  # deployment/ copies). Committed derived files go stale silently: an app.yaml edit without a sync
+  # builds and ships the OLD values (2026-12-08: four app.yaml edits left six such files stale and no
+  # check noticed). The pre-commit hook re-derives on commit; this job catches anything that skipped it.
+  derived-files:
+    name: Derived files match app-profile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: zulu, java-version: '17' }
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b  # v1.321.0 — honours .ruby-version
+        with:
+          bundler-cache: false
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew syncForkConfig
+      - name: Fail on any derived file that was not regenerated
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "::error::Files derived from app-profile are stale. Run ./gradlew syncForkConfig and commit the result (the pre-commit hook does this when app-profile/ is staged)."
+            git status --short --untracked-files=no
+            git --no-pager diff --stat
+            git --no-pager diff | head -200
+            exit 1
+          fi
+          echo "✅ every derived file matches app-profile"
+
+  # Every Kotlin compiler warning is an error here. The opt-in property warningsAsErrors
+  # (build-logic KotlinMultiplatform.kt + KotlinAndroid.kt, default OFF for local builds) is
+  # passed true so a w:-level diagnostic — a deprecation, an unused must-use return, a missing
+  # opt-in — fails the gate instead of scrolling past. Compiles every ubuntu-runnable KMP target;
+  # commonMain (shared with iOS) is covered by the desktop compile, and iOS/native diagnostics
+  # surface through the same convention flag on the macOS pr-check build.
+  warnings-as-errors:
+    name: Warnings as Errors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: zulu, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew compileKotlinDesktop compileKotlinJs compileKotlinWasmJs compileAndroidMain -PwarningsAsErrors=true
+
   coverage:
     name: Kover Coverage
     runs-on: ubuntu-latest
@@ -130,3 +174,39 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: kover-report, path: '**/build/reports/kover/**' }
+
+  # Device-free @Preview render tier: renders every commonMain @Preview on desktopTest (JVM, no
+  # emulator) and compares it against the committed golden under src/desktopTest/resources/screenshots.
+  # Previously NOTHING ran verifyRoborazziDesktop, so a golden that drifted could never fail and the
+  # goldens rotted silently (KMPPT-98). Compose Desktop renders via Skiko: layout + content match across
+  # OSes, but sub-pixel glyph positioning does NOT (every golden differs macOS↔Linux). So the committed
+  # goldens are recorded on THIS Linux image (the "Record Screenshot Goldens" workflow), making the
+  # compare same-renderer (~0 diff); each *PreviewScreenshotTest keeps a tight 0.5% changeThreshold for
+  # runner jitter. A screen whose rendering actually changed without its golden being re-recorded fails
+  # here — which is the point. derive.rb runs first so brand-header previews render the app-profile name.
+  #
+  # derive.rb is REQUIRED before the render: previews that show the app's brand header (e.g. AppLock)
+  # read BuildKonfig.APP_DISPLAY_NAME ← gradle/fork.properties#app.display.name. fork.properties is
+  # gitignored, so on a fresh CI clone it is absent and the build falls back to the placeholder
+  # "App Toolkit" — which does NOT match goldens recorded against the app-profile brand. derive.rb
+  # regenerates fork.properties from app-profile/app.yaml (identity.app_name) exactly as the
+  # demo-convention job does. It runs as its own step so fork.properties exists on disk before Gradle's
+  # configuration phase reads it (a same-invocation syncForkConfig would be too late).
+  screenshot-verify:
+    name: Screenshot Goldens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: zulu, java-version: '17' }
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b  # v1.321.0 — honours .ruby-version
+        with:
+          bundler-cache: false
+      - name: Derive fork.properties from app-profile (brand → BuildKonfig.APP_DISPLAY_NAME)
+        run: ruby scripts/white-label/derive.rb
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew verifyRoborazziDesktop
+      - name: Upload compare images on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with: { name: roborazzi-compare, path: '**/build/outputs/roborazzi/**' }

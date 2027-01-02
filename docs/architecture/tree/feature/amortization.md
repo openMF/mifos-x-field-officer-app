@@ -29,10 +29,10 @@ Its cost scales with tenure: a 30-year loan is 360 rows. That is why the schedul
 despite being computed — a revisit is free, and `SCHEDULE_ROWS` is a crash key precisely because an
 out-of-memory failure here scales with that number.
 
-<!-- api-docs:begin module=feature/amortization sha=e2102b9a3809a2de965829eaaf6848ab9a9c9c79 -->
+<!-- api-docs:begin module=feature/amortization sha=d292e9ad0ad950aeab4df48559f06ef18ea4be5c -->
 ## API reference
 
-_Generated from `feature/amortization` at tree `e2102b9a3809` by `scripts/docs/api-docs-gen.sh`._
+_Generated from `feature/amortization` at tree `d292e9ad0ad9` by `scripts/docs/api-docs-gen.sh`._
 _Do not hand-edit inside this block — re-run the generator. Authored prose belongs outside it._
 
 This module is **fork-owned and writable** — the opposite of `core-base/**`. It is published
@@ -111,16 +111,16 @@ object TestTags
 ```
 Append-only test-tag registry for the amortization feature. Consumed by Compose UI tests in `feature/amortization/src/commonTest/`. APPEND-ONLY contract (RULE-KMP-COMPOSE-UITEST-001 CU-5).
 
-<details><summary>Used in the template — <code>feature/add-to-watchlist/src/commonMain/kotlin/kpt/feature/addtowatchlist/ui/AddToWatchlistStar.kt:51</code></summary>
+<details><summary>Used in the template — <code>feature/accounts/src/commonMain/kotlin/kpt/feature/accounts/ui/AccountDetailScreen.kt:102</code></summary>
 
 ```kotlin
-    IconButton(
-        onClick = viewModel::onToggle,
-        modifier = modifier.testTag(TestTags.AddToWatchlist.STAR_PREFIX + coinId),
-    ) {
-        Icon(
-            imageVector = if (isTracked) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(
+
+    Scaffold(
+        modifier = modifier.testTag(TestTags.AccountDetail.SCAFFOLD),
+        topBar = {
+            AccountDetailTopBar(
+                accountId = accountId,
+                stream = viewModel,
 ```
 
 </details>

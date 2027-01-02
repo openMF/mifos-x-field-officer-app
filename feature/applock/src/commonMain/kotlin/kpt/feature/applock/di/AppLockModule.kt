@@ -14,19 +14,19 @@ import kpt.feature.applock.ui.LockMode
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Koin bindings for the app lock. The mode is a parameter: one view model class, three uses. */
+/**
+ * Koin bindings for the app lock. The mode is a parameter: one view model class, three uses.
+ *
+ * `AppLockController` (the vault seam) is bound by core/data; `AppLockGate` by the app shell (`cmp-navigation`);
+ * `AppLockAccount` is OPTIONAL — a fork with sign-in provides one, the template demo does not (`getOrNull`).
+ */
 val AppLockModule = module {
     viewModel { (mode: LockMode) ->
         AppLockViewModel(
             mode = mode,
-            repository = get(),
+            controller = get(),
             gate = get(),
-            biometric = get(),
-            auth = get(),
-            signOutNotice = get(),
-            session = get(),
-            serverConfig = get(),
-            dashboard = get(),
+            account = getOrNull(),
         )
     }
 }

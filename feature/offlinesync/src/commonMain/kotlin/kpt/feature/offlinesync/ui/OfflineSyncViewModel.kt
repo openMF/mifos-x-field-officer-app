@@ -11,20 +11,15 @@ package kpt.feature.offlinesync.ui
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.data.infra.NetworkMonitor
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
+import kpt.core.base.store.screen.switchScreenStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.center.CenterRepository
 import kpt.core.data.client.ClientRepository
@@ -86,23 +81,22 @@ internal class OfflineSyncViewModel(
     private val clientList by lazy { clients.clientsStream(viewModelScope) }
 
     /** The picker's active tab as rows; Loading until the picker is open. */
-    val pickerRows: StateFlow<ScreenState<List<PickerRow>>> = stateFlow
+    val pickerRows: ScreenDataStream<List<PickerRow>> = stateFlow
         .map { it.picker?.tab }
-        .distinctUntilChanged()
-        .flatMapLatest { tab ->
+        .switchScreenStream { tab ->
             when (tab) {
-                null -> flowOf(ScreenState.Loading)
-                RecordKind.CENTRE -> centreList.state.mapContent { list, _ ->
+                null -> null
+                RecordKind.CENTRE -> centreList.mapContent { list, _ ->
                     list.mapNotNull { c ->
                         c.id?.let { PickerRow(SyncTarget(RecordKind.CENTRE, it, c.name ?: "#$it"), c.accountNo) }
                     }
                 }
-                RecordKind.GROUP -> groupList.state.mapContent { list, _ ->
+                RecordKind.GROUP -> groupList.mapContent { list, _ ->
                     list.mapNotNull { g ->
                         g.id?.let { PickerRow(SyncTarget(RecordKind.GROUP, it, g.name ?: "#$it"), g.accountNo) }
                     }
                 }
-                RecordKind.CLIENT -> clientList.state.mapContent { list, _ ->
+                RecordKind.CLIENT -> clientList.mapContent { list, _ ->
                     list.mapNotNull { c ->
                         c.id?.let {
                             PickerRow(SyncTarget(RecordKind.CLIENT, it, c.displayName ?: "#$it"), c.accountNo)
@@ -111,7 +105,6 @@ internal class OfflineSyncViewModel(
                 }
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
 
     override fun handleAction(action: OfflineSyncAction) {
         handleSyncAction(action)
@@ -198,10 +191,6 @@ internal class OfflineSyncViewModel(
         val refresh: RefreshSettings,
         val online: Boolean,
     )
-
-    private companion object {
-        const val STATE_TIMEOUT_MS = 5_000L
-    }
 }
 
 internal data class OfflineSyncState(

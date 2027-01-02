@@ -14,13 +14,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.searchrecord.SearchRecordRepository
@@ -58,7 +57,7 @@ internal class SearchRecordViewModel(
      * Shared (one debounce, read by both the stream and [screen]) and `WhileSubscribed`, like
      * every stream in this app: nothing runs while the screen is not collected.
      */
-    private val settledQuery: StateFlow<String> = stateFlow
+    val settledQuery: StateFlow<String> = stateFlow
         .map { it.searchQuery.trim() }
         .distinctUntilChanged()
         .debounce(SEARCH_DEBOUNCE_DELAY_MS)
@@ -69,17 +68,12 @@ internal class SearchRecordViewModel(
 
     private val stream = repository.searchStream(searchKeys, viewModelScope)
 
-    /** What the screen draws — derived from the input, the settled query and the stream; never assigned. */
-    val screen: StateFlow<SearchRecordState> =
-        // `onStart(Loading)`: the stream emits nothing until the first non-blank KEY, and `combine`
-        // waits for every source — without it the screen froze at its initial value and the
-        // search box could not show the first character typed (device, 2026-10-24).
-        combine(stateFlow, settledQuery, stream.state.onStart { emit(ScreenState.Loading) }, ::toScreen)
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS),
-                SearchRecordState(recordType = state.recordType),
-            )
+    /**
+     * The search results stream — EXPOSED, not flattened into state. The screen collects it alongside
+     * the input and the settled query and composes the three with [toScreen], so Loading / Empty /
+     * Error stay the stream's own and nothing here re-wraps it in a `StateFlow`.
+     */
+    val results: ScreenDataStream<List<GenericSearchRecord>> = stream
 
     override fun handleAction(action: SearchRecordAction) {
         when (action) {
@@ -105,7 +99,7 @@ internal class SearchRecordViewModel(
  * after the debounce, and not with the previous query's results still listed. While typing, the
  * last settled query's results stay up until the next settle, as in the original.
  */
-private fun toScreen(
+internal fun toScreen(
     input: SearchRecordInput,
     settledQuery: String,
     results: ScreenState<List<GenericSearchRecord>>,

@@ -108,7 +108,7 @@ jobs:
             Automated refresh of the generated API reference.
 
             Produced by `scripts/docs/refresh.sh`, which regenerates the
-            `<!-- api-docs:begin … -->` blocks in `docs/architecture/modules/**` from the
+            `<!-- api-docs:begin … -->` blocks in `docs/architecture/tree/**` from the
             KDoc and signatures in `core-base/**` and `core/**`, then rebuilds
             `docs/_sidebar.md` from the page tree.
 

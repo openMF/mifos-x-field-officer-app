@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2026 Mifos Initiative
+
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+    See https://github.com/openMF/kmp-project-template/blob/main/LICENSE
+-->
+<resources>
+    <string name="feature_applock_welcome">ยินดีต้อนรับกลับมา %1$s</string>
+    <string name="feature_applock_welcome_no_name">ยินดีต้อนรับกลับมา</string>
+    <string name="feature_applock_account_line">%1$s · %2$s</string>
+    <string name="feature_applock_unlock_with">ปลดล็อกด้วย %1$s</string>
+    <string name="feature_applock_method_fingerprint">ลายนิ้วมือ</string>
+    <string name="feature_applock_method_face_id">Face ID</string>
+    <string name="feature_applock_method_touch_id">Touch ID</string>
+    <string name="feature_applock_method_windows_hello">Windows Hello</string>
+    <string name="feature_applock_method_passkey">พาสคีย์ของคุณ</string>
+    <string name="feature_applock_use_passcode">ใช้รหัสผ่านแทน</string>
+    <string name="feature_applock_not_you">ไม่ใช่ %1$s?</string>
+    <string name="feature_applock_switch_account">ลงชื่อเข้าใช้ด้วยบัญชีอื่น</string>
+    <string name="feature_applock_create_title">สร้างรหัสผ่าน</string>
+    <string name="feature_applock_create_body">คุณจะใช้รหัสนี้เพื่อปลดล็อกแอปบนอุปกรณ์นี้</string>
+    <string name="feature_applock_confirm_title">ป้อนอีกครั้ง</string>
+    <string name="feature_applock_confirm_body">ป้อนตัวเลข %1$d หลักเดิมเพื่อยืนยัน</string>
+    <string name="feature_applock_mismatch">รหัสผ่านไม่ตรงกัน ลองอีกครั้ง</string>
+    <string name="feature_applock_locked_out">พยายามมากเกินไป ลองอีกครั้งใน %1$s รหัสผิดอีก %2$d ครั้งจะลบทุกอย่างที่เก็บไว้บนอุปกรณ์นี้</string>
+    <string name="feature_applock_data_wiped">รหัสผิดมากเกินไป: ทุกอย่างที่เก็บไว้บนอุปกรณ์นี้ถูกลบแล้ว ตั้งรหัสผ่านใหม่เพื่อเริ่มต้นอีกครั้ง</string>
+    <string name="feature_applock_forgot">ลืมรหัสผ่าน?</string>
+    <string name="feature_applock_keyboard_hint">คุณยังพิมพ์ตัวเลขบนแป้นพิมพ์ได้</string>
+    <string name="feature_applock_current_title">ป้อนรหัสผ่านปัจจุบันของคุณ</string>
+    <string name="feature_applock_change_title">เปลี่ยนรหัสผ่าน</string>
+    <string name="feature_applock_biometric_title">ปลดล็อกด้วย %1$s?</string>
+    <string name="feature_applock_biometric_body">เร็วกว่าการพิมพ์รหัสผ่าน รหัสผ่านยังใช้งานได้ และคุณปิดสิ่งนี้ได้ในการตั้งค่า</string>
+    <string name="feature_applock_turn_on">เปิด</string>
+    <string name="feature_applock_not_now">ไว้ทีหลัง</string>
+    <string name="feature_applock_biometric_changed">การตั้งค่าลายนิ้วมือหรือใบหน้าของอุปกรณ์เปลี่ยนไป ป้อนรหัสผ่านเพื่อดำเนินการต่อ</string>
+    <string name="feature_applock_prompt_reason">ปลดล็อก %1$s</string>
+    <string name="feature_applock_security_title">ความปลอดภัย</string>
+    <string name="feature_applock_autolock_header">ล็อกแอป</string>
+    <string name="feature_applock_autolock_immediately">ทันที</string>
+    <string name="feature_applock_autolock_5s">หลัง 5 วินาที</string>
+    <string name="feature_applock_autolock_30s">หลัง 30 วินาที</string>
+    <string name="feature_applock_autolock_1m">หลัง 1 นาที</string>
+    <string name="feature_applock_autolock_5m">หลัง 5 นาที</string>
+    <string name="feature_applock_policy_note">องค์กรของคุณกำหนดเวลาสูงสุดที่อนุญาต ตัวเลือกที่นานกว่าจึงใช้ไม่ได้</string>
+    <string name="feature_applock_biometric_switch">ปลดล็อกด้วยลายนิ้วมือหรือใบหน้า</string>
+    <string name="feature_applock_change_passcode">เปลี่ยนรหัสผ่าน</string>
+    <string name="feature_applock_cd_back">ย้อนกลับ</string>
+    <string name="feature_applock_cd_backspace">ลบย้อนกลับ</string>
+    <string name="feature_applock_cd_dots">ป้อนแล้ว %1$d จาก %2$d หลัก</string>
+    <string name="feature_applock_length">%1$d หลัก</string>
+    <string name="feature_applock_cd_length">ความยาวรหัสผ่าน</string>
+    <string name="feature_applock_cd_keypad">แป้นรหัสผ่าน</string>
+    <plurals name="feature_applock_wrong_attempts">
+        <item quantity="other">รหัสผ่านผิด เหลือ %1$d ครั้ง</item>
+    </plurals>
+</resources>

@@ -124,7 +124,7 @@ internal fun ClientDetailsScreen(
     viewModel: ClientDetailsViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
-    val client by viewModel.client.collectAsStateWithLifecycle()
+    val client by viewModel.client.state.collectAsStateWithLifecycle(ScreenState.Loading)
     // The wired destination of each action row; an action with none (or not in the rendered list) is absent.
     val actionHandlers = mapOf<ClientDetailsActionItem, ((Int) -> Unit)?>(
         ClientDetailsActionItem.ApplyNewApplication to onApplyNewApplication,

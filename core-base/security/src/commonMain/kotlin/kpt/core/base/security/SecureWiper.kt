@@ -9,17 +9,54 @@
  */
 package kpt.core.base.security
 
+import co.touchlab.kermit.Logger
+import kpt.core.base.common.security.WipeTarget
+
 /**
- * Securely wipes sensitive data from storage and memory.
+ * Destroys local sensitive data: the encryption key, the secure settings and the database files.
  *
- * Used by [FailedAttemptTracker] when the wipe threshold is exceeded
- * and by session management on logout.
+ * It runs every [WipeTarget] registered in Koin. Each data-owning module registers its own, so this
+ * class knows WHAT to wipe without depending on those modules. Every target runs even if an earlier
+ * one fails, and [wipeSecureStorage] throws [WipeIncompleteException] if any failed: the caller tells
+ * the user their data was erased, so a partial wipe must never look like a complete one.
+ *
+ * Until KMPPT-102 the Android actual of this class only logged, and [FailedAttemptTracker] still
+ * reported `DATA_WIPED`.
+ *
+ * After a wipe the app must restart: open stores and database connections still hold handles to
+ * what was deleted.
+ *
+ * @param targets everything to destroy; in production `getAll<WipeTarget>()`.
  */
-expect class SecureWiper() {
+class SecureWiper(private val targets: List<WipeTarget>) {
 
-    /** Wipe all secure preferences and encryption keys. */
-    fun wipeSecureStorage()
+    /** Destroys every target. Throws [WipeIncompleteException] if any target failed. */
+    fun wipeSecureStorage() {
+        Logger.w(tag = "SecureWiper") { "Wiping ${targets.size} target(s)" }
+        val failed = targets.mapNotNull { target ->
+            runCatching { target.wipe() }.exceptionOrNull()?.let { target.name to it }
+        }
+        if (failed.isNotEmpty()) throw WipeIncompleteException(failed.map { it.first }, failed.first().second)
+        if (targets.isEmpty()) throw WipeIncompleteException(emptyList(), null)
+    }
 
-    /** Overwrite a byte array with zeros. */
-    fun scrubMemory(data: ByteArray)
+    /** Overwrites [data] with zeros. */
+    fun scrubMemory(data: ByteArray) = data.fill(0)
 }
+
+/**
+ * A wipe did not destroy everything it was asked to. [failedTargets] names what may still hold data;
+ * empty means nothing was registered to wipe, which is itself a failure.
+ */
+class WipeIncompleteException(
+    /** Names of the targets whose wipe failed; empty when no target was registered. */
+    val failedTargets: List<String>,
+    cause: Throwable?,
+) : IllegalStateException(
+    if (failedTargets.isEmpty()) {
+        "No wipe targets are registered; nothing was erased"
+    } else {
+        "Wipe incomplete; may still hold data: ${failedTargets.joinToString()}"
+    },
+    cause,
+)

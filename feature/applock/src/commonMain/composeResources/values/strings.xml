@@ -12,6 +12,7 @@
 <resources>
     <!-- Lock screen. %1$s = first name. -->
     <string name="feature_applock_welcome">Welcome back, %1$s</string>
+    <string name="feature_applock_welcome_no_name">Welcome back</string>
     <!-- %1$s = username, %2$s = tenant. -->
     <string name="feature_applock_account_line">%1$s · %2$s</string>
     <!-- %1$s = one of feature_applock_method_*. -->
@@ -36,6 +37,10 @@
         <item quantity="one">Wrong passcode. %1$d attempt left.</item>
         <item quantity="other">Wrong passcode. %1$d attempts left.</item>
     </plurals>
+    <!-- Lockout ladder (SecurityPolicy.lockoutDelaysSeconds). %1$s = mm:ss left, %2$d = wrong passcodes before local data is erased. -->
+    <string name="feature_applock_locked_out">Too many attempts. Try again in %1$s. %2$d more wrong passcodes erase everything stored on this device.</string>
+    <!-- Shown once on Create after the wipe threshold was reached. -->
+    <string name="feature_applock_data_wiped">Too many wrong passcodes: everything stored on this device was erased. Set a new passcode to start again.</string>
     <string name="feature_applock_forgot">Forgot passcode?</string>
     <string name="feature_applock_keyboard_hint">You can also type the digits on your keyboard</string>
     <string name="feature_applock_current_title">Enter your current passcode</string>

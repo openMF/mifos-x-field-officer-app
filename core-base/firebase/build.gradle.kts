@@ -20,6 +20,11 @@ kotlin {
             // Base Firebase host (template-owned): the published cmp-firebase engine (Analytics +
             // Crashlytics behind FirebaseKit) + its Compose companion. `api` so the project layer
             // (core/firebase) and app-shell reach the library types through core/ per G-CORE-BASE-ENCAP.
+            // NOTE: cmp-firebase declares ktor-client-cio (3.2.1) but never references the engine on
+            // Android (0 references in its classes.jar, measured 2026-12-25). The Android app excludes
+            // it at the app level (`cmp-android/build.gradle.kts`, `configurations.configureEach`) —
+            // a KMP source-set `api(provider) { exclude }` has no such overload. Until kmp-toolkit
+            // drops the dependency at source, that exclusion is where the second engine is kept out.
             api(libs.cmp.firebase)
             api(libs.cmp.firebase.compose)
             api(libs.koin.core)
