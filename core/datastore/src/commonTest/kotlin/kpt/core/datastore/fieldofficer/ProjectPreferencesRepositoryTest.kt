@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kpt.core.base.common.manager.DispatcherManager
 import kpt.core.datastore.prefs.ForkPreferencesRepositoryImpl
 import kpt.core.datastore.prefs.UserPreferencesRepositoryImpl
+import kpt.core.datastore.prefs.testVault
 import kpt.core.model.objects.users.User
 import kpt.core.model.user.DarkThemeConfig
 import kotlin.test.Test
@@ -44,7 +45,7 @@ class ProjectPreferencesRepositoryTest {
     }
 
     private fun repo() = ForkPreferencesRepositoryImpl(
-        delegate = UserPreferencesRepositoryImpl(plain, secure, dispatchers),
+        delegate = UserPreferencesRepositoryImpl(plain, secure, dispatchers, testVault(secure)),
         plainSettings = plain,
         secureSettings = secure,
         dispatcher = dispatchers,

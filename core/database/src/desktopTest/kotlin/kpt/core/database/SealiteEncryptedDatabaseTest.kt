@@ -13,8 +13,9 @@ import androidx.room3.Room
 import io.github.pasichdev.sealite.SealiteDriver
 import io.github.pasichdev.sealite.SealiteKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
+import kpt.core.database.loan.entity.LoanWithAssociationsEntity
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -46,7 +47,7 @@ class SealiteEncryptedDatabaseTest {
     @Test
     fun the_database_file_is_ciphertext_not_plaintext_sqlite() = runTest {
         val db = openEncrypted()
-        db.loanDao.upsert(sampleLoan())
+        db.loanDao.saveLoanWithAssociations(sampleLoan())
         db.close()
 
         val header = dbFile.readBytes().copyOfRange(0, 16).decodeToString()
@@ -58,26 +59,15 @@ class SealiteEncryptedDatabaseTest {
 
     @Test
     fun data_round_trips_through_the_encrypted_database() = runTest {
-        openEncrypted().apply { loanDao.upsert(sampleLoan()) }.close()
+        openEncrypted().apply { loanDao.saveLoanWithAssociations(sampleLoan()) }.close()
         val reopened = openEncrypted()
-        val got = reopened.loanDao.getById("loan-1")
+        val got = reopened.loanDao.getLoanById(1).first()
         reopened.close()
-        assertEquals("Home Mortgage", got?.name)
+        assertEquals("Home Mortgage", got?.accountNo)
     }
 
-    private fun sampleLoan() = LoanEntity(
-        id = "loan-1",
-        name = "Home Mortgage",
-        kind = LoanKind.AUTO,
-        principal = 250_000.0,
-        principalRemaining = 200_000.0,
-        annualRatePercent = 6.5,
-        tenureMonths = 240,
-        monthsRemaining = 200,
-        monthlyPayment = 1_800.0,
-        nextDueDate = LocalDate(2026, 2, 1),
-        totalPaid = 50_000.0,
-        createdAtMs = 0L,
-        updatedAtMs = 0L,
+    private fun sampleLoan() = LoanWithAssociationsEntity(
+        id = 1,
+        accountNo = "Home Mortgage",
     )
 }

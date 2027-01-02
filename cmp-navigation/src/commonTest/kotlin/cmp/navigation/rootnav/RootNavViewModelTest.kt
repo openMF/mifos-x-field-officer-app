@@ -9,6 +9,7 @@
  */
 package cmp.navigation.rootnav
 
+import cmp.navigation.applock.AppLockRoute
 import cmp.navigation.testing.FakeUserDataRepository
 import cmp.navigation.testing.defaultUserData
 import cmp.navigation.testing.testVault

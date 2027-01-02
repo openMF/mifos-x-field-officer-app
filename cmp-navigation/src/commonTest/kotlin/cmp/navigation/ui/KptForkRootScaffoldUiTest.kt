@@ -35,9 +35,10 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class KptForkRootScaffoldUiTest {
 
+    // The shell owns only HomeTab now (the sync removed ProfileTab from the bar — the account
+    // surface is reached from the top bar, not a tab). Forks add their own extra tabs.
     private val tabs = persistentListOf<NavigationItem>(
         AuthenticatedNavBarTabItem.HomeTab,
-        AuthenticatedNavBarTabItem.ProfileTab,
     )
 
     @Test
@@ -58,9 +59,8 @@ class KptForkRootScaffoldUiTest {
         }
         onNodeWithTag(NAVIGATION_SUITE_TEST_TAG).assertExists()
         onNodeWithTag("body").assertIsDisplayed()
-        onNodeWithTag(AuthenticatedNavBarTabItem.HomeTab.testTag).assertIsDisplayed()
-        onNodeWithTag(AuthenticatedNavBarTabItem.ProfileTab.testTag).assertIsDisplayed().performClick()
-        assertEquals(AuthenticatedNavBarTabItem.ProfileTab, clicked)
+        onNodeWithTag(AuthenticatedNavBarTabItem.HomeTab.testTag).assertIsDisplayed().performClick()
+        assertEquals(AuthenticatedNavBarTabItem.HomeTab, clicked)
     }
 
     @Test
@@ -80,6 +80,5 @@ class KptForkRootScaffoldUiTest {
         }
         onNodeWithTag("body").assertIsDisplayed()
         onNodeWithTag(AuthenticatedNavBarTabItem.HomeTab.testTag).assertDoesNotExist()
-        onNodeWithTag(AuthenticatedNavBarTabItem.ProfileTab.testTag).assertDoesNotExist()
     }
 }
