@@ -60,7 +60,7 @@ class CenterListViewModelTest {
         // property that stops off-screen tabs holding live refresh loops.
         assertIs<ScreenState.Loading>(vm.screenState.value)
 
-        vm.screenState.test {
+        vm.screenState.state.test {
             // `stateIn` replays its initial value to every new collector before the upstream
             // starts — so the first item is always Loading, and skipping it is part of the
             // contract rather than a quirk to work around.
@@ -77,7 +77,7 @@ class CenterListViewModelTest {
         val vm = CenterListViewModel(repo, network)
         repo.emit(center(1, name = "Alpha"), center(2, name = "Beta"))
 
-        vm.screenState.test {
+        vm.screenState.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Content<CenterListView>>(awaitItem())
             vm.trySendAction(CenterListAction.QueryChanged("bet"))
@@ -139,7 +139,7 @@ class CenterListViewModelTest {
     fun pullingToRefreshAsksTheStreamToRefetch() = runTest(dispatcher) {
         val repo = repoWith()
         val vm = CenterListViewModel(repo, network)
-        vm.screenState.test {
+        vm.screenState.state.test {
             repo.refreshes.test {
                 vm.trySendAction(CenterListAction.Refresh)
                 awaitItem()

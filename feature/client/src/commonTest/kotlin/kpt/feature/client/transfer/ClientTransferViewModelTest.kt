@@ -74,7 +74,7 @@ class ClientTransferViewModelTest {
         val vm = viewModel()
         officesState.value = ScreenState.Content(listOf(office(1, "Head Office"), office(2, "Branch A")))
 
-        vm.offices.test {
+        vm.offices.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<List<Office>>>(awaitItem())
             // The original borrowed `CreateNewGroupRepository.offices()` for this — the GROUP

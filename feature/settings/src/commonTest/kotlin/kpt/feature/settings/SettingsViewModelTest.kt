@@ -168,7 +168,7 @@ class SettingsViewModelTest {
     fun projectsEachPreferenceOntoItsOwnField() = runTest(dispatcher) {
         val vm = SettingsViewModel(FakeUserDataRepository(seed), RecordingAnalytics())
 
-        val state = vm.settingsState.first { it !is ScreenState.Loading }
+        val state = vm.settingsState.state.first { it !is ScreenState.Loading }
         val settings = assertIs<ScreenState.Content<UserEditableSettings>>(state).data
 
         assertEquals(ThemeBrand.ANDROID, settings.brand)
@@ -190,7 +190,7 @@ class SettingsViewModelTest {
             RecordingAnalytics(),
         )
 
-        val state = vm.settingsState.first { it !is ScreenState.Loading }
+        val state = vm.settingsState.state.first { it !is ScreenState.Loading }
         assertEquals(boom, assertIs<ScreenState.Error>(state).error)
     }
 

@@ -141,7 +141,7 @@ class DocumentListViewModelTest {
     fun loanDocumentsArePresentedByTheLoanProfile() = runTest(dispatcher) {
         val vm = viewModel()
         docsState.value = ScreenState.Content(listOf(loanDoc(1, "18-CONTRATO_CREDITO_FIRMADO.pdf", "FIRMA")))
-        vm.documentList.test {
+        vm.documentList.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val presented = assertIs<ScreenState.Content<List<DocumentItem>>>(awaitItem()).data.single()
             assertEquals("Contrato crédito firmado", presented.title)

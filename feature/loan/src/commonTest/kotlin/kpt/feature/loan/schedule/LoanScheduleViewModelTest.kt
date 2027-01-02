@@ -89,7 +89,7 @@ class LoanScheduleViewModelTest {
 
     private suspend fun table(vm: LoanScheduleViewModel): RepaymentScheduleTableData {
         var result: RepaymentScheduleTableData? = null
-        vm.schedule.test {
+        vm.schedule.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             result = assertIs<ScreenState.Content<RepaymentScheduleTableData>>(awaitItem()).data
             cancelAndIgnoreRemainingEvents()

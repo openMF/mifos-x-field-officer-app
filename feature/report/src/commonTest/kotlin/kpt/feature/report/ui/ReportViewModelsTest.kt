@@ -81,7 +81,7 @@ class ReportViewModelsTest {
     private fun TestScope.list(
         access: FakeAccessControl = FakeAccessControl.admin(),
     ) = ReportListViewModel(FakeReportRepository(reports = catalogue), access).also { vm ->
-        backgroundScope.launch { vm.reports.collect {} }
+        backgroundScope.launch { vm.reports.state.collect {} }
         runCurrent()
     }
 
@@ -155,7 +155,7 @@ class ReportViewModelsTest {
 
     private fun TestScope.run(repository: FakeReportRepository) =
         ReportRunViewModel(SavedStateHandle(mapOf("reportName" to "Active Loans")), repository).also { vm ->
-            backgroundScope.launch { vm.parameters.collect {} }
+            backgroundScope.launch { vm.parameters.state.collect {} }
             backgroundScope.launch { vm.options.collect {} }
             runCurrent()
         }

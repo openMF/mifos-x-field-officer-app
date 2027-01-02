@@ -88,7 +88,7 @@ class ClientDepositAccountsViewModelTest {
 
     private suspend fun contentOf(vm: ClientDepositAccountsViewModel): List<SavingsAccount> {
         var result: List<SavingsAccount> = emptyList()
-        vm.accounts.test {
+        vm.accounts.state.test {
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
             result = (item as? ScreenState.Content)?.data.orEmpty()
@@ -153,7 +153,7 @@ class ClientDepositAccountsViewModelTest {
     @Test
     fun totalCountIgnoresTheSearchQuery() = runTest {
         val vm = viewModel(DepositAccountKind.SAVINGS)
-        vm.totalCount.test {
+        vm.totalCount.state.test {
             var count = awaitItem()
             while (count == 0) count = awaitItem()
             assertEquals(2, count, "two open savings accounts before any query")

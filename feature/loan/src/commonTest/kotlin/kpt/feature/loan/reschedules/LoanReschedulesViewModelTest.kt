@@ -96,7 +96,7 @@ class LoanReschedulesViewModelTest {
 
     private suspend fun rows(vm: LoanReschedulesViewModel): List<RescheduleRow> {
         var result: List<RescheduleRow>? = null
-        vm.history.test {
+        vm.history.state.test {
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
             result = (item as? ScreenState.Content)?.data ?: emptyList()
@@ -181,7 +181,7 @@ class LoanReschedulesViewModelTest {
         val vm = viewModel()
         historyState.value = ScreenState.Content(emptyList())
 
-        vm.history.test {
+        vm.history.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             // The STREAM reports Empty (its `isEmpty` predicate), not an empty Content list.
             assertIs<ScreenState.Empty>(awaitItem())

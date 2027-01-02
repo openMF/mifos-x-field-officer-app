@@ -88,7 +88,7 @@ class ClientIdentifiersViewModelTest {
         val vm = viewModel()
         identifiers.value = ScreenState.Content(listOf(identifier(1), identifier(2)))
 
-        vm.identifiers.test {
+        vm.identifiers.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<List<Identifier>>>(awaitItem())
             assertEquals(2, content.data.size)
@@ -104,7 +104,7 @@ class ClientIdentifiersViewModelTest {
         val vm = viewModel()
         identifiers.value = ScreenState.NoNetwork()
 
-        vm.identifiers.test {
+        vm.identifiers.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.NoNetwork>(awaitItem())
             cancelAndIgnoreRemainingEvents()

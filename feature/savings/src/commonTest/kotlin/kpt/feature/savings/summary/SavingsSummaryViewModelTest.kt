@@ -316,7 +316,7 @@ class SavingsSummaryViewModelTest {
         val repo = repo(account())
         val vm = viewModel(repo)
 
-        vm.account.test {
+        vm.account.state.test {
             awaitItem()
             awaitItem()
             vm.trySendAction(SavingsSummaryAction.OnRefresh)

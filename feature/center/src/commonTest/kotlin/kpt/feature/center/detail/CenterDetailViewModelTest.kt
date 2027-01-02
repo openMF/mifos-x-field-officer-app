@@ -62,7 +62,7 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emit(center(1), center(7, name = "Target"), center(9))
 
-        vm.center.test {
+        vm.center.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<Center>>(awaitItem())
             assertEquals("Target", content.data.name)
@@ -78,7 +78,7 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emit(center(1), center(2))
 
-        vm.center.test {
+        vm.center.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Empty>(awaitItem())
             cancelAndIgnoreRemainingEvents()
@@ -93,7 +93,7 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emitMembers(group(1, centerId = 7), group(3, centerId = 7))
 
-        vm.groups.test {
+        vm.groups.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<List<Group>>>(awaitItem())
             assertEquals(listOf(1, 3), content.data.map { it.id })
@@ -109,7 +109,7 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emitMembers()
 
-        vm.groups.test {
+        vm.groups.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Empty>(awaitItem())
             cancelAndIgnoreRemainingEvents()
@@ -126,7 +126,7 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emit(center(7, name = "Still here"))
 
-        vm.center.test {
+        vm.center.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Content<Center>>(awaitItem())
 
@@ -148,7 +148,7 @@ class CenterDetailViewModelTest {
         val vm = viewModel(centers)
         centers.emitMembers(group(1, centerId = 7))
 
-        vm.groups.test {
+        vm.groups.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Content<List<Group>>>(awaitItem())
 
@@ -165,7 +165,7 @@ class CenterDetailViewModelTest {
         val centers = FakeCenterRepository()
         val vm = viewModel(centers)
         centers.summaryState.value = ScreenState.Content(listOf(CenterInfo(activeClients = 12, overdueClientLoans = 2)))
-        vm.summary.test {
+        vm.summary.state.test {
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
             val info = assertIs<ScreenState.Content<CenterInfo>>(item).data

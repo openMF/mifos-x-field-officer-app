@@ -71,7 +71,7 @@ class SearchRecordViewModelTest {
      * collected.
      */
     private fun TestScope.started(type: RecordType = RecordType.ADDRESS) = viewModel(type).also { vm ->
-        backgroundScope.launch { vm.screen.collect {} }
+        backgroundScope.launch { vm.screen.state.collect {} }
         runCurrent()
     }
 
@@ -167,7 +167,7 @@ class SearchRecordViewModelTest {
         // The fake, like the real stream, emits NOTHING until its first key.
         val silent = FakeSearchRecordRepository()
         val vm = SearchRecordViewModel(SavedStateHandle(mapOf("type" to RecordType.ADDRESS.name)), silent)
-        backgroundScope.launch { vm.screen.collect {} }
+        backgroundScope.launch { vm.screen.state.collect {} }
         runCurrent()
 
         vm.type("d")

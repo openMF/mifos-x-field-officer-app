@@ -62,7 +62,7 @@ class ClientAddressViewModelTest {
         val vm = viewModel()
         addresses.value = ScreenState.Content(listOf(address(1, "Home")))
 
-        vm.addresses.test {
+        vm.addresses.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Content<List<ClientAddressEntity>>>(awaitItem())
             cancelAndIgnoreRemainingEvents()
@@ -107,7 +107,7 @@ class ClientAddressViewModelTest {
         // screen draws the original's EmptyAddressCard from it. With the predicate the stream held
         // the last address on screen after it was gone.
         val vm = viewModel()
-        vm.addresses.test {
+        vm.addresses.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             addresses.value = ScreenState.Content(listOf(address(1, "Home")))
             assertEquals(1, assertIs<ScreenState.Content<List<ClientAddressEntity>>>(awaitItem()).data.size)

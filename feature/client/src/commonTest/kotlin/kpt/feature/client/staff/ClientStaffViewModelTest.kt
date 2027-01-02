@@ -79,7 +79,7 @@ class ClientStaffViewModelTest {
         val vm = viewModel()
         template.value = ScreenState.Content(options("Asha", "Bimal"))
 
-        vm.staffOptions.test {
+        vm.staffOptions.state.test {
             // `awaitItem`, not `expectMostRecentItem`: WhileSubscribed means nothing flows until
             // this collector attaches, so the first item is still Loading and the Content arrives
             // only once the scheduler runs. `expectMostRecentItem` does not wait for it and reads
@@ -100,7 +100,7 @@ class ClientStaffViewModelTest {
         template.value = ScreenState.Error(RuntimeException("boom"))
         testScheduler.advanceUntilIdle()
 
-        vm.staffOptions.test {
+        vm.staffOptions.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Error>(awaitItem())
             cancelAndIgnoreRemainingEvents()

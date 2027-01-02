@@ -172,7 +172,7 @@ class ClientGeneralViewModelTest {
             ClientAccounts(loanAccounts = listOf(loan(active = true, cycle = 4))),
         )
 
-        vm.performance.test {
+        vm.performance.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<PerformanceHistory>>(awaitItem())
             // Derived, not stored — so it cannot fall out of step with the accounts it summarises.

@@ -99,7 +99,7 @@ class LoanDisbursementViewModelTest {
     fun theTemplateCarriesFineractsExpectedAmountAndTheTenantsPaymentTypes() = runTest(dispatcher) {
         val vm = viewModel()
 
-        vm.template.test {
+        vm.template.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val template = assertIs<ScreenState.Content<LoanDisbursementTemplate>>(awaitItem()).data
             assertEquals(10_000.0, template.netDisbursalAmount)
@@ -127,7 +127,7 @@ class LoanDisbursementViewModelTest {
         )
         val vm = viewModel()
 
-        vm.template.test {
+        vm.template.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val types = assertIs<ScreenState.Content<LoanDisbursementTemplate>>(awaitItem())
                 .data.paymentTypes

@@ -57,7 +57,7 @@ class ClientListViewModelTest {
     @Test
     fun pullingToRefreshAsksTheStreamToRefetch() = runTest(dispatcher) {
         val vm = ClientListViewModel(repository, FakeNetworkMonitor())
-        vm.screenState.test {
+        vm.screenState.state.test {
             clients.value = ScreenState.Content(listOf(client(1, "Asha")))
             repository.refreshes.test {
                 vm.trySendAction(ClientListAction.Refresh)
@@ -80,7 +80,7 @@ class ClientListViewModelTest {
         // collector. That is what stops the Clients tab refreshing while the user is elsewhere.
         assertIs<ScreenState.Loading>(vm.screenState.value)
 
-        vm.screenState.test {
+        vm.screenState.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<ClientListView>>(awaitItem())
             assertEquals(2, content.data.rows.size)
@@ -93,7 +93,7 @@ class ClientListViewModelTest {
         val vm = ClientListViewModel(repository, FakeNetworkMonitor())
         clients.value = ScreenState.Content(listOf(client(1, "Asha"), client(2, "Bimal")))
 
-        vm.screenState.test {
+        vm.screenState.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Content<ClientListView>>(awaitItem())
 

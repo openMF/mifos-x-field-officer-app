@@ -61,7 +61,7 @@ class GroupsListViewModelTest {
         // property that stops off-screen tabs holding live refresh loops.
         assertIs<ScreenState.Loading>(vm.screenState.value)
 
-        vm.screenState.test {
+        vm.screenState.state.test {
             // `stateIn` replays its initial value to every new collector before the upstream
             // starts — so the first item is always Loading, and skipping it is part of the
             // contract rather than a quirk to work around.
@@ -78,7 +78,7 @@ class GroupsListViewModelTest {
         val vm = GroupsListViewModel(repo, network)
         repo.emit(group(1, name = "Alpha"), group(2, name = "Beta"))
 
-        vm.screenState.test {
+        vm.screenState.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Content<GroupsListView>>(awaitItem())
             vm.trySendAction(GroupsListAction.QueryChanged("bet"))
@@ -138,7 +138,7 @@ class GroupsListViewModelTest {
     fun pullingToRefreshAsksTheStreamToRefetch() = runTest(dispatcher) {
         val repo = repoWith()
         val vm = GroupsListViewModel(repo, network)
-        vm.screenState.test {
+        vm.screenState.state.test {
             repo.refreshes.test {
                 vm.trySendAction(GroupsListAction.Refresh)
                 awaitItem()

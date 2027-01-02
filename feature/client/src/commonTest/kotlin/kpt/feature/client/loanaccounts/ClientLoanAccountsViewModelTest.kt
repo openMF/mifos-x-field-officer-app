@@ -67,7 +67,7 @@ class ClientLoanAccountsViewModelTest {
 
     private suspend fun visible(vm: ClientLoanAccountsViewModel): List<Int> {
         var ids: List<Int> = emptyList()
-        vm.accounts.test {
+        vm.accounts.state.test {
             // Skip states until Content or Empty settles.
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
@@ -153,7 +153,7 @@ class ClientLoanAccountsViewModelTest {
         // collecting. (The same shape bit the repayment screen for real, where the WRITE read two
         // such flows; those two are `Eagerly` now. Here the screen is the only reader, so the
         // test has to behave like the screen.)
-        vm.totalCount.test {
+        vm.totalCount.state.test {
             assertEquals(0, awaitItem())
             assertEquals(5, awaitItem())
             cancelAndIgnoreRemainingEvents()
@@ -275,7 +275,7 @@ class ClientLoanAccountsViewModelTest {
         vm.actionChannel.trySend(ClientLoanAccountsAction.UpdateSearchValue("zzz"))
         testScheduler.advanceUntilIdle()
 
-        vm.accounts.test {
+        vm.accounts.state.test {
             var item = awaitItem()
             while (item is ScreenState.Loading) item = awaitItem()
             // Empty, so the screen renders its empty state rather than a list with no rows.

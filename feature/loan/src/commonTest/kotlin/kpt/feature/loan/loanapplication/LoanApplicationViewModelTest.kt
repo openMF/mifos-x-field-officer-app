@@ -70,7 +70,7 @@ class LoanApplicationViewModelTest {
         val repo = repo()
         val vm = viewModel(repo, mapOf("clientId" to 42))
         // Warming rides the products stream, so collecting it is what triggers the warm.
-        vm.products.test {
+        vm.products.state.test {
             while (awaitItem() !is ScreenState.Content) Unit
             advanceUntilIdle()
             cancelAndIgnoreRemainingEvents()
@@ -82,7 +82,7 @@ class LoanApplicationViewModelTest {
     fun modify_doesNotWarmAllTemplates() = runTest(dispatcher) {
         val repo = repo()
         val vm = viewModel(repo, mapOf("clientId" to 42, "loanId" to 7))
-        vm.products.test {
+        vm.products.state.test {
             while (awaitItem() !is ScreenState.Content) Unit
             advanceUntilIdle()
             cancelAndIgnoreRemainingEvents()

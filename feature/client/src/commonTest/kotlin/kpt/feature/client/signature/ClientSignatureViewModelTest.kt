@@ -140,7 +140,7 @@ class ClientSignatureViewModelTest {
             listOf(doc(1, "passport"), doc(7, "clientSignature"), doc(9, "deed")),
         )
 
-        vm.signatureId.test {
+        vm.signatureId.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             // There is no signature endpoint — it is a document under a reserved name. Derived
             // from the list, so "is there one" and "which one" are a single answer.
@@ -155,7 +155,7 @@ class ClientSignatureViewModelTest {
         val vm = viewModel()
         docsState.value = ScreenState.Content(listOf(doc(1, "passport")))
 
-        vm.signatureId.test {
+        vm.signatureId.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             // The common case. The screen shows "No Signature Found!" and the upload nudge.
             assertNull(assertIs<ScreenState.Content<Int?>>(awaitItem()).data)

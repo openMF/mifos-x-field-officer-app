@@ -215,7 +215,7 @@ class OfflineSyncViewModelTest {
     fun thePickerListsTheOfficersCentresAndDownloadsTheSelection() = runTest(dispatcher) {
         val repo = FakeOfflineSyncRepository(listOf(centre))
         val vm = vm(repo)
-        vm.pickerRows.test {
+        vm.pickerRows.state.test {
             assertEquals(ScreenState.Loading, awaitItem())
             vm.trySendAction(OfflineSyncAction.AddRecords)
             val rows = expectMostRecentContent()
@@ -239,7 +239,7 @@ class OfflineSyncViewModelTest {
             listOf(Center(id = null, name = "Draft centre"), Center(id = 27, name = null)),
         )
         val vm = vm(centers = centers)
-        vm.pickerRows.test {
+        vm.pickerRows.state.test {
             assertEquals(ScreenState.Loading, awaitItem())
             vm.trySendAction(OfflineSyncAction.AddRecords)
             val rows = expectMostRecentContent()

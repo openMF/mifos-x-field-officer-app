@@ -55,7 +55,7 @@ class GroupsDetailViewModelTest {
         val vm = viewModel(repo)
         repo.emit(group(1), group(7, name = "Target"), group(9))
 
-        vm.group.test {
+        vm.group.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val content = assertIs<ScreenState.Content<Group>>(awaitItem())
             assertEquals("Target", content.data.name)
@@ -72,7 +72,7 @@ class GroupsDetailViewModelTest {
         val vm = viewModel(repo)
         repo.emit(group(1), group(2))
 
-        vm.group.test {
+        vm.group.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertIs<ScreenState.Empty>(awaitItem())
             cancelAndIgnoreRemainingEvents()
@@ -84,7 +84,7 @@ class GroupsDetailViewModelTest {
         val repo = FakeGroupRepository()
         val vm = viewModel(repo)
 
-        vm.canActivate.test {
+        vm.canActivate.state.test {
             assertFalse(awaitItem())
             repo.emit(group(7, active = true))
             expectNoEvents()
@@ -102,7 +102,7 @@ class GroupsDetailViewModelTest {
         // because the status text tested `!= true` and canActivate tested `== false`.
         val repo = FakeGroupRepository()
         val vm = viewModel(repo)
-        vm.canActivate.test {
+        vm.canActivate.state.test {
             assertFalse(awaitItem())
             repo.emit(group(7, active = null))
             assertTrue(awaitItem(), "a null status reads as Inactive and must be activatable")
@@ -157,12 +157,12 @@ class GroupsDetailViewModelTest {
             GroupAccounts(loanAccounts = listOf(LoanAccount(id = 11, productName = "Group loan"))),
         )
 
-        vm.members.test {
+        vm.members.state.test {
             val content = assertIs<ScreenState.Content<List<Client>>>(expectMostRecentItemOrLoading())
             assertEquals(listOf("Asha"), content.data.map { it.displayName })
             cancelAndIgnoreRemainingEvents()
         }
-        vm.accounts.test {
+        vm.accounts.state.test {
             val content = assertIs<ScreenState.Content<GroupAccounts>>(expectMostRecentItemOrLoading())
             assertEquals(listOf(11), content.data.loanAccounts.map { it.id })
             cancelAndIgnoreRemainingEvents()

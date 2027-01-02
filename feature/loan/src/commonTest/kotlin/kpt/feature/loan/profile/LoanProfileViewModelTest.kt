@@ -136,7 +136,7 @@ class LoanProfileViewModelTest {
         val vm = viewModel()
         loanState.value = ScreenState.Content(loan(LoanStatus(active = true)))
 
-        vm.status.test {
+        vm.status.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             // Derived, so the chip, its colour and the button cannot disagree about the loan's
             // state — the class of bug that shipped on the group screen.
