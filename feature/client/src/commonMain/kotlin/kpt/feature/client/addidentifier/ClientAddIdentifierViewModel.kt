@@ -16,14 +16,11 @@ import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.Constants
 import kpt.core.common.utils.FileKitUtil
@@ -88,9 +85,8 @@ internal class ClientAddIdentifierViewModel(
 ) {
 
     /** The document types this tenant allows as identification. */
-    val template: StateFlow<ScreenState<IdentifierTemplate>> =
-        repository.clientIdentifierTemplateStream(state.clientId, viewModelScope).state
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val template: ScreenDataStream<IdentifierTemplate> =
+        repository.clientIdentifierTemplateStream(state.clientId, viewModelScope)
 
     override fun handleAction(action: ClientAddIdentifierAction) {
         when (action) {
@@ -264,7 +260,6 @@ internal class ClientAddIdentifierViewModel(
 
     internal companion object {
         const val CLIENT_ID_KEY = "clientId"
-        private const val STATE_TIMEOUT_MS = 5_000L
         private const val TAG = "ClientAddIdentifier"
     }
 }

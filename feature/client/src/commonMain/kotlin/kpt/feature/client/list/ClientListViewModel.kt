@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kpt.core.base.data.infra.NetworkMonitor
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
@@ -58,9 +59,8 @@ internal class ClientListViewModel(
      * collected for the ViewModel's whole lifetime, so the Clients tab kept its Store subscription
      * and background refreshes alive while the user was on another tab.
      */
-    val screenState: StateFlow<ScreenState<ClientListView>> =
-        stream.state.applyFilters(stateFlow)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val screenState: ScreenDataStream<ClientListView> =
+        stream.combineContent(stateFlow) { rows, filters, _ -> rows.viewFor(filters) }
 
     /** False while the device is offline: the list is the saved copy and the Create FAB is hidden. */
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline

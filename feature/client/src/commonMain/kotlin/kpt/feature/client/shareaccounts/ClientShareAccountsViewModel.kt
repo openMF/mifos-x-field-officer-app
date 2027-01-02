@@ -11,14 +11,10 @@ package kpt.feature.client.shareaccounts
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kpt.core.base.store.screen.ScreenDataStream
-import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.emptyIfContent
+import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.model.objects.account.share.ShareAccounts
@@ -80,9 +76,8 @@ internal class ClientShareAccountsViewModel(
      * counts the filtered list reports the search's own result, so the number that should warn an
      * officer their search is too narrow reads "0" beside an empty screen.
      */
-    val totalCount: StateFlow<Int> = stream.state
-        .map { screen -> (screen as? ScreenState.Content)?.data?.shareAccounts?.size ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), 0)
+    val totalCount: ScreenDataStream<Int> =
+        stream.mapContent { data, _ -> data.shareAccounts.size }
 
     override fun handleAction(action: ClientShareAccountsAction) {
         when (action) {
@@ -109,7 +104,6 @@ internal class ClientShareAccountsViewModel(
 
     internal companion object {
         const val CLIENT_ID_KEY = "clientId"
-        private const val STATE_TIMEOUT_MS = 5_000L
     }
 }
 

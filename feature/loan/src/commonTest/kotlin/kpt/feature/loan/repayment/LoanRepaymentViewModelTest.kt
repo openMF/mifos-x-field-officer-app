@@ -16,6 +16,7 @@ import app.cash.turbine.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.dataOrNull
 import kpt.core.common.utils.DateHelper
 import kpt.core.data.testing.FakeLoanCommandRepository
 import kpt.core.data.testing.FakeLoanRepository
@@ -162,7 +164,7 @@ class LoanRepaymentViewModelTest {
     fun theHeaderAndTheOptionsComeFromBothReadsAtOnce() = runTest(dispatcher) {
         val vm = viewModel()
 
-        vm.form.test {
+        vm.form.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val form = assertIs<ScreenState.Content<LoanRepaymentForm>>(awaitItem()).data
             // From the LOAN read.
@@ -185,7 +187,7 @@ class LoanRepaymentViewModelTest {
         templateState.value = ScreenState.Loading
         val vm = viewModel()
 
-        vm.form.test {
+        vm.form.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             expectNoEvents()
             cancelAndIgnoreRemainingEvents()
@@ -276,11 +278,8 @@ class LoanRepaymentViewModelTest {
         pending.value = ScreenState.Content(listOf(LoanRepaymentRequest(loanId = 7)))
         val vm = viewModel()
 
-        vm.alreadyQueued.test {
-            assertEquals(false, awaitItem())
-            assertEquals(true, awaitItem())
-            cancelAndIgnoreRemainingEvents()
-        }
+        testScheduler.advanceUntilIdle()
+        assertEquals(true, vm.alreadyQueued.state.first { it is ScreenState.Content }.dataOrNull)
     }
 
     @Test
@@ -290,11 +289,11 @@ class LoanRepaymentViewModelTest {
         pending.value = ScreenState.Content(listOf(LoanRepaymentRequest(loanId = 7)))
         val vm = viewModel()
         testScheduler.advanceUntilIdle()
-        assertEquals(true, vm.alreadyQueued.value)
+        assertEquals(true, vm.alreadyQueued.state.first { it is ScreenState.Content }.dataOrNull)
 
         pending.value = ScreenState.Content(emptyList())
         testScheduler.advanceUntilIdle()
-        assertEquals(false, vm.alreadyQueued.value)
+        assertEquals(false, vm.alreadyQueued.state.first { it is ScreenState.Content }.dataOrNull)
     }
 
     @Test
@@ -303,7 +302,7 @@ class LoanRepaymentViewModelTest {
         val vm = viewModel()
         testScheduler.advanceUntilIdle()
 
-        assertEquals(false, vm.alreadyQueued.value)
+        assertEquals(false, vm.alreadyQueued.state.first { it is ScreenState.Content }.dataOrNull)
     }
 
     @Test

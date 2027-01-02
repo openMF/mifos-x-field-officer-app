@@ -11,13 +11,9 @@ package kpt.feature.groups.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.ScreenState
@@ -108,9 +104,8 @@ internal class GroupsDetailViewModel(
     /** The group's loan and savings accounts. */
     val accounts: ScreenDataStream<GroupAccounts> = accountsStream
 
-    val canActivate: StateFlow<Boolean> = group.state.map { g ->
-        (g as? ScreenState.Content)?.data?.let { it.active != true } == true
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), false)
+    val canActivate: ScreenDataStream<Boolean> =
+        group.mapContent { grp, _ -> grp.active != true }
 
     override fun handleAction(action: GroupsDetailAction) {
         when (action) {
@@ -154,9 +149,6 @@ internal class GroupsDetailViewModel(
     private companion object {
         const val TAG = "GroupsDetail"
         const val GROUP_ID_KEY = "groupId"
-
-        /** Template default — long enough to survive a rotation or a brief tab switch. */
-        const val STATE_TIMEOUT_MS = 5_000L
     }
 }
 

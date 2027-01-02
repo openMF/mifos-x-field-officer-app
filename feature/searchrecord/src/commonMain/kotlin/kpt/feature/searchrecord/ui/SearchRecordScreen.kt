@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.theme.KptTheme
+import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.effects.EventsEffect
 import kpt.core.common.utils.Constants
 import kpt.core.designsystem.fieldofficer.component.AppScaffold
@@ -84,10 +85,14 @@ internal fun SearchRecordScreen(
     modifier: Modifier = Modifier,
     viewModel: SearchRecordViewModel = koinViewModel(),
 ) {
-    val screen by viewModel.screen.collectAsStateWithLifecycle()
     // The box's text comes from the VM's INPUT state, not the derived screen: a TextField bound to
     // an asynchronously-derived value drops and reorders keystrokes.
     val input by viewModel.stateFlow.collectAsStateWithLifecycle()
+    val settledQuery by viewModel.settledQuery.collectAsStateWithLifecycle()
+    val results by viewModel.results.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    // The ViewModel EXPOSES the results stream; the screen model is composed here from the input,
+    // the settled query and the stream's state (vm-stream-idiom — the VM no longer re-wraps it).
+    val screen = toScreen(input, settledQuery, results)
     val state = screen.copy(searchQuery = input.searchQuery)
 
     EventsEffect(viewModel.eventFlow) { event ->

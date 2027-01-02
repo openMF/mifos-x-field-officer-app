@@ -126,9 +126,9 @@ internal fun ClientDirectoryScreen(
     accountOverlay: (@Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit)? = null,
     viewModel: DirectoryViewModel = koinViewModel(),
 ) {
-    val clients by viewModel.clients.collectAsStateWithLifecycle()
-    val groups by viewModel.groups.collectAsStateWithLifecycle()
-    val centres by viewModel.centres.collectAsStateWithLifecycle()
+    val clients by viewModel.clients.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val groups by viewModel.groups.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val centres by viewModel.centres.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val online by viewModel.isOnline.collectAsStateWithLifecycle()
     // Filter + active tab live in the ViewModel so they (and the scroll under them) survive leaving and
     // returning to the Clients tab, instead of resetting each time the screen re-enters composition.

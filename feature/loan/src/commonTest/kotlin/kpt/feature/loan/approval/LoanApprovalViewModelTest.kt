@@ -215,7 +215,7 @@ class LoanApprovalViewModelTest {
             LoanWithAssociations(id = 7, approvedPrincipal = 5_000.0, timeline = null),
         )
 
-        vm.prefill.test {
+        vm.prefill.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             val prefill = assertIs<ScreenState.Content<LoanApprovalPrefill>>(awaitItem()).data
             assertEquals(5_000.0, prefill.approvedAmount)
@@ -234,7 +234,7 @@ class LoanApprovalViewModelTest {
             ),
         )
 
-        vm.prefill.test {
+        vm.prefill.state.test {
             assertIs<ScreenState.Loading>(awaitItem())
             assertNull(
                 assertIs<ScreenState.Content<LoanApprovalPrefill>>(awaitItem()).data.expectedDisbursementOn,

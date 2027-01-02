@@ -61,17 +61,15 @@ class ProfileViewModel(
 ) : BaseViewModel<ProfileUiState, ProfileEvent, ProfileAction>(ProfileUiState()) {
 
     /** The stored session; null until it first loads. Shared, so it is read once. */
-    private val session: StateFlow<User?> = sessions.sessionStream(viewModelScope).state
+    private val session: Flow<User?> = sessions.sessionStream(viewModelScope).state
         .mapNotNull { (it as? ScreenState.Content<User>)?.data }
-        .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /** The user record's stream, keyed on the session's user — created once per user, as before. */
     private var userStream: ScreenDataStream<DashboardUser>? = null
-    private val me: StateFlow<ScreenState<DashboardUser>> = session.filterNotNull()
+    private val me: Flow<ScreenState<DashboardUser>> = session.filterNotNull()
         .map { it.userId }
         .distinctUntilChanged()
         .flatMapLatest { id -> dashboard.userStream(id, viewModelScope).also { userStream = it }.state }
-        .stateIn(viewModelScope, SharingStarted.Lazily, ScreenState.Loading)
 
     /** The linked staff record, for the Loan officer / Staff label. Only read when there is a link. */
     private val staffRecord: Flow<Boolean?> = combine(me, session.filterNotNull()) { state, user ->

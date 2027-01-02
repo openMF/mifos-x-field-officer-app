@@ -99,7 +99,7 @@ internal fun ClientAddAddressScreen(
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val offeredDraft by viewModel.offeredDraft.collectAsStateWithLifecycle()
-    val template by viewModel.template.collectAsStateWithLifecycle()
+    val template by viewModel.template.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

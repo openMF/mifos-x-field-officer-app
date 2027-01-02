@@ -12,7 +12,6 @@ package kpt.feature.signin.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kpt.core.base.data.infra.NetworkMonitor
@@ -20,7 +19,7 @@ import kpt.core.base.store.error.ErrorCategory
 import kpt.core.base.store.error.categorize
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.applock.SignOutNotice
 import kpt.core.data.auth.AuthCommandRepository
@@ -59,21 +58,14 @@ class SignInViewModel(
     ),
 ) {
 
-    init {
-        // The Server row states WHERE this sign-in goes. Collected rather than read once: a user who leaves for the
-        // server-config screen and comes back must see the value they just saved, not the one captured when this
-        // screen was first composed. Read through the store-backed repository stream, never `core/datastore`.
-        viewModelScope.launch {
-            serverConfig.serverConfigStream(viewModelScope).state
-                .filterIsInstance<ScreenState.Content<ServerConfig>>()
-                .collect { content ->
-                    mutableStateFlow.value = state.copy(
-                        instanceHost = content.data.endPoint,
-                        instanceTenant = content.data.tenant,
-                    )
-                }
-        }
+    /**
+     * Which Fineract instance this sign-in targets — EXPOSED, so the Server row reflects the value
+     * saved on the server-config screen the moment the officer returns (the screen re-collects it),
+     * without the ViewModel copying it into its own state. Read through the store-backed stream.
+     */
+    val server: ScreenDataStream<ServerConfig> = serverConfig.serverConfigStream(viewModelScope)
 
+    init {
         // ui.yaml#components.offline_notice: a first sign-in needs the server, so no connection is a standing
         // condition shown on entry — not an error after a failed submit. A signed-in officer never sees this screen
         // (the app lock works offline), so offline here always means "cannot sign in yet".
@@ -217,16 +209,6 @@ data class SignInState(
     val isSubmitting: Boolean = false,
     /** Why the last attempt failed; null when it has not failed. */
     val error: SignInError? = null,
-    /**
-     * The instance this sign-in will authenticate against, shown BEFORE the user types — the Server row's subtitle.
-     *
-     * This is the screen's answer to the 2026-10-01 incident: every call 404'd against a wrong base path, sign-in
-     * reported a credential failure, and diagnosing it needed a packet-level probe — precisely because the screen
-     * displayed nothing about where it was connecting.
-     */
-    val instanceHost: String = "",
-    /** The tenant of the server being signed in to — the Server row's title. */
-    val instanceTenant: String = "",
 
     /**
      * Consecutive failed credential attempts, and whether sign-in is currently paused.

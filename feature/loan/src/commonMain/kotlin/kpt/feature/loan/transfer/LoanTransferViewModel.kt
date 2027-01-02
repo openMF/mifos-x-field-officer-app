@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.loadOnce
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.loan.LoanCommandRepository
 import kpt.core.data.loan.LoanRepository
@@ -94,7 +95,8 @@ internal class LoanTransferViewModel(
         // The template read DEPENDS on those values, so it cannot run until the loan lands —
         // which is why this is a collector rather than a straight call.
         viewModelScope.launch {
-            loanStream.state
+            // stream-seed: the FROM side is read from the loan once at entry; the form owns it after
+            loanStream.loadOnce().state
                 .mapNotNull { (it as? ScreenState.Content)?.data }
                 .distinctUntilChangedBy { it.id }
                 .collect { loan ->

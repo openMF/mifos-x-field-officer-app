@@ -83,7 +83,7 @@ internal fun GroupsListScreen(
 ) {
     // TWO flows: `screenState` is the stream (collected WhileSubscribed, so it stops off-screen);
     // `stateFlow` is the screen's own filter state, which the chips read.
-    val rows by viewModel.screenState.collectAsStateWithLifecycle()
+    val rows by viewModel.screenState.state.collectAsStateWithLifecycle(ScreenState.Loading)
     val ui by viewModel.stateFlow.collectAsStateWithLifecycle()
     val online by viewModel.isOnline.collectAsStateWithLifecycle()
 

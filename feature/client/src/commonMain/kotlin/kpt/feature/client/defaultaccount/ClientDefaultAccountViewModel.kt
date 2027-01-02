@@ -12,17 +12,13 @@ package kpt.feature.client.defaultaccount
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
 import kpt.core.base.store.screen.ScreenDataStream
-import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.mapContent
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
@@ -162,9 +158,8 @@ internal class ClientDefaultAccountViewModel(
      * to this screen — pre-select nothing — and none of them should stop the officer choosing. See
      * point 2 of the class KDoc for why that matches the original rather than relaxing it.
      */
-    val defaultAccountId: StateFlow<Long?> = clientStream.state
-        .map { (it as? ScreenState.Content)?.data?.savingsAccountId }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), null)
+    val defaultAccountId: ScreenDataStream<Long?> =
+        clientStream.mapContent { client, _ -> client.savingsAccountId }
 
     override fun handleAction(action: ClientDefaultAccountAction) {
         when (action) {
@@ -270,7 +265,6 @@ internal class ClientDefaultAccountViewModel(
     private companion object {
         const val TAG = "ClientDefaultAccount"
         const val CLIENT_ID_KEY = "clientId"
-        const val STATE_TIMEOUT_MS = 5_000L
         const val OFFLINE_MSG = "No connection — the default account was not changed."
         const val FAILED_MSG = "Could not update the default account."
     }

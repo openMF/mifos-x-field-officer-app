@@ -12,9 +12,6 @@ package kpt.feature.client.editdetails
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -22,8 +19,8 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
-import kpt.core.base.store.screen.combineScreenStates
+import kpt.core.base.store.screen.ScreenDataStream
+import kpt.core.base.store.screen.combineScreenStreams
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.common.utils.DateFormatPattern
 import kpt.core.data.client.ClientCommandRepository
@@ -142,14 +139,10 @@ internal class ClientEditDetailsViewModel(
      * soon as the client arrived and left the four dropdowns empty if the template read failed,
      * which looks identical to a tenant that configures no genders.
      */
-    val template: StateFlow<ScreenState<ClientEditDetailsTemplate>> =
-        combineScreenStates(clientStream.state, templateStream.state) { client, options ->
+    val template: ScreenDataStream<ClientEditDetailsTemplate> =
+        combineScreenStreams(clientStream, templateStream) { client, options ->
             ClientEditDetailsTemplate(prefill = client.asPrefill(), options = options.asOptions())
-        }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS),
-            ScreenState.Loading,
-        )
+        }
 
     override fun handleAction(action: ClientEditDetailsAction) {
         when (action) {

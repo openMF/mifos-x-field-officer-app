@@ -11,14 +11,10 @@ package kpt.feature.client.loanaccounts
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kpt.core.base.store.screen.ScreenDataStream
-import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.combineContent
 import kpt.core.base.store.screen.emptyIfContent
+import kpt.core.base.store.screen.mapContent
 import kpt.core.base.ui.viewmodel.BaseViewModel
 import kpt.core.data.client.ClientRepository
 import kpt.core.model.loan.LoanAccount
@@ -98,9 +94,7 @@ internal class ClientLoanAccountsViewModel(
      * whenever a filter matched nothing — so the one number that could have told the officer the
      * filter was too narrow reported the filter's own result.
      */
-    val totalCount: StateFlow<Int> = stream.state
-        .map { state -> (state as? ScreenState.Content)?.data?.loanAccounts?.size ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), 0)
+    val totalCount: ScreenDataStream<Int> = stream.mapContent { accounts, _ -> accounts.loanAccounts.size }
 
     override fun handleAction(action: ClientLoanAccountsAction) {
         when (action) {
@@ -146,7 +140,6 @@ internal class ClientLoanAccountsViewModel(
 
     private companion object {
         const val CLIENT_ID_KEY = "clientId"
-        const val STATE_TIMEOUT_MS = 5_000L
     }
 }
 

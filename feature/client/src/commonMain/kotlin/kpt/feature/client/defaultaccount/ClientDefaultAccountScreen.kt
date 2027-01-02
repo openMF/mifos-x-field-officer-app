@@ -105,7 +105,8 @@ internal fun ClientDefaultAccountScreen(
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val offeredDraft by viewModel.offeredDraft.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.state.collectAsStateWithLifecycle(ScreenState.Loading)
-    val defaultAccountId by viewModel.defaultAccountId.collectAsStateWithLifecycle()
+    val defaultAccountIdState by viewModel.defaultAccountId.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val defaultAccountId = (defaultAccountIdState as? ScreenState.Content)?.data
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

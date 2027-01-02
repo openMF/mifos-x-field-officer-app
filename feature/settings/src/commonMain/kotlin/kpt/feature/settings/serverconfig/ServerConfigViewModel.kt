@@ -10,6 +10,7 @@
 package kpt.feature.settings.serverconfig
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -64,21 +65,13 @@ class ServerConfigViewModel(
     private val prefill: SignInPrefill,
 ) : BaseViewModel<ServerConfigEdits, ServerConfigEvent, ServerConfigAction>(ServerConfigEdits()) {
 
-    private val stored: StateFlow<ServerConfig?> = repository.serverConfigStream(viewModelScope).state
+    private val stored: Flow<ServerConfig?> = repository.serverConfigStream(viewModelScope).state
         .map { (it as? ScreenState.Content<ServerConfig>)?.data }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val signedInAs: StateFlow<String?> = session.sessionStream(viewModelScope).state
+    private val signedInAs: Flow<String?> = session.sessionStream(viewModelScope).state
         .map { state -> (state as? ScreenState.Content)?.data?.takeIf { it.isAuthenticated }?.username }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val demoStream = repository.instancesStream(viewModelScope)
-
-    private val demo: StateFlow<ScreenState<List<ServerInstance>>> =
-        demoStream.state.stateIn(viewModelScope, SharingStarted.Eagerly, ScreenState.Loading)
-
-    private val demoUpdatedAt: StateFlow<Instant?> = demoStream.freshness.map { it.lastSyncedAt }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val own: StateFlow<List<ServerInstance>> =
         repository.ownServers.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -92,7 +85,9 @@ class ServerConfigViewModel(
     /** Everything the screen renders. */
     val ui: StateFlow<ServerConfigUiState> = combine(
         combine(stateFlow, stored, signedInAs) { edits, inUse, user -> Triple(edits, inUse, user) },
-        combine(demo, demoUpdatedAt, own) { list, updated, mine -> Triple(list, updated, mine) },
+        combine(demoStream.state, demoStream.freshness.map { it.lastSyncedAt }, own) { list, updated, mine ->
+            Triple(list, updated, mine)
+        },
         online,
     ) { (edits, inUse, user), (list, updated, mine), isOnline ->
         ServerConfigUiState(
@@ -145,7 +140,7 @@ class ServerConfigViewModel(
     private fun handleForm(action: ServerConfigAction): Boolean {
         when (action) {
             ServerConfigAction.AddServer -> update { copy(form = ServerFormState()) }
-            is ServerConfigAction.ViewDemo -> demo.value.dataOrEmpty().firstOrNull { it.id == action.id }
+            is ServerConfigAction.ViewDemo -> ui.value.demo.dataOrEmpty().firstOrNull { it.id == action.id }
                 ?.let { instance -> update { copy(form = ServerFormState.fromDemo(instance)) } }
             is ServerConfigAction.EditServer -> own.value.firstOrNull { it.id == action.id }?.let { server ->
                 update { copy(form = ServerFormState.editing(server)) }
@@ -179,15 +174,16 @@ class ServerConfigViewModel(
         update { copy(form = form?.change()?.copy(result = null, testedFor = null)) }
 
     private fun findServer(id: String): ServerInstance? =
-        (own.value + demo.value.dataOrEmpty()).firstOrNull { it.id == id }
+        (own.value + ui.value.demo.dataOrEmpty()).firstOrNull { it.id == id }
 
     private fun use(server: ServerInstance, offerAfter: String?) {
         if (!online.value) return
-        val inUse = stored.value
+        val inUse = ui.value.inUse
+        val user = ui.value.signedInAs
         when {
             // Use on the server already in use changes nothing; a demo login on it (offerAfter) is a change of user.
-            inUse != null && inUse.sameServerAs(server.config) && signedInAs.value != null && offerAfter == null -> Unit
-            signedInAs.value == null -> apply(server, offerAfter, signOut = false)
+            inUse != null && inUse.sameServerAs(server.config) && user != null && offerAfter == null -> Unit
+            user == null -> apply(server, offerAfter, signOut = false)
             waiting.value > 0 -> update { copy(dialog = ServerDialog.SwitchBlocked(waiting.value)) }
             else -> update {
                 copy(
@@ -199,7 +195,7 @@ class ServerConfigViewModel(
     }
 
     private fun tryAs(instanceId: String, role: String) {
-        val instance = demo.value.dataOrEmpty().firstOrNull { it.id == instanceId } ?: return
+        val instance = ui.value.demo.dataOrEmpty().firstOrNull { it.id == instanceId } ?: return
         use(instance, offerAfter = role)
     }
 
@@ -230,7 +226,7 @@ class ServerConfigViewModel(
         val config = form.config()?.takeIf { form.copy(online = online.value).canTest } ?: return
         // Not the server being edited, nor the demo these details came from — testing those is the point.
         val others = own.value.filterNot { it.id == form.editingId } +
-            demo.value.dataOrEmpty().filterNot { it.id == form.demoId }
+            ui.value.demo.dataOrEmpty().filterNot { it.id == form.demoId }
         if (others.any { it.config.sameServerAs(config) }) {
             update { copy(form = form.copy(result = ConnectionTestResult.Duplicate, testedFor = config)) }
         } else {

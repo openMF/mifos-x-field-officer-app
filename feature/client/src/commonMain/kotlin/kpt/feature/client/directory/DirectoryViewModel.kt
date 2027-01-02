@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kpt.core.base.data.infra.NetworkMonitor
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.screen.mapContent
 import kpt.core.data.center.CenterRepository
 import kpt.core.data.client.ClientRepository
@@ -50,19 +50,16 @@ internal class DirectoryViewModel(
     private val centerStream = centerRepository.centersStream(viewModelScope)
 
     /** Clients A–Z — the only tab whose rows carry a phone (the Call action). */
-    val clients: StateFlow<ScreenState<List<DirectoryEntry>>> =
-        clientStream.state.mapContent { list, _ -> list.map { it.toEntry() }.sortedByName() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(TIMEOUT_MS), ScreenState.Loading)
+    val clients: ScreenDataStream<List<DirectoryEntry>> =
+        clientStream.mapContent { list, _ -> list.map { it.toEntry() }.sortedByName() }
 
     /** Groups A–Z (read-only in R1). */
-    val groups: StateFlow<ScreenState<List<DirectoryEntry>>> =
-        groupStream.state.mapContent { list, _ -> list.map { it.toEntry() }.sortedByName() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(TIMEOUT_MS), ScreenState.Loading)
+    val groups: ScreenDataStream<List<DirectoryEntry>> =
+        groupStream.mapContent { list, _ -> list.map { it.toEntry() }.sortedByName() }
 
     /** Centres A–Z (read-only in R1). */
-    val centres: StateFlow<ScreenState<List<DirectoryEntry>>> =
-        centerStream.state.mapContent { list, _ -> list.map { it.toEntry() }.sortedByName() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(TIMEOUT_MS), ScreenState.Loading)
+    val centres: ScreenDataStream<List<DirectoryEntry>> =
+        centerStream.mapContent { list, _ -> list.map { it.toEntry() }.sortedByName() }
 
     /** False while offline: the rows are the copy saved on the device, and Create is hidden. */
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline

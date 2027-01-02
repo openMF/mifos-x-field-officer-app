@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kpt.core.base.designsystem.layout.WindowWidth
 import kpt.core.base.designsystem.layout.currentWindowWidth
 import kpt.core.base.platform.LocalUrlLauncher
+import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.ui.AppInfo
 import kpt.core.designsystem.icon.AppIcons
 import kpt.core.domain.validation.CredentialRules
@@ -150,6 +151,10 @@ fun SignInScreen(
     viewModel: SignInViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
+    // The Server row reflects the instance saved on the server-config screen — re-collected here so
+    // returning from that screen shows the value just saved (vm-stream-idiom: exposed, not copied into state).
+    val serverState by viewModel.server.state.collectAsStateWithLifecycle(ScreenState.Loading)
+    val serverConfig = (serverState as? ScreenState.Content)?.data
 
     LaunchedEffect(Unit) {
         viewModel.eventFlow.collect { event ->
@@ -164,6 +169,8 @@ fun SignInScreen(
         state = state,
         onAction = { viewModel.actionChannel.trySend(it) },
         onUpdateServerConfig = onUpdateServerConfig,
+        host = serverConfig?.endPoint.orEmpty(),
+        tenant = serverConfig?.tenant.orEmpty(),
         // In-app (Custom Tabs / SFSafariViewController), from generated config — never a literal URL.
         onOpenTerms = { AppOrgLinks["terms"]?.let(urlLauncher::launchInApp) },
         onOpenPrivacyPolicy = { urlLauncher.launchInApp(AppPrivacyConfig.PRIVACY_POLICY_URL) },
@@ -177,6 +184,8 @@ internal fun SignInContent(
     onAction: (SignInAction) -> Unit,
     onUpdateServerConfig: () -> Unit,
     modifier: Modifier = Modifier,
+    host: String = "",
+    tenant: String = "",
     onOpenTerms: () -> Unit = {},
     onOpenPrivacyPolicy: () -> Unit = {},
 ) {
@@ -204,6 +213,8 @@ internal fun SignInContent(
                 onOpenTerms = onOpenTerms,
                 onOpenPrivacyPolicy = onOpenPrivacyPolicy,
                 modifier = contentModifier,
+                host = host,
+                tenant = tenant,
             )
         }
         if (width == WindowWidth.Expanded) {
@@ -254,6 +265,8 @@ private fun FormPane(
     onOpenTerms: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier,
+    host: String = "",
+    tenant: String = "",
 ) {
     val columnMax = when (width) {
         WindowWidth.Compact -> Dp.Unspecified
@@ -294,6 +307,8 @@ private fun FormPane(
                 onAction = onAction,
                 onUpdateServerConfig = onUpdateServerConfig,
                 modifier = column,
+                host = host,
+                tenant = tenant,
             )
             Footer(
                 onOpenTerms = onOpenTerms,
@@ -312,6 +327,8 @@ private fun FormColumn(
     onAction: (SignInAction) -> Unit,
     onUpdateServerConfig: () -> Unit,
     modifier: Modifier = Modifier,
+    host: String = "",
+    tenant: String = "",
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(32.dp)) {
         // Frame 05: a standing condition above the header — a first sign-in on this device needs the server.
@@ -475,7 +492,7 @@ private fun FormColumn(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ServerRow(host = state.instanceHost, tenant = state.instanceTenant, onClick = onUpdateServerConfig)
+            ServerRow(host = host, tenant = tenant, onClick = onUpdateServerConfig)
         }
     }
 }

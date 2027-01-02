@@ -92,7 +92,7 @@ internal fun CreateGroupScreen(
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val offeredDraft by viewModel.offeredDraft.collectAsStateWithLifecycle()
-    val offices by viewModel.offices.collectAsStateWithLifecycle()
+    val offices by viewModel.offices.state.collectAsStateWithLifecycle(ScreenState.Loading)
 
     EventsEffect(viewModel.eventFlow) { event ->
         when (event) {

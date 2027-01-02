@@ -44,9 +44,13 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class SignInScreenUiTest {
 
-    private fun content(state: SignInState) = @androidx.compose.runtime.Composable {
+    private fun content(
+        state: SignInState,
+        host: String = "",
+        tenant: String = "",
+    ) = @androidx.compose.runtime.Composable {
         KptTheme {
-            SignInContent(state = state, onAction = {}, onUpdateServerConfig = {})
+            SignInContent(state = state, onAction = {}, onUpdateServerConfig = {}, host = host, tenant = tenant)
         }
     }
 
@@ -95,9 +99,11 @@ class SignInScreenUiTest {
         setContent {
             KptTheme {
                 SignInContent(
-                    state = SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1"),
+                    state = SignInState(),
                     onAction = {},
                     onUpdateServerConfig = { opened++ },
+                    host = "apis.mifos.community",
+                    tenant = "mifos-bank-1",
                 )
             }
         }
@@ -197,7 +203,7 @@ class SignInScreenUiTest {
 
     @Test
     fun theServerRowStatesWhereTheSignInWillGo() = runComposeUiTest {
-        setContent(content(SignInState(instanceHost = "apis.mifos.community", instanceTenant = "mifos-bank-1")))
+        setContent(content(SignInState(), host = "apis.mifos.community", tenant = "mifos-bank-1"))
 
         // THE POINT. On 2026-10-01 every call 404'd against a wrong base path, sign-in reported
         // "Login failed. Check your credentials and try again", and the fault took a packet-level
@@ -241,7 +247,7 @@ class SignInScreenUiTest {
 
     @Test
     fun lockoutDisablesSubmitButKeepsTheWayOut() = runComposeUiTest {
-        val locked = SignInState(isLockedOut = true, failedAttempts = 5, instanceHost = "h", instanceTenant = "t")
+        val locked = SignInState(isLockedOut = true, failedAttempts = 5)
         setContent(content(locked))
 
         onNodeWithTag(SignInTestTags.LOCKOUT_NOTICE, useUnmergedTree = true).assertIsDisplayed()

@@ -12,15 +12,13 @@ package kpt.feature.client.fixeddepositapplication
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kpt.core.base.store.mutation.BlockReason
 import kpt.core.base.store.mutation.MutationResult
-import kpt.core.base.store.screen.ScreenState
+import kpt.core.base.store.screen.ScreenDataStream
 import kpt.core.base.store.submit.draft.FormDraftRepository
 import kpt.core.base.store.submit.draft.FormDraftSlot
 import kpt.core.base.store.submit.draft.SavedFormDraft
@@ -117,9 +115,8 @@ internal class FixedDepositApplicationViewModel(
         failure = failure,
     )
 
-    val template: StateFlow<ScreenState<FixedDepositTemplate>> =
-        repository.fixedDepositTemplateStream(state.clientId, null, viewModelScope).state
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_TIMEOUT_MS), ScreenState.Loading)
+    val template: ScreenDataStream<FixedDepositTemplate> =
+        repository.fixedDepositTemplateStream(state.clientId, null, viewModelScope)
 
     override fun handleAction(action: FixedDepositApplicationAction) {
         when (action) {
@@ -275,7 +272,6 @@ internal class FixedDepositApplicationViewModel(
         val SUBMIT_DATE_FORMAT = DateFormatPattern.NUMERIC_DASH
 
         const val LOCALE = "en"
-        private const val STATE_TIMEOUT_MS = 5_000L
         private const val TAG = "FixedDepositApplication"
     }
 }
