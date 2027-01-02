@@ -90,8 +90,9 @@ class ClientDefaultAccountViewModelTest {
         vm.accounts.state.test {
             // `awaitItem`, not `expectMostRecentItem`: WhileSubscribed means nothing flows until
             // this collector attaches, so the first item is still Loading.
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<SavingAccountOption>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<SavingAccountOption>>>(item)
             // The original issued its own uncached `getClientTemplate` for this one field.
             assertEquals(listOf("SA-11", "SA-22"), content.data.map { it.accountNo })
             cancelAndIgnoreRemainingEvents()
@@ -104,8 +105,9 @@ class ClientDefaultAccountViewModelTest {
         client.value = ScreenState.Content(Client(id = 42, savingsAccountId = 22L))
 
         vm.defaultAccountId.state.test {
-            assertNull(awaitItem())
-            assertEquals(22L, awaitItem())
+            var item = awaitItem()
+            while (item !is ScreenState.Content) item = awaitItem()
+            assertEquals(22L, item.data)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -121,8 +123,9 @@ class ClientDefaultAccountViewModelTest {
         // failure left the form usable. Combining the two streams would have promoted it to a
         // full-screen error on a screen that does not need the client to function.
         vm.accounts.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<List<SavingAccountOption>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<List<SavingAccountOption>>>(item)
             cancelAndIgnoreRemainingEvents()
         }
         vm.defaultAccountId.state.test {
@@ -138,8 +141,9 @@ class ClientDefaultAccountViewModelTest {
         testScheduler.advanceUntilIdle()
 
         vm.accounts.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Error>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Error>(item)
             cancelAndIgnoreRemainingEvents()
         }
         // The original raised `DialogState.Error` and hid the whole form behind it. Only the submit

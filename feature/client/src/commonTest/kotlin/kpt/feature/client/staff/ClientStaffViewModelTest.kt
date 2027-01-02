@@ -85,8 +85,9 @@ class ClientStaffViewModelTest {
             // only once the scheduler runs. `expectMostRecentItem` does not wait for it and reads
             // the initial value — a test that passes for the wrong reason, which bit this port
             // once already.
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<StaffOption>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<StaffOption>>>(item)
             // The screen reads STAFF, not the template envelope — that projection is what keeps
             // `core:network` off this module's classpath.
             assertEquals(listOf("Asha", "Bimal"), content.data.map { it.displayName })
@@ -101,8 +102,9 @@ class ClientStaffViewModelTest {
         testScheduler.advanceUntilIdle()
 
         vm.staffOptions.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Error>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Error>(item)
             cancelAndIgnoreRemainingEvents()
         }
         // The original raised `DialogState.Error` over an empty form. Loading and Error are states

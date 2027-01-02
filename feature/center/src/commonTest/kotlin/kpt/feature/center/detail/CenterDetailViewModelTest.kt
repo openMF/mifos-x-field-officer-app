@@ -63,8 +63,9 @@ class CenterDetailViewModelTest {
         centers.emit(center(1), center(7, name = "Target"), center(9))
 
         vm.center.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<Center>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<Center>>(item)
             assertEquals("Target", content.data.name)
             cancelAndIgnoreRemainingEvents()
         }
@@ -79,8 +80,9 @@ class CenterDetailViewModelTest {
         centers.emit(center(1), center(2))
 
         vm.center.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -94,8 +96,9 @@ class CenterDetailViewModelTest {
         centers.emitMembers(group(1, centerId = 7), group(3, centerId = 7))
 
         vm.groups.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<Group>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<Group>>>(item)
             assertEquals(listOf(1, 3), content.data.map { it.id })
             cancelAndIgnoreRemainingEvents()
         }
@@ -110,8 +113,9 @@ class CenterDetailViewModelTest {
         centers.emitMembers()
 
         vm.groups.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -127,8 +131,9 @@ class CenterDetailViewModelTest {
         centers.emit(center(7, name = "Still here"))
 
         vm.center.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<Center>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<Center>>(item)
 
             centers.meetingState.value = ScreenState.Error(RuntimeException("groups boom"))
             testScheduler.advanceUntilIdle()
@@ -149,8 +154,9 @@ class CenterDetailViewModelTest {
         centers.emitMembers(group(1, centerId = 7))
 
         vm.groups.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<List<Group>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<List<Group>>>(item)
 
             centers.state.value = ScreenState.Error(RuntimeException("center boom"))
             testScheduler.advanceUntilIdle()

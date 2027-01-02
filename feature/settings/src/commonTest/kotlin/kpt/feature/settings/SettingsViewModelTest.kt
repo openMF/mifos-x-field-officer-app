@@ -110,7 +110,8 @@ class SettingsViewModelTest {
         }
 
         override val authToken: String? get() = unused()
-        override val passcode: String get() = unused()
+        override val hasPasscode: Boolean get() = unused()
+        override suspend fun verifyPasscode(candidate: String): Boolean = unused()
         override val observeLanguage: Flow<LanguageConfig> get() = unused()
         override val observeDarkThemeConfig: Flow<DarkThemeConfig> get() = unused()
         override val observeDynamicColorPreference: Flow<Boolean> get() = unused()

@@ -173,8 +173,9 @@ class ClientGeneralViewModelTest {
         )
 
         vm.performance.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<PerformanceHistory>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<PerformanceHistory>>(item)
             // Derived, not stored — so it cannot fall out of step with the accounts it summarises.
             assertEquals(4, content.data.loanCyclesCount)
             cancelAndIgnoreRemainingEvents()

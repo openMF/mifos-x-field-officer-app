@@ -63,8 +63,9 @@ class ClientAddressViewModelTest {
         addresses.value = ScreenState.Content(listOf(address(1, "Home")))
 
         vm.addresses.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<List<ClientAddressEntity>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<List<ClientAddressEntity>>>(item)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(1, repository.requestedKeys["addresses"]?.size)

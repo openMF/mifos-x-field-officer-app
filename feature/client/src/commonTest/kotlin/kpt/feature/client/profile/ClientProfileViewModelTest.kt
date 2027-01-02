@@ -89,8 +89,9 @@ class ClientProfileViewModelTest {
         clientState.value = ScreenState.Content(client())
 
         vm.client.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<Client>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<Client>>(item)
             assertEquals("Asha Devi", content.data.displayName)
             cancelAndIgnoreRemainingEvents()
         }

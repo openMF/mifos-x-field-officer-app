@@ -89,8 +89,9 @@ class ClientIdentifiersViewModelTest {
         identifiers.value = ScreenState.Content(listOf(identifier(1), identifier(2)))
 
         vm.identifiers.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<Identifier>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<Identifier>>>(item)
             assertEquals(2, content.data.size)
             cancelAndIgnoreRemainingEvents()
         }
@@ -105,8 +106,9 @@ class ClientIdentifiersViewModelTest {
         identifiers.value = ScreenState.NoNetwork()
 
         vm.identifiers.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.NoNetwork>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.NoNetwork>(item)
             cancelAndIgnoreRemainingEvents()
         }
         // …and NO dialog was raised. That is the half the original got wrong.

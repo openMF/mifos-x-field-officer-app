@@ -126,7 +126,7 @@ class GroupLoanApplicationViewModelTest {
 
     @Test
     fun `a product with no id is not offered`() = runTest(dispatcher) {
-        viewModel().products.test {
+        viewModel().products.state.test {
             // WhileSubscribed, so the first emission is the seed; await the real one.
             assertEquals(ScreenState.Loading, awaitItem())
             val offered = assertIs<ScreenState.Content<List<LoanProductOption>>>(awaitItem()).data

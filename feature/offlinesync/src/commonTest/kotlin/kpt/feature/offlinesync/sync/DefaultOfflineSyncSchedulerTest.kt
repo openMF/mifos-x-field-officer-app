@@ -91,8 +91,7 @@ class DefaultOfflineSyncSchedulerTest {
             cancelledTags += tag
         }
 
-        // Unused by the offline scheduler — the façade's notification + generic-cancel surface.
-        override suspend fun enqueueDataSync(mode: WorkMode): WorkHandle = handle
+        // Unused by the offline scheduler — the façade's notification surface.
         override suspend fun scheduleNotification(
             content: NotificationContent,
             delay: Duration,

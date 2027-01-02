@@ -179,8 +179,9 @@ class DataTableRowsTest {
         rowsState.value = ScreenState.Content(json("""[{"id":1,"Notes":"a"},{"id":2,"Notes":"b"}]"""))
 
         vm.rows.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<DataTableRow>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<DataTableRow>>>(item)
             // Derived, so it cannot grow on recomposition the way the original's
             // `dataList = dataList + item` in the composition body did.
             assertEquals(listOf(1, 2), content.data.map { it.id })

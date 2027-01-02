@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kpt.core.base.data.infra.NetworkMonitor
@@ -65,11 +66,15 @@ class ServerConfigViewModel(
     private val prefill: SignInPrefill,
 ) : BaseViewModel<ServerConfigEdits, ServerConfigEvent, ServerConfigAction>(ServerConfigEdits()) {
 
+    // `onStart(null)` so the `ui` combine produces immediately (as the former `stateIn(Eagerly, null)`
+    // did) — without it the combine waits for the config/session streams and the form never renders.
     private val stored: Flow<ServerConfig?> = repository.serverConfigStream(viewModelScope).state
         .map { (it as? ScreenState.Content<ServerConfig>)?.data }
+        .onStart { emit(null) }
 
     private val signedInAs: Flow<String?> = session.sessionStream(viewModelScope).state
         .map { state -> (state as? ScreenState.Content)?.data?.takeIf { it.isAuthenticated }?.username }
+        .onStart { emit(null) }
 
     private val demoStream = repository.instancesStream(viewModelScope)
 
@@ -85,9 +90,11 @@ class ServerConfigViewModel(
     /** Everything the screen renders. */
     val ui: StateFlow<ServerConfigUiState> = combine(
         combine(stateFlow, stored, signedInAs) { edits, inUse, user -> Triple(edits, inUse, user) },
-        combine(demoStream.state, demoStream.freshness.map { it.lastSyncedAt }, own) { list, updated, mine ->
-            Triple(list, updated, mine)
-        },
+        combine(
+            demoStream.state.onStart { emit(ScreenState.Loading) },
+            demoStream.freshness.map { it.lastSyncedAt }.onStart { emit(null) },
+            own,
+        ) { list, updated, mine -> Triple(list, updated, mine) },
         online,
     ) { (edits, inUse, user), (list, updated, mine), isOnline ->
         ServerConfigUiState(

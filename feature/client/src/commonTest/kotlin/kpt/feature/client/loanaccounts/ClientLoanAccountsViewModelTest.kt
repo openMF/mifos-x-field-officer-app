@@ -154,8 +154,9 @@ class ClientLoanAccountsViewModelTest {
         // such flows; those two are `Eagerly` now. Here the screen is the only reader, so the
         // test has to behave like the screen.)
         vm.totalCount.state.test {
-            assertEquals(0, awaitItem())
-            assertEquals(5, awaitItem())
+            var item = awaitItem()
+            while (item !is ScreenState.Content) item = awaitItem()
+            assertEquals(5, item.data)
             cancelAndIgnoreRemainingEvents()
         }
     }

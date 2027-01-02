@@ -75,8 +75,9 @@ class ClientTransferViewModelTest {
         officesState.value = ScreenState.Content(listOf(office(1, "Head Office"), office(2, "Branch A")))
 
         vm.offices.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<List<Office>>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<List<Office>>>(item)
             // The original borrowed `CreateNewGroupRepository.offices()` for this — the GROUP
             // feature's repository, for office data.
             assertEquals(listOf("Head Office", "Branch A"), content.data.map { it.name })

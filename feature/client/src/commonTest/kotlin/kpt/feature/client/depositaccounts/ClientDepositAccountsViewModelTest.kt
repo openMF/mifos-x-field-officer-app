@@ -154,9 +154,9 @@ class ClientDepositAccountsViewModelTest {
     fun totalCountIgnoresTheSearchQuery() = runTest {
         val vm = viewModel(DepositAccountKind.SAVINGS)
         vm.totalCount.state.test {
-            var count = awaitItem()
-            while (count == 0) count = awaitItem()
-            assertEquals(2, count, "two open savings accounts before any query")
+            var item = awaitItem()
+            while (item !is ScreenState.Content) item = awaitItem()
+            assertEquals(2, item.data, "two open savings accounts before any query")
 
             vm.trySendAction(ClientDepositAccountsAction.UpdateSearchValue("nothing-matches"))
             expectNoEvents()

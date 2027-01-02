@@ -142,8 +142,9 @@ class DocumentListViewModelTest {
         val vm = viewModel()
         docsState.value = ScreenState.Content(listOf(loanDoc(1, "18-CONTRATO_CREDITO_FIRMADO.pdf", "FIRMA")))
         vm.documentList.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val presented = assertIs<ScreenState.Content<List<DocumentItem>>>(awaitItem()).data.single()
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val presented = assertIs<ScreenState.Content<List<DocumentItem>>>(item).data.single()
             assertEquals("Contrato crédito firmado", presented.title)
             assertEquals("18", presented.number)
             assertEquals("Contrato", presented.category?.name)

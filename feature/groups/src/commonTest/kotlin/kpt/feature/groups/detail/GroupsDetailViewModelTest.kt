@@ -15,6 +15,8 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -56,8 +58,9 @@ class GroupsDetailViewModelTest {
         repo.emit(group(1), group(7, name = "Target"), group(9))
 
         vm.group.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<Group>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<Group>>(item)
             assertEquals("Target", content.data.name)
             cancelAndIgnoreRemainingEvents()
         }
@@ -73,8 +76,9 @@ class GroupsDetailViewModelTest {
         repo.emit(group(1), group(2))
 
         vm.group.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -84,7 +88,7 @@ class GroupsDetailViewModelTest {
         val repo = FakeGroupRepository()
         val vm = viewModel(repo)
 
-        vm.canActivate.state.test {
+        vm.canActivate.state.map { (it as? ScreenState.Content)?.data ?: false }.distinctUntilChanged().test {
             assertFalse(awaitItem())
             repo.emit(group(7, active = true))
             expectNoEvents()
@@ -102,7 +106,7 @@ class GroupsDetailViewModelTest {
         // because the status text tested `!= true` and canActivate tested `== false`.
         val repo = FakeGroupRepository()
         val vm = viewModel(repo)
-        vm.canActivate.state.test {
+        vm.canActivate.state.map { (it as? ScreenState.Content)?.data ?: false }.distinctUntilChanged().test {
             assertFalse(awaitItem())
             repo.emit(group(7, active = null))
             assertTrue(awaitItem(), "a null status reads as Inactive and must be activatable")

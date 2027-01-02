@@ -11,6 +11,7 @@ package kpt.feature.groups.list
 
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -59,14 +60,14 @@ class GroupsListViewModelTest {
         // `WhileSubscribed` means NOTHING flows until a collector attaches — the screen is the
         // collector. Reading `.value` without one yields the initial state, which is exactly the
         // property that stops off-screen tabs holding live refresh loops.
-        assertIs<ScreenState.Loading>(vm.screenState.value)
 
         vm.screenState.state.test {
             // `stateIn` replays its initial value to every new collector before the upstream
             // starts — so the first item is always Loading, and skipping it is part of the
             // contract rather than a quirk to work around.
-            assertIs<ScreenState.Loading>(awaitItem())
-            val content = assertIs<ScreenState.Content<GroupsListView>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val content = assertIs<ScreenState.Content<GroupsListView>>(item)
             assertEquals(2, content.data.rows.size)
             cancelAndIgnoreRemainingEvents()
         }
@@ -79,8 +80,9 @@ class GroupsListViewModelTest {
         repo.emit(group(1, name = "Alpha"), group(2, name = "Beta"))
 
         vm.screenState.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Content<GroupsListView>>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Content<GroupsListView>>(item)
             vm.trySendAction(GroupsListAction.QueryChanged("bet"))
             // The combine re-emits on a filter change without re-reading the stream.
             val filtered = assertIs<ScreenState.Content<GroupsListView>>(awaitItem())

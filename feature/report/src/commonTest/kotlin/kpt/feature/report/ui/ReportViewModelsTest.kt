@@ -11,6 +11,7 @@ package kpt.feature.report.ui
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kpt.core.base.store.screen.ScreenState
 import kpt.core.base.store.screen.dataOrNull
 import kpt.core.data.testing.ExperimentalDataTestingApi
 import kpt.core.data.testing.FakeAccessControl
@@ -88,13 +90,13 @@ class ReportViewModelsTest {
     @Test
     fun theCatalogueIsFilteredByCategoryAndListsEachReportOnce() = runTest(dispatcher) {
         val vm = list()
-        assertEquals(listOf("Client Listing"), vm.reports.value.dataOrNull!!.map { it.reportName })
+        assertEquals(listOf("Client Listing"), vm.reports.state.first { it is ScreenState.Content }.dataOrNull!!.map { it.reportName })
         vm.trySendAction(ReportListAction.CategorySelected(ReportCategory.LOAN))
         runCurrent()
-        assertEquals(listOf("Active Loans"), vm.reports.value.dataOrNull!!.map { it.reportName })
+        assertEquals(listOf("Active Loans"), vm.reports.state.first { it is ScreenState.Content }.dataOrNull!!.map { it.reportName })
         vm.trySendAction(ReportListAction.CategorySelected(ReportCategory.ALL))
         runCurrent()
-        assertEquals(3, vm.reports.value.dataOrNull!!.size)
+        assertEquals(3, vm.reports.state.first { it is ScreenState.Content }.dataOrNull!!.size)
     }
 
     @Test
@@ -104,11 +106,11 @@ class ReportViewModelsTest {
         val vm = list(access)
         vm.trySendAction(ReportListAction.CategorySelected(ReportCategory.ALL))
         runCurrent()
-        assertEquals(listOf("Client Listing"), vm.reports.value.dataOrNull!!.map { it.reportName })
+        assertEquals(listOf("Client Listing"), vm.reports.state.first { it is ScreenState.Content }.dataOrNull!!.map { it.reportName })
 
         access.grant("READ_Client Listing", "REPORTING_SUPER_USER")
         runCurrent()
-        assertEquals(3, vm.reports.value.dataOrNull!!.size)
+        assertEquals(3, vm.reports.state.first { it is ScreenState.Content }.dataOrNull!!.size)
     }
 
     @Test

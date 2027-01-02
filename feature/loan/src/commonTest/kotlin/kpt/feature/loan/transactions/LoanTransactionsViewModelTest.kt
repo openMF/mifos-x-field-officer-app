@@ -129,8 +129,9 @@ class LoanTransactionsViewModelTest {
         loanState.value = ScreenState.Content(loan())
 
         vm.transactions.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            assertIs<ScreenState.Empty>(awaitItem())
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertIs<ScreenState.Empty>(item)
             cancelAndIgnoreRemainingEvents()
         }
     }

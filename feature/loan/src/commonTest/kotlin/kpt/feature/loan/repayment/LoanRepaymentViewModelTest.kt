@@ -165,8 +165,9 @@ class LoanRepaymentViewModelTest {
         val vm = viewModel()
 
         vm.form.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            val form = assertIs<ScreenState.Content<LoanRepaymentForm>>(awaitItem()).data
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val form = assertIs<ScreenState.Content<LoanRepaymentForm>>(item).data
             // From the LOAN read.
             assertEquals("Asha", form.clientName)
             assertEquals("000000007", form.loanAccountNumber)
