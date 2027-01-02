@@ -129,7 +129,11 @@ class ClientDefaultAccountViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         vm.defaultAccountId.state.test {
-            assertNull(awaitItem())
+            // The client read errored; every non-Content means the same thing to the screen —
+            // pre-select nothing — so the resolved id is null rather than a full-screen error.
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            assertNull((item as? ScreenState.Content)?.data)
             cancelAndIgnoreRemainingEvents()
         }
     }

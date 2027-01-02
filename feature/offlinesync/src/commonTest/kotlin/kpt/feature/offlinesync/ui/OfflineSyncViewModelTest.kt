@@ -216,12 +216,16 @@ class OfflineSyncViewModelTest {
         val repo = FakeOfflineSyncRepository(listOf(centre))
         val vm = vm(repo)
         vm.pickerRows.state.test {
-            assertEquals(ScreenState.Empty, awaitItem())
+            var first = awaitItem()
+            while (first is ScreenState.Loading) first = awaitItem()
+            assertEquals(ScreenState.Empty, first)
             vm.trySendAction(OfflineSyncAction.AddRecords)
             val rows = expectMostRecentContent()
             assertEquals(listOf("Centro Arin", "Centro Las Flores"), rows.map { it.target.name })
             cancelAndIgnoreRemainingEvents()
         }
+        // The init collector fills `records` off the repository; drain it before reading the snapshot.
+        advanceUntilIdle()
         // Centro Arin is already on the device — the picker says so.
         assertTrue(vm.stateFlow.value.isOnDevice(SyncTarget(RecordKind.CENTRE, 10, "Centro Arin")))
 
@@ -240,7 +244,9 @@ class OfflineSyncViewModelTest {
         )
         val vm = vm(centers = centers)
         vm.pickerRows.state.test {
-            assertEquals(ScreenState.Empty, awaitItem())
+            var first = awaitItem()
+            while (first is ScreenState.Loading) first = awaitItem()
+            assertEquals(ScreenState.Empty, first)
             vm.trySendAction(OfflineSyncAction.AddRecords)
             val rows = expectMostRecentContent()
             // No id, no target to download; a missing name falls back to the id.

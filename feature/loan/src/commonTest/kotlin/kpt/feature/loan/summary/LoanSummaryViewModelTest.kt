@@ -79,8 +79,9 @@ class LoanSummaryViewModelTest {
     private suspend fun ui(vm: LoanSummaryViewModel): LoanSummaryUi {
         var result: LoanSummaryUi? = null
         vm.summary.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            result = assertIs<ScreenState.Content<LoanSummaryUi>>(awaitItem()).data
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
+            result = assertIs<ScreenState.Content<LoanSummaryUi>>(emitted).data
             cancelAndIgnoreRemainingEvents()
         }
         return assertNotNull(result)

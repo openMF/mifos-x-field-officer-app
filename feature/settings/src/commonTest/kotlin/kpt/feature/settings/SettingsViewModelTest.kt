@@ -21,8 +21,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kpt.core.base.store.screen.ExperimentalScreenDataStreamTestingApi
@@ -202,10 +202,11 @@ class SettingsViewModelTest {
         val seen = mutableListOf<Unit>()
         val repo = FakeUserDataRepository(seed, refreshTrigger = trigger)
         val vm = SettingsViewModel(repo, RecordingAnalytics())
-        backgroundScope.launch { trigger.collect { seen += it } }
-        // runCurrent(), not advanceUntilIdle(): the latter leaves the collector unstarted, so the
-        // trigger has zero subscribers and a replay-0 tryEmit is silently dropped.
-        runCurrent()
+        // The trigger is replay-0, so the collector MUST be subscribed before onRetry() emits.
+        // An UnconfinedTestDispatcher starts the collect eagerly at launch — it registers the
+        // subscription synchronously, which a StandardTestDispatcher + runCurrent() does not
+        // reliably do before the emit.
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { trigger.collect { seen += it } }
 
         vm.onRetry()
         dispatcher.scheduler.advanceUntilIdle()

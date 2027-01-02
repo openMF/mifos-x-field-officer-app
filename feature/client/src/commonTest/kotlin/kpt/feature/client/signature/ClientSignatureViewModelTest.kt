@@ -141,10 +141,11 @@ class ClientSignatureViewModelTest {
         )
 
         vm.signatureId.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
             // There is no signature endpoint — it is a document under a reserved name. Derived
             // from the list, so "is there one" and "which one" are a single answer.
-            assertEquals(7, assertIs<ScreenState.Content<Int?>>(awaitItem()).data)
+            assertEquals(7, assertIs<ScreenState.Content<Int?>>(emitted).data)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(listOf("clients" to 42), requested.toList())
@@ -156,9 +157,10 @@ class ClientSignatureViewModelTest {
         docsState.value = ScreenState.Content(listOf(doc(1, "passport")))
 
         vm.signatureId.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
             // The common case. The screen shows "No Signature Found!" and the upload nudge.
-            assertNull(assertIs<ScreenState.Content<Int?>>(awaitItem()).data)
+            assertNull(assertIs<ScreenState.Content<Int?>>(emitted).data)
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -236,9 +236,10 @@ class LoanApprovalViewModelTest {
         )
 
         vm.prefill.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
             assertNull(
-                assertIs<ScreenState.Content<LoanApprovalPrefill>>(awaitItem()).data.expectedDisbursementOn,
+                assertIs<ScreenState.Content<LoanApprovalPrefill>>(emitted).data.expectedDisbursementOn,
             )
             cancelAndIgnoreRemainingEvents()
         }

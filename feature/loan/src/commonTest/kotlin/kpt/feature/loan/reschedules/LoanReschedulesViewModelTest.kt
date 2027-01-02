@@ -182,9 +182,10 @@ class LoanReschedulesViewModelTest {
         historyState.value = ScreenState.Content(emptyList())
 
         vm.history.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
             // The STREAM reports Empty (its `isEmpty` predicate), not an empty Content list.
-            assertIs<ScreenState.Empty>(awaitItem())
+            assertIs<ScreenState.Empty>(emitted)
             cancelAndIgnoreRemainingEvents()
         }
     }

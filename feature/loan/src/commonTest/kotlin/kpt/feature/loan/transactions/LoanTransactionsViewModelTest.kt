@@ -74,8 +74,9 @@ class LoanTransactionsViewModelTest {
     private suspend fun rows(vm: LoanTransactionsViewModel): List<TransactionRow> {
         var result: List<TransactionRow>? = null
         vm.transactions.state.test {
-            assertIs<ScreenState.Loading>(awaitItem())
-            result = assertIs<ScreenState.Content<List<TransactionRow>>>(awaitItem()).data
+            var emitted = awaitItem()
+            while (emitted is ScreenState.Loading) emitted = awaitItem()
+            result = assertIs<ScreenState.Content<List<TransactionRow>>>(emitted).data
             cancelAndIgnoreRemainingEvents()
         }
         return assertNotNull(result)

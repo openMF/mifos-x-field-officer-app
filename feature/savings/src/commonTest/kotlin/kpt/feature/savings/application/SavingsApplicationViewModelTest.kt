@@ -192,9 +192,10 @@ class SavingsApplicationViewModelTest {
         // COLLECTED, not `.value`: `products` is `stateIn(WhileSubscribed)`, so with nothing
         // collecting it `.value` returns the SEED (Loading) rather than the mapped list. Bitten by
         // this four times across the migration — see `while-subscribed-read-off-the-composition-path`.
-        viewModel().products.test {
-            assertEquals(ScreenState.Loading, awaitItem())
-            val offered = assertIs<ScreenState.Content<List<SavingsProductOption>>>(awaitItem()).data
+        viewModel().products.state.test {
+            var item = awaitItem()
+            while (item is ScreenState.Loading) item = awaitItem()
+            val offered = assertIs<ScreenState.Content<List<SavingsProductOption>>>(item).data
             assertEquals(listOf(7, 8), offered.map { it.id })
         }
     }

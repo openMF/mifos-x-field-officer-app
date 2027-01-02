@@ -13,7 +13,10 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -86,15 +89,12 @@ class ClientDepositAccountsViewModelTest {
         ),
     )
 
-    private suspend fun contentOf(vm: ClientDepositAccountsViewModel): List<SavingsAccount> {
-        var result: List<SavingsAccount> = emptyList()
-        vm.accounts.state.test {
-            var item = awaitItem()
-            while (item is ScreenState.Loading) item = awaitItem()
-            result = (item as? ScreenState.Content)?.data.orEmpty()
-            cancelAndIgnoreRemainingEvents()
-        }
-        return result
+    private suspend fun TestScope.contentOf(vm: ClientDepositAccountsViewModel): List<SavingsAccount> {
+        // The search action is queued on the ViewModel scope; drain it first so the stream reflects
+        // the applied query, then read the settled (post-Loading) content — not the pre-search seed.
+        advanceUntilIdle()
+        val settled = vm.accounts.state.first { it !is ScreenState.Loading }
+        return (settled as? ScreenState.Content)?.data.orEmpty()
     }
 
     /**
