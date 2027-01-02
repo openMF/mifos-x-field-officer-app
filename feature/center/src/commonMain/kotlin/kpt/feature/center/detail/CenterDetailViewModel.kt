@@ -113,7 +113,7 @@ internal class CenterDetailViewModel(
         .mapContent { matches, _ -> matches.first() }
 
     init {
-        // Home's "Recently opened": record this visit once, when the record first loads.
+        // stream-seed: a one-shot (take(1)) "recently opened" visit record on first load — a side-effect, not a copy into state.
         center.state.filterIsInstance<ScreenState.Content<Center>>().take(1)
             .onEach { content ->
                 val c = content.data

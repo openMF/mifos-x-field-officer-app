@@ -73,7 +73,7 @@ internal class ClientProfileViewModel(
     val client: ScreenDataStream<Client> = stream
 
     init {
-        // Home's "Recently opened": record this visit once, when the record first loads.
+        // stream-seed: a one-shot (take(1)) "recently opened" visit record on first load — a side-effect, not a copy into state.
         client.state.filterIsInstance<ScreenState.Content<Client>>().take(1)
             .onEach { content ->
                 content.data.let {

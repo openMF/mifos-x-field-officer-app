@@ -77,7 +77,7 @@ internal class GroupsDetailViewModel(
         .mapContent { matches, _ -> matches.first() }
 
     init {
-        // Home's "Recently opened": record this visit once, when the record first loads.
+        // stream-seed: a one-shot (take(1)) "recently opened" visit record on first load — a side-effect, not a copy into state.
         group.state.filterIsInstance<ScreenState.Content<Group>>().take(1)
             .onEach { content ->
                 val g = content.data
